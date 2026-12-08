@@ -1,0 +1,11 @@
+{
+  "id": "elinEtherwindMagic",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinEtherwindMagic.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinEtherwindMagic.glb",
+  "bytes": 5528648,
+  "system": "EtherwindMagic",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

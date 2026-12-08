@@ -1,0 +1,257 @@
+{
+  "hull": "scBiometalDragon",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    2.5,
+    3.5,
+    -9.576
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_cockpit_throne.nif",
+      "name": "int_scBiometalDragon_cockpit_throne",
+      "room": "cockpit",
+      "pos": [
+        0.0,
+        21.0,
+        -4.463
+      ],
+      "yaw": 180.0,
+      "floats": 0.003,
+      "sinks": 0.008
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_cockpit_nerve_console.nif",
+      "name": "int_scBiometalDragon_cockpit_nerve_console",
+      "room": "cockpit",
+      "pos": [
+        0.0,
+        23.3,
+        -4.453
+      ],
+      "yaw": 0.0,
+      "floats": 0.003,
+      "sinks": 0.016
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_rib_arch.nif",
+      "name": "int_scBiometalDragon_kit_rib_arch",
+      "room": "cockpit",
+      "pos": [
+        0.0,
+        18.6,
+        -4.471
+      ],
+      "yaw": 0.0,
+      "floats": 0.007,
+      "sinks": 0.024
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_heart_core.nif",
+      "name": "int_scBiometalDragon_heart_core",
+      "room": "heart",
+      "pos": [
+        0.0,
+        1.5,
+        -8.586
+      ],
+      "yaw": 0.0,
+      "floats": 0.237,
+      "sinks": 0.296
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_rib_arch.nif",
+      "name": "int_scBiometalDragon_kit_rib_arch",
+      "room": "heart",
+      "pos": [
+        0.0,
+        4.1,
+        -9.328
+      ],
+      "yaw": 0.0,
+      "floats": 0.241,
+      "sinks": 0.156
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_rib_arch.nif",
+      "name": "int_scBiometalDragon_kit_rib_arch",
+      "room": "heart",
+      "pos": [
+        0.0,
+        -3.5,
+        -6.723
+      ],
+      "yaw": 0.0,
+      "floats": 0.387,
+      "sinks": 0.161
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_ceiling_tendril.nif",
+      "name": "int_scBiometalDragon_kit_ceiling_tendril",
+      "room": "heart",
+      "pos": [
+        -3.75,
+        3.0,
+        -9.429
+      ],
+      "yaw": 0.0,
+      "floats": 0.117,
+      "sinks": 0.185
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_ceiling_tendril.nif",
+      "name": "int_scBiometalDragon_kit_ceiling_tendril",
+      "room": "heart",
+      "pos": [
+        3.75,
+        3.0,
+        -9.433
+      ],
+      "yaw": 90.0,
+      "floats": 0.081,
+      "sinks": 0.199
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_ceiling_tendril.nif",
+      "name": "int_scBiometalDragon_kit_ceiling_tendril",
+      "room": "heart",
+      "pos": [
+        -3.75,
+        5.5,
+        -9.419
+      ],
+      "yaw": 180.0,
+      "floats": 0.207,
+      "sinks": 0.071
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_kit_ceiling_tendril.nif",
+      "name": "int_scBiometalDragon_kit_ceiling_tendril",
+      "room": "heart",
+      "pos": [
+        3.75,
+        5.5,
+        -9.439
+      ],
+      "yaw": 270.0,
+      "floats": 0.186,
+      "sinks": 0.091
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_scale_drone.nif",
+      "name": "int_scBiometalDragon_scale_drone",
+      "room": "eggchamber",
+      "pos": [
+        -1.6,
+        -8.0,
+        -5.519
+      ],
+      "yaw": 0.0,
+      "floats": 0.273,
+      "sinks": 0.439
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_scale_drone.nif",
+      "name": "int_scBiometalDragon_scale_drone",
+      "room": "eggchamber",
+      "pos": [
+        1.6,
+        -8.0,
+        -5.399
+      ],
+      "yaw": 0.0,
+      "floats": 0.414,
+      "sinks": 0.33
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_egg_cluster.nif",
+      "name": "int_scBiometalDragon_egg_cluster",
+      "room": "eggchamber",
+      "pos": [
+        -2.4,
+        -11.0,
+        -4.089
+      ],
+      "yaw": 30.0,
+      "floats": 0.356,
+      "sinks": 0.655
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_egg_cluster.nif",
+      "name": "int_scBiometalDragon_egg_cluster",
+      "room": "eggchamber",
+      "pos": [
+        2.4,
+        -11.0,
+        -4.229
+      ],
+      "yaw": -30.0,
+      "floats": 0.18,
+      "sinks": 0.778
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_egg_cluster.nif",
+      "name": "int_scBiometalDragon_egg_cluster",
+      "room": "eggchamber",
+      "pos": [
+        -2.3,
+        -13.2,
+        -4.233
+      ],
+      "yaw": 0.0,
+      "floats": 0.235,
+      "sinks": 0.945
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_egg_cluster.nif",
+      "name": "int_scBiometalDragon_egg_cluster",
+      "room": "eggchamber",
+      "pos": [
+        2.3,
+        -13.2,
+        -4.267
+      ],
+      "yaw": 0.0,
+      "floats": 0.197,
+      "sinks": 0.87
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_crew_bunk_pod.nif",
+      "name": "int_scBiometalDragon_crew_bunk_pod",
+      "room": "crew",
+      "pos": [
+        -1.9,
+        -18.5,
+        -1.649
+      ],
+      "yaw": 0.0,
+      "floats": 0.473,
+      "sinks": 0.28
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scBiometalDragon_crew_bunk_pod.nif",
+      "name": "int_scBiometalDragon_crew_bunk_pod",
+      "room": "crew",
+      "pos": [
+        1.9,
+        -18.5,
+        -1.837
+      ],
+      "yaw": 0.0,
+      "floats": 0.287,
+      "sinks": 0.466
+    }
+  ],
+  "warnings": [
+    "int_scBiometalDragon_kit_rib_arch at (0.0, -3.5): an edge floats 0.39 m",
+    "int_scBiometalDragon_scale_drone at (-1.6, -8.0): an edge floats 0.27 m",
+    "int_scBiometalDragon_scale_drone at (1.6, -8.0): an edge floats 0.41 m",
+    "int_scBiometalDragon_egg_cluster at (-2.4, -11.0): an edge floats 0.36 m",
+    "int_scBiometalDragon_egg_cluster at (-2.4, -11.0): an edge sinks 0.65 m into the floor",
+    "int_scBiometalDragon_egg_cluster at (2.4, -11.0): an edge sinks 0.78 m into the floor",
+    "int_scBiometalDragon_egg_cluster at (-2.3, -13.2): an edge sinks 0.94 m into the floor",
+    "int_scBiometalDragon_egg_cluster at (2.3, -13.2): an edge sinks 0.87 m into the floor",
+    "int_scBiometalDragon_crew_bunk_pod at (-1.9, -18.5): an edge floats 0.47 m",
+    "int_scBiometalDragon_crew_bunk_pod at (1.9, -18.5): an edge floats 0.29 m"
+  ]
+}

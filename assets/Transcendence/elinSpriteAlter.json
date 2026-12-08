@@ -1,0 +1,11 @@
+{
+  "id": "elinSpriteAlter",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinSpriteAlter.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinSpriteAlter.glb",
+  "bytes": 5914424,
+  "system": "SpriteAlter",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceMantaTail",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaTail.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaTail.glb",
+  "bytes": 7839192,
+  "starfield": {
+    "stem": "hull_scSpaceMantaTail",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaTail.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceMantaTail.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceMantaTail_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaTail_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaTail_rough.dds"
+    ],
+    "diameter": 12.0,
+    "installedUtc": "2026-09-04T06:56:40.165301+00:00"
+  }
+}

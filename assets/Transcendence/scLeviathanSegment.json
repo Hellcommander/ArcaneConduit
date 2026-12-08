@@ -1,0 +1,24 @@
+{
+  "id": "scLeviathanSegment",
+  "sourceJob": "scLeviathanSegment",
+  "family": "leviathan",
+  "role": "segment",
+  "lore": "runtime vertebra STAT \u2014 not a living head; chained by TickSpine",
+  "bytes": 3846592,
+  "ref": "scLeviathanSegment_trellis_ref.png",
+  "generatedUtc": "2026-09-04T06:53:10.074011+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scLeviathanSegment.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scLeviathanSegment.glb",
+  "starfield": {
+    "stem": "hull_scLeviathanSegment",
+    "nif": "Meshes/ArcaneConduit/hull_scLeviathanSegment.nif",
+    "material": "Materials/ArcaneConduit/hull_scLeviathanSegment.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scLeviathanSegment_color.dds",
+      "Textures/ArcaneConduit/hull_scLeviathanSegment_normal.dds",
+      "Textures/ArcaneConduit/hull_scLeviathanSegment_rough.dds"
+    ],
+    "diameter": 16.8,
+    "installedUtc": "2026-09-04T06:53:10.073913+00:00"
+  }
+}

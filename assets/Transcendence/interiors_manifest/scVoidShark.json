@@ -1,0 +1,111 @@
+{
+  "ship": "scVoidShark",
+  "kind": "interiorProps",
+  "note": "Freestanding solid STAT props placed inside cloned Stroud hab pack-in CELLs; not walkable room shells. Staged under Build/Data (sfpaths.STAGE); tools/install_build.py moves them to Data. Records: ArcaneConduit/tools/build_biometal_plugin.py -> MadScience_Biometal.esm.",
+  "conceptBoards": "ArcaneConduit/assets/Transcendence/Interiors/scVoidShark_interior_*.png",
+  "pipeline": "SFMAG/tools/batch_void_shark_interiors.py",
+  "plugin": "MadScience_Biometal.esm",
+  "updatedUtc": "2026-11-12T04:11:20.342086+00:00",
+  "props": [
+    {
+      "stem": "int_scVoidShark_heart_core",
+      "job": "scVoidShark_heart_core",
+      "room": "Arc_GBFM_Hab_VoidShark_Heart",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_heart_core.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scVoidShark_heart_core.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_rough.dds"
+      ],
+      "sizeM": 2.0,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "center",
+      "placementHint": "hung at room centre, ~1.4 m above floor",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_VoidShark_Heart",
+          "habDonor": "SMS_Hab_Stroud_LivingSpace_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_VoidSharkHeart_Int",
+          "posM": [
+            0.0,
+            0.0,
+            0.05
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/voidshark_heart.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k: silhouette, vessel neck and tentacles hold; some faceting on the body, one tentacle tip floats loose.",
+      "snapshot": "SFMAG/dist/jobs/scVoidShark_heart_core/snapshots/visual_int_scVoidShark_heart_core_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scVoidShark_heart_core/snapshots/installed_int_scVoidShark_heart_core_sheet.png",
+      "dimensionsM": [
+        1.636,
+        1.334,
+        1.977
+      ],
+      "tris": 17063,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scVoidShark_heart_core_trellis_ref.png",
+      "refPrompt": "curated ref (15 Sep)",
+      "refSeed": null
+    },
+    {
+      "stem": "int_scVoidShark_brood_node",
+      "job": "scVoidShark_brood_node",
+      "room": "Arc_GBFM_Hab_VoidShark_Brood",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_brood_node.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scVoidShark_brood_node.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_rough.dds"
+      ],
+      "sizeM": 1.4,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "center",
+      "placementHint": "wall-mounted on the end wall between bunks",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_VoidShark_Brood",
+          "habDonor": "SMS_Hab_Stroud_BerthingAll_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_VoidSharkBrood_Int",
+          "posM": [
+            0.0,
+            -1.0,
+            1.2000000000000002
+          ],
+          "rotDeg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/voidshark_brood.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k (6k shredded it): tentacle relief and eye read; small rim slivers. Flat back faces the ceiling.",
+      "snapshot": "SFMAG/dist/jobs/scVoidShark_brood_node/snapshots/visual_int_scVoidShark_brood_node_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scVoidShark_brood_node/snapshots/installed_int_scVoidShark_brood_node_sheet.png",
+      "dimensionsM": [
+        1.233,
+        0.353,
+        1.405
+      ],
+      "tris": 17259,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scVoidShark_brood_node_trellis_ref.png",
+      "refPrompt": "curated ref (15 Sep)",
+      "refSeed": null
+    }
+  ]
+}

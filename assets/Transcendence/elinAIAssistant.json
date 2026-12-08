@@ -1,0 +1,11 @@
+{
+  "id": "elinAIAssistant",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinAIAssistant.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinAIAssistant.glb",
+  "bytes": 7176260,
+  "system": "AIAssistant",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

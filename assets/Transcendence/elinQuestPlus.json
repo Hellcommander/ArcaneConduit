@@ -1,0 +1,11 @@
+{
+  "id": "elinQuestPlus",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinQuestPlus.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinQuestPlus.glb",
+  "bytes": 6160896,
+  "system": "QuestPlus",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

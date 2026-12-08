@@ -1,0 +1,31 @@
+{
+  "id": "scSpaceShark_pilot_organ",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_pilot_organ",
+  "bytes": 4275880,
+  "ref": "scSpaceShark_pilot_organ_trellis_ref.png",
+  "generatedUtc": "2026-11-12T04:04:59.460420+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_pilot_organ.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_pilot_organ",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_rough.dds"
+    ],
+    "sizeM": 1.4,
+    "anchor": "base",
+    "dimensionsM": [
+      1.298,
+      1.422,
+      1.427
+    ],
+    "tris": 16940,
+    "visualSheet": "SFMAG/dist/jobs/scSpaceShark_pilot_organ/snapshots/visual_int_scSpaceShark_pilot_organ_sheet.png",
+    "stagedUtc": "2026-11-12T04:05:43.588393+00:00"
+  }
+}

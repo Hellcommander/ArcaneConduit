@@ -1,0 +1,30 @@
+{
+  "id": "scVoidShark_brood_node",
+  "kind": "interiorProp",
+  "family": "voidShark",
+  "sourceJob": "scVoidShark_brood_node",
+  "bytes": 3140224,
+  "ref": "scVoidShark_brood_node_trellis_ref.png",
+  "generatedUtc": "2026-11-12T00:04:37.413116+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scVoidShark_brood_node.glb",
+  "starfield": {
+    "stem": "int_scVoidShark_brood_node",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_brood_node.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scVoidShark_brood_node.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scVoidShark_brood_node.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_brood_node_rough.dds"
+    ],
+    "sizeM": 1.4,
+    "anchor": "center",
+    "dimensionsM": [
+      1.233,
+      0.353,
+      1.405
+    ],
+    "tris": 17259,
+    "stagedUtc": "2026-11-12T00:07:32.101358+00:00"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "lwVortexChamber",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwVortexChamber.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwVortexChamber.glb",
+  "bytes": 8989852,
+  "starfield": {
+    "stem": "lwVortexChamber",
+    "nif": "Meshes/ArcaneConduit/lwVortexChamber.nif",
+    "material": "Materials/ArcaneConduit/lwVortexChamber.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwVortexChamber_color.dds",
+      "Textures/ArcaneConduit/lwVortexChamber_normal.dds",
+      "Textures/ArcaneConduit/lwVortexChamber_rough.dds"
+    ],
+    "diameter": 2.0,
+    "installedUtc": "2026-09-03T16:39:46.899940+00:00"
+  }
+}

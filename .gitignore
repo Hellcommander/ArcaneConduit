@@ -1,0 +1,69 @@
+# --- editor / tool state ---
+.cache/
+.vs/
+.vscode/
+.cursor/
+.cortexide/
+__pycache__/
+*.pyc
+
+# --- game files and built plugins (rebuilt by tools/, staged to ../Build) ---
+*.ba2
+*.esm
+*.esp
+*.esl
+*.pex
+*.btd
+*.dll
+*.exe
+audio/extracted/
+
+# --- third-party exports (other games / other authors' mods) ---
+assets/ElinExport/
+assets/MagiTechExport/
+
+# --- generated or binary art: meshes, textures, images, audio ---
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.dds
+*.tga
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.nif
+*.mesh
+*.af
+*.blend
+*.blend1
+*.wav
+*.mp3
+*.wem
+*.idx
+*.prefab
+
+# --- scratch, logs, backups, dumps ---
+*.log
+*.dmp
+*.bak
+*.bak-*
+*.pre-*
+_bak/
+_tmp*
+*_dump*.txt
+*.zip
+*.7z
+
+# --- secrets / per-machine paths ---
+.env
+*.local.json
+
+# --- reference images and per-run tool output ---
+assets/concept/
+tools/_*.txt
+tools/*_last.txt
+tools/*_run.txt
+tools/_elin_*.json

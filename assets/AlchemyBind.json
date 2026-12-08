@@ -1,0 +1,933 @@
+{
+  "plugin": "poisons.esm",
+  "mod": "Lost Art of Alchemy",
+  "recipes": [
+    {
+      "cobj": "co_MS_ABomb_00_Force",
+      "add": [
+        {
+          "edid": "ResOrgCommonSealant_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_00_ForceIn",
+      "add": [
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_00_LightWhite",
+      "add": [
+        {
+          "edid": "ResOrgCommonSealant_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_00_SmokeWhite",
+      "add": [
+        {
+          "edid": "ResOrgCommonSealant_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgUncommonCosmetic_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_Blur",
+      "add": [
+        {
+          "edid": "PSN_01_Blur_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_Fear",
+      "add": [
+        {
+          "edid": "PSN_01_Fear_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_Health",
+      "add": [
+        {
+          "edid": "PSN_01_Health_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_Oxygen",
+      "add": [
+        {
+          "edid": "PSN_01_Oxygen_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_Venom",
+      "add": [
+        {
+          "edid": "PSN_01_Venom_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_01_WeaknessToPoison",
+      "add": [
+        {
+          "edid": "PSN_01_WeaknessToPoison_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Calm",
+      "add": [
+        {
+          "edid": "PSN_02_Calm_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Corrode",
+      "add": [
+        {
+          "edid": "PSN_02_Corrode_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Health",
+      "add": [
+        {
+          "edid": "PSN_02_Health_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_HealthFast",
+      "add": [
+        {
+          "edid": "PSN_02_HealthFast_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Petrify",
+      "add": [
+        {
+          "edid": "PSN_02_Petrify_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Speed",
+      "add": [
+        {
+          "edid": "PSN_02_Speed_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_Venom",
+      "add": [
+        {
+          "edid": "PSN_02_Venom_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_02_WeaknessToEnergy",
+      "add": [
+        {
+          "edid": "PSN_02_EnergyResist_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_Bleed",
+      "add": [
+        {
+          "edid": "PSN_03_Bleed_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_Demi",
+      "add": [
+        {
+          "edid": "PSN_03_Demi_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_Health",
+      "add": [
+        {
+          "edid": "PSN_03_Health_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_HealthEXTND",
+      "add": [
+        {
+          "edid": "PSN_03_HealthEXTND_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_HealthFire",
+      "add": [
+        {
+          "edid": "PSN_03_HealthFire_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_HealthFrost",
+      "add": [
+        {
+          "edid": "PSN_03_HealthCold_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_HealthShock",
+      "add": [
+        {
+          "edid": "PSN_03_HealthShock_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_NerveSensitivity",
+      "add": [
+        {
+          "edid": "PSN_03_NerveSensitivity_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_Rage",
+      "add": [
+        {
+          "edid": "PSN_03_Rage_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_WeaknessToMagic",
+      "add": [
+        {
+          "edid": "PSN_03_WeaknessToMagic_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_03_XenoHealth",
+      "add": [
+        {
+          "edid": "PSN_03_XenoHealth_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_Control",
+      "add": [
+        {
+          "edid": "PSN_04_Control_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_EMHealth",
+      "add": [
+        {
+          "edid": "PSN_04_EMHealth_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_Health",
+      "add": [
+        {
+          "edid": "PSN_04_Health_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_HealthDoom",
+      "add": [
+        {
+          "edid": "PSN_04_HealthgEXTND_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_HealthEXTND",
+      "add": [
+        {
+          "edid": "PSN_04_HealthEXTND_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_HealthFast",
+      "add": [
+        {
+          "edid": "PSN_04_HealthFast_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_Paralyze",
+      "add": [
+        {
+          "edid": "PSN_04_ParalyzeScripted_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_04_Speed",
+      "add": [
+        {
+          "edid": "PSN_04_Speed_Proxy",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_Blur_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonPigment_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonCosmetic_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_Fear_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareHallucinogen_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonFiber_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_Health_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_Oxygen_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonSealant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonStructural_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_Parasite_Complex",
+      "add": [
+        {
+          "edid": "ResAlienEgg",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_01_WeaknessToPoison_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonAntimicrobial_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Calm_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareHallucinogen_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Corrode_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareAminoAcids_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_EnergyResist_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonMembrane_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonOrnamental_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_HealthFast_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Health_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Paralyze_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonStructural_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgUncommonCosmetic_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonFiber_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Parasite_Complex",
+      "add": [
+        {
+          "edid": "ResAlienEgg",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonAntimicrobial_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Reanimate_Complex",
+      "add": [
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonStructural_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticStimulant_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Speed_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonNutrient_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_02_Venom_Complex",
+      "add": [
+        {
+          "edid": "PSN_01_Venom_Proxy",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_Bleed_Complex",
+      "add": [
+        {
+          "edid": "ResOrgExoticSolvent_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonOrnamental_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_Demi_Complex",
+      "add": [
+        {
+          "edid": "ResOrgExoticLubricant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_HealthCold_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonCosmetic_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareAdhesive_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_HealthEXTD_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_HealthFire_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonOrnamental_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticStimulant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareAdhesive_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_HealthShock_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonCosmetic_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticStimulant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareAromatic_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_Health_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_NerveSensitivity_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareAminoAcids_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgUncommonAntimicrobial_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_Parasite_Complex",
+      "add": [
+        {
+          "edid": "ResAlienEgg",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgUncommonAntimicrobial_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_Rage_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareHallucinogen_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgExoticStimulant_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_WeaknessToMagic_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonMembrane_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgUncommonAntimicrobial_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgRareAnalgesic_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_03_XenoHealth_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 1
+        },
+        {
+          "edid": "PSN_01_Venom_Proxy",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_Control_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgRareHallucinogen_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_EMHealth_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgExoticPolymer_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgCommonSealant_Natural",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_HealthEXTD_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 4
+        },
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_HealthFast_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 4
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_Health_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonMetabolicAgent_Natural",
+          "count": 4
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_HealthgEXTD_Complex",
+      "add": [
+        {
+          "edid": "ResOrgUncommonSpice_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgCommonToxin_Natural",
+          "count": 4
+        },
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_ParalyzeScripted_Complex",
+      "add": [
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 4
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareAromatic_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_Reanimate_Complex",
+      "add": [
+        {
+          "edid": "ResOrgExoticHypercatalyst_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticSolvent_Natural",
+          "count": 3
+        },
+        {
+          "edid": "ResOrgExoticStimulant_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_Speed_Complex",
+      "add": [
+        {
+          "edid": "ResOrgCommonStructural_Natural",
+          "count": 2
+        },
+        {
+          "edid": "ResOrgExoticBiosuppressant_Natural",
+          "count": 1
+        },
+        {
+          "edid": "ResOrgRareSedative_Natural",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "cobj": "co_MS_ABomb_poison_04_Venom_Complex",
+      "add": [
+        {
+          "edid": "PSN_03_Venom_Proxy",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

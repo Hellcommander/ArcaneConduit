@@ -1,0 +1,11 @@
+{
+  "id": "elinPCCMutation",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinPCCMutation.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinPCCMutation.glb",
+  "bytes": 6041648,
+  "system": "PCCMutation",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

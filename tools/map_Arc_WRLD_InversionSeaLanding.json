@@ -1,0 +1,253 @@
+{
+  "plugin": "ArcaneConduit.esm",
+  "cell_size": 100.0,
+  "worlds": [
+    {
+      "edid": "Arc_WRLD_InversionSeaLanding",
+      "form_id": 16780330,
+      "full": "Inversion Sea",
+      "location": 16780146,
+      "biome": 2309609,
+      "flags": 1,
+      "world_flags": 0,
+      "land_height": -2048.0,
+      "water_height": -200.0,
+      "gravity": 1.0,
+      "min": [
+        -100.0,
+        -100.0
+      ],
+      "max": [
+        200.0,
+        200.0
+      ],
+      "overlay": {
+        "star_id": -1,
+        "planet_id": -1,
+        "surface_block": 2309609
+      },
+      "cells": [
+        {
+          "edid": "",
+          "form_id": 16780331,
+          "full": "",
+          "data_flags": 2,
+          "persistent": true,
+          "grid": [
+            2147483647,
+            2147483647
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": [
+            {
+              "edid": "Arc_REFR_InversionSeaShipMarker",
+              "form_id": 16780332,
+              "sig": "REFR",
+              "base": 28997,
+              "base_edid": "",
+              "bucket": "persistent",
+              "persistent": true,
+              "disabled": false,
+              "x": 49.599998474121094,
+              "y": 49.70000076293945,
+              "z": 4.300000190734863,
+              "rx": 0.0,
+              "ry": 0.0,
+              "rz": 0.0,
+              "scale": 1.0,
+              "cell": 16780331,
+              "world": 16780330
+            },
+            {
+              "edid": "Arc_REFR_InversionSeaCOC",
+              "form_id": 16780333,
+              "sig": "REFR",
+              "base": 50,
+              "base_edid": "",
+              "bucket": "persistent",
+              "persistent": true,
+              "disabled": false,
+              "x": 4.599999904632568,
+              "y": 2.9000000953674316,
+              "z": 2.4000000953674316,
+              "rx": 0.0,
+              "ry": 0.0,
+              "rz": 0.0,
+              "scale": 1.0,
+              "cell": 16780331,
+              "world": 16780330
+            }
+          ]
+        },
+        {
+          "edid": "",
+          "form_id": 16780341,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            -1,
+            -1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780342,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            0,
+            -1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780343,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            1,
+            -1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780339,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            -1,
+            0
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780336,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            -1,
+            1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "Arc_CELL_InversionSeaLandingExt",
+          "form_id": 16780334,
+          "full": "Inversion Sea Landing",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            0,
+            0
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": [
+            {
+              "edid": "Arc_REFR_InversionSeaLandingZone",
+              "form_id": 16780335,
+              "sig": "REFR",
+              "base": 2522956,
+              "base_edid": "",
+              "bucket": "temporary",
+              "persistent": false,
+              "disabled": false,
+              "x": 49.599998474121094,
+              "y": 49.70000076293945,
+              "z": 4.300000190734863,
+              "rx": 0.0,
+              "ry": 0.0,
+              "rz": 0.0,
+              "scale": 1.0,
+              "cell": 16780334,
+              "world": 16780330
+            }
+          ]
+        },
+        {
+          "edid": "",
+          "form_id": 16780340,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            1,
+            0
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780337,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            0,
+            1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        },
+        {
+          "edid": "",
+          "form_id": 16780338,
+          "full": "",
+          "data_flags": 2,
+          "persistent": false,
+          "grid": [
+            1,
+            1
+          ],
+          "interior_type": null,
+          "gravity": null,
+          "location": 16780146,
+          "location_edid": "Arc_Lctn_InversionSea",
+          "refs": []
+        }
+      ]
+    }
+  ],
+  "interiors": []
+}

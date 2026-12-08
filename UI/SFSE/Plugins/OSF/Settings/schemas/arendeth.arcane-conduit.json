@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "title": "Arcane Conduit",
+  "description": "Spell Grid and templates menus.",
+  "groups": {
+    "Hotkeys": [
+      {
+        "key": "OpenGridKey",
+        "label": "Open spell grid",
+        "type": "key",
+        "default": "F7",
+        "hint": "Opens the hex spell grid."
+      },
+      {
+        "key": "OpenTemplatesKey",
+        "label": "Open templates",
+        "type": "key",
+        "default": "F8",
+        "hint": "Opens the template list: apply, save, rename, delete, or bind combat loadouts."
+      }
+    ]
+  }
+}

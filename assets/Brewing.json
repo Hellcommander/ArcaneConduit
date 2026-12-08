@@ -1,0 +1,926 @@
+{
+  "_doc": "Arcane Brewing catalog. over_time: mag is a total spread evenly over dur (engine effects get mag/dur per second). See ArcaneConduit/docs/BREWING.md. build_brewing_plugin.py stages this next to the DLL and makes one display MGEF per arcane trait. kind: potion | poison. arcane traits are applied by the DLL; mgef/contact/ranged are engine effects by EditorID. requires: plugin that must be loaded. value ranks traits for 'strongest'. mag/dur are base values before quality, skill and perks.",
+  "traits": {
+    "RestoreEssence": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Restore Essence",
+      "mag": 30,
+      "dur": 10,
+      "over_time": true,
+      "desc": "Restores <mag> Essence over <dur> s.",
+      "value": 30
+    },
+    "RegenEssence": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Essence Flow",
+      "mag": 0.5,
+      "dur": 60,
+      "value": 25,
+      "desc": "Essence refills <mag>x faster for <dur> s."
+    },
+    "FortifyEssence": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Fortify Essence",
+      "mag": 25,
+      "dur": 120,
+      "value": 35
+    },
+    "QuickenEssence": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Quicken Essence",
+      "mag": 0.5,
+      "dur": 60,
+      "value": 20,
+      "desc": "Refill pause after casting is cut by <mag>."
+    },
+    "Overcast": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Breath of Overcast",
+      "mag": 0.5,
+      "dur": 60,
+      "value": 25,
+      "desc": "Overcasting costs <mag> less oxygen."
+    },
+    "VentHeat": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Vent Heat",
+      "mag": 40,
+      "dur": 8,
+      "over_time": true,
+      "desc": "Vents <mag> heat over <dur> s.",
+      "value": 20
+    },
+    "BurnOxygen": {
+      "kind": "poison",
+      "arcane": true,
+      "name": "Burn Oxygen",
+      "mag": 20,
+      "dur": 8,
+      "over_time": true,
+      "desc": "Burns <mag>% oxygen over <dur> s.",
+      "value": 15
+    },
+    "HeatSurge": {
+      "kind": "poison",
+      "arcane": true,
+      "name": "Heat Surge",
+      "mag": 30,
+      "dur": 6,
+      "over_time": true,
+      "desc": "Adds <mag> heat over <dur> s.",
+      "value": 15
+    },
+    "StallEssence": {
+      "kind": "poison",
+      "arcane": true,
+      "name": "Stall Essence",
+      "mag": 0.5,
+      "dur": 30,
+      "value": 20,
+      "desc": "Essence refills <mag> slower for <dur> s."
+    },
+    "RestoreHealth": {
+      "kind": "potion",
+      "mgef": "MED_RestoreHealth",
+      "name": "Restore Health",
+      "mag": 40,
+      "dur": 10,
+      "over_time": true,
+      "value": 30,
+      "requires": "poisons.esm"
+    },
+    "RestoreOxygen": {
+      "kind": "potion",
+      "mgef": "MED_RestoreOxygen",
+      "name": "Restore Oxygen",
+      "mag": 50,
+      "dur": 10,
+      "over_time": true,
+      "value": 20,
+      "requires": "poisons.esm"
+    },
+    "FortifyHealth": {
+      "kind": "potion",
+      "mgef": "MED_FortifyHealth",
+      "name": "Fortify Health",
+      "mag": 50,
+      "dur": 120,
+      "value": 35,
+      "requires": "poisons.esm"
+    },
+    "FortifySpeed": {
+      "kind": "potion",
+      "mgef": "MED_FortifySpeed",
+      "name": "Fortify Speed",
+      "mag": 20,
+      "dur": 60,
+      "value": 25,
+      "requires": "poisons.esm"
+    },
+    "ResistEnergy": {
+      "kind": "potion",
+      "mgef": "MED_FortifyResistEnergy",
+      "name": "Resist Energy",
+      "mag": 30,
+      "dur": 120,
+      "value": 25,
+      "requires": "poisons.esm"
+    },
+    "Invisible": {
+      "kind": "potion",
+      "mgef": "MED_Invisible",
+      "name": "Invisibility",
+      "mag": 0,
+      "dur": 15,
+      "value": 45,
+      "requires": "poisons.esm"
+    },
+    "DamageHealth": {
+      "kind": "poison",
+      "mgef": "PSN_DamageHealthPoison",
+      "contact": "PSN_DamageHealthPoison",
+      "name": "Venom",
+      "mag": 4,
+      "dur": 10,
+      "value": 30,
+      "requires": "poisons.esm"
+    },
+    "EMPoison": {
+      "kind": "poison",
+      "mgef": "PSN_DamageEMPoison",
+      "contact": "PSN_DamageEMPoison_Contact",
+      "ranged": "PSN_DamageEMPoison_Ranged",
+      "name": "EM Poison",
+      "mag": 4,
+      "dur": 10,
+      "value": 30,
+      "requires": "poisons.esm"
+    },
+    "Calm": {
+      "kind": "poison",
+      "mgef": "PSN_Calm",
+      "contact": "PSN_Calm_Contact",
+      "ranged": "PSN_Calm_Ranged",
+      "name": "Calm",
+      "mag": 30,
+      "dur": 20,
+      "value": 40,
+      "requires": "poisons.esm",
+      "mind": true
+    },
+    "WeakenEnergy": {
+      "kind": "poison",
+      "mgef": "PSN_DamageEnergyResist",
+      "contact": "PSN_DamageEnergyResist_Contact",
+      "ranged": "PSN_DamageEnergyResist_Ranged",
+      "name": "Weaken Energy Resist",
+      "mag": 30,
+      "dur": 30,
+      "value": 30,
+      "requires": "poisons.esm"
+    }
+  },
+  "settings": {
+    "_doc": "Times are real seconds. Up to 4 reagents, 2 required; a trait needs 2 carriers. Strength = trait base x reagent rarity x position (1, .85, .75, .65) x (1 + skill_scale x skill rank) x perk multipliers. Potions are drunk and add toxicity (tox_per_value x trait value x strength, cut by resist perks), which halves every tox_half_life s; at tox_max you are overdosed (no Essence refill, arcane parts fizzle). Addiction: each drink, per substance, chance = potency x addiction_scale x (1 + dependence); a dose holds off withdrawal satisfy_seconds x (0.5+potency); withdrawal has 3 stages of stage_seconds; recover_seconds clean at stage 3 sheds half the dependence; Addichrone cures. Tolerance weakens arcane effects of that substance. Purify (skill rank >= purify_min_rank) drops opposite-kind effects for purify_cost strength. Harvest perks reveal reveal_per_rank traits per rank.",
+    "skill_scale": 0.1,
+    "perk_scale": 0.1,
+    "rank_scale": 0.1,
+    "mind_scale": 0.15,
+    "max_effects": 3,
+    "mixer_effects": 4,
+    "tox_max": 100.0,
+    "tox_per_value": 0.5,
+    "tox_warn": 0.75,
+    "tox_half_life": 120.0,
+    "tox_resist_per_rank": 0.25,
+    "purify_min_rank": 2,
+    "purify_cost": 0.15,
+    "reveal_per_rank": 1,
+    "addiction_scale": 1.0,
+    "satisfy_seconds": 900.0,
+    "stage_seconds": 600.0,
+    "recover_seconds": 900.0,
+    "tolerance_gain": 0.15,
+    "tolerance_half_life": 1800.0,
+    "tolerance_max": 0.6,
+    "default_habit": 0.03,
+    "addiction_cure": "Aid_Addichrone"
+  },
+  "rarity": {
+    "Common": 1.0,
+    "Uncommon": 1.15,
+    "Rare": 1.3,
+    "Exotic": 1.45,
+    "Unique": 1.6
+  },
+  "reagents": [
+    {
+      "edid": "ResOrgCommonMetabolicAgent_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "RegenEssence",
+        "FortifySpeed",
+        "BurnOxygen"
+      ],
+      "addiction": {
+        "stimulant": 0.15,
+        "comfort": 0.05
+      }
+    },
+    {
+      "edid": "ResOrgCommonToxin_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "DamageHealth",
+        "EMPoison",
+        "StallEssence",
+        "RestoreEssence"
+      ],
+      "addiction": {
+        "comfort": 0.02
+      }
+    },
+    {
+      "edid": "ResOrgCommonFiber_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifyHealth",
+        "ResistEnergy",
+        "HeatSurge",
+        "QuickenEssence"
+      ]
+    },
+    {
+      "edid": "ResOrgCommonNutrient_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "FortifyHealth",
+        "RestoreOxygen",
+        "RegenEssence"
+      ],
+      "addiction": {
+        "comfort": 0.06
+      }
+    },
+    {
+      "edid": "ResOrgCommonSealant_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "ResistEnergy",
+        "VentHeat",
+        "FortifyHealth",
+        "Calm"
+      ]
+    },
+    {
+      "edid": "ResOrgCommonStructural_Natural",
+      "rarity": "Common",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifyHealth",
+        "WeakenEnergy",
+        "StallEssence",
+        "FortifyEssence"
+      ]
+    },
+    {
+      "edid": "ResOrgUncommonPigment_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "Invisible",
+        "Calm",
+        "RestoreEssence",
+        "HeatSurge"
+      ]
+    },
+    {
+      "edid": "ResOrgUncommonSpice_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifySpeed",
+        "HeatSurge",
+        "RegenEssence",
+        "DamageHealth"
+      ],
+      "addiction": {
+        "comfort": 0.08
+      }
+    },
+    {
+      "edid": "ResOrgUncommonOrnamental_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "Invisible",
+        "FortifyEssence",
+        "Calm",
+        "RestoreOxygen"
+      ]
+    },
+    {
+      "edid": "ResOrgUncommonCosmetic_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "Invisible",
+        "RestoreHealth",
+        "Calm",
+        "Overcast"
+      ]
+    },
+    {
+      "edid": "ResOrgUncommonAntimicrobial_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "DamageHealth",
+        "VentHeat",
+        "ResistEnergy"
+      ]
+    },
+    {
+      "edid": "ResOrgUncommonMembrane_Natural",
+      "rarity": "Uncommon",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreOxygen",
+        "Overcast",
+        "ResistEnergy",
+        "BurnOxygen"
+      ]
+    },
+    {
+      "edid": "ResOrgRareAromatic_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "Calm",
+        "RegenEssence",
+        "QuickenEssence",
+        "Invisible"
+      ],
+      "addiction": {
+        "sedative": 0.1,
+        "comfort": 0.08
+      }
+    },
+    {
+      "edid": "ResOrgRareAminoAcids_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifyHealth",
+        "RestoreEssence",
+        "FortifySpeed",
+        "RegenEssence"
+      ]
+    },
+    {
+      "edid": "ResOrgRareHallucinogen_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "Calm",
+        "Overcast",
+        "BurnOxygen",
+        "DamageHealth"
+      ],
+      "addiction": {
+        "hallucinogen": 0.2
+      }
+    },
+    {
+      "edid": "ResOrgRareSedative_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "Calm",
+        "StallEssence",
+        "RestoreHealth",
+        "VentHeat"
+      ],
+      "addiction": {
+        "sedative": 0.45
+      }
+    },
+    {
+      "edid": "ResOrgRareAdhesive_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "ResistEnergy",
+        "StallEssence",
+        "FortifyEssence",
+        "EMPoison"
+      ]
+    },
+    {
+      "edid": "ResOrgRareAnalgesic_Natural",
+      "rarity": "Rare",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "FortifyHealth",
+        "VentHeat",
+        "QuickenEssence"
+      ],
+      "addiction": {
+        "analgesic": 0.65
+      }
+    },
+    {
+      "edid": "ResOrgExoticPolymer_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "ResistEnergy",
+        "FortifyEssence",
+        "EMPoison",
+        "HeatSurge"
+      ]
+    },
+    {
+      "edid": "ResOrgExoticSolvent_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "DamageHealth",
+        "WeakenEnergy",
+        "VentHeat",
+        "Overcast"
+      ]
+    },
+    {
+      "edid": "ResOrgExoticHypercatalyst_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "QuickenEssence",
+        "RegenEssence",
+        "HeatSurge",
+        "FortifySpeed"
+      ],
+      "addiction": {
+        "stimulant": 0.3
+      }
+    },
+    {
+      "edid": "ResOrgExoticLubricant_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifySpeed",
+        "VentHeat",
+        "QuickenEssence",
+        "StallEssence"
+      ]
+    },
+    {
+      "edid": "ResOrgExoticBiosuppressant_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "Calm",
+        "StallEssence",
+        "DamageHealth",
+        "Invisible"
+      ],
+      "addiction": {
+        "sedative": 0.3
+      }
+    },
+    {
+      "edid": "ResOrgExoticStimulant_Natural",
+      "rarity": "Exotic",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifySpeed",
+        "RestoreEssence",
+        "BurnOxygen",
+        "Overcast"
+      ],
+      "addiction": {
+        "stimulant": 0.55
+      }
+    },
+    {
+      "edid": "ResOrgUniqueGastronomic_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "RestoreOxygen",
+        "RestoreEssence",
+        "FortifyHealth"
+      ],
+      "addiction": {
+        "comfort": 0.12
+      }
+    },
+    {
+      "edid": "ResOrgUniqueMemorySubstrate_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "FortifyEssence",
+        "QuickenEssence",
+        "Overcast",
+        "Calm"
+      ],
+      "addiction": {
+        "essence": 0.2,
+        "hallucinogen": 0.1
+      }
+    },
+    {
+      "edid": "ResOrgUniqueLuxuryTextile_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "Invisible",
+        "ResistEnergy",
+        "FortifyEssence",
+        "RestoreOxygen"
+      ]
+    },
+    {
+      "edid": "ResOrgUniqueHighTensileSpidrion_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "ResistEnergy",
+        "FortifyHealth",
+        "WeakenEnergy",
+        "FortifySpeed"
+      ]
+    },
+    {
+      "edid": "ResOrgUniqueNeurologic_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "Overcast",
+        "QuickenEssence",
+        "Calm",
+        "EMPoison"
+      ],
+      "addiction": {
+        "hallucinogen": 0.25,
+        "stimulant": 0.2
+      }
+    },
+    {
+      "edid": "ResOrgUniqueImmunostimulant_Natural",
+      "rarity": "Unique",
+      "requires": "poisons.esm",
+      "traits": [
+        "RestoreHealth",
+        "FortifyHealth",
+        "RegenEssence",
+        "ResistEnergy"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatManaCrystal",
+      "rarity": "Rare",
+      "traits": [
+        "RestoreEssence",
+        "FortifyEssence",
+        "RegenEssence",
+        "HeatSurge"
+      ],
+      "addiction": {
+        "essence": 0.35
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatManaConductor",
+      "rarity": "Uncommon",
+      "traits": [
+        "RegenEssence",
+        "QuickenEssence",
+        "Overcast",
+        "BurnOxygen"
+      ],
+      "addiction": {
+        "essence": 0.2
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatFireEssence",
+      "rarity": "Uncommon",
+      "traits": [
+        "HeatSurge",
+        "RestoreEssence",
+        "FortifySpeed",
+        "Overcast"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatFrostEssence",
+      "rarity": "Uncommon",
+      "traits": [
+        "VentHeat",
+        "StallEssence",
+        "ResistEnergy",
+        "RestoreOxygen"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatIceEssence",
+      "rarity": "Uncommon",
+      "traits": [
+        "VentHeat",
+        "RestoreOxygen",
+        "Calm",
+        "FortifyHealth"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatLightningEssence",
+      "rarity": "Uncommon",
+      "traits": [
+        "QuickenEssence",
+        "FortifySpeed",
+        "EMPoison",
+        "HeatSurge"
+      ],
+      "addiction": {
+        "stimulant": 0.25
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatLifeEssence",
+      "rarity": "Rare",
+      "traits": [
+        "RestoreHealth",
+        "FortifyHealth",
+        "RegenEssence",
+        "RestoreEssence"
+      ],
+      "addiction": {
+        "comfort": 0.08,
+        "essence": 0.1
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatVoidEssence",
+      "rarity": "Exotic",
+      "traits": [
+        "Invisible",
+        "Overcast",
+        "StallEssence",
+        "DamageHealth"
+      ],
+      "addiction": {
+        "essence": 0.3,
+        "sedative": 0.1
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatOceanEssence",
+      "rarity": "Uncommon",
+      "traits": [
+        "RestoreOxygen",
+        "VentHeat",
+        "RegenEssence",
+        "Calm"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatSolarEssence",
+      "rarity": "Rare",
+      "traits": [
+        "RestoreEssence",
+        "HeatSurge",
+        "FortifyEssence",
+        "RestoreHealth"
+      ],
+      "addiction": {
+        "essence": 0.2,
+        "stimulant": 0.1
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatWaterPearl",
+      "rarity": "Rare",
+      "traits": [
+        "RestoreOxygen",
+        "Calm",
+        "RegenEssence",
+        "VentHeat"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatNatureSeed",
+      "rarity": "Common",
+      "traits": [
+        "RestoreHealth",
+        "RegenEssence",
+        "FortifyHealth",
+        "DamageHealth"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatShadowWisp",
+      "rarity": "Rare",
+      "traits": [
+        "Invisible",
+        "Calm",
+        "BurnOxygen",
+        "QuickenEssence"
+      ],
+      "addiction": {
+        "sedative": 0.2,
+        "hallucinogen": 0.1
+      }
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatStabilityCatalyst",
+      "rarity": "Rare",
+      "traits": [
+        "VentHeat",
+        "StallEssence",
+        "FortifyEssence",
+        "ResistEnergy"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatStormCatalyst",
+      "rarity": "Rare",
+      "traits": [
+        "QuickenEssence",
+        "HeatSurge",
+        "Overcast",
+        "EMPoison"
+      ]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatChaosCrystal",
+      "rarity": "Exotic",
+      "traits": [
+        "Overcast",
+        "HeatSurge",
+        "BurnOxygen",
+        "RestoreEssence"
+      ],
+      "addiction": {
+        "essence": 0.45,
+        "hallucinogen": 0.15
+      }
+    },
+    {
+      "edid": "Arc_Misc_FogWispSpore",
+      "rarity": "Uncommon",
+      "traits": [
+        "Calm",
+        "Invisible",
+        "BurnOxygen",
+        "StallEssence"
+      ],
+      "addiction": {
+        "hallucinogen": 0.3
+      }
+    },
+    {
+      "edid": "Arc_Misc_BoneGardenThornfruit",
+      "rarity": "Common",
+      "traits": [
+        "DamageHealth",
+        "RestoreHealth",
+        "FortifySpeed",
+        "RegenEssence"
+      ],
+      "addiction": {
+        "comfort": 0.1
+      }
+    },
+    {
+      "edid": "Arc_IRES_HydroMistResidue",
+      "rarity": "Common",
+      "traits": [
+        "RestoreOxygen",
+        "VentHeat",
+        "Calm",
+        "RegenEssence"
+      ]
+    },
+    {
+      "edid": "Arc_IRES_HydroTetrastomaGland",
+      "rarity": "Uncommon",
+      "traits": [
+        "DamageHealth",
+        "EMPoison",
+        "RestoreOxygen",
+        "StallEssence"
+      ],
+      "addiction": {
+        "sedative": 0.15
+      }
+    }
+  ],
+  "perks": {
+    "laoa": {
+      "plugin": "poisons.esm",
+      "skill": [
+        "Skill_Alchemy",
+        "Skill_Medicine"
+      ],
+      "potion": [
+        "MAG_PotionBonus",
+        "MAG_PotentPoultices"
+      ],
+      "poison": [
+        "MAG_PoisonBonus",
+        "Background_Toxicologist"
+      ],
+      "mixer": [
+        "MAG_ElixerMixer"
+      ],
+      "mind": [
+        "MAG_MindEffectBonuses"
+      ],
+      "harvest": [
+        "Background_Herbalist"
+      ],
+      "globals": {
+        "potion_mag": "BaseMed_Mag",
+        "poison_mag": "BasePSN_Mag",
+        "poison_dur": "BasePSN_Dur"
+      },
+      "resist": [
+        "TRAIT_SnakeBlood"
+      ]
+    },
+    "vanilla": {
+      "skill": [
+        "Skill_Medicine"
+      ],
+      "potion": [
+        "Skill_Medicine"
+      ],
+      "poison": [
+        "Skill_Chemistry"
+      ],
+      "mixer": [
+        "Skill_Chemistry"
+      ],
+      "mixer_min_rank": 3,
+      "mind": [],
+      "harvest": [
+        "Skill_Botany"
+      ],
+      "resist": []
+    },
+    "_doc": "Skill = the better of the listed skills (LAoA Alchemy vs vanilla Medicine; Medicine alone without LAoA). Other rows add ranks. The 'laoa' block is used when poisons.esm is loaded, else 'vanilla'."
+  },
+  "substances": {
+    "_doc": "Habit-forming classes. withdrawal: regen (slower Essence refill), delay (longer refill pause), max (lower max Essence), overcast (overcasting costs more oxygen). severity multiplies the per-stage penalty. Reagents list substances under 'addiction' (potency 0..1); any reagent without one gets 'comfort' at settings.default_habit, because nothing is entirely non-addictive.",
+    "comfort": {
+      "name": "Comfort habit",
+      "withdrawal": "regen",
+      "severity": 0.3
+    },
+    "stimulant": {
+      "name": "Stimulant",
+      "withdrawal": "delay",
+      "severity": 1.0
+    },
+    "sedative": {
+      "name": "Sedative",
+      "withdrawal": "regen",
+      "severity": 1.0
+    },
+    "analgesic": {
+      "name": "Analgesic",
+      "withdrawal": "regen",
+      "severity": 1.5
+    },
+    "hallucinogen": {
+      "name": "Hallucinogen",
+      "withdrawal": "overcast",
+      "severity": 0.6
+    },
+    "essence": {
+      "name": "Essence craving",
+      "withdrawal": "max",
+      "severity": 1.2
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "scHornRam",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornRam.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornRam.glb",
+  "bytes": 8017796,
+  "starfield": {
+    "stem": "hull_scHornRam",
+    "nif": "Meshes/ArcaneConduit/hull_scHornRam.nif",
+    "material": "Materials/ArcaneConduit/hull_scHornRam.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scHornRam_color.dds",
+      "Textures/ArcaneConduit/hull_scHornRam_normal.dds",
+      "Textures/ArcaneConduit/hull_scHornRam_rough.dds"
+    ],
+    "diameter": 18.0,
+    "installedUtc": "2026-09-04T06:58:04.921962+00:00"
+  }
+}

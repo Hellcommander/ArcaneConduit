@@ -1,0 +1,473 @@
+Myconidra Predatrix
+
+Starfield Hybrid Creature — Game Design Document
+
+Document ID: MOD-CREATURE-GDD-001
+
+Version: v1.0  |  Status: Draft — For Internal Review
+
+Author: [Author Name / Mod Team]
+
+Date: August 27, 2026
+
+Engine Target: Starfield (Creation Engine 2)  |  SFSE Version: 2.1.0+
+
+INTERNAL — MOD DEVELOPMENT USE ONLY
+Table of Contents
+1.   Creature Overview
+2.   Rig Selection
+3.   Tendril Limb System
+4.   Thorn Attack Mechanics
+5.   Maw Design
+6.   AI Behavior Tree
+7.   Feeding Cycle
+8.   Planetary Environment & Lore Integration
+9.   SFSE Implementation Details
+Document Scope
+
+This Game Design Document (GDD) provides complete technical and creative specifications for implementing the Myconidra Predatrix as a custom creature mod within Starfield using the Creation Kit, SFSE 2.1.0+, Blender NIF pipeline, and Papyrus scripting. All bone names, form IDs, script properties, and stat values herein are authoritative for v1.0 of this mod.
+
+Section 01
+
+1. Creature Overview
+1.1 Identification & Classification
+Field	Value
+Formal Name	Myconidra Predatrix
+Colloquial Names	"Thornmaw" (combat encounter slang) / "Veilcrawler" (scout/ranger designation)
+Kingdom	Mycoplantae
+Class	Predatoria
+Threat Level	Tier 4 — High
+Biome Affinity	High-humidity cave systems; fungal forest floors; bioluminescent swamp planets
+Average Body Length	3.8 – 4.6 meters (snout to dorsal cap apex)
+Average Mass	290 – 380 kg (estimated; no captured specimen mass available)
+Locomotion	Quadrupedal ambulation; short-burst tendril-assisted lunges
+1.2 Evolutionary Origin & Lore Description
+The Myconidra Predatrix represents one of the most biologically remarkable organisms catalogued in known space — a convergent evolutionary phenomenon in which a symbiotic fungal-plant colony achieved macroscopic predatory behavior through the development of a neural-mycelial network: a web of electrochemically active fungal filaments that functions analogously to a distributed nervous system. Unlike conventionally evolved fauna, the Myconidra Predatrix did not begin as an animal that acquired fungal traits; rather, it began as a stationary colonial organism that, under extreme selective pressure from nutrient-scarce environments, evolved coordinated locomotion, sensory integration, and active predation over an estimated 40–80 million years.
+
+Its body plan is described as a hunched, asymmetric quadruped silhouette — low to the ground at the haunches and elevated at the shoulder-equivalent — giving it a powerful forward-leaning posture suggestive of imminent aggression even at rest. The dorsal surface is dominated by a wide, flattened cap structure resembling an enormous parasol mushroom cap, fringed with gill-like membranes that pulse with bioluminescent blue-green light. This cap is both a sensory array and a spore-dispersal organ, capable of releasing clouds of neurochemically active spores in response to threat or post-feeding stimulus.
+
+Eight trailing tendrils — four per lateral side — extend from mid-body attachment points along the creature's flanks. These range from 1.2 to 2.4 meters in length, tapering to needle-fine tips. They serve simultaneously as sensory organs (detecting ground vibration, chemical gradients, and atmospheric pressure), as melee weapons capable of high-velocity strike extensions, and as projectile launchers for hardened spore-thorns. In motion, the tendrils drift in slow arcs during passive states, lending the creature an eerie, almost graceful quality that belies its lethality.
+
+The creature's maw is perhaps its most visually striking feature. Located centrally on the forward face of the body, it does not open in a conventional vertical or horizontal split. Instead, it opens as four radial petals — chitinous, flower-petal shaped mandibular segments (designated Maw_Petal_01 through Maw_Petal_04) — which fold back 140 degrees to expose a circular orifice lined with rings of inward-curving micro-teeth and a bioluminescent mucous membrane that glows amber-gold when the maw is fully extended. A central tongue-tendril, thicker than the lateral tendrils and heavily muscled, extends outward to grasp or draw prey into the maw cavity.
+
+"Field Unit 7 — Voss Surface Expedition, Day 3. We lost Harkins at 0340. The creature made no sound we could detect before it struck. The cap-light went out completely — zero luminescence — and then it was just... there. Rangers are now calling it the Veilcrawler. Accurate enough."
+
+— Recovered field log, UC Xenobiological Survey Team Voss-7
+Bioluminescent fungal organism glowing blue-green in darkness — reference for Myconidra cap structure luminescence palette
+Figure 1.1 — Bioluminescent reference: cap structure glow palette (blue-green idle state). Art direction should match this spectral quality for the DorsalCap emissive texture layer.
+1.3 Core Stat Block
+Stat	Value	Notes
+Base HP	620	Scales +15% per player level tier above 20
+Base Physical Armor	38	Chitinous dorsal plating
+Base Energy Resistance	12	Low; energy weapons are recommended counter
+Base Movement Speed	220 units/sec	+10% in Starving hunger state
+XP Award (on kill)	185 XP	Standard; +25% if killed with energy weapon
+Loot (base)	Myconidra Cap Fragment (x1–2), Thorn Sac Gland (x1), SporeCluster (x0–3)	SporeCluster dropped only post-feeding-kill
+Spawn Type	Solitary; 20% chance of paired spawn; rare trio in Starving state zones	Use LeveledActor list for spawn variation
+Section 02
+
+2. Rig Selection
+2.1 Base Skeleton Recommendation
+The recommended base rig for the Myconidra Predatrix is the Alien Quadruped B skeleton, sourced from Starfield's native NIF assets as AlienQuadrupedB_Skeleton.nif. This rig is preferred over Alien Quadruped A due to its superior spine bone count (7 spine bones vs. 4 in Quad-A), which allows for the pronounced forward-lean body posture and the organic undulation animations required for the creature's idle and feeding states. The wider hip-socket angle of Quad-B also accommodates the lower-haunched silhouette without requiring deformation correction post-skinning.
+
+Selection Criterion	Quad-B Assessment
+Spine bone count	7 bones — sufficient for full dorsal flex arc
+Limb count	4 limbs (standard quadruped) — matches creature body plan
+Weight distribution envelope	Front-heavy bias — matches forward-lean predator posture
+Hip socket angle	Wide lateral spread — supports low-haunched silhouette
+Head bone hierarchy	Single head root with 2 jaw bones — will be replaced/supplemented by Maw_Petal bones
+Tail bones	5 tail bones present — repurposable as rear tendril anchor or removed
+Compatibility with NiSkinData	Confirmed — required for Starfield NIF mesh skin partitioning
+2.2 Custom Bone Additions
+The following custom bones must be added to the AlienQuadrupedB_Skeleton.nif hierarchy. All bones should be inserted as children of their respective parent bones as described. Bone naming conventions must be followed exactly as listed — Papyrus animation scripts and behavior graphs reference these names directly.
+
+Bone Name	Count	Parent Bone	Purpose
+Tendril_L_01 – Tendril_L_04	4	Spine_03 (left lateral attachment)	Left tendril chain root bones
+Tendril_R_01 – Tendril_R_04	4	Spine_03 (right lateral attachment)	Right tendril chain root bones
+DorsalCap_Root	1	Spine_06	Primary control bone for dorsal cap mesh; drives cap open/close and sway
+Maw_Petal_01 – Maw_Petal_04	4	Head_Root (replacing native jaw bones)	Four radial maw petal segments; each rotates independently on bite/open animations
+Spore_Emitter	1	DorsalCap_Root	Particle emitter anchor at dorsal cap apex; drives SporeBurst_FX origin point
+TongueTendril_Root	1	Head_Root (interior)	Root of the central tongue-tendril bone chain (3 child bones: TT_Mid, TT_Tip)
+2.3 NIF File Structure & Export Requirements
+NIF version target: Starfield NIF 20.2.0.7 — confirm in NifSkope before export.
+Skin partitions: Mesh must be split into a minimum of 4 skin partitions: Body_Main, Tendrils, DorsalCap, Maw. This is required for LOD system compatibility and for per-part material override support in the Creation Kit.
+NiSkinData support: Must be enabled in the Starfield NIF Exporter plugin within Blender. Without NiSkinData, skinned meshes will not deform correctly in-engine.
+LOD bone simplification: LOD0 (full detail, ≤15m) — all bones active. LOD1 (medium, 15–40m) — collapse all Tendril child bones to their root; retain Maw_Petal bones. LOD2 (distant, 40–80m) — retain only COM, Spine_01/06, Head_Root, and limb roots. LOD3 (billboard, 80m+) — static impostor.
+Blender export plugin: Use the Starfield NIF Exporter plugin (community maintained; minimum compatible version: 0.4.2). Export with the following options enabled: Apply Modifiers, Export NiSkinData, Preserve Bone Roll, Export Vertex Colors.
+Scale: All mesh geometry must be exported at 1.0 Blender units = 1.0 Starfield game unit. Do not apply scale corrections post-export; correct in Blender prior to export.
+WARNING — Bone Naming
+
+Bone names are case-sensitive in Starfield's behavior graph system. Use the exact names specified in Section 2.2. Deviations (e.g., tendril_L_01 vs. Tendril_L_01) will cause animation graph lookups to fail silently, producing T-pose lockups on the affected mesh partition.
+
+Section 03
+
+3. Tendril Limb System
+3.1 Physical Description
+The Myconidra Predatrix possesses eight tendrils in total — four on each lateral side of the body, attached at staggered points along the mid-spine. Each tendril ranges from 1.2 meters (anterior-most, Tendril_L/R_01) to 2.4 meters (posterior-most, Tendril_L/R_04) in length, with a smooth taper from a thick, muscular root (approximately 12 cm diameter) to a needle-fine tip (approximately 2 mm). The outer surface is a dark, chitinous material with an iridescent quality — dark grey-green in ambient light, revealing bioluminescent blue-green veining under low-light conditions. Each tendril tip houses a hardened, hollow spore-thorn sac (see Section 4).
+
+3.2 Tendril Behavior Modes
+Mode	Trigger Condition	Description	Animation State
+Idle Drift	Out of combat; not alerted	Slow, ambient sway driven by Havok bone physics simulation. Tendrils move in gentle, asynchronous arcs — no two tendrils move in phase. Wind/physics bone simulation active.	IdleDrift
+Alert Spread	Threat detected; entering alerted state	All tendrils fan outward 90° from resting position over 0.4 seconds. Bioluminescence brightens. Physics simulation overridden by keyed animation during spread, then re-enabled.	AlertSpread
+Strike Extension	Player/target within 200–600 unit range	Single or paired tendrils thrust forward at high speed. Strike arc covers a 60° forward cone. Each strike takes 0.15 seconds from initiation to full extension.	StrikeLeft, StrikeRight, StrikeDual
+Sensory Probe	Random (30–90 sec interval) or on entering new area	One or two tendrils lower to touch ground/surface. Tips make contact, pause for 1–2 seconds (detecting vibration/chemical signals), then retract. Plays subtle vibration particle at contact point.	SensoryProbe
+Retract All	Player death; creature Sated; specific scripted events	All tendrils draw back close to body. Bioluminescence dims. Creature assumes compact, low-threat posture.	RetractAll
+Feeding Coil	Prey incapacitated; feeding animation active	Rear tendrils (L/R_03 and L/R_04) coil loosely around prey body. Front tendrils assist maw positioning. Full-body animation; physics disabled on all tendrils during coil.	FeedingCoil
+3.3 Animation State Machine — Full State List
+State ID	Type	Duration	Transition To
+IdleDrift	Looping physics-driven	Continuous	AlertSpread, SensoryProbe, FeedingCoil
+AlertSpread	One-shot keyed	0.4 sec	StrikeLeft, StrikeRight, StrikeDual, SensoryProbe
+StrikeLeft	One-shot keyed	0.15 sec extend + 0.3 sec retract	AlertSpread, StrikeRight, StrikeDual
+StrikeRight	One-shot keyed	0.15 sec extend + 0.3 sec retract	AlertSpread, StrikeLeft, StrikeDual
+StrikeDual	One-shot keyed	0.15 sec extend + 0.35 sec retract	AlertSpread, RetractAll
+SensoryProbe	One-shot keyed + hold	0.8 sec lower + 1–2 sec hold + 0.6 sec raise	IdleDrift, AlertSpread
+RetractAll	One-shot keyed	0.6 sec	IdleDrift
+FeedingCoil	One-shot keyed	4.0 sec (see Section 5)	RetractAll → IdleDrift
+3.4 Physics Simulation Parameters
+Tendril physics simulation is implemented using Havok-compatible bone physics chains. The following parameters should be applied to all 8 tendril bone chains via the NIF's NiStringExtraData physics configuration block:
+
+Parameter	Value	Notes
+Spring Constant	0.4	Low — allows significant sway; increases perceived organic mass
+Damping	0.7	High damping prevents oscillation overshoot; tendrils settle quickly after perturbation
+Max Angular Velocity	3.2 rad/sec	Caps physics-driven rotation speed; prevents clipping through body mesh
+Collision Shape	Capsule, per-bone	Radius 0.06 units at root, 0.01 at tip; collision against terrain and world geometry only
+Physics Override on Keyed Anim	Blend out: 0.1 sec	Physics disabled during keyed animations; blend-out prevents snap discontinuities
+3.5 Skin Weighting Guide
+Each tendril mesh should be skinned to its corresponding bone chain with the following weight distribution pattern, applied consistently across all 8 tendrils:
+
+Root segment (0–20% of tendril length): 100% weight to root bone (Tendril_L/R_0X). No blending — rigid attachment to body.
+Lower-mid segment (20–45% of length): Gradient blend from 100% root → 0%, with TendrilMid_L/R_0X child bone picking up from 0% → 100% across this range.
+Upper-mid segment (45–70% of length): 100% weight to mid bone; transition begins again toward tip child bone.
+Tip segment (70–100% of length): Blend from mid bone (100% → 0%) to terminal tip bone (TendrilTip_L/R_0X, 0% → 100%). Tip = 100% terminal bone weight at outermost vertex ring.
+TIP — Blender Weight Paint Workflow
+
+Use Blender's Automatic Weights as a starting point, then hand-correct the root and tip segments. Avoid gradient discontinuities at the 45% and 70% transition points — these produce kinking artifacts under high-angle physics deformation. Use Smooth Weights brush (strength 0.3, radius 12px) to blend transitions.
+
+3.6 Tendril Texture Specifications
+Texture File	Type	Resolution	Description
+MyconidraT_Tendril_D.dds	Diffuse (albedo)	2048×2048	Dark grey-green chitinous base; lighter veining channels running lengthwise; tip darkens to near-black
+MyconidraT_Tendril_N.dds	Normal map	2048×2048	Surface micro-texture: segmented chitin plates, raised vein ridges, subtle surface porosity near tip
+MyconidraT_Tendril_G.dds	Glow (emissive)	2048×2048	Bioluminescent blue-green (#00e5cc equivalent) veining along full length; glow intensity masks to vein channels only; tip sac region has secondary amber (#ffaa00 equivalent) glow when charged
+All textures should be exported as BC7 (DXT10) compressed DDS with full mip-chain generated. Glow texture requires emissive material flag set in the mesh's BSLightingShaderProperty; emissive multiply value: 1.8 in idle state, scalable up to 3.2 via material animation during AlertSpread.
+
+Section 04
+
+4. Thorn Attack Mechanics
+4.1 Biological Description
+The Myconidra Predatrix is capable of launching hardened spore-thorns from hollow sacs located at the tip of each tendril. These thorns are biologically grown structures — mineralized fungal filament cores encased in a crystallized chitin shell — which accumulate within the tip sac over a regen period of 90 in-game seconds per thorn. At full charge, the sac contains 3 thorns, expelled by a rapid muscular contraction that achieves muzzle-equivalent velocities exceeding 2,200 units/sec.
+
+4.2 Projectile Form Definition
+The thorn projectile must be defined as a new Projectile form in xEdit or the Creation Kit. Use the following specifications:
+
+Form Property	Value
+Form ID / Editor ID	ThornProjectile_Myconidra
+Projectile Type	Arrow/Bolt (ballistic arc type)
+Speed	2200 units/sec
+Range (max)	1800 units
+Gravity	0.3 (moderate arc; compensate aim-up slightly at range)
+Explosion Radius	60 units (on impact; triggers contact poison splash)
+Collision Layer	L_PROJECTILE
+Model NIF	Creatures/Myconidra/Projectiles/ThornProjectile.nif
+Light (in-flight)	Dim blue-green point light, radius 40 units, intensity 0.4
+4.3 Damage & Status Effects
+Damage Component	Value	Type	Notes
+Impact Damage	18	Poison	Applied on projectile contact
+Bleed DoT	5 per second × 8 seconds (40 total)	Bleed	Applied as MagicEffect on hit; stacks up to 3 times
+Armor Penetration	12%	Passive	Set via ProjectilePenetration float on form; bypasses physical armor
+Movement Slow	-20% movement speed	Slow effect (MagicEffect)	Magnitude 20, Duration 4 sec; does not stack with itself
+4.4 Thorn Volley Parameters
+Thorns per volley: 3 projectiles fired in a single attack
+Spread cone: 15° arc (each thorn offset ±7.5° laterally from center aim vector)
+Fire interval: 0.08 seconds between each thorn within a volley (rapid burst feel)
+Volley cooldown: 6 seconds between volleys
+Minimum fire range: 200 units (creature will not use thorn volley in pure melee range; prefers Maw/Tendril Strike)
+Maximum fire range: 1800 units (matches projectile range cap)
+Preferred engagement range: 200–800 units (see AI Behavior Tree, Section 6)
+4.5 Visual & Hit Effects
+Effect	Asset ID	Description
+Impact particle	ThornsImpact_FX	Wet organic splatter; green-black fluid burst; short-lived spore mist puff radius 30 units
+Impact decal	ThornsWet_Decal	Translucent wet splatter decal on hit surface; fades over 30 seconds
+HUD DoT indicator	Native Poison/Bleed effect icon	Use existing Starfield Poison effect HUD icon; append Bleed indicator via MagicEffect flags
+Screen Slow VFX	Native Slow shader + optional edge vignette	Subtle green-tinted edge vignette recommended via ImageSpaceModifier when Slow effect is active
+4.6 Player Counter-Play Design
+Energy weapon intercept: Thorns in flight have a small collision volume (L_PROJECTILE layer, 4-unit radius). Energy weapon projectiles that intersect this volume will destroy the thorn mid-air. Ballistic weapons will not intercept reliably (ricochet only).
+Shield block: Active personal shield (any tier) fully absorbs thorn impact damage and prevents status effects for that projectile. Shield energy cost on thorn absorption: 12 units per thorn.
+Evasion window: Thorn speed of 2200 units/sec gives the player approximately 0.36 seconds of dodge window at maximum range — tight but achievable with skill rank 3 Evasion perk active.
+Environmental intercept: Thorns collide with world geometry and other actors; using cover is the primary intended counter-play in open environments.
+Lore Note — Thorn Regeneration
+
+Thorns are biologically grown structures within the tip sacs of each tendril. A fresh thorn crystallizes over approximately 90 in-game seconds. In combat, the creature prioritizes the two most-charged tendrils for volley fire, alternating sides to maintain near-continuous fire potential during extended engagements. This biological recharge mechanic is purely lore — the 6-second volley cooldown represents the creature's behavioral fire discipline, not a hard biological cap.
+
+Section 05
+
+5. Maw Design
+5.1 Anatomical Description
+The maw of the Myconidra Predatrix is located centrally on the forward face of the body, flush with the creature's front-facing surface when closed. In its resting state, it appears as a subtle cruciform seam — four faint lines radiating from a central point, almost invisible against the textured hide. When triggered, the four chitinous Maw Petals (bone-driven segments Maw_Petal_01 through Maw_Petal_04) fold radially outward and back, each rotating approximately 140 degrees on its hinge axis over a 0.6-second opening animation. The full-open state exposes a circular orifice approximately 80 cm in diameter, ringed by multiple concentric rows of inward-curving micro-teeth (2–4 cm, backward-angled to prevent prey escape) and lined entirely in a bioluminescent mucous membrane that shifts from blue-green (idle/neutral) to amber-gold during active feeding or threat display.
+
+At the center of the open maw cavity, a single tongue-tendril — thicker, more muscular, and more heavily vascularized than the lateral tendrils — extends outward up to 1.8 meters. This organ is used to chemically sense nearby prey, to grip and draw prey inward, and to deliver a secondary injection of digestive enzymes on sustained contact.
+
+5.2 Maw Opening Animation
+Parameter	Value
+Petal rotation arc	140° per petal, radial outward fold
+Opening duration	0.6 seconds (smooth ease-in, sharp ease-out at full-open)
+Closing duration	0.35 seconds (snap-close on bite contact)
+Sound cue on open	MawOpen_SFX — wet, organic, multi-layer: low wet suction click + mid-frequency cartilage creak + high-frequency chitinous crack at full-open
+Sound cue idle (maw open)	Subsonic low rumble loop (40–80 Hz range) + slow breathing wet cycle
+Sound cue threat display	High-pitched shriek (1800–3200 Hz sweep) at full-open; intended as player startle stimulus
+5.3 Bite Attack Mechanics
+Property	Value	Notes
+Physical Damage	45	On maw contact; bypasses energy shields (physical type)
+Poison Damage	20	Delivered via tongue-tendril enzyme contact simultaneously with bite
+Grab Effect	Stagger / Grabbed package, 2 sec duration	Applied on hit; player cannot move or attack; cancels on player death or creature hit interrupt
+Grab Escape	Button prompt (QTE), 2 presses within 2 sec	Implement via Papyrus OnHit + timer; escape success ends grab early; failure allows feeding animation to begin
+Bite Cooldown	5 seconds	Creature returns to AlertSpread or ThornVolley between bites
+Minimum range	≤ 200 units (melee range only)	Creature must close to contact range before initiating MawBite
+5.4 Feeding Animation & Sequence
+When prey is fully incapacitated (health at or below 0, or grab not escaped within 2 seconds), the creature initiates the full feeding sequence:
+
+Maw fully open (0.6 sec); rear tendrils begin FeedingCoil around prey body simultaneously.
+Tongue-tendril extends fully and wraps around prey torso (0.8 sec).
+Prey is drawn forward into maw opening (0.6 sec translation via Papyrus forced move or constraint).
+Maw closes partially around prey (snap-close, 0.35 sec); FeedingCoil reaches maximum coil at this point.
+Sustained feeding hold: 2.0 seconds; dorsal cap glow intensifies to maximum amber; SporeBreath_FX emitting from maw center throughout.
+Maw releases, snaps fully open then closed in one rapid cycle; prey body drops; feeding event complete. Total: approximately 4.0 seconds.
+5.5 Maw Visual Effects
+Effect Asset	Description	Trigger Condition
+SporeBreath_FX	Slow-rising spore mist emitter; pale blue-green; particle lifetime 3 sec; radius 80 units from emitter origin at maw center	Active whenever maw is open >50% rotation
+Mucous emissive layer	Interior maw mesh material uses emissive layer at 2.2 multiplier; blue-green → amber shift driven by a MaterialSwap triggered by FeedingCycle state change	State-driven; amber in feeding/combat, blue-green in idle-open
+Micro-tooth glint	High-specular material on tooth geometry (specular power 180); creates sharp glint highlights under any light source	Always active on tooth mesh partition
+5.6 Sound Design Summary
+Idle (maw closed): Low subsonic rumble loop — creature is "breathing" through lateral gill membranes on the cap.
+Maw opening: Wet multi-layer click-creak-crack sequence (MawOpen_SFX).
+Full-open threat display: High-pitched shriek sweep — audible at up to 2500 units distance.
+Feeding hold: Slow, rhythmic wet compression sound — subtle, unsettling.
+Maw close: Sharp wet snap — short duration, high impact.
+Section 06
+
+6. AI Behavior Tree
+6.1 Engine Context
+Starfield's AI runs on Bethesda's hybrid Behavior Graph / Papyrus system. High-frequency decisions (animation state selection, attack timing, locomotion) are handled by the Behavior Graph (Havok Behavior-compatible .hkx files). Lower-frequency decisions (patrol routing, hunger state logic, spawn triggers) are managed via Papyrus scripts attached to the creature's base Actor form. The behavior tree described below maps to this hybrid architecture — Behavior Graph nodes are marked [BG] and Papyrus-driven logic is marked [PP].
+
+6.2 Behavior Tree — Node Structure
+ROOT: Selector
+│
+├── [BG] Sequence: IsDead?
+│     ├── Condition: ActorIsDead == TRUE
+│     ├── Action: PlayDeathAnimation (DeathFall_Myconidra)
+│     └── Action: EnableRagdoll → DisableAI
+│
+├── [BG+PP] Sequence: IsInCombat?
+│     ├── Condition: CombatState == InCombat
+│     └── Selector (Combat Logic):
+│           │
+│           ├── [BG] Sequence: MeleeRange (target ≤ 200 units)
+│           │     ├── Selector:
+│           │     │     ├── Action: MawBiteAttack (cooldown 5s)
+│           │     │     └── Action: TendrilStrike L/R/Dual (cooldown 3s)
+│           │     └── Action: ApplyGrabEffect (on MawBite hit)
+│           │
+│           ├── [BG] Sequence: MidRange (200–800 units)
+│           │     ├── Action: ThornVolleyAttack (cooldown 6s)
+│           │     └── Action: Advance (move toward target at combat speed)
+│           │
+│           └── [PP] Sequence: LongRange (> 800 units)
+│                 ├── Action: CallAlert → SpawnMyconidra (if reserve available)
+│                 └── Action: ChargePath (pathfind and close distance)
+│
+├── [PP] Sequence: IsAlerted (not in combat)
+│     ├── Action: AlertSpreadTendrils (animation state)
+│     ├── Action: SensoryProbe (2× at alert entry)
+│     ├── Action: MoveToLastKnownPosition
+│     ├── Action: SearchTimer (15 seconds wandering)
+│     └── Action: ReturnToIdle (if no threat found)
+│
+├── [PP] Sequence: IsHungry (FeedCycleTimer > 120 min)
+│     ├── Condition: GM_MyconidraFeedTimer > 7200 (120 min in sec)
+│     ├── Action: PatrolToFeedZone (nearest navmesh-flagged prey area)
+│     ├── Action: StalkNearestPrey (reduced speed, tendrils RetractAll for stealth)
+│     └── Action: InitiateCombat (on prey detected ≤ 400 units)
+│
+└── [PP] Sequence: Default Idle
+      ├── Action: PlayIdleDrift (looping animation)
+      ├── Action: WanderInRadius (radius 600 units, navmesh)
+      └── Action: PlaySensoryProbe (random interval 30–90 sec)
+6.3 Cooldown Summary Table
+Attack / Action	Cooldown	Implementation
+TendrilStrike (any)	3 seconds	Behavior Graph cooldown node on strike branch
+ThornVolleyAttack	6 seconds	Behavior Graph cooldown node on volley branch
+MawBiteAttack	5 seconds	Behavior Graph cooldown node; Papyrus grab timer runs concurrently
+CallAlert (spawn helper)	60 seconds (per combat session)	Papyrus; once per encounter unless creature flees and re-enters combat
+6.4 Papyrus Scripting Hooks
+The following Papyrus events must be implemented in MyconidraAI.psc, attached to the creature's base Actor form:
+
+OnHit: Check if source is energy weapon → trigger SporeBurstDefensive_FX (small reactive spore cloud, 100-unit radius); check poison resistance and apply MagicEffect chain for thorn Bleed/Slow.
+OnDeath: Spawn 3 SporeCluster objects at creature location; play DeathSporeBurst_FX; if FeedTimer was active, reset all associated globals; disable feeding animation.
+OnCombatStateChange: When transitioning InCombat → OutOfCombat, trigger RetractAll animation and reset bioluminescence to idle blue-green state via MaterialSwap call.
+OnLoad: Initialize GM_MyconidraFeedTimer if not already set; verify HungerState ActorValue is within valid range (0–3); register for TESHitEvent via SFSE bridge.
+OnActivate (on egg sac): If player activates MyconidraEggSac_Activator, trigger hatch sequence or destruction sequence based on action taken.
+Section 07
+
+7. Feeding Cycle
+7.1 Cycle Overview
+The Myconidra Predatrix operates on a biological feeding cycle tracked via a dedicated global variable: GM_MyconidraFeedTimer. This timer increments in real in-game minutes and drives the creature's hunger state, behavioral aggression scaling, and reproductive event triggering. The full cycle from post-feed to Starving state spans 480 in-game minutes (equivalent to 8 hours real time at Starfield's default timescale of 1:20).
+
+7.2 Hunger States
+Hunger State	Timer Range (in-game min)	HungerState AV Value	Behavioral Changes
+Sated	0 – 120 min post-feed	0	Passive; ignores player unless attacked; patrol radius 300 units; tendrils in RetractAll posture; cap glow dim
+Hungry	120 – 360 min	1	Active patrol; patrol radius increases to 800 units; will stalk nearby prey; initiates combat if prey within 400 units; cap glow normal intensity
+Starving	360 – 480 min	2	Aggressive; initiates combat without provocation at up to 600-unit detection radius; +15% damage on all attacks; +10% movement speed; cap glow at maximum amber-red; will not break off combat
+7.3 Feeding Event Sequence
+Prey health reaches 0 OR grab QTE fails → feeding animation initiates (4.0 sec, see Section 5.4).
+On FeedingCoil animation end: GM_MyconidraFeedTimer resets to 0; HungerState AV sets to 0 (Sated).
+Three SporeCluster items spawn at prey body location — function as both environmental loot and proximity hazard (contact applies minor Poison 5 damage).
+Dorsal cap releases SporeBurst_FX: particle cloud in 300-unit radius, duration 12 seconds.
+Spore cloud applies Hallucination Effect to player if within radius: ImageSpaceModifier activates screen distortion shader (wavy/chromatic aberration), duration 10 seconds. Effect is flagged as non-lethal and non-stackable.
+Consecutive Feed Tracking: A second global GM_MyconidraConsecFeeds increments by 1. If value reaches 3, reproduction event triggers (see Section 7.4).
+7.4 Spore Propagation & Reproduction
+Event	Trigger Condition	Implementation
+Spore cloud release	Any successful feed completion	SporeBurst_FX via Spore_Emitter bone; 300-unit radius; 12-sec particle lifetime
+Hallucination effect	Player within 300 units of spore cloud	MagicEffect with ImageSpaceModifier; 10-sec duration; HUD flicker option recommended
+Egg sac deposition	3 consecutive successful feeds (GM_MyconidraConsecFeeds == 3)	Spawn MyconidraEggSac_Activator at a navmesh point 200–400 units from creature current position; reset GM_MyconidraConsecFeeds to 0
+Egg hatch	720 in-game minutes after egg sac spawned, if undisturbed	Papyrus timer on egg sac activator; spawn 1 juvenile Myconidra (scaled-down actor variant, 60% base stats) on hatch; play hatch FX and SFX
+Egg destruction	Player attacks egg sac or applies fire/energy damage	EggSac has 40 HP; on destruction play EggDestroy_FX; no creature spawns; GM_MyconidraConsecFeeds unaffected
+Section 08
+
+8. Planetary Environment & Lore Integration
+8.1 Primary Habitat Planets
+Planet	System	Biome Type	Notes
+Voss	Olympus System	High-humidity cave networks; surface fungal scrubland	Vanilla Starfield planet; creature is placed in cave interior cells; surface spawns rare
+Hyla II	Hyla System	Humid cave biomes; dense underground moisture layers	Vanilla Starfield planet; primary recommended spawn zone for early player encounters
+Kethara Prime	Kethara System (mod-added)	Dense fungal canopy; swamp floor; 1.3G gravity; 78% surface humidity	Custom planet added by this mod; requires planetary biome cell definitions and custom terrain texture set (see environmental interaction notes)
+8.2 Environmental Interactions
+High-humidity bonus: In cells flagged with the ENV_HighHumidity keyword (applied to qualifying cave and swamp biome cells), the creature regenerates 3 HP/sec. This is implemented via a looping MagicEffect with RestoreHealth magnitude 3, applied while the keyword condition is met.
+Dry biome penalty: In cells flagged ENV_Arid or ENV_Desert, the creature takes 2 HP/sec dehydration damage (implemented as a reverse-RestoreHealth MagicEffect) and the Hungry hunger state threshold is reduced — Hungry state onset triggers at 80 minutes post-feed instead of 120, accelerating aggression.
+Tendril moisture conduction: In high-humidity environments, tendrils visibly bead with condensed moisture — achieved via a wet-surface vertex shader flag and an ambient drip particle effect at tendril mid-points (enabled by ENV_HighHumidity keyword check in Papyrus on cell load).
+Rain interaction: On planets with active precipitation weather systems, creature HP regeneration doubles to 6 HP/sec; tendrils display enhanced bioluminescence (emissive multiplier raised to 2.8 from 1.8).
+Terrain fungal propagation: After the creature has inhabited a cell for 3 or more in-game days (CellInhabitTimer tracked via Papyrus CellChange script), a CellChange script triggers a terrain texture swap on a 400-unit radius — replacing the base terrain texture layer with the MyconidraFungalGrowth_TEX texture set, simulating fungal expansion from the creature's spore emissions.
+8.3 Bioluminescent Signaling States
+Behavioral State	Cap Glow Color	Cap Glow Intensity	Tendril Glow
+Idle / Sated	Blue-green (#00c8b4 equiv.)	0.8 (dim ambient pulse)	Low, slow pulse (1.2 sec cycle)
+Alerted (not in combat)	Blue-green, intensifying	1.6 (sharp pulse)	Medium; AlertSpread animation active
+Active Combat	Shifting blue-green → amber (#ffaa00 equiv.)	2.4 (sustained bright)	High; rapid flickering during strikes
+Feeding	Deep amber-gold (#ff8800 equiv.)	3.2 (maximum; visible at 600 units)	Maximum; coil tendril tips glow at full emissive
+Ambush Stealth (Stalking)	Near-dark — 5% of idle intensity	0.04 (practically invisible)	Off; bioluminescence fully suppressed
+Starving State	Amber-red (#ff4400 equiv.); rapid pulse	2.8 (constant, no dimming)	High; continuous fast flicker
+8.4 Ecological Role
+The Myconidra Predatrix occupies the role of apex decomposer-predator in its native ecosystems — simultaneously hunting live prey and accelerating the decomposition of organic matter through enzymatic and spore-based mechanisms. Its presence in a biome cell measurably suppresses prey species populations while accelerating fungal terrain coverage, creating a self-reinforcing habitat modification loop. Ecologically, this makes eradication campaigns difficult: removing the creature stalls fungal growth temporarily, but residual spore deposits continue the terrain conversion process for weeks of in-game time.
+
+8.5 Lore Integration
+"Specimen Designation: MYC-7 (informal: 'Subject Thornmaw'). Preliminary mycelial signal analysis confirms electrochemical gradient communication between individuals within approximately 600 meters. Whether this constitutes a true hive-mind or merely a shared chemical alarm system remains under investigation. Recommend immediate funding extension. — Dr. Avra Solenne, UC Xenobiology Division, Voss Station"
+UC Xenobiologist Field Notes: A readable note (ReadableNote_MyconidraFieldLog) should be placed near primary creature spawns; it details the above observations and theorizes on the mycelial communication network. This note is the primary in-world exposition delivery mechanism.
+Freestar Rangers Bestiary Entry: Freestar Rangers' bestiary (accessible via a mod-added terminal) flags the Myconidra Predatrix as a Tier 4 threat — their highest standard field warning level. Entry describes thorn attack patterns and recommends energy weapons and cover-based engagement.
+Ryujin Industries Hook (optional quest): An optional quest thread (Quest_RyujinThornPatent) can be implemented in which the player is approached by a Ryujin Industries contact seeking to acquire live Thorn Sac Glands for pharmaceutical synthesis research. This quest provides an alternate motivation for hunting the creature and introduces a moral choice regarding corporate biopiracy of alien organisms.
+Section 09
+
+9. SFSE Implementation Details
+9.1 Plugin Architecture Overview
+Component	Type	Filename	Purpose
+Native Plugin	SFSE co-save .dll	MyconidraCreature.dll	Core SFSE hooks; form injection; event sinks; native↔Papyrus bridging
+Papyrus Script Pack	Compiled .pex files	MyconidraFeedCycle.pex, MyconidraAI.pex, MyconidraEggSac.pex	Feeding cycle logic; AI state hooks; egg sac lifecycle management
+Plugin Data File	.esm / .esp (ESL-flagged)	MyconidraCreature.esm	Form definitions: Actor, Projectile, MagicEffects, Leveled Lists, Activators, Notes
+MCM Config	JSON + Papyrus MCM script	MyconidraConfig.json, MyconidraMenuScript.pex	Debug mode toggle; feed timer overlay; hunger state display
+9.2 SFSE Version & Dependencies
+Required SFSE version: 2.1.0 or later
+Plugin interface version: Target SFSE PluginInfo version 1; set SKSEPlugin_Query / SFSEPlugin_Load entry points accordingly.
+Runtime target: Starfield runtime 1.11.36 or later (validate via SFSE::GetPluginInfo runtime version check at load time).
+Hard dependencies: SFSE 2.1.0+. No other hard dependencies.
+Soft dependencies (recommended): StarfieldTerrainOverhaul (for terrain texture swap compatibility), BetterCreatureAI (for improved navmesh pathing in cave cells), NG+ Bestiary Framework (for automatic bestiary entry registration).
+9.3 Plugin Registration & Messaging Interface
+The plugin uses SFSE's messaging interface to register for the following game events. All registration occurs in the SFSEPlugin_Load function:
+
+PostLoadGame: On save game load — reinitialize GM_MyconidraFeedTimer from co-save data; verify per-creature instance state; re-register TESHitEvent sinks for any active Myconidra actors in the loaded cell(s).
+NewGame: On new game start — set GM_MyconidraFeedTimer to 0; set GM_MyconidraConsecFeeds to 0; initialize all actor value defaults.
+SaveGame (pre-save hook): Serialize per-creature instance state (hunger level, consecutive feed count, individual tendril charge values) to co-save data structure.
+DataLoaded: Inject ThornProjectile_Myconidra and SporeCluster forms into the Data Handler; register custom Actor Values for HungerState if not already present in the ESM.
+9.4 Key SFSE APIs
+API	Usage in this Mod
+BSScript::IVirtualMachine	Papyrus↔native bridging for feeding cycle event callbacks; used to call Papyrus functions from native code when TESHitEvent fires on a thorn-hit actor
+ActorValueOwner::GetActorValue / SetActorValue	Read and write HungerState custom AV on Myconidra actor instances; also used to apply and remove the Slow effect AV modifier on player-hit
+BSTEventSink<TESHitEvent>	Intercepts all hit events where the hitter is a Myconidra actor; routes to thorn impact handler for poison application and Slow effect; also intercepts player energy-weapon hits on thorn projectiles for mid-air destruction logic
+BGSDefaultObjectManager	Runtime projectile and SporeCluster form injection without requiring a master .esm dependency; enables loose-load compatibility for players with large mod lists
+TESDataHandler	Used alongside BGSDefaultObjectManager for form lookup and registration during DataLoaded event; also used to query cell keywords (ENV_HighHumidity, ENV_Arid) at runtime
+GameTimeManager	Queried by Papyrus on a polling timer (every 60 real seconds) to advance GM_MyconidraFeedTimer in proportion to current in-game timescale
+9.5 Papyrus Script: MyconidraFeedCycle.psc
+This script is attached to the Myconidra Predatrix's base Actor form. Key properties and functions:
+
+Scriptname MyconidraFeedCycle extends Actor
+
+; === Properties ===
+GlobalVariable Property FeedTimerGlobal Auto       ; GM_MyconidraFeedTimer
+GlobalVariable Property ConsecFeedsGlobal Auto     ; GM_MyconidraConsecFeeds
+ActorValue Property HungerStateAV Auto             ; Custom AV: 0=Sated, 1=Hungry, 2=Starving
+LeveledItem Property SporeClusterLoot Auto         ; SporeCluster leveled item list
+Activator Property EggSacActivator Auto            ; MyconidraEggSac_Activator base form
+VisualEffect Property SporeBurstFX Auto            ; SporeBurst_FX visual effect
+MagicEffect Property HallucinationEffect Auto      ; Screen distortion effect
+Float Property FeedCycleLength = 28800.0 Auto      ; 480 min * 60 sec = 28800 sec
+Float Property HungryThreshold = 7200.0 Auto       ; 120 min in seconds
+Float Property StarvingThreshold = 21600.0 Auto    ; 360 min in seconds
+
+; === Events ===
+Event OnInit()
+    RegisterForUpdateGameTime(0.0167)  ; Poll every ~1 in-game minute
+EndEvent
+
+Event OnUpdateGameTime()
+    UpdateHungerState()
+    RegisterForUpdateGameTime(0.0167)
+EndEvent
+
+Function UpdateHungerState()
+    Float timer = FeedTimerGlobal.GetValue()
+    If timer < HungryThreshold
+        SetActorValue(HungerStateAV, 0)   ; Sated
+    ElseIf timer < StarvingThreshold
+        SetActorValue(HungerStateAV, 1)   ; Hungry
+    Else
+        SetActorValue(HungerStateAV, 2)   ; Starving
+    EndIf
+EndFunction
+
+Function OnFeedingComplete()
+    FeedTimerGlobal.SetValue(0.0)
+    SetActorValue(HungerStateAV, 0)
+    SpawnSporeCluster()
+    CheckReproduction()
+    PlayVisualEffect(SporeBurstFX, 12.0)
+EndFunction
+
+Function SpawnSporeCluster()
+    ; Spawn 3 SporeCluster items at prey body location
+    PlaceAtMe(SporeClusterLoot, 3)
+    ; Apply Hallucination to player if within 300 units
+    Actor player = Game.GetPlayer()
+    If (player.GetDistance(Self) <= 300.0)
+        player.AddSpell(HallucinationEffect)
+    EndIf
+EndFunction
+
+Function CheckReproduction()
+    Float conseq = ConsecFeedsGlobal.GetValue()
+    ConsecFeedsGlobal.SetValue(conseq + 1.0)
+    If (conseq + 1.0) >= 3.0
+        PlaceAtMe(EggSacActivator, 1)
+        ConsecFeedsGlobal.SetValue(0.0)
+    EndIf
+EndFunction
+9.6 Load Order & Compatibility
+Consideration	Guidance
+Load position	Load after any terrain overhaul mods to ensure cell keyword injection does not conflict with terrain texture assignments
+ESL compatibility	Flag as ESL if total new form count remains below 2,048; this is strongly recommended to minimize load order slot usage
+Known conflicts	No known conflicts with base game as of Starfield 1.11.36; potential conflict with mods that replace AlienQuadrupedB_Skeleton.nif — check for NIF overrides
+Terrain overhaul mods	Place MyconidraCreature.esm after StarfieldTerrainOverhaul.esm in load order; MyconidraFungalGrowth_TEX uses a separate texture layer slot and should not conflict
+Save game safety	Co-save data ensures clean removal: disable all active Myconidra actors before uninstalling; run the provided cleanup script (MyconidraCleanup.psc) to remove all globals and actor values from existing save
+9.7 Debug Mode & MCM Options
+When debug mode is enabled via the Mod Configuration Menu (MCM), the following overlays and tools become available during gameplay:
+
+Feed Timer HUD Overlay: Displays current GM_MyconidraFeedTimer value in seconds and as a percentage of the 480-minute cycle; shown in the top-right HUD corner as a small text widget.
+Hunger State Indicator: Displays current HungerState AV value (0/1/2) and corresponding label (Sated/Hungry/Starving) for all Myconidra actors within 2000 units of the player, as floating text above each actor.
+Thorn Charge Display: Shows individual tendril charge state (0–3 thorns available) as a per-tendril counter displayed on the nearest active Myconidra actor.
+Console Commands (debug build only): myco.resetfeed — resets GM_MyconidraFeedTimer to 0 for all active instances. myco.setstate [0/1/2] — forces hunger state. myco.spawnegg — immediately triggers egg sac deposition regardless of consecutive feed count.
+IMPORTANT — Pre-Release Checklist
+
+Before public release of v1.0, verify the following: (1) All 9 tendril bone names validated against behavior graph .hkx file node references. (2) ThornProjectile_Myconidra form injection confirmed on a clean save with no prior mod data. (3) GM_MyconidraFeedTimer serialization tested across save/load cycle. (4) Egg sac hatch timer tested at both default and modified timescale settings. (5) Environmental keyword checks verified in all three primary habitat cells (Voss cave, Hyla II cave, Kethara Prime surface). (6) ESL flag confirmed with form count audit. (7) MCM debug mode fully disabled in release build — strip debug console commands from release .pex compilation.

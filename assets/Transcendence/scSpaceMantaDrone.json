@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceMantaDrone",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaDrone.glb",
+  "bytes": 6769044,
+  "starfield": {
+    "stem": "hull_scSpaceMantaDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceMantaDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceMantaDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaDrone_rough.dds"
+    ],
+    "diameter": 4.8,
+    "installedUtc": "2026-09-04T06:57:08.805265+00:00"
+  }
+}

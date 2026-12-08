@@ -1,0 +1,26 @@
+{
+  "id": "scVoidShark",
+  "sourceJob": "scVoidShark",
+  "bytes": 5118904,
+  "ref": "scVoidShark_trellis_ref.png",
+  "generatedUtc": "2026-09-01T03:18:01.152867+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidShark.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidShark.glb",
+  "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\void_shark_concept.png",
+  "starfield": {
+    "stem": "hull_scVoidShark",
+    "nif": "Meshes/ArcaneConduit/hull_scVoidShark.nif",
+    "material": "Materials/ArcaneConduit/hull_scVoidShark.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scVoidShark_color.dds",
+      "Textures/ArcaneConduit/hull_scVoidShark_normal.dds",
+      "Textures/ArcaneConduit/hull_scVoidShark_rough.dds"
+    ],
+    "diameter": 24.0,
+    "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+  },
+  "consumers": [
+    "Transcendence: Blender 120-facing spritesheet (2.5D)",
+    "Starfield ArcaneConduit: in-game NIF + BC7 DDS + .mat"
+  ]
+}

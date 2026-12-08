@@ -1,0 +1,30 @@
+{
+  "id": "scSpaceShark_wall_rib",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_wall_rib",
+  "bytes": 4505516,
+  "ref": "scSpaceShark_wall_rib_trellis_ref.png",
+  "generatedUtc": "2026-11-12T03:38:53.627922+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_wall_rib.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_wall_rib",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_rough.dds"
+    ],
+    "sizeM": 2.3,
+    "anchor": "base",
+    "dimensionsM": [
+      0.571,
+      1.792,
+      2.365
+    ],
+    "tris": 16998,
+    "stagedUtc": "2026-11-12T03:46:05.203212+00:00"
+  }
+}

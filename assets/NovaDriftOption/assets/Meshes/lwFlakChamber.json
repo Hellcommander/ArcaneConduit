@@ -1,0 +1,18 @@
+{
+  "id": "lwFlakChamber",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwFlakChamber.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwFlakChamber.glb",
+  "bytes": 8482592,
+  "starfield": {
+    "stem": "lwFlakChamber",
+    "nif": "Meshes/ArcaneConduit/lwFlakChamber.nif",
+    "material": "Materials/ArcaneConduit/lwFlakChamber.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwFlakChamber_color.dds",
+      "Textures/ArcaneConduit/lwFlakChamber_normal.dds",
+      "Textures/ArcaneConduit/lwFlakChamber_rough.dds"
+    ],
+    "diameter": 1.8,
+    "installedUtc": "2026-09-03T16:38:50.921623+00:00"
+  }
+}

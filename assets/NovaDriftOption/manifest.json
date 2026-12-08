@@ -1,0 +1,472 @@
+{
+  "generated_utc": "2026-09-02T10:54:34.955907+00:00",
+  "option": "nova_drift_living_weapons",
+  "reworkable": true,
+  "export_root": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\assets\\NovaDriftOption",
+  "scope": "living_weapons_shields_mods",
+  "shipsExcluded": [
+    "lwCarrierShip",
+    "lwSentinelShip",
+    "lwViperShip"
+  ],
+  "disclaimer": "Original generated art. Nova Drift is a trademark of its owners; fan inspiration only, not affiliated or endorsed.",
+  "buckets": {
+    "weapons": [
+      "lwBlasterChamber",
+      "lwTorrentChamber",
+      "lwBladeChamber",
+      "lwSwordChamber",
+      "lwDartChamber",
+      "lwFlakChamber",
+      "lwPulseChamber",
+      "lwVortexChamber"
+    ],
+    "shields": [
+      "lwShieldModule",
+      "lwSiphonShieldModule",
+      "lwHaloShield"
+    ],
+    "mods": [
+      "lwFireModule",
+      "lwBladeModule",
+      "lwSwordModule",
+      "lwTierMod",
+      "lwWildMod",
+      "lwESMod"
+    ],
+    "other": [
+      "ptLivingBlaster",
+      "ptLivingTorrent",
+      "lwThermalLanceModule",
+      "ptLivingThermalSpark",
+      "lwRailgunModule",
+      "ptLivingRailgun",
+      "ptLivingRailShrapnel",
+      "lwLeviathanWeapon",
+      "ptDiscordOrb",
+      "ptLivingBlade",
+      "ptLivingSword",
+      "ptLivingBall",
+      "lwLevelFX",
+      "ptLivingDart"
+    ]
+  },
+  "iconAssignmentCount": 107,
+  "counts": {
+    "ids": 31,
+    "with_glb": 12,
+    "with_concept": 23,
+    "with_skins": 12,
+    "with_baked": 12,
+    "with_dds": 12,
+    "with_mat": 12,
+    "with_sound": 12,
+    "extra_concepts": 55
+  },
+  "assets": [
+    {
+      "id": "lwFireModule",
+      "concept": "assets/Concepts/nova_drift_blaster_weapon.png"
+    },
+    {
+      "id": "lwBlasterChamber",
+      "concept": "assets/Concepts/nova_drift_blaster_weapon.png",
+      "glb": "assets/Meshes/lwBlasterChamber.glb",
+      "bytes": 8264992,
+      "skins": [
+        "lwBlasterChamber_diffuse.png",
+        "lwBlasterChamber_emission.png",
+        "lwBlasterChamber_metallic.png",
+        "lwBlasterChamber_metallicgloss.png",
+        "lwBlasterChamber_normal.png",
+        "lwBlasterChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwBlasterChamber_baked.glb",
+      "dds": [
+        "lwBlasterChamber_color.dds",
+        "lwBlasterChamber_emissive.dds",
+        "lwBlasterChamber_normal.dds",
+        "lwBlasterChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwBlasterChamber.mat",
+      "sound": [
+        "nd_lwBlasterChamber_fire.wav",
+        "nd_lwBlasterChamber_idle.wav",
+        "nd_lwBlasterChamber_proximity.wav",
+        "nd_lwBlasterChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "ptLivingBlaster",
+      "concept": "assets/Concepts/nova_drift_blaster_weapon.png"
+    },
+    {
+      "id": "lwTorrentChamber",
+      "concept": "assets/Concepts/nova_drift_torrent_weapon.png",
+      "glb": "assets/Meshes/lwTorrentChamber.glb",
+      "bytes": 7999668,
+      "skins": [
+        "lwTorrentChamber_diffuse.png",
+        "lwTorrentChamber_emission.png",
+        "lwTorrentChamber_metallic.png",
+        "lwTorrentChamber_metallicgloss.png",
+        "lwTorrentChamber_normal.png",
+        "lwTorrentChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwTorrentChamber_baked.glb",
+      "dds": [
+        "lwTorrentChamber_color.dds",
+        "lwTorrentChamber_emissive.dds",
+        "lwTorrentChamber_normal.dds",
+        "lwTorrentChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwTorrentChamber.mat",
+      "sound": [
+        "nd_lwTorrentChamber_fire.wav",
+        "nd_lwTorrentChamber_idle.wav",
+        "nd_lwTorrentChamber_proximity.wav",
+        "nd_lwTorrentChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "ptLivingTorrent",
+      "concept": "assets/Concepts/nova_drift_torrent_weapon.png"
+    },
+    {
+      "id": "lwThermalLanceModule",
+      "concept": "assets/Concepts/nova_drift_thermal_lance_weapon.png",
+      "glb": "assets/Meshes/lwThermalLanceModule.glb",
+      "bytes": 8406700,
+      "skins": [
+        "lwThermalLanceModule_diffuse.png",
+        "lwThermalLanceModule_emission.png",
+        "lwThermalLanceModule_metallic.png",
+        "lwThermalLanceModule_metallicgloss.png",
+        "lwThermalLanceModule_normal.png",
+        "lwThermalLanceModule_roughness.png"
+      ],
+      "baked": "assets/Baked/lwThermalLanceModule_baked.glb",
+      "dds": [
+        "lwThermalLanceModule_color.dds",
+        "lwThermalLanceModule_emissive.dds",
+        "lwThermalLanceModule_normal.dds",
+        "lwThermalLanceModule_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwThermalLanceModule.mat",
+      "sound": [
+        "nd_lwThermalLanceModule_fire.wav",
+        "nd_lwThermalLanceModule_idle.wav",
+        "nd_lwThermalLanceModule_proximity.wav",
+        "nd_lwThermalLanceModule_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "ptLivingThermalSpark",
+      "concept": "assets/Concepts/nova_drift_thermal_lance_closeup.png"
+    },
+    {
+      "id": "lwRailgunModule",
+      "concept": "assets/Concepts/nova_drift_railgun_weapon.png",
+      "glb": "assets/Meshes/lwRailgunModule.glb",
+      "bytes": 7710488,
+      "skins": [
+        "lwRailgunModule_diffuse.png",
+        "lwRailgunModule_emission.png",
+        "lwRailgunModule_metallic.png",
+        "lwRailgunModule_metallicgloss.png",
+        "lwRailgunModule_normal.png",
+        "lwRailgunModule_roughness.png"
+      ],
+      "baked": "assets/Baked/lwRailgunModule_baked.glb",
+      "dds": [
+        "lwRailgunModule_color.dds",
+        "lwRailgunModule_emissive.dds",
+        "lwRailgunModule_normal.dds",
+        "lwRailgunModule_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwRailgunModule.mat",
+      "sound": [
+        "nd_lwRailgunModule_fire.wav",
+        "nd_lwRailgunModule_idle.wav",
+        "nd_lwRailgunModule_proximity.wav",
+        "nd_lwRailgunModule_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "ptLivingRailgun",
+      "concept": "assets/Concepts/nova_drift_railgun_trail.png"
+    },
+    {
+      "id": "ptLivingRailShrapnel",
+      "concept": "assets/Concepts/nova_drift_railgun_muzzle.png"
+    },
+    {
+      "id": "lwShieldModule"
+    },
+    {
+      "id": "lwSiphonShieldModule",
+      "concept": "assets/Concepts/nova_drift_siphon_shield.png",
+      "glb": "assets/Meshes/lwSiphonShieldModule.glb",
+      "bytes": 9521928,
+      "skins": [
+        "lwSiphonShieldModule_diffuse.png",
+        "lwSiphonShieldModule_emission.png",
+        "lwSiphonShieldModule_metallic.png",
+        "lwSiphonShieldModule_metallicgloss.png",
+        "lwSiphonShieldModule_normal.png",
+        "lwSiphonShieldModule_roughness.png"
+      ],
+      "baked": "assets/Baked/lwSiphonShieldModule_baked.glb",
+      "dds": [
+        "lwSiphonShieldModule_color.dds",
+        "lwSiphonShieldModule_emissive.dds",
+        "lwSiphonShieldModule_normal.dds",
+        "lwSiphonShieldModule_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwSiphonShieldModule.mat",
+      "sound": [
+        "nd_lwSiphonShieldModule_fire.wav",
+        "nd_lwSiphonShieldModule_idle.wav",
+        "nd_lwSiphonShieldModule_proximity.wav",
+        "nd_lwSiphonShieldModule_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwBladeChamber",
+      "concept": "assets/Concepts/nova_drift_blade_weapon.png",
+      "glb": "assets/Meshes/lwBladeChamber.glb",
+      "bytes": 6779856,
+      "skins": [
+        "lwBladeChamber_diffuse.png",
+        "lwBladeChamber_emission.png",
+        "lwBladeChamber_metallic.png",
+        "lwBladeChamber_metallicgloss.png",
+        "lwBladeChamber_normal.png",
+        "lwBladeChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwBladeChamber_baked.glb",
+      "dds": [
+        "lwBladeChamber_color.dds",
+        "lwBladeChamber_emissive.dds",
+        "lwBladeChamber_normal.dds",
+        "lwBladeChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwBladeChamber.mat",
+      "sound": [
+        "nd_lwBladeChamber_fire.wav",
+        "nd_lwBladeChamber_idle.wav",
+        "nd_lwBladeChamber_proximity.wav",
+        "nd_lwBladeChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwBladeModule",
+      "concept": "assets/Concepts/nova_drift_blade_weapon.png"
+    },
+    {
+      "id": "lwSwordChamber",
+      "concept": "assets/Concepts/nova_drift_sword_weapon.png",
+      "glb": "assets/Meshes/lwSwordChamber.glb",
+      "bytes": 8427288,
+      "skins": [
+        "lwSwordChamber_diffuse.png",
+        "lwSwordChamber_emission.png",
+        "lwSwordChamber_metallic.png",
+        "lwSwordChamber_metallicgloss.png",
+        "lwSwordChamber_normal.png",
+        "lwSwordChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwSwordChamber_baked.glb",
+      "dds": [
+        "lwSwordChamber_color.dds",
+        "lwSwordChamber_emissive.dds",
+        "lwSwordChamber_normal.dds",
+        "lwSwordChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwSwordChamber.mat",
+      "sound": [
+        "nd_lwSwordChamber_fire.wav",
+        "nd_lwSwordChamber_idle.wav",
+        "nd_lwSwordChamber_proximity.wav",
+        "nd_lwSwordChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwSwordModule",
+      "concept": "assets/Concepts/nova_drift_sword_weapon.png"
+    },
+    {
+      "id": "lwTierMod"
+    },
+    {
+      "id": "lwWildMod"
+    },
+    {
+      "id": "lwESMod"
+    },
+    {
+      "id": "lwLeviathanWeapon"
+    },
+    {
+      "id": "ptDiscordOrb"
+    },
+    {
+      "id": "ptLivingBlade",
+      "concept": "assets/Concepts/nova_drift_blade_weapon.png"
+    },
+    {
+      "id": "ptLivingSword",
+      "concept": "assets/Concepts/nova_drift_sword_weapon.png"
+    },
+    {
+      "id": "ptLivingBall"
+    },
+    {
+      "id": "lwLevelFX"
+    },
+    {
+      "id": "lwDartChamber",
+      "concept": "assets/Concepts/nova_drift_dart_weapon_3d.png",
+      "glb": "assets/Meshes/lwDartChamber.glb",
+      "bytes": 8266456,
+      "skins": [
+        "lwDartChamber_diffuse.png",
+        "lwDartChamber_emission.png",
+        "lwDartChamber_metallic.png",
+        "lwDartChamber_metallicgloss.png",
+        "lwDartChamber_normal.png",
+        "lwDartChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwDartChamber_baked.glb",
+      "dds": [
+        "lwDartChamber_color.dds",
+        "lwDartChamber_emissive.dds",
+        "lwDartChamber_normal.dds",
+        "lwDartChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwDartChamber.mat",
+      "sound": [
+        "nd_lwDartChamber_fire.wav",
+        "nd_lwDartChamber_idle.wav",
+        "nd_lwDartChamber_proximity.wav",
+        "nd_lwDartChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "ptLivingDart",
+      "concept": "assets/Concepts/nova_drift_dart_weapon_3d.png"
+    },
+    {
+      "id": "lwFlakChamber",
+      "concept": "assets/Concepts/nova_drift_flak_weapon_3d.png",
+      "glb": "assets/Meshes/lwFlakChamber.glb",
+      "bytes": 8482592,
+      "skins": [
+        "lwFlakChamber_diffuse.png",
+        "lwFlakChamber_emission.png",
+        "lwFlakChamber_metallic.png",
+        "lwFlakChamber_metallicgloss.png",
+        "lwFlakChamber_normal.png",
+        "lwFlakChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwFlakChamber_baked.glb",
+      "dds": [
+        "lwFlakChamber_color.dds",
+        "lwFlakChamber_emissive.dds",
+        "lwFlakChamber_normal.dds",
+        "lwFlakChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwFlakChamber.mat",
+      "sound": [
+        "nd_lwFlakChamber_fire.wav",
+        "nd_lwFlakChamber_idle.wav",
+        "nd_lwFlakChamber_proximity.wav",
+        "nd_lwFlakChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwPulseChamber",
+      "concept": "assets/Concepts/nova_drift_pulse_weapon_3d.png",
+      "glb": "assets/Meshes/lwPulseChamber.glb",
+      "bytes": 7899616,
+      "skins": [
+        "lwPulseChamber_diffuse.png",
+        "lwPulseChamber_emission.png",
+        "lwPulseChamber_metallic.png",
+        "lwPulseChamber_metallicgloss.png",
+        "lwPulseChamber_normal.png",
+        "lwPulseChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwPulseChamber_baked.glb",
+      "dds": [
+        "lwPulseChamber_color.dds",
+        "lwPulseChamber_emissive.dds",
+        "lwPulseChamber_normal.dds",
+        "lwPulseChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwPulseChamber.mat",
+      "sound": [
+        "nd_lwPulseChamber_fire.wav",
+        "nd_lwPulseChamber_idle.wav",
+        "nd_lwPulseChamber_proximity.wav",
+        "nd_lwPulseChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwVortexChamber",
+      "concept": "assets/Concepts/nova_drift_vortex_weapon_3d.png",
+      "glb": "assets/Meshes/lwVortexChamber.glb",
+      "bytes": 8989852,
+      "skins": [
+        "lwVortexChamber_diffuse.png",
+        "lwVortexChamber_emission.png",
+        "lwVortexChamber_metallic.png",
+        "lwVortexChamber_metallicgloss.png",
+        "lwVortexChamber_normal.png",
+        "lwVortexChamber_roughness.png"
+      ],
+      "baked": "assets/Baked/lwVortexChamber_baked.glb",
+      "dds": [
+        "lwVortexChamber_color.dds",
+        "lwVortexChamber_emissive.dds",
+        "lwVortexChamber_normal.dds",
+        "lwVortexChamber_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwVortexChamber.mat",
+      "sound": [
+        "nd_lwVortexChamber_fire.wav",
+        "nd_lwVortexChamber_idle.wav",
+        "nd_lwVortexChamber_proximity.wav",
+        "nd_lwVortexChamber_spatial_loop.wav"
+      ]
+    },
+    {
+      "id": "lwHaloShield",
+      "concept": "assets/Concepts/nova_drift_halo_shield_3d.png",
+      "glb": "assets/Meshes/lwHaloShield.glb",
+      "bytes": 9123472,
+      "skins": [
+        "lwHaloShield_diffuse.png",
+        "lwHaloShield_emission.png",
+        "lwHaloShield_metallic.png",
+        "lwHaloShield_metallicgloss.png",
+        "lwHaloShield_normal.png",
+        "lwHaloShield_roughness.png"
+      ],
+      "baked": "assets/Baked/lwHaloShield_baked.glb",
+      "dds": [
+        "lwHaloShield_color.dds",
+        "lwHaloShield_emissive.dds",
+        "lwHaloShield_normal.dds",
+        "lwHaloShield_rough.dds"
+      ],
+      "mat": "Data/Materials/ArcaneConduit/lwHaloShield.mat",
+      "sound": [
+        "nd_lwHaloShield_fire.wav",
+        "nd_lwHaloShield_idle.wav",
+        "nd_lwHaloShield_proximity.wav",
+        "nd_lwHaloShield_spatial_loop.wav"
+      ]
+    }
+  ]
+}

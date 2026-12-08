@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceSharkTail",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkTail.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkTail.glb",
+  "bytes": 7922184,
+  "starfield": {
+    "stem": "hull_scSpaceSharkTail",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkTail.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceSharkTail.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceSharkTail_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkTail_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkTail_rough.dds"
+    ],
+    "diameter": 12.0,
+    "installedUtc": "2026-09-01T05:11:39.926187+00:00"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "edid": "JemisonPlanetData",
+  "form_id": 259489,
+  "name": "Jemison",
+  "body_type": 2,
+  "space_cell": "",
+  "unique_cell": false,
+  "surface_tree": 392402,
+  "surface_tree_edid": "JemisonSurfaceTree",
+  "model": "Data/Meshes/Planets/HoudiniPlanets/HoudiniPlanet_atmo_effect.nif",
+  "houdini": true,
+  "pccc_bytes": 54782,
+  "overlays": [
+    {
+      "lat": 0.7111154993616507,
+      "lon": 2.2810355988151545,
+      "lat_deg": 40.743916859760574,
+      "lon_deg": 130.69371273120478,
+      "world": 75035,
+      "edid": "NewAtlantis"
+    }
+  ],
+  "biomes": [
+    {
+      "biome": 522378,
+      "edid": "OceanLife04",
+      "chance": 60.0,
+      "size": 36
+    },
+    {
+      "biome": 1036301,
+      "edid": "FrozenLife07",
+      "chance": 10.0,
+      "size": 88
+    },
+    {
+      "biome": 1883498,
+      "edid": "ForestDeciduousLifeJemison",
+      "chance": 14.0,
+      "size": 96
+    },
+    {
+      "biome": 2504378,
+      "edid": "MountainsLife03",
+      "chance": 10.0,
+      "size": 123
+    },
+    {
+      "biome": 2704206,
+      "edid": "ForestConiferousLife01",
+      "chance": 6.0,
+      "size": 106
+    }
+  ]
+}

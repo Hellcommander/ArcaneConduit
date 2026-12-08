@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceMantaRift",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaRift.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaRift.glb",
+  "bytes": 7569528,
+  "starfield": {
+    "stem": "hull_scSpaceMantaRift",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaRift.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceMantaRift.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceMantaRift_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaRift_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaRift_rough.dds"
+    ],
+    "diameter": 27.2,
+    "installedUtc": "2026-09-04T06:55:42.082548+00:00"
+  }
+}

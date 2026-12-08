@@ -1,0 +1,4301 @@
+{
+  "meta": {
+    "title": "Magi-Tech spellshape mutations for Starfield Arcane Conduit",
+    "target": "Starfield",
+    "note": "Spellshapes are the mutations Magi-Tech rolls onto living shots. Unique spells are the short original list. MagiTechRuntime applies Havok primitive collision, scale/lifeScale morph, material, and optional NiNode modules \u2014 it cannot rewrite .mesh hulls.",
+    "backend": "<sfpaths openstarbound_magitech>/cpp_backend",
+    "tool": "Tools/Starbound/magitech_starfield_spell_bridge.py",
+    "unique": 19,
+    "modifiers": 90,
+    "weapons": 7,
+    "mix": "Alchemical launcher lobs a 3-slot reagent shell (grenade or V-toggle bouncing sphere). Inventory sockets fill first; hex dual-cast fills leftovers. B cycles impact / timer / proximity on the same shell. Sphere dumps a minor mix per bounce (impact only) and a full burst on the last bounce or 5s expire. Timer dumps after fuse.timerSeconds even if landed. Proximity dumps when a hostile is within fuse.proximityMeters. Conduit guns socket Magi-Tech spellshape SPELs (stones.slots, default 2) onto the Echoes base shot; dual-cast hex still hangs extras. MagiTechRuntime Mixes ShotPatch then dumps potion/poison HAZDs. energyMul < 1 (heal / mist neutralize) is potion-like: Catalog water dump plus ally HP restore. Pair chemistry is FluidProbe Catalog ParticleReact (same table as flasks / GPU), chained to depth 3. MagiTechModifiers reactions are fallback only."
+  },
+  "reagents": {
+    "fire": {
+      "material": "ember",
+      "payload": "bloom",
+      "tempBias": 1.0,
+      "synergies": {
+        "storm": 1.3,
+        "acid": 1.2
+      },
+      "oppositions": {
+        "frost": 0.3,
+        "shadow": 0.2
+      }
+    },
+    "frost": {
+      "material": "slush",
+      "payload": "slow",
+      "tempBias": -1.0,
+      "synergies": {
+        "shadow": 1.15,
+        "storm": 1.1
+      },
+      "oppositions": {
+        "fire": 0.3,
+        "acid": 0.15
+      }
+    },
+    "acid": {
+      "material": "caustic_vapor",
+      "payload": "field",
+      "tempBias": 0.0,
+      "synergies": {
+        "fire": 1.2,
+        "storm": 1.15
+      },
+      "oppositions": {
+        "frost": 0.15
+      }
+    },
+    "storm": {
+      "material": "plasma",
+      "payload": "chain",
+      "tempBias": 0.2,
+      "synergies": {
+        "fire": 1.3,
+        "shadow": 1.25,
+        "acid": 1.15
+      },
+      "oppositions": {}
+    },
+    "shadow": {
+      "material": "tar",
+      "payload": "shadowphase",
+      "tempBias": -0.3,
+      "synergies": {
+        "storm": 1.25,
+        "frost": 1.15
+      },
+      "oppositions": {
+        "fire": 0.2
+      }
+    },
+    "heal": {
+      "material": "water",
+      "payload": "field",
+      "tempBias": 0.15,
+      "energyMul": 0.55,
+      "synergies": {
+        "frost": 0.85
+      },
+      "oppositions": {
+        "fire": 0.25,
+        "acid": 0.20,
+        "shadow": 0.35,
+        "storm": 0.55
+      }
+    }
+  },
+  "reactions": [
+    { "a": "fire", "b": "frost", "product": "mist", "payload": "field", "energyMul": 0.90 },
+    { "a": "fire", "b": "acid", "product": "ember", "payload": "bloom", "energyMul": 1.35 },
+    { "a": "frost", "b": "acid", "product": "slush", "payload": "field", "energyMul": 0.70 },
+    { "a": "fire", "b": "storm", "product": "plasma", "payload": "chain", "energyMul": 1.30 },
+    { "a": "acid", "b": "storm", "product": "plasma", "payload": "chain", "energyMul": 1.20 },
+    { "a": "frost", "b": "storm", "product": "mist", "payload": "field", "energyMul": 1.10 },
+    { "a": "shadow", "b": "fire", "product": "tar", "payload": "shadowphase", "energyMul": 0.45 },
+    { "a": "shadow", "b": "frost", "product": "tar", "payload": "field", "energyMul": 1.15 },
+    { "a": "shadow", "b": "storm", "product": "tar", "payload": "chain", "energyMul": 1.25 },
+    { "a": "shadow", "b": "acid", "product": "caustic_vapor", "payload": "field", "energyMul": 0.85 },
+    { "a": "heal", "b": "fire", "product": "mist", "payload": "field", "energyMul": 0.50 },
+    { "a": "heal", "b": "acid", "product": "water", "payload": "field", "energyMul": 0.40 },
+    { "a": "heal", "b": "frost", "product": "mist", "payload": "field", "energyMul": 0.65 },
+    { "a": "heal", "b": "storm", "product": "mist", "payload": "field", "energyMul": 0.75 },
+    { "a": "heal", "b": "shadow", "product": "tar", "payload": "shadowphase", "energyMul": 0.45 }
+  ],
+  "sockets": {
+    "consume": true,
+    "items": {
+      "Arc_Spell_MagitechIncendiaryGrenade": "fire",
+      "Arc_Spell_MagitechFlamelordGrenadeGun": "fire",
+      "Arc_Spell_MagitechFrostGrenade": "frost",
+      "Arc_Spell_MagitechAcidGrenade": "acid",
+      "Arc_Spell_MagitechStormGrenade": "storm",
+      "Arc_Spell_MagitechShadowGrenade": "shadow",
+      "Arc_Spell_Mendfield": "heal",
+      "Arc_Spell_Patchkit": "heal",
+      "Arc_Spell_Chorusmend": "heal",
+      "Arc_Spell_RepairSphere": "heal",
+      "Arc_Spell_MenderBolt": "heal",
+      "Arc_Spell_RepairDrone": "heal"
+    }
+  },
+  "sphere": {
+    "bounces": 3,
+    "bounceEnergy": 0.3,
+    "expireSeconds": 5.0
+  },
+  "fuse": {
+    "default": "impact",
+    "timerSeconds": 2.0,
+    "proximityMeters": 2.0
+  },
+  "stones": {
+    "slots": 2,
+    "staffSlots": 3,
+    "comment": "Wand/orb/device/Conduit = slots (2); staff = staffSlots (3). Physical WEAPs: Arc_Weap_MagitechWand / Staff / Orb / Device (KW_MagitechCaster). Stones are Magi-Tech SPELs with empty reagent (not launcher grenades) and are not consumed."
+  },
+  "modifiers": [
+    {
+      "id": "MagitechChaosBolt2",
+      "magitech_id": "chaos_bolt",
+      "kind": "unique",
+      "family": "megaform",
+      "edid": "Arc_Spell_MagitechChaosBolt2",
+      "shot": {
+        "material": "tar",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "void_core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {},
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechTemporalSphere2",
+      "magitech_id": "temporal_sphere",
+      "kind": "unique",
+      "family": "megaform",
+      "edid": "Arc_Spell_MagitechTemporalSphere2",
+      "shot": {
+        "material": "slush",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {},
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechQuantumWave2",
+      "magitech_id": "quantum_wave",
+      "kind": "unique",
+      "family": "megaform",
+      "edid": "Arc_Spell_MagitechQuantumWave2",
+      "shot": {
+        "material": "ember",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {},
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAlchemicalLauncher2",
+      "magitech_id": "alchemical_launcher",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechAlchemicalLauncher2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.45,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": 1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.45,
+        "bounceAdd": 1.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechIncendiaryGrenade2",
+      "magitech_id": "grenade_fire",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechIncendiaryGrenade2",
+      "shot": {
+        "material": "ember",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.35,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.35
+      },
+      "weight": 1,
+      "reagent": "fire"
+    },
+    {
+      "id": "MagitechFrostGrenade2",
+      "magitech_id": "grenade_frost",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechFrostGrenade2",
+      "shot": {
+        "material": "slush",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.35,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.35
+      },
+      "weight": 1,
+      "reagent": "frost"
+    },
+    {
+      "id": "MagitechAcidGrenade2",
+      "magitech_id": "grenade_acid",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechAcidGrenade2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.4,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.4
+      },
+      "weight": 1,
+      "reagent": "acid"
+    },
+    {
+      "id": "MagitechStormGrenade2",
+      "magitech_id": "grenade_storm",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechStormGrenade2",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.4,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.4
+      },
+      "weight": 1,
+      "reagent": "storm"
+    },
+    {
+      "id": "MagitechShadowGrenade2",
+      "magitech_id": "grenade_shadow",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechShadowGrenade2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.35,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "warp",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.35
+      },
+      "weight": 1,
+      "reagent": "shadow"
+    },
+    {
+      "id": "MagitechFlamelordGrenadeGun2",
+      "magitech_id": "flamelord_grenadegun",
+      "kind": "weapon",
+      "family": "weapon",
+      "edid": "Arc_Spell_MagitechFlamelordGrenadeGun2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.6,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "scale": 1.6,
+        "speedMult": 1.25,
+        "damageMult": 1.35
+      },
+      "weight": 1,
+      "reagent": "fire"
+    },
+    {
+      "id": "MagitechQuantumLeap2",
+      "magitech_id": "quantumLeap",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechQuantumLeap2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "warp",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "range": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSlingshotTether2",
+      "magitech_id": "slingshotTether",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechSlingshotTether2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "springK": 50.0,
+        "holdTime": 0.3,
+        "burst": 40.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChamberBounce2",
+      "magitech_id": "chamberBounce",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechChamberBounce2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.91,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": 2.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 3.0,
+        "lifetime": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMassOscillator2",
+      "magitech_id": "massOscillator",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechMassOscillator2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": 2.2,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "amp": 0.5,
+        "freq": 2.0,
+        "duration": 4.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechGravityFunnel2",
+      "magitech_id": "gravityFunnel",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechGravityFunnel2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "height": 5.0,
+        "strength": 30.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPodTrail2",
+      "magitech_id": "podTrail",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechPodTrail2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "interval": 0.25,
+        "count": 3,
+        "size": 0.2,
+        "impulse": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechOrbitalShard2",
+      "magitech_id": "orbitalShard",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechOrbitalShard2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes",
+          "segments"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "shards": 6,
+        "orbitRadius": 1.5,
+        "spinSpeed": 3.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVelocityInvert2",
+      "magitech_id": "velocityInvert",
+      "kind": "unique",
+      "family": "quantum",
+      "edid": "Arc_Spell_MagitechVelocityInvert2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "interval": 1.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechDarkMatterPull2",
+      "magitech_id": "darkMatterPull",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechDarkMatterPull2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "strength": 15.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSolarFlareImpulse2",
+      "magitech_id": "solarFlareImpulse",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechSolarFlareImpulse2",
+      "shot": {
+        "material": "ember",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.03,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "impulse": 30.0,
+        "radius": 4.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCosmicWebTether2",
+      "magitech_id": "cosmicWebTether",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechCosmicWebTether2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "count": 3,
+        "stiffness": 50.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechNebulaDrag2",
+      "magitech_id": "nebulaDrag",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechNebulaDrag2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "drag": 2.5,
+        "vortex": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSingularityPulse2",
+      "magitech_id": "singularityPulse",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechSingularityPulse2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "void_core"
+        ],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "interval": 1.0,
+        "strength": 20.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechStellarShardBurst2",
+      "magitech_id": "stellarShardBurst",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechStellarShardBurst2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "shards": 12,
+        "speed": 25.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVoidPhase2",
+      "magitech_id": "voidPhase",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechVoidPhase2",
+      "shot": {
+        "material": "tar",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "void_core"
+        ],
+        "morph": "warp",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "toggleTime": 0.7
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCosmicSpin2",
+      "magitech_id": "cosmicSpin",
+      "kind": "unique",
+      "family": "cosmic",
+      "edid": "Arc_Spell_MagitechCosmicSpin2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.25,
+        "pierceMult": -1.0,
+        "damageMult": 1.15,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "core"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "rpm": 45.0,
+        "axis": [
+          0,
+          1,
+          0
+        ]
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechWieldInertiaTransfer2",
+      "magitech_id": "wieldInertiaTransfer",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechWieldInertiaTransfer2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "transferPct": 0.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechGyroscopicStabilizer2",
+      "magitech_id": "gyroscopicStabilizer",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechGyroscopicStabilizer2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "torque": 10.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMomentumShare2",
+      "magitech_id": "momentumShare",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechMomentumShare2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "sharePct": 0.4
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSwingArcOffset2",
+      "magitech_id": "swingArcOffset",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechSwingArcOffset2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "swingFactor": 1.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCOMForwardShift2",
+      "magitech_id": "comForwardShift",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechCOMForwardShift2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "distance": 0.3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRecoilRedirect2",
+      "magitech_id": "recoilRedirect",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechRecoilRedirect2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "recoilPct": 0.8
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechHandTether2",
+      "magitech_id": "handTether",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechHandTether2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "ropeLength": 2.0,
+        "stiffness": 25.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSwingRebound2",
+      "magitech_id": "swingRebound",
+      "kind": "modifier",
+      "family": "melee",
+      "edid": "Arc_Spell_MagitechSwingRebound2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "reboundPct": 0.6
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMomentumSiphon2",
+      "magitech_id": "momentumSiphon",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechMomentumSiphon2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "ratio": 0.3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPlanarClamp2",
+      "magitech_id": "planarClamp",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechPlanarClamp2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "plane": "XZ"
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechShockTether2",
+      "magitech_id": "shockTether",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechShockTether2",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": 1.5,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "springK": 40,
+        "duration": 1.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMagneticPulsePeriodic2",
+      "magitech_id": "magneticPulsePeriodic",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechMagneticPulsePeriodic2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.91,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 3.0,
+        "strength": 15.0,
+        "interval": 0.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechGravityAnchor2",
+      "magitech_id": "gravityAnchor",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechGravityAnchor2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "anchorPos": [
+          0,
+          -1,
+          0
+        ],
+        "pull": 20.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechElasticBurst2",
+      "magitech_id": "elasticBurst",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechElasticBurst2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "count": 6,
+        "impulse": 10.0,
+        "stiffness": 30
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPhaseBounce2",
+      "magitech_id": "phaseBounce",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechPhaseBounce2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "warp",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "speedThresh": 5.0,
+        "cooldown": 1.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVortexStalk2",
+      "magitech_id": "vortexStalk",
+      "kind": "modifier",
+      "family": "exotic",
+      "edid": "Arc_Spell_MagitechVortexStalk2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 2.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 2.0,
+        "strength": 10.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRicochetBurst2",
+      "magitech_id": "ricochetBurst",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechRicochetBurst2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [
+          "spikes"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "shards": 4,
+        "impulse": 15
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMagneticPin2",
+      "magitech_id": "magneticPin",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechMagneticPin2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "stickTime": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAutoReturn2",
+      "magitech_id": "autoReturn",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechAutoReturn2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxDist": 10,
+        "speed": 20
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechOrbitDecay2",
+      "magitech_id": "orbitDecay",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechOrbitDecay2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": 3.0,
+        "range": -1.0,
+        "scale": 1.15,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "segments"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 5,
+        "decay": 0.5,
+        "speed": 3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMassShift2",
+      "magitech_id": "massShift",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechMassShift2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "onBounce": true,
+        "factor": 1.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechTrailReset2",
+      "magitech_id": "trailReset",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechTrailReset2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "speedThresh": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSurfaceStick2",
+      "magitech_id": "surfaceStick",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechSurfaceStick2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": 2.2,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "surfaceTag": "ground",
+        "duration": 3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAdaptiveGravity2",
+      "magitech_id": "adaptiveGravity",
+      "kind": "modifier",
+      "family": "enhanced",
+      "edid": "Arc_Spell_MagitechAdaptiveGravity2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "baseG": [
+          0,
+          -9.8,
+          0
+        ],
+        "altitudeG": [
+          0,
+          -4,
+          0
+        ]
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMagneticOrbit2",
+      "magitech_id": "magneticOrbit",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechMagneticOrbit2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.91,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "segments"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "tag": "player",
+        "radius": 3,
+        "speed": 5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSpringBurst2",
+      "magitech_id": "springBurst",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechSpringBurst2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "restLength": 1,
+        "burstForce": 50,
+        "detachTime": 0.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechFragmentTrail2",
+      "magitech_id": "fragmentTrail",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechFragmentTrail2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "count": 5,
+        "interval": 0.3,
+        "life": 1,
+        "speed": 5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAnchorDrag2",
+      "magitech_id": "anchorDrag",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechAnchorDrag2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxDistance": 5,
+        "dragStrength": 10
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVelocityCap2",
+      "magitech_id": "velocityCap",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechVelocityCap2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxSpeed": 10
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechTetherSwing2",
+      "magitech_id": "tetherSwing",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechTetherSwing2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "pivot": [
+          0,
+          5,
+          0
+        ],
+        "length": 3,
+        "stiffness": 30,
+        "damping": 2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechImpactBounceLimits2",
+      "magitech_id": "impactBounceLimits",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechImpactBounceLimits2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxBounces": 3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechTrailForce2",
+      "magitech_id": "trailForce",
+      "kind": "modifier",
+      "family": "advanced",
+      "edid": "Arc_Spell_MagitechTrailForce2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "forceMag": 15
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSinusoidalDrift2",
+      "magitech_id": "sinusoidalDrift",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechSinusoidalDrift2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "segments"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "amplitude": 1.0,
+        "frequency": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechUprightStabilizer2",
+      "magitech_id": "uprightStabilizer",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechUprightStabilizer2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "torque": 10.0,
+        "damping": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCollisionTeleport2",
+      "magitech_id": "collisionTeleport",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechCollisionTeleport2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "range": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRadialThrust2",
+      "magitech_id": "radialThrust",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechRadialThrust2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "force": 20.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChipScatterOnDeath2",
+      "magitech_id": "chipScatterOnDeath",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechChipScatterOnDeath2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "count": 12,
+        "impulse": 10.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVelocitySwap2",
+      "magitech_id": "velocitySwap",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechVelocitySwap2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "tag": "enemy"
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechImpulseAccumulator2",
+      "magitech_id": "impulseAccumulator",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechImpulseAccumulator2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "releaseThreshold": 50.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPathReturn2",
+      "magitech_id": "pathReturn",
+      "kind": "modifier",
+      "family": "advanced_v2",
+      "edid": "Arc_Spell_MagitechPathReturn2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "speed": 15.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSpinDeceleration2",
+      "magitech_id": "spinDeceleration",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechSpinDeceleration2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "rate": 5.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechDragZone2",
+      "magitech_id": "dragZone",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechDragZone2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "zoneTag": "water",
+        "drag": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSoftCollision2",
+      "magitech_id": "softCollision",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechSoftCollision2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "restitution": 0.2,
+        "duration": 1.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMomentumLink2",
+      "magitech_id": "momentumLink",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechMomentumLink2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxDist": 4.0,
+        "sharePct": 0.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechTornadoLift2",
+      "magitech_id": "tornadoLift",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechTornadoLift2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.91,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 3.0,
+        "strength": 30.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechImpactFlip2",
+      "magitech_id": "impactFlip",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechImpactFlip2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "flipAxis": [
+          1,
+          0,
+          0
+        ]
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechStompPulse2",
+      "magitech_id": "stompPulse",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechStompPulse2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.15,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 5.0,
+        "impulse": 20.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRotorWind2",
+      "magitech_id": "rotorWind",
+      "kind": "modifier",
+      "family": "advanced_v3",
+      "edid": "Arc_Spell_MagitechRotorWind2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 2.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "rpm": 60.0,
+        "radius": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMomentumReversal2",
+      "magitech_id": "momentumReversal",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechMomentumReversal2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "factor": 0.8
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechWaveOscillator2",
+      "magitech_id": "waveOscillator",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechWaveOscillator2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "amplitude": 2.0,
+        "frequency": 3.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPendulumAttach2",
+      "magitech_id": "pendulumAttach",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechPendulumAttach2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "maxDist": 5.0,
+        "stiffness": 30
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSurfaceSkitter2",
+      "magitech_id": "surfaceSkitter",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechSurfaceSkitter2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "tangentForce": 10.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechMagneticPulse2",
+      "magitech_id": "magneticPulse",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechMagneticPulse2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.03,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 4.0,
+        "strength": 25.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechGravityRipple2",
+      "magitech_id": "gravityRipple",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechGravityRipple2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "waveSpeed": 5.0,
+        "waveAmp": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechImpulseCascade2",
+      "magitech_id": "impulseCascade",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechImpulseCascade2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.91,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 3.0,
+        "cascadeFactor": 0.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechKineticSpin2",
+      "magitech_id": "kineticSpin",
+      "kind": "modifier",
+      "family": "dynamic_physics",
+      "edid": "Arc_Spell_MagitechKineticSpin2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "spinRate": 20.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSpreadShot2",
+      "magitech_id": "spreadShot",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechSpreadShot2",
+      "shot": {
+        "material": "ember",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "count": 5,
+        "angle": 30
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChainLightning3",
+      "magitech_id": "chainLightning",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechChainLightning3",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": 2.0,
+        "knockBounce": 1.4,
+        "homingBlend": -1.0,
+        "ricochet": true
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "bounces": 3,
+        "damage": 15
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechElementalInfusion2",
+      "magitech_id": "elementalInfusion",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechElementalInfusion2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "element": "ice"
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechResourceDrain2",
+      "magitech_id": "resourceDrain",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechResourceDrain2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "manaPct": 0.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAreaDebuff2",
+      "magitech_id": "areaDebuff",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechAreaDebuff2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.03,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": 2.2,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 4,
+        "slowPct": 0.5,
+        "duration": 3
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCriticalStrike2",
+      "magitech_id": "criticalStrike",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechCriticalStrike2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "chance": 0.25,
+        "mult": 2.0
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechEchoCast2",
+      "magitech_id": "echoCast",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechEchoCast2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "delay": 0.5
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAerialArc2",
+      "magitech_id": "aerialArc",
+      "kind": "modifier",
+      "family": "dynamic",
+      "edid": "Arc_Spell_MagitechAerialArc2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "height": 5,
+        "duration": 1
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechDynamicSpringback2",
+      "magitech_id": "dynamicSpringback",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechDynamicSpringback2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "stiffness": 20,
+        "damping": 5,
+        "maxLen": 2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechVibration2",
+      "magitech_id": "vibration",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechVibration2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "frequency": 50,
+        "amplitude": 1
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechImpactShatter2",
+      "magitech_id": "impactShatter",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechImpactShatter2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes"
+        ],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "shardCount": 10,
+        "impulse": 20
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRollingFriction2",
+      "magitech_id": "rollingFriction",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechRollingFriction2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "friction": 0.05
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechHover2",
+      "magitech_id": "hover",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechHover2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "altitude": 3,
+        "strength": 15
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechStickyRope2",
+      "magitech_id": "stickyRope",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechStickyRope2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "tendril"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "restLength": 1,
+        "stiffness": 30
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechShockwave2",
+      "magitech_id": "shockwave",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechShockwave2",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.15,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "radius": 5,
+        "force": 50
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechGravityModifier2",
+      "magitech_id": "gravityModifier",
+      "kind": "modifier",
+      "family": "physics_only",
+      "edid": "Arc_Spell_MagitechGravityModifier2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": 2.2,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "gravity": [
+          0,
+          -5,
+          0
+        ],
+        "duration": 3
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPiercing3",
+      "magitech_id": "piercing",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechPiercing3",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 0.75,
+        "pierceMult": 1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "sizeMultiplier": 0.75,
+        "extraHits": 1
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechRapidDecay2",
+      "magitech_id": "rapidDecay",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechRapidDecay2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": 1.3,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": 1.72,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "speedMultiplier": 1.3,
+        "lifetimeMultiplier": 0.7
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechEchoCharge2",
+      "magitech_id": "echoCharge",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechEchoCharge2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "echoScale": 0.5,
+        "echoDelayMultiplier": 0.5
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechArcCurvature2",
+      "magitech_id": "arcCurvature",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechArcCurvature2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "ActorProjectile",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": 1.55,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "gravity": [
+          0,
+          -4.9,
+          0
+        ]
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechShieldPierce2",
+      "magitech_id": "shieldPierce",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechShieldPierce2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes",
+          "plates"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "shieldDamageMultiplier": 0.5
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChainSpark2",
+      "magitech_id": "chainSpark",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechChainSpark2",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "sparkRadius": 1.0,
+        "sparkDamageMultiplier": 0.2
+      },
+      "weight": 2,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCooldownPulse2",
+      "magitech_id": "cooldownPulse",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechCooldownPulse2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "pulse",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "cooldownMultiplier": 0.9
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechCostShift2",
+      "magitech_id": "costShift",
+      "kind": "modifier",
+      "family": "balanced",
+      "edid": "Arc_Spell_MagitechCostShift2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "manaShiftPercentage": 0.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechAmplification2",
+      "magitech_id": "amplify",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechAmplification2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 1.4,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "damage": 1.4,
+        "healing": 1.3,
+        "manaCost": 1.3,
+        "cooldown": 1.1
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechPiercing4",
+      "magitech_id": "pierce",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechPiercing4",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": 1.1,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": 3.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [
+          "spikes"
+        ],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "pierceCount": 3,
+        "damageReduction": 0.85,
+        "speed": 1.1
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechSplitting2",
+      "magitech_id": "split",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechSplitting2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 0.6,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "splitCount": 3,
+        "splitDamage": 0.6,
+        "splitAngle": 45,
+        "triggerDistance": 0.7
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechHoming2",
+      "magitech_id": "homing",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechHoming2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": 0.9,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": 0.45,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "homingRange": 25,
+        "homingStrength": 0.8,
+        "speed": 0.9,
+        "manaCost": 1.2
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechExplosive2",
+      "magitech_id": "explode",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechExplosive2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 1.2,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "explosionRadius": 8,
+        "explosionDamage": 1.2,
+        "knockback": 1.5,
+        "castTime": 1.1
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChainLightning4",
+      "magitech_id": "chain",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechChainLightning4",
+      "shot": {
+        "material": "plasma",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 0.75,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "chainCount": 4,
+        "chainRange": 15,
+        "chainDamage": 0.75,
+        "manaCost": 1.4
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechDeepFreeze2",
+      "magitech_id": "freeze",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechDeepFreeze2",
+      "shot": {
+        "material": "slush",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 0.9,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "freezeChance": 0.6,
+        "freezeDuration": 4.0,
+        "slowEffect": 0.3,
+        "damage": 0.9
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechEfficiency2",
+      "magitech_id": "efficiency",
+      "kind": "modifier",
+      "family": "mods",
+      "edid": "Arc_Spell_MagitechEfficiency2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 0.85,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "manaCost": 0.7,
+        "cooldown": 0.8,
+        "damage": 0.85,
+        "castTime": 0.9
+      },
+      "weight": 1,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechChaoticSurge2",
+      "magitech_id": "chaotic",
+      "kind": "modifier",
+      "family": "wild",
+      "edid": "Arc_Spell_MagitechChaoticSurge2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": 1.2,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": 1.1,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "damage": 1.1,
+        "speed": 1.2,
+        "range": 1.05,
+        "element": [
+          "random"
+        ]
+      },
+      "weight": 0.25,
+      "reagent": ""
+    },
+    {
+      "id": "MagitechEchoEffect2",
+      "magitech_id": "echo",
+      "kind": "modifier",
+      "family": "wild",
+      "edid": "Arc_Spell_MagitechEchoEffect2",
+      "shot": {
+        "material": "",
+        "collisionLayer": "",
+        "damageAV": "",
+        "effect": "",
+        "damage": -1.0,
+        "speedMult": -1.0,
+        "range": -1.0,
+        "scale": -1.0,
+        "pierceMult": -1.0,
+        "damageMult": -1.0,
+        "lifeScale": -1.0,
+        "bounceAdd": -1.0,
+        "knockBounce": -1.0,
+        "homingBlend": -1.0,
+        "ricochet": false
+      },
+      "mesh": {
+        "modules": [],
+        "morph": "",
+        "note": "Starfield cannot rewrite .mesh hulls. Modules/morphs are NiNode attach + morph weights; collision is Havok primitive scale/layer."
+      },
+      "params": {
+        "echoCount": 2.0,
+        "echoDelay": 1.25,
+        "echoDamage": 0.6
+      },
+      "weight": 0.15,
+      "reagent": ""
+    }
+  ]
+}

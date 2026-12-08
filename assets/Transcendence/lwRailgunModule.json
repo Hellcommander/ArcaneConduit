@@ -1,0 +1,18 @@
+{
+  "id": "lwRailgunModule",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwRailgunModule.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwRailgunModule.glb",
+  "bytes": 7710488,
+  "starfield": {
+    "stem": "lwRailgunModule",
+    "nif": "Meshes/ArcaneConduit/lwRailgunModule.nif",
+    "material": "Materials/ArcaneConduit/lwRailgunModule.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwRailgunModule_color.dds",
+      "Textures/ArcaneConduit/lwRailgunModule_normal.dds",
+      "Textures/ArcaneConduit/lwRailgunModule_rough.dds"
+    ],
+    "diameter": 2.4,
+    "installedUtc": "2026-09-03T16:40:42.674035+00:00"
+  }
+}

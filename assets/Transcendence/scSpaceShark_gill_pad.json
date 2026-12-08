@@ -1,0 +1,30 @@
+{
+  "id": "scSpaceShark_gill_pad",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_gill_pad",
+  "bytes": 4055352,
+  "ref": "scSpaceShark_gill_pad_trellis_ref.png",
+  "generatedUtc": "2026-11-12T03:43:10.405709+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_gill_pad.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_gill_pad",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_rough.dds"
+    ],
+    "sizeM": 1.8,
+    "anchor": "center",
+    "dimensionsM": [
+      1.83,
+      0.815,
+      1.852
+    ],
+    "tris": 17086,
+    "stagedUtc": "2026-11-12T03:47:08.224349+00:00"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "hull": "scSpaceMantaRift",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    0.1495078945995214,
+    -2.1609873545669345,
+    -2.126
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_pilot_seat.nif",
+      "name": "int_scSpaceManta_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        0.15,
+        4.34,
+        -1.685
+      ],
+      "yaw": 180.0,
+      "floats": 0.08,
+      "sinks": 0.249
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart.nif",
+      "name": "int_scSpaceManta_aether_heart",
+      "room": "core",
+      "pos": [
+        0.15,
+        0.84,
+        -1.693
+      ],
+      "yaw": 0.0,
+      "floats": 0.18,
+      "sinks": 0.033
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung.nif",
+      "name": "int_scSpaceManta_flux_lung",
+      "room": "core",
+      "pos": [
+        0.15,
+        -0.66,
+        -1.936
+      ],
+      "yaw": 0.0,
+      "floats": 0.22,
+      "sinks": 0.019
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_armor_bench.nif",
+      "name": "int_scSpaceManta_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -2.85,
+        1.84,
+        -0.763
+      ],
+      "yaw": 51.0,
+      "floats": 0.331,
+      "sinks": 0.211
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_galley.nif",
+      "name": "int_scSpaceManta_use_galley",
+      "room": "bench",
+      "pos": [
+        -2.85,
+        -0.66,
+        -1.253
+      ],
+      "yaw": 90.0,
+      "floats": 0.184,
+      "sinks": 0.248
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_industrial_bench.nif",
+      "name": "int_scSpaceManta_use_industrial_bench",
+      "room": "bench",
+      "pos": [
+        2.65,
+        -1.16,
+        -1.394
+      ],
+      "yaw": -90.0,
+      "floats": 0.174,
+      "sinks": 0.261
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_pharma_bench.nif",
+      "name": "int_scSpaceManta_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        2.65,
+        2.34,
+        -0.987
+      ],
+      "yaw": -51.0,
+      "floats": 0.104,
+      "sinks": 0.37
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_song_sac.nif",
+      "name": "int_scSpaceManta_song_sac",
+      "room": "aft",
+      "pos": [
+        1.65,
+        -4.16,
+        -1.384
+      ],
+      "yaw": -154.6,
+      "floats": 0.274,
+      "sinks": 0.317
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_song_sac.nif",
+      "name": "int_scSpaceManta_song_sac",
+      "room": "aft",
+      "pos": [
+        -1.85,
+        -3.66,
+        -1.48
+      ],
+      "yaw": 112.4,
+      "floats": 0.172,
+      "sinks": 0.259
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril.nif",
+      "name": "int_scSpaceManta_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        -1.35,
+        2.34,
+        -1.671
+      ],
+      "yaw": 47.5,
+      "floats": 0.036,
+      "sinks": 0.289
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril.nif",
+      "name": "int_scSpaceManta_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        1.65,
+        0.84,
+        -1.72
+      ],
+      "yaw": -90.0,
+      "floats": 0.14,
+      "sinks": 0.212
+    }
+  ],
+  "warnings": [
+    "int_scSpaceManta_use_armor_bench at (-2.85, 1.84): an edge floats 0.33 m",
+    "int_scSpaceManta_song_sac at (1.65, -4.16): an edge floats 0.27 m",
+    "auto layout found no spot for int_scSpaceManta_nav_console (console)",
+    "auto layout found no spot for int_scSpaceManta_use_research_station (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceManta_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceManta_rib_arch (arch)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "purpose": "Starfield SFSE Biometal Void Squid — creature / mount / hostile hybrid. NOT a Transcendence player capital hull.",
+  "spec": "SFCoreFixes/docs/SPEC-BiometalVoidSquid.md",
+  "concepts": {
+    "hero": "Concepts/biometal_void_squid_concept.png",
+    "combat": "Concepts/biometal_void_squid_combat_3d.png",
+    "tentacleModule": "Concepts/biometal_void_squid_tentacle_3d.png",
+    "trellisBody": "Concepts/void_squid_trellis_ref.png",
+    "trellisTentacle": "Concepts/void_squid_tentacle_trellis_ref.png"
+  },
+  "meshes": {
+    "body": "Data/Meshes/ArcaneConduit/npc_void_squid.nif",
+    "tentacle": "Data/Meshes/ArcaneConduit/fx_void_squid_tentacle.nif"
+  },
+  "starfieldMeshes": {
+    "body": "Meshes/ArcaneConduit/npc_void_squid.nif",
+    "tentacle": "Meshes/ArcaneConduit/fx_void_squid_tentacle.nif"
+  },
+  "moodboards": {
+    "voidSharkOracle": "References/moodboard_from_void_shark_oracle.png"
+  },
+  "notes": [
+    "Tentacles are data slots + OverlayBurst / HostOfChains / DimRift — not independent Havok actors.",
+    "Do not register in Transcendence ship_registry.json."
+  ]
+}

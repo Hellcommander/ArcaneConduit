@@ -1,0 +1,18 @@
+{
+  "id": "lwDartChamber",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwDartChamber.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwDartChamber.glb",
+  "bytes": 8266456,
+  "starfield": {
+    "stem": "lwDartChamber",
+    "nif": "Meshes/ArcaneConduit/lwDartChamber.nif",
+    "material": "Materials/ArcaneConduit/lwDartChamber.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwDartChamber_color.dds",
+      "Textures/ArcaneConduit/lwDartChamber_normal.dds",
+      "Textures/ArcaneConduit/lwDartChamber_rough.dds"
+    ],
+    "diameter": 1.6,
+    "installedUtc": "2026-09-03T16:38:23.000977+00:00"
+  }
+}

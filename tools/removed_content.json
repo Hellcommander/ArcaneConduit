@@ -1,0 +1,747 @@
+{
+ "ArcaneConduit.esm": {
+  "misc_descriptions": {
+   "Arc_Misc_MagitechReagentVial": {
+    "name": "Empty Reagent Vial",
+    "description": "Empty vial. Fill it with a Magi-Tech reagent before socketing."
+   },
+   "Arc_Misc_MagitechReagentFireEssence": {
+    "name": "Fire Essence Vial",
+    "description": "Glowing ember liquid. Fire reagent for launcher sockets."
+   },
+   "Arc_Misc_MagitechReagentIceCrystal": {
+    "name": "Ice Crystal Vial",
+    "description": "Frozen reagent. Frost for launcher sockets."
+   },
+   "Arc_Misc_MagitechReagentOilPowder": {
+    "name": "Oil Powder Pouch",
+    "description": "Oily powder. Fire-leaning reagent for launcher sockets."
+   },
+   "Arc_Misc_MagitechReagentPoisonCloud": {
+    "name": "Poison Gas Canister",
+    "description": "Caustic reagent. Acid for launcher sockets."
+   },
+   "Arc_Misc_MagitechReagentCatalyst": {
+    "name": "Catalyst Powder Satchel",
+    "description": "Accelerant crystals. Storm-leaning reagent for launcher sockets."
+   },
+   "Arc_Misc_MagitechStoneCoreCommon": {
+    "name": "Arcane Core (Common)",
+    "description": "Simple translucent core. Empty socket stone, not consumed."
+   },
+   "Arc_Misc_MagitechStoneCoreRefined": {
+    "name": "Refined Core (Rare)",
+    "description": "Refined socket stone. Empty reagent, not consumed."
+   },
+   "Arc_Misc_MagitechStoneCoreArcane": {
+    "name": "Arcane Core (Epic)",
+    "description": "Epic socket stone. Empty reagent, not consumed."
+   },
+   "Arc_Misc_MagitechStoneCoreApex": {
+    "name": "Apex Core (Legendary)",
+    "description": "Legendary socket stone. Empty reagent, not consumed."
+   },
+   "Arc_Misc_MagitechStoneFire": {
+    "name": "Fire Spellstone",
+    "description": "Fire-infused spellstone. Sockets on Magi-Tech casters; not consumed."
+   },
+   "Arc_Misc_MagitechStoneIce": {
+    "name": "Frost Spellstone",
+    "description": "Frost-infused spellstone. Sockets on Magi-Tech casters; not consumed."
+   },
+   "Arc_Misc_MagitechStoneLightning": {
+    "name": "Storm Spellstone",
+    "description": "Storm-infused spellstone. Sockets on Magi-Tech casters; not consumed."
+   },
+   "Arc_Misc_MagitechStoneNature": {
+    "name": "Nature Spellstone",
+    "description": "Nature-infused spellstone. Heal-leaning caster socket; not consumed."
+   },
+   "Arc_Misc_MagitechStoneArcane": {
+    "name": "Arcane Spellstone",
+    "description": "Arcane-infused spellstone. Caster socket; not consumed."
+   },
+   "Arc_Misc_MagitechStoneVoid": {
+    "name": "Void Spellstone",
+    "description": "Void-infused spellstone. Shadow-leaning caster socket; not consumed."
+   },
+   "Arc_Misc_MagitechStoneCosmic": {
+    "name": "Cosmic Spellstone",
+    "description": "Cosmic-infused spellstone. Caster socket; not consumed."
+   },
+   "Arc_Misc_MagitechStoneTemporal": {
+    "name": "Temporal Spellstone",
+    "description": "Temporal-infused spellstone. Caster socket; not consumed."
+   },
+   "Arc_Misc_MagitechCoreEssence": {
+    "name": "Essence Crystal",
+    "description": "Minion essence feed. Magi-Tech construct fuel."
+   },
+   "Arc_Misc_MagitechCoreElemental": {
+    "name": "Elemental Shard",
+    "description": "Elemental minion enhancement shard."
+   },
+   "Arc_Misc_MagitechCoreBerserker": {
+    "name": "Berserker Core",
+    "description": "Volatile core. Grants berserker fury to compatible constructs."
+   },
+   "Arc_Misc_MagitechCoreEvolution": {
+    "name": "Evolution Catalyst",
+    "description": "Rare catalyst that evolves a Magi-Tech minion loadout."
+   },
+   "Arc_Misc_MagitechMechCoreSerpentCoil": {
+    "name": "Serpent-Class Coil Mech Core",
+    "description": "Hover-snake Magi-Tech construct. Single body; visual segments later."
+   },
+   "Arc_Misc_MagitechMechCoreCentipedeAssault": {
+    "name": "Centipede-Class Assault Mech Core",
+    "description": "Ground-crawler Magi-Tech construct. Single body; visual segments later."
+   },
+   "Arc_Misc_MagitechMechCoreModularWalker": {
+    "name": "Modular Walker Mech Core",
+    "description": "Bipedal stacked AT-mech. Single body; ship-deployable hull piece."
+   },
+   "Arc_Misc_MagitechMechCoreTrainSiege": {
+    "name": "Train-Class Siege Mech Core",
+    "description": "Rail-crawler siege platform. Single body; not per-car Havok."
+   },
+   "Arc_Misc_MagitechMechCoreAetherWarden": {
+    "name": "Aether Warden Core",
+    "description": "Support mech. Shield projection and tether anchors."
+   },
+   "Arc_Misc_MagitechMechCoreFluxStrider": {
+    "name": "Flux Strider Core",
+    "description": "Hit-and-run skirmisher mech. Blade dash and burst overdrive."
+   },
+   "Arc_Misc_MagitechMechCoreIronBloom": {
+    "name": "Iron Bloom Core",
+    "description": "Heavy sustain mech. Healing auras and petal projectiles."
+   },
+   "Arc_Misc_MagitechMechCoreNullHarrier": {
+    "name": "Null Harrier Core",
+    "description": "Disruption mech. Teleportation and EMP."
+   },
+   "Arc_Misc_MagitechMechCoreShardwright": {
+    "name": "Shardwright Core",
+    "description": "Adaptive offense mech. Sheds and reabsorbs shards."
+   },
+   "Arc_Misc_MagitechMechCoreHelixBastion": {
+    "name": "Helix Bastion Core",
+    "description": "Mobile artillery platform with a spiral turret array."
+   },
+   "Arc_Misc_MagitechMechCorePhaseSwarm": {
+    "name": "Phase Swarm Mech Core",
+    "description": "A swarm controller mech that spawns detachable microdrones. Can reabsorb drones for healing or form defensive shields. Drones use simple flocking AI."
+   },
+   "Arc_Misc_MagitechMechCoreHydraChassis": {
+    "name": "Hydra Chassis Form Core",
+    "description": "A modular mech chassis with swappable beast-inspired components. Can adapt its configuration for different combat roles by swapping head, mid, tail, and leg modules."
+   },
+   "Arc_Misc_MagitechMechCoreCrystal": {
+    "name": "Crystal Form Core",
+    "description": "Crystal defensive with reflection"
+   },
+   "Arc_Misc_MagitechMechCoreBladeCyclone": {
+    "name": "Blade Cyclone Form Core",
+    "description": "Spinning blades dealing radial damage"
+   },
+   "Arc_Misc_MagitechMechCoreCoilSerpent": {
+    "name": "Coil Serpent Mech Core",
+    "description": "A highly articulated serpentine mech that constricts and stuns targets. Features wave-based locomotion and segmented body for extreme flexibility."
+   },
+   "Arc_Misc_MagitechMechCoreSpiderWeaver": {
+    "name": "Spider Weaver Mech Core",
+    "description": "A quadraped mech inspired by spiders. Features web-based crowd control, wall climbing, and trap-setting abilities. The cockpit is nestled in the central body segment."
+   },
+   "Arc_Misc_MagitechMechCoreEchoWalker": {
+    "name": "Echo Walker Mech Core",
+    "description": "An electronic warfare mech that emits pulses to scramble enemy controls and reveal cloaked units. Features a rotating sensor array for detection."
+   },
+   "Arc_Misc_MagitechMechCoreBiped": {
+    "name": "Biped Form Core",
+    "description": "Balanced walk/jump/dash for general exploration and combat"
+   },
+   "Arc_Misc_MagitechMechCoreVoid": {
+    "name": "Void Form Core",
+    "description": "Void teleport with debuffs"
+   }
+  },
+  "static_destructible": {}
+ },
+ "MadScience_MagitechShifter.esm": {
+  "misc_descriptions": {
+   "Arc_Misc_ShifterCoreBastion": {
+    "name": "Shifter Bastion Core",
+    "description": "Siege form. Heavy plating, slow stride, flame and blade arrays."
+   },
+   "Arc_Misc_ShifterCoreStrider": {
+    "name": "Shifter Strider Core",
+    "description": "Pursuit form. Light frame, jet bursts and blink hops."
+   },
+   "Arc_Misc_ShifterCoreArcanist": {
+    "name": "Shifter Arcanist Core",
+    "description": "Conduit form. Thin hull, void phasing and binding chains. Unstable: drains Essence while held."
+   },
+   "Arc_Misc_ShifterCoreWright": {
+    "name": "Shifter Wright Core",
+    "description": "Field-work form. Repair aura, tractor chains, drone assembly."
+   }
+  },
+  "static_destructible": {}
+ },
+ "MadScience_FluidBombs.esm": {
+  "misc_descriptions": {},
+  "static_destructible": {
+   "FLP_Blast_Water_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Water_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Oil_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Oil_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_OilFire_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_OilFire_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Lava_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Lava_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Acid_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Acid_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Blood_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Blood_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Glass_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Glass_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Salt_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Salt_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Plasma_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Plasma_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Bleach_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Bleach_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Volatile_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Volatile_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_Magnetite_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_Magnetite_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_BleachAcid_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_BleachAcid_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_MercuryAmalgam_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_MercuryAmalgam_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_AcidCopper_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_AcidCopper_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_SaltBrine_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_SaltBrine_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_PlasmaSilver_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_PlasmaSilver_Explosion",
+    "stage_flags": 6
+   },
+   "FLP_Blast_PaperFire_Charge": {
+    "health": 40,
+    "explosion": "FLP_Blast_PaperFire_Explosion",
+    "stage_flags": 6
+   }
+  }
+ },
+ "MadScience_AlchemistBombs.esm": {
+  "misc_descriptions": {},
+  "static_destructible": {
+   "MS_ABomb_00_Force_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_00_Force_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_00_ForceIn_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_00_ForceIn_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_00_LightWhite_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_00_LightWhite_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_00_SmokeWhite_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_00_SmokeWhite_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_Blur_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_Blur_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_Fear_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_Fear_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_Health_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_Health_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_Oxygen_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_Oxygen_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_Venom_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_Venom_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_01_WeaknessToPoison_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_01_WeaknessToPoison_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Calm_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Calm_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Corrode_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Corrode_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Health_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Health_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_HealthFast_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_HealthFast_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Petrify_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Petrify_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Speed_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Speed_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_Venom_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_Venom_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_02_WeaknessToEnergy_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_02_WeaknessToEnergy_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_Bleed_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_Bleed_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_Demi_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_Demi_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_Health_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_Health_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_HealthEXTND_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_HealthEXTND_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_HealthFire_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_HealthFire_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_HealthFrost_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_HealthFrost_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_HealthShock_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_HealthShock_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_NerveSensitivity_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_NerveSensitivity_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_Rage_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_Rage_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_WeaknessToMagic_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_WeaknessToMagic_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_03_XenoHealth_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_03_XenoHealth_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_Control_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_Control_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_EMHealth_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_EMHealth_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_Health_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_Health_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_HealthDoom_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_HealthDoom_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_HealthEXTND_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_HealthEXTND_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_HealthFast_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_HealthFast_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_Paralyze_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_Paralyze_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_04_Speed_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_04_Speed_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_Blur_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_Blur_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_Fear_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_Fear_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_Health_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_Health_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_Oxygen_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_Oxygen_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_Parasite_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_Parasite_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_01_WeaknessToPoison_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_01_WeaknessToPoison_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Calm_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Calm_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Corrode_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Corrode_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_EnergyResist_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_EnergyResist_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_HealthFast_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_HealthFast_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Health_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Health_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Paralyze_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Paralyze_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Parasite_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Parasite_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Reanimate_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Reanimate_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Speed_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Speed_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_02_Venom_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_02_Venom_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_Bleed_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_Bleed_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_Demi_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_Demi_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_HealthCold_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_HealthCold_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_HealthEXTD_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_HealthEXTD_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_HealthFire_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_HealthFire_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_HealthShock_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_HealthShock_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_Health_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_Health_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_NerveSensitivity_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_NerveSensitivity_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_Parasite_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_Parasite_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_Rage_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_Rage_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_WeaknessToMagic_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_WeaknessToMagic_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_03_XenoHealth_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_03_XenoHealth_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_Control_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_Control_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_EMHealth_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_EMHealth_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_HealthEXTD_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_HealthEXTD_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_HealthFast_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_HealthFast_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_Health_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_Health_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_HealthgEXTD_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_HealthgEXTD_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_ParalyzeScripted_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_ParalyzeScripted_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_Reanimate_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_Reanimate_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_Speed_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_Speed_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_poison_04_Venom_Complex_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_poison_04_Venom_Complex_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_vanilla_frag_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_vanilla_frag_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_vanilla_shrapnel_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_vanilla_shrapnel_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_vanilla_particle_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_vanilla_particle_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_vanilla_impact_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_vanilla_impact_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_vanilla_incendiary_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_vanilla_incendiary_Explosion",
+    "stage_flags": 6
+   }
+  }
+ },
+ "MadScience_AlchemistBombs_Hydromeycel.esm": {
+  "misc_descriptions": {},
+  "static_destructible": {
+   "MS_ABomb_HydroPeptide_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroPeptide_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroMicrobial_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroMicrobial_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroCarrier_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroCarrier_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroSterile_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroSterile_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroCatalytic_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroCatalytic_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroPolymer_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroPolymer_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroAdhesive_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroAdhesive_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroImmune_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroImmune_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroMetabolic_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroMetabolic_Explosion",
+    "stage_flags": 6
+   },
+   "MS_ABomb_HydroSpicule_Charge": {
+    "health": 50,
+    "explosion": "MS_ABomb_HydroSpicule_Explosion",
+    "stage_flags": 6
+   }
+  }
+ }
+}

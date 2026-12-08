@@ -1,0 +1,26 @@
+{
+  "id": "scVoidSharkDrone",
+  "sourceJob": "scVoidSharkDrone",
+  "bytes": 6777272,
+  "ref": "scVoidSharkDrone_trellis_ref.png",
+  "generatedUtc": "2026-09-01T03:34:28.879496+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkDrone.glb",
+  "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkDrone_3d.png",
+  "starfield": {
+    "stem": "hull_scVoidSharkDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scVoidSharkDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scVoidSharkDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scVoidSharkDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scVoidSharkDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scVoidSharkDrone_rough.dds"
+    ],
+    "diameter": 4.0,
+    "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+  },
+  "consumers": [
+    "Transcendence: Blender 120-facing spritesheet (2.5D)",
+    "Starfield ArcaneConduit: in-game NIF + BC7 DDS + .mat"
+  ]
+}

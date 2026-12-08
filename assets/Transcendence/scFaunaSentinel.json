@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaSentinel",
+  "sourceJob": "scFaunaSentinel",
+  "family": "faunaSentinel",
+  "niche": "Sentinel",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 5010124,
+  "ref": "scFaunaSentinel_trellis_ref.png",
+  "generatedUtc": "2026-09-03T19:00:51.984624+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaSentinel.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaSentinel.glb",
+  "starfield": {
+    "stem": "hull_scFaunaSentinel",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaSentinel.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaSentinel.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaSentinel_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaSentinel_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaSentinel_rough.dds"
+    ],
+    "diameter": 24.8,
+    "installedUtc": "2026-09-03T19:01:15.583225+00:00"
+  }
+}

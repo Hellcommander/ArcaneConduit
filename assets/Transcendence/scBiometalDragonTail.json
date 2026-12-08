@@ -1,0 +1,18 @@
+{
+  "id": "scBiometalDragonTail",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonTail.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonTail.glb",
+  "bytes": 7735964,
+  "starfield": {
+    "stem": "hull_scBiometalDragonTail",
+    "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonTail.nif",
+    "material": "Materials/ArcaneConduit/hull_scBiometalDragonTail.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scBiometalDragonTail_color.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragonTail_normal.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragonTail_rough.dds"
+    ],
+    "diameter": 14.0,
+    "installedUtc": "2026-09-04T07:02:20.239609+00:00"
+  }
+}

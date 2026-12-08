@@ -1,0 +1,30 @@
+{
+  "id": "scVoidShark_heart_core",
+  "kind": "interiorProp",
+  "family": "voidShark",
+  "sourceJob": "scVoidShark_heart_core",
+  "bytes": 3932596,
+  "ref": "scVoidShark_heart_core_trellis_ref.png",
+  "generatedUtc": "2026-11-12T00:16:10.312374+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scVoidShark_heart_core.glb",
+  "starfield": {
+    "stem": "int_scVoidShark_heart_core",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_heart_core.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scVoidShark_heart_core.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scVoidShark_heart_core.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scVoidShark_heart_core_rough.dds"
+    ],
+    "sizeM": 2.0,
+    "anchor": "center",
+    "dimensionsM": [
+      1.636,
+      1.334,
+      1.977
+    ],
+    "tris": 17063,
+    "stagedUtc": "2026-11-12T00:17:03.372601+00:00"
+  }
+}

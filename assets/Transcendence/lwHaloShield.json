@@ -1,0 +1,18 @@
+{
+  "id": "lwHaloShield",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwHaloShield.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwHaloShield.glb",
+  "bytes": 9123472,
+  "starfield": {
+    "stem": "lwHaloShield",
+    "nif": "Meshes/ArcaneConduit/lwHaloShield.nif",
+    "material": "Materials/ArcaneConduit/lwHaloShield.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwHaloShield_color.dds",
+      "Textures/ArcaneConduit/lwHaloShield_normal.dds",
+      "Textures/ArcaneConduit/lwHaloShield_rough.dds"
+    ],
+    "diameter": 3.5,
+    "installedUtc": "2026-09-03T16:41:11.058530+00:00"
+  }
+}

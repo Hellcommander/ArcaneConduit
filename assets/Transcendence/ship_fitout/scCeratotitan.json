@@ -1,0 +1,116 @@
+{
+  "hull": "scCeratotitan",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -2.6233992150942615,
+    -11.250596647663928,
+    -3.768
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_use_pilot_seat.nif",
+      "name": "int_scCeratotitan_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.12,
+        0.25,
+        -3.325
+      ],
+      "yaw": 180.0,
+      "floats": 0.117,
+      "sinks": 0.181
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk.nif",
+      "name": "int_scCeratotitan_nexus_trunk",
+      "room": "core",
+      "pos": [
+        -0.12,
+        -1.75,
+        -3.169
+      ],
+      "yaw": 0.0,
+      "floats": 0.262,
+      "sinks": 0.263
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_use_armor_bench.nif",
+      "name": "int_scCeratotitan_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        2.38,
+        -8.75,
+        -3.688
+      ],
+      "yaw": -106.0,
+      "floats": 0.136,
+      "sinks": 0.224
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_use_galley.nif",
+      "name": "int_scCeratotitan_use_galley",
+      "room": "bench",
+      "pos": [
+        -2.62,
+        -9.25,
+        -3.788
+      ],
+      "yaw": 115.4,
+      "floats": 0.1,
+      "sinks": 0.243
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_use_pharma_bench.nif",
+      "name": "int_scCeratotitan_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        3.38,
+        1.75,
+        -1.877
+      ],
+      "yaw": 54.7,
+      "floats": 0.044,
+      "sinks": 0.297
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril.nif",
+      "name": "int_scCeratotitan_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        2.88,
+        -3.75,
+        -2.511
+      ],
+      "yaw": -90.0,
+      "floats": 0.059,
+      "sinks": 1.174
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril.nif",
+      "name": "int_scCeratotitan_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        -2.62,
+        -2.75,
+        -2.923
+      ],
+      "yaw": 90.0,
+      "floats": 0.104,
+      "sinks": 0.156
+    }
+  ],
+  "warnings": [
+    "int_scCeratotitan_nexus_trunk at (-0.12, -1.75): an edge floats 0.26 m",
+    "int_scCeratotitan_ceiling_tendril at (2.88, -3.75): an edge sinks 1.17 m into the floor",
+    "auto layout found no spot for int_scCeratotitan_vertebra_console (console)",
+    "auto layout found no spot for int_scCeratotitan_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scCeratotitan_use_research_station (bench)",
+    "auto layout found no spot for int_scCeratotitan_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scCeratotitan_use_crew_bed (bed)",
+    "auto layout found no spot for int_scCeratotitan_use_crew_bed (bed)",
+    "auto layout found no spot for int_scCeratotitan_drone_cradle (aft)",
+    "auto layout found no spot for int_scCeratotitan_drone_cradle (aft)",
+    "auto layout found no spot for int_scCeratotitan_mandible_brace (arch)",
+    "auto layout found no spot for int_scCeratotitan_rib_arch (arch)"
+  ]
+}

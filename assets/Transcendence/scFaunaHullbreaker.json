@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaHullbreaker",
+  "sourceJob": "scFaunaHullbreaker",
+  "family": "faunaHullbreaker",
+  "niche": "Hullbreaker",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4610856,
+  "ref": "scFaunaHullbreaker_trellis_ref.png",
+  "generatedUtc": "2026-09-03T18:54:26.221482+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaHullbreaker.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaHullbreaker.glb",
+  "starfield": {
+    "stem": "hull_scFaunaHullbreaker",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaHullbreaker.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaHullbreaker.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaHullbreaker_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaHullbreaker_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaHullbreaker_rough.dds"
+    ],
+    "diameter": 22.4,
+    "installedUtc": "2026-09-03T18:54:51.049645+00:00"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "scSpaceShark_heart_organ",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_heart_organ",
+  "bytes": 4916616,
+  "ref": "scSpaceShark_heart_organ_trellis_ref.png",
+  "generatedUtc": "2026-11-12T03:32:42.421881+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_heart_organ.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_heart_organ",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_rough.dds"
+    ],
+    "sizeM": 2.2,
+    "anchor": "base",
+    "dimensionsM": [
+      1.762,
+      1.798,
+      2.272
+    ],
+    "tris": 20911,
+    "visualSheet": "SFMAG/dist/jobs/scSpaceShark_heart_organ/snapshots/visual_int_scSpaceShark_heart_organ_sheet.png",
+    "stagedUtc": "2026-11-12T03:53:15.001113+00:00"
+  }
+}

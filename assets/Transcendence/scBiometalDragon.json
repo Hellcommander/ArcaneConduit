@@ -1,0 +1,18 @@
+{
+  "id": "scBiometalDragon",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragon.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragon.glb",
+  "bytes": 7677196,
+  "starfield": {
+    "stem": "hull_scBiometalDragon",
+    "nif": "Meshes/ArcaneConduit/hull_scBiometalDragon.nif",
+    "material": "Materials/ArcaneConduit/hull_scBiometalDragon.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scBiometalDragon_color.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragon_normal.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragon_rough.dds"
+    ],
+    "diameter": 60.0,
+    "installedUtc": "2026-09-04T07:01:23.121829+00:00"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaStandard",
+  "sourceJob": "scFaunaStandard",
+  "family": "faunaStandard",
+  "niche": "Standard",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4614104,
+  "ref": "scFaunaStandard_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:27:22.274909+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaStandard.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaStandard.glb",
+  "starfield": {
+    "stem": "hull_scFaunaStandard",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaStandard.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaStandard.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaStandard_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaStandard_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaStandard_rough.dds"
+    ],
+    "diameter": 22.0,
+    "installedUtc": "2026-09-03T17:27:46.544992+00:00"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaAssault",
+  "sourceJob": "scFaunaAssault",
+  "family": "faunaAssault",
+  "niche": "Assault",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 5070384,
+  "ref": "scFaunaAssault_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:05:18.024664+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaAssault.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaAssault.glb",
+  "starfield": {
+    "stem": "hull_scFaunaAssault",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaAssault.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaAssault.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaAssault_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaAssault_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaAssault_rough.dds"
+    ],
+    "diameter": 22.0,
+    "installedUtc": "2026-09-03T17:05:41.471583+00:00"
+  }
+}

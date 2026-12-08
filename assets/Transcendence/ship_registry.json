@@ -1,0 +1,3972 @@
+{
+  "_comment": "CrossMod organic hulls \u2014 concept-driven lavender plated space whale. Pose variants expand to separate 120-facing packs (idle + telegraphs).",
+  "styleReference": "Space Whale: References/space_whale_concept.png (lavender plated whale). Leviathan: References/leviathan_nova_drift_concept.png (Nova Drift\u2013style glowing white/cyan spiked serpent, Transcendence rework). Horn family: Nova Drift Ceratotitan (https://nova-drift.fandom.com/wiki/Ceratotitan) \u2014 References/nova_drift_ceratotitan_concept.png. Biometal Dragon: References/biometal_dragon_concept.png (copper-ember apex). Space Shark: References/space_shark_concept.png (steel-cyan predator). Void Shark: References/void_shark_wraith_ref.jpeg + void_shark_concept.png (night-sea phase predator). Space Manta: References/space_manta_concept.png (pearl-indigo support / area-control cruiser).",
+  "conceptArt": "References/space_whale_concept.png",
+  "leviathanConceptArt": "References/leviathan_nova_drift_concept.png",
+  "hornConceptArt": "References/nova_drift_ceratotitan_concept.png",
+  "hornSource": {
+    "name": "Ceratotitan",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Ceratotitan",
+    "notes": "Inspiration only (silhouette + jaw/elytra fantasy). Wave-20 Nemesis stag-beetle: durable jaws/elytra, charge lunges, jaw rings, swarm, back weak point when wings spread."
+  },
+  "hornStyleNotes": "Ceratotitan-inspired horn ships (Transcendence rework): emissive white core + cyan bloom; paired segmented crescent horns; secondary inner pincers; elongated beetle elytra body. Always escorted by a weak techno-organic drone swarm (scHornDrone) that harasses and distracts while the host rebuilds lost drones over time. Dual-crescent orbiting blades are Nova Drift Sword weapon art, not Ceratotitan.",
+  "hornCombatPhysics": {
+    "_comment": "Rebalanced for Transcendence: no scripted multi-lunge dashes. Charge/jaw resolve through mass, velocity, thrust commitment, and collider geometry (same family as Hullbreaker crash + Space Whale ram).",
+    "principles": [
+      "Damage = f(relativeSpeed, reducedMass, impactAngle, hornContact) \u2014 kinetic, not flat ability damage",
+      "No teleport / invuln charge windows; commitment is high thrust + low turn rate while locked",
+      "Poses are visual/collider states, not damage telegraphs that auto-hit",
+      "Techno-organic drone swarm is core lore kit: distractions, not primary DPS; rebuild over time from host biomass"
+    ],
+    "charge": {
+      "model": "physicsCommit",
+      "behavior": "AI aligns, jawOpen pose + combat_ram-style forward capsules, then max thrust toward target vector",
+      "damage": "native crash / kinetic on hull contact; scale ~ |v_rel| * sqrt(mass) * frontalBonus",
+      "controls": {
+        "thrustBoost": 1.6,
+        "turnRateMult": 0.35,
+        "durationTicks": "until cancel or impact / fuel budget",
+        "cooldownTicks": 180,
+        "fatigue": "repeated charges raise mass-effective drag / lower thrustBoost until decay (like whale ram fatigue)"
+      },
+      "not": "Nova Drift fixed 1\u20133 scripted lunges with guaranteed bite windows"
+    },
+    "jawAttack": {
+      "model": "colliderState",
+      "jawOpen": "widens horn capsule span; lower frontal density; telegraph + scoop chance; slight drag increase",
+      "jawClamp": "narrows horns; raises frontal crash multiplier + applies closing impulse if target already overlapping horn volume (impulse \u221d clampSpeed * hornMassFraction)",
+      "clampDamage": "bonus kinetic only on overlap during clamp transition \u2014 miss if target not in horn volume",
+      "armorBias": "front armor sections take less crash self-damage; rear weaker when wingSpread"
+    },
+    "wingSpread": {
+      "model": "armorWeakPoint",
+      "behavior": "elytra open \u2192 aft armor section damageTakenMult up; may vent dormant drone buds that inherit parent velocity",
+      "not": "timed damage phase with scripted invulnerability"
+    },
+    "technoOrganicSwarm": {
+      "shipId": "scHornDrone",
+      "lore": "Ceratotitan hosts shed techno-organic offspring (living-weapon compatible micro-hulls). They exist to split player attention and screen the charge \u2014 not to win fights alone.",
+      "role": "distraction",
+      "behavior": [
+        "orbit / buzz the player's aim point and intercept fire",
+        "light stub-horn bump damage only (low mass physics)",
+        "die easily; death feeds host rebuild timer, not a hard soft-lock"
+      ],
+      "rebuild": {
+        "model": "overTimeFromHost",
+        "maxActive": {
+          "scCeratotitan": 6,
+          "scHornRam": 4,
+          "scHornScythe": 3
+        },
+        "rebuildIntervalTicks": 150,
+        "rebuildCost": "small biomass / fuel drain on host (skippable if host hull critical)",
+        "spawnInheritVelocity": true,
+        "notes": "Pattern mirrors Space Whale drone bay + Carrier swarm escorts: bay list on host, recurring spawn until cap, follow/orbit AI"
+      },
+      "balance": {
+        "hull": "fragile (one\u2013two hits from mid weapons)",
+        "dpsShare": "swarm total << successful host ram",
+        "crashOutMult": 0.8,
+        "mass": 25
+      }
+    },
+    "secondary": {
+      "homingJawRing": "optional; low DPS kinetic ring with modest homing \u2014 should not outpace successful ram DPS or swarm harassment value"
+    },
+    "balanceAnchors": {
+      "referenceShips": [
+        "scEvolvedHullbreaker",
+        "scSpaceWhale ram",
+        "scSpaceWhaleDrone",
+        "scCarrierSwarmConstruct"
+      ],
+      "scCeratotitan": {
+        "mass": 220,
+        "thrustRatio": 2.2,
+        "maxSpeed": 18,
+        "crashOutMult": 1.8,
+        "crashInResist": 0.55,
+        "maxDrones": 6
+      },
+      "scHornRam": {
+        "mass": 140,
+        "thrustRatio": 3.0,
+        "maxSpeed": 22,
+        "crashOutMult": 2.2,
+        "crashInResist": 0.45,
+        "maxDrones": 4
+      },
+      "scHornScythe": {
+        "mass": 90,
+        "thrustRatio": 3.4,
+        "maxSpeed": 26,
+        "crashOutMult": 1.4,
+        "crashInResist": 0.3,
+        "maxDrones": 3
+      },
+      "scHornDrone": {
+        "mass": 25,
+        "thrustRatio": 4.0,
+        "maxSpeed": 28,
+        "crashOutMult": 0.8,
+        "crashInResist": 0.15,
+        "role": "distractionRebuildable"
+      }
+    }
+  },
+  "poseDefaults": {
+    "head": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "segment": [
+      "idle",
+      "bodyCompress"
+    ],
+    "fluke": [
+      "idle",
+      "bodyCompress"
+    ],
+    "drone": [
+      "idle",
+      "bodyCompress"
+    ],
+    "horn": [
+      "idle",
+      "jawOpen",
+      "jawClamp",
+      "charge",
+      "wingSpread"
+    ],
+    "biometalDragon": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow",
+      "wingSpread"
+    ],
+    "spaceShark": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow",
+      "finFlar"
+    ],
+    "voidShark": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow",
+      "finFlar"
+    ],
+    "spaceManta": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow",
+      "wingSpread"
+    ]
+  },
+  "ships": [
+    {
+      "id": "scSpaceWhale",
+      "name": "scSpaceWhale",
+      "role": "head",
+      "family": "spaceWhale",
+      "tier": "peakOrganic",
+      "tierBelow": [
+        "scLeviathanBase",
+        "scCeratotitan"
+      ],
+      "tierAbove": [
+        "scBiometalDragon"
+      ],
+      "conceptArt": "References/space_whale_concept.png",
+      "designDoc": "SPACE_WHALE.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "celestial space whale head plate, neon lavender rim, translucent violet starfield interior, ethereal cosmic organism",
+      "colors": [
+        "#30145c",
+        "#6e37af",
+        "#be8cff",
+        "#e6aaff",
+        "#fff0ff"
+      ],
+      "pattern": "mosaic crystal plate with glowing edge and starfield fill",
+      "style": "top-down game sprite albedo, flat lighting, neon outline",
+      "description": "seamless PBR diffuse of bioluminescent purple plate, bright rim light, nebula stars inside, no 3d render, no soft blob",
+      "combatKit": [
+        "songBeacon",
+        "echoMap",
+        "riftBreath",
+        "scaleVolley",
+        "vascularEmp",
+        "glandularBloom",
+        "cargoMawDeploy",
+        "camouflageDrift",
+        "broodGestate",
+        "glideDrift"
+      ],
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "meter": "heartRateBpm",
+          "range": [
+            30,
+            140
+          ]
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "meter": "lungVolume",
+          "range": [
+            0.5,
+            6.0
+          ]
+        },
+        "songSacs": {
+          "pose": "mawOpen",
+          "meter": "songResonance"
+        },
+        "glandularNodes": {
+          "meter": "glandRepairRate"
+        },
+        "cargoMaw": {
+          "droneId": "scSpaceWhaleDrone",
+          "capacity": 24
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceWhaleDrone",
+        "maxActive": 6,
+        "rebuildIntervalTicks": 150,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 220,
+        "thrustRatio": 1.8,
+        "maxSpeed": 14,
+        "crashOutMult": 1.6,
+        "crashInResist": 0.55,
+        "maxDrones": 6
+      },
+      "frameWidth": 256,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceWhale",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceWhale.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceWhale.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceWhale_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceWhale_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceWhale_rough.dds"
+        ],
+        "diameter": 32.0,
+        "gbfmEditorId": "Arc_GBFM_scSpaceWhale"
+      }
+    },
+    {
+      "conceptArt": "References/scSpaceWhaleSegment_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "overlapping violet shield body plate for segmented spine whale, neon rim, starfield core",
+      "colors": [
+        "#30145c",
+        "#6e37af",
+        "#be8cff",
+        "#e6aaff"
+      ],
+      "pattern": "geometric overlapping scale plate",
+      "style": "top-down game sprite albedo, neon outline",
+      "description": "seamless segment carapace texture, glowing border, cosmic glitter interior",
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128
+    },
+    {
+      "conceptArt": "References/scSpaceWhaleFluke_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "space whale forked fluke plate, neon purple edge, starfield membrane",
+      "colors": [
+        "#30145c",
+        "#6e37af",
+        "#be8cff",
+        "#e6aaff"
+      ],
+      "pattern": "translucent fin membrane with neon rim",
+      "style": "top-down game sprite albedo",
+      "description": "seamless fluke skin, glowing outline, cosmic purple",
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128
+    },
+    {
+      "id": "scSpaceWhaleDrone",
+      "name": "scSpaceWhaleDrone",
+      "role": "drone",
+      "family": "spaceWhale",
+      "conceptArt": "References/scSpaceWhaleDrone.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "tiny symbiotic whale drone shield plate, bright neon lavender glow",
+      "colors": [
+        "#3c1e6e",
+        "#8c50c8",
+        "#e6aaff",
+        "#ffffff"
+      ],
+      "pattern": "mini crystal plate starfield",
+      "style": "top-down game sprite albedo",
+      "description": "seamless escort drone plate, neon rim, star glitter",
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceWhaleDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceWhaleDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_rough.dds"
+        ],
+        "diameter": 5.6,
+        "gbfmEditorId": "Arc_GBFM_scSpaceWhaleDrone"
+      }
+    },
+    {
+      "id": "scLeviathanBase",
+      "name": "scLeviathanBase",
+      "role": "head",
+      "family": "leviathan",
+      "conceptArt": "References/leviathan_nova_drift_concept.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "Nova Drift\u2013inspired glowing white/cyan spiked serpent head, crystalline rear fins, Transcendence rework",
+      "colors": [
+        "#e8f4ff",
+        "#9fd4ff",
+        "#5ab0ff",
+        "#1a3a66",
+        "#ffffff"
+      ],
+      "pattern": "bright core segments with cyan glow and backward lateral spikes",
+      "style": "top-down game sprite albedo, neon cyan outline, hard glow",
+      "description": "Leviathan capital head: luminous white core, cyan halo, flared crystalline fins behind head",
+      "frameWidth": 192,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scLeviathanBase",
+        "nif": "Meshes/ArcaneConduit/hull_scLeviathanBase.nif",
+        "material": "Materials/ArcaneConduit/hull_scLeviathanBase.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scLeviathanBase_color.dds",
+          "Textures/ArcaneConduit/hull_scLeviathanBase_normal.dds",
+          "Textures/ArcaneConduit/hull_scLeviathanBase_rough.dds"
+        ],
+        "diameter": 30.0,
+        "installedUtc": "2026-09-03T20:15:10.759570+00:00",
+        "gbfmEditorId": "Arc_GBFM_scLeviathanBase"
+      }
+    },
+    {
+      "id": "scLeviathanSegment",
+      "name": "scLeviathanSegment",
+      "role": "segment",
+      "family": "leviathan",
+      "conceptArt": "References/leviathan_nova_drift_concept.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "Nova Drift\u2013style vertebra segment with paired backward spikes, white core cyan rim",
+      "colors": [
+        "#e8f4ff",
+        "#9fd4ff",
+        "#5ab0ff",
+        "#ffffff"
+      ],
+      "pattern": "rounded hexagonal core with two aft-angled lateral spikes",
+      "style": "top-down game sprite albedo, neon cyan outline",
+      "description": "Leviathan body segment: glowing white plate, cyan border, serrated side spikes",
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scLeviathanSegment",
+        "nif": "Meshes/ArcaneConduit/hull_scLeviathanSegment.nif",
+        "material": "Materials/ArcaneConduit/hull_scLeviathanSegment.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scLeviathanSegment_color.dds",
+          "Textures/ArcaneConduit/hull_scLeviathanSegment_normal.dds",
+          "Textures/ArcaneConduit/hull_scLeviathanSegment_rough.dds"
+        ],
+        "diameter": 16.8,
+        "installedUtc": "2026-09-04T06:53:10.073913+00:00",
+        "gbfmEditorId": "Arc_GBFM_scLeviathanSegment",
+        "statEditorId": "Arc_STAT_scLeviathanSegment"
+      }
+    },
+    {
+      "id": "scCeratotitan",
+      "name": "scCeratotitan",
+      "role": "horn",
+      "family": "horn",
+      "poses": [
+        "idle",
+        "jawOpen",
+        "jawClamp",
+        "charge",
+        "wingSpread"
+      ],
+      "conceptArt": "References/nova_drift_ceratotitan_concept.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Ceratotitan",
+      "theme": "Ceratotitan capital: paired crescent mandibles, white core cyan bloom, durable elytra body, Transcendence rework of Nova Drift Nemesis beetle boss",
+      "colors": [
+        "#e8f4ff",
+        "#9fd4ff",
+        "#3aa0ff",
+        "#0a1e3a",
+        "#ffffff"
+      ],
+      "pattern": "hard emissive plates with cyan rim; segmented horn joints; centerline body split",
+      "style": "top-down game sprite albedo, neon cyan outline, hard bloom",
+      "description": "Ceratotitan-class horn ship: massive inward-curving horns, secondary pincers, rectangular shield body, aft side blades; hosts a rebuildable techno-organic drone swarm",
+      "combatKit": [
+        "physicsCharge",
+        "jawCollider",
+        "wingWeakPoint",
+        "technoOrganicSwarm"
+      ],
+      "swarm": {
+        "droneId": "scHornDrone",
+        "maxActive": 6,
+        "rebuildIntervalTicks": 150,
+        "role": "distraction"
+      },
+      "physics": {
+        "mass": 220,
+        "thrustRatio": 2.2,
+        "maxSpeed": 18,
+        "crashOutMult": 1.8,
+        "crashInResist": 0.55,
+        "maxDrones": 6
+      },
+      "frameWidth": 192,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scCeratotitan",
+        "nif": "Meshes/ArcaneConduit/hull_scCeratotitan.nif",
+        "material": "Materials/ArcaneConduit/hull_scCeratotitan.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scCeratotitan_color.dds",
+          "Textures/ArcaneConduit/hull_scCeratotitan_normal.dds",
+          "Textures/ArcaneConduit/hull_scCeratotitan_rough.dds"
+        ],
+        "diameter": 28.0,
+        "gbfmEditorId": "Arc_GBFM_scCeratotitan"
+      }
+    },
+    {
+      "id": "scHornRam",
+      "name": "scHornRam",
+      "role": "horn",
+      "family": "horn",
+      "poses": [
+        "idle",
+        "jawOpen",
+        "jawClamp",
+        "charge"
+      ],
+      "conceptArt": "References/scHornRam.png",
+      "theme": "compact Ceratotitan-line ram: shorter body, thicker crescent horns optimized for charge",
+      "colors": [
+        "#e8f4ff",
+        "#7ec8ff",
+        "#2a88e0",
+        "#ffffff"
+      ],
+      "pattern": "blunt forward mass with heavy horn arcs",
+      "style": "top-down game sprite albedo, neon cyan outline",
+      "description": "Mid horn ship variant: stockier elytra, wider horn base, charge-forward silhouette; smaller techno-organic drone bay",
+      "combatKit": [
+        "physicsCharge",
+        "jawCollider",
+        "technoOrganicSwarm"
+      ],
+      "swarm": {
+        "droneId": "scHornDrone",
+        "maxActive": 4,
+        "rebuildIntervalTicks": 150,
+        "role": "distraction"
+      },
+      "physics": {
+        "mass": 140,
+        "thrustRatio": 3.0,
+        "maxSpeed": 22,
+        "crashOutMult": 2.2,
+        "crashInResist": 0.45,
+        "maxDrones": 4
+      },
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scHornRam",
+        "nif": "Meshes/ArcaneConduit/hull_scHornRam.nif",
+        "material": "Materials/ArcaneConduit/hull_scHornRam.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scHornRam_color.dds",
+          "Textures/ArcaneConduit/hull_scHornRam_normal.dds",
+          "Textures/ArcaneConduit/hull_scHornRam_rough.dds"
+        ],
+        "diameter": 18.0,
+        "gbfmEditorId": "Arc_GBFM_scHornRam"
+      }
+    },
+    {
+      "id": "scHornScythe",
+      "name": "scHornScythe",
+      "role": "horn",
+      "family": "horn",
+      "poses": [
+        "idle",
+        "jawOpen",
+        "jawClamp",
+        "charge"
+      ],
+      "conceptArt": "References/scHornScythe.png",
+      "theme": "scythe-horn interceptor: longer thinner crescent mandibles, lean body, charge-forward silhouette (Ceratotitan family; not Sword weapon art)",
+      "colors": [
+        "#ffffff",
+        "#9fd4ff",
+        "#3aa0ff",
+        "#1a3a66"
+      ],
+      "pattern": "thin crescent horns + bright white arrowhead nose",
+      "style": "top-down game sprite albedo, hard cyan bloom",
+      "description": "Agile horn variant: elongated scythe jaws, swept aft spikes, charge-oriented nose; light drone screen",
+      "combatKit": [
+        "physicsCharge",
+        "jawCollider",
+        "technoOrganicSwarm"
+      ],
+      "swarm": {
+        "droneId": "scHornDrone",
+        "maxActive": 3,
+        "rebuildIntervalTicks": 180,
+        "role": "distraction"
+      },
+      "physics": {
+        "mass": 90,
+        "thrustRatio": 3.4,
+        "maxSpeed": 26,
+        "crashOutMult": 1.4,
+        "crashInResist": 0.3,
+        "maxDrones": 3
+      },
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scHornScythe",
+        "nif": "Meshes/ArcaneConduit/hull_scHornScythe.nif",
+        "material": "Materials/ArcaneConduit/hull_scHornScythe.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scHornScythe_color.dds",
+          "Textures/ArcaneConduit/hull_scHornScythe_normal.dds",
+          "Textures/ArcaneConduit/hull_scHornScythe_rough.dds"
+        ],
+        "diameter": 18.0,
+        "gbfmEditorId": "Arc_GBFM_scHornScythe"
+      }
+    },
+    {
+      "conceptArt": "References/scHornDrone.png",
+      "theme": "techno-organic Ceratotitan offspring: stub crescent pincers, fragile white core cyan rim, living-weapon micro-hull",
+      "colors": [
+        "#e8f4ff",
+        "#9fd4ff",
+        "#5ab0ff",
+        "#ffffff"
+      ],
+      "pattern": "mini beetle plate with short horns, techno-organic seams",
+      "style": "top-down game sprite albedo, neon cyan outline",
+      "description": "Weak techno-organic distraction drone: buzzes aim points, light stub-horn bumps, rebuilt over time from host biomass",
+      "combatKit": [
+        "distractionOrbit",
+        "lightPhysicsBump"
+      ],
+      "swarmRole": "distraction",
+      "rebuildable": true,
+      "physics": {
+        "mass": 25,
+        "thrustRatio": 4.0,
+        "maxSpeed": 28,
+        "crashOutMult": 0.8,
+        "crashInResist": 0.15
+      },
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96
+    },
+    {
+      "id": "scBiometalDragon",
+      "name": "scBiometalDragon",
+      "role": "head",
+      "family": "biometalDragon",
+      "tier": "apex",
+      "tierAbove": [
+        "scSpaceWhale",
+        "scLeviathanBase"
+      ],
+      "conceptArt": "References/biometal_dragon_concept.png",
+      "designDoc": "BIOMETAL_DRAGON.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "wingSpread"
+      ],
+      "theme": "apex biometal dragon capital: copper-bronze alloy scales, molten gold vascular seams, translucent Aether Heart chamber, plasma breath maw, articulated wing-fins",
+      "colors": [
+        "#8a4a28",
+        "#c47a3a",
+        "#2a2e33",
+        "#ff6a20",
+        "#ffe08a"
+      ],
+      "pattern": "layered biometal scales with pulsing vascular conduits and openable vents",
+      "style": "seamless tileable PBR albedo, flat lighting, ember rim",
+      "description": "seamless biometal scale plate, molten seam glow, heart-chamber warmth, no 3d render of whole ship",
+      "combatKit": [
+        "breathProjector",
+        "scaleLaunchers",
+        "vascularShockCoils",
+        "phaseFins",
+        "eggChamberSwarm",
+        "adaptiveArmor"
+      ],
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "meter": "heartRateBpm",
+          "range": [
+            30,
+            180
+          ]
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "meter": "lungVolume",
+          "range": [
+            0.5,
+            5.0
+          ]
+        },
+        "vascularRails": {
+          "meter": "vascularThroughput"
+        },
+        "synapticMantle": {
+          "meter": "temper"
+        },
+        "glandularNodes": {
+          "meter": "glandRepairRate"
+        },
+        "eggChamber": {
+          "droneId": "scBiometalDragonDrone",
+          "capacity": 48
+        }
+      },
+      "swarm": {
+        "droneId": "scBiometalDragonDrone",
+        "maxActive": 8,
+        "rebuildIntervalTicks": 120,
+        "role": "scaleDrone"
+      },
+      "physics": {
+        "mass": 280,
+        "thrustRatio": 2.0,
+        "maxSpeed": 16,
+        "crashOutMult": 2.0,
+        "crashInResist": 0.6,
+        "maxDrones": 8
+      },
+      "frameWidth": 256,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 176,
+      "starfieldMesh": {
+        "stem": "hull_scBiometalDragon",
+        "nif": "Meshes/ArcaneConduit/hull_scBiometalDragon.nif",
+        "material": "Materials/ArcaneConduit/hull_scBiometalDragon.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scBiometalDragon_color.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragon_normal.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragon_rough.dds"
+        ],
+        "diameter": 60.0,
+        "gbfmEditorId": "Arc_GBFM_scBiometalDragon"
+      }
+    },
+    {
+      "id": "scBiometalDragonSegment",
+      "name": "scBiometalDragonSegment",
+      "role": "segment",
+      "family": "biometalDragon",
+      "conceptArt": "References/scBiometalDragonSegment_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "biometal dragon vertebra: copper scale plates, molten vascular rails, openable weapon vents",
+      "colors": [
+        "#8a4a28",
+        "#c47a3a",
+        "#ff6a20",
+        "#2a2e33"
+      ],
+      "pattern": "articulated scale plates with conduit seams",
+      "style": "seamless tileable PBR albedo, ember rim",
+      "description": "seamless segment biometal carapace, glowing vascular border",
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scBiometalDragonSegment",
+        "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonSegment.nif",
+        "material": "Materials/ArcaneConduit/hull_scBiometalDragonSegment.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scBiometalDragonSegment_color.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonSegment_normal.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonSegment_rough.dds"
+        ],
+        "diameter": 16.0,
+        "gbfmEditorId": "Arc_GBFM_scBiometalDragonSegment"
+      }
+    },
+    {
+      "id": "scBiometalDragonTail",
+      "name": "scBiometalDragonTail",
+      "role": "fluke",
+      "family": "biometalDragon",
+      "conceptArt": "References/scBiometalDragonTail_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress",
+        "spineReady"
+      ],
+      "theme": "biometal dragon tail: stabilizers, counter-thrusters, spine weapon mount",
+      "colors": [
+        "#8a4a28",
+        "#c47a3a",
+        "#ff6a20",
+        "#ffe08a"
+      ],
+      "pattern": "tapered scale plates with thruster vents and spine tip",
+      "style": "seamless tileable PBR albedo, ember rim",
+      "description": "seamless tail biometal membrane and spine mount",
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scBiometalDragonTail",
+        "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonTail.nif",
+        "material": "Materials/ArcaneConduit/hull_scBiometalDragonTail.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scBiometalDragonTail_color.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonTail_normal.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonTail_rough.dds"
+        ],
+        "diameter": 14.0,
+        "gbfmEditorId": "Arc_GBFM_scBiometalDragonTail"
+      }
+    },
+    {
+      "id": "scBiometalDragonDrone",
+      "name": "scBiometalDragonDrone",
+      "role": "drone",
+      "family": "biometalDragon",
+      "conceptArt": "References/scBiometalDragonDrone_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "biometal scale-drone: micro living-machine escort, stub wings, ember core",
+      "colors": [
+        "#c47a3a",
+        "#ff6a20",
+        "#2a2e33",
+        "#ffe08a"
+      ],
+      "pattern": "mini scale shell with stub fins",
+      "style": "seamless tileable PBR albedo, bright ember core",
+      "description": "seamless micro biometal drone plate",
+      "combatKit": [
+        "scaleDroneHarass",
+        "lightPlasmaSting"
+      ],
+      "swarmRole": "scaleDrone",
+      "rebuildable": true,
+      "physics": {
+        "mass": 30,
+        "thrustRatio": 3.8,
+        "maxSpeed": 30,
+        "crashOutMult": 0.9,
+        "crashInResist": 0.2
+      },
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96,
+      "starfieldMesh": {
+        "stem": "hull_scBiometalDragonDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scBiometalDragonDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scBiometalDragonDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scBiometalDragonDrone_rough.dds"
+        ],
+        "diameter": 5.2,
+        "gbfmEditorId": "Arc_GBFM_scBiometalDragonDrone"
+      }
+    },
+    {
+      "id": "scSpaceShark",
+      "name": "scSpaceShark",
+      "role": "head",
+      "family": "spaceShark",
+      "variant": "hunter",
+      "line": "biometalPredator",
+      "conceptArt": "References/space_shark_concept.png",
+      "designDoc": "SPACE_SHARK.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "finFlar"
+      ],
+      "theme": "biometal space shark Hunter: torpedo piscine hull, steel-silver scales, cyan lateral lines, crescent tail, jaw maw ports, serrated dorsal vents",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff",
+        "#7a5cff"
+      ],
+      "pattern": "hydrodynamic biometal dermis with lateral-line glow and dorsal serrations",
+      "style": "seamless tileable PBR albedo, flat lighting, cyan rim",
+      "description": "seamless shark biometal skin plate, cyan lateral stripe, no whole-ship render",
+      "combatKit": [
+        "predatorBurst",
+        "huntersSong",
+        "razorBloom",
+        "jawRend",
+        "broodSpit",
+        "camouflageDrift",
+        "phaseFlicker",
+        "tailSpine",
+        "riftSeed"
+      ],
+      "weaponDamageMult": 0.85,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 800,
+          "regenPerSec": 8
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 120
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        },
+        "shockSacs": {
+          "onCollisionAether": true
+        },
+        "broodPouch": {
+          "droneId": "scSpaceSharkDrone",
+          "capacity": 6
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceSharkDrone",
+        "maxActive": 6,
+        "rebuildIntervalTicks": 100,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 140,
+        "thrustRatio": 3.0,
+        "maxSpeed": 24,
+        "crashOutMult": 1.4,
+        "crashInResist": 0.35,
+        "maxDrones": 6
+      },
+      "frameWidth": 192,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 144,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceShark",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceShark.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceShark.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceShark_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceShark_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceShark_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceShark"
+      }
+    },
+    {
+      "id": "scSpaceSharkScout",
+      "name": "scSpaceSharkScout",
+      "role": "head",
+      "family": "spaceShark",
+      "variant": "scout",
+      "conceptArt": "References/scSpaceSharkScout_3d.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "finFlar"
+      ],
+      "theme": "Space Shark Scout: lighter sleeker biometal interceptor, thin torpedo body, oversized pectorals, bright cyan lines",
+      "colors": [
+        "#c8d4e0",
+        "#40e0ff",
+        "#4a5a6a",
+        "#0a3a44"
+      ],
+      "pattern": "thin hydrodynamic plates, bright lateral line",
+      "style": "seamless tileable PBR albedo, cyan rim",
+      "description": "seamless scout shark plate, high-speed sheen",
+      "weaponDamageMult": 0.8,
+      "swarm": {
+        "droneId": "scSpaceSharkDrone",
+        "maxActive": 3,
+        "rebuildIntervalTicks": 140,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 90,
+        "thrustRatio": 3.6,
+        "maxSpeed": 28,
+        "crashOutMult": 1.1,
+        "crashInResist": 0.25,
+        "maxDrones": 3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceSharkScout",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkScout.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceSharkScout.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceSharkScout_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkScout_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkScout_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceSharkScout"
+      }
+    },
+    {
+      "id": "scSpaceSharkApex",
+      "name": "scSpaceSharkApex",
+      "role": "head",
+      "family": "spaceShark",
+      "variant": "apex",
+      "conceptArt": "References/scSpaceSharkApex_3d.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "finFlar"
+      ],
+      "theme": "Space Shark Apex: heavier biometal predator, reinforced jaws, dorsal serrations, teal-violet heart bloom",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff",
+        "#7a5cff"
+      ],
+      "pattern": "thick armored biometal plates with heart glow",
+      "style": "seamless tileable PBR albedo, cyan-violet rim",
+      "description": "seamless apex shark armor plate, heart-chamber warmth",
+      "weaponDamageMult": 0.9,
+      "swarm": {
+        "droneId": "scSpaceSharkDrone",
+        "maxActive": 8,
+        "rebuildIntervalTicks": 90,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 200,
+        "thrustRatio": 2.4,
+        "maxSpeed": 20,
+        "crashOutMult": 1.7,
+        "crashInResist": 0.45,
+        "maxDrones": 8
+      },
+      "frameWidth": 224,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceSharkApex",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkApex.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceSharkApex.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceSharkApex_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkApex_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkApex_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceSharkApex"
+      }
+    },
+    {
+      "id": "scSpaceSharkSegment",
+      "name": "scSpaceSharkSegment",
+      "role": "segment",
+      "family": "spaceShark",
+      "conceptArt": "References/scSpaceSharkSegment_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "space shark body band: hydrodynamic steel-silver scales, cyan lateral line, dorsal vent serrations",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#40e0ff",
+        "#0a3a44"
+      ],
+      "pattern": "banded biometal with lateral stripe",
+      "style": "seamless tileable PBR albedo, cyan rim",
+      "description": "seamless shark segment dermis",
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceSharkSegment",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkSegment.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceSharkSegment.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceSharkSegment_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkSegment_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkSegment_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceSharkSegment"
+      }
+    },
+    {
+      "id": "scSpaceSharkTail",
+      "name": "scSpaceSharkTail",
+      "role": "fluke",
+      "family": "spaceShark",
+      "conceptArt": "References/scSpaceSharkTail_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress",
+        "spineReady"
+      ],
+      "theme": "space shark crescent tail with spine launcher and arcane wake glow",
+      "colors": [
+        "#c8d4e0",
+        "#40e0ff",
+        "#4a5a6a",
+        "#7a5cff"
+      ],
+      "pattern": "crescent fin plates with spine tip",
+      "style": "seamless tileable PBR albedo, cyan wake rim",
+      "description": "seamless crescent tail biometal",
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceSharkTail",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkTail.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceSharkTail.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceSharkTail_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkTail_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkTail_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceSharkTail"
+      }
+    },
+    {
+      "id": "scSpaceSharkDrone",
+      "name": "scSpaceSharkDrone",
+      "role": "drone",
+      "family": "spaceShark",
+      "conceptArt": "References/scSpaceSharkDrone_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "brood micro-drone dart: mini piscine biometal, cyan core, spore-mine escort",
+      "colors": [
+        "#4a5a6a",
+        "#40e0ff",
+        "#c8d4e0"
+      ],
+      "pattern": "mini dart shell stub fins",
+      "style": "seamless tileable PBR albedo, bright cyan core",
+      "description": "seamless brood drone plate",
+      "combatKit": [
+        "broodHarass",
+        "proximityMine"
+      ],
+      "swarmRole": "brood",
+      "rebuildable": true,
+      "physics": {
+        "mass": 22,
+        "thrustRatio": 4.2,
+        "maxSpeed": 32,
+        "crashOutMult": 0.7,
+        "crashInResist": 0.12
+      },
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceSharkDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceSharkDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceSharkDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceSharkDrone_rough.dds"
+        ],
+        "gbfmEditorId": "Arc_GBFM_scSpaceSharkDrone"
+      }
+    },
+    {
+      "id": "scVoidShark",
+      "name": "scVoidShark",
+      "role": "head",
+      "family": "voidShark",
+      "variant": "hunter",
+      "line": "biometalVoidPredator",
+      "conceptArt": "Concepts/void_shark_concept.png",
+      "moodboard": [
+        "References/void_shark_tide_ref.jpeg",
+        "References/void_shark_wraith_ref.jpeg",
+        "References/void_shark_oracle_ref.jpeg"
+      ],
+      "designDoc": "VOID_SHARK.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "finFlar"
+      ],
+      "theme": "biometal void shark Hunter: black-steel torpedo hull, cyan-magenta lateral lines, tendril vascular rails, crescent tail, jaw maw ports, soft phase wake",
+      "colors": [
+        "#0a1018",
+        "#3a4a5a",
+        "#40e0ff",
+        "#ff4ad4",
+        "#ff8a2a"
+      ],
+      "pattern": "void biometal dermis with tendril rails and lateral-line glow",
+      "style": "seamless tileable PBR albedo, flat lighting, cyan-magenta rim",
+      "description": "seamless void shark biometal skin plate, cyan-magenta stripe, no whole-ship render",
+      "combatKit": [
+        "voidBurst",
+        "voidSong",
+        "tendrilLatch",
+        "voidBreath",
+        "eyeSpore",
+        "camouflageDrift",
+        "phaseFlicker",
+        "riftSeed"
+      ],
+      "weaponDamageMult": 0.78,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 750,
+          "regenPerSec": 7.5
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 110
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        },
+        "shockSacs": {
+          "onCollisionAether": true
+        },
+        "broodPouch": {
+          "droneId": "scVoidSharkDrone",
+          "capacity": 5
+        }
+      },
+      "swarm": {
+        "droneId": "scVoidSharkDrone",
+        "maxActive": 5,
+        "rebuildIntervalTicks": 110,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 120,
+        "thrustRatio": 3.1,
+        "maxSpeed": 25,
+        "crashOutMult": 1.2,
+        "crashInResist": 0.32,
+        "maxDrones": 5
+      },
+      "frameWidth": 192,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 144,
+      "starfieldMesh": {
+        "stem": "hull_scVoidShark",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidShark.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidShark.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidShark_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidShark_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidShark_rough.dds"
+        ],
+        "diameter": 24.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidShark"
+      }
+    },
+    {
+      "id": "scVoidSharkWraith",
+      "name": "scVoidSharkWraith",
+      "role": "head",
+      "family": "voidShark",
+      "variant": "wraith",
+      "conceptArt": "Concepts/scVoidSharkWraith_3d.png",
+      "moodboard": [
+        "References/void_shark_wraith_ref.jpeg"
+      ],
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "finFlar"
+      ],
+      "theme": "Void Shark Wraith: lighter black-steel interceptor, bright cyan phase lines, oversized pectorals, strong camouflage",
+      "colors": [
+        "#0a1018",
+        "#40e0ff",
+        "#ff4ad4",
+        "#3a4a5a"
+      ],
+      "pattern": "thin void plates, bright phase lateral line",
+      "style": "seamless tileable PBR albedo, cyan rim",
+      "description": "seamless wraith void-shark plate, high-stealth sheen",
+      "combatKit": [
+        "voidBurst",
+        "voidSong",
+        "eyeSpore",
+        "camouflageDrift",
+        "phaseFlicker",
+        "riftSeed"
+      ],
+      "weaponDamageMult": 0.7,
+      "swarm": {
+        "droneId": "scVoidSharkDrone",
+        "maxActive": 2,
+        "rebuildIntervalTicks": 150,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 80,
+        "thrustRatio": 3.8,
+        "maxSpeed": 30,
+        "crashOutMult": 0.9,
+        "crashInResist": 0.22,
+        "maxDrones": 2
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scVoidSharkWraith",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkWraith.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkWraith.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_rough.dds"
+        ],
+        "diameter": 22.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidSharkWraith"
+      }
+    },
+    {
+      "id": "scVoidSharkOracle",
+      "name": "scVoidSharkOracle",
+      "role": "head",
+      "family": "voidShark",
+      "variant": "oracle",
+      "conceptArt": "Concepts/scVoidSharkOracle_3d.png",
+      "moodboard": [
+        "References/void_shark_oracle_ref.jpeg"
+      ],
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "finFlar"
+      ],
+      "theme": "Void Shark Oracle: heavier void predator, eye-mantle sensors, amber-magenta organ bloom, tendril brood, limited stealth",
+      "colors": [
+        "#0a1018",
+        "#3a4a5a",
+        "#40e0ff",
+        "#ff4ad4",
+        "#ff8a2a"
+      ],
+      "pattern": "thick void plates with eye-mantle glow",
+      "style": "seamless tileable PBR albedo, magenta-amber rim",
+      "description": "seamless oracle void-shark armor plate, sensor-chamber warmth",
+      "combatKit": [
+        "voidBurst",
+        "voidSong",
+        "tendrilLatch",
+        "voidBreath",
+        "eyeSpore",
+        "phaseFlicker",
+        "riftSeed"
+      ],
+      "weaponDamageMult": 0.85,
+      "swarm": {
+        "droneId": "scVoidSharkDrone",
+        "maxActive": 7,
+        "rebuildIntervalTicks": 95,
+        "role": "brood"
+      },
+      "physics": {
+        "mass": 180,
+        "thrustRatio": 2.5,
+        "maxSpeed": 20,
+        "crashOutMult": 1.5,
+        "crashInResist": 0.42,
+        "maxDrones": 7
+      },
+      "frameWidth": 224,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scVoidSharkOracle",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkOracle.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkOracle.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_rough.dds"
+        ],
+        "diameter": 26.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidSharkOracle"
+      }
+    },
+    {
+      "id": "scVoidSharkSegment",
+      "name": "scVoidSharkSegment",
+      "role": "segment",
+      "family": "voidShark",
+      "conceptArt": "Concepts/scVoidSharkSegment_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "void shark body band: black-steel scales, cyan-magenta lateral line, tendril vent rails",
+      "colors": [
+        "#0a1018",
+        "#3a4a5a",
+        "#40e0ff",
+        "#ff4ad4"
+      ],
+      "pattern": "void scale band with tendril seams",
+      "style": "seamless tileable PBR albedo, cyan-magenta rim",
+      "description": "seamless void shark segment plate",
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scVoidSharkSegment",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkSegment.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkSegment.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_rough.dds"
+        ],
+        "diameter": 12.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidSharkSegment"
+      }
+    },
+    {
+      "id": "scVoidSharkTail",
+      "name": "scVoidSharkTail",
+      "role": "fluke",
+      "family": "voidShark",
+      "conceptArt": "Concepts/scVoidSharkTail_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "void shark crescent fluke with tendril latch spines and phase wake vents",
+      "colors": [
+        "#0a1018",
+        "#40e0ff",
+        "#ff4ad4"
+      ],
+      "pattern": "crescent fluke tendril rails",
+      "style": "seamless tileable PBR albedo, cyan wake rim",
+      "description": "seamless void shark tail plate",
+      "combatKit": [
+        "tendrilLatch"
+      ],
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scVoidSharkTail",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkTail.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkTail.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_rough.dds"
+        ],
+        "diameter": 12.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidSharkTail"
+      }
+    },
+    {
+      "id": "scVoidSharkDrone",
+      "name": "scVoidSharkDrone",
+      "role": "drone",
+      "family": "voidShark",
+      "conceptArt": "Concepts/scVoidSharkDrone_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "eye-spore micro-drone: mini void piscine, magenta sensor core, micro-rift buoy",
+      "colors": [
+        "#0a1018",
+        "#ff4ad4",
+        "#40e0ff"
+      ],
+      "pattern": "mini dart with eye-core",
+      "style": "seamless tileable PBR albedo, bright magenta core",
+      "description": "seamless void brood drone plate",
+      "combatKit": [
+        "eyeSpore",
+        "proximityMine"
+      ],
+      "swarmRole": "brood",
+      "rebuildable": true,
+      "physics": {
+        "mass": 18,
+        "thrustRatio": 4.4,
+        "maxSpeed": 34,
+        "crashOutMult": 0.6,
+        "crashInResist": 0.1
+      },
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96,
+      "starfieldMesh": {
+        "stem": "hull_scVoidSharkDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_rough.dds"
+        ],
+        "diameter": 4.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+        "gbfmEditorId": "Arc_GBFM_scVoidSharkDrone"
+      }
+    },
+    {
+      "id": "scSpaceManta",
+      "name": "scSpaceManta",
+      "role": "head",
+      "family": "spaceManta",
+      "variant": "baseline",
+      "line": "biometalSupport",
+      "conceptArt": "References/space_manta_concept.png",
+      "designDoc": "SPACE_MANTA.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "wingSpread"
+      ],
+      "theme": "biometal manta ray support cruiser: flattened diamond hull, broad pectoral wings, pearl-indigo dermis, translucent ventral membrane with pulsing violet vascular rails, tapered tail wake",
+      "colors": [
+        "#e8e4f0",
+        "#2a2858",
+        "#6e5cff",
+        "#7ad8ff",
+        "#ff9ad4"
+      ],
+      "pattern": "layered biometal dermis with translucent ventral membrane and wing-to-tail vascular rails",
+      "style": "seamless tileable PBR albedo, flat lighting, violet membrane rim",
+      "description": "seamless manta biometal plate, pearl-indigo sheen, membrane glow, no whole-ship render",
+      "combatKit": [
+        "wingChorus",
+        "arcaneVeil",
+        "sweepField",
+        "riftBuoy",
+        "glideFlicker",
+        "sweepBurst",
+        "wingScales",
+        "breathMist"
+      ],
+      "weaponDamageMult": 0.7,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 1000,
+          "regenPerSec": 10
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "glideThrustCost": 4,
+          "sweepBurstCost": 140,
+          "fieldSustainCost": 18
+        },
+        "songSacs": {
+          "pose": "wingSpread",
+          "ability": "wingChorus"
+        },
+        "vascularRails": {
+          "meter": "vascularThroughput"
+        },
+        "glandularNodes": {
+          "ability": "arcaneVeil"
+        },
+        "broodPockets": {
+          "droneId": "scSpaceMantaDrone",
+          "capacity": 6
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceMantaDrone",
+        "maxActive": 6,
+        "rebuildIntervalTicks": 110,
+        "role": "sensorBuoy"
+      },
+      "physics": {
+        "mass": 160,
+        "thrustRatio": 2.2,
+        "maxSpeed": 18,
+        "crashOutMult": 1.0,
+        "crashInResist": 0.4,
+        "maxDrones": 6
+      },
+      "frameWidth": 224,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceManta",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceManta.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceManta.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceManta_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceManta_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceManta_rough.dds"
+        ],
+        "diameter": 26.0,
+        "gbfmEditorId": "Arc_GBFM_scSpaceManta"
+      }
+    },
+    {
+      "id": "scSpaceMantaScout",
+      "name": "scSpaceMantaScout",
+      "role": "head",
+      "family": "spaceManta",
+      "variant": "scout",
+      "conceptArt": "References/scSpaceMantaScout_3d.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "wingSpread"
+      ],
+      "theme": "Scout Manta: lighter pearl hull, higher glide efficiency, stronger Song Beacon, smaller Aether pool, slim pectorals",
+      "colors": [
+        "#e8e4f0",
+        "#7ad8ff",
+        "#6e5cff",
+        "#2a2858"
+      ],
+      "pattern": "thin membrane plates, bright song-sac glow",
+      "style": "seamless tileable PBR albedo, cyan-violet rim",
+      "description": "seamless scout manta plate, high-glide sheen",
+      "weaponDamageMult": 0.65,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 800,
+          "regenPerSec": 9
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "glideThrustCost": 3,
+          "fieldSustainCost": 14
+        },
+        "songSacs": {
+          "pose": "wingSpread",
+          "ability": "wingChorus"
+        },
+        "broodPockets": {
+          "droneId": "scSpaceMantaDrone",
+          "capacity": 4
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceMantaDrone",
+        "maxActive": 4,
+        "rebuildIntervalTicks": 130,
+        "role": "sensorBuoy"
+      },
+      "physics": {
+        "mass": 110,
+        "thrustRatio": 2.8,
+        "maxSpeed": 22,
+        "crashOutMult": 0.9,
+        "crashInResist": 0.3,
+        "maxDrones": 4
+      },
+      "frameWidth": 192,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 144,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaScout",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaScout.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaScout.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaScout_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaScout_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaScout_rough.dds"
+        ],
+        "diameter": 22.0,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaScout"
+      }
+    },
+    {
+      "id": "scSpaceMantaGuardian",
+      "name": "scSpaceMantaGuardian",
+      "role": "head",
+      "family": "spaceManta",
+      "variant": "guardian",
+      "conceptArt": "References/scSpaceMantaGuardian_3d.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "wingSpread"
+      ],
+      "theme": "Guardian Manta: thicker glandular dermis, stronger Arcane Veil dome, reduced mobility, reinforced ventral membrane",
+      "colors": [
+        "#e8e4f0",
+        "#2a2858",
+        "#6e5cff",
+        "#ff9ad4"
+      ],
+      "pattern": "thick glandular plates with veil-ready membrane",
+      "style": "seamless tileable PBR albedo, rose-violet rim",
+      "description": "seamless guardian manta armor plate, veil sheen",
+      "weaponDamageMult": 0.65,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 1100,
+          "regenPerSec": 10
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "glideThrustCost": 5,
+          "fieldSustainCost": 20
+        },
+        "glandularNodes": {
+          "ability": "arcaneVeil",
+          "pose": "veilUp"
+        },
+        "broodPockets": {
+          "droneId": "scSpaceMantaDrone",
+          "capacity": 5
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceMantaDrone",
+        "maxActive": 5,
+        "rebuildIntervalTicks": 120,
+        "role": "sensorBuoy"
+      },
+      "physics": {
+        "mass": 190,
+        "thrustRatio": 1.8,
+        "maxSpeed": 15,
+        "crashOutMult": 1.1,
+        "crashInResist": 0.5,
+        "maxDrones": 5
+      },
+      "frameWidth": 224,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaGuardian",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaGuardian.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaGuardian.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_rough.dds"
+        ],
+        "diameter": 27.2,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaGuardian"
+      }
+    },
+    {
+      "id": "scSpaceMantaRift",
+      "name": "scSpaceMantaRift",
+      "role": "head",
+      "family": "spaceManta",
+      "variant": "rift",
+      "conceptArt": "References/scSpaceMantaRift_3d.png",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow",
+        "wingSpread"
+      ],
+      "theme": "Rift Manta: larger Rift Buoy capacity, faster rift cooldowns, higher instability, dorsal seed ports glowing",
+      "colors": [
+        "#2a2858",
+        "#6e5cff",
+        "#7ad8ff",
+        "#e8e4f0"
+      ],
+      "pattern": "rift-seed ports along wing ridges, unstable membrane bloom",
+      "style": "seamless tileable PBR albedo, rift-violet rim",
+      "description": "seamless rift manta plate, portal-seed glow",
+      "weaponDamageMult": 0.7,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 1000,
+          "regenPerSec": 10
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "fieldSustainCost": 16
+        },
+        "broodPockets": {
+          "droneId": "scSpaceMantaDrone",
+          "capacity": 8,
+          "ability": "riftBuoy"
+        }
+      },
+      "swarm": {
+        "droneId": "scSpaceMantaDrone",
+        "maxActive": 8,
+        "rebuildIntervalTicks": 90,
+        "role": "microRift"
+      },
+      "physics": {
+        "mass": 170,
+        "thrustRatio": 2.0,
+        "maxSpeed": 17,
+        "crashOutMult": 1.0,
+        "crashInResist": 0.38,
+        "maxDrones": 8
+      },
+      "frameWidth": 224,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 160,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaRift",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaRift.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaRift.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaRift_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaRift_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaRift_rough.dds"
+        ],
+        "diameter": 27.2,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaRift"
+      }
+    },
+    {
+      "id": "scSpaceMantaWing",
+      "name": "scSpaceMantaWing",
+      "role": "segment",
+      "family": "spaceManta",
+      "conceptArt": "References/scSpaceMantaWing_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress",
+        "wingSpread"
+      ],
+      "theme": "manta pectoral wing panel: pearl-indigo dermis, translucent trailing membrane, song-sac glow, scale-launcher ports",
+      "colors": [
+        "#e8e4f0",
+        "#2a2858",
+        "#6e5cff",
+        "#7ad8ff"
+      ],
+      "pattern": "broad wing scales with membrane trailing edge",
+      "style": "seamless tileable PBR albedo, violet membrane rim",
+      "description": "seamless pectoral wing biometal and membrane",
+      "frameWidth": 128,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaWing",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaWing.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaWing.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaWing_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaWing_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaWing_rough.dds"
+        ],
+        "diameter": 14.0,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaWing"
+      }
+    },
+    {
+      "id": "scSpaceMantaTail",
+      "name": "scSpaceMantaTail",
+      "role": "fluke",
+      "family": "spaceManta",
+      "conceptArt": "References/scSpaceMantaTail_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "manta tapered tail fin with faint arcane wake and trailing-edge bioplasma jets",
+      "colors": [
+        "#e8e4f0",
+        "#6e5cff",
+        "#7ad8ff",
+        "#2a2858"
+      ],
+      "pattern": "tapered fin plates with wake glow",
+      "style": "seamless tileable PBR albedo, cyan wake rim",
+      "description": "seamless manta tail biometal",
+      "frameWidth": 96,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 112,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaTail",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaTail.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaTail.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaTail_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaTail_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaTail_rough.dds"
+        ],
+        "diameter": 12.0,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaTail"
+      }
+    },
+    {
+      "id": "scSpaceMantaDrone",
+      "name": "scSpaceMantaDrone",
+      "role": "drone",
+      "family": "spaceManta",
+      "conceptArt": "References/scSpaceMantaDrone_3d.png",
+      "poses": [
+        "idle",
+        "bodyCompress"
+      ],
+      "theme": "sensor buoy / micro-rift seed: miniature flat winglet, pearl-indigo shell, soft violet glow",
+      "colors": [
+        "#e8e4f0",
+        "#6e5cff",
+        "#7ad8ff",
+        "#2a2858"
+      ],
+      "pattern": "mini winglet shell with sensor filament",
+      "style": "seamless tileable PBR albedo, bright violet core",
+      "description": "seamless sensor-buoy drone plate",
+      "combatKit": [
+        "sensorBuoy",
+        "proximityMine",
+        "microRift"
+      ],
+      "swarmRole": "sensorBuoy",
+      "rebuildable": true,
+      "physics": {
+        "mass": 20,
+        "thrustRatio": 3.5,
+        "maxSpeed": 26,
+        "crashOutMult": 0.5,
+        "crashInResist": 0.12
+      },
+      "frameWidth": 64,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 96,
+      "starfieldMesh": {
+        "stem": "hull_scSpaceMantaDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scSpaceMantaDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scSpaceMantaDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scSpaceMantaDrone_rough.dds"
+        ],
+        "diameter": 4.8,
+        "gbfmEditorId": "Arc_GBFM_scSpaceMantaDrone"
+      }
+    },
+    {
+      "id": "scFaunaViper",
+      "name": "scFaunaViper",
+      "role": "head",
+      "family": "faunaViper",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaViper_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "parasitic lamprey-shark biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "jawRend",
+        "broodSpit",
+        "camouflageDrift"
+      ],
+      "weaponDamageMult": 0.88,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 120,
+        "thrustRatio": 3.1,
+        "maxSpeed": 26,
+        "crashOutMult": 1.2,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaViper",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaViper.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaViper.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaViper_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaViper_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaViper_rough.dds"
+        ],
+        "diameter": 23.2,
+        "installedUtc": "2026-09-03T17:02:40.530402+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaViper"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaAssault",
+      "name": "scFaunaAssault",
+      "role": "head",
+      "family": "faunaAssault",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaAssault_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "heart-lung pulse hunter biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "predatorBurst",
+        "razorBloom",
+        "jawRend"
+      ],
+      "weaponDamageMult": 0.95,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 110,
+        "thrustRatio": 3.4,
+        "maxSpeed": 28,
+        "crashOutMult": 1.3,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaAssault",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaAssault.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaAssault.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaAssault_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaAssault_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaAssault_rough.dds"
+        ],
+        "diameter": 22.0,
+        "installedUtc": "2026-09-03T17:05:41.471583+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaAssault"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaStealth",
+      "name": "scFaunaStealth",
+      "role": "head",
+      "family": "faunaStealth",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaStealth_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "void-phase cuttle biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "camouflageDrift",
+        "phaseFlicker",
+        "riftSeed",
+        "camouflageDrift"
+      ],
+      "weaponDamageMult": 0.78,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 95,
+        "thrustRatio": 3.5,
+        "maxSpeed": 29,
+        "crashOutMult": 0.95,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaStealth",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaStealth.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaStealth.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaStealth_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaStealth_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaStealth_rough.dds"
+        ],
+        "diameter": 21.6,
+        "installedUtc": "2026-09-03T17:08:43.106418+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaStealth"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaCourser",
+      "name": "scFaunaCourser",
+      "role": "head",
+      "family": "faunaCourser",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaCourser_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "tentacle-propelled eel-ray biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "phaseFlicker",
+        "glideDrift",
+        "predatorBurst"
+      ],
+      "weaponDamageMult": 0.82,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 100,
+        "thrustRatio": 3.8,
+        "maxSpeed": 32,
+        "crashOutMult": 1.0,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaCourser",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaCourser.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaCourser.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaCourser_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaCourser_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaCourser_rough.dds"
+        ],
+        "diameter": 34.5,
+        "installedUtc": "2026-09-03T17:11:41.498037+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaCourser"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaArchitect",
+      "name": "scFaunaArchitect",
+      "role": "head",
+      "family": "faunaArchitect",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaArchitect_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "mote-garden construct biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "broodSpit",
+        "eggChamberSwarm",
+        "glandularBloom"
+      ],
+      "weaponDamageMult": 0.75,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 130,
+        "thrustRatio": 2.4,
+        "maxSpeed": 18,
+        "crashOutMult": 0.9,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaArchitect",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaArchitect.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaArchitect.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaArchitect_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaArchitect_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaArchitect_rough.dds"
+        ],
+        "diameter": 24.0,
+        "installedUtc": "2026-09-03T17:14:58.426364+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaArchitect"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaEngineer",
+      "name": "scFaunaEngineer",
+      "role": "head",
+      "family": "faunaEngineer",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaEngineer_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "turret-polyp barnacle biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "broodSpit",
+        "scaleVolley",
+        "glandularBloom"
+      ],
+      "weaponDamageMult": 0.8,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 140,
+        "thrustRatio": 2.2,
+        "maxSpeed": 16,
+        "crashOutMult": 1.1,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaEngineer",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaEngineer.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaEngineer.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaEngineer_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaEngineer_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaEngineer_rough.dds"
+        ],
+        "diameter": 22.0,
+        "installedUtc": "2026-09-03T17:18:18.250992+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaEngineer"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaFirefly",
+      "name": "scFaunaFirefly",
+      "role": "head",
+      "family": "faunaFirefly",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaFirefly_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "plasma-thread moth-ray biometal fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "riftBreath",
+        "predatorBurst",
+        "phaseFlicker"
+      ],
+      "weaponDamageMult": 0.9,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 105,
+        "thrustRatio": 3.2,
+        "maxSpeed": 27,
+        "crashOutMult": 1.05,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaFirefly",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaFirefly.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaFirefly.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaFirefly_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaFirefly_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaFirefly_rough.dds"
+        ],
+        "diameter": 20.8,
+        "installedUtc": "2026-09-03T17:21:15.291265+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaFirefly"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaResearch",
+      "name": "scFaunaResearch",
+      "role": "head",
+      "family": "faunaResearch",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaResearch_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "living-lab mutagen-bloom fauna \u2014 drone factory / incubation field",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "glandularBloom",
+        "echoMap",
+        "broodSpit",
+        "eggChamberSwarm"
+      ],
+      "weaponDamageMult": 0.8,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 115,
+        "thrustRatio": 2.6,
+        "maxSpeed": 20,
+        "crashOutMult": 0.85,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaResearch",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaResearch.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaResearch.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaResearch_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaResearch_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaResearch_rough.dds"
+        ],
+        "diameter": 23.2,
+        "installedUtc": "2026-09-03T17:24:52.330442+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaResearch"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaStandard",
+      "name": "scFaunaStandard",
+      "role": "head",
+      "family": "faunaStandard",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaStandard_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "balanced baseline biometal piscine fauna",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "glideDrift",
+        "jawRend"
+      ],
+      "weaponDamageMult": 0.85,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 125,
+        "thrustRatio": 2.8,
+        "maxSpeed": 22,
+        "crashOutMult": 1.0,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaStandard",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaStandard.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaStandard.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaStandard_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaStandard_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaStandard_rough.dds"
+        ],
+        "diameter": 22.0,
+        "installedUtc": "2026-09-03T17:27:46.544992+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaStandard"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaHullbreaker",
+      "name": "scFaunaHullbreaker",
+      "role": "head",
+      "family": "faunaHullbreaker",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaHullbreaker_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "iron-snout ram-beetle biometal fauna \u2014 not spaceShark",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "predatorBurst",
+        "jawRend",
+        "razorBloom"
+      ],
+      "weaponDamageMult": 0.9,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 150,
+        "thrustRatio": 2.9,
+        "maxSpeed": 24,
+        "crashOutMult": 1.45,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaHullbreaker",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaHullbreaker.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaHullbreaker.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaHullbreaker_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaHullbreaker_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaHullbreaker_rough.dds"
+        ],
+        "diameter": 22.4,
+        "installedUtc": "2026-09-03T18:54:51.049645+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaHullbreaker"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaSpectre",
+      "name": "scFaunaSpectre",
+      "role": "head",
+      "family": "faunaSpectre",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaSpectre_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "glass-needle rift-skimmer fauna \u2014 not voidShark",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "camouflageDrift",
+        "phaseFlicker",
+        "riftSeed",
+        "camouflageDrift"
+      ],
+      "weaponDamageMult": 0.8,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 90,
+        "thrustRatio": 3.6,
+        "maxSpeed": 30,
+        "crashOutMult": 0.9,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaSpectre",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaSpectre.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaSpectre.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaSpectre_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaSpectre_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaSpectre_rough.dds"
+        ],
+        "diameter": 21.6,
+        "installedUtc": "2026-09-03T18:57:47.139317+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaSpectre"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaSentinel",
+      "name": "scFaunaSentinel",
+      "role": "head",
+      "family": "faunaSentinel",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaSentinel_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "gel-corona urchin fauna \u2014 not spaceManta",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "echoMap",
+        "glandularBloom"
+      ],
+      "weaponDamageMult": 0.72,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 160,
+        "thrustRatio": 2.1,
+        "maxSpeed": 16,
+        "crashOutMult": 0.8,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaSentinel",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaSentinel.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaSentinel.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaSentinel_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaSentinel_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaSentinel_rough.dds"
+        ],
+        "diameter": 24.8,
+        "installedUtc": "2026-09-03T19:01:15.583225+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaSentinel"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaCarrier",
+      "name": "scFaunaCarrier",
+      "role": "head",
+      "family": "faunaCarrier",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaCarrier_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "pouch-backed spawn-raft fauna \u2014 not horn",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "broodSpit",
+        "eggChamberSwarm",
+        "glandularBloom"
+      ],
+      "weaponDamageMult": 0.7,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 170,
+        "thrustRatio": 2.0,
+        "maxSpeed": 15,
+        "crashOutMult": 0.85,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaCarrier",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaCarrier.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaCarrier.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaCarrier_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaCarrier_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaCarrier_rough.dds"
+        ],
+        "diameter": 25.6,
+        "installedUtc": "2026-09-03T19:04:17.408424+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaCarrier"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    },
+    {
+      "id": "scFaunaBattery",
+      "name": "scFaunaBattery",
+      "role": "head",
+      "family": "faunaBattery",
+      "variant": "fauna",
+      "line": "biometalFaunaNiche",
+      "conceptArt": "Concepts/scFaunaBattery_trellis_ref.png",
+      "designDoc": "BIOMETAL_FAUNA_NICHES.md",
+      "poses": [
+        "idle",
+        "mawOpen",
+        "bodyCompress",
+        "bellyGlow"
+      ],
+      "theme": "capacitor-ray charge fauna \u2014 not biometalDragon",
+      "colors": [
+        "#4a5a6a",
+        "#c8d4e0",
+        "#0a3a44",
+        "#40e0ff"
+      ],
+      "pattern": "biometal fauna dermis",
+      "style": "seamless tileable PBR albedo",
+      "description": "biometal fauna plate albedo",
+      "combatKit": [
+        "riftBreath",
+        "predatorBurst",
+        "scaleVolley"
+      ],
+      "weaponDamageMult": 0.92,
+      "organs": {
+        "aetherHeart": {
+          "pose": "bellyGlow",
+          "maxAether": 700,
+          "regenPerSec": 7
+        },
+        "fluxLungs": {
+          "pose": "bodyCompress",
+          "burstThrustCost": 100
+        },
+        "jawGlands": {
+          "pose": "mawOpen"
+        }
+      },
+      "swarm": {
+        "droneId": "",
+        "maxActive": 0,
+        "rebuildIntervalTicks": 120,
+        "role": "none"
+      },
+      "physics": {
+        "mass": 135,
+        "thrustRatio": 2.7,
+        "maxSpeed": 22,
+        "crashOutMult": 1.05,
+        "maxDrones": 0,
+        "crashInResist": 0.3
+      },
+      "frameWidth": 160,
+      "columns": 12,
+      "facings": 120,
+      "shape": "silhouette",
+      "silhouetteRes": 128,
+      "starfieldMesh": {
+        "stem": "hull_scFaunaBattery",
+        "nif": "Meshes/ArcaneConduit/hull_scFaunaBattery.nif",
+        "material": "Materials/ArcaneConduit/hull_scFaunaBattery.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scFaunaBattery_color.dds",
+          "Textures/ArcaneConduit/hull_scFaunaBattery_normal.dds",
+          "Textures/ArcaneConduit/hull_scFaunaBattery_rough.dds"
+        ],
+        "diameter": 23.2,
+        "installedUtc": "2026-09-03T19:07:17.028034+00:00",
+        "gbfmEditorId": "Arc_GBFM_scFaunaBattery"
+      },
+      "loreNote": "ND body-kit niche as biometal fauna \u2014 not a TX/ND shop ship"
+    }
+  ],
+  "armorLayouts": {
+    "default": {
+      "plates": [
+        "Front",
+        "Rear",
+        "Port",
+        "Starboard",
+        "Ventral",
+        "Dorsal"
+      ]
+    },
+    "biometalDragon": {
+      "inherit": "default"
+    },
+    "spaceWhale": {
+      "inherit": "default"
+    },
+    "leviathan": {
+      "inherit": "default"
+    },
+    "spaceShark": {
+      "plates": [
+        "Front",
+        "Rear",
+        "Port",
+        "Starboard",
+        "Dorsal"
+      ]
+    },
+    "voidShark": {
+      "plates": [
+        "Front",
+        "Rear",
+        "Port",
+        "Starboard",
+        "Dorsal",
+        "Veil"
+      ],
+      "veilWrap": true
+    },
+    "spaceManta": {
+      "plates": [
+        "Rear",
+        "Port",
+        "Starboard",
+        "Ventral",
+        "Dorsal"
+      ]
+    },
+    "horn": {
+      "plates": [
+        "Front",
+        "Rear",
+        "Port",
+        "Starboard",
+        "Dorsal"
+      ]
+    },
+    "faunaViper": {
+      "inherit": "spaceShark"
+    },
+    "faunaAssault": {
+      "inherit": "spaceShark"
+    },
+    "faunaStealth": {
+      "inherit": "voidShark"
+    },
+    "faunaCourser": {
+      "inherit": "spaceShark"
+    },
+    "faunaArchitect": {
+      "inherit": "default"
+    },
+    "faunaEngineer": {
+      "inherit": "default"
+    },
+    "faunaFirefly": {
+      "inherit": "spaceShark"
+    },
+    "faunaResearch": {
+      "inherit": "default"
+    },
+    "faunaStandard": {
+      "inherit": "spaceShark"
+    },
+    "faunaHullbreaker": {
+      "inherit": "spaceShark"
+    },
+    "faunaSpectre": {
+      "inherit": "spaceShark"
+    },
+    "faunaSentinel": {
+      "inherit": "spaceShark"
+    },
+    "faunaCarrier": {
+      "inherit": "spaceShark"
+    },
+    "faunaBattery": {
+      "inherit": "spaceShark"
+    }
+  },
+  "starfieldMeshes": {
+    "scVoidShark": {
+      "stem": "hull_scVoidShark",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidShark.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidShark.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidShark_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidShark_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidShark_rough.dds"
+      ],
+      "diameter": 24.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidShark"
+    },
+    "scVoidSharkWraith": {
+      "stem": "hull_scVoidSharkWraith",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidSharkWraith.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidSharkWraith.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidSharkWraith_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkWraith_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkWraith_rough.dds"
+      ],
+      "diameter": 22.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidSharkWraith"
+    },
+    "scVoidSharkOracle": {
+      "stem": "hull_scVoidSharkOracle",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidSharkOracle.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidSharkOracle.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidSharkOracle_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkOracle_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkOracle_rough.dds"
+      ],
+      "diameter": 26.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidSharkOracle"
+    },
+    "scVoidSharkSegment": {
+      "stem": "hull_scVoidSharkSegment",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidSharkSegment.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidSharkSegment.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidSharkSegment_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkSegment_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkSegment_rough.dds"
+      ],
+      "diameter": 12.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidSharkSegment"
+    },
+    "scVoidSharkTail": {
+      "stem": "hull_scVoidSharkTail",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidSharkTail.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidSharkTail.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidSharkTail_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkTail_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkTail_rough.dds"
+      ],
+      "diameter": 12.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidSharkTail"
+    },
+    "scVoidSharkDrone": {
+      "stem": "hull_scVoidSharkDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scVoidSharkDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scVoidSharkDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scVoidSharkDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scVoidSharkDrone_rough.dds"
+      ],
+      "diameter": 4.0,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00",
+      "gbfmEditorId": "Arc_GBFM_scVoidSharkDrone"
+    },
+    "fx_void_squid_tentacle": {
+      "stem": "fx_void_squid_tentacle",
+      "nif": "Meshes/ArcaneConduit/fx_void_squid_tentacle.nif",
+      "material": "Materials/ArcaneConduit/fx_void_squid_tentacle.mat",
+      "diameter": 1.2,
+      "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+    },
+    "scSpaceSharkScout": {
+      "stem": "hull_scSpaceSharkScout",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkScout.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceSharkScout.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceSharkScout_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkScout_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkScout_rough.dds"
+      ],
+      "gbfmEditorId": "Arc_GBFM_scSpaceSharkScout",
+      "diameter": 22.0
+    },
+    "scSpaceShark": {
+      "stem": "hull_scSpaceShark",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceShark.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceShark.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceShark_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceShark_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceShark_rough.dds"
+      ],
+      "diameter": 24.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceShark"
+    },
+    "scSpaceSharkApex": {
+      "stem": "hull_scSpaceSharkApex",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkApex.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceSharkApex.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceSharkApex_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkApex_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkApex_rough.dds"
+      ],
+      "gbfmEditorId": "Arc_GBFM_scSpaceSharkApex",
+      "diameter": 26.0
+    },
+    "scSpaceSharkSegment": {
+      "stem": "hull_scSpaceSharkSegment",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkSegment.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceSharkSegment.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceSharkSegment_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkSegment_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkSegment_rough.dds"
+      ],
+      "gbfmEditorId": "Arc_GBFM_scSpaceSharkSegment",
+      "diameter": 12.0
+    },
+    "scSpaceSharkTail": {
+      "stem": "hull_scSpaceSharkTail",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkTail.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceSharkTail.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceSharkTail_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkTail_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkTail_rough.dds"
+      ],
+      "gbfmEditorId": "Arc_GBFM_scSpaceSharkTail",
+      "diameter": 12.0
+    },
+    "scSpaceSharkDrone": {
+      "stem": "hull_scSpaceSharkDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceSharkDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceSharkDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceSharkDrone_rough.dds"
+      ],
+      "gbfmEditorId": "Arc_GBFM_scSpaceSharkDrone",
+      "diameter": 4.0
+    },
+    "scFaunaViper": {
+      "stem": "hull_scFaunaViper",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaViper.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaViper.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaViper_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaViper_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaViper_rough.dds"
+      ],
+      "diameter": 23.2,
+      "installedUtc": "2026-09-03T17:02:40.530402+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaViper"
+    },
+    "scFaunaAssault": {
+      "stem": "hull_scFaunaAssault",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaAssault.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaAssault.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaAssault_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaAssault_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaAssault_rough.dds"
+      ],
+      "diameter": 22.0,
+      "installedUtc": "2026-09-03T17:05:41.471583+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaAssault"
+    },
+    "scFaunaStealth": {
+      "stem": "hull_scFaunaStealth",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaStealth.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaStealth.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaStealth_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaStealth_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaStealth_rough.dds"
+      ],
+      "diameter": 21.6,
+      "installedUtc": "2026-09-03T17:08:43.106418+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaStealth"
+    },
+    "scFaunaCourser": {
+      "stem": "hull_scFaunaCourser",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaCourser.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaCourser.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaCourser_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaCourser_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaCourser_rough.dds"
+      ],
+      "diameter": 34.5,
+      "installedUtc": "2026-09-03T17:11:41.498037+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaCourser"
+    },
+    "scFaunaArchitect": {
+      "stem": "hull_scFaunaArchitect",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaArchitect.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaArchitect.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaArchitect_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaArchitect_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaArchitect_rough.dds"
+      ],
+      "diameter": 24.0,
+      "installedUtc": "2026-09-03T17:14:58.426364+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaArchitect"
+    },
+    "scFaunaEngineer": {
+      "stem": "hull_scFaunaEngineer",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaEngineer.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaEngineer.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaEngineer_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaEngineer_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaEngineer_rough.dds"
+      ],
+      "diameter": 22.0,
+      "installedUtc": "2026-09-03T17:18:18.250992+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaEngineer"
+    },
+    "scFaunaFirefly": {
+      "stem": "hull_scFaunaFirefly",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaFirefly.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaFirefly.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaFirefly_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaFirefly_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaFirefly_rough.dds"
+      ],
+      "diameter": 20.8,
+      "installedUtc": "2026-09-03T17:21:15.291265+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaFirefly"
+    },
+    "scFaunaResearch": {
+      "stem": "hull_scFaunaResearch",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaResearch.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaResearch.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaResearch_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaResearch_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaResearch_rough.dds"
+      ],
+      "diameter": 23.2,
+      "installedUtc": "2026-09-03T17:24:52.330442+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaResearch"
+    },
+    "scFaunaStandard": {
+      "stem": "hull_scFaunaStandard",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaStandard.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaStandard.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaStandard_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaStandard_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaStandard_rough.dds"
+      ],
+      "diameter": 22.0,
+      "installedUtc": "2026-09-03T17:27:46.544992+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaStandard"
+    },
+    "scFaunaHullbreaker": {
+      "stem": "hull_scFaunaHullbreaker",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaHullbreaker.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaHullbreaker.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaHullbreaker_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaHullbreaker_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaHullbreaker_rough.dds"
+      ],
+      "diameter": 22.4,
+      "installedUtc": "2026-09-03T18:54:51.049645+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaHullbreaker"
+    },
+    "scFaunaSpectre": {
+      "stem": "hull_scFaunaSpectre",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaSpectre.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaSpectre.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaSpectre_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaSpectre_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaSpectre_rough.dds"
+      ],
+      "diameter": 21.6,
+      "installedUtc": "2026-09-03T18:57:47.139317+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaSpectre"
+    },
+    "scFaunaSentinel": {
+      "stem": "hull_scFaunaSentinel",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaSentinel.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaSentinel.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaSentinel_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaSentinel_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaSentinel_rough.dds"
+      ],
+      "diameter": 24.8,
+      "installedUtc": "2026-09-03T19:01:15.583225+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaSentinel"
+    },
+    "scFaunaCarrier": {
+      "stem": "hull_scFaunaCarrier",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaCarrier.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaCarrier.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaCarrier_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaCarrier_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaCarrier_rough.dds"
+      ],
+      "diameter": 25.6,
+      "installedUtc": "2026-09-03T19:04:17.408424+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaCarrier"
+    },
+    "scFaunaBattery": {
+      "stem": "hull_scFaunaBattery",
+      "nif": "Meshes/ArcaneConduit/hull_scFaunaBattery.nif",
+      "material": "Materials/ArcaneConduit/hull_scFaunaBattery.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scFaunaBattery_color.dds",
+        "Textures/ArcaneConduit/hull_scFaunaBattery_normal.dds",
+        "Textures/ArcaneConduit/hull_scFaunaBattery_rough.dds"
+      ],
+      "diameter": 23.2,
+      "installedUtc": "2026-09-03T19:07:17.028034+00:00",
+      "gbfmEditorId": "Arc_GBFM_scFaunaBattery"
+    },
+    "scLeviathanBase": {
+      "stem": "hull_scLeviathanBase",
+      "nif": "Meshes/ArcaneConduit/hull_scLeviathanBase.nif",
+      "material": "Materials/ArcaneConduit/hull_scLeviathanBase.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scLeviathanBase_color.dds",
+        "Textures/ArcaneConduit/hull_scLeviathanBase_normal.dds",
+        "Textures/ArcaneConduit/hull_scLeviathanBase_rough.dds"
+      ],
+      "diameter": 30.0,
+      "installedUtc": "2026-09-03T20:15:10.759570+00:00",
+      "gbfmEditorId": "Arc_GBFM_scLeviathanBase"
+    },
+    "scLeviathanSegment": {
+      "stem": "hull_scLeviathanSegment",
+      "nif": "Meshes/ArcaneConduit/hull_scLeviathanSegment.nif",
+      "material": "Materials/ArcaneConduit/hull_scLeviathanSegment.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scLeviathanSegment_color.dds",
+        "Textures/ArcaneConduit/hull_scLeviathanSegment_normal.dds",
+        "Textures/ArcaneConduit/hull_scLeviathanSegment_rough.dds"
+      ],
+      "diameter": 16.8,
+      "installedUtc": "2026-09-04T06:53:10.073913+00:00",
+      "gbfmEditorId": "Arc_GBFM_scLeviathanSegment",
+      "statEditorId": "Arc_STAT_scLeviathanSegment"
+    },
+    "scSpaceManta": {
+      "stem": "hull_scSpaceManta",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceManta.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceManta.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceManta_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceManta_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceManta_rough.dds"
+      ],
+      "diameter": 26.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceManta"
+    },
+    "scSpaceMantaScout": {
+      "stem": "hull_scSpaceMantaScout",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaScout.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaScout.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaScout_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaScout_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaScout_rough.dds"
+      ],
+      "diameter": 22.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaScout"
+    },
+    "scSpaceMantaGuardian": {
+      "stem": "hull_scSpaceMantaGuardian",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaGuardian.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaGuardian.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_rough.dds"
+      ],
+      "diameter": 27.2,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaGuardian"
+    },
+    "scSpaceMantaRift": {
+      "stem": "hull_scSpaceMantaRift",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaRift.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaRift.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaRift_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaRift_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaRift_rough.dds"
+      ],
+      "diameter": 27.2,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaRift"
+    },
+    "scSpaceMantaWing": {
+      "stem": "hull_scSpaceMantaWing",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaWing.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaWing.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaWing_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaWing_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaWing_rough.dds"
+      ],
+      "diameter": 14.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaWing"
+    },
+    "scSpaceMantaTail": {
+      "stem": "hull_scSpaceMantaTail",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaTail.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaTail.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaTail_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaTail_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaTail_rough.dds"
+      ],
+      "diameter": 12.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaTail"
+    },
+    "scSpaceMantaDrone": {
+      "stem": "hull_scSpaceMantaDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceMantaDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceMantaDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceMantaDrone_rough.dds"
+      ],
+      "diameter": 4.8,
+      "gbfmEditorId": "Arc_GBFM_scSpaceMantaDrone"
+    },
+    "scCeratotitan": {
+      "stem": "hull_scCeratotitan",
+      "nif": "Meshes/ArcaneConduit/hull_scCeratotitan.nif",
+      "material": "Materials/ArcaneConduit/hull_scCeratotitan.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scCeratotitan_color.dds",
+        "Textures/ArcaneConduit/hull_scCeratotitan_normal.dds",
+        "Textures/ArcaneConduit/hull_scCeratotitan_rough.dds"
+      ],
+      "diameter": 28.0,
+      "gbfmEditorId": "Arc_GBFM_scCeratotitan"
+    },
+    "scHornRam": {
+      "stem": "hull_scHornRam",
+      "nif": "Meshes/ArcaneConduit/hull_scHornRam.nif",
+      "material": "Materials/ArcaneConduit/hull_scHornRam.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scHornRam_color.dds",
+        "Textures/ArcaneConduit/hull_scHornRam_normal.dds",
+        "Textures/ArcaneConduit/hull_scHornRam_rough.dds"
+      ],
+      "diameter": 18.0,
+      "gbfmEditorId": "Arc_GBFM_scHornRam"
+    },
+    "scHornScythe": {
+      "stem": "hull_scHornScythe",
+      "nif": "Meshes/ArcaneConduit/hull_scHornScythe.nif",
+      "material": "Materials/ArcaneConduit/hull_scHornScythe.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scHornScythe_color.dds",
+        "Textures/ArcaneConduit/hull_scHornScythe_normal.dds",
+        "Textures/ArcaneConduit/hull_scHornScythe_rough.dds"
+      ],
+      "diameter": 18.0,
+      "gbfmEditorId": "Arc_GBFM_scHornScythe"
+    },
+    "scHornDrone": {
+      "stem": "hull_scHornDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scHornDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scHornDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scHornDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scHornDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scHornDrone_rough.dds"
+      ],
+      "diameter": 4.8,
+      "gbfmEditorId": "Arc_GBFM_scHornDrone"
+    },
+    "scSpaceWhale": {
+      "stem": "hull_scSpaceWhale",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceWhale.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceWhale.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceWhale_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhale_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhale_rough.dds"
+      ],
+      "diameter": 32.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceWhale"
+    },
+    "scSpaceWhaleSegment": {
+      "stem": "hull_scSpaceWhaleSegment",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleSegment.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceWhaleSegment.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_rough.dds"
+      ],
+      "diameter": 18.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceWhaleSegment"
+    },
+    "scSpaceWhaleFluke": {
+      "stem": "hull_scSpaceWhaleFluke",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleFluke.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceWhaleFluke.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceWhaleFluke_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleFluke_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleFluke_rough.dds"
+      ],
+      "diameter": 16.0,
+      "gbfmEditorId": "Arc_GBFM_scSpaceWhaleFluke"
+    },
+    "scSpaceWhaleDrone": {
+      "stem": "hull_scSpaceWhaleDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scSpaceWhaleDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_rough.dds"
+      ],
+      "diameter": 5.6,
+      "gbfmEditorId": "Arc_GBFM_scSpaceWhaleDrone"
+    },
+    "scBiometalDragon": {
+      "stem": "hull_scBiometalDragon",
+      "nif": "Meshes/ArcaneConduit/hull_scBiometalDragon.nif",
+      "material": "Materials/ArcaneConduit/hull_scBiometalDragon.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scBiometalDragon_color.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragon_normal.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragon_rough.dds"
+      ],
+      "diameter": 60.0,
+      "gbfmEditorId": "Arc_GBFM_scBiometalDragon"
+    },
+    "scBiometalDragonSegment": {
+      "stem": "hull_scBiometalDragonSegment",
+      "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonSegment.nif",
+      "material": "Materials/ArcaneConduit/hull_scBiometalDragonSegment.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scBiometalDragonSegment_color.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonSegment_normal.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonSegment_rough.dds"
+      ],
+      "diameter": 16.0,
+      "gbfmEditorId": "Arc_GBFM_scBiometalDragonSegment"
+    },
+    "scBiometalDragonTail": {
+      "stem": "hull_scBiometalDragonTail",
+      "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonTail.nif",
+      "material": "Materials/ArcaneConduit/hull_scBiometalDragonTail.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scBiometalDragonTail_color.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonTail_normal.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonTail_rough.dds"
+      ],
+      "diameter": 14.0,
+      "gbfmEditorId": "Arc_GBFM_scBiometalDragonTail"
+    },
+    "scBiometalDragonDrone": {
+      "stem": "hull_scBiometalDragonDrone",
+      "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonDrone.nif",
+      "material": "Materials/ArcaneConduit/hull_scBiometalDragonDrone.mat",
+      "textures": [
+        "Textures/ArcaneConduit/hull_scBiometalDragonDrone_color.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonDrone_normal.dds",
+        "Textures/ArcaneConduit/hull_scBiometalDragonDrone_rough.dds"
+      ],
+      "diameter": 5.2,
+      "gbfmEditorId": "Arc_GBFM_scBiometalDragonDrone"
+    }
+  },
+  "gbfmModules": {
+    "scVoidShark": "Arc_GBFM_scVoidShark",
+    "scVoidSharkWraith": "Arc_GBFM_scVoidSharkWraith",
+    "scVoidSharkOracle": "Arc_GBFM_scVoidSharkOracle",
+    "scVoidSharkSegment": "Arc_GBFM_scVoidSharkSegment",
+    "scVoidSharkTail": "Arc_GBFM_scVoidSharkTail",
+    "scVoidSharkDrone": "Arc_GBFM_scVoidSharkDrone",
+    "scSpaceSharkScout": "Arc_GBFM_scSpaceSharkScout",
+    "scSpaceShark": "Arc_GBFM_scSpaceShark",
+    "scSpaceSharkApex": "Arc_GBFM_scSpaceSharkApex",
+    "scSpaceSharkSegment": "Arc_GBFM_scSpaceSharkSegment",
+    "scSpaceSharkTail": "Arc_GBFM_scSpaceSharkTail",
+    "scSpaceSharkDrone": "Arc_GBFM_scSpaceSharkDrone",
+    "scBiometalDragon": "Arc_GBFM_scBiometalDragon",
+    "scBiometalDragonSegment": "Arc_GBFM_scBiometalDragonSegment",
+    "scBiometalDragonTail": "Arc_GBFM_scBiometalDragonTail",
+    "scBiometalDragonDrone": "Arc_GBFM_scBiometalDragonDrone",
+    "scSpaceWhale": "Arc_GBFM_scSpaceWhale",
+    "scSpaceWhaleSegment": "Arc_GBFM_scSpaceWhaleSegment",
+    "scSpaceWhaleFluke": "Arc_GBFM_scSpaceWhaleFluke",
+    "scSpaceWhaleDrone": "Arc_GBFM_scSpaceWhaleDrone",
+    "scLeviathanBase": "Arc_GBFM_scLeviathanBase",
+    "scLeviathanSegment": "Arc_GBFM_scLeviathanSegment",
+    "scCeratotitan": "Arc_GBFM_scCeratotitan",
+    "scHornRam": "Arc_GBFM_scHornRam",
+    "scHornScythe": "Arc_GBFM_scHornScythe",
+    "scHornDrone": "Arc_GBFM_scHornDrone",
+    "scSpaceManta": "Arc_GBFM_scSpaceManta",
+    "scSpaceMantaScout": "Arc_GBFM_scSpaceMantaScout",
+    "scSpaceMantaGuardian": "Arc_GBFM_scSpaceMantaGuardian",
+    "scSpaceMantaRift": "Arc_GBFM_scSpaceMantaRift",
+    "scSpaceMantaWing": "Arc_GBFM_scSpaceMantaWing",
+    "scSpaceMantaTail": "Arc_GBFM_scSpaceMantaTail",
+    "scSpaceMantaDrone": "Arc_GBFM_scSpaceMantaDrone",
+    "scFaunaViper": "Arc_GBFM_scFaunaViper",
+    "scFaunaAssault": "Arc_GBFM_scFaunaAssault",
+    "scFaunaStealth": "Arc_GBFM_scFaunaStealth",
+    "scFaunaCourser": "Arc_GBFM_scFaunaCourser",
+    "scFaunaArchitect": "Arc_GBFM_scFaunaArchitect",
+    "scFaunaEngineer": "Arc_GBFM_scFaunaEngineer",
+    "scFaunaFirefly": "Arc_GBFM_scFaunaFirefly",
+    "scFaunaResearch": "Arc_GBFM_scFaunaResearch",
+    "scFaunaStandard": "Arc_GBFM_scFaunaStandard",
+    "scFaunaHullbreaker": "Arc_GBFM_scFaunaHullbreaker",
+    "scFaunaSpectre": "Arc_GBFM_scFaunaSpectre",
+    "scFaunaSentinel": "Arc_GBFM_scFaunaSentinel",
+    "scFaunaCarrier": "Arc_GBFM_scFaunaCarrier",
+    "scFaunaBattery": "Arc_GBFM_scFaunaBattery"
+  },
+  "familyPoses": {
+    "faunaViper": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaAssault": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaStealth": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaCourser": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaArchitect": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaEngineer": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaFirefly": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaResearch": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaStandard": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaHullbreaker": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaSpectre": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaSentinel": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaCarrier": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ],
+    "faunaBattery": [
+      "idle",
+      "mawOpen",
+      "bodyCompress",
+      "bellyGlow"
+    ]
+  }
+}

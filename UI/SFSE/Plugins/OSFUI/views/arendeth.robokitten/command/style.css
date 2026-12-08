@@ -1,0 +1,15 @@
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+#app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+       background: radial-gradient(circle at center, rgba(10,10,14,0.55) 0, rgba(10,10,14,0.25) 45%, transparent 70%);
+       font-family: "Segoe UI", sans-serif; }
+#wheel { width: min(70vh, 620px); height: min(70vh, 620px); }
+.seg path { fill: rgba(28,30,36,0.82); stroke: rgba(232,50,60,0.55); stroke-width: 2; transition: fill .08s; cursor: pointer; }
+.seg.focus path, .seg:hover path { fill: rgba(232,50,60,0.38); stroke: #ff5a64; }
+.seg.off path { fill: rgba(28,30,36,0.45); stroke: rgba(140,140,150,0.3); cursor: default; }
+.seg.off text { fill: rgba(200,200,210,0.35); }
+.seg text { fill: #e9ecf2; font-size: 17px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: .5px; }
+.seg text.sub { font-size: 12px; fill: rgba(233,236,242,0.6); }
+#core circle { fill: rgba(16,17,21,0.92); stroke: #E8323C; stroke-width: 2; }
+#core text { fill: #ff5a64; text-anchor: middle; dominant-baseline: middle; font-size: 18px; letter-spacing: 2px; }
+#core text.crumb { fill: rgba(233,236,242,0.7); font-size: 12px; letter-spacing: 1px; }
+#hint { position: fixed; bottom: 8vh; width: 100%; text-align: center; color: rgba(233,236,242,0.65); font-size: 14px; }

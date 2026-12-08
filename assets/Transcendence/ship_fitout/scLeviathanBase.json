@@ -1,0 +1,42 @@
+{
+  "hull": "scLeviathanBase",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -1.5195856013158195,
+    -1.2504612084481668,
+    2.184
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_pilot_seat.nif",
+      "name": "int_scLeviathanBase_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.02,
+        8.25,
+        4.736
+      ],
+      "yaw": 180.0,
+      "floats": 0.311,
+      "sinks": 0.175
+    }
+  ],
+  "warnings": [
+    "int_scLeviathanBase_use_pilot_seat at (-0.02, 8.25): an edge floats 0.31 m",
+    "auto layout found no spot for int_scLeviathan_command_console (console)",
+    "auto layout found no spot for int_scLeviathan_nerva_core (core)",
+    "auto layout found no spot for int_scLeviathan_purification_basin (core)",
+    "auto layout found no spot for int_scLeviathan_synaptic_pylon (core)",
+    "auto layout found no spot for int_scLeviathanBase_use_armor_bench (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_galley (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_pharma_bench (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_research_station (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scLeviathanBase_use_crew_bed (bed)",
+    "auto layout found no spot for int_scLeviathanBase_use_crew_bed (bed)",
+    "auto layout found no spot for int_scLeviathan_rib_arch (arch)",
+    "auto layout found no spot for int_scLeviathan_ceiling_tendril (growth)",
+    "auto layout found no spot for int_scLeviathan_ceiling_tendril (growth)"
+  ]
+}

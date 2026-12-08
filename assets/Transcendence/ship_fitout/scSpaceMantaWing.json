@@ -1,0 +1,54 @@
+{
+  "hull": "scSpaceMantaWing",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -1.7448392596727809,
+    4.749890227391591,
+    -0.832
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart.nif",
+      "name": "int_scSpaceManta_aether_heart",
+      "room": "core",
+      "pos": [
+        -0.24,
+        5.75,
+        -1.241
+      ],
+      "yaw": 0.0,
+      "floats": 0.244,
+      "sinks": 0.137
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_use_armor_bench.nif",
+      "name": "int_scSpaceManta_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        1.26,
+        5.25,
+        -1.121
+      ],
+      "yaw": -135.0,
+      "floats": 0.162,
+      "sinks": 0.234
+    }
+  ],
+  "warnings": [
+    "auto layout found no spot for int_scSpaceManta_use_pilot_seat (seat)",
+    "auto layout found no spot for int_scSpaceManta_nav_console (console)",
+    "auto layout found no spot for int_scSpaceManta_flux_lung (core)",
+    "auto layout found no spot for int_scSpaceManta_use_galley (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_pharma_bench (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_research_station (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scSpaceManta_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceManta_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceManta_song_sac (aft)",
+    "auto layout found no spot for int_scSpaceManta_song_sac (aft)",
+    "auto layout found no spot for int_scSpaceManta_rib_arch (arch)",
+    "auto layout found no spot for int_scSpaceManta_ceiling_tendril (growth)",
+    "auto layout found no spot for int_scSpaceManta_ceiling_tendril (growth)"
+  ]
+}

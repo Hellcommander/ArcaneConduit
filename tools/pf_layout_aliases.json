@@ -1,0 +1,1206 @@
+{
+ "ALCH_ENIT": {
+  "type": "ALCH",
+  "tag": "ENIT",
+  "size": 56,
+  "aliases": {
+   "value": "value",
+   "flags": "flags",
+   "addiction": "addiction",
+   "addiction_chance": "addiction_chance"
+  },
+  "dropped": {}
+ },
+ "AMDL_ANAM": {
+  "type": "AMDL",
+  "tag": "ANAM",
+  "size": 65,
+  "aliases": {
+   "cone_x": "cone_x",
+   "cone_y": "cone_y",
+   "cone_increase": "cone_increase",
+   "cone_decrease": "cone_decrease",
+   "cone_delay": "cone_delay",
+   "cone_sneak": "cone_sneak",
+   "recoil_spring": "recoil_spring",
+   "recoil_sights": "recoil_sights",
+   "recoil_x": "recoil_x",
+   "recoil_y": "recoil_y",
+   "recoil_hip": "recoil_hip",
+   "recoil_runaway": "recoil_runaway",
+   "recoil_arc": "recoil_arc",
+   "recoil_arc_rotate": "recoil_arc_rotate",
+   "cone_iron_sights": "cone_iron_sights",
+   "recoil_stability": "recoil_stability",
+   "cone_ignores_movement": "cone_ignores_movement"
+  },
+  "dropped": {}
+ },
+ "AMMO_DATA": {
+  "type": "AMMO",
+  "tag": "DATA",
+  "size": 8,
+  "aliases": {
+   "value": "value",
+   "weight": "weight"
+  },
+  "dropped": {}
+ },
+ "AMMO_DNAM": {
+  "type": "AMMO",
+  "tag": "DNAM",
+  "size": 16,
+  "aliases": {
+   "projectile": "projectile",
+   "flags": "ammo_flags",
+   "damage": "damage",
+   "health": "health"
+  },
+  "dropped": {}
+ },
+ "ARMA_DNAM": {
+  "type": "ARMA",
+  "tag": "DNAM",
+  "size": 13,
+  "aliases": {
+   "weapon_adjust": "weapon_adjust",
+   "male_priority": "male_priority",
+   "female_priority": "female_priority",
+   "unk6": "unk6",
+   "unk7": "unk7",
+   "detection_sound": "detection_sound_value",
+   "health_bar_offset": "health_bar_offset"
+  },
+  "dropped": {}
+ },
+ "ARMO_DATA": {
+  "type": "ARMO",
+  "tag": "DATA",
+  "size": 12,
+  "aliases": {
+   "value": "value",
+   "weight": "weight",
+   "health": "health"
+  },
+  "dropped": {}
+ },
+ "ARMO_FNAM": {
+  "type": "ARMO",
+  "tag": "FNAM",
+  "size": 8,
+  "aliases": {
+   "armor_rating": "armor_rating",
+   "base_addon": "base_addon_index",
+   "stagger": "stagger_rating"
+  },
+  "dropped": {}
+ },
+ "BOOK_DNAM": {
+  "type": "BOOK",
+  "tag": "DNAM",
+  "size": 17,
+  "aliases": {
+   "flags": "flags",
+   "teaches": "teaches",
+   "text_x": "text_x",
+   "text_y": "text_y",
+   "slate_type": "slate_type"
+  },
+  "dropped": {}
+ },
+ "BPD2": {
+  "type": "BPTD",
+  "tag": "BPD2",
+  "size": 34,
+  "aliases": {
+   "damage_mult": "damage_mult",
+   "flags": "flags",
+   "part_type": "part_type",
+   "health_pct": "health_pct",
+   "actor_value": "actor_value",
+   "to_hit": "to_hit",
+   "cripple_art": "cripple_art",
+   "cripple_debris": "cripple_debris",
+   "cripple_explosion": "cripple_explosion",
+   "cripple_impact": "cripple_impact",
+   "debris_scale": "debris_scale",
+   "debris_count": "debris_count",
+   "decal_count": "decal_count"
+  },
+  "dropped": {}
+ },
+ "CELL_XCLC": {
+  "type": "CELL",
+  "tag": "XCLC",
+  "size": 12,
+  "aliases": {
+   "x": "x",
+   "y": "y",
+   "land_flags": "land_flags"
+  },
+  "dropped": {}
+ },
+ "CELL_XCLL": {
+  "type": "CELL",
+  "tag": "XCLL",
+  "size": 108,
+  "aliases": {
+   "ambient": "ambient_color",
+   "directional": "directional_color",
+   "fog_near_color": "fog_color_near",
+   "fog_near": "fog_near",
+   "fog_far": "fog_far",
+   "dir_rot_xy": "directional_rotation_xy",
+   "dir_rot_z": "directional_rotation_z",
+   "gravity_scale": "gravity_scale",
+   "fog_clip": "fog_clip_distance",
+   "fog_power": "fog_power",
+   "fog_far_color": "fog_color_far",
+   "fog_max": "fog_max",
+   "light_fade_begin": "light_fade_begin",
+   "light_fade_end": "light_fade_end",
+   "interior_type": "interior_type"
+  },
+  "dropped": {}
+ },
+ "CSCR": {
+  "type": "CSTY",
+  "tag": "CSCR",
+  "size": 52,
+  "aliases": {
+   "dueling_circle": "close_circle_mult",
+   "dueling_fallback": "close_fallback_mult",
+   "flank_distance": "close_flank_distance",
+   "flank_stalk": "close_stalk_time",
+   "charge_distance": "close_charge_distance",
+   "charge_throw": "close_throw_probability",
+   "charge_sprint": "close_sprint_fast_probability",
+   "charge_sideswipe": "close_sideswipe_probability",
+   "charge_disengage": "close_disengage_probability",
+   "charge_throw_max": "close_throw_max_targets",
+   "flank_variance": "close_flank_variance",
+   "retreat_chance": "close_retreat_chance",
+   "retreat_distance": "close_retreat_distance_mult"
+  },
+  "dropped": {}
+ },
+ "CSCV": {
+  "type": "CSTY",
+  "tag": "CSCV",
+  "size": 8,
+  "aliases": {
+   "search_distance": "cover_search_distance_mult",
+   "suppression": "cover_suppression_sensitivity"
+  },
+  "dropped": {}
+ },
+ "CSFL": {
+  "type": "CSTY",
+  "tag": "CSFL",
+  "size": 32,
+  "aliases": {
+   "hover_chance": "flight_hover_chance",
+   "dive_bomb": "flight_dive_bomb_chance",
+   "ground_attack": "flight_ground_attack_chance",
+   "hover_time": "flight_hover_time",
+   "ground_attack_time": "flight_ground_attack_time",
+   "perch_attack": "flight_perch_attack_chance",
+   "perch_attack_time": "flight_perch_attack_time",
+   "flying_attack": "flight_flying_attack_chance"
+  },
+  "dropped": {}
+ },
+ "CSGD": {
+  "type": "CSTY",
+  "tag": "CSGD",
+  "size": 60,
+  "aliases": {
+   "offensive": "offensive_mult",
+   "defensive": "defensive_mult",
+   "group_offensive": "group_offensive_mult",
+   "score_melee": "equipment_score_melee",
+   "score_magic": "equipment_score_magic",
+   "score_ranged": "equipment_score_ranged",
+   "score_shout": "equipment_score_shout",
+   "score_unarmed": "equipment_score_unarmed",
+   "score_staff": "equipment_score_staff",
+   "avoid_threat": "avoid_threat_chance",
+   "dodge_threat": "dodge_threat_chance",
+   "evade_threat": "evade_threat_chance",
+   "heal_ally_distance": "heal_ally_distance",
+   "jump_cost": "jump_cost_mult",
+   "taunt_delay": "taunt_delay_mult"
+  },
+  "dropped": {}
+ },
+ "CSLR": {
+  "type": "CSTY",
+  "tag": "CSLR",
+  "size": 36,
+  "aliases": {
+   "strafe": "long_strafe_mult",
+   "adjust_range": "long_adjust_range_mult",
+   "crouch": "long_crouch_mult",
+   "wait": "long_wait_mult",
+   "range_mult": "long_range_mult",
+   "suppressive": "long_suppressive_fire_mult",
+   "retreat_chance": "long_retreat_chance",
+   "retreat_hide": "long_retreat_hide_time_mult",
+   "retreat_distance": "long_retreat_distance_mult"
+  },
+  "dropped": {}
+ },
+ "CSME": {
+  "type": "CSTY",
+  "tag": "CSME",
+  "size": 40,
+  "aliases": {
+   "attack_staggered": "melee_attack_staggered_mult",
+   "power_staggered": "melee_power_attack_staggered_mult",
+   "power_blocking": "melee_power_attack_blocking_mult",
+   "bash": "melee_bash_mult",
+   "bash_recoil": "melee_bash_recoil_mult",
+   "bash_attack": "melee_bash_attack_mult",
+   "bash_power": "melee_bash_power_attack_mult",
+   "special_attack": "melee_special_attack_mult",
+   "block_staggered": "melee_block_when_staggered_mult",
+   "attack_when_staggered": "melee_attack_when_staggered_mult"
+  },
+  "dropped": {}
+ },
+ "CSRA": {
+  "type": "CSTY",
+  "tag": "CSRA",
+  "size": 24,
+  "aliases": {
+   "accuracy": "ranged_accuracy_mult",
+   "throw_mult": "ranged_throw_mult",
+   "grenade_advanced": "ranged_grenade_advanced_throwing_mult",
+   "grenade_flash": "ranged_grenade_flash_target_mult",
+   "grenade_group": "ranged_grenade_throw_at_group_mult",
+   "grenade_close": "ranged_grenade_close_range_attack_chance_mult"
+  },
+  "dropped": {}
+ },
+ "CSTN": {
+  "type": "CSTY",
+  "tag": "CSTN",
+  "size": 32,
+  "aliases": {
+   "cost": "tunnel_cost_mult",
+   "chance": "tunnel_chance",
+   "max_distance": "tunnel_max_distance",
+   "speed": "tunnel_speed_mult",
+   "min_time": "tunnel_min_time",
+   "max_time": "tunnel_max_time",
+   "maximum_time": "tunnel_maximum_time",
+   "cooldown": "tunnel_cooldown"
+  },
+  "dropped": {}
+ },
+ "ENCH_ENIT": {
+  "type": "ENCH",
+  "tag": "ENIT",
+  "size": 27,
+  "aliases": {
+   "cost": "cost",
+   "flags": "flags",
+   "cast_type": "cast_type",
+   "amount": "amount",
+   "target": "target_type",
+   "ench_type": "enchant_type",
+   "charge_time": "charge_time",
+   "base": "base_enchantment",
+   "worn_restrictions": "worn_restrictions"
+  },
+  "dropped": {}
+ },
+ "ENAM": {
+  "type": "EXPL",
+  "tag": "ENAM",
+  "size": 164,
+  "aliases": {
+   "light": "light",
+   "impact_data": "impact_data_set",
+   "placed_object": "placed_object",
+   "spawn_projectile": "spawn_projectile",
+   "condition": "condition_form",
+   "force": "force",
+   "damage": "damage",
+   "inner_radius": "inner_radius",
+   "outer_radius": "outer_radius",
+   "is_radius": "image_space_radius",
+   "vertical_offset": "vertical_offset_mult",
+   "flags": "flags",
+   "sound_level": "sound_level",
+   "autofade_delay": "placed_object_autofade_delay",
+   "stagger": "stagger",
+   "spawn_x": "spawn_x",
+   "spawn_y": "spawn_y",
+   "spawn_z": "spawn_z",
+   "spread_degrees": "spawn_spread_degrees",
+   "spawn_count": "spawn_count",
+   "duration": "duration"
+  },
+  "dropped": {}
+ },
+ "FACT_CRVA": {
+  "type": "FACT",
+  "tag": "CRVA",
+  "size": 24,
+  "aliases": {
+   "arrest": "crime_arrest",
+   "attack_on_sight": "crime_attack_on_sight",
+   "murder": "crime_murder",
+   "assault": "crime_assault",
+   "trespass": "crime_trespass",
+   "pickpocket": "crime_pickpocket",
+   "unk10": "unk10",
+   "steal_mult": "crime_steal_multiplier",
+   "escape": "crime_escape",
+   "piracy": "crime_piracy",
+   "smuggle_mult": "crime_smuggle_multiplier"
+  },
+  "dropped": {}
+ },
+ "FACT_VENV": {
+  "type": "FACT",
+  "tag": "VENV",
+  "size": 12,
+  "aliases": {
+   "start_hour": "vendor_start_hour",
+   "end_hour": "vendor_end_hour",
+   "radius": "vendor_radius",
+   "buys_stolen": "vendor_buys_stolen",
+   "buy_sell_everything": "vendor_buys_everything_not_in_list",
+   "buys_nonstolen": "vendor_buys_nonstolen"
+  },
+  "dropped": {}
+ },
+ "OPDS": {
+  "type": "GBFM",
+  "tag": "OPDS",
+  "size": 80,
+  "aliases": {
+   "flags": "flags",
+   "sink": "sink",
+   "sink_variance": "sink_variance",
+   "xy_offset_variance": "xy_offset_variance",
+   "footprint": "footprint",
+   "scale": "scale",
+   "scale_variance": "scale_variance",
+   "angle_x": "angle_x",
+   "angle_x_variance": "angle_x_variance",
+   "angle_y": "angle_y",
+   "angle_y_variance": "angle_y_variance",
+   "angle_z": "angle_z",
+   "angle_z_variance": "angle_z_variance",
+   "slope": "slope",
+   "slope_variance": "slope_variance",
+   "density": "density",
+   "frequency": "frequency",
+   "slope_limit": "slope_limit",
+   "below_water": "below_water",
+   "above_water": "above_water"
+  },
+  "dropped": {}
+ },
+ "HAZD_DNAM": {
+  "type": "HAZD",
+  "tag": "DNAM",
+  "size": 92,
+  "aliases": {
+   "effect": "effect",
+   "light": "light",
+   "impact_data": "impact_data_set",
+   "radius": "radius",
+   "lifetime": "lifetime",
+   "is_radius": "image_space_radius",
+   "interval": "target_interval",
+   "full_effect_radius": "full_effect_radius",
+   "taper_weight": "taper_weight",
+   "taper_curve": "taper_curve",
+   "gravity": "gravity",
+   "limit": "limit",
+   "flags": "flags"
+  },
+  "dropped": {}
+ },
+ "IPCT_DATA": {
+  "type": "IPCT",
+  "tag": "DATA",
+  "size": 24,
+  "aliases": {
+   "duration": "effect_duration",
+   "orientation": "orientation",
+   "angle_threshold": "angle_threshold",
+   "placement_radius": "placement_radius",
+   "sound_level": "sound_level",
+   "flags": "flags",
+   "result": "result"
+  },
+  "dropped": {}
+ },
+ "KEYM_DATA": {
+  "type": "KEYM",
+  "tag": "DATA",
+  "size": 8,
+  "aliases": {
+   "value": "value",
+   "weight": "weight"
+  },
+  "dropped": {}
+ },
+ "LCTN_DATA": {
+  "type": "LCTN",
+  "tag": "DATA",
+  "size": 8,
+  "aliases": {
+   "ownership": "ownership",
+   "faction_rank": "faction_rank",
+   "min_level": "min_level",
+   "flags": "level_flags",
+   "max_level": "max_level"
+  },
+  "dropped": {}
+ },
+ "LIGH_DAT2": {
+  "type": "LIGH",
+  "tag": "DAT2",
+  "size": 76,
+  "aliases": {
+   "time": "time",
+   "radius": "radius",
+   "color": "color",
+   "flags": "flags",
+   "falloff": "falloff_exponent",
+   "fov": "fov",
+   "near_clip": "near_clip",
+   "period": "flicker_period",
+   "intensity_amp": "flicker_intensity_amplitude",
+   "movement_amp": "flicker_movement_amplitude",
+   "shadow_offset": "shadow_offset",
+   "inner_fov": "inner_fov",
+   "temperature": "temperature_k",
+   "lumens": "luminous_power_lm",
+   "light_type": "light_type",
+   "flicker": "flicker_effect",
+   "adaptive": "use_adaptive_lighting",
+   "adaptive_ec": "adaptive_ec",
+   "adaptive_ev_min": "adaptive_ev100_min",
+   "adaptive_ev_max": "adaptive_ev100_max",
+   "radius_falloff": "radius_falloff_exponent"
+  },
+  "dropped": {}
+ },
+ "MGEF_DATA": {
+  "type": "MGEF",
+  "tag": "DATA",
+  "size": 136,
+  "aliases": {
+   "associated": "assoc_item",
+   "skill": "magic_skill",
+   "casting_art": "casting_art",
+   "movement_type": "word_12",
+   "hit_shader": "hit_shader",
+   "enchant_shader": "enchant_shader",
+   "enchant_art": "enchant_art",
+   "equip_ability": "equip_ability",
+   "explosion": "explosion",
+   "hit_art": "hit_effect_art",
+   "image_space": "image_space_modifier",
+   "impact_data": "impact_data",
+   "casting_light": "casting_light",
+   "perk": "perk_to_apply",
+   "primary_av": "assoc_item_2",
+   "projectile": "projectile",
+   "resist": "resist_value",
+   "secondary_av": "assoc_item_3",
+   "ai_delay": "ai_delay_time",
+   "ai_score": "ai_score",
+   "archetype": "archetype",
+   "spellmaking_area": "spellmaking_area",
+   "spellmaking_time": "casting_time",
+   "base_cost": "base_cost",
+   "sound_level": "casting_sound_level",
+   "cast_type": "casting_type",
+   "delivery": "delivery_type",
+   "dual_cast_scale": "dual_casting_scale",
+   "flags": "flags",
+   "minimum_skill": "minimum_skill_level",
+   "unused114": "word_114",
+   "second_av_weight": "second_av_weight",
+   "taper_curve": "taper_curve",
+   "taper_duration": "taper_duration",
+   "taper_weight": "taper_weight"
+  },
+  "dropped": {
+   "skill_usage": "PluginForge reads byte 120 of MGEF DATA as `word_120` (I), not as f"
+  }
+ },
+ "MISC_DATA": {
+  "type": "MISC",
+  "tag": "DATA",
+  "size": 8,
+  "aliases": {
+   "value": "value",
+   "weight": "weight"
+  },
+  "dropped": {}
+ },
+ "OBND": {
+  "type": "MISC",
+  "tag": "OBND",
+  "size": 24,
+  "aliases": {
+   "xmin": "bounds[0]",
+   "ymin": "bounds[1]",
+   "zmin": "bounds[2]",
+   "xmax": "bounds[3]",
+   "ymax": "bounds[4]",
+   "zmax": "bounds[5]"
+  },
+  "dropped": {}
+ },
+ "MOVT_SPED": {
+  "type": "MOVT",
+  "tag": "SPED",
+  "size": 252,
+  "aliases": {
+   "fwd_walk": "fwd_walk",
+   "fwd_jog": "fwd_jog",
+   "fwd_run": "fwd_run",
+   "fwd_sprint": "fwd_sprint",
+   "fwd_accel": "fwd_accel",
+   "fwd_decel": "fwd_decel"
+  },
+  "dropped": {}
+ },
+ "ACBS": {
+  "type": "NPC_",
+  "tag": "ACBS",
+  "size": 16,
+  "aliases": {
+   "flags": "flags",
+   "xp_offset": "xp_value_offset",
+   "level": "level",
+   "calc_min": "calc_min_level",
+   "calc_max": "calc_max_level",
+   "disposition": "disposition_base",
+   "template_flags": "template_flags"
+  },
+  "dropped": {}
+ },
+ "AIDT": {
+  "type": "NPC_",
+  "tag": "AIDT",
+  "size": 7,
+  "aliases": {
+   "aggression": "aggression",
+   "confidence": "confidence",
+   "energy": "energy",
+   "morality": "morality",
+   "mood": "mood",
+   "assistance": "assistance",
+   "reaction_radius": "reaction_radius"
+  },
+  "dropped": {}
+ },
+ "NPC_DNAM": {
+  "type": "NPC_",
+  "tag": "DNAM",
+  "size": 8,
+  "aliases": {
+   "health": "health",
+   "action_points": "action_points",
+   "far_away": "far_away",
+   "geared_weapons": "geared_weapons"
+  },
+  "dropped": {}
+ },
+ "MWGT": {
+  "type": "NPC_",
+  "tag": "MWGT",
+  "size": 12,
+  "aliases": {
+   "thin": "thin",
+   "muscular": "muscular",
+   "fat": "fat"
+  },
+  "dropped": {}
+ },
+ "PACK_PKCU": {
+  "type": "PACK",
+  "tag": "PKCU",
+  "size": 12,
+  "aliases": {
+   "input_count": "data_input_count",
+   "template": "template",
+   "version": "version_counter"
+  },
+  "dropped": {}
+ },
+ "PACK_PKDT": {
+  "type": "PACK",
+  "tag": "PKDT",
+  "size": 12,
+  "aliases": {
+   "flags": "flags",
+   "type": "type",
+   "interrupt": "interrupt_override",
+   "speed": "preferred_speed",
+   "interrupt_flags": "interrupt_flags"
+  },
+  "dropped": {}
+ },
+ "PACK_PLDT": {
+  "type": "PACK",
+  "tag": "PLDT",
+  "size": 16,
+  "aliases": {
+   "loc_type": "loc_type",
+   "location": "location",
+   "radius": "radius"
+  },
+  "dropped": {}
+ },
+ "PACK_PSDT": {
+  "type": "PACK",
+  "tag": "PSDT",
+  "size": 12,
+  "aliases": {
+   "month": "month",
+   "day_of_week": "day_of_week",
+   "date": "date",
+   "hour": "schedule_hour",
+   "minute": "schedule_minute",
+   "duration": "schedule_duration"
+  },
+  "dropped": {}
+ },
+ "PERK_DATA": {
+  "type": "PERK",
+  "tag": "DATA",
+  "size": 4,
+  "aliases": {
+   "category": "category",
+   "skill_group": "skill_group",
+   "crew_req": "crew_req",
+   "flags": "flags"
+  },
+  "dropped": {}
+ },
+ "PNDT_ORBITAL": {
+  "type": "PNDT",
+  "tag": "ENAM",
+  "size": 72,
+  "aliases": {
+   "major_axis": "semi_major_axis",
+   "minor_axis": "semi_minor_axis",
+   "aphelion": "aphelion",
+   "eccentricity": "eccentricity",
+   "incline": "inclination",
+   "mean_orbit": "mean_orbit",
+   "axial_tilt": "axial_tilt",
+   "rotational_velocity": "rotation_rate",
+   "start_angle": "start_angle",
+   "perihelion_angle": "enam_perihelion_angle",
+   "apply_velocity": "apply_velocity",
+   "geostationary": "geostationary"
+  },
+  "dropped": {}
+ },
+ "PNDT_ORBITED": {
+  "type": "PNDT",
+  "tag": "FNAM",
+  "size": 24,
+  "aliases": {
+   "gravity_well": "hill_radius",
+   "mass": "mass",
+   "radius_km": "radius",
+   "surface_gravity": "gravity"
+  },
+  "dropped": {}
+ },
+ "PNDT_GALAXY": {
+  "type": "PNDT",
+  "tag": "GNAM",
+  "size": 12,
+  "aliases": {
+   "star_system_id": "star_id",
+   "parent_planet_id": "parent_body_id",
+   "planet_id": "body_id"
+  },
+  "dropped": {}
+ },
+ "PNDT_ATMO": {
+  "type": "PNDT",
+  "tag": "INAM",
+  "size": 16,
+  "aliases": {
+   "atmosphere": "atmosphere",
+   "avg_density": "avg_density",
+   "rayleigh": "rayleigh",
+   "mie": "mie"
+  },
+  "dropped": {}
+ },
+ "PROD": {
+  "type": "PROJ",
+  "tag": "PROD",
+  "size": 81,
+  "aliases": {
+   "flags": "flags",
+   "gravity": "gravity",
+   "speed": "speed",
+   "range": "range",
+   "light": "light",
+   "muzzle_light": "muzzle_flash_light",
+   "explosion_proximity": "explosion_proximity",
+   "explosion_timer": "explosion_timer",
+   "explosion": "explosion",
+   "muzzle_duration": "muzzle_flash_duration",
+   "fade_duration": "fade_duration",
+   "impact_force": "impact_force",
+   "weapon_source": "default_weapon_source",
+   "cone_spread": "cone_spread",
+   "collision_radius": "collision_radius",
+   "lifetime": "lifetime",
+   "relaunch_interval": "relaunch_interval",
+   "decal": "decal_data",
+   "collision_layer": "collision_layer",
+   "tracer_frequency": "tracer_frequency",
+   "vats_projectile": "vats_projectile"
+  },
+  "dropped": {}
+ },
+ "QUST_DNAM": {
+  "type": "QUST",
+  "tag": "DNAM",
+  "size": 12,
+  "aliases": {
+   "flags": "flags",
+   "priority": "priority"
+  },
+  "dropped": {}
+ },
+ "ATKD": {
+  "type": "RACE",
+  "tag": "ATKD",
+  "size": 48,
+  "aliases": {
+   "damage_mult": "damage_mult",
+   "attack_chance": "attack_chance",
+   "spell": "spell",
+   "flags": "atkd_flags",
+   "attack_angle": "attack_angle",
+   "hit_cone": "hit_cone",
+   "stagger": "stagger",
+   "knockdown": "knockdown",
+   "recovery_time": "recovery_time",
+   "action_points_mult": "action_points_mult",
+   "stagger_offset": "stagger_offset",
+   "strike_angle": "strike_angle"
+  },
+  "dropped": {}
+ },
+ "RACE_DAT2": {
+  "type": "RACE",
+  "tag": "DAT2",
+  "size": 221,
+  "aliases": {
+   "male_height": "male_height",
+   "female_height": "female_height",
+   "male_thin": "male_weight_thin",
+   "male_muscular": "male_weight_muscular",
+   "male_fat": "male_weight_fat",
+   "female_thin": "female_weight_thin",
+   "female_muscular": "female_weight_muscular",
+   "female_fat": "female_weight_fat",
+   "flags": "flags",
+   "accel": "acceleration_rate",
+   "decel": "deceleration_rate",
+   "size": "size",
+   "head_biped": "head_biped_object",
+   "hair_biped": "hair_biped_object",
+   "injured_health_pct": "injured_health_pct",
+   "shield_biped": "shield_biped_object",
+   "beard_biped": "beard_biped_object",
+   "body_biped": "body_biped_object",
+   "aim_angle_tol": "aim_angle_tolerance",
+   "flight_radius": "flight_radius",
+   "angular_accel": "angular_acceleration_rate",
+   "angular_tol": "angular_tolerance",
+   "pipboy_biped": "pipboy_biped_object",
+   "xp": "xp_value",
+   "bleedout_health": "bleedout_health_pct",
+   "bleedout_chance": "bleedout_chance",
+   "bleedout_recover": "bleedout_recover_chance",
+   "max_size": "max_size",
+   "intelligence": "intelligence_level"
+  },
+  "dropped": {}
+ },
+ "REFR_DATA": {
+  "type": "REFR",
+  "tag": "DATA",
+  "size": 24,
+  "aliases": {
+   "x": "placement[0]",
+   "y": "placement[1]",
+   "z": "placement[2]",
+   "rx": "placement[3]",
+   "ry": "placement[4]",
+   "rz": "placement[5]"
+  },
+  "dropped": {}
+ },
+ "XESP": {
+  "type": "REFR",
+  "tag": "XESP",
+  "size": 8,
+  "aliases": {
+   "parent": "parent",
+   "flags": "flags"
+  },
+  "dropped": {}
+ },
+ "XPRM": {
+  "type": "REFR",
+  "tag": "XPRM",
+  "size": 32,
+  "aliases": {
+   "x": "x",
+   "y": "y",
+   "z": "z",
+   "r": "r",
+   "g": "g",
+   "b": "b",
+   "a": "a",
+   "type": "type"
+  },
+  "dropped": {}
+ },
+ "XTEL": {
+  "type": "REFR",
+  "tag": "XTEL",
+  "size": 36,
+  "aliases": {
+   "door": "door",
+   "x": "xtel_x",
+   "y": "xtel_y",
+   "z": "xtel_z",
+   "rx": "rx",
+   "ry": "ry",
+   "rz": "rz",
+   "flags": "xtel_flags",
+   "interior": "interior"
+  },
+  "dropped": {}
+ },
+ "SPIT": {
+  "type": "SPEL",
+  "tag": "SPIT",
+  "size": 27,
+  "aliases": {
+   "cost": "base_cost",
+   "flags": "flags",
+   "spell_type": "type",
+   "charge_time": "charge_time",
+   "cast_type": "cast_type",
+   "delivery": "target_type",
+   "cast_duration": "cast_duration",
+   "range": "range",
+   "casting_perk": "casting_perk"
+  },
+  "dropped": {}
+ },
+ "STAT_DNAM": {
+  "type": "STAT",
+  "tag": "DNAM",
+  "size": 8,
+  "aliases": {
+   "max_angle": "max_angle",
+   "pad": "leaf_amplitude"
+  },
+  "dropped": {}
+ },
+ "STDT_BNAM": {
+  "type": "STDT",
+  "tag": "BNAM",
+  "size": 12,
+  "aliases": {
+   "x": "position[0]",
+   "y": "position[1]",
+   "z": "position[2]"
+  },
+  "dropped": {}
+ },
+ "STDT_ORBITED": {
+  "type": "STDT",
+  "tag": "DATA",
+  "size": 20,
+  "aliases": {},
+  "dropped": {
+   "gravity_well": "no field of PluginForge at byte 0 of STDT DATA: the claim did not hold on the game's records (PluginForge/docs/provenance/claims_sfform.md)",
+   "mass": "no field of PluginForge at byte 8 of STDT DATA: the claim did not hold on the game's records (PluginForge/docs/provenance/claims_sfform.md)",
+   "surface_gravity": "no field of PluginForge at byte 16 of STDT DATA: the claim did not hold on the game's records (PluginForge/docs/provenance/claims_sfform.md)"
+  }
+ },
+ "QNAM": {
+  "type": "WEAP",
+  "tag": "QNAM",
+  "size": 36,
+  "aliases": {
+   "power": "power",
+   "recharge_time": "power_recharge_time",
+   "recharge_delay": "power_recharge_delay",
+   "consume_ammo": "power_consume_ammo",
+   "power_bonus": "power_bonus",
+   "use_power": "use_power",
+   "variable_power": "variable_power",
+   "variable_duration": "variable_power_transition",
+   "charge_in_focus": "charge_only_in_focus_mode",
+   "intensity_curve": "power_intensity_curve",
+   "power_damage_mult": "power_damage_mult",
+   "consumption_curve": "power_consumption_curve"
+  },
+  "dropped": {}
+ },
+ "WAIM": {
+  "type": "WEAP",
+  "tag": "WAIM",
+  "size": 35,
+  "aliases": {
+   "sighted_transition": "sighted_transition",
+   "ads_template": "aim_down_sight_template",
+   "aim_model": "aim_model",
+   "accuracy_bonus": "accuracy_bonus",
+   "has_scope": "has_scope",
+   "aim_assist": "aim_assist_template",
+   "optical_sight": "aim_optical_sight_model",
+   "melee_aim": "melee_aim_assist_model",
+   "update_advanced": "update_advanced_aim_info",
+   "orient_fire_nodes": "orient_fire_nodes_to_aim",
+   "mark_targets": "enable_marking_targets",
+   "reticle_type": "reticle_type",
+   "inverse_reticle_spread": "inverse_reticle_spread",
+   "reticle_ignores_movement": "reticle_ignores_player_movement"
+  },
+  "dropped": {}
+ },
+ "WAM2": {
+  "type": "WEAP",
+  "tag": "WAM2",
+  "size": 23,
+  "aliases": {
+   "ammo": "ammo",
+   "capacity": "ammo_capacity",
+   "ammo_list": "ammo_list",
+   "projectile": "override_projectile",
+   "shell_casing": "override_shell_casing",
+   "projectiles": "projectiles_count",
+   "npcs_use_ammo": "npcs_use_ammo",
+   "impact_sounds": "impact_sounds"
+  },
+  "dropped": {}
+ },
+ "WCHG": {
+  "type": "WEAP",
+  "tag": "WCHG",
+  "size": 14,
+  "aliases": {
+   "full_power": "charge_full_power_seconds",
+   "min_power": "charge_min_power",
+   "crit_charge_bonus": "crit_charge_bonus",
+   "hold_input": "charge_hold_input",
+   "charging_attack": "charging_attack"
+  },
+  "dropped": {}
+ },
+ "WDMG": {
+  "type": "WEAP",
+  "tag": "WDMG",
+  "size": 62,
+  "aliases": {
+   "damage": "damage",
+   "range_min": "range_min",
+   "range_max": "range_max",
+   "out_of_range_mult": "out_of_range_damage_mult",
+   "crit_mult": "crit_damage_mult",
+   "crit_spell": "crit_effect",
+   "crit_on_death_only": "crit_effect_on_death_only",
+   "hit_behavior": "hit_behavior",
+   "resistance": "resistance",
+   "skill": "skill",
+   "low_grav_scale": "low_gravity_scale_point",
+   "low_grav_range_min": "low_gravity_range_mult_min",
+   "low_grav_range_max": "low_gravity_range_mult_max",
+   "high_grav_scale": "high_gravity_scale_point",
+   "high_grav_range_min": "high_gravity_range_mult_min",
+   "high_grav_range_max": "high_gravity_range_mult_max",
+   "crit_chance_mult": "crit_chance_inc_mult"
+  },
+  "dropped": {}
+ },
+ "WFIR": {
+  "type": "WEAP",
+  "tag": "WFIR",
+  "size": 45,
+  "aliases": {
+   "firing_type": "firing_type",
+   "burst_count": "burst_count",
+   "repeatable": "repeatable_fire",
+   "attack_seconds": "attack_seconds",
+   "fire_seconds": "fire_seconds",
+   "attack_delay": "attack_delay",
+   "bolt_charge": "bolt_charge_seconds",
+   "bolt_action": "bolt_action",
+   "disable_shell": "disable_shell_eject",
+   "shots_per_second": "shots_per_second",
+   "attack_anim_duration": "attack_anim_duration",
+   "override_rof": "override_rate_of_fire",
+   "trigger_threshold": "trigger_threshold_primary",
+   "override_trigger": "override_trigger_threshold",
+   "second_stage": "trigger_threshold_second_stage",
+   "staged_trigger": "use_staged_trigger",
+   "dual_trigger": "has_dual_trigger",
+   "burst_delay": "burst_delay"
+  },
+  "dropped": {}
+ },
+ "WFLG": {
+  "type": "WEAP",
+  "tag": "WFLG",
+  "size": 12,
+  "aliases": {
+   "non_playable": "non_playable",
+   "player_only": "player_only",
+   "prevent_normal_combat": "prevent_use_in_normal_combat",
+   "is_secondary": "is_secondary",
+   "cant_drop": "cant_drop",
+   "minor_crime": "minor_crime",
+   "non_hostile": "non_hostile",
+   "bound": "bound",
+   "npc_long_bursts": "npc_prefers_long_bursts",
+   "npc_full_mag": "npcs_fire_only_when_magazine_full",
+   "sequential_fire_nodes": "sequential_fire_nodes",
+   "random_fire_nodes": "random_fire_nodes"
+  },
+  "dropped": {}
+ },
+ "WGEN": {
+  "type": "WEAP",
+  "tag": "WGEN",
+  "size": 24,
+  "aliases": {
+   "type": "weapon_type",
+   "weight": "weight",
+   "value": "value",
+   "speed": "speed",
+   "oxygen_cost": "attack_oxygen_cost",
+   "barrel": "barrel"
+  },
+  "dropped": {}
+ },
+ "WMEL": {
+  "type": "WEAP",
+  "tag": "WMEL",
+  "size": 13,
+  "aliases": {
+   "attack_speed": "melee_attack_speed",
+   "bash_damage": "bash_damage",
+   "reach": "reach",
+   "stagger": "stagger"
+  },
+  "dropped": {}
+ },
+ "WRLO": {
+  "type": "WEAP",
+  "tag": "WRLO",
+  "size": 10,
+  "aliases": {
+   "reload_seconds": "reload_seconds",
+   "reload_speed": "reload_speed",
+   "charging": "reload_charging",
+   "single": "reload_single"
+  },
+  "dropped": {}
+ },
+ "WTRM": {
+  "type": "WEAP",
+  "tag": "WTRM",
+  "size": 17,
+  "aliases": {
+   "attack_ap": "ship_attack_ap_cost",
+   "override_shake": "ship_override_camera_shake",
+   "shake_intensity": "ship_shake_intensity",
+   "shake_duration": "ship_shake_duration",
+   "ai_firing_arc": "ship_ai_firing_arc"
+  },
+  "dropped": {}
+ },
+ "WTUR": {
+  "type": "WEAP",
+  "tag": "WTUR",
+  "size": 29,
+  "aliases": {
+   "enabled": "turret_enabled",
+   "heading_min": "turret_heading_min",
+   "heading_max": "turret_heading_max",
+   "pitch_min": "turret_pitch_min",
+   "pitch_max": "turret_pitch_max",
+   "heading_speed": "turret_heading_speed",
+   "pitch_speed": "turret_pitch_speed",
+   "accuracy": "turret_accuracy"
+  },
+  "dropped": {}
+ },
+ "WVAR": {
+  "type": "WEAP",
+  "tag": "WVAR",
+  "size": 49,
+  "aliases": {
+   "aperture_min": "variable_aperture_value_min",
+   "aperture_max": "variable_aperture_value_max",
+   "use_variable_range": "use_variable_range"
+  },
+  "dropped": {}
+ },
+ "WVIS": {
+  "type": "WEAP",
+  "tag": "WVIS",
+  "size": 24,
+  "aliases": {
+   "offset_x": "first_person_offset_x",
+   "offset_y": "first_person_offset_y",
+   "offset_z": "first_person_offset_z",
+   "impact_data": "impact_data_set",
+   "color_remap": "color_remapping_index",
+   "image_space": "image_space_adapter"
+  },
+  "dropped": {}
+ },
+ "WRLD_DNAM": {
+  "type": "WRLD",
+  "tag": "DNAM",
+  "size": 8,
+  "aliases": {
+   "land_height": "default_land_height",
+   "water_height": "default_water_height"
+  },
+  "dropped": {}
+ },
+ "WRLD_ONAM": {
+  "type": "WRLD",
+  "tag": "ONAM",
+  "size": 16,
+  "aliases": {
+   "map_scale": "map_scale",
+   "cell_x": "cell_x",
+   "cell_y": "cell_y",
+   "cell_z": "cell_z"
+  },
+  "dropped": {}
+ }
+}

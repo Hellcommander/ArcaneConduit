@@ -1,0 +1,18 @@
+{
+  "id": "lwPulseChamber",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwPulseChamber.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwPulseChamber.glb",
+  "bytes": 7899616,
+  "starfield": {
+    "stem": "lwPulseChamber",
+    "nif": "Meshes/ArcaneConduit/lwPulseChamber.nif",
+    "material": "Materials/ArcaneConduit/lwPulseChamber.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwPulseChamber_color.dds",
+      "Textures/ArcaneConduit/lwPulseChamber_normal.dds",
+      "Textures/ArcaneConduit/lwPulseChamber_rough.dds"
+    ],
+    "diameter": 2.0,
+    "installedUtc": "2026-09-03T16:39:18.729845+00:00"
+  }
+}

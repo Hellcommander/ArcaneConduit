@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spell Grid</title>
+  <link rel="stylesheet" href="../../shared/osfui.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="board">
+    <header class="view-head">
+      <div class="view-head-row">
+        <h1 id="viewTitle">Spell Grid</h1>
+        <div class="osf-segmented mode-switch" id="mode" role="tablist" aria-label="Screen">
+          <button type="button" class="osf-segment is-on" data-mode="grid" role="tab" aria-selected="true">Spell Grid</button>
+          <button type="button" class="osf-segment" data-mode="brew" role="tab" aria-selected="false">Brewing</button>
+        </div>
+      </div>
+      <p id="viewLead">One spell sits on the north edge. Runes go on the sockets and on the relays between them; only a path that reaches that spell counts.</p>
+    </header>
+    <div class="layout" id="gridMode">
+      <div class="stage" id="stage">
+        <svg id="mesh" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        <div class="docks" id="docks"></div>
+        <div class="picker osf-card" id="picker" hidden></div>
+      </div>
+      <aside class="palette">
+        <div class="osf-segmented" id="tabs"></div>
+        <div class="palette-list" id="palette"></div>
+        <p class="osf-note osf-note--info" id="hint">Click a socket to choose a mod, trigger or element for it. Click a small diamond between two sockets for a relay: a rune there joins the branch that reaches it, a trigger there splits off a sub-spell, and a seal cuts the link. Click the north hex to choose the spell.</p>
+        <div class="readout osf-card">
+          <div class="osf-eyebrow">Loadout</div>
+          <div id="summary">Empty</div>
+        </div>
+        <button type="button" class="osf-btn osf-btn--ghost" id="clear">Clear board</button>
+      </aside>
+    </div>
+    <div class="layout brew" id="brewMode" hidden>
+      <div class="brew-stage">
+        <div class="brew-sockets" id="brewSockets"></div>
+        <div class="osf-card brew-result">
+          <div class="osf-eyebrow" id="brewKind">Result</div>
+          <div class="brew-title" id="brewTitle">Pick two or three reagents</div>
+          <ul class="brew-effects" id="brewEffects"></ul>
+          <p class="osf-note" id="brewProblem" hidden></p>
+          <div class="brew-meta" id="brewCooldown"></div>
+          <label class="brew-purify" id="brewPurify" hidden>
+            <input type="checkbox" id="brewPurifyBox">
+            Purify: drop the opposite kind of effect (15% weaker)
+          </label>
+        </div>
+        <div class="brew-actions">
+          <label class="brew-count">Make
+            <input type="number" id="brewCount" min="1" max="99" value="1">
+          </label>
+          <button type="button" class="osf-btn" id="brewGo">Brew</button>
+          <button type="button" class="osf-btn osf-btn--ghost" id="brewClear">Clear</button>
+        </div>
+        <div class="osf-card brew-status">
+          <div class="osf-eyebrow">Body</div>
+          <div class="tox-label" id="toxLabel">Toxicity 0 / 100</div>
+          <div class="tox-track" role="presentation"><div class="tox-bar" id="toxBar"></div></div>
+          <div id="brewStatus">No brew active.</div>
+          <ul class="brew-effects brew-habits" id="brewHabits" hidden></ul>
+        </div>
+      </div>
+      <aside class="palette">
+        <input type="search" class="brew-search" id="brewSearch" placeholder="Search reagents or traits">
+        <div class="palette-list brew-list" id="brewList"></div>
+        <p class="osf-note osf-note--info">Click a reagent to put it in the next empty socket; click a socket to empty it. Traits two reagents share go into the brew. ??? is a trait you have not brewed with yet. Dimmed reagents already failed with one in the sockets.</p>
+      </aside>
+    </div>
+  </div>
+  <script src="../../shared/osfui.js"></script>
+  <script src="../padnav.js"></script>
+  <script src="main.js"></script>
+  <script src="brew.js"></script>
+</body>
+</html>

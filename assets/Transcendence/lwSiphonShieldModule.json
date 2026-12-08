@@ -1,0 +1,18 @@
+{
+  "id": "lwSiphonShieldModule",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSiphonShieldModule.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSiphonShieldModule.glb",
+  "bytes": 9521928,
+  "starfield": {
+    "stem": "lwSiphonShieldModule",
+    "nif": "Meshes/ArcaneConduit/lwSiphonShieldModule.nif",
+    "material": "Materials/ArcaneConduit/lwSiphonShieldModule.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwSiphonShieldModule_color.dds",
+      "Textures/ArcaneConduit/lwSiphonShieldModule_normal.dds",
+      "Textures/ArcaneConduit/lwSiphonShieldModule_rough.dds"
+    ],
+    "diameter": 3.2,
+    "installedUtc": "2026-09-03T16:41:39.197545+00:00"
+  }
+}

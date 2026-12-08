@@ -1,0 +1,101 @@
+{
+  "hull": "scSpaceSharkApex",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -0.7376586929662636,
+    3.2495479474888587,
+    -4.644
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_use_pilot_seat.nif",
+      "name": "int_scSpaceShark_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.74,
+        8.25,
+        -0.951
+      ],
+      "yaw": 180.0,
+      "floats": 0.186,
+      "sinks": 0.148
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.nif",
+      "name": "int_scSpaceShark_heart_organ",
+      "room": "core",
+      "pos": [
+        0.76,
+        0.25,
+        -4.056
+      ],
+      "yaw": 0.0,
+      "floats": 0.172,
+      "sinks": 0.375
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_use_armor_bench.nif",
+      "name": "int_scSpaceShark_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -3.24,
+        2.25,
+        -3.915
+      ],
+      "yaw": 90.0,
+      "floats": 0.387,
+      "sinks": 0.154
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_use_pharma_bench.nif",
+      "name": "int_scSpaceShark_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        3.26,
+        2.25,
+        -3.824
+      ],
+      "yaw": -90.0,
+      "floats": 0.045,
+      "sinks": 0.103
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+      "name": "int_scSpaceShark_brood_cluster",
+      "room": "aft",
+      "pos": [
+        -1.24,
+        5.25,
+        -4.467
+      ],
+      "yaw": 0.0,
+      "floats": 0.157,
+      "sinks": 0.334
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+      "name": "int_scSpaceShark_brood_cluster",
+      "room": "aft",
+      "pos": [
+        -1.24,
+        2.25,
+        -4.712
+      ],
+      "yaw": 90.0,
+      "floats": 0.054,
+      "sinks": 0.145
+    }
+  ],
+  "warnings": [
+    "int_scSpaceShark_use_armor_bench at (-3.24, 2.25): an edge floats 0.39 m",
+    "auto layout found no spot for int_scSpaceShark_pilot_organ (console)",
+    "auto layout found no spot for int_scSpaceShark_use_galley (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_research_station (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceShark_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceShark_gill_pad (aft)",
+    "auto layout found no spot for int_scSpaceShark_gill_pad (aft)"
+  ]
+}

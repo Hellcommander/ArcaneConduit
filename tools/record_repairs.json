@@ -1,0 +1,105 @@
+{
+ "about": "Decisions for `python -m pforge repair` on Arcane Conduit and its companion plugins (PluginForge/pforge/repair.py). Each rule says why. The order of subrecords is mended without a rule.",
+ "drop": [
+  {
+   "type": "MISC",
+   "tags": [
+    "DESC"
+   ],
+   "why": "The game's class for misc items (TESObjectMISC) has no description part (TESDescription); no MISC record of the game's 26 files or of 972 installed mod files has DESC. The game never read these texts. They are kept in the repair report."
+  },
+  {
+   "type": "STAT",
+   "tags": [
+    "DEST",
+    "DSTD",
+    "DSTF"
+   ],
+   "why": "The game's class for statics (TESObjectSTAT) has no destructible part (BGSDestructibleObjectForm); no STAT record of the game or of an installed mod has these. A static cannot be destroyed, so the 'charge' statics never blew up when shot. Making that work needs the charge to be an activator (ACTI), which is a change of design, not of bytes."
+  }
+ ],
+ "restore": [
+  {
+   "type": "HAZD",
+   "tag": "PTCL",
+   "component": "ParticleSystem_Component",
+   "from": "poisons.esm",
+   "edid_prefix": "MS_Hazd_",
+   "plugins": [
+    "MadScience_AlchemistBombs.esm"
+   ],
+   "why": "The builder copied each hazard's particle data from poisons.esm and then zeroed every 4 bytes in it that looked like a foreign FormID. The data is a self-describing blob of names and numbers, not FormIDs: 884 of 1,282 bytes were wiped and the blob no longer reads. The original bytes are copied again (the blob names particle files only, no records)."
+  }
+ ],
+ "wrap": [
+  {
+   "type": "HAZD",
+   "tag": "PTCL",
+   "component": "ParticleSystem_Component",
+   "why": "All 26 of the game's hazards that have particle data keep it inside a ParticleSystem_Component block; none has a loose PTCL."
+  }
+ ],
+ "formid": [
+  {
+   "type": "COBJ",
+   "field": "workbench_keyword",
+   "bad": "0100000F",
+   "to": "WorkbenchChemlabRecipeKeyword",
+   "plugins": [
+    "MadScience_AlchemistBombs.esm",
+    "MadScience_AlchemistBombs_Hydromeycel.esm"
+   ],
+   "why": "0100000F is poisons.esm's own keyword WorkbenchChemlabChem02KeywordTest, copied as a raw number into a plugin that does not have poisons.esm as a master: it names nothing there, so the recipes had no workbench. Set to the game's own pharmaceutical-lab recipe keyword (36 of the game's recipes use it). Binding the poisons.esm bench by EditorID is a job for the bind file."
+  }
+ ],
+ "text": [
+  {
+   "type": "SPEL",
+   "field": "description",
+   "find": " Attach more properties in CK.",
+   "replace": "",
+   "why": "A note to the maker inside the description the player reads."
+  }
+ ],
+ "append": [
+  {
+   "type": "ARMA",
+   "unless": "MNAM",
+   "subs": [
+    [
+     "FLLD",
+     "01000000"
+    ],
+    [
+     "FLLD",
+     "01000000"
+    ],
+    [
+     "MNAM",
+     "00000000"
+    ],
+    [
+     "TNAM",
+     "00"
+    ],
+    [
+     "SNAM",
+     "00"
+    ],
+    [
+     "VNAM",
+     "00"
+    ],
+    [
+     "BSMP",
+     "00000000"
+    ],
+    [
+     "BSMP",
+     "01000000"
+    ]
+   ],
+   "why": "All 1,147 armor addons of Starfield.esm end with two more light layers, MNAM, TNAM, SNAM, VNAM and two BSMP. The old factory left them off (it writes them now). Values: the ones most of the game's addons hold, the same an older SFMAG.esm carried."
+  }
+ ]
+}

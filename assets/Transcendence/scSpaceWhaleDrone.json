@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceWhaleDrone",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleDrone.glb",
+  "bytes": 7780692,
+  "starfield": {
+    "stem": "hull_scSpaceWhaleDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceWhaleDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceWhaleDrone_rough.dds"
+    ],
+    "diameter": 5.6,
+    "installedUtc": "2026-09-04T07:00:55.046220+00:00"
+  }
+}

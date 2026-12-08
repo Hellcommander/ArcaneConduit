@@ -1,0 +1,138 @@
+{
+  "hull": "scHornRam",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -0.43506755258987084,
+    -8.250299458683154,
+    -0.981
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_pilot_seat.nif",
+      "name": "int_scHornRam_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        0.06,
+        5.25,
+        -2.988
+      ],
+      "yaw": 180.0,
+      "floats": 0.065,
+      "sinks": 0.133
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_nexus_spire.nif",
+      "name": "int_scHorn_nexus_spire",
+      "room": "core",
+      "pos": [
+        0.06,
+        -0.75,
+        -3.129
+      ],
+      "yaw": 0.0,
+      "floats": 0.233,
+      "sinks": 0.258
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_armor_bench.nif",
+      "name": "int_scHornRam_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -2.44,
+        2.75,
+        -2.515
+      ],
+      "yaw": 45.0,
+      "floats": 0.032,
+      "sinks": 0.362
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_galley.nif",
+      "name": "int_scHornRam_use_galley",
+      "room": "bench",
+      "pos": [
+        2.06,
+        3.25,
+        -2.357
+      ],
+      "yaw": 0.0,
+      "floats": 0.125,
+      "sinks": 0.31
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_industrial_bench.nif",
+      "name": "int_scHornRam_use_industrial_bench",
+      "room": "bench",
+      "pos": [
+        1.56,
+        -1.75,
+        -2.933
+      ],
+      "yaw": -90.0,
+      "floats": 0.217,
+      "sinks": 0.209
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_pharma_bench.nif",
+      "name": "int_scHornRam_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        2.56,
+        -5.25,
+        -2.401
+      ],
+      "yaw": -117.6,
+      "floats": 0.116,
+      "sinks": 0.32
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_research_station.nif",
+      "name": "int_scHornRam_use_research_station",
+      "room": "bench",
+      "pos": [
+        -1.44,
+        -3.75,
+        -2.723
+      ],
+      "yaw": 0.0,
+      "floats": 0.277,
+      "sinks": 0.128
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_hive_forge.nif",
+      "name": "int_scHorn_hive_forge",
+      "room": "aft",
+      "pos": [
+        2.06,
+        1.25,
+        -2.635
+      ],
+      "yaw": 180.0,
+      "floats": 0.191,
+      "sinks": 0.428
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_rib_arch.nif",
+      "name": "int_scHorn_rib_arch",
+      "room": "arch",
+      "pos": [
+        0.06,
+        0.75,
+        -2.965
+      ],
+      "yaw": 0.0,
+      "floats": 0.153,
+      "sinks": 0.335
+    }
+  ],
+  "warnings": [
+    "int_scHornRam_use_research_station at (-1.44, -3.75): an edge floats 0.28 m",
+    "auto layout found no spot for int_scHorn_command_node (console)",
+    "auto layout found no spot for int_scHornRam_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scHornRam_use_crew_bed (bed)",
+    "auto layout found no spot for int_scHornRam_use_crew_bed (bed)",
+    "auto layout found no spot for int_scHorn_hive_forge (aft)",
+    "auto layout found no spot for int_scHorn_ceiling_tendril (growth)",
+    "auto layout found no spot for int_scHorn_ceiling_tendril (growth)"
+  ]
+}

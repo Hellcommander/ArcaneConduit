@@ -1,0 +1,137 @@
+{
+  "hull": "scLeviathanSegment",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    1.3498718222602015,
+    -0.2691503646961886,
+    -3.605
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_pilot_seat.nif",
+      "name": "int_scLeviathanBase_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.15,
+        1.73,
+        -3.762
+      ],
+      "yaw": 180.0,
+      "floats": 0.015,
+      "sinks": 0.024
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_nerva_core.nif",
+      "name": "int_scLeviathan_nerva_core",
+      "room": "core",
+      "pos": [
+        -0.15,
+        -0.77,
+        -3.686
+      ],
+      "yaw": 0.0,
+      "floats": 0.051,
+      "sinks": 0.051
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_purification_basin.nif",
+      "name": "int_scLeviathan_purification_basin",
+      "room": "core",
+      "pos": [
+        -0.15,
+        -3.27,
+        -3.321
+      ],
+      "yaw": 0.0,
+      "floats": 0.177,
+      "sinks": 0.161
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_armor_bench.nif",
+      "name": "int_scLeviathanBase_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -4.15,
+        -0.27,
+        -3.358
+      ],
+      "yaw": 135.0,
+      "floats": 0.067,
+      "sinks": 0.133
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_galley.nif",
+      "name": "int_scLeviathanBase_use_galley",
+      "room": "bench",
+      "pos": [
+        3.85,
+        -0.27,
+        -3.411
+      ],
+      "yaw": -115.4,
+      "floats": 0.051,
+      "sinks": 0.093
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_industrial_bench.nif",
+      "name": "int_scLeviathanBase_use_industrial_bench",
+      "room": "bench",
+      "pos": [
+        -2.65,
+        1.73,
+        -3.639
+      ],
+      "yaw": 4.9,
+      "floats": 0.094,
+      "sinks": 0.108
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_pharma_bench.nif",
+      "name": "int_scLeviathanBase_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        -3.15,
+        -1.77,
+        -3.345
+      ],
+      "yaw": 115.4,
+      "floats": 0.093,
+      "sinks": 0.139
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_research_station.nif",
+      "name": "int_scLeviathanBase_use_research_station",
+      "room": "bench",
+      "pos": [
+        2.35,
+        1.73,
+        -3.704
+      ],
+      "yaw": 0.0,
+      "floats": 0.037,
+      "sinks": 0.115
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathanBase_use_weapon_bench.nif",
+      "name": "int_scLeviathanBase_use_weapon_bench",
+      "room": "bench",
+      "pos": [
+        2.85,
+        -2.77,
+        -3.23
+      ],
+      "yaw": -130.7,
+      "floats": 0.101,
+      "sinks": 0.229
+    }
+  ],
+  "warnings": [
+    "auto layout found no spot for int_scLeviathan_command_console (console)",
+    "auto layout found no spot for int_scLeviathan_synaptic_pylon (core)",
+    "auto layout found no spot for int_scLeviathanBase_use_crew_bed (bed)",
+    "auto layout found no spot for int_scLeviathanBase_use_crew_bed (bed)",
+    "auto layout found no spot for int_scLeviathan_rib_arch (arch)",
+    "auto layout found no spot for int_scLeviathan_ceiling_tendril (growth)",
+    "auto layout found no spot for int_scLeviathan_ceiling_tendril (growth)"
+  ]
+}

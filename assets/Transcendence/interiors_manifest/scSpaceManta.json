@@ -1,0 +1,333 @@
+{
+  "line": "scSpaceManta",
+  "family": "spaceManta",
+  "ships": [
+    "scSpaceManta",
+    "scSpaceMantaScout",
+    "scSpaceMantaGuardian",
+    "scSpaceMantaRift"
+  ],
+  "kind": "interiorPropKit",
+  "note": "Solid freestanding STAT props for CK placement inside hab CELLs. Not walkable room shells. Staged under Build/Data only; no plugin records yet. sizeM = widest axis in metres (vanilla hab ~4 m wide, 3 m tall). anchor base: origin at floor contact; center: origin at mesh centre.",
+  "sourceBoards": [
+    "Interiors/scSpaceManta_interior_cutaway.png"
+  ],
+  "rooms": [
+    {
+      "id": "atrium",
+      "name": "Central Atrium",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_room_atrium.png",
+      "conceptExists": true
+    },
+    {
+      "id": "navnode",
+      "name": "Navigation Node",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_room_navnode.png",
+      "conceptExists": true
+    },
+    {
+      "id": "songgarden",
+      "name": "Sensory Garden",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_room_songgarden.png",
+      "conceptExists": true
+    }
+  ],
+  "props": [
+    {
+      "stem": "int_scSpaceManta_aether_heart",
+      "job": "scSpaceManta_int_aether_heart",
+      "title": "Aether Heart",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_aether_heart_rough.dds"
+      ],
+      "sizeM": 1.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "atrium",
+      "placement": "centre of atrium floor, clear 1 m walkway around it",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_aether_heart_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_aether_heart/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_aether_heart/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_aether_heart/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_aether_heart": "SFMAG/dist/jobs/scSpaceManta_int_aether_heart/snapshots/installed_int_scSpaceManta_aether_heart_sheet.png"
+      },
+      "dimensionsM": [
+        1.346,
+        1.021,
+        1.683
+      ],
+      "tris": 6951,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: veined heart on pedestal, reads clearly"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_flux_lung",
+      "job": "scSpaceManta_int_flux_lung",
+      "title": "Flux Lung sac",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_flux_lung_rough.dds"
+      ],
+      "sizeM": 1.8,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "atrium",
+      "placement": "against the side wall, long axis along the wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_flux_lung_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_flux_lung/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_flux_lung/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_flux_lung/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_flux_lung": "SFMAG/dist/jobs/scSpaceManta_int_flux_lung/snapshots/installed_int_scSpaceManta_flux_lung_sheet.png"
+      },
+      "dimensionsM": [
+        1.797,
+        1.332,
+        1.584
+      ],
+      "tris": 7169,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: smooth lobed sac; simple silhouette"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_song_sac",
+      "job": "scSpaceManta_int_song_sac",
+      "title": "Song Sac cluster",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_song_sac.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_song_sac.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_song_sac_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_song_sac_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_song_sac_rough.dds"
+      ],
+      "sizeM": 1.2,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "songgarden",
+      "placement": "corners or wall niches, in pairs",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_song_sac_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_song_sac/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_song_sac/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_song_sac/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_song_sac": "SFMAG/dist/jobs/scSpaceManta_int_song_sac/snapshots/installed_int_scSpaceManta_song_sac_sheet.png"
+      },
+      "dimensionsM": [
+        1.123,
+        0.682,
+        1.259
+      ],
+      "tris": 7028,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: three bulbs on stalks"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_nav_console",
+      "job": "scSpaceManta_int_nav_console",
+      "title": "Navigation Node pilot console",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_nav_console.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_nav_console.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_nav_console_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_nav_console_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_nav_console_rough.dds"
+      ],
+      "sizeM": 1.4,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "navnode",
+      "placement": "forward wall facing the viewport, pilot stands or sits behind it",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_nav_console_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_nav_console/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_nav_console/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_nav_console/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_nav_console": "SFMAG/dist/jobs/scSpaceManta_int_nav_console/snapshots/installed_int_scSpaceManta_nav_console_sheet.png"
+      },
+      "dimensionsM": [
+        0.951,
+        1.403,
+        1.372
+      ],
+      "tris": 7420,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 10): solid pedestal with flat dished top and front lobe"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_rib_arch",
+      "job": "scSpaceManta_int_rib_arch",
+      "title": "Rib arch",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_rib_arch.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_rib_arch.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_rib_arch_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_rib_arch_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_rib_arch_rough.dds"
+      ],
+      "sizeM": 3.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "atrium",
+      "placement": "doorways and every ~2 m along corridors, spans the hab width",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_rib_arch_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_rib_arch/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_rib_arch/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_rib_arch/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_rib_arch": "SFMAG/dist/jobs/scSpaceManta_int_rib_arch/snapshots/installed_int_scSpaceManta_rib_arch_sheet.png"
+      },
+      "dimensionsM": [
+        2.783,
+        0.808,
+        3.719
+      ],
+      "tris": 7132,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 7): walk-through pointed arch, ~1.7 m clear gap"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_wall_membrane",
+      "job": "scSpaceManta_int_wall_membrane",
+      "title": "Wall membrane panel",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_wall_membrane.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_wall_membrane.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_wall_membrane_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_wall_membrane_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_wall_membrane_rough.dds"
+      ],
+      "sizeM": 2.0,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "atrium",
+      "placement": "flush on wall, back face to the wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_wall_membrane_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_wall_membrane/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_wall_membrane/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_wall_membrane/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_wall_membrane": "SFMAG/dist/jobs/scSpaceManta_int_wall_membrane/snapshots/installed_int_scSpaceManta_wall_membrane_sheet.png"
+      },
+      "dimensionsM": [
+        1.466,
+        0.169,
+        2.038
+      ],
+      "tris": 7104,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: upright oval, faces -Y"
+      }
+    },
+    {
+      "stem": "int_scSpaceManta_ceiling_tendril",
+      "job": "scSpaceManta_int_ceiling_tendril",
+      "title": "Ceiling tendril cluster",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceManta_ceiling_tendril_rough.dds"
+      ],
+      "sizeM": 1.2,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "navnode",
+      "placement": "hang from ceiling, top touching ceiling plane",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceManta_int_ceiling_tendril_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scSpaceManta_int_ceiling_tendril/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scSpaceManta_int_ceiling_tendril/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scSpaceManta_int_ceiling_tendril/snapshots/export_sheet.png",
+        "installed_int_scSpaceManta_ceiling_tendril": "SFMAG/dist/jobs/scSpaceManta_int_ceiling_tendril/snapshots/installed_int_scSpaceManta_ceiling_tendril_sheet.png"
+      },
+      "dimensionsM": [
+        0.723,
+        0.716,
+        1.045
+      ],
+      "tris": 16887,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: root crown with hanging strands, 16k tris"
+      }
+    }
+  ],
+  "updatedUtc": "2026-11-12T08:48:30.499472+00:00",
+  "tool": "SFMAG/tools/batch_misc_interiors.py"
+}

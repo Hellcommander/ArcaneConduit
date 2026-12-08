@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceManta",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceManta.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceManta.glb",
+  "bytes": 6549892,
+  "starfield": {
+    "stem": "hull_scSpaceManta",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceManta.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceManta.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceManta_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceManta_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceManta_rough.dds"
+    ],
+    "diameter": 26.0,
+    "installedUtc": "2026-09-04T06:54:14.509035+00:00"
+  }
+}

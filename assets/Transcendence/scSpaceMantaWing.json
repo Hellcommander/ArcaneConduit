@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceMantaWing",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaWing.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaWing.glb",
+  "bytes": 7058524,
+  "starfield": {
+    "stem": "hull_scSpaceMantaWing",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaWing.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceMantaWing.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceMantaWing_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaWing_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaWing_rough.dds"
+    ],
+    "diameter": 14.0,
+    "installedUtc": "2026-09-04T06:56:11.725453+00:00"
+  }
+}

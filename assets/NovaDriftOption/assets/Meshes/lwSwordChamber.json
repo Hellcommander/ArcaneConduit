@@ -1,0 +1,18 @@
+{
+  "id": "lwSwordChamber",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSwordChamber.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSwordChamber.glb",
+  "bytes": 8427288,
+  "starfield": {
+    "stem": "lwSwordChamber",
+    "nif": "Meshes/ArcaneConduit/lwSwordChamber.nif",
+    "material": "Materials/ArcaneConduit/lwSwordChamber.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwSwordChamber_color.dds",
+      "Textures/ArcaneConduit/lwSwordChamber_normal.dds",
+      "Textures/ArcaneConduit/lwSwordChamber_rough.dds"
+    ],
+    "diameter": 1.8,
+    "installedUtc": "2026-09-03T16:37:55.270444+00:00"
+  }
+}

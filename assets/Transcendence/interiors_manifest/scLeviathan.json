@@ -1,0 +1,332 @@
+{
+  "line": "scLeviathan",
+  "family": "leviathan",
+  "ships": [
+    "scLeviathanBase",
+    "scLeviathanSegment"
+  ],
+  "kind": "interiorPropKit",
+  "note": "Solid freestanding STAT props for CK placement inside hab CELLs. Not walkable room shells. Staged under Build/Data only; no plugin records yet. sizeM = widest axis in metres (vanilla hab ~4 m wide, 3 m tall). anchor base: origin at floor contact; center: origin at mesh centre.",
+  "sourceBoards": [
+    "Interiors/scLeviathanBase_interior_cutaway.png",
+    "Interiors/scLeviathanBase_interior_crew.png"
+  ],
+  "rooms": [
+    {
+      "id": "nerva",
+      "name": "Nerva Chamber",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_room_nerva.png",
+      "conceptExists": true
+    },
+    {
+      "id": "relay",
+      "name": "Synaptic Relay corridor",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_room_relay.png",
+      "conceptExists": true
+    },
+    {
+      "id": "pool",
+      "name": "Purification Pool",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_room_pool.png",
+      "conceptExists": true
+    }
+  ],
+  "props": [
+    {
+      "stem": "int_scLeviathan_nerva_core",
+      "job": "scLeviathan_int_nerva_core",
+      "title": "Nerva Core (heart)",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_nerva_core.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_nerva_core.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_nerva_core_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_nerva_core_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_nerva_core_rough.dds"
+      ],
+      "sizeM": 1.8,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nerva",
+      "placement": "centre of chamber, raised, crew stand around it",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_nerva_core_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_nerva_core/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_nerva_core/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_nerva_core/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_nerva_core": "SFMAG/dist/jobs/scLeviathan_int_nerva_core/snapshots/installed_int_scLeviathan_nerva_core_sheet.png"
+      },
+      "dimensionsM": [
+        1.504,
+        1.44,
+        1.813
+      ],
+      "tris": 12929,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: crystal orb on stand; spiky shard surface (matches crystal style); rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_synaptic_pylon",
+      "job": "scLeviathan_int_synaptic_pylon",
+      "title": "Synaptic Relay pylon",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_synaptic_pylon.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_synaptic_pylon.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_synaptic_pylon_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_synaptic_pylon_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_synaptic_pylon_rough.dds"
+      ],
+      "sizeM": 2.4,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "relay",
+      "placement": "pairs along corridor walls, ~0.5 m off the wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_synaptic_pylon_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_synaptic_pylon/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_synaptic_pylon/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_synaptic_pylon/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_synaptic_pylon": "SFMAG/dist/jobs/scLeviathan_int_synaptic_pylon/snapshots/installed_int_scLeviathan_synaptic_pylon_sheet.png"
+      },
+      "dimensionsM": [
+        1.606,
+        1.667,
+        2.414
+      ],
+      "tris": 12893,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: spiky crown on stem; shard-heavy; rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_purification_basin",
+      "job": "scLeviathan_int_purification_basin",
+      "title": "Purification basin",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_purification_basin.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_purification_basin.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_purification_basin_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_purification_basin_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_purification_basin_rough.dds"
+      ],
+      "sizeM": 1.8,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "pool",
+      "placement": "centre of pool chamber, walkway around",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_purification_basin_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_purification_basin/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_purification_basin/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_purification_basin/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_purification_basin": "SFMAG/dist/jobs/scLeviathan_int_purification_basin/snapshots/installed_int_scLeviathan_purification_basin_sheet.png"
+      },
+      "dimensionsM": [
+        1.876,
+        1.936,
+        1.869
+      ],
+      "tris": 12902,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: legged cauldron with crystal rim; open top reads as solid lid; rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_command_console",
+      "job": "scLeviathan_int_command_console",
+      "title": "Command Chamber console",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_command_console.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_command_console.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_command_console_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_command_console_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_command_console_rough.dds"
+      ],
+      "sizeM": 1.4,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nerva",
+      "placement": "forward end of chamber facing the core",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_command_console_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_command_console/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_command_console/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_command_console/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_command_console": "SFMAG/dist/jobs/scLeviathan_int_command_console/snapshots/installed_int_scLeviathan_command_console_sheet.png"
+      },
+      "dimensionsM": [
+        1.126,
+        1.058,
+        1.427
+      ],
+      "tris": 12936,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: flared pedestal; top detail is noisy; rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_rib_arch",
+      "job": "scLeviathan_int_rib_arch",
+      "title": "Rib arch",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_rib_arch.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_rib_arch.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_rib_arch_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_rib_arch_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_rib_arch_rough.dds"
+      ],
+      "sizeM": 3.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "relay",
+      "placement": "doorways and corridor rhythm, spans hab width",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_rib_arch_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_rib_arch/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_rib_arch/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_rib_arch/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_rib_arch": "SFMAG/dist/jobs/scLeviathan_int_rib_arch/snapshots/installed_int_scLeviathan_rib_arch_sheet.png"
+      },
+      "dimensionsM": [
+        2.251,
+        0.966,
+        3.787
+      ],
+      "tris": 12898,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: walk-through spiked arch; rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_wall_membrane",
+      "job": "scLeviathan_int_wall_membrane",
+      "title": "Wall membrane panel",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_wall_membrane.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_wall_membrane.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_wall_membrane_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_wall_membrane_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_wall_membrane_rough.dds"
+      ],
+      "sizeM": 2.0,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "relay",
+      "placement": "flush on wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_wall_membrane_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_wall_membrane/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_wall_membrane/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_wall_membrane/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_wall_membrane": "SFMAG/dist/jobs/scLeviathan_int_wall_membrane/snapshots/installed_int_scLeviathan_wall_membrane_sheet.png"
+      },
+      "dimensionsM": [
+        1.998,
+        0.321,
+        1.366
+      ],
+      "tris": 12968,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: upright landscape oval, faces -Y; rebuilt at 12k tris"
+      }
+    },
+    {
+      "stem": "int_scLeviathan_ceiling_tendril",
+      "job": "scLeviathan_int_ceiling_tendril",
+      "title": "Ceiling tendril cluster",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scLeviathan_ceiling_tendril.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scLeviathan_ceiling_tendril.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_ceiling_tendril_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_ceiling_tendril_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scLeviathan_ceiling_tendril_rough.dds"
+      ],
+      "sizeM": 1.2,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "nerva",
+      "placement": "hang from ceiling",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scLeviathan_int_ceiling_tendril_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scLeviathan_int_ceiling_tendril/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scLeviathan_int_ceiling_tendril/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scLeviathan_int_ceiling_tendril/snapshots/export_sheet.png",
+        "installed_int_scLeviathan_ceiling_tendril": "SFMAG/dist/jobs/scLeviathan_int_ceiling_tendril/snapshots/installed_int_scLeviathan_ceiling_tendril_sheet.png"
+      },
+      "dimensionsM": [
+        1.038,
+        0.963,
+        1.0
+      ],
+      "tris": 16921,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 10): crystal-tipped chandelier, 16k tris"
+      }
+    }
+  ],
+  "updatedUtc": "2026-11-12T08:47:06.191701+00:00",
+  "tool": "SFMAG/tools/batch_misc_interiors.py"
+}

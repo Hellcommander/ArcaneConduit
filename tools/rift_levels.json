@@ -1,0 +1,880 @@
+{
+ "_comment": "Chaos Anchorage keeps 8 planets (the most a real system is known to hold: the Solar System and Kepler-90). The other 19 worlds left the star map and are Infinite Rift levels: one real interior cell each, with terrain carved by the voxel stage and a scripted feature. Read by trim_planets.py (levels = stems to cut), the voxel level builder and RiftDungeon.",
+ "planets": [
+  "VeilNursery",
+  "Pyrezero",
+  "Foldwake",
+  "Fluxmere",
+  "Hollowmere",
+  "Patchwork",
+  "Alkahest",
+  "Shattercrust"
+ ],
+ "bodies": [
+  "Midwife",
+  "Choir",
+  "ToothBelt",
+  "LeviathanWake"
+ ],
+ "levels": [
+  {
+   "stem": "Skyneedle",
+   "name": "Skyneedle",
+   "cell": "Arc_CELL_RiftLevel_Skyneedle",
+   "theme": "Mega Mountains",
+   "prototype": "MEGA_MOUNTAINS",
+   "gravity": 0.9,
+   "temperature_c": -80.0,
+   "water": false,
+   "palette": {},
+   "terrain": {
+    "shape": "spire",
+    "notes": "A vertical climb around one needle peak; ledges spiral up to the gate."
+   },
+   "feature": {
+    "id": "updraft",
+    "notes": "Rising air columns lift the player between ledges."
+   }
+  },
+  {
+   "stem": "InversionSea",
+   "name": "Inversion Sea",
+   "cell": "Arc_CELL_RiftLevel_InversionSea",
+   "theme": "Sky Ocean",
+   "prototype": "inversion_sea",
+   "gravity": 0.06,
+   "temperature_c": 16.0,
+   "water": true,
+   "palette": {
+    "color": [
+     48,
+     96,
+     140,
+     255
+    ],
+    "surface1": [
+     36,
+     72,
+     110,
+     255
+    ],
+    "surface2": [
+     88,
+     64,
+     40,
+     255
+    ],
+    "rock_tint": [
+     160,
+     180,
+     200,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "ceiling_sea",
+    "notes": "Walk the dry seabed under a water ceiling held up by 0.06 g."
+   },
+   "feature": {
+    "id": "inverted_gravity",
+    "notes": "Gravity flips in marked wells; the sea above is the floor there."
+   }
+  },
+  {
+   "stem": "Lospoiean",
+   "name": "Lospoiean",
+   "cell": "Arc_CELL_RiftLevel_Lospoiean",
+   "theme": "Fae Weft",
+   "prototype": "lospoiean",
+   "gravity": 0.88,
+   "temperature_c": 22.0,
+   "water": true,
+   "palette": {
+    "color": [
+     72,
+     140,
+     88,
+     255
+    ],
+    "surface1": [
+     96,
+     64,
+     120,
+     255
+    ],
+    "surface2": [
+     48,
+     110,
+     72,
+     255
+    ],
+    "rock_tint": [
+     180,
+     140,
+     60,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "weft_grove",
+    "notes": "Root arches and woven hollows with no straight wall."
+   },
+   "feature": {
+    "id": "shifting_paths",
+    "notes": "Root gates open and close on a seeded timer."
+   }
+  },
+  {
+   "stem": "Railspan",
+   "name": "Railspan",
+   "cell": "Arc_CELL_RiftLevel_Railspan",
+   "theme": "Moving Iron",
+   "prototype": "planet_of_rails",
+   "gravity": 1.55,
+   "temperature_c": 28.0,
+   "water": false,
+   "palette": {
+    "color": [
+     78,
+     72,
+     64,
+     255
+    ],
+    "surface1": [
+     54,
+     50,
+     46,
+     255
+    ],
+    "surface2": [
+     110,
+     88,
+     48,
+     255
+    ],
+    "rock_tint": [
+     160,
+     140,
+     90,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "rail_canyon",
+    "notes": "A canyon crossed by moving iron spans."
+   },
+   "feature": {
+    "id": "moving_platforms",
+    "notes": "Rail cars carry the pads and the gate along fixed tracks."
+   }
+  },
+  {
+   "stem": "Stormspire",
+   "name": "Stormspire",
+   "cell": "Arc_CELL_RiftLevel_Stormspire",
+   "theme": "Lightning Bridges",
+   "prototype": "stormspire_archipelago",
+   "gravity": 0.34,
+   "temperature_c": 9.0,
+   "water": true,
+   "palette": {
+    "color": [
+     40,
+     48,
+     88,
+     255
+    ],
+    "surface1": [
+     32,
+     40,
+     72,
+     255
+    ],
+    "surface2": [
+     180,
+     200,
+     255,
+     255
+    ],
+    "rock_tint": [
+     90,
+     110,
+     140,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "sea_stacks",
+    "notes": "Rock stacks in open water joined by lightning bridges."
+   },
+   "feature": {
+    "id": "lightning_bridges",
+    "notes": "Bridges exist only while their pylons are charged."
+   }
+  },
+  {
+   "stem": "Conflux",
+   "name": "Conflux",
+   "cell": "Arc_CELL_RiftLevel_Conflux",
+   "theme": "Overlapping Realities",
+   "prototype": "world_of_dimensional_conflux",
+   "gravity": 0.63,
+   "temperature_c": 14.0,
+   "water": true,
+   "palette": {
+    "color": [
+     88,
+     52,
+     110,
+     255
+    ],
+    "surface1": [
+     64,
+     40,
+     86,
+     255
+    ],
+    "surface2": [
+     40,
+     72,
+     58,
+     255
+    ],
+    "rock_tint": [
+     200,
+     120,
+     80,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "overlap",
+    "notes": "Two rooms carved through each other at an angle."
+   },
+   "feature": {
+    "id": "phase_swap",
+    "notes": "The level swaps between two layouts; walls of one are doors of the other."
+   }
+  },
+  {
+   "stem": "Summonwake",
+   "name": "Summonwake",
+   "cell": "Arc_CELL_RiftLevel_Summonwake",
+   "theme": "Circle Fields",
+   "prototype": "world_of_summons",
+   "gravity": 0.79,
+   "temperature_c": 19.0,
+   "water": true,
+   "palette": {
+    "color": [
+     70,
+     48,
+     96,
+     255
+    ],
+    "surface1": [
+     52,
+     36,
+     78,
+     255
+    ],
+    "surface2": [
+     96,
+     72,
+     40,
+     255
+    ],
+    "rock_tint": [
+     140,
+     80,
+     180,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "circle_field",
+    "notes": "Flat field of sunken summoning rings."
+   },
+   "feature": {
+    "id": "summon_rings",
+    "notes": "Standing in a ring calls a wave; clearing it lights the ring."
+   }
+  },
+  {
+   "stem": "Holowake",
+   "name": "Holowake",
+   "cell": "Arc_CELL_RiftLevel_Holowake",
+   "theme": "Flicker Grid",
+   "prototype": "hologram_world",
+   "gravity": 0.52,
+   "temperature_c": -28.0,
+   "water": false,
+   "palette": {
+    "color": [
+     40,
+     180,
+     200,
+     255
+    ],
+    "surface1": [
+     20,
+     40,
+     64,
+     255
+    ],
+    "surface2": [
+     180,
+     220,
+     255,
+     255
+    ],
+    "rock_tint": [
+     80,
+     255,
+     220,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "grid_shell",
+    "notes": "Hard-edged terraces that flicker."
+   },
+   "feature": {
+    "id": "flicker_floor",
+    "notes": "Floor tiles phase out in a seeded pattern."
+   }
+  },
+  {
+   "stem": "Convergence",
+   "name": "Convergence",
+   "cell": "Arc_CELL_RiftLevel_Convergence",
+   "theme": "Deep Cities",
+   "prototype": "oceanic_convergence",
+   "gravity": 0.97,
+   "temperature_c": 12.0,
+   "water": true,
+   "palette": {
+    "color": [
+     20,
+     64,
+     96,
+     255
+    ],
+    "surface1": [
+     16,
+     48,
+     78,
+     255
+    ],
+    "surface2": [
+     48,
+     72,
+     48,
+     255
+    ],
+    "rock_tint": [
+     90,
+     70,
+     40,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "deep_city",
+    "notes": "Drowned streets under a pressure dome."
+   },
+   "feature": {
+    "id": "tide",
+    "notes": "Water level rises and falls, opening lower streets."
+   }
+  },
+  {
+   "stem": "Skylands",
+   "name": "Skylands",
+   "cell": "Arc_CELL_RiftLevel_Skylands",
+   "theme": "Drifting Archipelagos",
+   "prototype": "shattered_skylands",
+   "gravity": 0.12,
+   "temperature_c": 7.0,
+   "water": true,
+   "palette": {
+    "color": [
+     120,
+     160,
+     180,
+     255
+    ],
+    "surface1": [
+     72,
+     96,
+     64,
+     255
+    ],
+    "surface2": [
+     160,
+     140,
+     110,
+     255
+    ],
+    "rock_tint": [
+     200,
+     180,
+     140,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "float_isles",
+    "notes": "Drifting islands over a void at 0.12 g."
+   },
+   "feature": {
+    "id": "drifting_islands",
+    "notes": "Islands move; long jumps replace corridors."
+   }
+  },
+  {
+   "stem": "Cometfall",
+   "name": "Cometfall",
+   "cell": "Arc_CELL_RiftLevel_Cometfall",
+   "theme": "Impact Glass",
+   "prototype": "world_of_comets",
+   "gravity": 0.68,
+   "temperature_c": -140.0,
+   "water": false,
+   "palette": {
+    "color": [
+     180,
+     200,
+     220,
+     255
+    ],
+    "surface1": [
+     140,
+     160,
+     180,
+     255
+    ],
+    "surface2": [
+     60,
+     48,
+     40,
+     255
+    ],
+    "rock_tint": [
+     80,
+     120,
+     180,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "impact_glass",
+    "notes": "Crater bowls of fused glass at -140 C."
+   },
+   "feature": {
+    "id": "comet_strikes",
+    "notes": "Telegraphed impacts carve new craters and leave loot."
+   }
+  },
+  {
+   "stem": "Forgefront",
+   "name": "Forgefront",
+   "cell": "Arc_CELL_RiftLevel_Forgefront",
+   "theme": "Spellstone Foundries",
+   "prototype": "world_of_spellstones_and_magitech_mechs",
+   "gravity": 1.28,
+   "temperature_c": 48.0,
+   "water": false,
+   "palette": {
+    "color": [
+     96,
+     48,
+     36,
+     255
+    ],
+    "surface1": [
+     72,
+     36,
+     28,
+     255
+    ],
+    "surface2": [
+     40,
+     32,
+     48,
+     255
+    ],
+    "rock_tint": [
+     200,
+     80,
+     40,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "foundry",
+    "notes": "Spellstone foundry halls with slag channels."
+   },
+   "feature": {
+    "id": "forge_cycle",
+    "notes": "Channels flood with slag on a cycle; mechs wake when hot."
+   }
+  },
+  {
+   "stem": "Ruincity",
+   "name": "Ruincity",
+   "cell": "Arc_CELL_RiftLevel_Ruincity",
+   "theme": "Crooked Skyline",
+   "prototype": "ruincity_expanse",
+   "gravity": 0.58,
+   "temperature_c": 8.0,
+   "water": false,
+   "palette": {
+    "color": [
+     64,
+     72,
+     48,
+     255
+    ],
+    "surface1": [
+     48,
+     54,
+     36,
+     255
+    ],
+    "surface2": [
+     88,
+     48,
+     96,
+     255
+    ],
+    "rock_tint": [
+     110,
+     100,
+     70,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "crooked_city",
+    "notes": "Leaning towers and broken streets."
+   },
+   "feature": {
+    "id": "collapse",
+    "notes": "Marked towers fall when hit, changing the route."
+   }
+  },
+  {
+   "stem": "Synthgrid",
+   "name": "Synthgrid",
+   "cell": "Arc_CELL_RiftLevel_Synthgrid",
+   "theme": "Neon Lattice",
+   "prototype": "synthwave_planet",
+   "gravity": 0.84,
+   "temperature_c": 21.0,
+   "water": false,
+   "palette": {
+    "color": [
+     255,
+     40,
+     140,
+     255
+    ],
+    "surface1": [
+     20,
+     16,
+     40,
+     255
+    ],
+    "surface2": [
+     40,
+     220,
+     255,
+     255
+    ],
+    "rock_tint": [
+     180,
+     60,
+     255,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "neon_lattice",
+    "notes": "Open lattice of beams over a glowing plane."
+   },
+   "feature": {
+    "id": "beat_pulse",
+    "notes": "A pulse runs the lattice; pads are safe only off the beat."
+   }
+  },
+  {
+   "stem": "Sandsea",
+   "name": "Sandsea",
+   "cell": "Arc_CELL_RiftLevel_Sandsea",
+   "theme": "Worm Dunes",
+   "prototype": "arrakis_prime",
+   "gravity": 0.92,
+   "temperature_c": 54.0,
+   "water": false,
+   "palette": {
+    "color": [
+     186,
+     148,
+     72,
+     255
+    ],
+    "surface1": [
+     160,
+     120,
+     56,
+     255
+    ],
+    "surface2": [
+     120,
+     88,
+     40,
+     255
+    ],
+    "rock_tint": [
+     200,
+     170,
+     90,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "dunes",
+    "notes": "Rolling dunes with rock islands."
+   },
+   "feature": {
+    "id": "worm",
+    "notes": "A dune worm tracks footsteps on sand; rock is safe."
+   }
+  },
+  {
+   "stem": "Bladeworld",
+   "name": "Bladeworld",
+   "cell": "Arc_CELL_RiftLevel_Bladeworld",
+   "theme": "Razor Ice",
+   "prototype": "bladeworld",
+   "gravity": 1.42,
+   "temperature_c": -62.0,
+   "water": false,
+   "palette": {
+    "color": [
+     200,
+     210,
+     220,
+     255
+    ],
+    "surface1": [
+     160,
+     170,
+     180,
+     255
+    ],
+    "surface2": [
+     80,
+     88,
+     96,
+     255
+    ],
+    "rock_tint": [
+     180,
+     190,
+     200,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "razor_ice",
+    "notes": "Blade-thin ice ridges at 1.42 g."
+   },
+   "feature": {
+    "id": "shear_wind",
+    "notes": "Wind gusts push along the ridges; ice blades cut on contact."
+   }
+  },
+  {
+   "stem": "Clockwork",
+   "name": "Clockwork",
+   "cell": "Arc_CELL_RiftLevel_Clockwork",
+   "theme": "Paradox Gears",
+   "prototype": "clockwork_expanse",
+   "gravity": 1.05,
+   "temperature_c": 17.0,
+   "water": false,
+   "palette": {
+    "color": [
+     120,
+     96,
+     48,
+     255
+    ],
+    "surface1": [
+     88,
+     72,
+     36,
+     255
+    ],
+    "surface2": [
+     48,
+     40,
+     32,
+     255
+    ],
+    "rock_tint": [
+     160,
+     140,
+     80,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "gear_halls",
+    "notes": "Rooms inside meshing gears."
+   },
+   "feature": {
+    "id": "paradox_gears",
+    "notes": "Gears turn the room; time-stop pads freeze them."
+   }
+  },
+  {
+   "stem": "Watcherwake",
+   "name": "Watcherwake",
+   "cell": "Arc_CELL_RiftLevel_Watcherwake",
+   "theme": "Gaze Fields",
+   "prototype": "eldritch_abyss",
+   "gravity": 0.71,
+   "temperature_c": 6.0,
+   "water": true,
+   "palette": {
+    "color": [
+     72,
+     24,
+     36,
+     255
+    ],
+    "surface1": [
+     54,
+     18,
+     28,
+     255
+    ],
+    "surface2": [
+     28,
+     12,
+     40,
+     255
+    ],
+    "rock_tint": [
+     140,
+     40,
+     48,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "gaze_field",
+    "notes": "Low basalt maze under a single eye."
+   },
+   "feature": {
+    "id": "gaze",
+    "notes": "The eye sweeps; being seen in the open raises corruption."
+   }
+  },
+  {
+   "stem": "Fractalforest",
+   "name": "Fractal Forest",
+   "cell": "Arc_CELL_RiftLevel_Fractalforest",
+   "theme": "Chained Canopy",
+   "prototype": "fractal_forest",
+   "gravity": 0.45,
+   "temperature_c": 17.0,
+   "water": true,
+   "palette": {
+    "color": [
+     48,
+     96,
+     52,
+     255
+    ],
+    "surface1": [
+     36,
+     78,
+     42,
+     255
+    ],
+    "surface2": [
+     88,
+     64,
+     40,
+     255
+    ],
+    "rock_tint": [
+     120,
+     160,
+     90,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "chained_canopy",
+    "notes": "Self-similar trunks; each branch is a smaller level."
+   },
+   "feature": {
+    "id": "recursion",
+    "notes": "Entering a hollow shrinks the player into the next scale."
+   }
+  }
+ ],
+ "hubs": [
+  {
+   "stem": "VeilMire",
+   "name": "Veil Mire",
+   "cell": "ArcCELLVeilMire",
+   "ground": "VeilNursery",
+   "theme": "Mire cave under Veil Nursery; holds the Infinite Rift entrance",
+   "gravity": 0.92,
+   "temperature_c": 24.0,
+   "water": true,
+   "palette": {
+    "color": [
+     46,
+     72,
+     52,
+     255
+    ],
+    "surface1": [
+     38,
+     58,
+     40,
+     255
+    ],
+    "surface2": [
+     30,
+     40,
+     34,
+     255
+    ],
+    "rock_tint": [
+     70,
+     96,
+     74,
+     255
+    ]
+   },
+   "terrain": {
+    "shape": "weft_grove",
+    "notes": "Root arches and woven fungal hollows. Entry pad = cave mouth door; gate pad = the Rift entrance."
+   },
+   "feature": {
+    "id": "rift_entrance",
+    "notes": "The Infinite Rift portal stands on the gate pad."
+   },
+   "tile": 90.0
+  }
+ ],
+ "_comment_hubs": "hubs: cells that are not Rift levels but are built with the same voxel tool (ArcaneConduit.esm cells). trim_planets.py ignores them."
+}

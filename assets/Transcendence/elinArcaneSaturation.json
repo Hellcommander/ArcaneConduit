@@ -1,0 +1,11 @@
+{
+  "id": "elinArcaneSaturation",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\elinArcaneSaturation.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\elinArcaneSaturation.glb",
+  "bytes": 6974788,
+  "system": "ArcaneSaturation",
+  "consumers": [
+    "Elin CustomRaceClassCreator Unity FBX",
+    "Starfield ArcaneConduit mesh/NIF convert"
+  ]
+}

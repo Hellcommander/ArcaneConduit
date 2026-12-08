@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceSharkApex",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkApex.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkApex.glb",
+  "bytes": 7830836,
+  "starfield": {
+    "stem": "hull_scSpaceSharkApex",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkApex.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceSharkApex.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceSharkApex_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkApex_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkApex_rough.dds"
+    ],
+    "diameter": 26.0,
+    "installedUtc": "2026-09-01T05:10:42.077940+00:00"
+  }
+}

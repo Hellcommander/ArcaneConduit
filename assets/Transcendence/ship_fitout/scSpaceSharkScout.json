@@ -1,0 +1,65 @@
+{
+  "hull": "scSpaceSharkScout",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -1.0183495723444853,
+    -3.2504062742230424,
+    -0.82
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_use_pilot_seat.nif",
+      "name": "int_scSpaceShark_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.02,
+        2.25,
+        -2.504
+      ],
+      "yaw": 180.0,
+      "floats": 0.045,
+      "sinks": 0.107
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_use_pharma_bench.nif",
+      "name": "int_scSpaceShark_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        -1.52,
+        2.25,
+        -2.211
+      ],
+      "yaw": 107.8,
+      "floats": 0.062,
+      "sinks": 0.107
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+      "name": "int_scSpaceShark_brood_cluster",
+      "room": "aft",
+      "pos": [
+        1.48,
+        3.25,
+        -2.375
+      ],
+      "yaw": -90.0,
+      "floats": 0.482,
+      "sinks": 0.204
+    }
+  ],
+  "warnings": [
+    "int_scSpaceShark_brood_cluster at (1.48, 3.25): an edge floats 0.48 m",
+    "auto layout found no spot for int_scSpaceShark_pilot_organ (console)",
+    "auto layout found no spot for int_scSpaceShark_heart_organ (core)",
+    "auto layout found no spot for int_scSpaceShark_use_armor_bench (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_galley (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_research_station (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scSpaceShark_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceShark_use_crew_bed (bed)",
+    "auto layout found no spot for int_scSpaceShark_brood_cluster (aft)",
+    "auto layout found no spot for int_scSpaceShark_gill_pad (aft)",
+    "auto layout found no spot for int_scSpaceShark_gill_pad (aft)"
+  ]
+}

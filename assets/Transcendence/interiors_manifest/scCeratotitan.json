@@ -1,0 +1,330 @@
+{
+  "line": "scCeratotitan",
+  "family": "horn",
+  "ships": [
+    "scCeratotitan"
+  ],
+  "kind": "interiorPropKit",
+  "note": "Solid freestanding STAT props for CK placement inside hab CELLs. Not walkable room shells. Staged under Build/Data only; no plugin records yet. sizeM = widest axis in metres (vanilla hab ~4 m wide, 3 m tall). anchor base: origin at floor contact; center: origin at mesh centre.",
+  "sourceBoards": [
+    "Interiors/scCeratotitan_interior_cutaway.png"
+  ],
+  "rooms": [
+    {
+      "id": "nexus",
+      "name": "Central Nexus",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_room_nexus.png",
+      "conceptExists": true
+    },
+    {
+      "id": "vertebra",
+      "name": "Control Vertebra",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_room_vertebra.png",
+      "conceptExists": true
+    },
+    {
+      "id": "dronebay",
+      "name": "Swarm Rebuild Bay",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_room_dronebay.png",
+      "conceptExists": true
+    }
+  ],
+  "props": [
+    {
+      "stem": "int_scCeratotitan_nexus_trunk",
+      "job": "scCeratotitan_int_nexus_trunk",
+      "title": "Nexus trunk (heart)",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_nexus_trunk_rough.dds"
+      ],
+      "sizeM": 2.8,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nexus",
+      "placement": "centre of hub, floor to ceiling",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_nexus_trunk_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_nexus_trunk/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_nexus_trunk/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_nexus_trunk/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_nexus_trunk": "SFMAG/dist/jobs/scCeratotitan_int_nexus_trunk/snapshots/installed_int_scCeratotitan_nexus_trunk_sheet.png"
+      },
+      "dimensionsM": [
+        2.723,
+        1.919,
+        2.885
+      ],
+      "tris": 16906,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: branching tree, cleaner at 16k tris"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_drone_cradle",
+      "job": "scCeratotitan_int_drone_cradle",
+      "title": "Swarm drone cradle",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_drone_cradle.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_drone_cradle.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_drone_cradle_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_drone_cradle_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_drone_cradle_rough.dds"
+      ],
+      "sizeM": 1.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "dronebay",
+      "placement": "along walls in rows",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_drone_cradle_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_drone_cradle/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_drone_cradle/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_drone_cradle/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_drone_cradle": "SFMAG/dist/jobs/scCeratotitan_int_drone_cradle/snapshots/installed_int_scCeratotitan_drone_cradle_sheet.png"
+      },
+      "dimensionsM": [
+        1.291,
+        1.31,
+        1.634
+      ],
+      "tris": 6970,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: open clamshell pod on base"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_vertebra_console",
+      "job": "scCeratotitan_int_vertebra_console",
+      "title": "Control Vertebra console",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_vertebra_console.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_vertebra_console.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_vertebra_console_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_vertebra_console_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_vertebra_console_rough.dds"
+      ],
+      "sizeM": 1.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "vertebra",
+      "placement": "forward wall facing windows",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_vertebra_console_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_vertebra_console/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_vertebra_console/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_vertebra_console/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_vertebra_console": "SFMAG/dist/jobs/scCeratotitan_int_vertebra_console/snapshots/installed_int_scCeratotitan_vertebra_console_sheet.png"
+      },
+      "dimensionsM": [
+        0.98,
+        0.476,
+        1.584
+      ],
+      "tris": 6949,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: spine column with crescent fins; no flat top"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_mandible_brace",
+      "job": "scCeratotitan_int_mandible_brace",
+      "title": "Mandible strut brace",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_mandible_brace.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_mandible_brace.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_mandible_brace_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_mandible_brace_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_mandible_brace_rough.dds"
+      ],
+      "sizeM": 2.2,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "vertebra",
+      "placement": "frame the forward windows in pairs",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_mandible_brace_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_mandible_brace/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_mandible_brace/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_mandible_brace/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_mandible_brace": "SFMAG/dist/jobs/scCeratotitan_int_mandible_brace/snapshots/installed_int_scCeratotitan_mandible_brace_sheet.png"
+      },
+      "dimensionsM": [
+        1.444,
+        0.769,
+        2.296
+      ],
+      "tris": 6940,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: thin crescent hook strut on base, nearly planar"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_rib_arch",
+      "job": "scCeratotitan_int_rib_arch",
+      "title": "Rib arch",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_rib_arch.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_rib_arch.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_rib_arch_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_rib_arch_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_rib_arch_rough.dds"
+      ],
+      "sizeM": 3.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nexus",
+      "placement": "doorways and corridor rhythm, spans hab width",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_rib_arch_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_rib_arch/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_rib_arch/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_rib_arch/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_rib_arch": "SFMAG/dist/jobs/scCeratotitan_int_rib_arch/snapshots/installed_int_scCeratotitan_rib_arch_sheet.png"
+      },
+      "dimensionsM": [
+        3.371,
+        1.223,
+        3.638
+      ],
+      "tris": 6877,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 6): walk-through arch on two plinths"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_wall_membrane",
+      "job": "scCeratotitan_int_wall_membrane",
+      "title": "Wall membrane panel",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_wall_membrane.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_wall_membrane.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_wall_membrane_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_wall_membrane_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_wall_membrane_rough.dds"
+      ],
+      "sizeM": 2.0,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "dronebay",
+      "placement": "flush on wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_wall_membrane_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_wall_membrane/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_wall_membrane/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_wall_membrane/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_wall_membrane": "SFMAG/dist/jobs/scCeratotitan_int_wall_membrane/snapshots/installed_int_scCeratotitan_wall_membrane_sheet.png"
+      },
+      "dimensionsM": [
+        2.087,
+        0.319,
+        2.099
+      ],
+      "tris": 6907,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: upright round fan relief, turned to face Y like the other lines"
+      }
+    },
+    {
+      "stem": "int_scCeratotitan_ceiling_tendril",
+      "job": "scCeratotitan_int_ceiling_tendril",
+      "title": "Ceiling tendril cluster",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scCeratotitan_ceiling_tendril_rough.dds"
+      ],
+      "sizeM": 1.2,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "nexus",
+      "placement": "hang from ceiling",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scCeratotitan_int_ceiling_tendril_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scCeratotitan_int_ceiling_tendril/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scCeratotitan_int_ceiling_tendril/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scCeratotitan_int_ceiling_tendril/snapshots/export_sheet.png",
+        "installed_int_scCeratotitan_ceiling_tendril": "SFMAG/dist/jobs/scCeratotitan_int_ceiling_tendril/snapshots/installed_int_scCeratotitan_ceiling_tendril_sheet.png"
+      },
+      "dimensionsM": [
+        0.212,
+        0.211,
+        1.195
+      ],
+      "tris": 16945,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok (redo 10): long slender strand bundle with hook; thin, best hung in pairs"
+      }
+    }
+  ],
+  "updatedUtc": "2026-11-12T08:47:49.306442+00:00",
+  "tool": "SFMAG/tools/batch_misc_interiors.py"
+}

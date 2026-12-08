@@ -1,0 +1,1266 @@
+{
+  "_comment": "Living weapon / projectile packs \u2014 same export path as CrossMod ships: Shared/pbr_skin_generator \u2192 mesh_skin_export \u2192 Common/blender_ship_spritesheet_export.",
+  "styleReference": "Nova Drift living-weapon modules, neon violet organic-mechanical hybrid, Transcendence top-down albedo. Baseline projectile look: starting Blaster (References/nova_drift_blaster_weapon.png).",
+  "bladeConceptArt": "References/nova_drift_blade_weapon.png",
+  "bladeStyleNotes": "Nova Drift Blade: pure-white emissive 4-blade pinwheel/shuriken, concentric hub bullseye, stepped/notched blade edges, soft cyan bloom + ribbon trails; flat cartoon energy (not metal plate hexes)",
+  "swordConceptArt": "References/nova_drift_sword_weapon.png",
+  "swordStyleNotes": "Nova Drift Sword: dual orbiting crescent energy blades with solid white dagger hilts, translucent cyan-to-blue arcs, jagged crystalline white hub/spikes at center; spinning saw perimeter (not a single straight longsword)",
+  "blasterConceptArt": "References/nova_drift_blaster_weapon.png",
+  "blasterSource": {
+    "name": "Blaster",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Blaster",
+    "notes": "Inspiration only \u2014 default starting weapon. ND: twin bullets (1\u00d72); projectile size deteriorates over time; 25 dmg; 6/s RoF. Twin pair counts as projectile-count 1 for scaling."
+  },
+  "blasterStyleNotes": "Starting Blaster look: paired white-core cyan diamond/bolt flashes on broad translucent blue tracers; soft bloom, high-contrast neon. Baseline VFX for living-weapon fire modules before Blade/Sword/Torrent transforms.",
+  "blasterCombatTranscendence": {
+    "_comment": "Rescale ND starting Blaster into Transcendence living-weapon baseline \u2014 twin energy bolts with short falloff, not arcade 25@6/s raw.",
+    "inspiration": {
+      "twinBolts": true,
+      "sizeDegenerate": "short lifetime / damage falloff with range instead of ND size shrink",
+      "role": "default starter living weapon chamber / projectile identity"
+    },
+    "balanceTargets": {
+      "role": "reliable mid-range starter; mods (split/pierce/torrent/etc.) mutate this baseline",
+      "projectiles": "1 twin pair per shot (two bolts, one logical shot)",
+      "damageMultVsStandardLaser": 0.7,
+      "fireRateMultVsStandardLaser": 0.8,
+      "notes": "Matches existing Nova Drift weapon lower-starting-tier rule (Tier1 restores toward parity)"
+    }
+  },
+  "torrentConceptArt": "References/nova_drift_torrent_weapon.png",
+  "torrentConceptArtAction": "References/nova_drift_torrent_weapon_action.png",
+  "torrentConceptArtSpray": "References/nova_drift_torrent_weapon_spray.png",
+  "torrentSource": {
+    "name": "Torrent",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Torrent",
+    "notes": "Inspiration only. ND: close-range widespread rapid-fire energy lattice of projectiles (not beams); travel in waves and degenerate/size-shrink over time; -20% thrust while firing; twin 3\u00d72; 20 dmg; 12/s; Rank 37."
+  },
+  "torrentStyleNotes": "Look: white-core cyan almond needles in zig-zag twin spray with blue trails. Behavior: series of projectiles that degrade over time \u2014 never continuous laser beams. Transcendence itIWLNovaTorrentMod rescales stats.",
+  "torrentCombatTranscendence": {
+    "_comment": "Rescale ND Torrent into Transcendence: projectile spray + age/range degrade, not arcade 20-dmg@12/s beams.",
+    "inspiration": {
+      "projectileSpray": true,
+      "twinPairs": "3\u00d72 fan",
+      "waveDegenerate": "visual scale + damage mult fall off with age/distance until expire",
+      "mobilityTax": "thrust/maneuvre penalty while firing (ND -20% thrust)"
+    },
+    "implemented": {
+      "item": "itIWLNovaTorrentMod",
+      "pairCount": 3,
+      "twinSeparationDeg": 4,
+      "spreadDeg": 40,
+      "speedMult": 0.7,
+      "maxAgeTicks": 40,
+      "maxRangeUnits": 48,
+      "baseDamageMultPerBolt": 0.55,
+      "weaponStatMods": {
+        "fireRateMult": 2.0,
+        "damageMult": 0.85,
+        "powerMult": 1.5
+      },
+      "heat": "modest per-volley heat on firer; light heat on hit",
+      "update": "UpdateTorrentProjectiles every 5 ticks",
+      "level": 8,
+      "zoneTier": 5
+    },
+    "balanceTargets": {
+      "role": "close swarm clearer \u2014 strong vs HornDrone distractions, weak at capital range",
+      "dpsVsSingle": "below focused single-target living weapons at mid+ range",
+      "dpsVsSwarm": "above average while bolts still large",
+      "thrustWhileFiringMult": 0.8,
+      "not": "laser lattice beams or ND raw 20\u00d712/s\u00d76"
+    }
+  },
+  "thermalLanceConceptArt": "References/nova_drift_thermal_lance_weapon.png",
+  "thermalLanceConceptArtCloseup": "References/nova_drift_thermal_lance_closeup.png",
+  "thermalLanceConceptArtTaper": "References/nova_drift_thermal_lance_taper.png",
+  "thermalLanceSource": {
+    "name": "Thermal Lance",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Thermal_Lance",
+    "notes": "Inspiration only. PRIMARY = continuous beam of heat (not a projectile). Charge/hold to sustain; lance DPS scales with channel time. SECONDARY = spark projectiles emitted while channeling (ignite). \u221220% thrust / \u221235% rotation while charging."
+  },
+  "thermalLanceStyleNotes": "Primary: tapered cyan-white heat beam with purple fringe + muzzle focus ring. Secondary: spark projectiles along the lance. Blaster/Torrent = projectiles; Thermal Lance = heat beam + sparks.",
+  "thermalLanceCombatTranscendence": {
+    "_comment": "Transcendence rescale: hold-to-channel HEAT BEAM (continuous). Sparks are the only projectiles.",
+    "weaponKind": "heatBeam",
+    "inspiration": {
+      "primary": "beamOfHeat",
+      "primaryIsProjectile": false,
+      "damageScalesWithChannelTime": true,
+      "sideSparksAreProjectiles": true,
+      "vulnerabilityStack": "T: heat buildup + burn/soften on target instead of ND vuln %",
+      "mobilityTax": "thrust + turn rate penalty while channeling"
+    },
+    "balanceTargets": {
+      "role": "anti-armor sustained heat channel; rewards holding fire, punishes moving while locked",
+      "heatBeam": {
+        "model": "continuousHeatBeam",
+        "damageType": "thermo / heat",
+        "minTicksToIgnite": 15,
+        "fullChargeTicks": 90,
+        "damageMultAtMin": 0.35,
+        "damageMultAtFull": 1.4,
+        "beamWidthScaleWithCharge": true,
+        "heatPerTickWhileChanneling": "weaponLevel * 0.4",
+        "powerDrainPerTick": "weaponLevel * 0.5"
+      },
+      "sparks": {
+        "kind": "projectile",
+        "role": "secondary",
+        "assetId": "ptLivingThermalSpark",
+        "ratePerSec": 4,
+        "damageMult": 0.25,
+        "ignite": true
+      },
+      "thrustWhileChannelingMult": 0.8,
+      "turnWhileChannelingMult": 0.65,
+      "not": [
+        "primary attack via sysCreateWeaponFire bolts",
+        "Torrent-style projectile fan as the lance",
+        "instant full-power beam on click"
+      ]
+    },
+    "plannedItem": "itIWLNovaThermalLanceMod"
+  },
+  "railgunConceptArt": "References/nova_drift_railgun_weapon.png",
+  "railgunConceptArtMuzzle": "References/nova_drift_railgun_muzzle.png",
+  "railgunConceptArtTrail": "References/nova_drift_railgun_trail.png",
+  "railgunSource": {
+    "name": "Railgun",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Railgun",
+    "notes": "Inspiration only \u2014 discrete high-velocity long-range projectile (not a beam). Penetrates destroyed targets with shrapnel + blast; damage scales with projectile velocity (incl. inherited ship momentum). ND: 165 dmg, 1 projectile, 1.33/s, shrapnel 25%\u00d72."
+  },
+  "railgunStyleNotes": "White arrowhead slug with long white-core cyan double-line trail; muzzle: concentric cyan rings + rearward energy shards. Discrete projectile with trail VFX \u2014 not Thermal Lance heat beam, not Torrent spray.",
+  "railgunCombatTranscendence": {
+    "_comment": "Rescale ND Railgun into Transcendence: single hypervelocity kinetic bolt; damage scales with actual flight speed (physics-friendly).",
+    "weaponKind": "projectile",
+    "inspiration": {
+      "primaryIsProjectile": true,
+      "highVelocity": true,
+      "damageScalesWithVelocity": true,
+      "inheritShipMomentum": true,
+      "pierceOnKillShrapnel": true
+    },
+    "balanceTargets": {
+      "role": "long-range kinetic sniper / alpha strike; rewards speed + aim, low RoF",
+      "bolt": {
+        "count": 1,
+        "speedMultVsBlaster": 2.5,
+        "baseDamageMultVsBlaster": 2.2,
+        "fireRateMultVsBlaster": 0.35,
+        "damageFormula": "base * (1 + k * (speed - refSpeed) / refSpeed) \u2014 k~0.5\u20131.0 T-scaled",
+        "refSpeed": "typical living-weapon bolt speed",
+        "trail": "long white/cyan ribbon VFX only \u2014 trail is not a damage beam"
+      },
+      "shrapnel": {
+        "onDestroyTarget": true,
+        "count": 2,
+        "damageMult": 0.25,
+        "assetId": "ptLivingRailShrapnel"
+      },
+      "not": [
+        "continuous heat/laser beam",
+        "Torrent multi-bolt spray",
+        "damage from the trail itself"
+      ]
+    },
+    "plannedItem": "itIWLNovaRailgunMod"
+  },
+  "siphonConceptArt": "References/nova_drift_siphon_shield_icon.png",
+  "siphonSource": {
+    "name": "Siphon",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Siphon",
+    "notes": "ND shield gear. CrossMod: living shield MODULE (not a full gear-slot replacement). ND: 120 dmg/s split in radius, heal 1.5% as shields, ramp effect power/radius to +40% while damaging, +400% vs enemy shields, falloff when idle; 100 shields / 7s CD."
+  },
+  "siphonStyleNotes": "Hex gear icon: cyan hex plate, luminous ring, dark navy disk with white spiral/pinwheel siphon glyph; action: concentric drain aura + tendrils to enemies.",
+  "siphonCombatTranscendence": {
+    "_comment": "Living shield module \u2014 active aura tick via UpdateLivingShieldEffects.",
+    "item": "itIWLLivingSiphonShieldModule",
+    "implemented": {
+      "baseDpsPool": 14,
+      "baseRadius": 34,
+      "healFraction": 0.015,
+      "rampMax": 0.4,
+      "rampUpPerTick": 0.05,
+      "rampDownPerTick": 0.04,
+      "antiEnemyShieldMult": 5.0,
+      "update": "UpdateLivingShieldEffects every 30 ticks",
+      "noSelfDamage": true,
+      "iconAtlas": {
+        "x": 384,
+        "y": 768,
+        "index": 100,
+        "sheet": "LivingWeaponItemIcons.jpg"
+      }
+    },
+    "balanceTargets": {
+      "role": "close pressure shield that sustains itself by draining packs",
+      "not": "ND raw 120/s or replacing the ship's entire shield gear identity"
+    }
+  },
+  "livingWeaponBlastOnHit": {
+    "_comment": "TWO DIFFERENT things: (1) Blast Radius mod = light splash to OTHER targets on impact for non-exploding projectiles (+10% to existing blasts). (2) Grenade fire module = full explosive detonation. Do not conflate.",
+    "blastRadiusMod": {
+      "item": "itIWLNovaBlastRadiusMod",
+      "nd": "https://nova-drift.fandom.com/wiki/Blast_Radius",
+      "stamp": "cmcStampLivingWeaponBlastRadius",
+      "apply": "cmcApplyLivingWeaponBlastRadiusOnHit",
+      "flags": [
+        "novaBlastRadius"
+      ],
+      "behavior": "15%-feel splash to other targets; skips projectiles already stamped novaGrenade; +10% grenade/sphere radius when both equipped"
+    },
+    "grenadeFireModule": {
+      "item": "itIWLNovaGrenadeModule",
+      "nd": "https://nova-drift.fandom.com/wiki/Grenade",
+      "conceptArtAction": "References/nova_drift_grenade_weapon_action.png",
+      "stamp": "cmcStampLivingWeaponGrenade",
+      "detonate": "cmcDetonateLivingWeaponGrenade",
+      "apply": "cmcApplyLivingWeaponGrenadeOnHit",
+      "update": "UpdateGrenadeProjectiles every 5 ticks",
+      "flags": [
+        "novaGrenade",
+        "novaGrenadeFused"
+      ],
+      "behavior": {
+        "selfAimOverTime": true,
+        "explodeOnHitOrFuse": true,
+        "fuseTicks": 48,
+        "clusterAfterburst": "30% damage \u00d7 clusterCount",
+        "noSelfDamageByDefault": true,
+        "blastRadiusMod": "+10% main blast radius when equipped"
+      },
+      "not": "Blast Radius light splash; stamping every unrelated projectile as a grenade"
+    },
+    "innateWeaponBlasts": [
+      "Split cone blast",
+      "future Grenade clusters"
+    ],
+    "coversProjectiles": [
+      "base shot",
+      "Split",
+      "Torrent",
+      "Salvo",
+      "Barrage",
+      "Flak",
+      "Blade",
+      "Sword"
+    ]
+  },
+  "flakConceptArt": "References/nova_drift_flak_weapon_card.png",
+  "flakConceptArtAction": "References/nova_drift_flak_weapon_action.png",
+  "flakSource": {
+    "name": "Flak",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Flak",
+    "notes": "Living WEAPON chamber (IWLNovaFlakChamber). Not IWLWeaponMod."
+  },
+  "flakStyleNotes": "Crystalline white-cyan jagged shards in a loose shotgun cloud; short-lived decelerating spray from a triangular ship.",
+  "flakCombatTranscendence": {
+    "_comment": "Rescale ND Flak: dense close-range shard cloud with decelerate + size-degenerate until gone. Not Borderlands Flakker (explosion-on-hit) and not Barrage sustained fire.",
+    "inspiration": {
+      "shrapnelBurst": true,
+      "doubleAddedProjectiles": true,
+      "decelerateAndDegenerate": true
+    },
+    "implemented": {
+      "item": "itIWLNovaFlakMod",
+      "baseShards": 8,
+      "bonusProjectilesDoubledFrom": [
+        "Barrage+4",
+        "Split+2",
+        "Volley+3"
+      ],
+      "softCapShards": 20,
+      "spreadDeg": 55,
+      "speedMult": 0.55,
+      "maxAgeTicks": 32,
+      "degradeDelayTicks": 6,
+      "decelPerUpdate": 0.9,
+      "update": "UpdateFlakProjectiles every 5 ticks",
+      "weaponStatMods": {
+        "powerMult": 1.45,
+        "fireRateMult": 0.55,
+        "damageMult": 0.55
+      },
+      "level": 7
+    },
+    "balanceTargets": {
+      "role": "point-blank burst clearer \u2014 high pellet count, short range, slow RoF",
+      "vsTorrent": "one heavy cloud per trigger vs rapid twin spray; Flak decelerates harder and dies faster",
+      "vsSplit": "many more shards, tighter lifetime, no innate cone blast (use Blast Radius mod for splash, Grenade for full detonations)",
+      "not": "infinite-range shotgun, Flakker grenade explosions, or Barrage continuous stream"
+    },
+    "kind": "IWLNovaFlakChamber",
+    "item": "itIWLNovaFlakMod",
+    "not": "IWLWeaponMod"
+  },
+  "splitShotConceptArt": "References/nova_drift_split_shot_weapon.png",
+  "splitShotSource": {
+    "name": "Split Shot",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Split_Shot",
+    "notes": "Inspiration only. ND: 3-projectile fan outwards; cone blast on impact (50% base); 24 dmg; 7.5/s; projectiles degenerate/size-shrink over time until gone (delay before degeneration)."
+  },
+  "splitShotStyleNotes": "Three white-core cyan geometric diamond/shard bolts in a tight parallel fan; short tapered cyan trails; soft bloom on deep blue nebula.",
+  "splitShotCombatTranscendence": {
+    "_comment": "Rescale ND Split Shot: 3-way fan of degrading projectiles (not beams). Longer maxAge than Torrent \u2014 mid-range fan, not close spray.",
+    "inspiration": {
+      "projectileFan": true,
+      "count": 3,
+      "sizeDegenerateUntilGone": true,
+      "degenerationDelay": true,
+      "impactConeBlast": true,
+      "blastToOtherTargets": true
+    },
+    "implemented": {
+      "item": "itIWLNovaSplitModule",
+      "splitCount": 3,
+      "spreadDegPerStep": 12,
+      "maxAgeTicks": 75,
+      "degradeDelayTicks": 15,
+      "minVisualScale": 0.12,
+      "blastRadius": 18,
+      "blastDamage": "weaponLevel * 3 (~50% feel), scaled by novaSplitAgeMult",
+      "blastConeHalfDeg": 40,
+      "update": "UpdateSplitProjectiles every 5 ticks",
+      "onHit": "forward cone blast to other enemies (Part3 OnGlobalObjAttacked)",
+      "weaponStatMods": {
+        "powerMult": 1.3,
+        "damageMult": 0.85
+      }
+    },
+    "balanceTargets": {
+      "role": "mid-range multi-hit fan with splash on impact; range gated by projectile lifetime",
+      "vsTorrent": "fewer bolts, longer life, wider spacing, cone splash \u2014 not a close-range lattice",
+      "not": "infinite-range multi-shot, full grenade sphere, or laser beams"
+    }
+  },
+  "salvoConceptArt": "References/nova_drift_salvo_weapon.png",
+  "salvoConceptArtAction": "References/nova_drift_salvo_weapon_action.png",
+  "salvoSource": {
+    "name": "Salvo",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Salvo",
+    "notes": "Inspiration only. ND: wild heat-seeking missiles; while not firing stockpile 4 every 0.5s with diminishing returns; fire dumps entire stockpile. Transcendence: self-made charge ammo, 1/2s up to 10."
+  },
+  "salvoStyleNotes": "White arrowhead missiles with long luminous cyan trails on curved/homing paths; burst fan from ship toward target.",
+  "salvoCombatTranscendence": {
+    "_comment": "Balance: Salvo regenerates its own ammo ONLY while the Salvo-equipped weapon is currently selected. Switching weapons freezes the stockpile.",
+    "inspiration": {
+      "selfMadeAmmo": true,
+      "stockpileThenDump": true,
+      "homingMissileSwarm": true
+    },
+    "implemented": {
+      "item": "itIWLNovaSalvoModule",
+      "chargeIntervalTicks": 60,
+      "maxCharges": 10,
+      "regenGate": "selectedWeapon must have IWLNovaSalvoModule",
+      "update": "UpdateSalvoCharges every 30 ticks",
+      "onFire": "dump all charges as swarm; reset stockpile"
+    },
+    "balanceTargets": {
+      "role": "burst stockpile weapon \u2014 rewards staying on Salvo to build ammo",
+      "not": "passive charge farm while using a different selected weapon"
+    }
+  },
+  "iconAssignments": {
+    "itIWLNovaSplitModule": "lwFireModule",
+    "itIWLNovaPiercingModule": "lwFireModule",
+    "itIWLNovaRicochetModule": "lwFireModule",
+    "itIWLNovaVolleyModule": "lwFireModule",
+    "itIWLNovaRapidFireModule": "lwFireModule",
+    "itIWLNovaSalvoModule": "lwFireModule",
+    "itIWLNovaGrenadeModule": "lwFireModule",
+    "itIWLNovaHomingModule": "lwFireModule",
+    "itIWLNovaOrbitModule": "lwFireModule",
+    "itIWLNovaFragmentationModule": "lwFireModule",
+    "itIWLNovaOverloadModule": "lwFireModule",
+    "itIWLNovaBarrageModule": "lwFireModule",
+    "itIWLNovaSpectralModule": "lwFireModule",
+    "itIWLNovaWarpModule": "lwFireModule",
+    "itIWLLivingAegisShieldModule": "lwShieldModule",
+    "itIWLLivingBastionShieldModule": "lwShieldModule",
+    "itIWLLivingRegenShieldModule": "lwShieldModule",
+    "itIWLLivingExplosiveShieldModule": "lwShieldModule",
+    "itIWLLivingCapacityShieldModule": "lwShieldModule",
+    "itIWLLivingRechargeShieldModule": "lwShieldModule",
+    "itIWLLivingReflectShieldModule": "lwShieldModule",
+    "itIWLLivingAbsorbShieldModule": "lwShieldModule",
+    "itIWLLivingSiphonShieldModule": "lwSiphonShieldModule",
+    "itIWLNovaBladeChamber": "lwBladeChamber",
+    "itIWLNovaBladeArcModule": "lwBladeModule",
+    "itIWLNovaBladeLengthModule": "lwBladeModule",
+    "itIWLNovaBladeSpeedModule": "lwBladeModule",
+    "itIWLNovaBladeMultiModule": "lwBladeModule",
+    "itIWLNovaSwordChamber": "lwSwordChamber",
+    "itIWLNovaSwordRangeModule": "lwSwordModule",
+    "itIWLNovaSwordSpeedModule": "lwSwordModule",
+    "itIWLNovaSwordDamageModule": "lwSwordModule",
+    "itIWLNovaTier1Mod": "lwTierMod",
+    "itIWLNovaTier2Mod": "lwTierMod",
+    "itIWLNovaTier3Mod": "lwTierMod",
+    "itIWLNovaTier4Mod": "lwTierMod",
+    "itIWLNovaTier5Mod": "lwTierMod",
+    "itIWLNovaBranchDamageMod": "lwTierMod",
+    "itIWLNovaBranchSpeedMod": "lwTierMod",
+    "itIWLNovaBranchRangeMod": "lwTierMod",
+    "itIWLNovaBranchEfficiencyMod": "lwTierMod",
+    "itIWLNovaVampireMod": "lwTierMod",
+    "itIWLNovaBerserkerMod": "lwTierMod",
+    "itIWLNovaMomentumMod": "lwTierMod",
+    "itIWLNovaCascadeMod": "lwTierMod",
+    "itIWLNovaDervishMod": "lwTierMod",
+    "itIWLNovaAmpMod": "lwTierMod",
+    "itIWLNovaSiegeMod": "lwTierMod",
+    "itIWLNovaTorrentMod": "lwTorrentChamber",
+    "itIWLNovaFlakMod": "lwFlakChamber",
+    "itIWLNovaBlastRadiusMod": "lwTierMod",
+    "itESWildModAllySpecialist": "lwWildMod",
+    "itESWildModBravado": "lwWildMod",
+    "itESWildModChaoticAmbition": "lwWildMod",
+    "itESWildModDeathBlossom": "lwWildMod",
+    "itESWildModDefiance": "lwWildMod",
+    "itESWildModDiscord": "lwWildMod",
+    "itESWildModDoubleTap": "lwWildMod",
+    "itESWildModDroneSpecialist": "lwWildMod",
+    "itESWildModEnergizedShields": "lwWildMod",
+    "itESWildModEvolutionaryNiche": "lwWildMod",
+    "itESWildModExplosiveGrowth": "lwWildMod",
+    "itESWildModFarSight": "lwWildMod",
+    "itESWildModGalvanicOutburst": "lwWildMod",
+    "itESWildModGrandeur": "lwWildMod",
+    "itESWildModHeavyCaliber": "lwWildMod",
+    "itESWildModHypermetabolism": "lwWildMod",
+    "itESWildModMaelstrom": "lwWildMod",
+    "itESWildModMasochism": "lwWildMod",
+    "itESWildModMineSpecialist": "lwWildMod",
+    "itESWildModObsession": "lwWildMod",
+    "itESWildModOutrageModule": "lwWildMod",
+    "itESWildModPhantomStrike": "lwWildMod",
+    "itESWildModPolarInversion": "lwWildMod",
+    "itESWildModPropulsiveMunitions": "lwWildMod",
+    "itESWildModQuantumDecoherence": "lwWildMod",
+    "itESWildModRampage": "lwWildMod",
+    "itESWildModRevelation": "lwWildMod",
+    "itESWildModRicochet": "lwWildMod",
+    "itESWildModScorchingWake": "lwWildMod",
+    "itESWildModSlipstream": "lwWildMod",
+    "itESWildModSolarHeart": "lwWildMod",
+    "itESWildModSpontaneousGeneration": "lwWildMod",
+    "itESWildModTransmogrification": "lwWildMod",
+    "itESWildModTurretSpecialist": "lwWildMod",
+    "itESWildModTwinStrike": "lwWildMod",
+    "itESWildModAtaraxia": "lwWildMod",
+    "itESWildModApotheosis": "lwWildMod",
+    "itESWildModDyingStar": "lwWildMod",
+    "itESWildModAntimatterRounds": "lwWildMod",
+    "itESWildModRancor": "lwWildMod",
+    "itESModAgility": "lwESMod",
+    "itESModAdvancedEngineering": "lwESMod",
+    "itESModAdaptiveArmor": "lwESMod",
+    "itESModAbsorption": "lwESMod",
+    "itESModAdrenalModule": "lwESMod",
+    "itESModAegis": "lwESMod",
+    "itESModRegeneration": "lwESMod",
+    "itESModMomentum": "lwESMod",
+    "itESModBerserker": "lwESMod",
+    "itLeviathanBodyAoEWeapon": "lwLeviathanWeapon",
+    "itLeviathanTailEnergyWeapon": "lwLeviathanWeapon",
+    "ptDiscordOrb": "ptDiscordOrb",
+    "itIWLNovaDartMod": "lwDartChamber",
+    "itIWLNovaPulseMod": "lwPulseChamber",
+    "itIWLNovaVortexMod": "lwVortexChamber",
+    "itIWLLivingHaloShieldModule": "lwShieldModule"
+  },
+  "siphonConceptArtAction": "References/nova_drift_siphon_shield_action.png",
+  "siphonConceptArtUi": "References/nova_drift_siphon_shield_ui.png",
+  "siphonInventoryTile": "References/nova_drift_siphon_shield_inventory96.png",
+  "dartConceptArt": "References/nova_drift_dart_chamber_icon.png",
+  "dartConceptArtAction": "References/nova_drift_viper_dart_action.png",
+  "dartConceptArtClean": "References/nova_drift_viper_dart_clean.png",
+  "dartInventoryTile": "References/nova_drift_dart_inventory96.png",
+  "dartSource": {
+    "name": "Dart",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Dart",
+    "notes": "Living WEAPON chamber (IWLNovaDartChamber). Not IWLWeaponMod."
+  },
+  "dartStyleNotes": "Diamond tip white-core + lime-cyan fringe; long straight neon cyan trail. Pair with Viper action ref.",
+  "viperConceptArt": "References/nova_drift_viper_ship_concept.png",
+  "viperConceptArtAction": "References/nova_drift_viper_dart_action.png",
+  "viperConceptArtClean": "References/nova_drift_viper_dart_clean.png",
+  "viperSource": {
+    "name": "Viper",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Viper",
+    "notes": "Body gear. CrossMod already has scEvolvedViper (Venom Strike on hull hit / crash). Screenshot is style ref for ship + Dart VFX fidelity."
+  },
+  "viperStyleNotes": "Sleek cyan-white energy arrowhead hull, twin rear pods, ethereal glow (not metal plating). Same ND neon language as Dart trails.",
+  "dartCombatTranscendence": {
+    "_comment": "Living weapon chamber \u2014 fire stamps lodge/burn; UpdateDartLodges DoT.",
+    "item": "itIWLNovaDartMod",
+    "kind": "IWLNovaDartChamber",
+    "not": "IWLWeaponMod"
+  },
+  "livingWeaponChambersNote": "ND Weapon gear (Dart/Flak/Torrent/Blade/Sword/\u2026) = installable living-weapon CHAMBERS (MajorItem energyWeapon \u2026Chamber livingWeaponCompatible). IWLWeaponMod is only for true mods (tier/branch/Vampire/Blast Radius/etc), not weapon identities.",
+  "torrentChamberNote": "Torrent is IWLNovaTorrentChamber living weapon, not IWLWeaponMod.",
+  "pulseConceptArt": "References/nova_drift_pulse_weapon_icon.png",
+  "pulseConceptArtAction": "References/nova_drift_pulse_weapon_action.png",
+  "pulseConceptArtUi": "References/nova_drift_pulse_weapon_ui.png",
+  "pulseInventoryTile": "References/nova_drift_pulse_inventory96.png",
+  "pulseSource": {
+    "name": "Pulse",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Pulse",
+    "notes": "Living WEAPON chamber. ND: dual radial EM blasts (inner 2x) + 12 projectiles in 240\u00b0 cone; blast radius mods feed damage; 1/s."
+  },
+  "pulseStyleNotes": "Cyan-white energy sphere with concentric pulse rings; ship-centered shockwave ripples.",
+  "pulseCombatTranscendence": {
+    "_comment": "Living weapon chamber \u2014 dual objDamageSpace waves + cone spray on fire.",
+    "item": "itIWLNovaPulseMod",
+    "kind": "IWLPulseChamber / IWLNovaPulseChamber",
+    "not": "IWLWeaponMod",
+    "implemented": {
+      "innerOuterBlast": true,
+      "coneProjectiles": 12,
+      "coneDegrees": 240,
+      "blastRadiusModDamageFeed": 0.5,
+      "iconAtlas": {
+        "x": 576,
+        "y": 768,
+        "index": 102
+      }
+    }
+  },
+  "carrierConceptArt": "References/nova_drift_carrier_ship_concept.png",
+  "carrierConceptArtUi": "References/nova_drift_carrier_ship_ui.png",
+  "carrierConceptArtAction": "References/nova_drift_carrier_pulse_action.png",
+  "carrierSource": {
+    "name": "Carrier",
+    "game": "Nova Drift",
+    "url": "https://nova-drift.fandom.com/wiki/Carrier",
+    "notes": "Already scEvolvedCarrier + Swarm Constructs. Screenshot refs for silhouette/VFX fidelity.",
+    "crossmodShip": "scEvolvedCarrier"
+  },
+  "carrierStyleNotes": "White geometric twin-prong Carrier silhouette; swarm triangles with cyan trails; pairs with Pulse shockwave.",
+  "vortexConceptArt": "References/nova_drift_vortex_weapon_icon.png",
+  "vortexConceptArtUi": "References/nova_drift_vortex_weapon_ui.png",
+  "vortexConceptArtAction": "References/nova_drift_vortex_weapon_action.png",
+  "haloConceptArt": "References/nova_drift_halo_shield_icon.png",
+  "haloConceptArtUi": "References/nova_drift_halo_shield_ui.png",
+  "sentinelConceptArt": "References/nova_drift_sentinel_ship_concept.png",
+  "sentinelConceptArtUi": "References/nova_drift_sentinel_ship_ui.png",
+  "sentinelHaloVortexAction": "References/nova_drift_sentinel_halo_vortex_action.png",
+  "vortexSource": {
+    "name": "Vortex",
+    "url": "https://nova-drift.fandom.com/wiki/Vortex",
+    "notes": "Living WEAPON chamber. Charge/release pull+burn orb; bolts while traveling; self-damage on fire."
+  },
+  "haloSource": {
+    "name": "Halo",
+    "url": "https://nova-drift.fandom.com/wiki/Halo",
+    "notes": "Living SHIELD module. Searing ring burn+ignite; shield self-damage while burning."
+  },
+  "sentinelSource": {
+    "name": "Sentinel",
+    "url": "https://nova-drift.fandom.com/wiki/Sentinel",
+    "notes": "scEvolvedSentinel. +25% shield effect radius, +10% power; pairs with Halo/Siphon.",
+    "crossmodShip": "scEvolvedSentinel"
+  },
+  "haloConceptArtAction": "References/nova_drift_halo_shield_action.png",
+  "flakConceptArtIcon": "References/nova_drift_flak_chamber_icon.png",
+  "torrentConceptArtIcon": "References/nova_drift_torrent_chamber_icon.png",
+  "flakInventoryTile": "References/nova_drift_flak_inventory96.png",
+  "torrentInventoryTile": "References/nova_drift_torrent_inventory96.png",
+  "blastRadiusConceptArt": "References/nova_drift_blast_radius_icon.png",
+  "blastRadiusInventoryTile": "References/nova_drift_blast_radius_inventory96.png",
+  "_export": "NovaDriftOption",
+  "_scope": "living_weapons_shields_mods",
+  "_shipsExcluded": [
+    "lwCarrierShip",
+    "lwSentinelShip",
+    "lwViperShip"
+  ],
+  "assets": [
+    {
+      "id": "lwFireModule",
+      "name": "lwFireModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "living weapon fire module on Nova Drift Blaster baseline: twin cyan bolt glyph on violet plate",
+      "colors": [
+        "#ffffff",
+        "#4fc3f7",
+        "#4a148c",
+        "#9c27b0",
+        "#e1bee7"
+      ],
+      "pattern": "paired diamond energy bolts with cyan bloom on mosaic plate",
+      "style": "top-down game item icon albedo, flat lighting, neon outline, Blaster reference",
+      "description": "seamless PBR diffuse fire module: twin white-cyan blaster bolts emblem, violet plate, bright rim, no text",
+      "shape": "armor_panel",
+      "conceptArt": "References/nova_drift_blaster_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Blaster",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwBlasterChamber",
+      "name": "lwBlasterChamber",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift starting Blaster chamber: twin white-cyan diamond bolts with blue tracer bloom",
+      "colors": [
+        "#ffffff",
+        "#e1f5fe",
+        "#4fc3f7",
+        "#0277bd",
+        "#0a1530"
+      ],
+      "pattern": "paired diamond flashes on translucent blue trail",
+      "style": "top-down game item icon albedo, flat white emissive, cyan bloom, Nova Drift Blaster reference",
+      "description": "seamless PBR diffuse matching Nova Drift starting Blaster: twin white-core cyan bolts, soft blue tracers, black void background, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_blaster_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Blaster",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingBlaster",
+      "name": "ptLivingBlaster",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Blaster projectile: white-core cyan diamond bolt with soft blue tracer",
+      "colors": [
+        "#ffffff",
+        "#e1f5fe",
+        "#4fc3f7",
+        "#0288d1"
+      ],
+      "pattern": "single diamond energy bolt from twin-blaster pair",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail",
+      "description": "seamless PBR diffuse blaster bolt: bright white diamond core, cyan glow, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_blaster_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Blaster",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwTorrentChamber",
+      "name": "lwTorrentChamber",
+      "role": "weapon",
+      "kind": "chamber",
+      "conceptArt": "References/nova_drift_torrent_weapon.png",
+      "actionArt": "References/nova_drift_torrent_weapon_action.png",
+      "item": "itIWLNovaTorrentMod"
+    },
+    {
+      "id": "ptLivingTorrent",
+      "name": "ptLivingTorrent",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Torrent projectile: white-core cyan almond needle with soft blue trail",
+      "colors": [
+        "#ffffff",
+        "#e1f5fe",
+        "#4fc3f7",
+        "#0288d1"
+      ],
+      "pattern": "single droplet energy shard from torrent spray",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail",
+      "description": "seamless PBR diffuse torrent needle: bright white almond core, cyan glow, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_torrent_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Torrent",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwThermalLanceModule",
+      "name": "lwThermalLanceModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Thermal Lance: tapered cyan-white heat beam with purple fringe and muzzle focus ring (beam of heat, not a bolt)",
+      "colors": [
+        "#ffffff",
+        "#e0ffff",
+        "#26c6da",
+        "#7e57c2",
+        "#0a1530"
+      ],
+      "pattern": "long tapering heat beam glyph from circular focusing ring",
+      "style": "top-down game item icon albedo, flat white emissive, cyan-purple bloom, Nova Drift Thermal Lance reference",
+      "description": "seamless PBR diffuse matching Nova Drift Thermal Lance: continuous tapered heat beam, white core, purple fringe, focus ring, black void background, no text",
+      "shape": "extruded",
+      "weaponModel": "heatBeam",
+      "conceptArt": "References/nova_drift_thermal_lance_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Thermal_Lance",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingThermalSpark",
+      "name": "ptLivingThermalSpark",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Thermal Lance side spark projectile: twisting cyan teardrop with purple trail (secondary only \u2014 lance itself is a heat beam)",
+      "colors": [
+        "#ffffff",
+        "#80deea",
+        "#26c6da",
+        "#7e57c2"
+      ],
+      "pattern": "single igniting spark while lance is channeling",
+      "style": "top-down game projectile albedo, cyan core purple trail",
+      "description": "seamless PBR diffuse thermal spark projectile: white-cyan teardrop, purple trail, no text",
+      "shape": "extruded",
+      "parentWeapon": "thermalLance",
+      "conceptArt": "References/nova_drift_thermal_lance_closeup.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Thermal_Lance",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwRailgunModule",
+      "name": "lwRailgunModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Railgun: white hypervelocity arrowhead bolt with cyan double-line trail and muzzle ring flash",
+      "colors": [
+        "#ffffff",
+        "#e8f4ff",
+        "#4fc3f7",
+        "#0277bd",
+        "#0a1530"
+      ],
+      "pattern": "single white slug + long cyan trail glyph, concentric muzzle rings",
+      "style": "top-down game item icon albedo, flat white emissive, cyan bloom, Nova Drift Railgun reference",
+      "description": "seamless PBR diffuse matching Nova Drift Railgun: bright white projectile tip, cyan trail lines, muzzle discharge rings, black void background, no text",
+      "shape": "extruded",
+      "weaponModel": "hypervelocityProjectile",
+      "conceptArt": "References/nova_drift_railgun_weapon.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Railgun",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingRailgun",
+      "name": "ptLivingRailgun",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Railgun projectile: white arrowhead slug with lingering cyan double-line trail",
+      "colors": [
+        "#ffffff",
+        "#e1f5fe",
+        "#4fc3f7",
+        "#0288d1"
+      ],
+      "pattern": "sharp white tip + trail ribbon (trail is VFX only)",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail",
+      "description": "seamless PBR diffuse railgun bolt: pure white arrowhead core, soft cyan trail, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_railgun_trail.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Railgun",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingRailShrapnel",
+      "name": "ptLivingRailShrapnel",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Railgun kill shrapnel: small white-cyan shards from penetrate-on-destroy",
+      "colors": [
+        "#ffffff",
+        "#81d4fa",
+        "#29b6f6"
+      ],
+      "pattern": "tiny kinetic shard",
+      "style": "top-down game projectile albedo",
+      "description": "seamless PBR diffuse rail shrapnel shard, white-cyan glow, no text",
+      "shape": "extruded",
+      "parentWeapon": "railgun",
+      "conceptArt": "References/nova_drift_railgun_muzzle.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Railgun",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 64,
+      "heroHeight": 64,
+      "glow": true
+    },
+    {
+      "id": "lwShieldModule",
+      "name": "lwShieldModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "living shield module aegis plate, cyan-violet barrier lattice",
+      "colors": [
+        "#0d47a1",
+        "#29b6f6",
+        "#b3e5fc",
+        "#e1bee7"
+      ],
+      "pattern": "hex shield lattice with neon rim",
+      "style": "top-down game item icon albedo",
+      "description": "seamless PBR diffuse living shield module, translucent energy lattice, neon edge",
+      "shape": "armor",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwSiphonShieldModule",
+      "name": "lwSiphonShieldModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Siphon living shield: cyan hex plate with spiral vortex drain glyph",
+      "colors": [
+        "#b3e5fc",
+        "#4fc3f7",
+        "#0277bd",
+        "#0a1530",
+        "#ffffff"
+      ],
+      "pattern": "hex plate, luminous ring, dark navy disk, white pinwheel spiral",
+      "style": "top-down game item icon albedo, flat cyan neon bloom, Nova Drift Siphon reference",
+      "description": "seamless PBR diffuse Siphon living shield module: cyan hex, spiral siphon glyph, black void, no text",
+      "shape": "armor",
+      "conceptArt": "References/nova_drift_siphon_shield.png",
+      "actionArt": "References/nova_drift_siphon_shield_action.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Siphon",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true,
+      "atlasSlot": {
+        "x": 384,
+        "y": 768,
+        "index": 100
+      }
+    },
+    {
+      "id": "lwBladeChamber",
+      "name": "lwBladeChamber",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Blade weapon: white emissive four-blade pinwheel chamber, concentric hub, cyan bloom rim",
+      "colors": [
+        "#ffffff",
+        "#e8f4ff",
+        "#7ec8ff",
+        "#2a6db5",
+        "#0a1530"
+      ],
+      "pattern": "four stepped energy blades around bullseye hub with cyan glow",
+      "style": "top-down game item icon albedo, flat white emissive, cyan bloom, Nova Drift Blade reference",
+      "description": "seamless PBR diffuse matching Nova Drift Blade: pure white glowing 4-blade pinwheel, notched edges, soft cyan aura, black void background, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_blade_weapon.png",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwBladeModule",
+      "name": "lwBladeModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Blade upgrade chip: miniature white pinwheel glyph on dark cyan-violet plate",
+      "colors": [
+        "#ffffff",
+        "#9fd4ff",
+        "#5ab0ff",
+        "#1a237e",
+        "#311b92"
+      ],
+      "pattern": "compact module with white blade emblem and cyan rim",
+      "style": "top-down game item icon albedo, Nova Drift Blade accent",
+      "description": "seamless PBR diffuse blade mod: white energy blade glyph, cyan bloom, dark plate, no text",
+      "shape": "panel",
+      "conceptArt": "References/nova_drift_blade_weapon.png",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwSwordChamber",
+      "name": "lwSwordChamber",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Sword weapon: dual crescent energy blades around jagged white crystal hub, cyan-to-blue translucent arcs",
+      "colors": [
+        "#ffffff",
+        "#e8f4ff",
+        "#64b5f6",
+        "#1565c0",
+        "#0a1530"
+      ],
+      "pattern": "two scythe crescents with white hilts orbiting a spiked crystal core",
+      "style": "top-down game item icon albedo, flat white emissive, cyan bloom, Nova Drift Sword reference",
+      "description": "seamless PBR diffuse matching Nova Drift Sword: dual orbiting crescent blades, white dagger hilts, crystalline hub spikes, soft cyan aura, black void background, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_sword_weapon.png",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwSwordModule",
+      "name": "lwSwordModule",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "Nova Drift Sword upgrade chip: miniature dual-crescent glyph on dark cyan plate",
+      "colors": [
+        "#ffffff",
+        "#81d4fa",
+        "#29b6f6",
+        "#1a237e",
+        "#0d47a1"
+      ],
+      "pattern": "compact module with dual crescent sword emblem and cyan rim",
+      "style": "top-down game item icon albedo, Nova Drift Sword accent",
+      "description": "seamless PBR diffuse sword mod: dual crescent energy glyph, cyan bloom, dark plate, no text",
+      "shape": "panel",
+      "conceptArt": "References/nova_drift_sword_weapon.png",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwTierMod",
+      "name": "lwTierMod",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "living weapon tier mod crystal square, green-violet growth",
+      "colors": [
+        "#1b5e20",
+        "#69f0ae",
+        "#b9f6ca",
+        "#ce93d8"
+      ],
+      "pattern": "tier growth crystal lattice",
+      "style": "top-down game item icon albedo",
+      "description": "seamless PBR diffuse living weapon tier mod",
+      "shape": "armor_panel",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwWildMod",
+      "name": "lwWildMod",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "wild mod chaotic living crystal, magenta crossflare",
+      "colors": [
+        "#880e4f",
+        "#f50057",
+        "#f8bbd0",
+        "#ea80fc"
+      ],
+      "pattern": "chaotic organic crystal burst",
+      "style": "top-down game item icon albedo",
+      "description": "seamless PBR diffuse wild living weapon mod",
+      "shape": "organic",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwESMod",
+      "name": "lwESMod",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "evolved ship mod plate, indigo engineering crystal",
+      "colors": [
+        "#311b92",
+        "#7c4dff",
+        "#d1c4e9",
+        "#ffffff"
+      ],
+      "pattern": "engineered crystal ship mod plate",
+      "style": "top-down game item icon albedo",
+      "description": "seamless PBR diffuse evolved ship mod",
+      "shape": "armor_panel",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwLeviathanWeapon",
+      "name": "lwLeviathanWeapon",
+      "role": "icon",
+      "kind": "icon",
+      "theme": "leviathan bio-weapon organ, void serpent pulse chamber",
+      "colors": [
+        "#4a148c",
+        "#7b1fa2",
+        "#e1bee7",
+        "#ffab40"
+      ],
+      "pattern": "organic weapon organ plate",
+      "style": "top-down game item icon albedo",
+      "description": "seamless PBR diffuse leviathan living weapon",
+      "shape": "organic",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptDiscordOrb",
+      "name": "ptDiscordOrb",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "discord orb chaotic violet energy sphere projectile",
+      "colors": [
+        "#4a148c",
+        "#dc3cff",
+        "#ffc8ff",
+        "#ffffff"
+      ],
+      "pattern": "pulsing energy orb with flare",
+      "style": "top-down game projectile albedo",
+      "description": "seamless PBR diffuse discord energy orb projectile, neon magenta",
+      "shape": "organic",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingBlade",
+      "name": "ptLivingBlade",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Blade projectile: white emissive 4-blade pinwheel spinning shard with cyan trail glow",
+      "colors": [
+        "#ffffff",
+        "#e3f2fd",
+        "#64b5f6",
+        "#1565c0"
+      ],
+      "pattern": "four-bladed white energy shuriken with soft cyan bloom",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail",
+      "description": "seamless PBR diffuse living blade projectile matching Nova Drift Blade pinwheel, pure white glow, cyan aura, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_blade_weapon.png",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingSword",
+      "name": "ptLivingSword",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Sword projectile: dual crescent energy arcs with white hilts and jagged crystal hub",
+      "colors": [
+        "#ffffff",
+        "#e1f5fe",
+        "#4fc3f7",
+        "#0277bd"
+      ],
+      "pattern": "orbiting scythe crescents around spiked white core",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail",
+      "description": "seamless PBR diffuse living sword projectile matching Nova Drift Sword dual crescents, cyan aura, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_sword_weapon.png",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "ptLivingBall",
+      "name": "ptLivingBall",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "living ball-and-chain kinetic orb projectile, bronze organic",
+      "colors": [
+        "#3e2723",
+        "#b47828",
+        "#ffe0a0",
+        "#ffffff"
+      ],
+      "pattern": "heavy kinetic energy ball",
+      "style": "top-down game projectile albedo",
+      "description": "seamless PBR diffuse living ball chain projectile",
+      "shape": "sphere",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwLevelFX",
+      "name": "lwLevelFX",
+      "role": "fx",
+      "kind": "fx",
+      "theme": "living weapon level glow aura orb, soft neon bloom",
+      "colors": [
+        "#4a148c",
+        "#ce93d8",
+        "#e1bee7",
+        "#ffffff"
+      ],
+      "pattern": "soft glowing aura sphere",
+      "style": "top-down game effect albedo",
+      "description": "seamless PBR diffuse living weapon level glow",
+      "shape": "organic",
+      "frameWidth": 96,
+      "columns": 1,
+      "facings": 1,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwDartChamber",
+      "name": "lwDartChamber",
+      "role": "weapon",
+      "kind": "chamber",
+      "conceptArt": "References/nova_drift_dart_weapon_3d.png",
+      "actionArt": "References/nova_drift_viper_dart_clean.png",
+      "item": "itIWLNovaDartMod"
+    },
+    {
+      "id": "ptLivingDart",
+      "name": "ptLivingDart",
+      "role": "projectile",
+      "kind": "projectile",
+      "theme": "Nova Drift Dart projectile: diamond tip, lime-cyan core, long cyan trail",
+      "colors": [
+        "#ffffff",
+        "#e8ff9a",
+        "#4fc3f7",
+        "#00bcd4"
+      ],
+      "pattern": "arrowhead dart with linear neon trail and sparkles",
+      "style": "top-down game projectile albedo, flat white emissive, cyan trail, Viper/Dart action reference",
+      "description": "seamless PBR diffuse Dart bolt matching ND action shot, no text",
+      "shape": "extruded",
+      "conceptArt": "References/nova_drift_dart_weapon_3d.png",
+      "actionArt": "References/nova_drift_viper_dart_action.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Dart",
+      "frameWidth": 32,
+      "columns": 8,
+      "facings": 8,
+      "heroWidth": 96,
+      "heroHeight": 96,
+      "glow": true
+    },
+    {
+      "id": "lwFlakChamber",
+      "name": "lwFlakChamber",
+      "role": "weapon",
+      "kind": "chamber",
+      "conceptArt": "References/nova_drift_flak_weapon_3d.png",
+      "actionArt": "References/nova_drift_flak_weapon_action.png",
+      "item": "itIWLNovaFlakMod"
+    },
+    {
+      "id": "lwPulseChamber",
+      "name": "lwPulseChamber",
+      "role": "weapon",
+      "kind": "chamber",
+      "item": "itIWLNovaPulseMod",
+      "conceptArt": "References/nova_drift_pulse_weapon_3d.png",
+      "actionArt": "References/nova_drift_pulse_weapon_action.png",
+      "sourceUrl": "https://nova-drift.fandom.com/wiki/Pulse"
+    },
+    {
+      "id": "lwVortexChamber",
+      "kind": "chamber",
+      "item": "itIWLNovaVortexMod",
+      "conceptArt": "References/nova_drift_vortex_weapon_3d.png",
+      "actionArt": "References/nova_drift_vortex_weapon_action.png"
+    },
+    {
+      "id": "lwHaloShield",
+      "kind": "shield",
+      "item": "itIWLLivingHaloShieldModule",
+      "conceptArt": "References/nova_drift_halo_shield_3d.png",
+      "actionArt": "References/nova_drift_halo_shield_action.png"
+    }
+  ]
+}

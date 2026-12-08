@@ -1,0 +1,18 @@
+{
+  "id": "scBiometalDragonDrone",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonDrone.glb",
+  "bytes": 7234248,
+  "starfield": {
+    "stem": "hull_scBiometalDragonDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scBiometalDragonDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scBiometalDragonDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scBiometalDragonDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragonDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scBiometalDragonDrone_rough.dds"
+    ],
+    "diameter": 5.2,
+    "installedUtc": "2026-09-04T07:02:47.493952+00:00"
+  }
+}

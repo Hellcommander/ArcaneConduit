@@ -1,0 +1,41 @@
+{
+  "hull": "scHornScythe",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -2.2502994586831537,
+    -3.5946062032539103,
+    -1.537
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHornRam_use_pilot_seat.nif",
+      "name": "int_scHornRam_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -1.25,
+        -2.09,
+        -2.071
+      ],
+      "yaw": 180.0,
+      "floats": 0.07,
+      "sinks": 0.132
+    }
+  ],
+  "warnings": [
+    "auto layout found no spot for int_scHorn_command_node (console)",
+    "auto layout found no spot for int_scHorn_nexus_spire (core)",
+    "auto layout found no spot for int_scHornRam_use_armor_bench (bench)",
+    "auto layout found no spot for int_scHornRam_use_galley (bench)",
+    "auto layout found no spot for int_scHornRam_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scHornRam_use_pharma_bench (bench)",
+    "auto layout found no spot for int_scHornRam_use_research_station (bench)",
+    "auto layout found no spot for int_scHornRam_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scHornRam_use_crew_bed (bed)",
+    "auto layout found no spot for int_scHornRam_use_crew_bed (bed)",
+    "auto layout found no spot for int_scHorn_hive_forge (aft)",
+    "auto layout found no spot for int_scHorn_hive_forge (aft)",
+    "auto layout found no spot for int_scHorn_rib_arch (arch)",
+    "auto layout found no spot for int_scHorn_ceiling_tendril (growth)",
+    "auto layout found no spot for int_scHorn_ceiling_tendril (growth)"
+  ]
+}

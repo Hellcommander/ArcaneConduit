@@ -1,0 +1,31 @@
+{
+  "id": "scSpaceShark_ceiling_vein",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_ceiling_vein",
+  "bytes": 4793972,
+  "ref": "scSpaceShark_ceiling_vein_trellis_ref.png",
+  "generatedUtc": "2026-11-12T04:09:45.242264+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_ceiling_vein.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_ceiling_vein",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_rough.dds"
+    ],
+    "sizeM": 2.4,
+    "anchor": "center",
+    "dimensionsM": [
+      0.29,
+      2.397,
+      0.367
+    ],
+    "tris": 16919,
+    "visualSheet": "SFMAG/dist/jobs/scSpaceShark_ceiling_vein/snapshots/visual_int_scSpaceShark_ceiling_vein_sheet.png",
+    "stagedUtc": "2026-11-12T04:10:41.615599+00:00"
+  }
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cell View — PCMShipLanding01</title>
+<style>
+  :root { color-scheme: dark; --bg:#1c1c1c; --panel:#252525; --line:#3a3a3a;
+          --text:#d8d8d8; --muted:#8a8a8a; --accent:#c4a35a;
+          --persist:#6ea8ff; --temp:#c8c8c8; --distant:#9b7ed9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 12px/1.35 Consolas, "Cascadia Mono", monospace;
+         background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:14px; font-weight:600; margin:0; color:var(--accent); }
+  header span { color:var(--muted); }
+  main { flex:1; display:grid; grid-template-columns: 300px 1fr 360px; min-height:0; }
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  aside.right { border-right:0; border-left:1px solid var(--line); }
+  .toolbar { padding:6px 8px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  label { color:var(--muted); }
+  input, select, button { background:#111; color:var(--text); border:1px solid var(--line); padding:2px 6px; font:inherit; }
+  button { cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th, td { padding:3px 6px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--panel); }
+  tr.sel { background:#3a3220; }
+  tr:hover { background:#2a2a2a; cursor:pointer; }
+  .scroll { overflow:auto; flex:1; }
+  #mapwrap { position:relative; overflow:hidden; background:#111; }
+  svg { display:block; width:100%; height:100%; }
+  .legend { position:absolute; right:8px; bottom:8px; background:var(--panel); padding:6px 8px;
+            border:1px solid var(--line); color:var(--muted); max-width:280px; }
+</style>
+<body>
+<header>
+  <h1>Cell View</h1>
+  <span>Starfield.esm</span>
+  <span>1 worlds · 10 cells · 58 refs</span>
+  <span>CK 175.json + top-down Render Window analog</span>
+</header>
+<main>
+  <aside>
+    <div class="toolbar">
+      <label>World Space</label>
+      <input id="wfilter" placeholder="filter" size="10">
+      <select id="world"></select>
+    </div>
+    <div class="toolbar">
+      <label>X</label><input id="gx" size="3">
+      <label>Y</label><input id="gy" size="3">
+      <button id="go">Go</button>
+      <label><input type="checkbox" id="loadedtop"> Loaded at top</label>
+    </div>
+    <div class="toolbar"><label>Cell Filter</label><input id="cfilter" placeholder="editor id / name"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Name</th><th>X</th><th>Y</th><th>Refs</th>
+    </tr></thead><tbody id="cells"></tbody></table></div>
+  </aside>
+  <div id="mapwrap">
+    <svg id="map" viewBox="-200 -200 500 500"></svg>
+    <div class="legend">100 units / cell (Starfield, not Skyrim 4096). Click a tile or a ref. Blue = persistent, grey = temporary.</div>
+  </div>
+  <aside class="right">
+    <div class="toolbar">
+      <label>Filter</label><input id="rfilter" placeholder="editor id / base">
+      <label><input type="checkbox" id="visibleonly"> Visible Only</label>
+    </div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Base</th><th>X</th><th>Y</th><th>Z</th><th>Bucket</th>
+    </tr></thead><tbody id="refs"></tbody></table></div>
+  </aside>
+</main>
+<script>
+const DATA = {"plugin":"Starfield.esm","cell_size":100.0,"worlds":[{"edid":"PCMShipLanding01","form_id":2309539,"full":"\u001d+\u0003","location":201966,"biome":2309609,"flags":1,"world_flags":0,"land_height":-2048.0,"water_height":-200.0,"gravity":1.0,"min":[-100.0,-100.0],"max":[200.0,200.0],"overlay":{"star_id":-1,"planet_id":-1,"surface_block":2309609},"cells":[{"edid":"","form_id":201852,"full":"","data_flags":2,"persistent":true,"grid":[2147483647,2147483647],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[{"edid":"","form_id":201970,"sig":"REFR","base":28997,"base_edid":"ShipLandingMarker_80m_Large","bucket":"persistent","persistent":true,"disabled":false,"x":49.582298278808594,"y":49.72071838378906,"z":4.28948974609375,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":1255886,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"persistent","persistent":true,"disabled":false,"x":13.5,"y":35.5,"z":4.62261962890625,"rx":0.0,"ry":-0.0,"rz":3.9269726276397705,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":201972,"sig":"REFR","base":59,"base_edid":"XMarker","bucket":"persistent","persistent":true,"disabled":false,"x":49.08115768432617,"y":48.96900939941406,"z":21.395044326782227,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":201976,"sig":"REFR","base":52,"base_edid":"XMarkerHeading","bucket":"persistent","persistent":true,"disabled":false,"x":2.948568820953369,"y":3.6902623176574707,"z":2.41790771484375,"rx":0.0,"ry":0.0,"rz":0.7853981852531433,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":201977,"sig":"REFR","base":50,"base_edid":"COCMarkerHeading","bucket":"persistent","persistent":true,"disabled":false,"x":4.575839519500732,"y":2.874359130859375,"z":2.4430770874023438,"rx":0.0,"ry":0.0,"rz":0.7853981852531433,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":1459259,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"persistent","persistent":true,"disabled":false,"x":48.5,"y":91.0,"z":4.372589111328125,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":201975,"sig":"REFR","base":2441797,"base_edid":"MapMarker_ShortRange","bucket":"persistent","persistent":true,"disabled":true,"x":49.58966064453125,"y":50.35695266723633,"z":4.350366115570068,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":1459260,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"persistent","persistent":true,"disabled":false,"x":32.5,"y":7.5,"z":4.450439453125,"rx":0.0,"ry":-0.0,"rz":3.5715928077697754,"scale":1.0,"cell":201852,"world":2309539},{"edid":"","form_id":901093,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"persistent","persistent":true,"disabled":false,"x":9.5,"y":66.0,"z":4.5008544921875,"rx":0.0,"ry":-0.0,"rz":5.787768840789795,"scale":1.0,"cell":201852,"world":2309539}]},{"edid":"","form_id":39896,"full":"","data_flags":2,"persistent":false,"grid":[1,1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91321,"full":"","data_flags":2,"persistent":false,"grid":[1,0],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91325,"full":"","data_flags":2,"persistent":false,"grid":[0,1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"PCMShipLanding01Ext","form_id":201854,"full":"","data_flags":2,"persistent":false,"grid":[0,0],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[{"edid":"","form_id":901083,"sig":"REFR","base":931834,"base_edid":"REOverlaySceneA1","bucket":"temporary","persistent":false,"disabled":false,"x":14.645767211914062,"y":83.55532836914062,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":2.409691572189331,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":201974,"sig":"REFR","base":2255608,"base_edid":"REOverlayTriggerExterior","bucket":"temporary","persistent":false,"disabled":false,"x":49.58083724975586,"y":51.316734313964844,"z":4.28948974609375,"rx":0.0,"ry":-0.0,"rz":0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":201973,"sig":"REFR","base":2522956,"base_edid":"landingZoneTrigger","bucket":"temporary","persistent":false,"disabled":false,"x":49.582298278808594,"y":49.72071838378906,"z":4.28948974609375,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":901091,"sig":"REFR","base":931832,"base_edid":"REOverlaySceneA3","bucket":"temporary","persistent":false,"disabled":false,"x":14.645816802978516,"y":77.55533599853516,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":0.8388954997062683,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2119086,"sig":"REFR","base":931836,"base_edid":"REOverlayTravelB2","bucket":"temporary","persistent":false,"disabled":false,"x":8.0,"y":89.5,"z":4.642791748046875,"rx":-0.0,"ry":0.0,"rz":2.356194496154785,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":900059,"sig":"REFR","base":931833,"base_edid":"REOverlaySceneA2","bucket":"temporary","persistent":false,"disabled":false,"x":13.645790100097656,"y":80.55531311035156,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":1.5707967281341553,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2119085,"sig":"REFR","base":931835,"base_edid":"REOverlayTravelB3","bucket":"temporary","persistent":false,"disabled":false,"x":3.8368234634399414,"y":83.98352813720703,"z":4.519500732421875,"rx":0.0,"ry":0.0,"rz":2.3661930561065674,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":901092,"sig":"REFR","base":2134166,"base_edid":"RETriggerOverlay","bucket":"temporary","persistent":false,"disabled":false,"x":17.0,"y":80.5,"z":4.5,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":900063,"sig":"REFR","base":931830,"base_edid":"REOverlaySceneB2","bucket":"temporary","persistent":false,"disabled":false,"x":19.645790100097656,"y":80.55537414550781,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":4.71238899230957,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":201969,"sig":"REFR","base":2255609,"base_edid":"REOverlayTriggerPerimeter","bucket":"temporary","persistent":false,"disabled":false,"x":49.582298278808594,"y":49.72071838378906,"z":4.28948974609375,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":901024,"sig":"REFR","base":931828,"base_edid":"REOverlayCenter","bucket":"temporary","persistent":false,"disabled":false,"x":16.64577865600586,"y":80.55534362792969,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":-0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2119082,"sig":"REFR","base":931840,"base_edid":"REOverlayTravelA1","bucket":"temporary","persistent":false,"disabled":false,"x":87.13057708740234,"y":4.161924362182617,"z":4.946014404296875,"rx":0.0,"ry":0.0,"rz":5.545994758605957,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2119084,"sig":"REFR","base":931837,"base_edid":"REOverlayTravelB1","bucket":"temporary","persistent":false,"disabled":false,"x":17.200000762939453,"y":94.30000305175781,"z":4.107513427734375,"rx":-0.0,"ry":0.0,"rz":2.3261985778808594,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2119083,"sig":"REFR","base":931839,"base_edid":"REOverlayTravelA2","bucket":"temporary","persistent":false,"disabled":false,"x":92.0,"y":9.0,"z":4.63995361328125,"rx":-0.0,"ry":0.0,"rz":5.235987663269043,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":901090,"sig":"REFR","base":931831,"base_edid":"REOverlaySceneB1","bucket":"temporary","persistent":false,"disabled":false,"x":18.645751953125,"y":83.55537414550781,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":3.9804883003234863,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":2111660,"sig":"REFR","base":931838,"base_edid":"REOverlayTravelA3","bucket":"temporary","persistent":false,"disabled":false,"x":94.67942810058594,"y":15.083534240722656,"z":4.60491943359375,"rx":-0.0,"ry":0.0,"rz":4.925981044769287,"scale":1.0,"cell":201854,"world":2309539},{"edid":"REScene_PatrolStart149","form_id":1459262,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"temporary","persistent":false,"disabled":false,"x":91.5,"y":64.0,"z":4.46759033203125,"rx":0.0,"ry":-0.0,"rz":0.7853801846504211,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":901023,"sig":"REFR","base":931829,"base_edid":"REOverlaySceneB3","bucket":"temporary","persistent":false,"disabled":false,"x":18.64581298828125,"y":77.55535888671875,"z":4.5,"rx":-0.0,"ry":-0.0,"rz":5.551284313201904,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":1459261,"sig":"REFR","base":11490,"base_edid":"PatrolIdleMarker","bucket":"temporary","persistent":false,"disabled":false,"x":94.0,"y":13.0,"z":4.59326171875,"rx":0.0,"ry":-0.0,"rz":2.1029906272888184,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":397443,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":87.55595397949219,"y":89.32337188720703,"z":4.639489650726318,"rx":-0.0,"ry":-0.0,"rz":0.1569729596376419,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390430,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":92.61491394042969,"y":78.12162780761719,"z":4.246978759765625,"rx":-0.0,"ry":-0.0,"rz":0.09208191186189651,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390509,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":7.832340240478516,"y":24.541467666625977,"z":4.18145751953125,"rx":-0.0,"ry":-0.0,"rz":4.92622184753418,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":397447,"sig":"REFR","base":504,"base_edid":"NavMeshSeedMarker","bucket":"temporary","persistent":false,"disabled":false,"x":45.79999923706055,"y":46.400001525878906,"z":4.22540283203125,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":397446,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":87.23458862304688,"y":85.45079803466797,"z":4.61627197265625,"rx":-0.0,"ry":-0.0,"rz":1.1438183784484863,"scale":0.8299999833106995,"cell":201854,"world":2309539},{"edid":"","form_id":390290,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":4.191343784332275,"y":21.968448638916016,"z":4.086669921875,"rx":0.07588158547878265,"ry":-0.1575576514005661,"rz":3.2408697605133057,"scale":0.8199999928474426,"cell":201854,"world":2309539},{"edid":"","form_id":390299,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":91.02951049804688,"y":8.007941246032715,"z":4.694773197174072,"rx":-0.0,"ry":-0.0,"rz":3.1471149921417236,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":397445,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":14.57455825805664,"y":90.75314331054688,"z":4.206029415130615,"rx":-0.0,"ry":-0.0,"rz":2.8551392555236816,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390566,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":69.42062377929688,"y":17.26552963256836,"z":4.244468688964844,"rx":-0.0,"ry":-0.0,"rz":5.584618091583252,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390648,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":14.53516960144043,"y":90.74153900146484,"z":4.482391357421875,"rx":-0.0,"ry":-0.0,"rz":2.8551392555236816,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390637,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":13.98890495300293,"y":96.60294342041016,"z":4.359410762786865,"rx":0.0,"ry":-0.0,"rz":5.80300760269165,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390601,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":9.279300689697266,"y":94.47711181640625,"z":4.176172256469727,"rx":0.019999947398900986,"ry":-0.0,"rz":1.2140038013458252,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390596,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":12.201630592346191,"y":41.12041473388672,"z":4.263897895812988,"rx":-0.0,"ry":-0.0,"rz":4.157512664794922,"scale":0.8499999642372131,"cell":201854,"world":2309539},{"edid":"","form_id":390532,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":83.77166748046875,"y":4.647390842437744,"z":4.70233154296875,"rx":-0.0,"ry":-0.0,"rz":1.1344757080078125,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390356,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":10.91737174987793,"y":36.99871826171875,"z":4.419036865234375,"rx":-0.0,"ry":-0.0,"rz":0.16411027312278748,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390357,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":1.16896653175354,"y":36.479530334472656,"z":3.915679931640625,"rx":-0.0,"ry":-0.0,"rz":0.6170896291732788,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390461,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":4.186785697937012,"y":26.25550651550293,"z":4.465850830078125,"rx":-0.0,"ry":-0.0,"rz":5.643189907073975,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390496,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":1.8675518035888672,"y":23.774951934814453,"z":4.489635467529297,"rx":-0.060924310237169266,"ry":-0.17438210546970367,"rz":4.773009300231934,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390590,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":1.817152738571167,"y":23.750587463378906,"z":4.215905666351318,"rx":-0.06092432513833046,"ry":-0.17438212037086487,"rz":4.773009300231934,"scale":0.8899999856948853,"cell":201854,"world":2309539},{"edid":"","form_id":390337,"sig":"REFR","base":2346858,"base_edid":"BiomeMarker_PlanetTree","bucket":"temporary","persistent":false,"disabled":false,"x":90.97132873535156,"y":7.896109104156494,"z":4.5639753341674805,"rx":-0.0,"ry":-0.0,"rz":3.1471149921417236,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390306,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":0.1327354907989502,"y":27.4423885345459,"z":4.063781261444092,"rx":-0.1712258756160736,"ry":-0.16131453216075897,"rz":1.8986064195632935,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390585,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":95.77328491210938,"y":3.201324462890625,"z":5.0341796875,"rx":-0.0,"ry":-0.0,"rz":3.655156373977661,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390459,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":4.153850555419922,"y":26.230985641479492,"z":4.189488887786865,"rx":-0.0,"ry":-0.0,"rz":5.643189907073975,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390582,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":93.89097595214844,"y":82.2255859375,"z":4.26725959777832,"rx":-0.0,"ry":-0.0,"rz":4.016165256500244,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390334,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":90.18539428710938,"y":80.75358581542969,"z":4.265625,"rx":-0.0,"ry":-0.0,"rz":4.470602035522461,"scale":0.7599999904632568,"cell":201854,"world":2309539},{"edid":"","form_id":390560,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":0.10139608383178711,"y":27.52753257751465,"z":3.799529552459717,"rx":-0.1712258756160736,"ry":-0.16131453216075897,"rz":1.8986064195632935,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390248,"sig":"REFR","base":2346855,"base_edid":"BiomeMarker_PlanetRockSmall","bucket":"temporary","persistent":false,"disabled":false,"x":95.80905151367188,"y":3.1811513900756836,"z":4.75781774520874,"rx":-0.0,"ry":-0.0,"rz":3.655156373977661,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390425,"sig":"REFR","base":2346856,"base_edid":"BiomeMarker_PlanetRockMedium","bucket":"temporary","persistent":false,"disabled":false,"x":9.279300689697266,"y":94.46715545654297,"z":3.6790356636047363,"rx":0.019999947398900986,"ry":-0.0,"rz":1.2140038013458252,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390386,"sig":"REFR","base":260104,"base_edid":"PrefabPackinPivotDummy","bucket":"temporary","persistent":false,"disabled":false,"x":14.025321960449219,"y":96.62191009521484,"z":4.635772705078125,"rx":0.0,"ry":-0.0,"rz":5.80300760269165,"scale":1.0,"cell":201854,"world":2309539},{"edid":"","form_id":390312,"sig":"REFR","base":2346853,"base_edid":"BiomeMarker_PlanetShrubPrimary","bucket":"temporary","persistent":false,"disabled":false,"x":3.5875329971313477,"y":92.10206604003906,"z":4.396514892578125,"rx":-0.0,"ry":-0.0,"rz":1.3549045324325562,"scale":1.0,"cell":201854,"world":2309539}]},{"edid":"","form_id":91323,"full":"","data_flags":2,"persistent":false,"grid":[1,-1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91328,"full":"","data_flags":2,"persistent":false,"grid":[0,-1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91330,"full":"","data_flags":2,"persistent":false,"grid":[-1,1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91336,"full":"","data_flags":2,"persistent":false,"grid":[-1,0],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]},{"edid":"","form_id":91337,"full":"","data_flags":2,"persistent":false,"grid":[-1,-1],"interior_type":null,"gravity":null,"location":0,"location_edid":"","refs":[]}]}],"interiors":[]};
+let world = DATA.worlds[0] || null;
+let cell = null;
+let refSel = null;
+
+function hex(n){ return (n>>>0).toString(16).toUpperCase().padStart(8,'0'); }
+function fillWorlds(){
+  const sel = document.getElementById('world');
+  const q = (document.getElementById('wfilter').value||'').toLowerCase();
+  const cur = sel.value;
+  sel.innerHTML = '';
+  (DATA.worlds||[]).forEach((w,i)=>{
+    const label = w.edid || ('WRLD '+hex(w.form_id));
+    if (q && !label.toLowerCase().includes(q)) return;
+    const o=document.createElement('option');
+    o.value=i; o.textContent = label;
+    sel.appendChild(o);
+  });
+  if (DATA.interiors && DATA.interiors.length){
+    const o=document.createElement('option');
+    o.value='int'; o.textContent = '(interiors)';
+    sel.appendChild(o);
+  }
+  if ([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+}
+function cellsOf(){
+  if (!world) return DATA.interiors||[];
+  return world.cells||[];
+}
+function isPersistGrid(c){
+  return c.grid && c.grid[0] === 2147483647;
+}
+function draw(){
+  const svg = document.getElementById('map');
+  const cs = DATA.cell_size || 100;
+  const cells = cellsOf();
+  const focus = cell ? [cell] : cells;
+  let minx=-200, miny=-200, maxx=300, maxy=300;
+  if (world && world.min && world.max && world.min[0] < world.max[0]){
+    minx = world.min[0]; miny = world.min[1];
+    maxx = world.max[0]; maxy = world.max[1];
+  } else {
+    const xs=[], ys=[];
+    focus.forEach(c=>{
+      (c.refs||[]).forEach(r=>{ xs.push(r.x); ys.push(r.y); });
+      if (c.grid && c.grid[0]!==2147483647){
+        xs.push(c.grid[0]*cs, (c.grid[0]+1)*cs);
+        ys.push(c.grid[1]*cs, (c.grid[1]+1)*cs);
+      }
+    });
+    if (xs.length){ minx=Math.min(...xs)-20; maxx=Math.max(...xs)+20; miny=Math.min(...ys)-20; maxy=Math.max(...ys)+20; }
+  }
+  const pad = 20;
+  svg.setAttribute('viewBox', `${minx-pad} ${-(maxy+pad)} ${maxx-minx+2*pad} ${maxy-miny+2*pad}`);
+  let g = '';
+  if (world){
+    const gx0 = Math.floor(minx/cs), gx1 = Math.ceil(maxx/cs)-1;
+    const gy0 = Math.floor(miny/cs), gy1 = Math.ceil(maxy/cs)-1;
+    for (let x=gx0; x<=gx1; x++){
+      for (let y=gy0; y<=gy1; y++){
+        const sel = cell && cell.grid && cell.grid[0]===x && cell.grid[1]===y;
+        g += `<rect data-gx="${x}" data-gy="${y}" x="${x*cs}" y="${-y*cs-cs}" width="${cs}" height="${cs}" fill="${sel?'#3a4a32':'#1a1a1a'}" stroke="#333" stroke-width="0.6"/>`;
+        g += `<text x="${x*cs+4}" y="${-y*cs-cs+12}" fill="#666" font-size="8" pointer-events="none">${x},${y}</text>`;
+      }
+    }
+  }
+  const named = !world && cell && (cell.refs||[]).length <= 40;
+  cells.forEach(c=>{
+    if (cell && c.form_id!==cell.form_id && !world) return;
+    (c.refs||[]).forEach(r=>{
+      if (r.disabled && document.getElementById('visibleonly').checked) return;
+      const col = r.bucket==='persistent' ? '#6ea8ff' : r.bucket==='distant' ? '#9b7ed9' : '#c8c8c8';
+      const hot = refSel && refSel.form_id===r.form_id;
+      const rsz = hot ? 4.2 : ((cell && c.form_id===cell.form_id) ? 2.8 : 1.4);
+      const label = r.edid || r.base_edid || hex(r.form_id);
+      g += `<circle cx="${r.x}" cy="${-r.y}" r="${rsz}" fill="${col}" stroke="${hot?'#c4a35a':'none'}" stroke-width="1.2" data-id="${r.form_id}"><title>${label}</title></circle>`;
+      if (named && r.edid){
+        g += `<text x="${r.x+5}" y="${-r.y-4}" fill="#8a8a8a" font-size="7">${r.edid.replace(/^Arc_(REFR|ACHR)_/,'')}</text>`;
+      }
+    });
+  });
+  svg.innerHTML = g;
+}
+function renderCells(){
+  const q = (document.getElementById('cfilter').value||'').toLowerCase();
+  const tb = document.getElementById('cells');
+  tb.innerHTML = '';
+  let rows = cellsOf().slice();
+  if (document.getElementById('loadedtop').checked && cell){
+    rows = [cell, ...rows.filter(c=>c.form_id!==cell.form_id)];
+  }
+  rows.forEach(c=>{
+    const ed = (c.edid||'').toLowerCase();
+    const nm = (c.full||'').toLowerCase();
+    if (q && !ed.includes(q) && !nm.includes(q) && hex(c.form_id).toLowerCase().indexOf(q)<0) return;
+    const tr = document.createElement('tr');
+    if (cell && cell.form_id===c.form_id) tr.className='sel';
+    const persist = isPersistGrid(c);
+    const gx = persist ? 'P' : (c.grid ? c.grid[0] : '');
+    const gy = persist ? 'P' : (c.grid ? c.grid[1] : '');
+    tr.innerHTML = `<td>${c.edid||'(unnamed)'}</td><td>${hex(c.form_id)}</td><td>${c.full||''}</td><td>${gx}</td><td>${gy}</td><td>${(c.refs||[]).length}</td>`;
+    tr.onclick = ()=>{ cell=c; refSel=null; if(c.grid && !persist){ document.getElementById('gx').value=c.grid[0]; document.getElementById('gy').value=c.grid[1]; } renderCells(); renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+function renderRefs(){
+  const q = (document.getElementById('rfilter').value||'').toLowerCase();
+  const vis = document.getElementById('visibleonly').checked;
+  const tb = document.getElementById('refs');
+  tb.innerHTML = '';
+  const list = cell ? (cell.refs||[]) : [];
+  list.forEach(r=>{
+    if (vis && r.disabled) return;
+    const ed=(r.edid||'').toLowerCase();
+    const be=(r.base_edid||'').toLowerCase();
+    if (q && !ed.includes(q) && !be.includes(q) && hex(r.form_id).toLowerCase().indexOf(q)<0 && hex(r.base).toLowerCase().indexOf(q)<0) return;
+    const tr=document.createElement('tr');
+    if (refSel && refSel.form_id===r.form_id) tr.className='sel';
+    tr.innerHTML = `<td>${r.edid||''}</td><td>${hex(r.form_id)}</td><td>${r.base_edid||hex(r.base)}</td><td>${r.x.toFixed(1)}</td><td>${r.y.toFixed(1)}</td><td>${r.z.toFixed(1)}</td><td>${r.bucket}</td>`;
+    tr.onclick = ()=>{ refSel=r; renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+document.getElementById('world').onchange = (e)=>{
+  const v=e.target.value;
+  refSel=null;
+  if (v==='int'){ world=null; cell=(DATA.interiors||[])[0]||null; }
+  else { world=DATA.worlds[+v]; cell=(world.cells||[]).find(c=>c.edid) || (world.cells||[])[0] || null; }
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('wfilter').oninput = fillWorlds;
+document.getElementById('cfilter').oninput = renderCells;
+document.getElementById('rfilter').oninput = renderRefs;
+document.getElementById('visibleonly').onchange = ()=>{ renderRefs(); draw(); };
+document.getElementById('loadedtop').onchange = renderCells;
+document.getElementById('go').onclick = ()=>{
+  const x=+document.getElementById('gx').value, y=+document.getElementById('gy').value;
+  cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+  refSel=null;
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('map').addEventListener('click', (ev)=>{
+  const t = ev.target;
+  if (t.dataset && t.dataset.id){
+    const id = +t.dataset.id;
+    const pool = [];
+    cellsOf().forEach(c => (c.refs||[]).forEach(r => pool.push([c,r])));
+    const hit = pool.find(([,r]) => r.form_id === id);
+    if (hit){ cell=hit[0]; refSel=hit[1]; renderCells(); renderRefs(); draw(); }
+    return;
+  }
+  if (t.dataset && t.dataset.gx !== undefined){
+    const x=+t.dataset.gx, y=+t.dataset.gy;
+    document.getElementById('gx').value=x;
+    document.getElementById('gy').value=y;
+    cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+    refSel=null;
+    renderCells(); renderRefs(); draw();
+  }
+});
+fillWorlds();
+if (DATA.worlds && DATA.worlds[0]) {
+  world=DATA.worlds[0];
+  const cells=world.cells||[];
+  cell=cells.find(c=>c.edid)
+    || cells.find(c=>c.grid && c.grid[0]===0 && c.grid[1]===0)
+    || cells.find(c=>c.grid && c.grid[0]!==2147483647)
+    || cells[0] || null;
+} else { world=null; cell=(DATA.interiors||[])[0]||null; }
+if (cell && cell.grid && cell.grid[0]!==2147483647){
+  document.getElementById('gx').value=cell.grid[0];
+  document.getElementById('gy').value=cell.grid[1];
+}
+renderCells(); renderRefs(); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaSpectre",
+  "sourceJob": "scFaunaSpectre",
+  "family": "faunaSpectre",
+  "niche": "Spectre",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4143724,
+  "ref": "scFaunaSpectre_trellis_ref.png",
+  "generatedUtc": "2026-09-03T18:57:24.149416+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaSpectre.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaSpectre.glb",
+  "starfield": {
+    "stem": "hull_scFaunaSpectre",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaSpectre.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaSpectre.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaSpectre_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaSpectre_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaSpectre_rough.dds"
+    ],
+    "diameter": 21.6,
+    "installedUtc": "2026-09-03T18:57:47.139317+00:00"
+  }
+}

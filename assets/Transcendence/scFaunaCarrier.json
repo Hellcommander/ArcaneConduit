@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaCarrier",
+  "sourceJob": "scFaunaCarrier",
+  "family": "faunaCarrier",
+  "niche": "Carrier",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4552220,
+  "ref": "scFaunaCarrier_trellis_ref.png",
+  "generatedUtc": "2026-09-03T19:03:53.810163+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaCarrier.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaCarrier.glb",
+  "starfield": {
+    "stem": "hull_scFaunaCarrier",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaCarrier.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaCarrier.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaCarrier_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaCarrier_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaCarrier_rough.dds"
+    ],
+    "diameter": 25.6,
+    "installedUtc": "2026-09-03T19:04:17.408424+00:00"
+  }
+}

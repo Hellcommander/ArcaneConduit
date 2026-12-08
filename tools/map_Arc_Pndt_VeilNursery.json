@@ -1,0 +1,46 @@
+{
+  "edid": "Arc_Pndt_VeilNursery",
+  "form_id": 16779883,
+  "name": "Veil Nursery",
+  "body_type": 2,
+  "space_cell": "Arc_CELL_ChaosAnchorage",
+  "unique_cell": true,
+  "surface_tree": 16780204,
+  "surface_tree_edid": "Arc_SFTR_VeilNurseryLanding",
+  "model": "Data/Meshes/Planets/HoudiniPlanets/HoudiniPlanet.nif",
+  "houdini": true,
+  "houdini_idx": "Arc_VeilNurseryPlanetData",
+  "houdini_hda": "Data\\Houdini\\Arc_VeilNurseryLanding.hda",
+  "houdini_asset": "Sop/Arc_VeilNurseryLanding",
+  "pccc_bytes": 4053,
+  "overlays": [
+    {
+      "lat": -1.0297442586766545,
+      "lon": -2.4958208303518914,
+      "lat_deg": -59.00000000000001,
+      "lon_deg": -143.0,
+      "world": 16780206,
+      "edid": "Arc_WRLD_VeilNurseryLanding"
+    }
+  ],
+  "biomes": [
+    {
+      "biome": 16779880,
+      "edid": "Arc_BIOM_VeilMire",
+      "chance": 33.33333206176758,
+      "size": 36
+    },
+    {
+      "biome": 16779881,
+      "edid": "Arc_BIOM_VeilFungalWeft",
+      "chance": 33.33333206176758,
+      "size": 36
+    },
+    {
+      "biome": 16779882,
+      "edid": "Arc_BIOM_VeilAshCanopy",
+      "chance": 33.33333206176758,
+      "size": 36
+    }
+  ]
+}

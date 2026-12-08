@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceWhaleSegment",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleSegment.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleSegment.glb",
+  "bytes": 7782324,
+  "starfield": {
+    "stem": "hull_scSpaceWhaleSegment",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceWhaleSegment.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceWhaleSegment.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceWhaleSegment_rough.dds"
+    ],
+    "diameter": 18.0,
+    "installedUtc": "2026-09-04T06:59:57.886140+00:00"
+  }
+}

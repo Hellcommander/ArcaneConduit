@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaCourser",
+  "sourceJob": "scFaunaCourser",
+  "family": "faunaCourser",
+  "niche": "Courser",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4533944,
+  "ref": "scFaunaCourser_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:11:18.084161+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaCourser.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaCourser.glb",
+  "starfield": {
+    "stem": "hull_scFaunaCourser",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaCourser.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaCourser.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaCourser_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaCourser_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaCourser_rough.dds"
+    ],
+    "diameter": 34.5,
+    "installedUtc": "2026-09-03T17:11:41.498037+00:00"
+  }
+}

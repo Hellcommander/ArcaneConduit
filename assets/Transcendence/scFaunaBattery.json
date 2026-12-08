@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaBattery",
+  "sourceJob": "scFaunaBattery",
+  "family": "faunaBattery",
+  "niche": "Battery",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4802936,
+  "ref": "scFaunaBattery_trellis_ref.png",
+  "generatedUtc": "2026-09-03T19:06:52.113717+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaBattery.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaBattery.glb",
+  "starfield": {
+    "stem": "hull_scFaunaBattery",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaBattery.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaBattery.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaBattery_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaBattery_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaBattery_rough.dds"
+    ],
+    "diameter": 23.2,
+    "installedUtc": "2026-09-03T19:07:17.028034+00:00"
+  }
+}

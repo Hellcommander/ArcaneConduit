@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaStealth",
+  "sourceJob": "scFaunaStealth",
+  "family": "faunaStealth",
+  "niche": "Stealth",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4414496,
+  "ref": "scFaunaStealth_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:08:20.260004+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaStealth.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaStealth.glb",
+  "starfield": {
+    "stem": "hull_scFaunaStealth",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaStealth.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaStealth.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaStealth_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaStealth_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaStealth_rough.dds"
+    ],
+    "diameter": 21.6,
+    "installedUtc": "2026-09-03T17:08:43.106418+00:00"
+  }
+}

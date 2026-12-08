@@ -1,0 +1,18 @@
+{
+  "id": "scHornScythe",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornScythe.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornScythe.glb",
+  "bytes": 7866892,
+  "starfield": {
+    "stem": "hull_scHornScythe",
+    "nif": "Meshes/ArcaneConduit/hull_scHornScythe.nif",
+    "material": "Materials/ArcaneConduit/hull_scHornScythe.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scHornScythe_color.dds",
+      "Textures/ArcaneConduit/hull_scHornScythe_normal.dds",
+      "Textures/ArcaneConduit/hull_scHornScythe_rough.dds"
+    ],
+    "diameter": 18.0,
+    "installedUtc": "2026-09-04T06:58:32.838798+00:00"
+  }
+}

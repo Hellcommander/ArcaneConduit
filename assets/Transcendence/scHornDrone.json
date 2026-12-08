@@ -1,0 +1,18 @@
+{
+  "id": "scHornDrone",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornDrone.glb",
+  "bytes": 8057780,
+  "starfield": {
+    "stem": "hull_scHornDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scHornDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scHornDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scHornDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scHornDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scHornDrone_rough.dds"
+    ],
+    "diameter": 4.8,
+    "installedUtc": "2026-09-04T06:59:00.876931+00:00"
+  }
+}

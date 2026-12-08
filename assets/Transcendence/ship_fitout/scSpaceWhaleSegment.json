@@ -1,0 +1,169 @@
+{
+  "hull": "scSpaceWhaleSegment",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -0.049530216149169526,
+    -4.250299458683154,
+    -4.088
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_bridge_seat.nif",
+      "name": "int_scSpaceWhale_bridge_seat",
+      "room": "seat",
+      "pos": [
+        -0.05,
+        3.75,
+        -3.38
+      ],
+      "yaw": 180.0,
+      "floats": 0.493,
+      "sinks": 0.067
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_bridge_console.nif",
+      "name": "int_scSpaceWhale_bridge_console",
+      "room": "console",
+      "pos": [
+        -0.05,
+        5.75,
+        -3.086
+      ],
+      "yaw": 0.0,
+      "floats": 0.034,
+      "sinks": 0.247
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_heart_core.nif",
+      "name": "int_scSpaceWhale_heart_core",
+      "room": "core",
+      "pos": [
+        -0.05,
+        -0.25,
+        -3.801
+      ],
+      "yaw": 0.0,
+      "floats": 0.228,
+      "sinks": 0.204
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_use_armor_bench.nif",
+      "name": "int_scSpaceWhale_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -2.05,
+        5.25,
+        -3.053
+      ],
+      "yaw": 51.0,
+      "floats": 0.144,
+      "sinks": 0.521
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_use_galley.nif",
+      "name": "int_scSpaceWhale_use_galley",
+      "room": "bench",
+      "pos": [
+        -2.05,
+        -3.25,
+        -3.932
+      ],
+      "yaw": 101.2,
+      "floats": 0.124,
+      "sinks": 0.792
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_use_industrial_bench.nif",
+      "name": "int_scSpaceWhale_use_industrial_bench",
+      "room": "bench",
+      "pos": [
+        2.45,
+        2.25,
+        -3.471
+      ],
+      "yaw": -90.0,
+      "floats": 0.369,
+      "sinks": 0.159
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_use_pharma_bench.nif",
+      "name": "int_scSpaceWhale_use_pharma_bench",
+      "room": "bench",
+      "pos": [
+        -2.05,
+        2.25,
+        -3.777
+      ],
+      "yaw": 90.0,
+      "floats": 0.106,
+      "sinks": 0.386
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_baleen_gate.nif",
+      "name": "int_scSpaceWhale_baleen_gate",
+      "room": "aft",
+      "pos": [
+        1.95,
+        -3.25,
+        -4.015
+      ],
+      "yaw": -93.5,
+      "floats": 0.047,
+      "sinks": 0.498
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_brood_pod.nif",
+      "name": "int_scSpaceWhale_brood_pod",
+      "room": "aft",
+      "pos": [
+        -1.05,
+        -5.25,
+        -3.669
+      ],
+      "yaw": 93.5,
+      "floats": 0.388,
+      "sinks": 0.201
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_kit_ceiling_tendril.nif",
+      "name": "int_scSpaceWhale_kit_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        1.45,
+        -6.25,
+        -3.903
+      ],
+      "yaw": -150.8,
+      "floats": 0.029,
+      "sinks": 0.146
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceWhale_kit_ceiling_tendril.nif",
+      "name": "int_scSpaceWhale_kit_ceiling_tendril",
+      "room": "growth",
+      "pos": [
+        1.95,
+        0.25,
+        -3.882
+      ],
+      "yaw": -117.0,
+      "floats": 0.056,
+      "sinks": 0.111
+    }
+  ],
+  "warnings": [
+    "int_scSpaceWhale_bridge_seat at (-0.05, 3.75): an edge floats 0.49 m",
+    "int_scSpaceWhale_use_galley at (-2.05, -3.25): an edge sinks 0.79 m into the floor",
+    "int_scSpaceWhale_use_industrial_bench at (2.45, 2.25): an edge floats 0.37 m",
+    "int_scSpaceWhale_brood_pod at (-1.05, -5.25): an edge floats 0.39 m",
+    "auto layout found no spot for int_scSpaceWhale_use_research_station (bench)",
+    "auto layout found no spot for int_scSpaceWhale_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scSpaceWhale_crew_cocoon_bed (bed)",
+    "auto layout found no spot for int_scSpaceWhale_crew_cocoon_bed (bed)",
+    "auto layout found no spot for int_scSpaceWhale_baleen_gate (aft)",
+    "auto layout found no spot for int_scSpaceWhale_brood_pod (aft)",
+    "auto layout found no spot for int_scSpaceWhale_songsac_cluster (aft)",
+    "auto layout found no spot for int_scSpaceWhale_songsac_cluster (aft)",
+    "auto layout found no spot for int_scSpaceWhale_kit_rib_arch (arch)"
+  ]
+}

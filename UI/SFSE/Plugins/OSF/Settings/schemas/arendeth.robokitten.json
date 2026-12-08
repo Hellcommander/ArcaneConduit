@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "title": "Robo-Kitten",
+  "description": "Silent command wheel for the Robo-Kitten companion.",
+  "groups": {
+    "Hotkeys": [
+      {
+        "key": "OpenWheelKey",
+        "label": "Open command wheel",
+        "type": "key",
+        "default": "F6",
+        "hint": "Opens the Robo-Kitten command wheel (the Kitten Remote opens it too)."
+      }
+    ]
+  }
+}

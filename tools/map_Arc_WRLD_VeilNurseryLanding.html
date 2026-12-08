@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cell View — Arc_WRLD_VeilNurseryLanding</title>
+<style>
+  :root { color-scheme: dark; --bg:#1c1c1c; --panel:#252525; --line:#3a3a3a;
+          --text:#d8d8d8; --muted:#8a8a8a; --accent:#c4a35a;
+          --persist:#6ea8ff; --temp:#c8c8c8; --distant:#9b7ed9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 12px/1.35 Consolas, "Cascadia Mono", monospace;
+         background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:14px; font-weight:600; margin:0; color:var(--accent); }
+  header span { color:var(--muted); }
+  main { flex:1; display:grid; grid-template-columns: 300px 1fr 360px; min-height:0; }
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  aside.right { border-right:0; border-left:1px solid var(--line); }
+  .toolbar { padding:6px 8px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  label { color:var(--muted); }
+  input, select, button { background:#111; color:var(--text); border:1px solid var(--line); padding:2px 6px; font:inherit; }
+  button { cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th, td { padding:3px 6px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--panel); }
+  tr.sel { background:#3a3220; }
+  tr:hover { background:#2a2a2a; cursor:pointer; }
+  .scroll { overflow:auto; flex:1; }
+  #mapwrap { position:relative; overflow:hidden; background:#111; }
+  svg { display:block; width:100%; height:100%; }
+  .legend { position:absolute; right:8px; bottom:8px; background:var(--panel); padding:6px 8px;
+            border:1px solid var(--line); color:var(--muted); max-width:280px; }
+</style>
+<body>
+<header>
+  <h1>Cell View</h1>
+  <span>ArcaneConduit.esm</span>
+  <span>1 worlds · 10 cells · 34 refs</span>
+  <span>CK 175.json + top-down Render Window analog</span>
+</header>
+<main>
+  <aside>
+    <div class="toolbar">
+      <label>World Space</label>
+      <input id="wfilter" placeholder="filter" size="10">
+      <select id="world"></select>
+    </div>
+    <div class="toolbar">
+      <label>X</label><input id="gx" size="3">
+      <label>Y</label><input id="gy" size="3">
+      <button id="go">Go</button>
+      <label><input type="checkbox" id="loadedtop"> Loaded at top</label>
+    </div>
+    <div class="toolbar"><label>Cell Filter</label><input id="cfilter" placeholder="editor id / name"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Name</th><th>X</th><th>Y</th><th>Refs</th>
+    </tr></thead><tbody id="cells"></tbody></table></div>
+  </aside>
+  <div id="mapwrap">
+    <svg id="map" viewBox="-200 -200 500 500"></svg>
+    <div class="legend">100 units / cell (Starfield, not Skyrim 4096). Click a tile or a ref. Blue = persistent, grey = temporary.</div>
+  </div>
+  <aside class="right">
+    <div class="toolbar">
+      <label>Filter</label><input id="rfilter" placeholder="editor id / base">
+      <label><input type="checkbox" id="visibleonly"> Visible Only</label>
+    </div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Base</th><th>X</th><th>Y</th><th>Z</th><th>Bucket</th>
+    </tr></thead><tbody id="refs"></tbody></table></div>
+  </aside>
+</main>
+<script>
+const DATA = {"plugin":"ArcaneConduit.esm","cell_size":100.0,"worlds":[{"edid":"Arc_WRLD_VeilNurseryLanding","form_id":16780206,"full":"Veil Nursery","location":16779888,"biome":16780205,"flags":1,"world_flags":0,"land_height":-2048.0,"water_height":-200.0,"gravity":1.0,"min":[-100.0,-100.0],"max":[200.0,200.0],"overlay":{"star_id":-1,"planet_id":-1,"surface_block":16780205,"surface_block_edid":"Arc_SFBK_VeilNurseryLanding","btd":"Data\\Terrain\\Arc_VeilNurseryLanding.btd","kind":"OverlayBlock","grid":[3,3]},"cells":[{"edid":"Arc_CELL_VeilNurseryLandingPersist","form_id":16780207,"full":"Veil Nursery Persistent","data_flags":2,"persistent":true,"grid":[2147483647,2147483647],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[{"edid":"Arc_REFR_VeilNurseryShipMarker","form_id":16780208,"sig":"REFR","base":28997,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[{"form_id":487048,"edid":""}],"bucket":"persistent","persistent":true,"disabled":false,"x":49.58000183105469,"y":49.720001220703125,"z":4.289999961853027,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol01","form_id":16780209,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":13.5,"y":35.5,"z":4.619999885559082,"rx":0.0,"ry":0.0,"rz":3.927000045776367,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryXMarker","form_id":16780210,"sig":"REFR","base":59,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":49.08000183105469,"y":48.970001220703125,"z":21.399999618530273,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryXHeading","form_id":16780211,"sig":"REFR","base":52,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":2.950000047683716,"y":3.690000057220459,"z":2.4200000762939453,"rx":0.0,"ry":0.0,"rz":0.7850000262260437,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryCOC","form_id":16780212,"sig":"REFR","base":50,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":4.579999923706055,"y":2.869999885559082,"z":2.440000057220459,"rx":0.0,"ry":0.0,"rz":0.7850000262260437,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol02","form_id":16780213,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":48.5,"y":91.0,"z":4.369999885559082,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryMapMarker","form_id":16780214,"sig":"REFR","base":2441797,"base_edid":"","full":"Veil Nursery Landing","map_type":45,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":49.59000015258789,"y":50.36000061035156,"z":4.349999904632568,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol03","form_id":16780215,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":32.5,"y":7.5,"z":4.449999809265137,"rx":0.0,"ry":0.0,"rz":3.572000026702881,"scale":1.0,"cell":16780207,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol04","form_id":16780216,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"persistent","persistent":true,"disabled":false,"x":9.5,"y":66.0,"z":4.5,"rx":0.0,"ry":0.0,"rz":5.788000106811523,"scale":1.0,"cell":16780207,"world":16780206}]},{"edid":"Arc_CELL_VeilNurseryLanding_n1_n1","form_id":16780248,"full":"Veil Nursery -1,-1","data_flags":2,"persistent":false,"grid":[-1,-1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_0_n1","form_id":16780249,"full":"Veil Nursery 0,-1","data_flags":2,"persistent":false,"grid":[0,-1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_1_n1","form_id":16780250,"full":"Veil Nursery 1,-1","data_flags":2,"persistent":false,"grid":[1,-1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_n1_0","form_id":16780245,"full":"Veil Nursery -1,0","data_flags":2,"persistent":false,"grid":[-1,0],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_n1_1","form_id":16780242,"full":"Veil Nursery -1,1","data_flags":2,"persistent":false,"grid":[-1,1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLandingExt","form_id":16780246,"full":"Veil Nursery Landing","data_flags":2,"persistent":false,"grid":[0,0],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[{"edid":"Arc_REFR_VeilNurseryLandingZone","form_id":16780217,"sig":"REFR","base":2522956,"base_edid":"","full":"","map_type":null,"primitive":32,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":49.58000183105469,"y":49.720001220703125,"z":4.289999961853027,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol05","form_id":16780218,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":91.5,"y":64.0,"z":4.46999979019165,"rx":0.0,"ry":0.0,"rz":0.7850000262260437,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryPatrol06","form_id":16780219,"sig":"REFR","base":11490,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":94.0,"y":13.0,"z":4.590000152587891,"rx":0.0,"ry":0.0,"rz":2.1029999256134033,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub01","form_id":16780220,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":87.55999755859375,"y":89.31999969482422,"z":4.639999866485596,"rx":0.0,"ry":0.0,"rz":0.15700000524520874,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub02","form_id":16780221,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":92.61000061035156,"y":78.12000274658203,"z":4.25,"rx":0.0,"ry":0.0,"rz":0.09200000017881393,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub03","form_id":16780222,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":7.829999923706055,"y":24.540000915527344,"z":4.179999828338623,"rx":0.0,"ry":0.0,"rz":4.926000118255615,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryNavSeed","form_id":16780223,"sig":"REFR","base":504,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":45.79999923706055,"y":46.400001525878906,"z":4.230000019073486,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub04","form_id":16780224,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":87.2300033569336,"y":85.44999694824219,"z":4.619999885559082,"rx":0.0,"ry":0.0,"rz":1.1440000534057617,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub05","form_id":16780225,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":4.190000057220459,"y":21.969999313354492,"z":4.090000152587891,"rx":0.0,"ry":0.0,"rz":3.240999937057495,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS01","form_id":16780226,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":14.569999694824219,"y":90.75,"z":4.210000038146973,"rx":0.0,"ry":0.0,"rz":2.8550000190734863,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub06","form_id":16780227,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":69.41999816894531,"y":17.270000457763672,"z":4.239999771118164,"rx":0.0,"ry":0.0,"rz":5.585000038146973,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS02","form_id":16780228,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":13.989999771118164,"y":96.5999984741211,"z":4.360000133514404,"rx":0.0,"ry":0.0,"rz":5.802999973297119,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub07","form_id":16780229,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":12.199999809265137,"y":41.119998931884766,"z":4.260000228881836,"rx":0.0,"ry":0.0,"rz":4.1579999923706055,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub08","form_id":16780230,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":83.7699966430664,"y":4.650000095367432,"z":4.699999809265137,"rx":0.0,"ry":0.0,"rz":1.1339999437332153,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub09","form_id":16780231,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":10.920000076293945,"y":37.0,"z":4.420000076293945,"rx":0.0,"ry":0.0,"rz":0.164000004529953,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub10","form_id":16780232,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":1.1699999570846558,"y":36.47999954223633,"z":3.9200000762939453,"rx":0.0,"ry":0.0,"rz":0.6169999837875366,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS03","form_id":16780233,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":1.8200000524520874,"y":23.75,"z":4.21999979019165,"rx":0.0,"ry":0.0,"rz":4.7729997634887695,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryTree01","form_id":16780234,"sig":"REFR","base":2346858,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":90.97000122070312,"y":7.900000095367432,"z":4.559999942779541,"rx":0.0,"ry":0.0,"rz":3.1470000743865967,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS04","form_id":16780235,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":4.150000095367432,"y":26.229999542236328,"z":4.190000057220459,"rx":0.0,"ry":0.0,"rz":5.64300012588501,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub11","form_id":16780236,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":93.88999938964844,"y":82.2300033569336,"z":4.269999980926514,"rx":0.0,"ry":0.0,"rz":4.015999794006348,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub12","form_id":16780237,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":90.19000244140625,"y":80.75,"z":4.269999980926514,"rx":0.0,"ry":0.0,"rz":4.4710001945495605,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS05","form_id":16780238,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":0.10000000149011612,"y":27.530000686645508,"z":3.799999952316284,"rx":0.0,"ry":0.0,"rz":1.8990000486373901,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockS06","form_id":16780239,"sig":"REFR","base":2346855,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":95.80999755859375,"y":3.180000066757202,"z":4.760000228881836,"rx":0.0,"ry":0.0,"rz":3.6549999713897705,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryRockM01","form_id":16780240,"sig":"REFR","base":2346856,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":9.279999732971191,"y":94.47000122070312,"z":3.680000066757202,"rx":0.0,"ry":0.0,"rz":1.2139999866485596,"scale":1.0,"cell":16780246,"world":16780206},{"edid":"Arc_REFR_VeilNurseryShrub13","form_id":16780241,"sig":"REFR","base":2346853,"base_edid":"","full":"","map_type":null,"primitive":0,"location_refs":[],"bucket":"temporary","persistent":false,"disabled":false,"x":3.5899999141693115,"y":92.0999984741211,"z":4.400000095367432,"rx":0.0,"ry":0.0,"rz":1.3550000190734863,"scale":1.0,"cell":16780246,"world":16780206}]},{"edid":"Arc_CELL_VeilNurseryLanding_1_0","form_id":16780247,"full":"Veil Nursery 1,0","data_flags":2,"persistent":false,"grid":[1,0],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_0_1","form_id":16780243,"full":"Veil Nursery 0,1","data_flags":2,"persistent":false,"grid":[0,1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]},{"edid":"Arc_CELL_VeilNurseryLanding_1_1","form_id":16780244,"full":"Veil Nursery 1,1","data_flags":2,"persistent":false,"grid":[1,1],"interior_type":null,"gravity":null,"location":16779888,"location_edid":"Arc_Lctn_VeilNursery","refs":[]}]}],"interiors":[],"surface_blocks":[{"form_id":16780205,"edid":"Arc_SFBK_VeilNurseryLanding","btd":"Data\\Terrain\\Arc_VeilNurseryLanding.btd","kind":"OverlayBlock","grid":[3,3]}]};
+let world = DATA.worlds[0] || null;
+let cell = null;
+let refSel = null;
+
+function hex(n){ return (n>>>0).toString(16).toUpperCase().padStart(8,'0'); }
+function fillWorlds(){
+  const sel = document.getElementById('world');
+  const q = (document.getElementById('wfilter').value||'').toLowerCase();
+  const cur = sel.value;
+  sel.innerHTML = '';
+  (DATA.worlds||[]).forEach((w,i)=>{
+    const label = w.edid || ('WRLD '+hex(w.form_id));
+    if (q && !label.toLowerCase().includes(q)) return;
+    const o=document.createElement('option');
+    o.value=i; o.textContent = label;
+    sel.appendChild(o);
+  });
+  if (DATA.interiors && DATA.interiors.length){
+    const o=document.createElement('option');
+    o.value='int'; o.textContent = '(interiors)';
+    sel.appendChild(o);
+  }
+  if ([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+}
+function cellsOf(){
+  if (!world) return DATA.interiors||[];
+  return world.cells||[];
+}
+function isPersistGrid(c){
+  return c.grid && c.grid[0] === 2147483647;
+}
+function draw(){
+  const svg = document.getElementById('map');
+  const cs = DATA.cell_size || 100;
+  const cells = cellsOf();
+  const focus = cell ? [cell] : cells;
+  let minx=-200, miny=-200, maxx=300, maxy=300;
+  if (world && world.min && world.max && world.min[0] < world.max[0]){
+    minx = world.min[0]; miny = world.min[1];
+    maxx = world.max[0]; maxy = world.max[1];
+  } else {
+    const xs=[], ys=[];
+    focus.forEach(c=>{
+      (c.refs||[]).forEach(r=>{ xs.push(r.x); ys.push(r.y); });
+      if (c.grid && c.grid[0]!==2147483647){
+        xs.push(c.grid[0]*cs, (c.grid[0]+1)*cs);
+        ys.push(c.grid[1]*cs, (c.grid[1]+1)*cs);
+      }
+    });
+    if (xs.length){ minx=Math.min(...xs)-20; maxx=Math.max(...xs)+20; miny=Math.min(...ys)-20; maxy=Math.max(...ys)+20; }
+  }
+  const pad = 20;
+  svg.setAttribute('viewBox', `${minx-pad} ${-(maxy+pad)} ${maxx-minx+2*pad} ${maxy-miny+2*pad}`);
+  let g = '';
+  if (world){
+    const gx0 = Math.floor(minx/cs), gx1 = Math.ceil(maxx/cs)-1;
+    const gy0 = Math.floor(miny/cs), gy1 = Math.ceil(maxy/cs)-1;
+    for (let x=gx0; x<=gx1; x++){
+      for (let y=gy0; y<=gy1; y++){
+        const sel = cell && cell.grid && cell.grid[0]===x && cell.grid[1]===y;
+        g += `<rect data-gx="${x}" data-gy="${y}" x="${x*cs}" y="${-y*cs-cs}" width="${cs}" height="${cs}" fill="${sel?'#3a4a32':'#1a1a1a'}" stroke="#333" stroke-width="0.6"/>`;
+        g += `<text x="${x*cs+4}" y="${-y*cs-cs+12}" fill="#666" font-size="8" pointer-events="none">${x},${y}</text>`;
+      }
+    }
+  }
+  const named = !world && cell && (cell.refs||[]).length <= 40;
+  cells.forEach(c=>{
+    if (cell && c.form_id!==cell.form_id && !world) return;
+    (c.refs||[]).forEach(r=>{
+      if (r.disabled && document.getElementById('visibleonly').checked) return;
+      const col = r.bucket==='persistent' ? '#6ea8ff' : r.bucket==='distant' ? '#9b7ed9' : '#c8c8c8';
+      const hot = refSel && refSel.form_id===r.form_id;
+      const rsz = hot ? 4.2 : ((cell && c.form_id===cell.form_id) ? 2.8 : 1.4);
+      const label = r.edid || r.base_edid || hex(r.form_id);
+      g += `<circle cx="${r.x}" cy="${-r.y}" r="${rsz}" fill="${col}" stroke="${hot?'#c4a35a':'none'}" stroke-width="1.2" data-id="${r.form_id}"><title>${label}</title></circle>`;
+      if (named && r.edid){
+        g += `<text x="${r.x+5}" y="${-r.y-4}" fill="#8a8a8a" font-size="7">${r.edid.replace(/^Arc_(REFR|ACHR)_/,'')}</text>`;
+      }
+    });
+  });
+  svg.innerHTML = g;
+  const leg = document.querySelector('.legend');
+  if (leg){
+    const ov = world && world.overlay;
+    const extra = ov && (ov.btd || ov.surface_block_edid)
+      ? (' Overlay ' + (ov.surface_block_edid||'') + ' → ' + (ov.btd || hex(ov.surface_block)))
+      : '';
+    leg.textContent = '100 units / cell (Starfield, not Skyrim 4096). Click a tile or a ref. Blue = persistent, grey = temporary.' + extra;
+  }
+}
+function renderCells(){
+  const q = (document.getElementById('cfilter').value||'').toLowerCase();
+  const tb = document.getElementById('cells');
+  tb.innerHTML = '';
+  let rows = cellsOf().slice();
+  if (document.getElementById('loadedtop').checked && cell){
+    rows = [cell, ...rows.filter(c=>c.form_id!==cell.form_id)];
+  }
+  rows.forEach(c=>{
+    const ed = (c.edid||'').toLowerCase();
+    const nm = (c.full||'').toLowerCase();
+    if (q && !ed.includes(q) && !nm.includes(q) && hex(c.form_id).toLowerCase().indexOf(q)<0) return;
+    const tr = document.createElement('tr');
+    if (cell && cell.form_id===c.form_id) tr.className='sel';
+    const persist = isPersistGrid(c);
+    const gx = persist ? 'P' : (c.grid ? c.grid[0] : '');
+    const gy = persist ? 'P' : (c.grid ? c.grid[1] : '');
+    tr.innerHTML = `<td>${c.edid||'(unnamed)'}</td><td>${hex(c.form_id)}</td><td>${c.full||''}</td><td>${gx}</td><td>${gy}</td><td>${(c.refs||[]).length}</td>`;
+    tr.onclick = ()=>{ cell=c; refSel=null; if(c.grid && !persist){ document.getElementById('gx').value=c.grid[0]; document.getElementById('gy').value=c.grid[1]; } renderCells(); renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+function renderRefs(){
+  const q = (document.getElementById('rfilter').value||'').toLowerCase();
+  const vis = document.getElementById('visibleonly').checked;
+  const tb = document.getElementById('refs');
+  tb.innerHTML = '';
+  const list = cell ? (cell.refs||[]) : [];
+  list.forEach(r=>{
+    if (vis && r.disabled) return;
+    const ed=(r.edid||'').toLowerCase();
+    const be=(r.base_edid||'').toLowerCase();
+    if (q && !ed.includes(q) && !be.includes(q) && hex(r.form_id).toLowerCase().indexOf(q)<0 && hex(r.base).toLowerCase().indexOf(q)<0) return;
+    const tr=document.createElement('tr');
+    if (refSel && refSel.form_id===r.form_id) tr.className='sel';
+    tr.innerHTML = `<td>${r.edid||''}</td><td>${hex(r.form_id)}</td><td>${r.base_edid||hex(r.base)}</td><td>${r.x.toFixed(1)}</td><td>${r.y.toFixed(1)}</td><td>${r.z.toFixed(1)}</td><td>${r.bucket}</td>`;
+    tr.onclick = ()=>{ refSel=r; renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+document.getElementById('world').onchange = (e)=>{
+  const v=e.target.value;
+  refSel=null;
+  if (v==='int'){ world=null; cell=(DATA.interiors||[])[0]||null; }
+  else { world=DATA.worlds[+v]; cell=(world.cells||[]).find(c=>c.edid) || (world.cells||[])[0] || null; }
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('wfilter').oninput = fillWorlds;
+document.getElementById('cfilter').oninput = renderCells;
+document.getElementById('rfilter').oninput = renderRefs;
+document.getElementById('visibleonly').onchange = ()=>{ renderRefs(); draw(); };
+document.getElementById('loadedtop').onchange = renderCells;
+document.getElementById('go').onclick = ()=>{
+  const x=+document.getElementById('gx').value, y=+document.getElementById('gy').value;
+  cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+  refSel=null;
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('map').addEventListener('click', (ev)=>{
+  const t = ev.target;
+  if (t.dataset && t.dataset.id){
+    const id = +t.dataset.id;
+    const pool = [];
+    cellsOf().forEach(c => (c.refs||[]).forEach(r => pool.push([c,r])));
+    const hit = pool.find(([,r]) => r.form_id === id);
+    if (hit){ cell=hit[0]; refSel=hit[1]; renderCells(); renderRefs(); draw(); }
+    return;
+  }
+  if (t.dataset && t.dataset.gx !== undefined){
+    const x=+t.dataset.gx, y=+t.dataset.gy;
+    document.getElementById('gx').value=x;
+    document.getElementById('gy').value=y;
+    cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+    refSel=null;
+    renderCells(); renderRefs(); draw();
+  }
+});
+fillWorlds();
+if (DATA.worlds && DATA.worlds[0]) {
+  world=DATA.worlds[0];
+  const cells=world.cells||[];
+  cell=cells.find(c=>c.edid)
+    || cells.find(c=>c.grid && c.grid[0]===0 && c.grid[1]===0)
+    || cells.find(c=>c.grid && c.grid[0]!==2147483647)
+    || cells[0] || null;
+} else { world=null; cell=(DATA.interiors||[])[0]||null; }
+if (cell && cell.grid && cell.grid[0]!==2147483647){
+  document.getElementById('gx').value=cell.grid[0];
+  document.getElementById('gy').value=cell.grid[1];
+}
+renderCells(); renderRefs(); draw();
+</script>
+</body>
+</html>

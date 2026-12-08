@@ -1,0 +1,1462 @@
+{
+  "purpose": "Transcendence 3D concepts + TRELLIS GLBs reused by ArcaneConduit. TX renders 120 facings from the same mesh. Starfield uses GLBs / skins / registry for living hulls. Interiors are a separate Cursor/SD concept pass (not hull remesh).",
+  "meshDir": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence",
+  "conceptDir": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts",
+  "interiorDir": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Interiors",
+  "textureDir": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Textures",
+  "bakedDir": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked",
+  "dataTextures": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\Data\\Textures\\ArcaneConduit\\NovaDrift",
+  "dataMaterials": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\Data\\Materials\\ArcaneConduit",
+  "docs": [
+    "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\transcendence\\BIOMETAL_DRAGON.md",
+    "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\transcendence\\SPACE_WHALE.md",
+    "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\transcendence\\SPACE_SHARK.md",
+    "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\transcendence\\SPACE_MANTA.md",
+    "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\transcendence\\VOID_SHARK.md"
+  ],
+  "index": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\index.json",
+  "shipRegistry": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\ship_registry.json",
+  "assets": [
+    {
+      "id": "scSpaceWhale",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\space_whale_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhale.glb",
+      "bytes": 8027124,
+      "skins": [
+        "scSpaceWhale_diffuse.png",
+        "scSpaceWhale_emission.png",
+        "scSpaceWhale_metallic.png",
+        "scSpaceWhale_metallicgloss.png",
+        "scSpaceWhale_normal.png",
+        "scSpaceWhale_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceWhale_baked.glb",
+      "registry": {
+        "role": "head",
+        "theme": "celestial space whale head plate, neon lavender rim, translucent violet starfield interior, ethereal cosmic organism",
+        "colors": [
+          "#30145c",
+          "#6e37af",
+          "#be8cff",
+          "#e6aaff",
+          "#fff0ff"
+        ],
+        "frameWidth": 256
+      },
+      "interiors": [
+        "scSpaceWhale_interior_bridge.png",
+        "scSpaceWhale_interior_heart.png",
+        "scSpaceWhale_interior_cargomaw.png",
+        "scSpaceWhale_interior_songsacs.png",
+        "scSpaceWhale_interior_cutaway.png",
+        "scSpaceWhale_interior_crew.png"
+      ],
+      "interiorNotes": "Room stills are closer organ targets. crew.png (MS Designer) is capital-scale mood — Heart Atrium, Private Quarters, Navigation Bridge, Hydroponics, Meditation Chamber, Maintenance Bay."
+    },
+    {
+      "id": "scSpaceWhaleSegment",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceWhaleSegment_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleSegment.glb",
+      "bytes": 7782324,
+      "skins": [
+        "scSpaceWhaleSegment_diffuse.png",
+        "scSpaceWhaleSegment_emission.png",
+        "scSpaceWhaleSegment_metallic.png",
+        "scSpaceWhaleSegment_metallicgloss.png",
+        "scSpaceWhaleSegment_normal.png",
+        "scSpaceWhaleSegment_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceWhaleSegment_baked.glb"
+    },
+    {
+      "id": "scSpaceWhaleFluke",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceWhaleFluke_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleFluke.glb",
+      "bytes": 7602164,
+      "skins": [
+        "scSpaceWhaleFluke_diffuse.png",
+        "scSpaceWhaleFluke_emission.png",
+        "scSpaceWhaleFluke_metallic.png",
+        "scSpaceWhaleFluke_metallicgloss.png",
+        "scSpaceWhaleFluke_normal.png",
+        "scSpaceWhaleFluke_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceWhaleFluke_baked.glb"
+    },
+    {
+      "id": "scSpaceWhaleDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceWhaleDrone.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceWhaleDrone.glb",
+      "bytes": 7780692,
+      "skins": [
+        "scSpaceWhaleDrone_diffuse.png",
+        "scSpaceWhaleDrone_emission.png",
+        "scSpaceWhaleDrone_metallic.png",
+        "scSpaceWhaleDrone_metallicgloss.png",
+        "scSpaceWhaleDrone_normal.png",
+        "scSpaceWhaleDrone_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceWhaleDrone_baked.glb",
+      "registry": {
+        "role": "drone",
+        "theme": "tiny symbiotic whale drone shield plate, bright neon lavender glow",
+        "colors": [
+          "#3c1e6e",
+          "#8c50c8",
+          "#e6aaff",
+          "#ffffff"
+        ],
+        "frameWidth": 64
+      }
+    },
+    {
+      "id": "scLeviathanBase",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\leviathan_nova_drift_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scLeviathanBase.glb",
+      "bytes": 8425632,
+      "skins": [
+        "scLeviathanBase_diffuse.png",
+        "scLeviathanBase_emission.png",
+        "scLeviathanBase_metallic.png",
+        "scLeviathanBase_metallicgloss.png",
+        "scLeviathanBase_normal.png",
+        "scLeviathanBase_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scLeviathanBase_baked.glb",
+      "registry": {
+        "role": "head",
+        "theme": "Nova Drift\u2013inspired glowing white/cyan spiked serpent head, crystalline rear fins, Transcendence rework",
+        "colors": [
+          "#e8f4ff",
+          "#9fd4ff",
+          "#5ab0ff",
+          "#1a3a66",
+          "#ffffff"
+        ],
+        "frameWidth": 192
+      },
+      "interiors": [
+        "scLeviathanBase_interior_cutaway.png",
+        "scLeviathanBase_interior_crew.png"
+      ],
+      "interiorNotes": "MS Designer boards — silhouette often drifts from our serpent head. Prefer zone naming: Cephalic Crest, Command Node, Communal Heart, Life Nexus, Production Sanctum, Engine Grove, Tail Nexus, Spinal Nerve Cord. crew.png (segmented) is the stronger deck map."
+    },
+    {
+      "id": "scCeratotitan",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_ceratotitan_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scCeratotitan.glb",
+      "bytes": 7631100,
+      "skins": [
+        "scCeratotitan_diffuse.png",
+        "scCeratotitan_emission.png",
+        "scCeratotitan_metallic.png",
+        "scCeratotitan_metallicgloss.png",
+        "scCeratotitan_normal.png",
+        "scCeratotitan_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scCeratotitan_baked.glb",
+      "registry": {
+        "role": "horn",
+        "family": "horn",
+        "theme": "Ceratotitan capital: paired crescent mandibles, white core cyan bloom, durable elytra body, Transcendence rework of Nova Drift Nemesis beetle boss",
+        "colors": [
+          "#e8f4ff",
+          "#9fd4ff",
+          "#3aa0ff",
+          "#0a1e3a",
+          "#ffffff"
+        ],
+        "combatKit": [
+          "physicsCharge",
+          "jawCollider",
+          "wingWeakPoint",
+          "technoOrganicSwarm"
+        ],
+        "swarm": {
+          "droneId": "scHornDrone",
+          "maxActive": 6,
+          "rebuildIntervalTicks": 150,
+          "role": "distraction"
+        },
+        "physics": {
+          "mass": 220,
+          "thrustRatio": 2.2,
+          "maxSpeed": 18,
+          "crashOutMult": 1.8,
+          "crashInResist": 0.55,
+          "maxDrones": 6
+        },
+        "frameWidth": 192
+      },
+      "interiors": [
+        "scCeratotitan_interior_cutaway.png",
+        "scHorn_interior_cutaway.png"
+      ],
+      "interiorNotes": "MS Designer boards — decent zone/feel ideas for the horn/Ceratotitan line; not accurate blocking. Prefer naming (Crew Nexus, Hive-Forge, Nutrient Garden, Sensory Array) over silhouette."
+    },
+    {
+      "id": "scHornRam",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scHornRam.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornRam.glb",
+      "bytes": 8017796,
+      "skins": [
+        "scHornRam_diffuse.png",
+        "scHornRam_emission.png",
+        "scHornRam_metallic.png",
+        "scHornRam_metallicgloss.png",
+        "scHornRam_normal.png",
+        "scHornRam_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scHornRam_baked.glb",
+      "registry": {
+        "role": "horn",
+        "family": "horn",
+        "theme": "compact Ceratotitan-line ram: shorter body, thicker crescent horns optimized for charge",
+        "colors": [
+          "#e8f4ff",
+          "#7ec8ff",
+          "#2a88e0",
+          "#ffffff"
+        ],
+        "combatKit": [
+          "physicsCharge",
+          "jawCollider",
+          "technoOrganicSwarm"
+        ],
+        "swarm": {
+          "droneId": "scHornDrone",
+          "maxActive": 4,
+          "rebuildIntervalTicks": 150,
+          "role": "distraction"
+        },
+        "physics": {
+          "mass": 140,
+          "thrustRatio": 3.0,
+          "maxSpeed": 22,
+          "crashOutMult": 2.2,
+          "crashInResist": 0.45,
+          "maxDrones": 4
+        },
+        "frameWidth": 128
+      }
+    },
+    {
+      "id": "scHornScythe",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scHornScythe.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornScythe.glb",
+      "bytes": 7866892,
+      "skins": [
+        "scHornScythe_diffuse.png",
+        "scHornScythe_emission.png",
+        "scHornScythe_metallic.png",
+        "scHornScythe_metallicgloss.png",
+        "scHornScythe_normal.png",
+        "scHornScythe_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scHornScythe_baked.glb",
+      "registry": {
+        "role": "horn",
+        "family": "horn",
+        "theme": "scythe-horn interceptor: longer thinner crescent mandibles, lean body, charge-forward silhouette (Ceratotitan family; not Sword weapon art)",
+        "colors": [
+          "#ffffff",
+          "#9fd4ff",
+          "#3aa0ff",
+          "#1a3a66"
+        ],
+        "combatKit": [
+          "physicsCharge",
+          "jawCollider",
+          "technoOrganicSwarm"
+        ],
+        "swarm": {
+          "droneId": "scHornDrone",
+          "maxActive": 3,
+          "rebuildIntervalTicks": 180,
+          "role": "distraction"
+        },
+        "physics": {
+          "mass": 90,
+          "thrustRatio": 3.4,
+          "maxSpeed": 26,
+          "crashOutMult": 1.4,
+          "crashInResist": 0.3,
+          "maxDrones": 3
+        },
+        "frameWidth": 128
+      }
+    },
+    {
+      "id": "scHornDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scHornDrone.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scHornDrone.glb",
+      "bytes": 8057780,
+      "skins": [
+        "scHornDrone_diffuse.png",
+        "scHornDrone_emission.png",
+        "scHornDrone_metallic.png",
+        "scHornDrone_metallicgloss.png",
+        "scHornDrone_normal.png",
+        "scHornDrone_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scHornDrone_baked.glb"
+    },
+    {
+      "id": "scBiometalDragon",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\biometal_dragon_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragon.glb",
+      "bytes": 7677196,
+      "skins": [
+        "scBiometalDragon_diffuse.png",
+        "scBiometalDragon_emission.png",
+        "scBiometalDragon_metallic.png",
+        "scBiometalDragon_metallicgloss.png",
+        "scBiometalDragon_normal.png",
+        "scBiometalDragon_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scBiometalDragon_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "biometalDragon",
+        "theme": "apex biometal dragon capital: copper-bronze alloy scales, molten gold vascular seams, translucent Aether Heart chamber, plasma breath maw, articulated wing-fins",
+        "colors": [
+          "#8a4a28",
+          "#c47a3a",
+          "#2a2e33",
+          "#ff6a20",
+          "#ffe08a"
+        ],
+        "combatKit": [
+          "breathProjector",
+          "scaleLaunchers",
+          "vascularShockCoils",
+          "phaseFins",
+          "eggChamberSwarm",
+          "adaptiveArmor"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "meter": "heartRateBpm",
+            "range": [
+              30,
+              180
+            ]
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "meter": "lungVolume",
+            "range": [
+              0.5,
+              5.0
+            ]
+          },
+          "vascularRails": {
+            "meter": "vascularThroughput"
+          },
+          "synapticMantle": {
+            "meter": "temper"
+          },
+          "glandularNodes": {
+            "meter": "glandRepairRate"
+          },
+          "eggChamber": {
+            "droneId": "scBiometalDragonDrone",
+            "capacity": 48
+          }
+        },
+        "swarm": {
+          "droneId": "scBiometalDragonDrone",
+          "maxActive": 8,
+          "rebuildIntervalTicks": 120,
+          "role": "scaleDrone"
+        },
+        "physics": {
+          "mass": 280,
+          "thrustRatio": 2.0,
+          "maxSpeed": 16,
+          "crashOutMult": 2.0,
+          "crashInResist": 0.6,
+          "maxDrones": 8
+        },
+        "frameWidth": 256
+      },
+      "interiors": [
+        "scBiometalDragon_interior_cockpit.png",
+        "scBiometalDragon_interior_heart.png",
+        "scBiometalDragon_interior_eggchamber.png",
+        "scBiometalDragon_interior_cutaway.png",
+        "scBiometalDragon_interior_crew.png"
+      ],
+      "interiorNotes": "Room stills are closer organ targets. crew.png (MS Designer) is capital-scale mood — Nexus Chamber, Maw Hangar, Navigation Spire, Biodome Garden, Heart Core / Gravity Sacs naming."
+    },
+    {
+      "id": "scBiometalDragonSegment",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scBiometalDragonSegment_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonSegment.glb",
+      "bytes": 8700796,
+      "skins": [
+        "scBiometalDragonSegment_diffuse.png",
+        "scBiometalDragonSegment_emission.png",
+        "scBiometalDragonSegment_metallic.png",
+        "scBiometalDragonSegment_metallicgloss.png",
+        "scBiometalDragonSegment_normal.png",
+        "scBiometalDragonSegment_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scBiometalDragonSegment_baked.glb",
+      "registry": {
+        "role": "segment",
+        "family": "biometalDragon",
+        "theme": "biometal dragon vertebra: copper scale plates, molten vascular rails, openable weapon vents",
+        "colors": [
+          "#8a4a28",
+          "#c47a3a",
+          "#ff6a20",
+          "#2a2e33"
+        ],
+        "frameWidth": 128
+      }
+    },
+    {
+      "id": "scBiometalDragonTail",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scBiometalDragonTail_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonTail.glb",
+      "bytes": 7735964,
+      "skins": [
+        "scBiometalDragonTail_diffuse.png",
+        "scBiometalDragonTail_emission.png",
+        "scBiometalDragonTail_metallic.png",
+        "scBiometalDragonTail_metallicgloss.png",
+        "scBiometalDragonTail_normal.png",
+        "scBiometalDragonTail_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scBiometalDragonTail_baked.glb",
+      "registry": {
+        "role": "fluke",
+        "family": "biometalDragon",
+        "theme": "biometal dragon tail: stabilizers, counter-thrusters, spine weapon mount",
+        "colors": [
+          "#8a4a28",
+          "#c47a3a",
+          "#ff6a20",
+          "#ffe08a"
+        ],
+        "frameWidth": 128
+      }
+    },
+    {
+      "id": "scBiometalDragonDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scBiometalDragonDrone_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scBiometalDragonDrone.glb",
+      "bytes": 7234248,
+      "skins": [
+        "scBiometalDragonDrone_diffuse.png",
+        "scBiometalDragonDrone_emission.png",
+        "scBiometalDragonDrone_metallic.png",
+        "scBiometalDragonDrone_metallicgloss.png",
+        "scBiometalDragonDrone_normal.png",
+        "scBiometalDragonDrone_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scBiometalDragonDrone_baked.glb",
+      "registry": {
+        "role": "drone",
+        "family": "biometalDragon",
+        "theme": "biometal scale-drone: micro living-machine escort, stub wings, ember core",
+        "colors": [
+          "#c47a3a",
+          "#ff6a20",
+          "#2a2e33",
+          "#ffe08a"
+        ],
+        "combatKit": [
+          "scaleDroneHarass",
+          "lightPlasmaSting"
+        ],
+        "physics": {
+          "mass": 30,
+          "thrustRatio": 3.8,
+          "maxSpeed": 30,
+          "crashOutMult": 0.9,
+          "crashInResist": 0.2
+        },
+        "frameWidth": 64
+      }
+    },
+    {
+      "id": "scSpaceShark",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\space_shark_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceShark.glb",
+      "bytes": 7645448,
+      "skins": [
+        "scSpaceShark_diffuse.png",
+        "scSpaceShark_emission.png",
+        "scSpaceShark_metallic.png",
+        "scSpaceShark_metallicgloss.png",
+        "scSpaceShark_normal.png",
+        "scSpaceShark_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceShark_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceShark",
+        "variant": "hunter",
+        "line": "biometalPredator",
+        "theme": "biometal space shark Hunter: torpedo piscine hull, steel-silver scales, cyan lateral lines, crescent tail, jaw maw ports, serrated dorsal vents",
+        "colors": [
+          "#4a5a6a",
+          "#c8d4e0",
+          "#0a3a44",
+          "#40e0ff",
+          "#7a5cff"
+        ],
+        "combatKit": [
+          "predatorBurst",
+          "huntersSong",
+          "razorBloom",
+          "jawRend",
+          "broodSpit",
+          "camouflageDrift",
+          "phaseFlicker",
+          "tailSpine",
+          "riftSeed"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "maxAether": 800,
+            "regenPerSec": 8
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "burstThrustCost": 120
+          },
+          "jawGlands": {
+            "pose": "mawOpen"
+          },
+          "shockSacs": {
+            "onCollisionAether": true
+          },
+          "broodPouch": {
+            "droneId": "scSpaceSharkDrone",
+            "capacity": 6
+          }
+        },
+        "swarm": {
+          "droneId": "scSpaceSharkDrone",
+          "maxActive": 6,
+          "rebuildIntervalTicks": 100,
+          "role": "brood"
+        },
+        "physics": {
+          "mass": 140,
+          "thrustRatio": 3.0,
+          "maxSpeed": 24,
+          "crashOutMult": 1.4,
+          "crashInResist": 0.35,
+          "maxDrones": 6
+        },
+        "frameWidth": 192
+      },
+      "interiors": [
+        "scSpaceShark_interior_cockpit.png",
+        "scSpaceShark_interior_heart.png",
+        "scSpaceShark_interior_brood.png",
+        "scSpaceShark_interior_cutaway.png",
+        "scSpaceShark_interior_decks.png"
+      ],
+      "interiorNotes": "Room stills are closer to our shark line. decks.png (Sharcosmos MS board) is mood/ideas only — capital-scale fantasy, not hatchling blocking. Useful deck names: Sharkmouth Dock, Gill Atrium, Command Nexus, Engine Gills."
+    },
+    {
+      "id": "scSpaceSharkScout",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceSharkScout_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkScout.glb",
+      "bytes": 6782028,
+      "skins": [
+        "scSpaceSharkScout_diffuse.png",
+        "scSpaceSharkScout_emission.png",
+        "scSpaceSharkScout_metallic.png",
+        "scSpaceSharkScout_metallicgloss.png",
+        "scSpaceSharkScout_normal.png",
+        "scSpaceSharkScout_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceSharkScout_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceShark",
+        "variant": "scout",
+        "theme": "Space Shark Scout: lighter sleeker biometal interceptor, thin torpedo body, oversized pectorals, bright cyan lines",
+        "colors": [
+          "#c8d4e0",
+          "#40e0ff",
+          "#4a5a6a",
+          "#0a3a44"
+        ],
+        "swarm": {
+          "droneId": "scSpaceSharkDrone",
+          "maxActive": 3,
+          "rebuildIntervalTicks": 140,
+          "role": "brood"
+        },
+        "physics": {
+          "mass": 90,
+          "thrustRatio": 3.6,
+          "maxSpeed": 28,
+          "crashOutMult": 1.1,
+          "crashInResist": 0.25,
+          "maxDrones": 3
+        },
+        "frameWidth": 160
+      }
+    },
+    {
+      "id": "scSpaceSharkApex",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceSharkApex_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkApex.glb",
+      "bytes": 7830836,
+      "skins": [
+        "scSpaceSharkApex_diffuse.png",
+        "scSpaceSharkApex_emission.png",
+        "scSpaceSharkApex_metallic.png",
+        "scSpaceSharkApex_metallicgloss.png",
+        "scSpaceSharkApex_normal.png",
+        "scSpaceSharkApex_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceSharkApex_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceShark",
+        "variant": "apex",
+        "theme": "Space Shark Apex: heavier biometal predator, reinforced jaws, dorsal serrations, teal-violet heart bloom",
+        "colors": [
+          "#4a5a6a",
+          "#c8d4e0",
+          "#0a3a44",
+          "#40e0ff",
+          "#7a5cff"
+        ],
+        "swarm": {
+          "droneId": "scSpaceSharkDrone",
+          "maxActive": 8,
+          "rebuildIntervalTicks": 90,
+          "role": "brood"
+        },
+        "physics": {
+          "mass": 200,
+          "thrustRatio": 2.4,
+          "maxSpeed": 20,
+          "crashOutMult": 1.7,
+          "crashInResist": 0.45,
+          "maxDrones": 8
+        },
+        "frameWidth": 224
+      }
+    },
+    {
+      "id": "scSpaceSharkSegment",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceSharkSegment_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkSegment.glb",
+      "bytes": 8559008,
+      "skins": [
+        "scSpaceSharkSegment_diffuse.png",
+        "scSpaceSharkSegment_emission.png",
+        "scSpaceSharkSegment_metallic.png",
+        "scSpaceSharkSegment_metallicgloss.png",
+        "scSpaceSharkSegment_normal.png",
+        "scSpaceSharkSegment_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceSharkSegment_baked.glb",
+      "registry": {
+        "role": "segment",
+        "family": "spaceShark",
+        "theme": "space shark body band: hydrodynamic steel-silver scales, cyan lateral line, dorsal vent serrations",
+        "colors": [
+          "#4a5a6a",
+          "#c8d4e0",
+          "#40e0ff",
+          "#0a3a44"
+        ],
+        "frameWidth": 96
+      }
+    },
+    {
+      "id": "scSpaceSharkTail",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceSharkTail_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkTail.glb",
+      "bytes": 7922184,
+      "skins": [
+        "scSpaceSharkTail_diffuse.png",
+        "scSpaceSharkTail_emission.png",
+        "scSpaceSharkTail_metallic.png",
+        "scSpaceSharkTail_metallicgloss.png",
+        "scSpaceSharkTail_normal.png",
+        "scSpaceSharkTail_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceSharkTail_baked.glb",
+      "registry": {
+        "role": "fluke",
+        "family": "spaceShark",
+        "theme": "space shark crescent tail with spine launcher and arcane wake glow",
+        "colors": [
+          "#c8d4e0",
+          "#40e0ff",
+          "#4a5a6a",
+          "#7a5cff"
+        ],
+        "frameWidth": 96
+      }
+    },
+    {
+      "id": "scSpaceSharkDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceSharkDrone_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkDrone.glb",
+      "bytes": 7478868,
+      "skins": [
+        "scSpaceSharkDrone_diffuse.png",
+        "scSpaceSharkDrone_emission.png",
+        "scSpaceSharkDrone_metallic.png",
+        "scSpaceSharkDrone_metallicgloss.png",
+        "scSpaceSharkDrone_normal.png",
+        "scSpaceSharkDrone_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceSharkDrone_baked.glb",
+      "registry": {
+        "role": "drone",
+        "family": "spaceShark",
+        "theme": "brood micro-drone dart: mini piscine biometal, cyan core, spore-mine escort",
+        "colors": [
+          "#4a5a6a",
+          "#40e0ff",
+          "#c8d4e0"
+        ],
+        "combatKit": [
+          "broodHarass",
+          "proximityMine"
+        ],
+        "physics": {
+          "mass": 22,
+          "thrustRatio": 4.2,
+          "maxSpeed": 32,
+          "crashOutMult": 0.7,
+          "crashInResist": 0.12
+        },
+        "frameWidth": 64
+      }
+    },
+    {
+      "id": "scSpaceManta",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\space_manta_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceManta.glb",
+      "bytes": 6549892,
+      "skins": [
+        "scSpaceManta_diffuse.png",
+        "scSpaceManta_emission.png",
+        "scSpaceManta_metallic.png",
+        "scSpaceManta_metallicgloss.png",
+        "scSpaceManta_normal.png",
+        "scSpaceManta_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceManta_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceManta",
+        "variant": "baseline",
+        "line": "biometalSupport",
+        "theme": "biometal manta ray support cruiser: flattened diamond hull, broad pectoral wings, pearl-indigo dermis, translucent ventral membrane with pulsing violet vascular rails, tapered tail wake",
+        "colors": [
+          "#e8e4f0",
+          "#2a2858",
+          "#6e5cff",
+          "#7ad8ff",
+          "#ff9ad4"
+        ],
+        "combatKit": [
+          "wingChorus",
+          "arcaneVeil",
+          "sweepField",
+          "riftBuoy",
+          "glideFlicker",
+          "sweepBurst",
+          "wingScales",
+          "breathMist"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "maxAether": 1000,
+            "regenPerSec": 10
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "glideThrustCost": 4,
+            "sweepBurstCost": 140,
+            "fieldSustainCost": 18
+          },
+          "songSacs": {
+            "pose": "wingSpread",
+            "ability": "wingChorus"
+          },
+          "vascularRails": {
+            "meter": "vascularThroughput"
+          },
+          "glandularNodes": {
+            "ability": "arcaneVeil"
+          },
+          "broodPockets": {
+            "droneId": "scSpaceMantaDrone",
+            "capacity": 6
+          }
+        },
+        "swarm": {
+          "droneId": "scSpaceMantaDrone",
+          "maxActive": 6,
+          "rebuildIntervalTicks": 110,
+          "role": "sensorBuoy"
+        },
+        "physics": {
+          "mass": 160,
+          "thrustRatio": 2.2,
+          "maxSpeed": 18,
+          "crashOutMult": 1.0,
+          "crashInResist": 0.4,
+          "maxDrones": 6
+        },
+        "frameWidth": 224
+      },
+      "interiors": [
+        "scSpaceManta_interior_cutaway.png"
+      ],
+      "interiorNotes": "MS Designer moodboard — atrium/lounge language for ideas (Central Atrium, Navigation Node, Sensory Garden, Maintenance Growths); not a CK hab kit."
+    },
+    {
+      "id": "scSpaceMantaScout",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaScout_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaScout.glb",
+      "bytes": 7712808,
+      "skins": [
+        "scSpaceMantaScout_diffuse.png",
+        "scSpaceMantaScout_emission.png",
+        "scSpaceMantaScout_metallic.png",
+        "scSpaceMantaScout_metallicgloss.png",
+        "scSpaceMantaScout_normal.png",
+        "scSpaceMantaScout_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceMantaScout_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceManta",
+        "variant": "scout",
+        "theme": "Scout Manta: lighter pearl hull, higher glide efficiency, stronger Song Beacon, smaller Aether pool, slim pectorals",
+        "colors": [
+          "#e8e4f0",
+          "#7ad8ff",
+          "#6e5cff",
+          "#2a2858"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "maxAether": 800,
+            "regenPerSec": 9
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "glideThrustCost": 3,
+            "fieldSustainCost": 14
+          },
+          "songSacs": {
+            "pose": "wingSpread",
+            "ability": "wingChorus"
+          },
+          "broodPockets": {
+            "droneId": "scSpaceMantaDrone",
+            "capacity": 4
+          }
+        },
+        "swarm": {
+          "droneId": "scSpaceMantaDrone",
+          "maxActive": 4,
+          "rebuildIntervalTicks": 130,
+          "role": "sensorBuoy"
+        },
+        "physics": {
+          "mass": 110,
+          "thrustRatio": 2.8,
+          "maxSpeed": 22,
+          "crashOutMult": 0.9,
+          "crashInResist": 0.3,
+          "maxDrones": 4
+        },
+        "frameWidth": 192
+      }
+    },
+    {
+      "id": "scSpaceMantaGuardian",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaGuardian_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaGuardian.glb",
+      "bytes": 7301688,
+      "skins": [
+        "scSpaceMantaGuardian_diffuse.png",
+        "scSpaceMantaGuardian_emission.png",
+        "scSpaceMantaGuardian_metallic.png",
+        "scSpaceMantaGuardian_metallicgloss.png",
+        "scSpaceMantaGuardian_normal.png",
+        "scSpaceMantaGuardian_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceMantaGuardian_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceManta",
+        "variant": "guardian",
+        "theme": "Guardian Manta: thicker glandular dermis, stronger Arcane Veil dome, reduced mobility, reinforced ventral membrane",
+        "colors": [
+          "#e8e4f0",
+          "#2a2858",
+          "#6e5cff",
+          "#ff9ad4"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "maxAether": 1100,
+            "regenPerSec": 10
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "glideThrustCost": 5,
+            "fieldSustainCost": 20
+          },
+          "glandularNodes": {
+            "ability": "arcaneVeil",
+            "pose": "veilUp"
+          },
+          "broodPockets": {
+            "droneId": "scSpaceMantaDrone",
+            "capacity": 5
+          }
+        },
+        "swarm": {
+          "droneId": "scSpaceMantaDrone",
+          "maxActive": 5,
+          "rebuildIntervalTicks": 120,
+          "role": "sensorBuoy"
+        },
+        "physics": {
+          "mass": 190,
+          "thrustRatio": 1.8,
+          "maxSpeed": 15,
+          "crashOutMult": 1.1,
+          "crashInResist": 0.5,
+          "maxDrones": 5
+        },
+        "frameWidth": 224
+      }
+    },
+    {
+      "id": "scSpaceMantaRift",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaRift_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaRift.glb",
+      "bytes": 7569528,
+      "skins": [
+        "scSpaceMantaRift_diffuse.png",
+        "scSpaceMantaRift_emission.png",
+        "scSpaceMantaRift_metallic.png",
+        "scSpaceMantaRift_metallicgloss.png",
+        "scSpaceMantaRift_normal.png",
+        "scSpaceMantaRift_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\scSpaceMantaRift_baked.glb",
+      "registry": {
+        "role": "head",
+        "family": "spaceManta",
+        "variant": "rift",
+        "theme": "Rift Manta: larger Rift Buoy capacity, faster rift cooldowns, higher instability, dorsal seed ports glowing",
+        "colors": [
+          "#2a2858",
+          "#6e5cff",
+          "#7ad8ff",
+          "#e8e4f0"
+        ],
+        "organs": {
+          "aetherHeart": {
+            "pose": "bellyGlow",
+            "maxAether": 1000,
+            "regenPerSec": 10
+          },
+          "fluxLungs": {
+            "pose": "bodyCompress",
+            "fieldSustainCost": 16
+          },
+          "broodPockets": {
+            "droneId": "scSpaceMantaDrone",
+            "capacity": 8,
+            "ability": "riftBuoy"
+          }
+        },
+        "swarm": {
+          "droneId": "scSpaceMantaDrone",
+          "maxActive": 8,
+          "rebuildIntervalTicks": 90,
+          "role": "microRift"
+        },
+        "physics": {
+          "mass": 170,
+          "thrustRatio": 2.0,
+          "maxSpeed": 17,
+          "crashOutMult": 1.0,
+          "crashInResist": 0.38,
+          "maxDrones": 8
+        },
+        "frameWidth": 224
+      }
+    },
+    {
+      "id": "scSpaceMantaWing",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaWing_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaWing.glb",
+      "bytes": 7058524,
+      "skins": [
+        "scSpaceMantaWing_diffuse.png",
+        "scSpaceMantaWing_emission.png",
+        "scSpaceMantaWing_metallic.png",
+        "scSpaceMantaWing_metallicgloss.png",
+        "scSpaceMantaWing_normal.png",
+        "scSpaceMantaWing_roughness.png"
+      ],
+      "registry": {
+        "role": "segment",
+        "family": "spaceManta",
+        "theme": "manta pectoral wing panel: pearl-indigo dermis, translucent trailing membrane, song-sac glow, scale-launcher ports",
+        "colors": [
+          "#e8e4f0",
+          "#2a2858",
+          "#6e5cff",
+          "#7ad8ff"
+        ],
+        "frameWidth": 128
+      }
+    },
+    {
+      "id": "scSpaceMantaTail",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaTail_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaTail.glb",
+      "bytes": 7839192,
+      "skins": [
+        "scSpaceMantaTail_diffuse.png",
+        "scSpaceMantaTail_emission.png",
+        "scSpaceMantaTail_metallic.png",
+        "scSpaceMantaTail_metallicgloss.png",
+        "scSpaceMantaTail_normal.png",
+        "scSpaceMantaTail_roughness.png"
+      ],
+      "registry": {
+        "role": "fluke",
+        "family": "spaceManta",
+        "theme": "manta tapered tail fin with faint arcane wake and trailing-edge bioplasma jets",
+        "colors": [
+          "#e8e4f0",
+          "#6e5cff",
+          "#7ad8ff",
+          "#2a2858"
+        ],
+        "frameWidth": 96
+      }
+    },
+    {
+      "id": "scSpaceMantaDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scSpaceMantaDrone_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaDrone.glb",
+      "bytes": 6769044,
+      "skins": [
+        "scSpaceMantaDrone_diffuse.png",
+        "scSpaceMantaDrone_emission.png",
+        "scSpaceMantaDrone_metallic.png",
+        "scSpaceMantaDrone_metallicgloss.png",
+        "scSpaceMantaDrone_normal.png",
+        "scSpaceMantaDrone_roughness.png"
+      ],
+      "registry": {
+        "role": "drone",
+        "family": "spaceManta",
+        "theme": "sensor buoy / micro-rift seed: miniature flat winglet, pearl-indigo shell, soft violet glow",
+        "colors": [
+          "#e8e4f0",
+          "#6e5cff",
+          "#7ad8ff",
+          "#2a2858"
+        ],
+        "combatKit": [
+          "sensorBuoy",
+          "proximityMine",
+          "microRift"
+        ],
+        "physics": {
+          "mass": 20,
+          "thrustRatio": 3.5,
+          "maxSpeed": 26,
+          "crashOutMult": 0.5,
+          "crashInResist": 0.12
+        },
+        "frameWidth": 64
+      }
+    },
+    {
+      "id": "lwBlasterChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_blaster_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwBlasterChamber.glb",
+      "bytes": 8264992,
+      "skins": [
+        "lwBlasterChamber_diffuse.png",
+        "lwBlasterChamber_emission.png",
+        "lwBlasterChamber_metallic.png",
+        "lwBlasterChamber_metallicgloss.png",
+        "lwBlasterChamber_normal.png",
+        "lwBlasterChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwBlasterChamber_baked.glb"
+    },
+    {
+      "id": "lwBladeChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_blade_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwBladeChamber.glb",
+      "bytes": 6779856,
+      "skins": [
+        "lwBladeChamber_diffuse.png",
+        "lwBladeChamber_emission.png",
+        "lwBladeChamber_metallic.png",
+        "lwBladeChamber_metallicgloss.png",
+        "lwBladeChamber_normal.png",
+        "lwBladeChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwBladeChamber_baked.glb"
+    },
+    {
+      "id": "lwSwordChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_sword_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSwordChamber.glb",
+      "bytes": 8427288,
+      "skins": [
+        "lwSwordChamber_diffuse.png",
+        "lwSwordChamber_emission.png",
+        "lwSwordChamber_metallic.png",
+        "lwSwordChamber_metallicgloss.png",
+        "lwSwordChamber_normal.png",
+        "lwSwordChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwSwordChamber_baked.glb"
+    },
+    {
+      "id": "lwThermalLanceModule",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_thermal_lance_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwThermalLanceModule.glb",
+      "bytes": 8406700,
+      "skins": [
+        "lwThermalLanceModule_diffuse.png",
+        "lwThermalLanceModule_emission.png",
+        "lwThermalLanceModule_metallic.png",
+        "lwThermalLanceModule_metallicgloss.png",
+        "lwThermalLanceModule_normal.png",
+        "lwThermalLanceModule_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwThermalLanceModule_baked.glb"
+    },
+    {
+      "id": "lwRailgunModule",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_railgun_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwRailgunModule.glb",
+      "bytes": 7710488,
+      "skins": [
+        "lwRailgunModule_diffuse.png",
+        "lwRailgunModule_emission.png",
+        "lwRailgunModule_metallic.png",
+        "lwRailgunModule_metallicgloss.png",
+        "lwRailgunModule_normal.png",
+        "lwRailgunModule_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwRailgunModule_baked.glb"
+    },
+    {
+      "id": "lwTorrentChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_torrent_weapon.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwTorrentChamber.glb",
+      "bytes": 7999668,
+      "skins": [
+        "lwTorrentChamber_diffuse.png",
+        "lwTorrentChamber_emission.png",
+        "lwTorrentChamber_metallic.png",
+        "lwTorrentChamber_metallicgloss.png",
+        "lwTorrentChamber_normal.png",
+        "lwTorrentChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwTorrentChamber_baked.glb"
+    },
+    {
+      "id": "lwSiphonShieldModule",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_siphon_shield.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSiphonShieldModule.glb",
+      "bytes": 9521928,
+      "skins": [
+        "lwSiphonShieldModule_diffuse.png",
+        "lwSiphonShieldModule_emission.png",
+        "lwSiphonShieldModule_metallic.png",
+        "lwSiphonShieldModule_metallicgloss.png",
+        "lwSiphonShieldModule_normal.png",
+        "lwSiphonShieldModule_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwSiphonShieldModule_baked.glb"
+    },
+    {
+      "id": "lwDartChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_dart_weapon_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwDartChamber.glb",
+      "bytes": 8266456,
+      "skins": [
+        "lwDartChamber_diffuse.png",
+        "lwDartChamber_emission.png",
+        "lwDartChamber_metallic.png",
+        "lwDartChamber_metallicgloss.png",
+        "lwDartChamber_normal.png",
+        "lwDartChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwDartChamber_baked.glb"
+    },
+    {
+      "id": "lwFlakChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_flak_weapon_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwFlakChamber.glb",
+      "bytes": 8482592,
+      "skins": [
+        "lwFlakChamber_diffuse.png",
+        "lwFlakChamber_emission.png",
+        "lwFlakChamber_metallic.png",
+        "lwFlakChamber_metallicgloss.png",
+        "lwFlakChamber_normal.png",
+        "lwFlakChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwFlakChamber_baked.glb"
+    },
+    {
+      "id": "lwPulseChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_pulse_weapon_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwPulseChamber.glb",
+      "bytes": 7899616,
+      "skins": [
+        "lwPulseChamber_diffuse.png",
+        "lwPulseChamber_emission.png",
+        "lwPulseChamber_metallic.png",
+        "lwPulseChamber_metallicgloss.png",
+        "lwPulseChamber_normal.png",
+        "lwPulseChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwPulseChamber_baked.glb"
+    },
+    {
+      "id": "lwVortexChamber",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_vortex_weapon_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwVortexChamber.glb",
+      "bytes": 8989852,
+      "skins": [
+        "lwVortexChamber_diffuse.png",
+        "lwVortexChamber_emission.png",
+        "lwVortexChamber_metallic.png",
+        "lwVortexChamber_metallicgloss.png",
+        "lwVortexChamber_normal.png",
+        "lwVortexChamber_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwVortexChamber_baked.glb"
+    },
+    {
+      "id": "lwHaloShield",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_halo_shield_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwHaloShield.glb",
+      "bytes": 9123472,
+      "skins": [
+        "lwHaloShield_diffuse.png",
+        "lwHaloShield_emission.png",
+        "lwHaloShield_metallic.png",
+        "lwHaloShield_metallicgloss.png",
+        "lwHaloShield_normal.png",
+        "lwHaloShield_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwHaloShield_baked.glb"
+    },
+    {
+      "id": "lwViperShip",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_viper_ship_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwViperShip.glb",
+      "bytes": 7791652,
+      "skins": [
+        "lwViperShip_diffuse.png",
+        "lwViperShip_emission.png",
+        "lwViperShip_metallic.png",
+        "lwViperShip_metallicgloss.png",
+        "lwViperShip_normal.png",
+        "lwViperShip_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwViperShip_baked.glb"
+    },
+    {
+      "id": "lwCarrierShip",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_carrier_ship_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwCarrierShip.glb",
+      "bytes": 8924132,
+      "skins": [
+        "lwCarrierShip_diffuse.png",
+        "lwCarrierShip_emission.png",
+        "lwCarrierShip_metallic.png",
+        "lwCarrierShip_metallicgloss.png",
+        "lwCarrierShip_normal.png",
+        "lwCarrierShip_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwCarrierShip_baked.glb"
+    },
+    {
+      "id": "lwSentinelShip",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_sentinel_ship_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwSentinelShip.glb",
+      "bytes": 7660564,
+      "skins": [
+        "lwSentinelShip_diffuse.png",
+        "lwSentinelShip_emission.png",
+        "lwSentinelShip_metallic.png",
+        "lwSentinelShip_metallicgloss.png",
+        "lwSentinelShip_normal.png",
+        "lwSentinelShip_roughness.png"
+      ],
+      "baked": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Baked\\lwSentinelShip_baked.glb"
+    },
+    {
+      "id": "scVoidShark",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\void_shark_concept.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidShark.glb",
+      "bytes": 5118904,
+      "starfield": {
+        "stem": "hull_scVoidShark",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidShark.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidShark.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidShark_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidShark_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidShark_rough.dds"
+        ],
+        "diameter": 6.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      },
+      "interiors": [
+        "scVoidShark_interior_cockpit.png",
+        "scVoidShark_interior_heart.png",
+        "scVoidShark_interior_brood.png",
+        "scVoidShark_interior_cutaway.png",
+        "scVoidShark_interior_crew.png"
+      ],
+      "interiorNotes": "Hab kit live: Arc_GBFM_Hab_VoidShark_Heart/Brood/Gill (Stroud pack-ins). Hero props: Concepts/scVoidShark_*_trellis_ref.png → batch_void_shark_interiors.py. Room stills = organ targets. crew.png = MS mood (Main Atrium, Navigation Nexus, Bioforge, Void Dive / Ritual)."
+    },
+    {
+      "id": "scVoidSharkWraith",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkWraith_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkWraith.glb",
+      "bytes": 4994396,
+      "starfield": {
+        "stem": "hull_scVoidSharkWraith",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkWraith.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkWraith.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkWraith_rough.dds"
+        ],
+        "diameter": 5.5,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      }
+    },
+    {
+      "id": "scVoidSharkOracle",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkOracle_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkOracle.glb",
+      "bytes": 5416076,
+      "starfield": {
+        "stem": "hull_scVoidSharkOracle",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkOracle.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkOracle.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkOracle_rough.dds"
+        ],
+        "diameter": 6.5,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      }
+    },
+    {
+      "id": "scVoidSharkSegment",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkSegment_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkSegment.glb",
+      "bytes": 6091932,
+      "starfield": {
+        "stem": "hull_scVoidSharkSegment",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkSegment.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkSegment.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkSegment_rough.dds"
+        ],
+        "diameter": 3.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      }
+    },
+    {
+      "id": "scVoidSharkTail",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkTail_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkTail.glb",
+      "bytes": 5280668,
+      "starfield": {
+        "stem": "hull_scVoidSharkTail",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkTail.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkTail.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkTail_rough.dds"
+        ],
+        "diameter": 3.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      }
+    },
+    {
+      "id": "scVoidSharkDrone",
+      "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\scVoidSharkDrone_3d.png",
+      "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scVoidSharkDrone.glb",
+      "bytes": 6777272,
+      "starfield": {
+        "stem": "hull_scVoidSharkDrone",
+        "nif": "Meshes/ArcaneConduit/hull_scVoidSharkDrone.nif",
+        "material": "Materials/ArcaneConduit/hull_scVoidSharkDrone.mat",
+        "textures": [
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_color.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_normal.dds",
+          "Textures/ArcaneConduit/hull_scVoidSharkDrone_rough.dds"
+        ],
+        "diameter": 1.0,
+        "installedUtc": "2026-09-01T04:29:41.725648+00:00"
+      },
+      "registry": {
+        "family": "voidShark"
+      }
+    }
+  ]
+}

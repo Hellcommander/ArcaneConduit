@@ -1,0 +1,14 @@
+{
+  "id": "arendeth_robokitten_pack",
+  "name": "Arcane Conduit Robo-Kitten",
+  "version": "1.0.0",
+  "enabled": true,
+  "priority": 520,
+  "profile_sets": [
+    "vanilla_starfield"
+  ],
+  "required_plugins": [
+    "ArcaneConduit_RoboKitten.esm"
+  ],
+  "description": "Profile for the Robo-Kitten companion (Arcane Conduit). Data only: AISS has no public live-state or command bridge for third-party mods, so its live state and orders stay with the kitten's own remote and command wheel."
+}

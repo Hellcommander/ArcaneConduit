@@ -1,0 +1,86 @@
+{
+  "hull": "scVoidSharkOracle",
+  "frame": "hull-local metres, head +y, z up, same origin as the hull NIF",
+  "entry": [
+    -1.6785662348634887,
+    3.249547001061618,
+    -4.526
+  ],
+  "props": [
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_use_pilot_seat.nif",
+      "name": "int_scVoidShark_use_pilot_seat",
+      "room": "seat",
+      "pos": [
+        -0.18,
+        8.25,
+        -3.717
+      ],
+      "yaw": 180.0,
+      "floats": 0.472,
+      "sinks": 0.11
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_heart_core.nif",
+      "name": "int_scVoidShark_heart_core",
+      "room": "core",
+      "pos": [
+        -0.18,
+        2.75,
+        -5.165
+      ],
+      "yaw": 0.0,
+      "floats": 0.049,
+      "sinks": 0.446
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_use_armor_bench.nif",
+      "name": "int_scVoidShark_use_armor_bench",
+      "room": "bench",
+      "pos": [
+        -2.18,
+        1.25,
+        -4.247
+      ],
+      "yaw": 135.0,
+      "floats": 0.179,
+      "sinks": 0.311
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_brood_node.nif",
+      "name": "int_scVoidShark_brood_node",
+      "room": "aft",
+      "pos": [
+        1.32,
+        -0.25,
+        -4.704
+      ],
+      "yaw": -90.0,
+      "floats": 0.074,
+      "sinks": 0.507
+    },
+    {
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scVoidShark_brood_node.nif",
+      "name": "int_scVoidShark_brood_node",
+      "room": "aft",
+      "pos": [
+        -1.68,
+        -1.75,
+        -3.733
+      ],
+      "yaw": 90.0,
+      "floats": 0.179,
+      "sinks": 0.099
+    }
+  ],
+  "warnings": [
+    "int_scVoidShark_use_pilot_seat at (-0.18, 8.25): an edge floats 0.47 m",
+    "auto layout found no spot for int_scVoidShark_use_galley (bench)",
+    "auto layout found no spot for int_scVoidShark_use_industrial_bench (bench)",
+    "auto layout found no spot for int_scVoidShark_use_pharma_bench (bench)",
+    "auto layout found no spot for int_scVoidShark_use_research_station (bench)",
+    "auto layout found no spot for int_scVoidShark_use_weapon_bench (bench)",
+    "auto layout found no spot for int_scVoidShark_use_crew_bed (bed)",
+    "auto layout found no spot for int_scVoidShark_use_crew_bed (bed)"
+  ]
+}

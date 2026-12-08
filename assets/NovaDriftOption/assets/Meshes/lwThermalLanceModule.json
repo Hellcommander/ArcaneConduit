@@ -1,0 +1,18 @@
+{
+  "id": "lwThermalLanceModule",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwThermalLanceModule.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwThermalLanceModule.glb",
+  "bytes": 8406700,
+  "starfield": {
+    "stem": "lwThermalLanceModule",
+    "nif": "Meshes/ArcaneConduit/lwThermalLanceModule.nif",
+    "material": "Materials/ArcaneConduit/lwThermalLanceModule.mat",
+    "textures": [
+      "Textures/ArcaneConduit/lwThermalLanceModule_color.dds",
+      "Textures/ArcaneConduit/lwThermalLanceModule_normal.dds",
+      "Textures/ArcaneConduit/lwThermalLanceModule_rough.dds"
+    ],
+    "diameter": 2.2,
+    "installedUtc": "2026-09-03T16:40:14.866481+00:00"
+  }
+}

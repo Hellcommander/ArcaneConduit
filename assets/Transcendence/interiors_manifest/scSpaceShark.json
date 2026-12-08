@@ -1,0 +1,362 @@
+{
+  "ship": "scSpaceShark",
+  "kind": "interiorProps",
+  "note": "Freestanding solid STAT props placed inside cloned Stroud hab pack-in CELLs; not walkable room shells. Staged under Build/Data (sfpaths.STAGE); tools/install_build.py moves them to Data. Records: ArcaneConduit/tools/build_biometal_plugin.py -> MadScience_Biometal.esm.",
+  "conceptBoards": "ArcaneConduit/assets/Transcendence/Interiors/scSpaceShark_interior_*.png",
+  "pipeline": "SFMAG/tools/batch_void_shark_interiors.py",
+  "plugin": "MadScience_Biometal.esm",
+  "updatedUtc": "2026-11-12T04:11:20.352778+00:00",
+  "props": [
+    {
+      "stem": "int_scSpaceShark_heart_organ",
+      "job": "scSpaceShark_heart_organ",
+      "room": "Arc_GBFM_Hab_SpaceShark_Heart",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_heart_organ_rough.dds"
+      ],
+      "sizeM": 2.2,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "base",
+      "placementHint": "floor-standing at room centre (interior_heart board)",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Heart",
+          "habDonor": "SMS_Hab_Stroud_LivingSpace_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkHeart_Int",
+          "posM": [
+            0.0,
+            0.1,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_heart.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 20k (24k breaks the 65535-vert .mesh cap): cage + heart + root base read; thin cage strands are faceted.",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_heart_organ/snapshots/visual_int_scSpaceShark_heart_organ_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_heart_organ/snapshots/installed_int_scSpaceShark_heart_organ_sheet.png",
+      "dimensionsM": [
+        1.762,
+        1.798,
+        2.272
+      ],
+      "tris": 20911,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_heart_organ_trellis_ref.png",
+      "refPrompt": "a biomechanical heart organ sculpture: a large round heart sphere wrapped in a cage of thick curved ribs and tubular arteries, the arteries curling down into a heavy rounded root pedestal base, alien living spaceship organ, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4101
+    },
+    {
+      "stem": "int_scSpaceShark_brood_cluster",
+      "job": "scSpaceShark_brood_cluster",
+      "room": "Arc_GBFM_Hab_SpaceShark_Brood",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_rough.dds"
+      ],
+      "sizeM": 1.5,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "base",
+      "placementHint": "floor corner beside the bunks (interior_brood board)",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Brood",
+          "habDonor": "SMS_Hab_Stroud_BerthingAll_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkBrood_Int",
+          "posM": [
+            0.95,
+            -2.9,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_brood.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "WEAK 20k: 5 eggs on roots read, but egg shells show chips/slivers that the TRELLIS GLB did not have (decimation through overlapping shells).",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_brood_cluster/snapshots/visual_int_scSpaceShark_brood_cluster_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_brood_cluster/snapshots/installed_int_scSpaceShark_brood_cluster_sheet.png",
+      "dimensionsM": [
+        1.467,
+        1.246,
+        1.54
+      ],
+      "tris": 20991,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_brood_cluster_trellis_ref.png",
+      "refPrompt": "a cluster of five large elongated shark egg cases, smooth spiral-ridged leathery eggs standing upright, fused together at the bottom on a low fleshy root mound base, alien biomechanical nest sculpture, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4102
+    },
+    {
+      "stem": "int_scSpaceShark_pilot_organ",
+      "job": "scSpaceShark_pilot_organ",
+      "room": "Arc_GBFM_Hab_SpaceShark_Nexus",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_pilot_organ_rough.dds"
+      ],
+      "sizeM": 1.4,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "base",
+      "placementHint": "floor-standing against the fore wall (interior_cockpit board)",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Nexus",
+          "habDonor": "SMS_Hab_Stroud_Storage_1L1W1H_B",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkNexus_Int",
+          "posM": [
+            -1.05,
+            0.5,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            90.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_nexus.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k, 3rd reference (1st robot bust, 2nd creature face): brain-dome organ on root legs; cortex folds smoothed away. A neural organ more than a console.",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_pilot_organ/snapshots/visual_int_scSpaceShark_pilot_organ_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_pilot_organ/snapshots/installed_int_scSpaceShark_pilot_organ_sheet.png",
+      "dimensionsM": [
+        1.298,
+        1.422,
+        1.427
+      ],
+      "tris": 16940,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_pilot_organ_trellis_ref.png",
+      "refPrompt": "a waist-high organic pedestal console standing on the floor: a thick fleshy stem of twisted muscle fibre widening into a broad rooted base, topped by a smooth rounded dome of folded brain-like tissue, two short curved ribbed bone lobes at the sides like armrests, symmetrical, furniture-like sculpture, no face, no eyes, no head, no hands, no creature, no screens, no robot, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4123
+    },
+    {
+      "stem": "int_scSpaceShark_wall_rib",
+      "job": "scSpaceShark_wall_rib",
+      "room": "Arc_GBFM_Hab_SpaceShark_*",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_wall_rib_rough.dds"
+      ],
+      "sizeM": 2.3,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "base",
+      "placementHint": "pairs against the side walls, flush to wall",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Heart",
+          "habDonor": "SMS_Hab_Stroud_LivingSpace_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkHeart_Int",
+          "posM": [
+            -1.75,
+            2.35,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_heart.json"
+        },
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Heart",
+          "habDonor": "SMS_Hab_Stroud_LivingSpace_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkHeart_Int",
+          "posM": [
+            1.75,
+            -2.35,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_heart.json"
+        },
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Nexus",
+          "habDonor": "SMS_Hab_Stroud_Storage_1L1W1H_B",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkNexus_Int",
+          "posM": [
+            1.6,
+            0.5,
+            -1.2
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "scale": 0.95,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_nexus.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k: bone arch reads (ref gave a full arch, not one crescent rib); spans Y.",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_wall_rib/snapshots/visual_int_scSpaceShark_wall_rib_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_wall_rib/snapshots/installed_int_scSpaceShark_wall_rib_sheet.png",
+      "dimensionsM": [
+        0.571,
+        1.792,
+        2.365
+      ],
+      "tris": 16998,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_wall_rib_trellis_ref.png",
+      "refPrompt": "a single tall curved rib bone arch segment, a thick organic biomechanical rib with sinew strands and a vertebra-like knuckle at the base, standing upright, gently curved like a crescent, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4104
+    },
+    {
+      "stem": "int_scSpaceShark_ceiling_vein",
+      "job": "scSpaceShark_ceiling_vein",
+      "room": "Arc_GBFM_Hab_SpaceShark_*",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_ceiling_vein_rough.dds"
+      ],
+      "sizeM": 2.4,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "center",
+      "placementHint": "hung under the ceiling along the room axis",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Heart",
+          "habDonor": "SMS_Hab_Stroud_LivingSpace_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkHeart_Int",
+          "posM": [
+            0.0,
+            -2.1,
+            1.1
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_heart.json"
+        },
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Brood",
+          "habDonor": "SMS_Hab_Stroud_BerthingAll_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkBrood_Int",
+          "posM": [
+            0.0,
+            3.4,
+            1.1
+          ],
+          "rotDeg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": null,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_brood.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k: braided tendon 2.4 m along Y; ends are cut flat (ref ran off frame), one end open.",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_ceiling_vein/snapshots/visual_int_scSpaceShark_ceiling_vein_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_ceiling_vein/snapshots/installed_int_scSpaceShark_ceiling_vein_sheet.png",
+      "dimensionsM": [
+        0.29,
+        2.397,
+        0.367
+      ],
+      "tris": 16919,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_ceiling_vein_trellis_ref.png",
+      "refPrompt": "panoramic side view of a long horizontal gnarled organic root branch lying flat, made of thick dark braided tendons and veins twisted along its length, tapering frayed root ends at left and right, the whole object spans the full width of the image, not coiled, not a ball, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4125
+    },
+    {
+      "stem": "int_scSpaceShark_gill_pad",
+      "job": "scSpaceShark_gill_pad",
+      "room": "Arc_GBFM_Hab_SpaceShark_*",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scSpaceShark_gill_pad_rough.dds"
+      ],
+      "sizeM": 1.8,
+      "sizeNote": "widest axis in metres (export-fx --diameter)",
+      "anchor": "center",
+      "placementHint": "on a bare wall, flush, centre ~1.3 m above floor",
+      "placements": [
+        {
+          "hab": "Arc_GBFM_Hab_SpaceShark_Brood",
+          "habDonor": "SMS_Hab_Stroud_BerthingAll_2L1W1H_A",
+          "packIn": "Arc_ShipPI_SMOD_Hab_SpaceSharkBrood_Int",
+          "posM": [
+            0.0,
+            0.3,
+            1.2000000000000002
+          ],
+          "rotDeg": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "modbotLayout": "SFCoreFixes/tools/modbot/layouts/spaceshark_brood.json"
+        }
+      ],
+      "status": "staged",
+      "stagedNifExists": true,
+      "review": "OK 16k: fleshy ring with gill slats; slats stick out the back (ceiling side); 0.8 m deep, placed at 0.8 scale.",
+      "snapshot": "SFMAG/dist/jobs/scSpaceShark_gill_pad/snapshots/visual_int_scSpaceShark_gill_pad_sheet.png",
+      "snapshotNote": "visual mesh only; pipelineSnapshot also draws the collision_* hull",
+      "pipelineSnapshot": "SFMAG/dist/jobs/scSpaceShark_gill_pad/snapshots/installed_int_scSpaceShark_gill_pad_sheet.png",
+      "dimensionsM": [
+        1.83,
+        0.815,
+        1.852
+      ],
+      "tris": 17086,
+      "reference": "ArcaneConduit/assets/Transcendence/Concepts/scSpaceShark_gill_pad_trellis_ref.png",
+      "refPrompt": "a thick oval organic wall panel slab with five deep curved shark gill slits across it and a raised fleshy rim, biomechanical relief sculpture, front three-quarter view, single isolated object, centered, full object in frame, studio product render, three-quarter view from slightly above, plain flat light grey background, soft even lighting, hard clean silhouette, matte surface, dark gunmetal blue-grey biometal flesh with faint teal veins",
+      "refSeed": 4106
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "scLeviathanBase",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\scLeviathanBase.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scLeviathanBase.glb",
+  "preset": {
+    "resolution": 1024,
+    "steps": 28,
+    "guidance_scale": 8.0,
+    "mesh_simplify": 120,
+    "texture_size": 1024
+  },
+  "bytes": 8425632,
+  "consumers": [
+    "Transcendence: Blender 120-facing spritesheet (2.5D)",
+    "Starfield ArcaneConduit: in-game mesh (this GLB)"
+  ],
+  "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\leviathan_nova_drift_concept.png",
+  "starfield": {
+    "stem": "hull_scLeviathanBase",
+    "nif": "Meshes/ArcaneConduit/hull_scLeviathanBase.nif",
+    "material": "Materials/ArcaneConduit/hull_scLeviathanBase.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scLeviathanBase_color.dds",
+      "Textures/ArcaneConduit/hull_scLeviathanBase_normal.dds",
+      "Textures/ArcaneConduit/hull_scLeviathanBase_rough.dds"
+    ],
+    "diameter": 30.0
+  }
+}

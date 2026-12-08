@@ -1,0 +1,29 @@
+{
+  "purpose": "Nova Drift option \u2014 living weapons / shields / mods only",
+  "option": "nova_drift_living_weapons",
+  "concepts": {
+    "lwFireModule": "References/nova_drift_blaster_weapon.png",
+    "lwBlasterChamber": "References/nova_drift_blaster_weapon.png",
+    "ptLivingBlaster": "References/nova_drift_blaster_weapon.png",
+    "lwTorrentChamber": "References/nova_drift_torrent_weapon.png",
+    "ptLivingTorrent": "References/nova_drift_torrent_weapon.png",
+    "lwThermalLanceModule": "References/nova_drift_thermal_lance_weapon.png",
+    "ptLivingThermalSpark": "References/nova_drift_thermal_lance_closeup.png",
+    "lwRailgunModule": "References/nova_drift_railgun_weapon.png",
+    "ptLivingRailgun": "References/nova_drift_railgun_trail.png",
+    "ptLivingRailShrapnel": "References/nova_drift_railgun_muzzle.png",
+    "lwSiphonShieldModule": "References/nova_drift_siphon_shield.png",
+    "lwBladeChamber": "References/nova_drift_blade_weapon.png",
+    "lwBladeModule": "References/nova_drift_blade_weapon.png",
+    "lwSwordChamber": "References/nova_drift_sword_weapon.png",
+    "lwSwordModule": "References/nova_drift_sword_weapon.png",
+    "ptLivingBlade": "References/nova_drift_blade_weapon.png",
+    "ptLivingSword": "References/nova_drift_sword_weapon.png",
+    "lwDartChamber": "References/nova_drift_dart_weapon_3d.png",
+    "ptLivingDart": "References/nova_drift_dart_weapon_3d.png",
+    "lwFlakChamber": "References/nova_drift_flak_weapon_3d.png",
+    "lwPulseChamber": "References/nova_drift_pulse_weapon_3d.png",
+    "lwVortexChamber": "References/nova_drift_vortex_weapon_3d.png",
+    "lwHaloShield": "References/nova_drift_halo_shield_3d.png"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceSharkDrone",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkDrone.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkDrone.glb",
+  "bytes": 7478868,
+  "starfield": {
+    "stem": "hull_scSpaceSharkDrone",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkDrone.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceSharkDrone.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceSharkDrone_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkDrone_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkDrone_rough.dds"
+    ],
+    "diameter": 4.0,
+    "installedUtc": "2026-09-01T05:12:10.006493+00:00"
+  }
+}

@@ -1,0 +1,1285 @@
+{
+  "meta": {
+    "title": "Conduit spell-reactor part mutations",
+    "rule": "Weapon parts ADD effects and multipliers the spell grid does not implement (pierce\u00d7, size, health, heat economy, cell siphon, bore throttle, byproduct path). They never convert the weave into another spell (no portals, clusters, summons, liquid behavior, school fusion). Projectile type and spell mods stay on the grid. No part is flat +damage. Costs compound. If a combo has no downside, it does not ship.",
+    "heat": "Caster mag shots use [CasterMags] heat, separate from fusion [Overheat].",
+    "corruption": "Corrupted weave plates seat a CorruptionID into the compile. Every corruption has Mk I\u2013V plates. Mk N needs Lattice Mk N bay or deeper (Weave Bay = Mk I). Tempting upside, always paired with instability / heat. Optional chaos \u2014 never mandatory. Mutates MaterialID response and spell-mod behavior; does not replace the grid's spell identity."
+  },
+  "corruption_types": [
+    {
+      "id": "fractured",
+      "name": "Fractured",
+      "feel": "Cracked node; leaks arcane matter",
+      "upside": "+magnitude; projectiles split into micro-projectiles; liquids fragment harder",
+      "downside": "High instability on split; summons brittle (high damage, low HP)"
+    },
+    {
+      "id": "parasitic",
+      "name": "Parasitic",
+      "feel": "Drains adjacent grid nodes",
+      "upside": "Node steals magnitude from neighbors; arcane leech on projectiles; summons siphon",
+      "downside": "Adjacent nodes weaken; constant essence tax while held"
+    },
+    {
+      "id": "chaotic",
+      "name": "Chaotic",
+      "feel": "Flickers between states",
+      "upside": "School flicker; size/speed variance; storm pulses wild",
+      "downside": "Unreliable identity; summons morph mid-fight; hard to tune"
+    },
+    {
+      "id": "inverted",
+      "name": "Inverted",
+      "feel": "Reverses normal mod polarity",
+      "upside": "Growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "downside": "Breaks expected combos; summons swap tank/DPS roles"
+    },
+    {
+      "id": "overclocked",
+      "name": "Overclocked",
+      "feel": "Runs too hot",
+      "upside": "Faster compile / cast cadence; +magnitude",
+      "downside": "Steep instability; projectiles overcharge and cook early; summons decay fast"
+    },
+    {
+      "id": "void_touched",
+      "name": "Void-Touched",
+      "feel": "Partially consumed by void matter",
+      "upside": "Void tint; space distortion; blink summons; instability\u2192void pulses",
+      "downside": "Phase stutter; liquid droplets teleport off-aim"
+    },
+    {
+      "id": "rift_scarred",
+      "name": "Rift-Scarred",
+      "feel": "Micro-rifts inside the plate",
+      "upside": "Rift trails; rift-shard mesh split; storm tears; disruption",
+      "downside": "High instability can random-teleport the caster or bolt"
+    },
+    {
+      "id": "metallic",
+      "name": "Metallic",
+      "feel": "Infused with metal",
+      "upside": "Magnetic affinity; chain-link; armored summons; pulls metal inward",
+      "downside": "Heavier spin-up; non-metal materials feel sluggish"
+    },
+    {
+      "id": "frostbite",
+      "name": "Frostbite",
+      "feel": "Frozen and brittle",
+      "upside": "Frost tint; freeze-then-shatter; crystallize liquids; freeze aura summons",
+      "downside": "Instability frost-bursts can catch the wrap; slow RPM feel"
+    },
+    {
+      "id": "plasma_warped",
+      "name": "Plasma-Warped",
+      "feel": "Partially plasma",
+      "upside": "Plasma tint; plasma threads; ionize liquids; arc-burst instability",
+      "downside": "Bright muzzle tell; sear while hot; high heat per mag shot"
+    }
+  ],
+  "rods": [
+    {
+      "id": "aether",
+      "name": "Aether Rods",
+      "visual": "Blue-white",
+      "mutates": "Adds stable clockwise turbine spin \u2014 fewer lockups on whatever the grid fires",
+      "cost": "Slower RPM; chaos/storm mag wafers feed poorly (mismatch heat)",
+      "forbids": []
+    },
+    {
+      "id": "instability",
+      "name": "Instability Rods",
+      "visual": "Red cracks",
+      "mutates": "Adds counterclockwise wild spin \u2014 higher lockup / sear while hot (gun chaos, not school fusion)",
+      "cost": "Lockup chance up; sear while hot",
+      "forbids": []
+    },
+    {
+      "id": "material",
+      "name": "Material Rods",
+      "visual": "Color of MaterialID",
+      "mutates": "Adds MaterialID tint to the chamber path \u2014 mismatch metering for the mag feed",
+      "cost": "Off-material mag = mismatch heat tax",
+      "forbids": []
+    },
+    {
+      "id": "pulse",
+      "name": "Pulse Rods",
+      "visual": "Flickering",
+      "mutates": "Adds a mechanical afterpulse \u2014 second chamber dump on the same trigger (extra heat tick, not a second spell)",
+      "cost": "Second heat tick this shot",
+      "forbids": []
+    },
+    {
+      "id": "conduit",
+      "name": "Conduit Rods",
+      "visual": "Metallic",
+      "mutates": "Adds pierce \u00d71.35 and range \u00d71.2 to whatever the grid fires",
+      "cost": "Liquid / field / creature weaves starve in this turbine",
+      "forbids": [
+        "field",
+        "creature",
+        "liquid"
+      ],
+      "projectile_pierce": 1.35,
+      "projectile_range": 1.2
+    },
+    {
+      "id": "silence",
+      "name": "Silence Rods",
+      "visual": "Matte grey, slow glow",
+      "mutates": "Adds quiet turbine spin \u2014 damps gun tell (vent hiss / rod whine)",
+      "cost": "Mechanical afterpulse (Pulse) feeds poorly; slower RPM",
+      "forbids": []
+    },
+    {
+      "id": "harvest",
+      "name": "Harvest Rods",
+      "visual": "Amber siphon veins",
+      "mutates": "Adds a cell siphon \u2014 crumb of essence from hits returns to the energy cell (gun economy, not a lifesteal spell)",
+      "cost": "Slower RPM; sear if the cell is empty when the crumb returns",
+      "forbids": []
+    },
+    {
+      "id": "braid",
+      "name": "Braid Rods",
+      "visual": "Twinned feed channels",
+      "mutates": "Adds dual mag-feed channels into the turbine (hardware feed, not school fusion on the projectile)",
+      "cost": "Mismatch heat unless the mag can feed both channels",
+      "forbids": []
+    }
+  ],
+  "barrels": [
+    {
+      "id": "iris_ports",
+      "name": "Iris Ports",
+      "mutates": "Adds mid-chamber iris vents \u2014 louder forward byproduct dump on fire (gun venting, not a spell)",
+      "cost": "Extra heat dump per shot; lockup if ports jam open or reverse (unsafe backblast trip)",
+      "forbids": []
+    },
+    {
+      "id": "wide_chamber",
+      "name": "Wide Chamber",
+      "mutates": "Adds size \u00d71.45 and health \u00d71.5 to whatever the grid fires",
+      "cost": "Longer charge; +heat per mag shot \u2014 thin weaves feel mushy through the bore",
+      "forbids": [],
+      "projectile_size": 1.45,
+      "projectile_health": 1.5
+    },
+    {
+      "id": "hex_prism",
+      "name": "Hex Prism",
+      "mutates": "Adds hex shell facets \u2014 health \u00d71.25 on whatever the grid fires (does not split into extra projectiles)",
+      "cost": "Heat billed for the full faceted shell",
+      "forbids": [],
+      "projectile_health": 1.25
+    },
+    {
+      "id": "narrow_lance",
+      "name": "Narrow Lance",
+      "mutates": "Adds size \u00d70.55 to whatever the grid fires (harder to intercept / thrash)",
+      "cost": "Damage \u00d70.65 \u2014 small size is the upside, so hit power pays for it",
+      "forbids": [],
+      "projectile_size": 0.55,
+      "projectile_damage": 0.65
+    },
+    {
+      "id": "deep_well",
+      "name": "Deep Well",
+      "mutates": "Adds a pre-charge well \u2014 hold a chambered dump so the next shot skips spin-up",
+      "cost": "Early fire lockup; holding the well cooks heat",
+      "forbids": []
+    },
+    {
+      "id": "echo_helix",
+      "name": "Echo Helix",
+      "mutates": "Adds a delayed second heat tick (chamber resonance) without firing a second weave",
+      "cost": "Longer charge; +heat; early re-fire can lock the bore",
+      "forbids": []
+    },
+    {
+      "id": "ferro_rail",
+      "name": "Ferro Rail",
+      "mutates": "Adds pierce \u00d71.2 and health \u00d71.15 to whatever the grid fires",
+      "cost": "Liquid weaves starve in a railed bore",
+      "forbids": [
+        "liquid"
+      ],
+      "projectile_pierce": 1.2,
+      "projectile_health": 1.15
+    },
+    {
+      "id": "venturi_throat",
+      "name": "Venturi Throat",
+      "mutates": "Adds range \u00d71.35 to whatever the grid fires",
+      "cost": "Projectile health \u00d70.8 (thinner shell at speed)",
+      "forbids": [],
+      "projectile_range": 1.35,
+      "projectile_health": 0.8
+    }
+  ],
+  "focus": [
+    {
+      "id": "gate",
+      "name": "Gate Cap",
+      "mutates": "Hardware throttle \u2014 how long the bore iris stays open each mag shot",
+      "cost": "Slower RPM feel; Pulse afterpulse timing breaks; Index Latch + Gate stacks into molasses",
+      "forbids": []
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror Cap",
+      "mutates": "Recycles unused byproduct back into the chamber for the next shot",
+      "cost": "Lockup chance; +heat if Iris Ports are also dumping",
+      "forbids": []
+    },
+    {
+      "id": "null",
+      "name": "Null Cap",
+      "mutates": "Damps the gun's muzzle tell (vent light / byproduct hiss) \u2014 not the weave",
+      "cost": "Harder to read chamber state; Hush Rail stacks quiet but heat still lingers",
+      "forbids": []
+    },
+    {
+      "id": "check_valve",
+      "name": "Check-Valve Cap",
+      "mutates": "Blocks reverse byproduct into the chamber (operator-safe seal)",
+      "cost": "Slower forward dump; +heat if Iris Ports need a fast dump and the valve lags",
+      "forbids": []
+    },
+    {
+      "id": "vent_flare",
+      "name": "Vent-Flare Cap",
+      "mutates": "Louder forward byproduct dump at the tip (stacks with barrel vents)",
+      "cost": "+heat per mag shot; brighter muzzle tell \u2014 easier for thrash to find you",
+      "forbids": []
+    },
+    {
+      "id": "heat_cap",
+      "name": "Heat-Sink Cap",
+      "mutates": "Soaks muzzle heat into the wrap instead of the cell bay",
+      "cost": "Wrap sear while hot; Heat-Channel Spine + Heat-Sink fights over where heat goes",
+      "forbids": []
+    },
+    {
+      "id": "baffle",
+      "name": "Baffle Cap",
+      "mutates": "Multi-stage muffler on the byproduct path",
+      "cost": "Slight charge delay; lockup if baffles clog; Null + Baffle is redundant quiet",
+      "forbids": []
+    }
+  ],
+  "weave": [
+    {
+      "id": "mk1_plate",
+      "name": "Mk I Weave Plate",
+      "tier": "mk1",
+      "mutates": "Seats the compile layout (few occupied nodes)",
+      "cost": "Mk I bay only \u2014 denser plates need deeper lattice",
+      "forbids": [],
+      "default_obts": true
+    },
+    {
+      "id": "mk2_plate",
+      "name": "Mk II Weave Plate",
+      "tier": "mk2",
+      "mutates": "Denser compile layout \u2014 more occupied nodes",
+      "cost": "Needs Mk II Lattice Bay or deeper",
+      "forbids": [
+        "weave_bay"
+      ]
+    },
+    {
+      "id": "mk3_plate",
+      "name": "Mk III Weave Plate",
+      "tier": "mk3",
+      "mutates": "Dense compile \u2014 many occupied nodes, tighter cross-talk",
+      "cost": "Needs Mk III Lattice Bay or deeper",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ]
+    },
+    {
+      "id": "mk4_plate",
+      "name": "Mk IV Weave Plate",
+      "tier": "mk4",
+      "mutates": "Very dense compile \u2014 near-full grid occupancy",
+      "cost": "Needs Mk IV Lattice Bay or deeper; heavy spin-up",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ]
+    },
+    {
+      "id": "mk5_plate",
+      "name": "Mk V Weave Plate",
+      "tier": "mk5",
+      "mutates": "Maximum density compile \u2014 full lattice saturation",
+      "cost": "Needs Mk V Lattice Bay; heaviest spin-up / heat if dumping",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ]
+    },
+    {
+      "id": "filter_plate",
+      "name": "Filter Plate",
+      "tier": "mk1",
+      "mutates": "Strips school-mismatch heat from the mag path before it hits the rods",
+      "cost": "Magnitude tax on every shot (cleaner heat, weaker weave)",
+      "forbids": []
+    },
+    {
+      "id": "echo_plate",
+      "name": "Echo Plate",
+      "tier": "mk1",
+      "mutates": "Caches the last compile for a fast re-fire of the same layout",
+      "cost": "+heat per mag shot; Instability rods corrupt the cache",
+      "forbids": [
+        "instability"
+      ]
+    },
+    {
+      "id": "lattice_shunt",
+      "name": "Lattice Shunt Plate",
+      "tier": "mk1",
+      "mutates": "Routes spare grid nodes into the Open Socket mutation collar",
+      "cost": "Useless without Open Socket; with it, heat multiplier still applies",
+      "forbids": []
+    },
+    {
+      "id": "fractured_mk1",
+      "name": "Fractured Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "fractured",
+      "mutates": "Whole-spell: +magnitude; micro-split bolts; liquids fragment; brittle summons",
+      "cost": "Instability on split; glass-cannon summons",
+      "forbids": [],
+      "instability_add": 0.35,
+      "heat_add": 0.5
+    },
+    {
+      "id": "fractured_mk2",
+      "name": "Fractured Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "fractured",
+      "mutates": "Mk II denser warp: +magnitude; micro-split bolts; liquids fragment; brittle summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Instability on split; glass-cannon summons (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.42,
+      "heat_add": 0.6
+    },
+    {
+      "id": "fractured_mk3",
+      "name": "Fractured Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "fractured",
+      "mutates": "Mk III denser warp: +magnitude; micro-split bolts; liquids fragment; brittle summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Instability on split; glass-cannon summons (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.49,
+      "heat_add": 0.7
+    },
+    {
+      "id": "fractured_mk4",
+      "name": "Fractured Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "fractured",
+      "mutates": "Mk IV denser warp: +magnitude; micro-split bolts; liquids fragment; brittle summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Instability on split; glass-cannon summons (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.56,
+      "heat_add": 0.8
+    },
+    {
+      "id": "fractured_mk5",
+      "name": "Fractured Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "fractured",
+      "mutates": "Mk V denser warp: +magnitude; micro-split bolts; liquids fragment; brittle summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Instability on split; glass-cannon summons (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.63,
+      "heat_add": 0.9
+    },
+    {
+      "id": "parasitic_mk1",
+      "name": "Parasitic Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "parasitic",
+      "mutates": "Whole-spell: Steals magnitude from neighbors; leech bolts; siphon summons",
+      "cost": "Neighbors weaken; essence trickle while seated",
+      "forbids": [],
+      "instability_add": 0.15,
+      "heat_add": 0.25
+    },
+    {
+      "id": "parasitic_mk2",
+      "name": "Parasitic Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "parasitic",
+      "mutates": "Mk II denser warp: Steals magnitude from neighbors; leech bolts; siphon summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Neighbors weaken; essence trickle while seated (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.18,
+      "heat_add": 0.3
+    },
+    {
+      "id": "parasitic_mk3",
+      "name": "Parasitic Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "parasitic",
+      "mutates": "Mk III denser warp: Steals magnitude from neighbors; leech bolts; siphon summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Neighbors weaken; essence trickle while seated (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.21,
+      "heat_add": 0.35
+    },
+    {
+      "id": "parasitic_mk4",
+      "name": "Parasitic Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "parasitic",
+      "mutates": "Mk IV denser warp: Steals magnitude from neighbors; leech bolts; siphon summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Neighbors weaken; essence trickle while seated (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.24,
+      "heat_add": 0.4
+    },
+    {
+      "id": "parasitic_mk5",
+      "name": "Parasitic Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "parasitic",
+      "mutates": "Mk V denser warp: Steals magnitude from neighbors; leech bolts; siphon summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Neighbors weaken; essence trickle while seated (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.27,
+      "heat_add": 0.45
+    },
+    {
+      "id": "chaotic_mk1",
+      "name": "Chaotic Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "chaotic",
+      "mutates": "Whole-spell: School flicker; size/speed variance; morphing summons",
+      "cost": "Hard to tune; Silence rods fight the flicker",
+      "forbids": [
+        "rigid_keel"
+      ],
+      "instability_add": 0.3,
+      "heat_add": 0.5
+    },
+    {
+      "id": "chaotic_mk2",
+      "name": "Chaotic Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "chaotic",
+      "mutates": "Mk II denser warp: School flicker; size/speed variance; morphing summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Hard to tune; Silence rods fight the flicker (scaled)",
+      "forbids": [
+        "weave_bay",
+        "rigid_keel"
+      ],
+      "instability_add": 0.36,
+      "heat_add": 0.6
+    },
+    {
+      "id": "chaotic_mk3",
+      "name": "Chaotic Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "chaotic",
+      "mutates": "Mk III denser warp: School flicker; size/speed variance; morphing summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Hard to tune; Silence rods fight the flicker (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "rigid_keel"
+      ],
+      "instability_add": 0.42,
+      "heat_add": 0.7
+    },
+    {
+      "id": "chaotic_mk4",
+      "name": "Chaotic Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "chaotic",
+      "mutates": "Mk IV denser warp: School flicker; size/speed variance; morphing summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Hard to tune; Silence rods fight the flicker (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "rigid_keel"
+      ],
+      "instability_add": 0.48,
+      "heat_add": 0.8
+    },
+    {
+      "id": "chaotic_mk5",
+      "name": "Chaotic Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "chaotic",
+      "mutates": "Mk V denser warp: School flicker; size/speed variance; morphing summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Hard to tune; Silence rods fight the flicker (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4",
+        "rigid_keel"
+      ],
+      "instability_add": 0.54,
+      "heat_add": 0.9
+    },
+    {
+      "id": "inverted_mk1",
+      "name": "Inverted Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "inverted",
+      "mutates": "Whole-spell: Polarity flip: growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "cost": "Expected combos invert; Filter cannot clean a reversed feed",
+      "forbids": [],
+      "instability_add": 0.2,
+      "heat_add": 0.25
+    },
+    {
+      "id": "inverted_mk2",
+      "name": "Inverted Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "inverted",
+      "mutates": "Mk II denser warp: Polarity flip: growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "cost": "Needs Mk II Lattice Bay or deeper; Expected combos invert; Filter cannot clean a reversed feed (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.24,
+      "heat_add": 0.3
+    },
+    {
+      "id": "inverted_mk3",
+      "name": "Inverted Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "inverted",
+      "mutates": "Mk III denser warp: Polarity flip: growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "cost": "Needs Mk III Lattice Bay or deeper; Expected combos invert; Filter cannot clean a reversed feed (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.28,
+      "heat_add": 0.35
+    },
+    {
+      "id": "inverted_mk4",
+      "name": "Inverted Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "inverted",
+      "mutates": "Mk IV denser warp: Polarity flip: growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Expected combos invert; Filter cannot clean a reversed feed (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.32,
+      "heat_add": 0.4
+    },
+    {
+      "id": "inverted_mk5",
+      "name": "Inverted Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "inverted",
+      "mutates": "Mk V denser warp: Polarity flip: growth\u2194shrink, seek\u2194repel, fork\u2194merge, phase-in\u2194out",
+      "cost": "Needs Mk V Lattice Bay or deeper; Expected combos invert; Filter cannot clean a reversed feed (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.36,
+      "heat_add": 0.45
+    },
+    {
+      "id": "overclocked_mk1",
+      "name": "Overclocked Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "overclocked",
+      "mutates": "Whole-spell: Faster cadence; +magnitude; overcharge bolts; fast-decay summons",
+      "cost": "Steep instability; bolts cook early",
+      "forbids": [],
+      "instability_add": 0.5,
+      "heat_add": 1.0
+    },
+    {
+      "id": "overclocked_mk2",
+      "name": "Overclocked Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "overclocked",
+      "mutates": "Mk II denser warp: Faster cadence; +magnitude; overcharge bolts; fast-decay summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Steep instability; bolts cook early (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.6,
+      "heat_add": 1.2
+    },
+    {
+      "id": "overclocked_mk3",
+      "name": "Overclocked Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "overclocked",
+      "mutates": "Mk III denser warp: Faster cadence; +magnitude; overcharge bolts; fast-decay summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Steep instability; bolts cook early (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.7,
+      "heat_add": 1.4
+    },
+    {
+      "id": "overclocked_mk4",
+      "name": "Overclocked Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "overclocked",
+      "mutates": "Mk IV denser warp: Faster cadence; +magnitude; overcharge bolts; fast-decay summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Steep instability; bolts cook early (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.8,
+      "heat_add": 1.6
+    },
+    {
+      "id": "overclocked_mk5",
+      "name": "Overclocked Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "overclocked",
+      "mutates": "Mk V denser warp: Faster cadence; +magnitude; overcharge bolts; fast-decay summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Steep instability; bolts cook early (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.9,
+      "heat_add": 1.8
+    },
+    {
+      "id": "void_touched_mk1",
+      "name": "Void-Touched Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "void_touched",
+      "mutates": "Whole-spell: Void tint; space warp; blink summons; instability\u2192void pulses",
+      "cost": "Phase stutter; liquid teleport scatter",
+      "forbids": [],
+      "instability_add": 0.35,
+      "heat_add": 0.5
+    },
+    {
+      "id": "void_touched_mk2",
+      "name": "Void-Touched Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "void_touched",
+      "mutates": "Mk II denser warp: Void tint; space warp; blink summons; instability\u2192void pulses",
+      "cost": "Needs Mk II Lattice Bay or deeper; Phase stutter; liquid teleport scatter (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.42,
+      "heat_add": 0.6
+    },
+    {
+      "id": "void_touched_mk3",
+      "name": "Void-Touched Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "void_touched",
+      "mutates": "Mk III denser warp: Void tint; space warp; blink summons; instability\u2192void pulses",
+      "cost": "Needs Mk III Lattice Bay or deeper; Phase stutter; liquid teleport scatter (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.49,
+      "heat_add": 0.7
+    },
+    {
+      "id": "void_touched_mk4",
+      "name": "Void-Touched Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "void_touched",
+      "mutates": "Mk IV denser warp: Void tint; space warp; blink summons; instability\u2192void pulses",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Phase stutter; liquid teleport scatter (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.56,
+      "heat_add": 0.8
+    },
+    {
+      "id": "void_touched_mk5",
+      "name": "Void-Touched Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "void_touched",
+      "mutates": "Mk V denser warp: Void tint; space warp; blink summons; instability\u2192void pulses",
+      "cost": "Needs Mk V Lattice Bay or deeper; Phase stutter; liquid teleport scatter (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.63,
+      "heat_add": 0.9
+    },
+    {
+      "id": "rift_scarred_mk1",
+      "name": "Rift-Scarred Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "rift_scarred",
+      "mutates": "Whole-spell: Rift trails; rift shards; storm micro-tears; rift-bleed summons",
+      "cost": "Random teleport risk on bolt or caster",
+      "forbids": [],
+      "instability_add": 0.4,
+      "heat_add": 0.75
+    },
+    {
+      "id": "rift_scarred_mk2",
+      "name": "Rift-Scarred Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "rift_scarred",
+      "mutates": "Mk II denser warp: Rift trails; rift shards; storm micro-tears; rift-bleed summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Random teleport risk on bolt or caster (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.48,
+      "heat_add": 0.9
+    },
+    {
+      "id": "rift_scarred_mk3",
+      "name": "Rift-Scarred Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "rift_scarred",
+      "mutates": "Mk III denser warp: Rift trails; rift shards; storm micro-tears; rift-bleed summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Random teleport risk on bolt or caster (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.56,
+      "heat_add": 1.05
+    },
+    {
+      "id": "rift_scarred_mk4",
+      "name": "Rift-Scarred Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "rift_scarred",
+      "mutates": "Mk IV denser warp: Rift trails; rift shards; storm micro-tears; rift-bleed summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Random teleport risk on bolt or caster (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.64,
+      "heat_add": 1.2
+    },
+    {
+      "id": "rift_scarred_mk5",
+      "name": "Rift-Scarred Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "rift_scarred",
+      "mutates": "Mk V denser warp: Rift trails; rift shards; storm micro-tears; rift-bleed summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Random teleport risk on bolt or caster (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.72,
+      "heat_add": 1.35
+    },
+    {
+      "id": "metallic_mk1",
+      "name": "Metallic Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "metallic",
+      "mutates": "Whole-spell: Magnetic affinity; chain-link; armored summons; metal pull",
+      "cost": "Heavier spin-up; non-metal MaterialIDs sluggish",
+      "forbids": [],
+      "instability_add": 0.15,
+      "heat_add": 0.5
+    },
+    {
+      "id": "metallic_mk2",
+      "name": "Metallic Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "metallic",
+      "mutates": "Mk II denser warp: Magnetic affinity; chain-link; armored summons; metal pull",
+      "cost": "Needs Mk II Lattice Bay or deeper; Heavier spin-up; non-metal MaterialIDs sluggish (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.18,
+      "heat_add": 0.6
+    },
+    {
+      "id": "metallic_mk3",
+      "name": "Metallic Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "metallic",
+      "mutates": "Mk III denser warp: Magnetic affinity; chain-link; armored summons; metal pull",
+      "cost": "Needs Mk III Lattice Bay or deeper; Heavier spin-up; non-metal MaterialIDs sluggish (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.21,
+      "heat_add": 0.7
+    },
+    {
+      "id": "metallic_mk4",
+      "name": "Metallic Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "metallic",
+      "mutates": "Mk IV denser warp: Magnetic affinity; chain-link; armored summons; metal pull",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Heavier spin-up; non-metal MaterialIDs sluggish (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.24,
+      "heat_add": 0.8
+    },
+    {
+      "id": "metallic_mk5",
+      "name": "Metallic Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "metallic",
+      "mutates": "Mk V denser warp: Magnetic affinity; chain-link; armored summons; metal pull",
+      "cost": "Needs Mk V Lattice Bay or deeper; Heavier spin-up; non-metal MaterialIDs sluggish (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.27,
+      "heat_add": 0.9
+    },
+    {
+      "id": "frostbite_mk1",
+      "name": "Frostbite Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "frostbite",
+      "mutates": "Whole-spell: Frost tint; freeze-shatter; crystallize liquids; freeze-aura summons",
+      "cost": "Frost-burst wrap risk; slower RPM",
+      "forbids": [],
+      "instability_add": 0.25,
+      "heat_add": 0.25
+    },
+    {
+      "id": "frostbite_mk2",
+      "name": "Frostbite Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "frostbite",
+      "mutates": "Mk II denser warp: Frost tint; freeze-shatter; crystallize liquids; freeze-aura summons",
+      "cost": "Needs Mk II Lattice Bay or deeper; Frost-burst wrap risk; slower RPM (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.3,
+      "heat_add": 0.3
+    },
+    {
+      "id": "frostbite_mk3",
+      "name": "Frostbite Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "frostbite",
+      "mutates": "Mk III denser warp: Frost tint; freeze-shatter; crystallize liquids; freeze-aura summons",
+      "cost": "Needs Mk III Lattice Bay or deeper; Frost-burst wrap risk; slower RPM (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.35,
+      "heat_add": 0.35
+    },
+    {
+      "id": "frostbite_mk4",
+      "name": "Frostbite Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "frostbite",
+      "mutates": "Mk IV denser warp: Frost tint; freeze-shatter; crystallize liquids; freeze-aura summons",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Frost-burst wrap risk; slower RPM (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.4,
+      "heat_add": 0.4
+    },
+    {
+      "id": "frostbite_mk5",
+      "name": "Frostbite Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "frostbite",
+      "mutates": "Mk V denser warp: Frost tint; freeze-shatter; crystallize liquids; freeze-aura summons",
+      "cost": "Needs Mk V Lattice Bay or deeper; Frost-burst wrap risk; slower RPM (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.45,
+      "heat_add": 0.45
+    },
+    {
+      "id": "plasma_warped_mk1",
+      "name": "Plasma-Warped Plate (Mk I)",
+      "tier": "mk1",
+      "corruption": "plasma_warped",
+      "mutates": "Whole-spell: Plasma tint; threads; ionize liquids; arc-burst instability",
+      "cost": "Bright muzzle tell; sear while hot",
+      "forbids": [],
+      "instability_add": 0.3,
+      "heat_add": 1.0
+    },
+    {
+      "id": "plasma_warped_mk2",
+      "name": "Plasma-Warped Plate (Mk II)",
+      "tier": "mk2",
+      "corruption": "plasma_warped",
+      "mutates": "Mk II denser warp: Plasma tint; threads; ionize liquids; arc-burst instability",
+      "cost": "Needs Mk II Lattice Bay or deeper; Bright muzzle tell; sear while hot (scaled)",
+      "forbids": [
+        "weave_bay"
+      ],
+      "instability_add": 0.36,
+      "heat_add": 1.2
+    },
+    {
+      "id": "plasma_warped_mk3",
+      "name": "Plasma-Warped Plate (Mk III)",
+      "tier": "mk3",
+      "corruption": "plasma_warped",
+      "mutates": "Mk III denser warp: Plasma tint; threads; ionize liquids; arc-burst instability",
+      "cost": "Needs Mk III Lattice Bay or deeper; Bright muzzle tell; sear while hot (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2"
+      ],
+      "instability_add": 0.42,
+      "heat_add": 1.4
+    },
+    {
+      "id": "plasma_warped_mk4",
+      "name": "Plasma-Warped Plate (Mk IV)",
+      "tier": "mk4",
+      "corruption": "plasma_warped",
+      "mutates": "Mk IV denser warp: Plasma tint; threads; ionize liquids; arc-burst instability",
+      "cost": "Needs Mk IV Lattice Bay or deeper; Bright muzzle tell; sear while hot (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3"
+      ],
+      "instability_add": 0.48,
+      "heat_add": 1.6
+    },
+    {
+      "id": "plasma_warped_mk5",
+      "name": "Plasma-Warped Plate (Mk V)",
+      "tier": "mk5",
+      "corruption": "plasma_warped",
+      "mutates": "Mk V denser warp: Plasma tint; threads; ionize liquids; arc-burst instability",
+      "cost": "Needs Mk V Lattice Bay or deeper; Bright muzzle tell; sear while hot (scaled)",
+      "forbids": [
+        "weave_bay",
+        "lattice_mk2",
+        "lattice_mk3",
+        "lattice_mk4"
+      ],
+      "instability_add": 0.54,
+      "heat_add": 1.8
+    }
+  ],
+  "spine": [
+    {
+      "id": "weave_bay",
+      "name": "Weave Bay",
+      "visual": "Hex lattice bay (stock)",
+      "mutates": "Seats a swappable weave module (the grid as a part)",
+      "cost": "Mk-gated: a small bay rejects a denser plate",
+      "forbids": [],
+      "default_obts": true,
+      "bay_tier": 1
+    },
+    {
+      "id": "lattice_mk2",
+      "name": "Mk II Lattice Bay",
+      "visual": "Deeper hex bay, denser rail",
+      "mutates": "Accepts Mk II weave plates / denser occupied nodes",
+      "cost": "Heavier spin-up; +heat per mag shot",
+      "forbids": [],
+      "bay_tier": 2
+    },
+    {
+      "id": "lattice_mk3",
+      "name": "Mk III Lattice Bay",
+      "visual": "Deep hex bay, triple rail",
+      "mutates": "Accepts Mk III weave plates",
+      "cost": "Heavier spin-up; +heat; rejects shallow Mk I/II-only chassis tricks",
+      "forbids": [],
+      "bay_tier": 3
+    },
+    {
+      "id": "lattice_mk4",
+      "name": "Mk IV Lattice Bay",
+      "visual": "Very deep hex bay, quad rail",
+      "mutates": "Accepts Mk IV weave plates",
+      "cost": "Long spin-up; +heat; dense corruptions cook hard",
+      "forbids": [],
+      "bay_tier": 4
+    },
+    {
+      "id": "lattice_mk5",
+      "name": "Mk V Lattice Bay",
+      "visual": "Maximum-depth hex bay, saturated rail",
+      "mutates": "Accepts Mk V weave plates \u2014 full lattice saturation",
+      "cost": "Longest spin-up; highest bay heat tax",
+      "forbids": [],
+      "bay_tier": 5
+    },
+    {
+      "id": "open_socket",
+      "name": "Open Socket",
+      "visual": "Exposed mutation collar",
+      "mutates": "Extra mutation socket for grip/cell/rod cross-talk",
+      "cost": "Heat multiplier on every mag shot",
+      "forbids": []
+    },
+    {
+      "id": "heat_channel",
+      "name": "Heat-Channel Spine",
+      "visual": "Vent channels along the keel",
+      "mutates": "Routes byproduct heat into the cell bay instead of the wrap",
+      "cost": "Cell runs hotter; Bleed Cell sears while held",
+      "forbids": []
+    },
+    {
+      "id": "rigid_keel",
+      "name": "Rigid Keel",
+      "visual": "Reinforced sealed rail",
+      "mutates": "Locks rod spin and compile layout \u2014 fewer jams",
+      "cost": "Cannot seat Instability or Pulse rods",
+      "forbids": [
+        "instability",
+        "pulse"
+      ]
+    },
+    {
+      "id": "twin_bay",
+      "name": "Twin Bay",
+      "visual": "Split hex bay, dual plate rails",
+      "mutates": "Seats a dual compile path (two thin layouts share the bay)",
+      "cost": "Heavier spin-up; +heat; Mk II dense plates still need lattice depth",
+      "forbids": []
+    },
+    {
+      "id": "hush_rail",
+      "name": "Hush Rail",
+      "visual": "Sealed acoustic keel",
+      "mutates": "Muffles byproduct vent tell; pairs with Silence rods / Null focus",
+      "cost": "Heat lingers in the cell bay (+heat); Iris Ports fight the hush",
+      "forbids": []
+    }
+  ],
+  "energy_cell": [
+    {
+      "id": "core_cell",
+      "name": "Core Cell",
+      "mutates": "Standard essence reservoir seated in the spine bay",
+      "cost": "Empty cell forces the grip to tap the caster harder",
+      "forbids": []
+    },
+    {
+      "id": "deep_cell",
+      "name": "Deep Cell",
+      "mutates": "Larger reservoir; slower drain from the user",
+      "cost": "Heavier; longer spin-up; more heat if you still dump mags",
+      "forbids": []
+    },
+    {
+      "id": "bleed_cell",
+      "name": "Bleed Cell",
+      "mutates": "Always siphons a trickle from the caster into the cell",
+      "cost": "Constant essence/O2 tax while held; sear if you also Live Veins",
+      "forbids": []
+    },
+    {
+      "id": "shunt_cell",
+      "name": "Shunt Cell",
+      "mutates": "Dumps excess essence as wrap heat instead of searing the palm",
+      "cost": "+heat per mag shot; Open Socket multiplies the dump",
+      "forbids": []
+    },
+    {
+      "id": "crystal_stack",
+      "name": "Crystal Stack",
+      "mutates": "Layered reservoir \u2014 holds a second charge behind the first",
+      "cost": "Much heavier; long spin-up; second charge still bills heat",
+      "forbids": []
+    },
+    {
+      "id": "dry_cell",
+      "name": "Dry Cell",
+      "mutates": "Hard cutoff \u2014 empty means click, no caster tap",
+      "cost": "Cannot seat Tap Collar; dry-fire never draws from the user",
+      "forbids": [
+        "tap_collar"
+      ]
+    }
+  ],
+  "grip": [
+    {
+      "id": "live_veins",
+      "name": "Live Veins",
+      "mutates": "Faster Aether draw from palm contacts into the energy cell",
+      "cost": "Sear while hot",
+      "forbids": []
+    },
+    {
+      "id": "tap_collar",
+      "name": "Tap Collar",
+      "mutates": "Wrist shunt pulls essence when the cell is low",
+      "cost": "Stamina/essence spike on empty-cell shots; lockup if you dry-fire the cell",
+      "forbids": []
+    },
+    {
+      "id": "needle_plate",
+      "name": "Needle Plate",
+      "mutates": "Palmar taps draw even when the cell is full (overcharge the rods)",
+      "cost": "User drain every shot; forbids Dampers",
+      "forbids": [
+        "dampers"
+      ]
+    },
+    {
+      "id": "dampers",
+      "name": "Dampers",
+      "mutates": "Fewer jams; gentler user tap",
+      "cost": "Lower RPM \u2014 slower fire cadence; cannot overcharge from the caster",
+      "forbids": []
+    },
+    {
+      "id": "brace_ring",
+      "name": "Brace Ring",
+      "mutates": "Support-hand brace steadies the loom \u2014 fewer lockups",
+      "cost": "Slower aim settle; feels like lower RPM when you snap targets",
+      "forbids": []
+    },
+    {
+      "id": "insulator",
+      "name": "Insulator Grip",
+      "mutates": "Blocks sear path from Live Veins / Bleed Cell into the palm",
+      "cost": "Slower Aether draw; cannot overcharge; forbids Live Veins",
+      "forbids": [
+        "live_veins"
+      ]
+    },
+    {
+      "id": "index_latch",
+      "name": "Index Latch",
+      "mutates": "Holds charge until trigger release (deliberate semi)",
+      "cost": "Pulse afterpulse timing breaks; cannot dump RPM",
+      "forbids": [
+        "pulse"
+      ]
+    }
+  ],
+  "mag": [
+    {
+      "id": "standard",
+      "name": "Caster Mag Cassette",
+      "mutates": "Stacked spell wafers; forward support hand",
+      "cost": "School mismatch is a heat tax, never a damage bonus",
+      "forbids": [],
+      "default_obts": true
+    },
+    {
+      "id": "school_match",
+      "name": "School-Match Cassette",
+      "mutates": "Wafers tuned to one MaterialID \u2014 cleaner feed into Material rods",
+      "cost": "Off-school weaves starve hard; mismatch tax if you swap schools mid-fight",
+      "forbids": []
+    },
+    {
+      "id": "dense_stack",
+      "name": "Dense Stack Cassette",
+      "mutates": "More wafers seated \u2014 longer before a support-hand reload",
+      "cost": "Heavier; +heat if you dump the whole stack without pausing",
+      "forbids": []
+    },
+    {
+      "id": "purge_clip",
+      "name": "Purge Clip",
+      "mutates": "Auto-vents chamber heat on reload",
+      "cost": "Smaller effective mag; reload animation is the vent (no silent top-off)",
+      "forbids": []
+    },
+    {
+      "id": "wild_deck",
+      "name": "Wild Deck",
+      "mutates": "Shuffled school wafers \u2014 chaos/storm triggers eat well",
+      "cost": "Mismatch heat tax on every shot; Material rods hate this",
+      "forbids": [
+        "material"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "line": "scHorn",
+  "family": "horn",
+  "ships": [
+    "scHornRam",
+    "scHornScythe"
+  ],
+  "kind": "interiorPropKit",
+  "note": "Solid freestanding STAT props for CK placement inside hab CELLs. Not walkable room shells. Staged under Build/Data only; no plugin records yet. sizeM = widest axis in metres (vanilla hab ~4 m wide, 3 m tall). anchor base: origin at floor contact; center: origin at mesh centre.",
+  "sourceBoards": [
+    "Interiors/scHorn_interior_cutaway.png"
+  ],
+  "rooms": [
+    {
+      "id": "nexus",
+      "name": "Crew Nexus",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_room_nexus.png",
+      "conceptExists": true
+    },
+    {
+      "id": "hiveforge",
+      "name": "Hive-Forge Chamber",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_room_hiveforge.png",
+      "conceptExists": true
+    },
+    {
+      "id": "command",
+      "name": "Command and Observation",
+      "concept": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_room_command.png",
+      "conceptExists": true
+    }
+  ],
+  "props": [
+    {
+      "stem": "int_scHorn_nexus_spire",
+      "job": "scHorn_int_nexus_spire",
+      "title": "Crew Nexus spire (heart)",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_nexus_spire.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_nexus_spire.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_nexus_spire_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_nexus_spire_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_nexus_spire_rough.dds"
+      ],
+      "sizeM": 2.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nexus",
+      "placement": "centre of chamber on its own dais",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_nexus_spire_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_nexus_spire/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_nexus_spire/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_nexus_spire/snapshots/export_sheet.png",
+        "installed_int_scHorn_nexus_spire": "SFMAG/dist/jobs/scHorn_int_nexus_spire/snapshots/installed_int_scHorn_nexus_spire_sheet.png"
+      },
+      "dimensionsM": [
+        0.996,
+        0.991,
+        2.626
+      ],
+      "tris": 7210,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: banded spire on round dais"
+      }
+    },
+    {
+      "stem": "int_scHorn_hive_forge",
+      "job": "scHorn_int_hive_forge",
+      "title": "Hive-Forge furnace organ",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_hive_forge.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_hive_forge.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_hive_forge_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_hive_forge_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_hive_forge_rough.dds"
+      ],
+      "sizeM": 1.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "hiveforge",
+      "placement": "against back wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_hive_forge_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_hive_forge/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_hive_forge/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_hive_forge/snapshots/export_sheet.png",
+        "installed_int_scHorn_hive_forge": "SFMAG/dist/jobs/scHorn_int_hive_forge/snapshots/installed_int_scHorn_hive_forge_sheet.png"
+      },
+      "dimensionsM": [
+        1.289,
+        1.267,
+        1.655
+      ],
+      "tris": 7076,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "ok",
+        "notes": "ok: domed furnace with front mouth; back side is smooth"
+      }
+    },
+    {
+      "stem": "int_scHorn_command_node",
+      "job": "scHorn_int_command_node",
+      "title": "Command node console",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_command_node.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_command_node.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_command_node_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_command_node_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_command_node_rough.dds"
+      ],
+      "sizeM": 1.4,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "command",
+      "placement": "under the viewport facing forward",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_command_node_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_command_node/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_command_node/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_command_node/snapshots/export_sheet.png",
+        "installed_int_scHorn_command_node": "SFMAG/dist/jobs/scHorn_int_command_node/snapshots/installed_int_scHorn_command_node_sheet.png"
+      },
+      "dimensionsM": [
+        0.964,
+        0.976,
+        1.423
+      ],
+      "tris": 6985,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: tapered pedestal with two horns"
+      }
+    },
+    {
+      "stem": "int_scHorn_rib_arch",
+      "job": "scHorn_int_rib_arch",
+      "title": "Rib arch",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_rib_arch.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_rib_arch.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_rib_arch_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_rib_arch_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_rib_arch_rough.dds"
+      ],
+      "sizeM": 3.6,
+      "sizeAxis": "widest axis",
+      "anchor": "base",
+      "room": "nexus",
+      "placement": "doorways and corridor rhythm, spans hab width",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_rib_arch_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_rib_arch/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_rib_arch/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_rib_arch/snapshots/export_sheet.png",
+        "installed_int_scHorn_rib_arch": "SFMAG/dist/jobs/scHorn_int_rib_arch/snapshots/installed_int_scHorn_rib_arch_sheet.png"
+      },
+      "dimensionsM": [
+        2.232,
+        0.852,
+        3.778
+      ],
+      "tris": 7002,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good: walk-through arch on two pillars"
+      }
+    },
+    {
+      "stem": "int_scHorn_wall_membrane",
+      "job": "scHorn_int_wall_membrane",
+      "title": "Wall membrane panel",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_wall_membrane.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_wall_membrane.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_wall_membrane_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_wall_membrane_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_wall_membrane_rough.dds"
+      ],
+      "sizeM": 2.0,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "hiveforge",
+      "placement": "flush on wall",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_wall_membrane_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_wall_membrane/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_wall_membrane/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_wall_membrane/snapshots/export_sheet.png",
+        "installed_int_scHorn_wall_membrane": "SFMAG/dist/jobs/scHorn_int_wall_membrane/snapshots/installed_int_scHorn_wall_membrane_sheet.png"
+      },
+      "dimensionsM": [
+        1.996,
+        0.203,
+        2.053
+      ],
+      "tris": 6956,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 6 + upright fix): TRELLIS laid it flat; rotated +90 X in Blender before prep"
+      }
+    },
+    {
+      "stem": "int_scHorn_ceiling_tendril",
+      "job": "scHorn_int_ceiling_tendril",
+      "title": "Ceiling tendril cluster",
+      "nif": "Meshes/ArcaneConduit/Interiors/int_scHorn_ceiling_tendril.nif",
+      "material": "Materials/ArcaneConduit/Interiors/int_scHorn_ceiling_tendril.mat",
+      "textures": [
+        "Textures/ArcaneConduit/Interiors/int_scHorn_ceiling_tendril_color.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_ceiling_tendril_normal.dds",
+        "Textures/ArcaneConduit/Interiors/int_scHorn_ceiling_tendril_rough.dds"
+      ],
+      "sizeM": 1.2,
+      "sizeAxis": "widest axis",
+      "anchor": "center",
+      "room": "command",
+      "placement": "hang from ceiling",
+      "reference": "ArcaneConduit/assets/Transcendence/Interiors/scHorn_int_ceiling_tendril_ref.png",
+      "snapshots": {
+        "generated": "SFMAG/dist/jobs/scHorn_int_ceiling_tendril/snapshots/generated_sheet.png",
+        "prep": "SFMAG/dist/jobs/scHorn_int_ceiling_tendril/snapshots/prep_sheet.png",
+        "export": "SFMAG/dist/jobs/scHorn_int_ceiling_tendril/snapshots/export_sheet.png",
+        "installed_int_scHorn_ceiling_tendril": "SFMAG/dist/jobs/scHorn_int_ceiling_tendril/snapshots/installed_int_scHorn_ceiling_tendril_sheet.png"
+      },
+      "dimensionsM": [
+        1.221,
+        1.206,
+        1.181
+      ],
+      "tris": 16991,
+      "dimensionsFrom": "export",
+      "staged": {
+        "nif": true,
+        "material": true,
+        "textures": true
+      },
+      "status": "staged",
+      "review": {
+        "date": "2026-11-12",
+        "verdict": "good",
+        "notes": "good (redo 6): drooping chandelier cluster, 16k tris"
+      }
+    }
+  ],
+  "updatedUtc": "2026-11-12T08:49:07.891354+00:00",
+  "tool": "SFMAG/tools/batch_misc_interiors.py"
+}

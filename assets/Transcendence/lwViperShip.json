@@ -1,0 +1,18 @@
+{
+  "id": "lwViperShip",
+  "glb": "D:\\games\\Ai assisted toolkit\\Tools\\Shared\\Concepts\\meshes\\lwViperShip.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\lwViperShip.glb",
+  "preset": {
+    "resolution": 1024,
+    "steps": 28,
+    "guidance_scale": 8.0,
+    "mesh_simplify": 120,
+    "texture_size": 1024
+  },
+  "bytes": 7791652,
+  "consumers": [
+    "Transcendence: Blender 120-facing spritesheet (2.5D)",
+    "Starfield ArcaneConduit: in-game mesh (this GLB)"
+  ],
+  "concept": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\Concepts\\nova_drift_viper_ship_concept.png"
+}

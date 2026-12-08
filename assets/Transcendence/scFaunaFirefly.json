@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaFirefly",
+  "sourceJob": "scFaunaFirefly",
+  "family": "faunaFirefly",
+  "niche": "Firefly",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 5233052,
+  "ref": "scFaunaFirefly_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:20:52.000076+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaFirefly.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaFirefly.glb",
+  "starfield": {
+    "stem": "hull_scFaunaFirefly",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaFirefly.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaFirefly.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaFirefly_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaFirefly_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaFirefly_rough.dds"
+    ],
+    "diameter": 20.8,
+    "installedUtc": "2026-09-03T17:21:15.291265+00:00"
+  }
+}

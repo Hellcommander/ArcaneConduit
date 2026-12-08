@@ -1,0 +1,31 @@
+{
+  "id": "scSpaceShark_brood_cluster",
+  "kind": "interiorProp",
+  "family": "spaceShark",
+  "sourceJob": "scSpaceShark_brood_cluster",
+  "bytes": 4704876,
+  "ref": "scSpaceShark_brood_cluster_trellis_ref.png",
+  "generatedUtc": "2026-11-12T03:36:00.357378+00:00",
+  "glb": "ArcaneConduit/Assets/Transcendence/scSpaceShark_brood_cluster.glb",
+  "starfield": {
+    "stem": "int_scSpaceShark_brood_cluster",
+    "nif": "Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+    "nifResolved": "Build/Data/Meshes/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.nif",
+    "material": "Materials/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster.mat",
+    "textures": [
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_color.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_normal.dds",
+      "Textures/ArcaneConduit/Interiors/int_scSpaceShark_brood_cluster_rough.dds"
+    ],
+    "sizeM": 1.5,
+    "anchor": "base",
+    "dimensionsM": [
+      1.467,
+      1.246,
+      1.54
+    ],
+    "tris": 20991,
+    "visualSheet": "SFMAG/dist/jobs/scSpaceShark_brood_cluster/snapshots/visual_int_scSpaceShark_brood_cluster_sheet.png",
+    "stagedUtc": "2026-11-12T03:52:21.116191+00:00"
+  }
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cell View — Arc_WRLD_InversionSeaLanding</title>
+<style>
+  :root { color-scheme: dark; --bg:#1c1c1c; --panel:#252525; --line:#3a3a3a;
+          --text:#d8d8d8; --muted:#8a8a8a; --accent:#c4a35a;
+          --persist:#6ea8ff; --temp:#c8c8c8; --distant:#9b7ed9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 12px/1.35 Consolas, "Cascadia Mono", monospace;
+         background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:14px; font-weight:600; margin:0; color:var(--accent); }
+  header span { color:var(--muted); }
+  main { flex:1; display:grid; grid-template-columns: 300px 1fr 360px; min-height:0; }
+  aside { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  aside.right { border-right:0; border-left:1px solid var(--line); }
+  .toolbar { padding:6px 8px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  label { color:var(--muted); }
+  input, select, button { background:#111; color:var(--text); border:1px solid var(--line); padding:2px 6px; font:inherit; }
+  button { cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th, td { padding:3px 6px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--panel); }
+  tr.sel { background:#3a3220; }
+  tr:hover { background:#2a2a2a; cursor:pointer; }
+  .scroll { overflow:auto; flex:1; }
+  #mapwrap { position:relative; overflow:hidden; background:#111; }
+  svg { display:block; width:100%; height:100%; }
+  .legend { position:absolute; right:8px; bottom:8px; background:var(--panel); padding:6px 8px;
+            border:1px solid var(--line); color:var(--muted); max-width:280px; }
+</style>
+<body>
+<header>
+  <h1>Cell View</h1>
+  <span>ArcaneConduit.esm</span>
+  <span>1 worlds · 10 cells · 3 refs</span>
+  <span>CK 175.json + top-down Render Window analog</span>
+</header>
+<main>
+  <aside>
+    <div class="toolbar">
+      <label>World Space</label>
+      <input id="wfilter" placeholder="filter" size="10">
+      <select id="world"></select>
+    </div>
+    <div class="toolbar">
+      <label>X</label><input id="gx" size="3">
+      <label>Y</label><input id="gy" size="3">
+      <button id="go">Go</button>
+      <label><input type="checkbox" id="loadedtop"> Loaded at top</label>
+    </div>
+    <div class="toolbar"><label>Cell Filter</label><input id="cfilter" placeholder="editor id / name"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Name</th><th>X</th><th>Y</th><th>Refs</th>
+    </tr></thead><tbody id="cells"></tbody></table></div>
+  </aside>
+  <div id="mapwrap">
+    <svg id="map" viewBox="-200 -200 500 500"></svg>
+    <div class="legend">100 units / cell (Starfield, not Skyrim 4096). Click a tile or a ref. Blue = persistent, grey = temporary.</div>
+  </div>
+  <aside class="right">
+    <div class="toolbar">
+      <label>Filter</label><input id="rfilter" placeholder="editor id / base">
+      <label><input type="checkbox" id="visibleonly"> Visible Only</label>
+    </div>
+    <div class="scroll"><table><thead><tr>
+      <th>Editor ID</th><th>Form ID</th><th>Base</th><th>X</th><th>Y</th><th>Z</th><th>Bucket</th>
+    </tr></thead><tbody id="refs"></tbody></table></div>
+  </aside>
+</main>
+<script>
+const DATA = {"plugin":"ArcaneConduit.esm","cell_size":100.0,"worlds":[{"edid":"Arc_WRLD_InversionSeaLanding","form_id":16780330,"full":"Inversion Sea","location":16780146,"biome":2309609,"flags":1,"world_flags":0,"land_height":-2048.0,"water_height":-200.0,"gravity":1.0,"min":[-100.0,-100.0],"max":[200.0,200.0],"overlay":{"star_id":-1,"planet_id":-1,"surface_block":2309609},"cells":[{"edid":"","form_id":16780331,"full":"","data_flags":2,"persistent":true,"grid":[2147483647,2147483647],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[{"edid":"Arc_REFR_InversionSeaShipMarker","form_id":16780332,"sig":"REFR","base":28997,"base_edid":"","bucket":"persistent","persistent":true,"disabled":false,"x":49.599998474121094,"y":49.70000076293945,"z":4.300000190734863,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780331,"world":16780330},{"edid":"Arc_REFR_InversionSeaCOC","form_id":16780333,"sig":"REFR","base":50,"base_edid":"","bucket":"persistent","persistent":true,"disabled":false,"x":4.599999904632568,"y":2.9000000953674316,"z":2.4000000953674316,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780331,"world":16780330}]},{"edid":"","form_id":16780341,"full":"","data_flags":2,"persistent":false,"grid":[-1,-1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780342,"full":"","data_flags":2,"persistent":false,"grid":[0,-1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780343,"full":"","data_flags":2,"persistent":false,"grid":[1,-1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780339,"full":"","data_flags":2,"persistent":false,"grid":[-1,0],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780336,"full":"","data_flags":2,"persistent":false,"grid":[-1,1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"Arc_CELL_InversionSeaLandingExt","form_id":16780334,"full":"Inversion Sea Landing","data_flags":2,"persistent":false,"grid":[0,0],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[{"edid":"Arc_REFR_InversionSeaLandingZone","form_id":16780335,"sig":"REFR","base":2522956,"base_edid":"","bucket":"temporary","persistent":false,"disabled":false,"x":49.599998474121094,"y":49.70000076293945,"z":4.300000190734863,"rx":0.0,"ry":0.0,"rz":0.0,"scale":1.0,"cell":16780334,"world":16780330}]},{"edid":"","form_id":16780340,"full":"","data_flags":2,"persistent":false,"grid":[1,0],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780337,"full":"","data_flags":2,"persistent":false,"grid":[0,1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]},{"edid":"","form_id":16780338,"full":"","data_flags":2,"persistent":false,"grid":[1,1],"interior_type":null,"gravity":null,"location":16780146,"location_edid":"Arc_Lctn_InversionSea","refs":[]}]}],"interiors":[]};
+let world = DATA.worlds[0] || null;
+let cell = null;
+let refSel = null;
+
+function hex(n){ return (n>>>0).toString(16).toUpperCase().padStart(8,'0'); }
+function fillWorlds(){
+  const sel = document.getElementById('world');
+  const q = (document.getElementById('wfilter').value||'').toLowerCase();
+  const cur = sel.value;
+  sel.innerHTML = '';
+  (DATA.worlds||[]).forEach((w,i)=>{
+    const label = w.edid || ('WRLD '+hex(w.form_id));
+    if (q && !label.toLowerCase().includes(q)) return;
+    const o=document.createElement('option');
+    o.value=i; o.textContent = label;
+    sel.appendChild(o);
+  });
+  if (DATA.interiors && DATA.interiors.length){
+    const o=document.createElement('option');
+    o.value='int'; o.textContent = '(interiors)';
+    sel.appendChild(o);
+  }
+  if ([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+}
+function cellsOf(){
+  if (!world) return DATA.interiors||[];
+  return world.cells||[];
+}
+function isPersistGrid(c){
+  return c.grid && c.grid[0] === 2147483647;
+}
+function draw(){
+  const svg = document.getElementById('map');
+  const cs = DATA.cell_size || 100;
+  const cells = cellsOf();
+  const focus = cell ? [cell] : cells;
+  let minx=-200, miny=-200, maxx=300, maxy=300;
+  if (world && world.min && world.max && world.min[0] < world.max[0]){
+    minx = world.min[0]; miny = world.min[1];
+    maxx = world.max[0]; maxy = world.max[1];
+  } else {
+    const xs=[], ys=[];
+    focus.forEach(c=>{
+      (c.refs||[]).forEach(r=>{ xs.push(r.x); ys.push(r.y); });
+      if (c.grid && c.grid[0]!==2147483647){
+        xs.push(c.grid[0]*cs, (c.grid[0]+1)*cs);
+        ys.push(c.grid[1]*cs, (c.grid[1]+1)*cs);
+      }
+    });
+    if (xs.length){ minx=Math.min(...xs)-20; maxx=Math.max(...xs)+20; miny=Math.min(...ys)-20; maxy=Math.max(...ys)+20; }
+  }
+  const pad = 20;
+  svg.setAttribute('viewBox', `${minx-pad} ${-(maxy+pad)} ${maxx-minx+2*pad} ${maxy-miny+2*pad}`);
+  let g = '';
+  if (world){
+    const gx0 = Math.floor(minx/cs), gx1 = Math.ceil(maxx/cs)-1;
+    const gy0 = Math.floor(miny/cs), gy1 = Math.ceil(maxy/cs)-1;
+    for (let x=gx0; x<=gx1; x++){
+      for (let y=gy0; y<=gy1; y++){
+        const sel = cell && cell.grid && cell.grid[0]===x && cell.grid[1]===y;
+        g += `<rect data-gx="${x}" data-gy="${y}" x="${x*cs}" y="${-y*cs-cs}" width="${cs}" height="${cs}" fill="${sel?'#3a4a32':'#1a1a1a'}" stroke="#333" stroke-width="0.6"/>`;
+        g += `<text x="${x*cs+4}" y="${-y*cs-cs+12}" fill="#666" font-size="8" pointer-events="none">${x},${y}</text>`;
+      }
+    }
+  }
+  const named = !world && cell && (cell.refs||[]).length <= 40;
+  cells.forEach(c=>{
+    if (cell && c.form_id!==cell.form_id && !world) return;
+    (c.refs||[]).forEach(r=>{
+      if (r.disabled && document.getElementById('visibleonly').checked) return;
+      const col = r.bucket==='persistent' ? '#6ea8ff' : r.bucket==='distant' ? '#9b7ed9' : '#c8c8c8';
+      const hot = refSel && refSel.form_id===r.form_id;
+      const rsz = hot ? 4.2 : ((cell && c.form_id===cell.form_id) ? 2.8 : 1.4);
+      const label = r.edid || r.base_edid || hex(r.form_id);
+      g += `<circle cx="${r.x}" cy="${-r.y}" r="${rsz}" fill="${col}" stroke="${hot?'#c4a35a':'none'}" stroke-width="1.2" data-id="${r.form_id}"><title>${label}</title></circle>`;
+      if (named && r.edid){
+        g += `<text x="${r.x+5}" y="${-r.y-4}" fill="#8a8a8a" font-size="7">${r.edid.replace(/^Arc_(REFR|ACHR)_/,'')}</text>`;
+      }
+    });
+  });
+  svg.innerHTML = g;
+}
+function renderCells(){
+  const q = (document.getElementById('cfilter').value||'').toLowerCase();
+  const tb = document.getElementById('cells');
+  tb.innerHTML = '';
+  let rows = cellsOf().slice();
+  if (document.getElementById('loadedtop').checked && cell){
+    rows = [cell, ...rows.filter(c=>c.form_id!==cell.form_id)];
+  }
+  rows.forEach(c=>{
+    const ed = (c.edid||'').toLowerCase();
+    const nm = (c.full||'').toLowerCase();
+    if (q && !ed.includes(q) && !nm.includes(q) && hex(c.form_id).toLowerCase().indexOf(q)<0) return;
+    const tr = document.createElement('tr');
+    if (cell && cell.form_id===c.form_id) tr.className='sel';
+    const persist = isPersistGrid(c);
+    const gx = persist ? 'P' : (c.grid ? c.grid[0] : '');
+    const gy = persist ? 'P' : (c.grid ? c.grid[1] : '');
+    tr.innerHTML = `<td>${c.edid||'(unnamed)'}</td><td>${hex(c.form_id)}</td><td>${c.full||''}</td><td>${gx}</td><td>${gy}</td><td>${(c.refs||[]).length}</td>`;
+    tr.onclick = ()=>{ cell=c; refSel=null; if(c.grid && !persist){ document.getElementById('gx').value=c.grid[0]; document.getElementById('gy').value=c.grid[1]; } renderCells(); renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+function renderRefs(){
+  const q = (document.getElementById('rfilter').value||'').toLowerCase();
+  const vis = document.getElementById('visibleonly').checked;
+  const tb = document.getElementById('refs');
+  tb.innerHTML = '';
+  const list = cell ? (cell.refs||[]) : [];
+  list.forEach(r=>{
+    if (vis && r.disabled) return;
+    const ed=(r.edid||'').toLowerCase();
+    const be=(r.base_edid||'').toLowerCase();
+    if (q && !ed.includes(q) && !be.includes(q) && hex(r.form_id).toLowerCase().indexOf(q)<0 && hex(r.base).toLowerCase().indexOf(q)<0) return;
+    const tr=document.createElement('tr');
+    if (refSel && refSel.form_id===r.form_id) tr.className='sel';
+    tr.innerHTML = `<td>${r.edid||''}</td><td>${hex(r.form_id)}</td><td>${r.base_edid||hex(r.base)}</td><td>${r.x.toFixed(1)}</td><td>${r.y.toFixed(1)}</td><td>${r.z.toFixed(1)}</td><td>${r.bucket}</td>`;
+    tr.onclick = ()=>{ refSel=r; renderRefs(); draw(); };
+    tb.appendChild(tr);
+  });
+}
+document.getElementById('world').onchange = (e)=>{
+  const v=e.target.value;
+  refSel=null;
+  if (v==='int'){ world=null; cell=(DATA.interiors||[])[0]||null; }
+  else { world=DATA.worlds[+v]; cell=(world.cells||[]).find(c=>c.edid) || (world.cells||[])[0] || null; }
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('wfilter').oninput = fillWorlds;
+document.getElementById('cfilter').oninput = renderCells;
+document.getElementById('rfilter').oninput = renderRefs;
+document.getElementById('visibleonly').onchange = ()=>{ renderRefs(); draw(); };
+document.getElementById('loadedtop').onchange = renderCells;
+document.getElementById('go').onclick = ()=>{
+  const x=+document.getElementById('gx').value, y=+document.getElementById('gy').value;
+  cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+  refSel=null;
+  renderCells(); renderRefs(); draw();
+};
+document.getElementById('map').addEventListener('click', (ev)=>{
+  const t = ev.target;
+  if (t.dataset && t.dataset.id){
+    const id = +t.dataset.id;
+    const pool = [];
+    cellsOf().forEach(c => (c.refs||[]).forEach(r => pool.push([c,r])));
+    const hit = pool.find(([,r]) => r.form_id === id);
+    if (hit){ cell=hit[0]; refSel=hit[1]; renderCells(); renderRefs(); draw(); }
+    return;
+  }
+  if (t.dataset && t.dataset.gx !== undefined){
+    const x=+t.dataset.gx, y=+t.dataset.gy;
+    document.getElementById('gx').value=x;
+    document.getElementById('gy').value=y;
+    cell = cellsOf().find(c=>c.grid && c.grid[0]===x && c.grid[1]===y) || cell;
+    refSel=null;
+    renderCells(); renderRefs(); draw();
+  }
+});
+fillWorlds();
+if (DATA.worlds && DATA.worlds[0]) {
+  world=DATA.worlds[0];
+  const cells=world.cells||[];
+  cell=cells.find(c=>c.edid)
+    || cells.find(c=>c.grid && c.grid[0]===0 && c.grid[1]===0)
+    || cells.find(c=>c.grid && c.grid[0]!==2147483647)
+    || cells[0] || null;
+} else { world=null; cell=(DATA.interiors||[])[0]||null; }
+if (cell && cell.grid && cell.grid[0]!==2147483647){
+  document.getElementById('gx').value=cell.grid[0];
+  document.getElementById('gy').value=cell.grid[1];
+}
+renderCells(); renderRefs(); draw();
+</script>
+</body>
+</html>

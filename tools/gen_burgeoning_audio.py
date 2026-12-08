@@ -1,0 +1,94 @@
+"""Generate Burgeoning Growth SFX via AAMT Stable Audio 3 + the assets_audio library (sfpaths).
+
+Biogenesis patch: vines erupt, growth loop, spore bloom, wilt collapse.
+Not Vine Orb (caustic vessel), not Flytrap, not Horror, not Host.
+
+  python ArcaneConduit/tools/gen_burgeoning_audio.py
+"""
+from __future__ import annotations
+
+import sys as _sfp_sys
+from pathlib import Path as _SfpPath
+_sfp_root = str(next(p for p in _SfpPath(__file__).resolve().parents if (p / "sfpaths.py").is_file()))
+if _sfp_root not in _sfp_sys.path:
+    _sfp_sys.path.append(_sfp_root)
+import sfpaths  # noqa: E402
+
+import os
+import sys
+from pathlib import Path
+
+os.environ.setdefault("AAMT_AUDIO_UNIQUE", "1")
+
+SHARED = sfpaths.location("aamt_shared")
+DEST = (sfpaths.DATA / r"Sound\ArcaneConduit")
+
+sys.path.insert(0, str(SHARED))
+
+from audio_pipeline import generate_audio  # noqa: E402
+
+JOBS = [
+    {
+        "event": "burgeoning_open",
+        "duration": 1.4,
+        "archetype": "magic",
+        "strength": 0.56,
+        "prompt": (
+            "vines erupting from soil, wet plant growth burst, sap-cracked husk "
+            "splitting, short game magic sfx, no music"
+        ),
+    },
+    {
+        "event": "burgeoning_loop",
+        "duration": 2.4,
+        "archetype": "magic",
+        "strength": 0.48,
+        "prompt": (
+            "living plants growing, creaking green stems, rustling leaves and "
+            "sap pulse, loopable organic field bed, short game magic sfx, no music"
+        ),
+    },
+    {
+        "event": "burgeoning_bloom",
+        "duration": 1.1,
+        "archetype": "impact",
+        "strength": 0.58,
+        "prompt": (
+            "spore pod bursting, pollen puff and wet organic pop, seed scatter, "
+            "short game impact, no music"
+        ),
+    },
+    {
+        "event": "burgeoning_burst",
+        "duration": 1.3,
+        "archetype": "impact",
+        "strength": 0.60,
+        "prompt": (
+            "wilting vegetation collapse, sap dump and brittle plant crunch, "
+            "growth dying back, short game impact, no music"
+        ),
+    },
+]
+
+
+def main() -> int:
+    DEST.mkdir(parents=True, exist_ok=True)
+    for job in JOBS:
+        out = DEST / f"{job['event']}.wav"
+        print(f"\n== {job['event']} {job['duration']}s ==", flush=True)
+        generate_audio(
+            job["prompt"],
+            out,
+            duration=job["duration"],
+            k=4,
+            strength=job["strength"],
+            archetype=job["archetype"],
+            engine="stable-audio",
+            unique=True,
+        )
+        print(f"wrote {out}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

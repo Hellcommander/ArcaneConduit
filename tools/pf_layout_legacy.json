@@ -1,0 +1,2874 @@
+{
+ "SPIT": {
+  "size": 27,
+  "fields": {
+   "cost": [
+    "<I",
+    0
+   ],
+   "flags": [
+    "<I",
+    4
+   ],
+   "spell_type": [
+    "<B",
+    8
+   ],
+   "charge_time": [
+    "<f",
+    9
+   ],
+   "cast_type": [
+    "<B",
+    13
+   ],
+   "delivery": [
+    "<B",
+    14
+   ],
+   "cast_duration": [
+    "<f",
+    15
+   ],
+   "range": [
+    "<f",
+    19
+   ],
+   "casting_perk": [
+    "<I",
+    23
+   ]
+  }
+ },
+ "EFIT": {
+  "size": 12,
+  "fields": {
+   "magnitude": [
+    "<f",
+    0
+   ],
+   "area": [
+    "<f",
+    4
+   ],
+   "duration": [
+    "<I",
+    8
+   ]
+  }
+ },
+ "MGEF_DATA": {
+  "size": 136,
+  "fields": {
+   "associated": [
+    "<I",
+    0
+   ],
+   "skill": [
+    "<I",
+    4
+   ],
+   "casting_art": [
+    "<I",
+    8
+   ],
+   "movement_type": [
+    "<I",
+    12
+   ],
+   "hit_shader": [
+    "<I",
+    16
+   ],
+   "enchant_shader": [
+    "<I",
+    20
+   ],
+   "enchant_art": [
+    "<I",
+    24
+   ],
+   "equip_ability": [
+    "<I",
+    28
+   ],
+   "explosion": [
+    "<I",
+    32
+   ],
+   "hit_art": [
+    "<I",
+    36
+   ],
+   "image_space": [
+    "<I",
+    40
+   ],
+   "impact_data": [
+    "<I",
+    44
+   ],
+   "casting_light": [
+    "<I",
+    48
+   ],
+   "perk": [
+    "<I",
+    52
+   ],
+   "primary_av": [
+    "<I",
+    56
+   ],
+   "projectile": [
+    "<I",
+    60
+   ],
+   "resist": [
+    "<I",
+    64
+   ],
+   "secondary_av": [
+    "<I",
+    68
+   ],
+   "ai_delay": [
+    "<f",
+    72
+   ],
+   "ai_score": [
+    "<f",
+    76
+   ],
+   "archetype": [
+    "<I",
+    80
+   ],
+   "spellmaking_area": [
+    "<f",
+    84
+   ],
+   "spellmaking_time": [
+    "<f",
+    88
+   ],
+   "base_cost": [
+    "<f",
+    92
+   ],
+   "sound_level": [
+    "<I",
+    96
+   ],
+   "cast_type": [
+    "<B",
+    100
+   ],
+   "delivery": [
+    "<B",
+    101
+   ],
+   "dual_cast_scale": [
+    "<f",
+    102
+   ],
+   "flags": [
+    "<I",
+    106
+   ],
+   "minimum_skill": [
+    "<I",
+    110
+   ],
+   "unused114": [
+    "<H",
+    114
+   ],
+   "second_av_weight": [
+    "<f",
+    116
+   ],
+   "skill_usage": [
+    "<f",
+    120
+   ],
+   "taper_curve": [
+    "<f",
+    124
+   ],
+   "taper_duration": [
+    "<f",
+    128
+   ],
+   "taper_weight": [
+    "<f",
+    132
+   ]
+  }
+ },
+ "ENAM": {
+  "size": 164,
+  "fields": {
+   "light": [
+    "<I",
+    0
+   ],
+   "impact_data": [
+    "<I",
+    84
+   ],
+   "placed_object": [
+    "<I",
+    88
+   ],
+   "spawn_projectile": [
+    "<I",
+    92
+   ],
+   "condition": [
+    "<I",
+    96
+   ],
+   "force": [
+    "<f",
+    100
+   ],
+   "damage": [
+    "<f",
+    104
+   ],
+   "inner_radius": [
+    "<f",
+    108
+   ],
+   "outer_radius": [
+    "<f",
+    112
+   ],
+   "is_radius": [
+    "<f",
+    116
+   ],
+   "vertical_offset": [
+    "<f",
+    120
+   ],
+   "flags": [
+    "<I",
+    124
+   ],
+   "sound_level": [
+    "<I",
+    128
+   ],
+   "autofade_delay": [
+    "<f",
+    132
+   ],
+   "stagger": [
+    "<I",
+    136
+   ],
+   "spawn_x": [
+    "<f",
+    140
+   ],
+   "spawn_y": [
+    "<f",
+    144
+   ],
+   "spawn_z": [
+    "<f",
+    148
+   ],
+   "spread_degrees": [
+    "<f",
+    152
+   ],
+   "spawn_count": [
+    "<I",
+    156
+   ],
+   "duration": [
+    "<f",
+    160
+   ]
+  }
+ },
+ "PROD": {
+  "size": 81,
+  "fields": {
+   "flags": [
+    "<I",
+    0
+   ],
+   "gravity": [
+    "<f",
+    4
+   ],
+   "speed": [
+    "<f",
+    8
+   ],
+   "range": [
+    "<f",
+    12
+   ],
+   "light": [
+    "<I",
+    16
+   ],
+   "muzzle_light": [
+    "<I",
+    20
+   ],
+   "explosion_proximity": [
+    "<f",
+    24
+   ],
+   "explosion_timer": [
+    "<f",
+    28
+   ],
+   "explosion": [
+    "<I",
+    32
+   ],
+   "muzzle_duration": [
+    "<f",
+    36
+   ],
+   "fade_duration": [
+    "<f",
+    40
+   ],
+   "impact_force": [
+    "<f",
+    44
+   ],
+   "weapon_source": [
+    "<I",
+    48
+   ],
+   "cone_spread": [
+    "<f",
+    52
+   ],
+   "collision_radius": [
+    "<f",
+    56
+   ],
+   "lifetime": [
+    "<f",
+    60
+   ],
+   "relaunch_interval": [
+    "<f",
+    64
+   ],
+   "decal": [
+    "<I",
+    68
+   ],
+   "collision_layer": [
+    "<I",
+    72
+   ],
+   "tracer_frequency": [
+    "<B",
+    76
+   ],
+   "vats_projectile": [
+    "<I",
+    77
+   ]
+  }
+ },
+ "HAZD_DNAM": {
+  "size": 92,
+  "fields": {
+   "effect": [
+    "<I",
+    40
+   ],
+   "light": [
+    "<I",
+    44
+   ],
+   "impact_data": [
+    "<I",
+    48
+   ],
+   "radius": [
+    "<f",
+    52
+   ],
+   "lifetime": [
+    "<f",
+    56
+   ],
+   "is_radius": [
+    "<f",
+    60
+   ],
+   "interval": [
+    "<f",
+    64
+   ],
+   "full_effect_radius": [
+    "<f",
+    68
+   ],
+   "taper_weight": [
+    "<f",
+    72
+   ],
+   "taper_curve": [
+    "<f",
+    76
+   ],
+   "gravity": [
+    "<f",
+    80
+   ],
+   "limit": [
+    "<I",
+    84
+   ],
+   "flags": [
+    "<I",
+    88
+   ]
+  }
+ },
+ "QUST_DNAM": {
+  "size": 12,
+  "fields": {
+   "flags": [
+    "<I",
+    0
+   ],
+   "priority": [
+    "<B",
+    4
+   ]
+  }
+ },
+ "OBND": {
+  "size": 24,
+  "fields": {
+   "xmin": [
+    "<f",
+    0
+   ],
+   "ymin": [
+    "<f",
+    4
+   ],
+   "zmin": [
+    "<f",
+    8
+   ],
+   "xmax": [
+    "<f",
+    12
+   ],
+   "ymax": [
+    "<f",
+    16
+   ],
+   "zmax": [
+    "<f",
+    20
+   ]
+  }
+ },
+ "OPDS": {
+  "size": 80,
+  "fields": {
+   "flags": [
+    "<I",
+    0
+   ],
+   "sink": [
+    "<f",
+    4
+   ],
+   "sink_variance": [
+    "<f",
+    8
+   ],
+   "xy_offset_variance": [
+    "<f",
+    12
+   ],
+   "footprint": [
+    "<I",
+    16
+   ],
+   "scale": [
+    "<f",
+    20
+   ],
+   "scale_variance": [
+    "<f",
+    24
+   ],
+   "angle_x": [
+    "<f",
+    28
+   ],
+   "angle_x_variance": [
+    "<f",
+    32
+   ],
+   "angle_y": [
+    "<f",
+    36
+   ],
+   "angle_y_variance": [
+    "<f",
+    40
+   ],
+   "angle_z": [
+    "<f",
+    44
+   ],
+   "angle_z_variance": [
+    "<f",
+    48
+   ],
+   "slope": [
+    "<f",
+    52
+   ],
+   "slope_variance": [
+    "<f",
+    56
+   ],
+   "density": [
+    "<f",
+    60
+   ],
+   "frequency": [
+    "<f",
+    64
+   ],
+   "slope_limit": [
+    "<f",
+    68
+   ],
+   "below_water": [
+    "<f",
+    72
+   ],
+   "above_water": [
+    "<f",
+    76
+   ]
+  }
+ },
+ "STDT_BNAM": {
+  "size": 12,
+  "fields": {
+   "x": [
+    "<f",
+    0
+   ],
+   "y": [
+    "<f",
+    4
+   ],
+   "z": [
+    "<f",
+    8
+   ]
+  }
+ },
+ "STDT_ORBITED": {
+  "size": 20,
+  "fields": {
+   "gravity_well": [
+    "<d",
+    0
+   ],
+   "mass": [
+    "<d",
+    8
+   ],
+   "surface_gravity": [
+    "<f",
+    16
+   ]
+  }
+ },
+ "PNDT_ORBITAL": {
+  "size": 72,
+  "fields": {
+   "major_axis": [
+    "<d",
+    0
+   ],
+   "minor_axis": [
+    "<d",
+    8
+   ],
+   "aphelion": [
+    "<d",
+    16
+   ],
+   "eccentricity": [
+    "<d",
+    24
+   ],
+   "incline": [
+    "<d",
+    32
+   ],
+   "mean_orbit": [
+    "<d",
+    40
+   ],
+   "axial_tilt": [
+    "<f",
+    48
+   ],
+   "rotational_velocity": [
+    "<f",
+    52
+   ],
+   "start_angle": [
+    "<f",
+    56
+   ],
+   "perihelion_angle": [
+    "<f",
+    60
+   ],
+   "apply_velocity": [
+    "<B",
+    64
+   ],
+   "geostationary": [
+    "<B",
+    65
+   ]
+  }
+ },
+ "PNDT_ORBITED": {
+  "size": 24,
+  "fields": {
+   "gravity_well": [
+    "<d",
+    0
+   ],
+   "mass": [
+    "<f",
+    8
+   ],
+   "radius_km": [
+    "<f",
+    12
+   ],
+   "surface_gravity": [
+    "<f",
+    16
+   ]
+  }
+ },
+ "PNDT_GALAXY": {
+  "size": 12,
+  "fields": {
+   "star_system_id": [
+    "<I",
+    0
+   ],
+   "parent_planet_id": [
+    "<I",
+    4
+   ],
+   "planet_id": [
+    "<I",
+    8
+   ]
+  }
+ },
+ "PNDT_ATMO": {
+  "size": 16,
+  "fields": {
+   "atmosphere": [
+    "<I",
+    0
+   ],
+   "avg_density": [
+    "<f",
+    4
+   ],
+   "rayleigh": [
+    "<f",
+    8
+   ],
+   "mie": [
+    "<f",
+    12
+   ]
+  }
+ },
+ "WAM2": {
+  "size": 23,
+  "fields": {
+   "ammo": [
+    "<I",
+    0
+   ],
+   "capacity": [
+    "<I",
+    4
+   ],
+   "ammo_list": [
+    "<I",
+    8
+   ],
+   "projectile": [
+    "<I",
+    12
+   ],
+   "shell_casing": [
+    "<I",
+    16
+   ],
+   "projectiles": [
+    "<B",
+    20
+   ],
+   "npcs_use_ammo": [
+    "<B",
+    21
+   ],
+   "impact_sounds": [
+    "<B",
+    22
+   ]
+  }
+ },
+ "WAIM": {
+  "size": 35,
+  "fields": {
+   "sighted_transition": [
+    "<f",
+    0
+   ],
+   "ads_template": [
+    "<I",
+    4
+   ],
+   "aim_model": [
+    "<I",
+    8
+   ],
+   "accuracy_bonus": [
+    "<b",
+    12
+   ],
+   "has_scope": [
+    "<B",
+    13
+   ],
+   "aim_assist": [
+    "<I",
+    14
+   ],
+   "optical_sight": [
+    "<I",
+    18
+   ],
+   "melee_aim": [
+    "<I",
+    22
+   ],
+   "update_advanced": [
+    "<B",
+    26
+   ],
+   "orient_fire_nodes": [
+    "<B",
+    27
+   ],
+   "mark_targets": [
+    "<B",
+    28
+   ],
+   "reticle_type": [
+    "<I",
+    29
+   ],
+   "inverse_reticle_spread": [
+    "<B",
+    33
+   ],
+   "reticle_ignores_movement": [
+    "<B",
+    34
+   ]
+  }
+ },
+ "WDMG": {
+  "size": 62,
+  "fields": {
+   "damage": [
+    "<f",
+    0
+   ],
+   "range_min": [
+    "<f",
+    4
+   ],
+   "range_max": [
+    "<f",
+    8
+   ],
+   "out_of_range_mult": [
+    "<f",
+    12
+   ],
+   "crit_mult": [
+    "<f",
+    16
+   ],
+   "crit_spell": [
+    "<I",
+    20
+   ],
+   "crit_on_death_only": [
+    "<B",
+    24
+   ],
+   "hit_behavior": [
+    "<B",
+    25
+   ],
+   "resistance": [
+    "<I",
+    26
+   ],
+   "skill": [
+    "<I",
+    30
+   ],
+   "low_grav_scale": [
+    "<f",
+    34
+   ],
+   "low_grav_range_min": [
+    "<f",
+    38
+   ],
+   "low_grav_range_max": [
+    "<f",
+    42
+   ],
+   "high_grav_scale": [
+    "<f",
+    46
+   ],
+   "high_grav_range_min": [
+    "<f",
+    50
+   ],
+   "high_grav_range_max": [
+    "<f",
+    54
+   ],
+   "crit_chance_mult": [
+    "<f",
+    58
+   ]
+  }
+ },
+ "WFIR": {
+  "size": 45,
+  "fields": {
+   "firing_type": [
+    "<B",
+    0
+   ],
+   "burst_count": [
+    "<B",
+    1
+   ],
+   "repeatable": [
+    "<B",
+    2
+   ],
+   "attack_seconds": [
+    "<f",
+    3
+   ],
+   "fire_seconds": [
+    "<f",
+    7
+   ],
+   "attack_delay": [
+    "<f",
+    11
+   ],
+   "bolt_charge": [
+    "<f",
+    15
+   ],
+   "bolt_action": [
+    "<B",
+    19
+   ],
+   "disable_shell": [
+    "<B",
+    20
+   ],
+   "shots_per_second": [
+    "<f",
+    21
+   ],
+   "attack_anim_duration": [
+    "<f",
+    25
+   ],
+   "override_rof": [
+    "<B",
+    29
+   ],
+   "trigger_threshold": [
+    "<f",
+    30
+   ],
+   "override_trigger": [
+    "<B",
+    34
+   ],
+   "second_stage": [
+    "<f",
+    35
+   ],
+   "staged_trigger": [
+    "<B",
+    39
+   ],
+   "dual_trigger": [
+    "<B",
+    40
+   ],
+   "burst_delay": [
+    "<f",
+    41
+   ]
+  }
+ },
+ "WCHG": {
+  "size": 14,
+  "fields": {
+   "full_power": [
+    "<f",
+    0
+   ],
+   "min_power": [
+    "<f",
+    4
+   ],
+   "crit_charge_bonus": [
+    "<f",
+    8
+   ],
+   "hold_input": [
+    "<B",
+    12
+   ],
+   "charging_attack": [
+    "<B",
+    13
+   ]
+  }
+ },
+ "WGEN": {
+  "size": 24,
+  "fields": {
+   "type": [
+    "<I",
+    0
+   ],
+   "weight": [
+    "<f",
+    4
+   ],
+   "value": [
+    "<I",
+    8
+   ],
+   "speed": [
+    "<f",
+    12
+   ],
+   "oxygen_cost": [
+    "<f",
+    16
+   ],
+   "barrel": [
+    "<I",
+    20
+   ]
+  }
+ },
+ "WFLG": {
+  "size": 12,
+  "fields": {
+   "non_playable": [
+    "<B",
+    0
+   ],
+   "player_only": [
+    "<B",
+    1
+   ],
+   "prevent_normal_combat": [
+    "<B",
+    2
+   ],
+   "is_secondary": [
+    "<B",
+    3
+   ],
+   "cant_drop": [
+    "<B",
+    4
+   ],
+   "minor_crime": [
+    "<B",
+    5
+   ],
+   "non_hostile": [
+    "<B",
+    6
+   ],
+   "bound": [
+    "<B",
+    7
+   ],
+   "npc_long_bursts": [
+    "<B",
+    8
+   ],
+   "npc_full_mag": [
+    "<B",
+    9
+   ],
+   "sequential_fire_nodes": [
+    "<B",
+    10
+   ],
+   "random_fire_nodes": [
+    "<B",
+    11
+   ]
+  }
+ },
+ "AMMO_DATA": {
+  "size": 8,
+  "fields": {
+   "value": [
+    "<I",
+    0
+   ],
+   "weight": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "AMMO_DNAM": {
+  "size": 16,
+  "fields": {
+   "projectile": [
+    "<I",
+    0
+   ],
+   "flags": [
+    "<B",
+    4
+   ],
+   "damage": [
+    "<f",
+    8
+   ],
+   "health": [
+    "<I",
+    12
+   ]
+  }
+ },
+ "LCTN_DATA": {
+  "size": 8,
+  "fields": {
+   "ownership": [
+    "<I",
+    0
+   ],
+   "faction_rank": [
+    "<b",
+    4
+   ],
+   "min_level": [
+    "<B",
+    5
+   ],
+   "flags": [
+    "<B",
+    6
+   ],
+   "max_level": [
+    "<B",
+    7
+   ]
+  }
+ },
+ "WTUR": {
+  "size": 29,
+  "fields": {
+   "enabled": [
+    "<B",
+    0
+   ],
+   "heading_min": [
+    "<f",
+    1
+   ],
+   "heading_max": [
+    "<f",
+    5
+   ],
+   "pitch_min": [
+    "<f",
+    9
+   ],
+   "pitch_max": [
+    "<f",
+    13
+   ],
+   "heading_speed": [
+    "<f",
+    17
+   ],
+   "pitch_speed": [
+    "<f",
+    21
+   ],
+   "accuracy": [
+    "<f",
+    25
+   ]
+  }
+ },
+ "WMEL": {
+  "size": 13,
+  "fields": {
+   "attack_speed": [
+    "<B",
+    0
+   ],
+   "bash_damage": [
+    "<f",
+    1
+   ],
+   "reach": [
+    "<f",
+    5
+   ],
+   "stagger": [
+    "<I",
+    9
+   ]
+  }
+ },
+ "QNAM": {
+  "size": 36,
+  "fields": {
+   "power": [
+    "<I",
+    0
+   ],
+   "recharge_time": [
+    "<f",
+    4
+   ],
+   "recharge_delay": [
+    "<f",
+    8
+   ],
+   "consume_ammo": [
+    "<B",
+    12
+   ],
+   "power_bonus": [
+    "<I",
+    13
+   ],
+   "use_power": [
+    "<B",
+    17
+   ],
+   "variable_power": [
+    "<B",
+    18
+   ],
+   "variable_duration": [
+    "<f",
+    19
+   ],
+   "charge_in_focus": [
+    "<B",
+    23
+   ],
+   "intensity_curve": [
+    "<I",
+    24
+   ],
+   "power_damage_mult": [
+    "<f",
+    28
+   ],
+   "consumption_curve": [
+    "<I",
+    32
+   ]
+  }
+ },
+ "WRLO": {
+  "size": 10,
+  "fields": {
+   "reload_seconds": [
+    "<f",
+    0
+   ],
+   "reload_speed": [
+    "<f",
+    4
+   ],
+   "charging": [
+    "<B",
+    8
+   ],
+   "single": [
+    "<B",
+    9
+   ]
+  }
+ },
+ "WVAR": {
+  "size": 49,
+  "fields": {
+   "aperture_min": [
+    "<f",
+    0
+   ],
+   "aperture_max": [
+    "<f",
+    4
+   ],
+   "use_variable_range": [
+    "<B",
+    48
+   ]
+  }
+ },
+ "WVIS": {
+  "size": 24,
+  "fields": {
+   "offset_x": [
+    "<f",
+    0
+   ],
+   "offset_y": [
+    "<f",
+    4
+   ],
+   "offset_z": [
+    "<f",
+    8
+   ],
+   "impact_data": [
+    "<I",
+    12
+   ],
+   "color_remap": [
+    "<f",
+    16
+   ],
+   "image_space": [
+    "<I",
+    20
+   ]
+  }
+ },
+ "WTRM": {
+  "size": 17,
+  "fields": {
+   "attack_ap": [
+    "<f",
+    0
+   ],
+   "override_shake": [
+    "<B",
+    4
+   ],
+   "shake_intensity": [
+    "<f",
+    5
+   ],
+   "shake_duration": [
+    "<f",
+    9
+   ],
+   "ai_firing_arc": [
+    "<f",
+    13
+   ]
+  }
+ },
+ "ACBS": {
+  "size": 16,
+  "fields": {
+   "flags": [
+    "<I",
+    0
+   ],
+   "xp_offset": [
+    "<h",
+    4
+   ],
+   "level": [
+    "<H",
+    6
+   ],
+   "calc_min": [
+    "<H",
+    8
+   ],
+   "calc_max": [
+    "<H",
+    10
+   ],
+   "disposition": [
+    "<h",
+    12
+   ],
+   "template_flags": [
+    "<H",
+    14
+   ]
+  }
+ },
+ "AIDT": {
+  "size": 7,
+  "fields": {
+   "aggression": [
+    "<B",
+    0
+   ],
+   "confidence": [
+    "<B",
+    1
+   ],
+   "energy": [
+    "<B",
+    2
+   ],
+   "morality": [
+    "<B",
+    3
+   ],
+   "mood": [
+    "<B",
+    4
+   ],
+   "assistance": [
+    "<B",
+    5
+   ],
+   "reaction_radius": [
+    "<B",
+    6
+   ]
+  }
+ },
+ "NPC_DNAM": {
+  "size": 8,
+  "fields": {
+   "health": [
+    "<H",
+    0
+   ],
+   "action_points": [
+    "<H",
+    2
+   ],
+   "far_away": [
+    "<H",
+    4
+   ],
+   "geared_weapons": [
+    "<B",
+    6
+   ]
+  }
+ },
+ "MWGT": {
+  "size": 12,
+  "fields": {
+   "thin": [
+    "<f",
+    0
+   ],
+   "muscular": [
+    "<f",
+    4
+   ],
+   "fat": [
+    "<f",
+    8
+   ]
+  }
+ },
+ "RACE_DAT2": {
+  "size": 221,
+  "fields": {
+   "male_height": [
+    "<f",
+    0
+   ],
+   "female_height": [
+    "<f",
+    4
+   ],
+   "male_thin": [
+    "<f",
+    8
+   ],
+   "male_muscular": [
+    "<f",
+    12
+   ],
+   "male_fat": [
+    "<f",
+    16
+   ],
+   "female_thin": [
+    "<f",
+    20
+   ],
+   "female_muscular": [
+    "<f",
+    24
+   ],
+   "female_fat": [
+    "<f",
+    28
+   ],
+   "flags": [
+    "<Q",
+    32
+   ],
+   "accel": [
+    "<f",
+    40
+   ],
+   "decel": [
+    "<f",
+    44
+   ],
+   "size": [
+    "<i",
+    48
+   ],
+   "head_biped": [
+    "<i",
+    52
+   ],
+   "hair_biped": [
+    "<i",
+    56
+   ],
+   "injured_health_pct": [
+    "<f",
+    60
+   ],
+   "shield_biped": [
+    "<i",
+    64
+   ],
+   "beard_biped": [
+    "<i",
+    68
+   ],
+   "body_biped": [
+    "<i",
+    72
+   ],
+   "aim_angle_tol": [
+    "<f",
+    76
+   ],
+   "flight_radius": [
+    "<f",
+    80
+   ],
+   "angular_accel": [
+    "<f",
+    84
+   ],
+   "angular_tol": [
+    "<f",
+    88
+   ],
+   "pipboy_biped": [
+    "<i",
+    128
+   ],
+   "xp": [
+    "<h",
+    132
+   ],
+   "bleedout_health": [
+    "<f",
+    160
+   ],
+   "bleedout_chance": [
+    "<f",
+    164
+   ],
+   "bleedout_recover": [
+    "<f",
+    168
+   ],
+   "max_size": [
+    "<i",
+    184
+   ],
+   "intelligence": [
+    "<I",
+    188
+   ]
+  }
+ },
+ "ATKD": {
+  "size": 48,
+  "fields": {
+   "damage_mult": [
+    "<f",
+    0
+   ],
+   "attack_chance": [
+    "<f",
+    4
+   ],
+   "spell": [
+    "<I",
+    8
+   ],
+   "flags": [
+    "<I",
+    12
+   ],
+   "attack_angle": [
+    "<f",
+    16
+   ],
+   "hit_cone": [
+    "<f",
+    20
+   ],
+   "stagger": [
+    "<f",
+    24
+   ],
+   "knockdown": [
+    "<f",
+    28
+   ],
+   "recovery_time": [
+    "<f",
+    32
+   ],
+   "action_points_mult": [
+    "<f",
+    36
+   ],
+   "stagger_offset": [
+    "<i",
+    40
+   ],
+   "strike_angle": [
+    "<f",
+    44
+   ]
+  }
+ },
+ "ARMO_DATA": {
+  "size": 12,
+  "fields": {
+   "value": [
+    "<i",
+    0
+   ],
+   "weight": [
+    "<f",
+    4
+   ],
+   "health": [
+    "<I",
+    8
+   ]
+  }
+ },
+ "ARMO_FNAM": {
+  "size": 8,
+  "fields": {
+   "armor_rating": [
+    "<H",
+    0
+   ],
+   "base_addon": [
+    "<H",
+    2
+   ],
+   "stagger": [
+    "<B",
+    4
+   ]
+  }
+ },
+ "ARMA_DNAM": {
+  "size": 13,
+  "fields": {
+   "weapon_adjust": [
+    "<f",
+    0
+   ],
+   "male_priority": [
+    "<B",
+    4
+   ],
+   "female_priority": [
+    "<B",
+    5
+   ],
+   "unk6": [
+    "<B",
+    6
+   ],
+   "unk7": [
+    "<B",
+    7
+   ],
+   "detection_sound": [
+    "<B",
+    8
+   ],
+   "health_bar_offset": [
+    "<f",
+    9
+   ]
+  }
+ },
+ "FACT_CRVA": {
+  "size": 24,
+  "fields": {
+   "arrest": [
+    "<B",
+    0
+   ],
+   "attack_on_sight": [
+    "<B",
+    1
+   ],
+   "murder": [
+    "<H",
+    2
+   ],
+   "assault": [
+    "<H",
+    4
+   ],
+   "trespass": [
+    "<H",
+    6
+   ],
+   "pickpocket": [
+    "<H",
+    8
+   ],
+   "unk10": [
+    "<H",
+    10
+   ],
+   "steal_mult": [
+    "<f",
+    12
+   ],
+   "escape": [
+    "<H",
+    16
+   ],
+   "piracy": [
+    "<H",
+    18
+   ],
+   "smuggle_mult": [
+    "<f",
+    20
+   ]
+  }
+ },
+ "FACT_VENV": {
+  "size": 12,
+  "fields": {
+   "start_hour": [
+    "<H",
+    0
+   ],
+   "end_hour": [
+    "<H",
+    2
+   ],
+   "radius": [
+    "<f",
+    4
+   ],
+   "buys_stolen": [
+    "<B",
+    8
+   ],
+   "buy_sell_everything": [
+    "<B",
+    9
+   ],
+   "buys_nonstolen": [
+    "<B",
+    10
+   ]
+  }
+ },
+ "CSGD": {
+  "size": 60,
+  "fields": {
+   "offensive": [
+    "<f",
+    0
+   ],
+   "defensive": [
+    "<f",
+    4
+   ],
+   "group_offensive": [
+    "<f",
+    8
+   ],
+   "score_melee": [
+    "<f",
+    12
+   ],
+   "score_magic": [
+    "<f",
+    16
+   ],
+   "score_ranged": [
+    "<f",
+    20
+   ],
+   "score_shout": [
+    "<f",
+    24
+   ],
+   "score_unarmed": [
+    "<f",
+    28
+   ],
+   "score_staff": [
+    "<f",
+    32
+   ],
+   "avoid_threat": [
+    "<f",
+    36
+   ],
+   "dodge_threat": [
+    "<f",
+    40
+   ],
+   "evade_threat": [
+    "<f",
+    44
+   ],
+   "heal_ally_distance": [
+    "<f",
+    48
+   ],
+   "jump_cost": [
+    "<f",
+    52
+   ],
+   "taunt_delay": [
+    "<f",
+    56
+   ]
+  }
+ },
+ "CSME": {
+  "size": 40,
+  "fields": {
+   "attack_staggered": [
+    "<f",
+    0
+   ],
+   "power_staggered": [
+    "<f",
+    4
+   ],
+   "power_blocking": [
+    "<f",
+    8
+   ],
+   "bash": [
+    "<f",
+    12
+   ],
+   "bash_recoil": [
+    "<f",
+    16
+   ],
+   "bash_attack": [
+    "<f",
+    20
+   ],
+   "bash_power": [
+    "<f",
+    24
+   ],
+   "special_attack": [
+    "<f",
+    28
+   ],
+   "block_staggered": [
+    "<f",
+    32
+   ],
+   "attack_when_staggered": [
+    "<f",
+    36
+   ]
+  }
+ },
+ "CSRA": {
+  "size": 24,
+  "fields": {
+   "accuracy": [
+    "<f",
+    0
+   ],
+   "throw_mult": [
+    "<f",
+    4
+   ],
+   "grenade_advanced": [
+    "<f",
+    8
+   ],
+   "grenade_flash": [
+    "<f",
+    12
+   ],
+   "grenade_group": [
+    "<f",
+    16
+   ],
+   "grenade_close": [
+    "<f",
+    20
+   ]
+  }
+ },
+ "CSCR": {
+  "size": 52,
+  "fields": {
+   "dueling_circle": [
+    "<f",
+    0
+   ],
+   "dueling_fallback": [
+    "<f",
+    4
+   ],
+   "flank_distance": [
+    "<f",
+    8
+   ],
+   "flank_stalk": [
+    "<f",
+    12
+   ],
+   "charge_distance": [
+    "<f",
+    16
+   ],
+   "charge_throw": [
+    "<f",
+    20
+   ],
+   "charge_sprint": [
+    "<f",
+    24
+   ],
+   "charge_sideswipe": [
+    "<f",
+    28
+   ],
+   "charge_disengage": [
+    "<f",
+    32
+   ],
+   "charge_throw_max": [
+    "<I",
+    36
+   ],
+   "flank_variance": [
+    "<f",
+    40
+   ],
+   "retreat_chance": [
+    "<f",
+    44
+   ],
+   "retreat_distance": [
+    "<f",
+    48
+   ]
+  }
+ },
+ "CSLR": {
+  "size": 36,
+  "fields": {
+   "strafe": [
+    "<f",
+    0
+   ],
+   "adjust_range": [
+    "<f",
+    4
+   ],
+   "crouch": [
+    "<f",
+    8
+   ],
+   "wait": [
+    "<f",
+    12
+   ],
+   "range_mult": [
+    "<f",
+    16
+   ],
+   "suppressive": [
+    "<f",
+    20
+   ],
+   "retreat_chance": [
+    "<f",
+    24
+   ],
+   "retreat_hide": [
+    "<f",
+    28
+   ],
+   "retreat_distance": [
+    "<f",
+    32
+   ]
+  }
+ },
+ "CSCV": {
+  "size": 8,
+  "fields": {
+   "search_distance": [
+    "<f",
+    0
+   ],
+   "suppression": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "CSFL": {
+  "size": 32,
+  "fields": {
+   "hover_chance": [
+    "<f",
+    0
+   ],
+   "dive_bomb": [
+    "<f",
+    4
+   ],
+   "ground_attack": [
+    "<f",
+    8
+   ],
+   "hover_time": [
+    "<f",
+    12
+   ],
+   "ground_attack_time": [
+    "<f",
+    16
+   ],
+   "perch_attack": [
+    "<f",
+    20
+   ],
+   "perch_attack_time": [
+    "<f",
+    24
+   ],
+   "flying_attack": [
+    "<f",
+    28
+   ]
+  }
+ },
+ "CSTN": {
+  "size": 32,
+  "fields": {
+   "cost": [
+    "<f",
+    0
+   ],
+   "chance": [
+    "<f",
+    4
+   ],
+   "max_distance": [
+    "<f",
+    8
+   ],
+   "speed": [
+    "<f",
+    12
+   ],
+   "min_time": [
+    "<f",
+    16
+   ],
+   "max_time": [
+    "<f",
+    20
+   ],
+   "maximum_time": [
+    "<f",
+    24
+   ],
+   "cooldown": [
+    "<f",
+    28
+   ]
+  }
+ },
+ "MISC_DATA": {
+  "size": 8,
+  "fields": {
+   "value": [
+    "<I",
+    0
+   ],
+   "weight": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "KEYM_DATA": {
+  "size": 8,
+  "fields": {
+   "value": [
+    "<i",
+    0
+   ],
+   "weight": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "ENCH_ENIT": {
+  "size": 27,
+  "fields": {
+   "cost": [
+    "<i",
+    0
+   ],
+   "flags": [
+    "<I",
+    4
+   ],
+   "cast_type": [
+    "<B",
+    8
+   ],
+   "amount": [
+    "<i",
+    9
+   ],
+   "target": [
+    "<B",
+    13
+   ],
+   "ench_type": [
+    "<B",
+    14
+   ],
+   "charge_time": [
+    "<f",
+    15
+   ],
+   "base": [
+    "<I",
+    19
+   ],
+   "worn_restrictions": [
+    "<I",
+    23
+   ]
+  }
+ },
+ "ALCH_ENIT": {
+  "size": 56,
+  "fields": {
+   "value": [
+    "<i",
+    0
+   ],
+   "flags": [
+    "<I",
+    4
+   ],
+   "addiction": [
+    "<I",
+    8
+   ],
+   "addiction_chance": [
+    "<f",
+    12
+   ]
+  }
+ },
+ "STAT_DNAM": {
+  "size": 8,
+  "fields": {
+   "max_angle": [
+    "<f",
+    0
+   ],
+   "pad": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "BOOK_DNAM": {
+  "size": 17,
+  "fields": {
+   "flags": [
+    "<B",
+    0
+   ],
+   "teaches": [
+    "<I",
+    1
+   ],
+   "text_x": [
+    "<I",
+    5
+   ],
+   "text_y": [
+    "<I",
+    9
+   ],
+   "slate_type": [
+    "<I",
+    13
+   ]
+  }
+ },
+ "AMDL_ANAM": {
+  "size": 65,
+  "fields": {
+   "cone_x": [
+    "<f",
+    0
+   ],
+   "cone_y": [
+    "<f",
+    4
+   ],
+   "cone_increase": [
+    "<f",
+    8
+   ],
+   "cone_decrease": [
+    "<f",
+    12
+   ],
+   "cone_delay": [
+    "<f",
+    16
+   ],
+   "cone_sneak": [
+    "<f",
+    20
+   ],
+   "recoil_spring": [
+    "<f",
+    24
+   ],
+   "recoil_sights": [
+    "<f",
+    28
+   ],
+   "recoil_x": [
+    "<f",
+    32
+   ],
+   "recoil_y": [
+    "<f",
+    36
+   ],
+   "recoil_hip": [
+    "<f",
+    40
+   ],
+   "recoil_runaway": [
+    "<I",
+    44
+   ],
+   "recoil_arc": [
+    "<f",
+    48
+   ],
+   "recoil_arc_rotate": [
+    "<f",
+    52
+   ],
+   "cone_iron_sights": [
+    "<f",
+    56
+   ],
+   "recoil_stability": [
+    "<f",
+    60
+   ],
+   "cone_ignores_movement": [
+    "<B",
+    64
+   ]
+  }
+ },
+ "PACK_PKDT": {
+  "size": 12,
+  "fields": {
+   "flags": [
+    "<I",
+    0
+   ],
+   "type": [
+    "<B",
+    4
+   ],
+   "interrupt": [
+    "<B",
+    5
+   ],
+   "speed": [
+    "<B",
+    6
+   ],
+   "interrupt_flags": [
+    "<H",
+    8
+   ]
+  }
+ },
+ "PACK_PSDT": {
+  "size": 12,
+  "fields": {
+   "month": [
+    "<b",
+    0
+   ],
+   "day_of_week": [
+    "<b",
+    1
+   ],
+   "date": [
+    "<b",
+    2
+   ],
+   "hour": [
+    "<b",
+    3
+   ],
+   "minute": [
+    "<b",
+    4
+   ],
+   "duration": [
+    "<I",
+    8
+   ]
+  }
+ },
+ "PACK_PKCU": {
+  "size": 12,
+  "fields": {
+   "input_count": [
+    "<I",
+    0
+   ],
+   "template": [
+    "<I",
+    4
+   ],
+   "version": [
+    "<I",
+    8
+   ]
+  }
+ },
+ "PACK_PLDT": {
+  "size": 16,
+  "fields": {
+   "loc_type": [
+    "<I",
+    0
+   ],
+   "location": [
+    "<I",
+    4
+   ],
+   "radius": [
+    "<f",
+    8
+   ]
+  }
+ },
+ "PERK_DATA": {
+  "size": 4,
+  "fields": {
+   "category": [
+    "<B",
+    0
+   ],
+   "skill_group": [
+    "<B",
+    1
+   ],
+   "crew_req": [
+    "<B",
+    2
+   ],
+   "flags": [
+    "<B",
+    3
+   ]
+  }
+ },
+ "BPD2": {
+  "size": 34,
+  "fields": {
+   "damage_mult": [
+    "<f",
+    0
+   ],
+   "flags": [
+    "<B",
+    4
+   ],
+   "part_type": [
+    "<B",
+    5
+   ],
+   "health_pct": [
+    "<B",
+    6
+   ],
+   "actor_value": [
+    "<I",
+    7
+   ],
+   "to_hit": [
+    "<B",
+    11
+   ],
+   "cripple_art": [
+    "<I",
+    12
+   ],
+   "cripple_debris": [
+    "<I",
+    16
+   ],
+   "cripple_explosion": [
+    "<I",
+    20
+   ],
+   "cripple_impact": [
+    "<I",
+    24
+   ],
+   "debris_scale": [
+    "<f",
+    28
+   ],
+   "debris_count": [
+    "<B",
+    32
+   ],
+   "decal_count": [
+    "<B",
+    33
+   ]
+  }
+ },
+ "IPCT_DATA": {
+  "size": 24,
+  "fields": {
+   "duration": [
+    "<f",
+    0
+   ],
+   "orientation": [
+    "<I",
+    4
+   ],
+   "angle_threshold": [
+    "<f",
+    8
+   ],
+   "placement_radius": [
+    "<f",
+    12
+   ],
+   "sound_level": [
+    "<I",
+    16
+   ],
+   "flags": [
+    "<B",
+    20
+   ],
+   "result": [
+    "<B",
+    21
+   ]
+  }
+ },
+ "LIGH_DAT2": {
+  "size": 76,
+  "fields": {
+   "time": [
+    "<i",
+    0
+   ],
+   "radius": [
+    "<f",
+    4
+   ],
+   "color": [
+    "<I",
+    8
+   ],
+   "flags": [
+    "<H",
+    12
+   ],
+   "falloff": [
+    "<f",
+    16
+   ],
+   "fov": [
+    "<f",
+    20
+   ],
+   "near_clip": [
+    "<f",
+    24
+   ],
+   "period": [
+    "<f",
+    28
+   ],
+   "intensity_amp": [
+    "<f",
+    32
+   ],
+   "movement_amp": [
+    "<f",
+    36
+   ],
+   "shadow_offset": [
+    "<f",
+    40
+   ],
+   "inner_fov": [
+    "<f",
+    44
+   ],
+   "temperature": [
+    "<I",
+    48
+   ],
+   "lumens": [
+    "<I",
+    52
+   ],
+   "light_type": [
+    "<B",
+    56
+   ],
+   "flicker": [
+    "<B",
+    57
+   ],
+   "adaptive": [
+    "<B",
+    58
+   ],
+   "adaptive_ec": [
+    "<f",
+    60
+   ],
+   "adaptive_ev_min": [
+    "<f",
+    64
+   ],
+   "adaptive_ev_max": [
+    "<f",
+    68
+   ],
+   "radius_falloff": [
+    "<f",
+    72
+   ]
+  }
+ },
+ "MOVT_SPED": {
+  "size": 252,
+  "fields": {
+   "fwd_walk": [
+    "<f",
+    4
+   ],
+   "fwd_jog": [
+    "<f",
+    8
+   ],
+   "fwd_run": [
+    "<f",
+    12
+   ],
+   "fwd_sprint": [
+    "<f",
+    16
+   ],
+   "fwd_accel": [
+    "<f",
+    20
+   ],
+   "fwd_decel": [
+    "<f",
+    24
+   ]
+  }
+ },
+ "CELL_XCLL": {
+  "size": 108,
+  "fields": {
+   "ambient": [
+    "<I",
+    0
+   ],
+   "directional": [
+    "<I",
+    4
+   ],
+   "fog_near_color": [
+    "<I",
+    8
+   ],
+   "fog_near": [
+    "<f",
+    12
+   ],
+   "fog_far": [
+    "<f",
+    16
+   ],
+   "dir_rot_xy": [
+    "<i",
+    20
+   ],
+   "dir_rot_z": [
+    "<i",
+    24
+   ],
+   "gravity_scale": [
+    "<f",
+    28
+   ],
+   "fog_clip": [
+    "<f",
+    32
+   ],
+   "fog_power": [
+    "<f",
+    36
+   ],
+   "fog_far_color": [
+    "<I",
+    40
+   ],
+   "fog_max": [
+    "<f",
+    44
+   ],
+   "light_fade_begin": [
+    "<f",
+    48
+   ],
+   "light_fade_end": [
+    "<f",
+    52
+   ],
+   "interior_type": [
+    "<B",
+    104
+   ]
+  }
+ },
+ "CELL_XCLC": {
+  "size": 12,
+  "fields": {
+   "x": [
+    "<i",
+    0
+   ],
+   "y": [
+    "<i",
+    4
+   ],
+   "land_flags": [
+    "<B",
+    8
+   ]
+  }
+ },
+ "REFR_DATA": {
+  "size": 24,
+  "fields": {
+   "x": [
+    "<f",
+    0
+   ],
+   "y": [
+    "<f",
+    4
+   ],
+   "z": [
+    "<f",
+    8
+   ],
+   "rx": [
+    "<f",
+    12
+   ],
+   "ry": [
+    "<f",
+    16
+   ],
+   "rz": [
+    "<f",
+    20
+   ]
+  }
+ },
+ "XPRM": {
+  "size": 32,
+  "fields": {
+   "x": [
+    "<f",
+    0
+   ],
+   "y": [
+    "<f",
+    4
+   ],
+   "z": [
+    "<f",
+    8
+   ],
+   "r": [
+    "<f",
+    12
+   ],
+   "g": [
+    "<f",
+    16
+   ],
+   "b": [
+    "<f",
+    20
+   ],
+   "a": [
+    "<f",
+    24
+   ],
+   "type": [
+    "<I",
+    28
+   ]
+  }
+ },
+ "XTEL": {
+  "size": 36,
+  "fields": {
+   "door": [
+    "<I",
+    0
+   ],
+   "x": [
+    "<f",
+    4
+   ],
+   "y": [
+    "<f",
+    8
+   ],
+   "z": [
+    "<f",
+    12
+   ],
+   "rx": [
+    "<f",
+    16
+   ],
+   "ry": [
+    "<f",
+    20
+   ],
+   "rz": [
+    "<f",
+    24
+   ],
+   "flags": [
+    "<I",
+    28
+   ],
+   "interior": [
+    "<I",
+    32
+   ]
+  }
+ },
+ "XESP": {
+  "size": 8,
+  "fields": {
+   "parent": [
+    "<I",
+    0
+   ],
+   "flags": [
+    "<B",
+    4
+   ]
+  }
+ },
+ "WRLD_DNAM": {
+  "size": 8,
+  "fields": {
+   "land_height": [
+    "<f",
+    0
+   ],
+   "water_height": [
+    "<f",
+    4
+   ]
+  }
+ },
+ "WRLD_ONAM": {
+  "size": 16,
+  "fields": {
+   "map_scale": [
+    "<f",
+    0
+   ],
+   "cell_x": [
+    "<f",
+    4
+   ],
+   "cell_y": [
+    "<f",
+    8
+   ],
+   "cell_z": [
+    "<f",
+    12
+   ]
+  }
+ },
+ "CTDA": {
+  "size": 32,
+  "fields": {
+   "flags": [
+    "<B",
+    0
+   ],
+   "value": [
+    "<f",
+    4
+   ],
+   "function": [
+    "<H",
+    8
+   ],
+   "unk": [
+    "<H",
+    10
+   ],
+   "param1": [
+    "<I",
+    12
+   ],
+   "param2": [
+    "<I",
+    16
+   ],
+   "run_on": [
+    "<I",
+    20
+   ],
+   "reference": [
+    "<I",
+    24
+   ],
+   "param3": [
+    "<i",
+    28
+   ]
+  }
+ }
+}

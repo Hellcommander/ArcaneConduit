@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceMantaGuardian",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaGuardian.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceMantaGuardian.glb",
+  "bytes": 7301688,
+  "starfield": {
+    "stem": "hull_scSpaceMantaGuardian",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceMantaGuardian.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceMantaGuardian.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceMantaGuardian_rough.dds"
+    ],
+    "diameter": 27.2,
+    "installedUtc": "2026-09-04T06:55:13.968914+00:00"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "scSpaceSharkSegment",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkSegment.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scSpaceSharkSegment.glb",
+  "bytes": 8559008,
+  "starfield": {
+    "stem": "hull_scSpaceSharkSegment",
+    "nif": "Meshes/ArcaneConduit/hull_scSpaceSharkSegment.nif",
+    "material": "Materials/ArcaneConduit/hull_scSpaceSharkSegment.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scSpaceSharkSegment_color.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkSegment_normal.dds",
+      "Textures/ArcaneConduit/hull_scSpaceSharkSegment_rough.dds"
+    ],
+    "diameter": 12.0,
+    "installedUtc": "2026-09-01T05:11:11.416487+00:00"
+  }
+}

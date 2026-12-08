@@ -1,0 +1,18 @@
+{
+  "id": "scCeratotitan",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scCeratotitan.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scCeratotitan.glb",
+  "bytes": 7631100,
+  "starfield": {
+    "stem": "hull_scCeratotitan",
+    "nif": "Meshes/ArcaneConduit/hull_scCeratotitan.nif",
+    "material": "Materials/ArcaneConduit/hull_scCeratotitan.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scCeratotitan_color.dds",
+      "Textures/ArcaneConduit/hull_scCeratotitan_normal.dds",
+      "Textures/ArcaneConduit/hull_scCeratotitan_rough.dds"
+    ],
+    "diameter": 28.0,
+    "installedUtc": "2026-09-04T06:57:36.864926+00:00"
+  }
+}

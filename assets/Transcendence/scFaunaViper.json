@@ -1,0 +1,24 @@
+{
+  "id": "scFaunaViper",
+  "sourceJob": "scFaunaViper",
+  "family": "faunaViper",
+  "niche": "Viper",
+  "lore": "biometal fauna head \u2014 ND body-kit niche, not a shop ship",
+  "bytes": 4938892,
+  "ref": "scFaunaViper_trellis_ref.png",
+  "generatedUtc": "2026-09-03T17:02:16.804851+00:00",
+  "glb": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaViper.glb",
+  "starfieldProject": "F:\\SteamLibrary\\steamapps\\common\\Starfield\\ArcaneConduit\\Assets\\Transcendence\\scFaunaViper.glb",
+  "starfield": {
+    "stem": "hull_scFaunaViper",
+    "nif": "Meshes/ArcaneConduit/hull_scFaunaViper.nif",
+    "material": "Materials/ArcaneConduit/hull_scFaunaViper.mat",
+    "textures": [
+      "Textures/ArcaneConduit/hull_scFaunaViper_color.dds",
+      "Textures/ArcaneConduit/hull_scFaunaViper_normal.dds",
+      "Textures/ArcaneConduit/hull_scFaunaViper_rough.dds"
+    ],
+    "diameter": 23.2,
+    "installedUtc": "2026-09-03T17:02:40.530402+00:00"
+  }
+}
