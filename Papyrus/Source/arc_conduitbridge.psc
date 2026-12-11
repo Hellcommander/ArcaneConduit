@@ -701,3 +701,15 @@ String Function GetBrewPreview() Global Native
 Int Function BrewNow(Int aiCount) Global Native
 String Function GetBrewStatus() Global Native
 Function SetBrewPurify(Bool abOn) Global Native
+
+; Add to the brewing catalog from another mod (docs/BREWING.md "Adding reagents
+; from another mod"). Calling once is enough: entries are kept on disk and read
+; back at the next start; calling again with the same id replaces the entry.
+; False = brewing is off, or the effect / item is not loaded right now.
+;   asWithdrawal: regen | delay | max | overcast
+;   asEffectEditorID: the magic effect the potion carries
+;   asEditorID: a MISC item. asTraits: "TraitA,TraitB" (up to 4, strongest first)
+;   asAddiction: "substance:potency,..." or ""
+Bool Function RegisterBrewSubstance(String asId, String asName, String asWithdrawal, Float afSeverity) Global Native
+Bool Function RegisterBrewTrait(String asId, String asName, Bool abPoison, String asEffectEditorID, Float afMagnitude, Float afDuration, Bool abOverTime) Global Native
+Bool Function RegisterBrewReagent(String asEditorID, String asRarity, String asTraits, String asAddiction) Global Native

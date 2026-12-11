@@ -263,3 +263,27 @@ body { margin: 0; font-family: var(--osf-font-sans); color: var(--osf-text-body)
 .brew-effects li.is-unknown { color: var(--osf-text-muted); font-style: italic; }
 .brew-purify { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--osf-text-sm); cursor: pointer; }
 .brew-habits { margin-top: 6px; font-size: var(--osf-text-sm); }
+
+/* ---- Enchanting mode (enchant.js); reuses the Brewing pieces above ---- */
+.ench-skill .tox-track { margin: 8px 0 0; }
+.ench-skill .tox-bar { background: var(--osf-accent, #7B5CFF); }
+.ench-row { display: flex; flex-wrap: wrap; gap: var(--osf-space-3, 12px); }
+.ench-chip { min-height: 64px; min-width: 180px; padding: 8px 14px; }
+.ench-name { margin-bottom: 0; flex: 1 1 200px; }
+.ench-slot { display: flex; gap: var(--osf-space-5); margin-bottom: 8px; font-size: var(--osf-text-sm); color: var(--osf-text-muted); }
+.ench-slot select { font: inherit; padding: 4px 8px; background: rgba(0,0,0,0.3); color: var(--osf-text-bright); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; }
+.ench-effects li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ench-effects { padding-left: 0; list-style: none; }
+.ench-mini { padding: 4px 10px; font-size: 12px; }
+.ench-tools { margin-top: 12px; flex-wrap: wrap; }
+.ench-items { max-height: 260px; margin-top: 8px; }
+.ench-item { cursor: default; }
+.ench-item-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.osf-btn.is-armed { border-color: var(--osf-danger, #ff6b6b); color: var(--osf-danger, #ff6b6b); }
+.ench-mod { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06); }
+.ench-mod-name { min-width: 0; }
+
+/* Other mods on the key that opens this menu: one button per mod. */
+.key-conflicts { display: flex; align-items: center; gap: var(--osf-space-3); flex-wrap: wrap; margin-top: var(--osf-space-2); }
+.key-conflicts-list { display: flex; gap: var(--osf-space-2); flex-wrap: wrap; }
+.key-conflict.is-shared { border-style: dashed; }

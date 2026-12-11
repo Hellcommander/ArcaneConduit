@@ -42,6 +42,7 @@ CLIPS = {
     "hide_stop": "furniture/ambush/exittostand",
     "tunnelstart": "furniture/ambush/enterfromstand", "tunnelstop": "furniture/ambush/exittostand",
     "walkforward": "walkforward", "walkbackward": "walkbackward", "jogforward": "runforward", "runforward": "runforward",
+    "sprint": "runforward", "relaxed_walkforwardstart": "relaxed_walkforwardstart",
     "relaxed_walkforward_start": "walkforward_start", "ready_runforward_start": "runstart",
     "relaxed_walkforward_stop_leftfoot": "walkforward_stop", "relaxed_walkforward_stop_rightfoot": "walkforward_stop",
     "ready_walkforward_stop_leftfoot": "walkforward_stop", "ready_walkforward_stop_rightfoot": "walkforward_stop",
@@ -220,6 +221,79 @@ def _title(stem: str) -> str:
     return "_".join(p[:1].upper() + p[1:] for p in stem.split("_")) + ".af"
 
 
+def build_curved_walks(anim_dir, rig, api, rig_data):
+    template = (anim_dir / "walkforward.afx").read_bytes()
+    for side in ("Left", "Right"):
+        for tight in ("", "Tight"):
+            tag = "WalkForward_Turn" + side + tight
+            profile = "veer_" + side.lower() + ("_tight" if tight else "")
+            dest = anim_dir / (tag.lower() + ".af")
+            _derive(api, rig, rig_data, anim_dir / "walkforward.af", dest, profile)
+            dest.with_suffix(".afx").write_bytes(template.replace(b"WalkForward", tag.encode("ascii")))
+
+
+def ground_clip(stem):
+    base = re.sub(r"^(?:sneak_|relaxed_|ready_|bleedout_)", "", stem.lower())
+    return base.startswith(("walkforward", "walkbackward", "runforward", "jogforward",
+                            "walkdeparture_", "rundeparture_")) or base == "sprint"
+
+
+def add_ground_travel(anim_dir, rig, api, rig_data):
+    from _robo_kitten_motion_finish import finish_clip
+    for clip in sorted(anim_dir.glob("*.af")):
+        if ground_clip(clip.stem):
+            finish_clip(api, rig, clip, clip, "ground_travel", rig_data, {})
+
+
+def build_motion_bank(anim_dir: Path, rig: Path, api=None, rig_data=None) -> None:
+    """Author the graph's scripted motions on the staged kitten skeleton."""
+    api = api or _api()
+    from _robo_kitten_walk import rig_frames
+    rig_data = rig_data or rig_frames(api, rig)
+    from _robo_kitten_motion_finish import finish_clip
+    # Solve these cycles on the final equipment rig. Imported leg keys can
+    # otherwise lift a front paw above COM during the run.
+    for stem, profile in (("walkforward", "walk"), ("runforward", "run")):
+        clip = anim_dir / (stem + ".af")
+        finish_clip(api, rig, clip, clip, profile, rig_data, {})
+    build_curved_walks(anim_dir, rig, api, rig_data)
+    # Hold/stroke clips start with the kitten's standing pose. The gait, spring,
+    # stalk and sleeping clips already have their own foot contacts or curl.
+    poses = {"Paddle": "idle", "WallClimb": "idle", "KittenLeap": "leap_idle",
+             "Stalk": "sneak_walkforward", "ShoulderRide": "idle", "CreatureGrip": "idle",
+             "RobotDive": "idle", "ShoulderMount": "leap_idle", "ShoulderDismount": "leap_idle",
+             "LedgeMantle": "idle", "KittenDrop": "leap_idle", "KittenNap": "relaxed_idle_flavor02"}
+    for tag, source in poses.items():
+        dest = anim_dir / (tag.lower() + ".af")
+        finish_clip(api, rig, anim_dir / (source + ".af"), dest, tag, rig_data, {})
+        dest.with_suffix(".afx").write_text(
+            f"<root>\\n  <is_state>1</is_state>\\n  <tag>{tag}</tag>\\n  <filename>{dest.name}</filename>\\n</root>\\n",
+            encoding="utf-8")
+
+
+    add_ground_travel(anim_dir, rig, api, rig_data)
+
+
+def stage_motions(stage: Path) -> None:
+    """Update an already expanded kitten bank, preserving its equipment rig and skins."""
+    actor = stage / "Meshes" / "Actors" / "RoboKitten"
+    folder = actor / "Animations"
+    rig = actor / "CharacterAssets" / "skeleton.rig"
+    van = _Vanilla()
+    for name, existing in (("sprint", "runforward"), ("relaxed_walkforwardstart", "relaxed_walkforward_start")):
+        af = (folder / (existing + ".af")).read_bytes()
+        (folder / (name + ".af")).write_bytes(af)
+        template = van.read(name + ".afx").decode()
+        (folder / (name + ".afx")).write_text(
+            _retime(template, af_frames(van.read(name + ".af")), af_frames(af), None, swim=False),
+            encoding="utf-8")
+    build_motion_bank(folder, rig)
+    import kitten_graph
+    graphs = stage / "Meshes" / "AnimTextData" / "Tables" / "Graphs"
+    for name, graph in kitten_graph.build().items():
+        (graphs / name).write_bytes(graph)
+
+
 def build(anim_dir: Path, rig: Path) -> dict:
     van = _Vanilla()
     src = {f.relative_to(anim_dir).with_suffix("").as_posix().lower(): f.read_bytes() for f in anim_dir.rglob("*.af")}
@@ -276,6 +350,7 @@ def build(anim_dir: Path, rig: Path) -> dict:
             tpl = base if van.read(f"{base}.afx") is not None else VARIANT_TEMPLATE.get(base, base)
             write(rel, blob, tpl, s, prefix=prefix, swim=prefix in ("Swim", "Climb", "Leap"))
             report["variants"] += 1
+    build_motion_bank(anim_dir, rig, api, rig_data)
     for f in tmp.iterdir():
         f.unlink()
     tmp.rmdir()
@@ -287,3 +362,8 @@ def build(anim_dir: Path, rig: Path) -> dict:
             write(rel, src[s], tpl, s)
             report["furniture"] += 1
     return report
+
+
+
+if __name__ == "__main__":
+    stage_motions(sfpaths.STAGE)

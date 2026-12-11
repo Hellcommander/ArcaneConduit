@@ -33,6 +33,16 @@ Event OnActivate(ObjectReference akActionRef)
     If akActionRef != player
         Return
     EndIf
+    ; A working kitten: the dock panel (OSF UI; charge, hull, repair). Its "Dock menu" button and every other
+    ; case (no kitten yet, a wreck, no OSF UI) lead to the message-box menu.
+    If HasKitten() && !kKitten.IsDead() && arc_robokitten_ui.OpenDock()
+        Return
+    EndIf
+    ShowMenu()
+EndEvent
+
+Function ShowMenu()
+    Actor player = Game.GetPlayer()
     Message menu = Game.GetFormFromFile(MenuLocalID, PluginName) as Message
     If !menu
         Debug.Notification("Kitten Dock: " + PluginName + " is not loaded.")
@@ -50,7 +60,7 @@ Event OnActivate(ObjectReference akActionRef)
     ElseIf choice == 4
         PackKitten()
     EndIf
-EndEvent
+EndFunction
 
 ; This dock's kitten; a dock without one adopts the nearest kitten the brain knows (a deployed
 ; packed kitten, or one from another dock).
@@ -125,38 +135,7 @@ Function RepairKitten(Actor akPlayer)
         Debug.Notification("No kitten belongs to this dock yet.")
         Return
     EndIf
-    ActorValue health = Game.GetHealthAV()
-    Bool wreck = kKitten.IsDead() || kKitten.IsBleedingOut() != 0
-    Int cost = WreckCost
-    If !wreck
-        Float hp = kKitten.GetValuePercentage(health)
-        If hp >= 0.99
-            Debug.Notification("Your kitten is undamaged.")
-            Return
-        EndIf
-        cost = Math.Ceiling((1.0 - hp) * WreckCost) as Int
-        If cost < 1
-            cost = 1
-        EndIf
-    EndIf
-    Form titaniumForm = Game.GetForm(Titanium)
-    Int have = akPlayer.GetItemCount(titaniumForm)
-    If have < cost
-        Debug.MessageBox("Repairing your kitten needs " + cost + " Titanium (you have " + have + ").")
-        Return
-    EndIf
-    akPlayer.RemoveItem(titaniumForm, cost, false, None)
-    If kKitten.IsDead()
-        kKitten.Resurrect()
-    EndIf
-    kKitten.MoveTo(Self, 0.0, 0.0, 0.0, true, false)
-    kKitten.RestoreValue(health, 100000.0)
-    kKitten.EvaluatePackage(false)
-    If wreck
-        Debug.Notification("Kitten rebooted on the dock (" + cost + " Titanium).")
-    Else
-        Debug.Notification("Kitten repaired (" + cost + " Titanium).")
-    EndIf
+    arc_robokitten.Repair(akPlayer, kKitten, Self)
 EndFunction
 
 Function RecallKitten()

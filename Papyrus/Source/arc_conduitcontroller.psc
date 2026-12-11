@@ -529,6 +529,10 @@ Function OnOsfHotkey(String asModId, String asKey)
 	If asModId != OSF_MOD
 		Return
 	EndIf
+	; A key press replayed for another mod on the same key is not ours.
+	If arc_keyconflicts.IsReplayActive()
+		Return
+	EndIf
 	If asKey == "OpenTemplatesKey" || asKey == "Templates.OpenKey"
 		OSFUI.OpenMenu(OSF_TEMPLATES)
 		PublishOsfState()
@@ -554,6 +558,14 @@ Function OnOSFUIViewAction(String actionName, String[] args)
 
 	If actionName == "refresh"
 		PublishOsfState()
+		Return
+	EndIf
+
+	; A button for another mod that sits on the same key as this menu.
+	If actionName == "replayKey"
+		slot = ArgAt(args, 0) as Int
+		OSFUI.CloseMenu(OSF_GRID)
+		arc_keyconflicts.Replay(slot)
 		Return
 	EndIf
 
@@ -631,6 +643,18 @@ Function OnOSFUIViewAction(String actionName, String[] args)
 		slot = arc_conduitbridge.BrewNow(ArgAt(args, 0) as Int)
 		OSFUI.SetViewString(OSF_MOD, "brewResult", slot as String)
 		PublishBrewing()
+		Return
+	EndIf
+
+	; ---- Enchanting (Mod Assembly tab of the Spell Grid view, enchant.js) ----
+	If actionName == "maRefresh"
+		PublishEnchanting()
+		Return
+	EndIf
+
+	If actionName == "ma"
+		sfcf_modassembly.UiSetResult(sfcf_modassembly.UiAction(ArgAt(args, 0), ArgAt(args, 1), ArgAt(args, 2), ArgAt(args, 3)))
+		PublishEnchanting()
 		Return
 	EndIf
 
@@ -804,6 +828,25 @@ Function PublishOsfState()
 	PublishGrid()
 	PublishLiveState()
 	PublishBrewing()
+	PublishKeyConflicts()
+EndFunction
+
+; keyConflicts: one row per other mod bound to a key that opens our menus.
+Function PublishKeyConflicts()
+	Int n = arc_keyconflicts.Refresh()
+	Int i = 0
+	String[] rows = new String[0]
+	If n > 0
+		If n > 16
+			n = 16
+		EndIf
+		rows = new String[n]
+		While i < n
+			rows[i] = arc_keyconflicts.GetRow(i)
+			i += 1
+		EndWhile
+	EndIf
+	OSFUI.SetViewStrings(OSF_MOD, "keyConflicts", rows)
 EndFunction
 
 Function PublishTemplates()
@@ -1032,6 +1075,35 @@ Function PublishBrewing()
 	OSFUI.SetViewString(OSF_MOD, "brewPicks", arc_conduitbridge.GetBrewPicks())
 	OSFUI.SetViewString(OSF_MOD, "brewPreview", arc_conduitbridge.GetBrewPreview())
 	OSFUI.SetViewString(OSF_MOD, "brewStatus", arc_conduitbridge.GetBrewStatus())
+EndFunction
+
+; Enchanting tab data: maState = the screen state of SFCF::ModAssembly (JSON) in
+; pieces of "NNN:<text>"; the view joins them. No pieces = MadScience has no
+; Mod Assembly. A Papyrus array holds 128 entries, so a longer state is cut and
+; the view reports it.
+Function PublishEnchanting()
+	Int n
+	Int i
+	String[] rows
+	If OSFUI.GetVersion() == 0
+		Return
+	EndIf
+	n = sfcf_modassembly.UiRefresh()
+	If n > 128
+		n = 128
+	EndIf
+	If n <= 0
+		OSFUI.SetViewString(OSF_MOD, "maAvailable", "0")
+		Return
+	EndIf
+	rows = new String[n]
+	i = 0
+	While i < n
+		rows[i] = sfcf_modassembly.UiChunk(i)
+		i += 1
+	EndWhile
+	OSFUI.SetViewString(OSF_MOD, "maAvailable", "1")
+	OSFUI.SetViewStrings(OSF_MOD, "maState", rows)
 EndFunction
 
 String Function ArgAt(String[] args, Int aiIndex)

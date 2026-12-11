@@ -1,7 +1,10 @@
-"""Generate the Robo-Kitten sound set via the AAMT audio library + Stable Audio 3 (local only).
+"""Generate the Robo-Kitten sound set with Stable Audio 3 (local only), unique takes.
 
-Same route as gen_myconidra_audio.py: library clips found by text search condition
-SA3, unique takes. Played in game by MadScience.dll Audio::Play("<event>", pos, loop),
+Vocals (meow, chirp, trill, purr, hiss, growl, taunt, hurt, powerdown) are guided by the CC0 kitten
+recordings in <assets_audio>/Sounds to use as base for robokitten, as its references.json says (what
+each clip is, which events it guides, which part of it). Guide clips are reference only: never
+shipped, never edited into a sound. Body sounds without a cat guide use library clips found by text
+search, as before. `--show-guides` lists which clips guide which sound (no GPU). Played in game by MadScience.dll Audio::Play("<event>", pos, loop),
 which reads Data/Sound/ArcaneConduit/<event>.wav. Wiring the events to the kitten's
 clips and behaviour is a later step (docs/ROBO_KITTEN.md, "Sound").
 
@@ -101,10 +104,51 @@ JOBS = [
 ]
 
 
+# CC0 kitten recordings that GUIDE the vocals (user, 2026-12-09): reference only, never shipped or
+# edited into a sound. The sheet says what each clip is, which events it guides and which part of it
+# (e.g. only the annoyed meow of kyles' clip, never its purr).
+GUIDES = LIBRARY / "Sounds to use as base for robokitten"
+GUIDE_SHEET = GUIDES / "references.json"
+
+
+def guide_refs(event: str) -> list[dict]:
+    """ref_files for generate_audio: every sheet segment whose clip guides `event`."""
+    if not GUIDE_SHEET.is_file():
+        return []
+    import json
+
+    sheet = json.loads(GUIDE_SHEET.read_text(encoding="utf-8"))
+    refs = []
+    for clip in sheet.get("clips", []):
+        if event not in clip.get("use_for", []):
+            continue
+        path = GUIDES / clip["file"]
+        if not path.is_file():
+            print(f"    guide clip missing: {path.name}", flush=True)
+            continue
+        base = {"path": str(path), "label": clip["file"], "url": clip.get("url", ""), "license": "CC0-1.0"}
+        segments = (clip.get("segments_by_use") or {}).get(event) or clip.get("segments")
+        if segments:
+            refs += [dict(base, start=s, end=e) for s, e in segments]
+        else:
+            refs.append(dict(base, pick=clip.get("pick", "")))
+    return refs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", action="append", default=[])
+    ap.add_argument("--show-guides", action="store_true", help="list each event's guide clips and exit (no GPU)")
     args = ap.parse_args(argv)
+    if args.show_guides:
+        for job in JOBS:
+            refs = guide_refs(job["event"])
+            where = "library search (no cat guide)" if not refs else ", ".join(
+                f"{r['label'].split('__')[0]}" + (f" {r['start']:.2f}-{r['end']:.2f}s" if "start" in r else
+                                                  (" loudest window" if r.get("pick") == "loudest" else " whole"))
+                for r in refs)
+            print(f"{job['event']:22s} {where}")
+        return 0
     from audio_pipeline import generate_audio, search, status  # noqa: E402
 
     info = status(library=LIBRARY)
@@ -122,12 +166,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"== {job['event']}: kept existing take", flush=True)
             continue
         print(f"\n== {job['event']}", flush=True)
-        hits = search(job["query"], k=8, archetype=job["archetype"], library=LIBRARY) or search(job["query"], k=8, library=LIBRARY)
-        for hit in hits[:4]:
-            print(f"    {hit.score:6.3f}  {hit.record.label()}", flush=True)
+        refs = guide_refs(job["event"])
+        if not refs:
+            hits = search(job["query"], k=8, archetype=job["archetype"], library=LIBRARY) or search(job["query"], k=8, library=LIBRARY)
+            for hit in hits[:4]:
+                print(f"    {hit.score:6.3f}  {hit.record.label()}", flush=True)
         try:
+            # Vocals with a cat guide: the CC0 clips steer the render (unique mode: scrambled, noised,
+            # checked); everything else keeps the library route.
             generate_audio(job["prompt"], out, duration=job["duration"], k=8, strength=job["strength"],
-                           archetype=job["archetype"], library=LIBRARY, engine="stable-audio", unique=True)
+                           archetype=job["archetype"], library=LIBRARY, engine="stable-audio", unique=True,
+                           ref_files=refs or None)
             print(f"   -> {out}", flush=True)
         except Exception as exc:  # noqa: BLE001
             failed.append(job["event"])

@@ -43,6 +43,155 @@ Function FollowPlayer(Actor akKitten, Float afSpeed, Float afRadius) Global
     akKitten.PathToReference(Game.GetPlayer(), afSpeed, 1.0, afRadius, false)
 EndFunction
 
+; Own follow package on/off (2026-12-09). Arc_Pack_KittenFollowPlayer (the kitten's first AI package) runs only
+; while Arc_AV_KittenFollowOn (0x82C) is 1: the brain turns it on to follow the player, off while it sends the kitten
+; somewhere itself; the fallback package then keeps it standing.
+Function SetFollow(Actor akKitten, Bool abOn) Global
+    If !akKitten
+        Return
+    EndIf
+    ActorValue av = Game.GetFormFromFile(0x82C, "ArcaneConduit_RoboKitten.esm") as ActorValue
+    If !av
+        Return
+    EndIf
+    Float v = 0.0
+    If abOn
+        v = 1.0
+    EndIf
+    If akKitten.GetValue(av) != v
+        akKitten.SetValue(av, v)
+        akKitten.EvaluatePackage(false)
+    EndIf
+    Utility.Wait(0.5)
+    TracePackage(akKitten, "SetFollow " + abOn)
+EndFunction
+
+; Test aid: which AI package the kitten runs, its follow switch and distance to the player (Papyrus log).
+Function TracePackage(Actor akKitten, String asWhy) Global
+    If !akKitten
+        Return
+    EndIf
+    ActorValue av = Game.GetFormFromFile(0x82C, "ArcaneConduit_RoboKitten.esm") as ActorValue
+    Debug.Trace("arc_robokitten.TracePackage " + asWhy + ": " + akKitten + " package " + akKitten.GetCurrentPackage() +         " followOn " + akKitten.GetValue(av) + " teammate " + akKitten.IsPlayerTeammate() + " dist " + akKitten.GetDistance(Game.GetPlayer()) +         " AI " + akKitten.IsAIEnabled())
+EndFunction
+
+; ---------------------------------------------------------------------------------------------
+; Tail pieces (2026-12-09, ROBO_KITTEN.md "Tail weapon armor"): 0 bare, 1 blade, 2 laser, 3 flamer, 4 siphon.
+; Fitted from the command wheel's TAIL branch. A piece is paid for once (player's resources), then the kitten keeps
+; it and swaps for free. State lives in dynamic actor values (sidecar), not plugin records:
+; Arc_DAV_KittenTailKind (fitted) and Arc_DAV_KittenTailOwned (bit mask 1 blade, 2 laser, 4 flamer, 8 siphon).
+; The brain (MadScience) reads them: laser/flamer fire only on the player's "Tail shot" order.
+String Function TailName(Int aiKind) Global
+    If aiKind == 1
+        Return "blade tail"
+    ElseIf aiKind == 2
+        Return "laser tail"
+    ElseIf aiKind == 3
+        Return "flamer tail"
+    ElseIf aiKind == 4
+        Return "siphon tail"
+    EndIf
+    Return "bare tail"
+EndFunction
+
+Int Function TailBit(Int aiKind) Global
+    If aiKind == 1
+        Return 1
+    ElseIf aiKind == 2
+        Return 2
+    ElseIf aiKind == 3
+        Return 4
+    ElseIf aiKind == 4
+        Return 8
+    EndIf
+    Return 0
+EndFunction
+
+; Cost of a piece: up to 3 (form, count, name) entries; unused entries have form 0.
+Function TailCost(Int aiKind, Int[] ids, Int[] counts, String[] names) Global
+    If aiKind == 1          ; blade: a hard edge over the stock stab
+        ids[0] = 0x0000556D
+        counts[0] = 3
+        names[0] = "Titanium"
+        ids[1] = 0x0000556B
+        counts[1] = 2
+        names[1] = "Tungsten"
+    ElseIf aiKind == 2      ; laser: emitter, coil and the wiring through the tail
+        ids[0] = 0x0000557D
+        counts[0] = 4
+        names[0] = "Aluminum"
+        ids[1] = 0x00246B65
+        counts[1] = 2
+        names[1] = "Zero Wire"
+        ids[2] = 0x00246B77
+        counts[2] = 1
+        names[2] = "Isocentered Magnet"
+    ElseIf aiKind == 3      ; flamer: nozzle and a heat-proof tip
+        ids[0] = 0x0000556D
+        counts[0] = 2
+        names[0] = "Titanium"
+        ids[1] = 0x0000557D
+        counts[1] = 3
+        names[1] = "Aluminum"
+        ids[2] = 0x0000556B
+        counts[2] = 2
+        names[2] = "Tungsten"
+    ElseIf aiKind == 4      ; siphon: a draining probe, coils to pull power back up the tail
+        ids[0] = 0x0000557D
+        counts[0] = 3
+        names[0] = "Aluminum"
+        ids[1] = 0x00246B65
+        counts[1] = 2
+        names[1] = "Zero Wire"
+        ids[2] = 0x00246B77
+        counts[2] = 2
+        names[2] = "Isocentered Magnet"
+    EndIf
+EndFunction
+
+Function FitTail(Actor akPlayer, Actor akKitten, Int aiKind) Global
+    If !akPlayer || !akKitten || akKitten.IsDead() || aiKind < 0 || aiKind > 4
+        Return
+    EndIf
+    Int owned = arc_dynav.Get(akKitten, "Arc_DAV_KittenTailOwned") as Int
+    Int bit = TailBit(aiKind)
+    If bit > 0 && (owned / bit) % 2 == 0     ; not owned yet (no bitwise ops in Starfield Papyrus)
+        Int[] ids = new Int[3]
+        Int[] counts = new Int[3]
+        String[] names = new String[3]
+        TailCost(aiKind, ids, counts, names)
+        String missing = ""
+        Int i = 0
+        While i < 3
+            If ids[i] != 0
+                Form item = Game.GetForm(ids[i])
+                Int have = 0
+                If item
+                    have = akPlayer.GetItemCount(item)
+                EndIf
+                If have < counts[i]
+                    missing += " " + (counts[i] - have) + " " + names[i] + ","
+                EndIf
+            EndIf
+            i += 1
+        EndWhile
+        If missing != ""
+            Debug.Notification("Kitten " + TailName(aiKind) + " needs" + missing + " more.")
+            Return
+        EndIf
+        i = 0
+        While i < 3
+            If ids[i] != 0
+                akPlayer.RemoveItem(Game.GetForm(ids[i]), counts[i], true, None)
+            EndIf
+            i += 1
+        EndWhile
+        arc_dynav.Set(akKitten, "Arc_DAV_KittenTailOwned", (owned + bit) as Float)
+    EndIf
+    arc_dynav.Set(akKitten, "Arc_DAV_KittenTailKind", aiKind as Float)
+    Debug.Notification("Kitten: " + TailName(aiKind) + " fitted.")
+EndFunction
+
 ; Fight this target (preferred target).
 Function Attack(Actor akKitten, Actor akTarget) Global
     If !akKitten || !akTarget || akTarget.IsDead()
@@ -147,6 +296,41 @@ EndFunction
 ; History: AttachMod of the Mk OMODs returned true but did not stay on the live kitten; Cassiopeia Papyrus Extender's
 ; UpdateAppearance (full appearance rebuild) worked but stalled the game for seconds per call (bot test: 14 fps).
 ; Disable/Enable without fades only reloads the kitten's 3D.
+; Plating is worn like humanoid armor (2026-12-08): each Mk II-IV plating is an ARMO filling the BODY slot (BO64 bit 3)
+; with an ARMA for Arc_Race_RoboKitten, the same shape as a jumpsuit over a human's skin. Equipping it swaps the body
+; through the actor's biped, so no 3D reload is needed (Disable/Enable left the kitten invisible in the bot test).
+; aiMark 1 takes every plating off (bare Mk I body from the race skin). List: Arc_FLST_KittenPlatingSkins (0x82B).
+Function EquipPlating(Actor akKitten, Int aiMark) Global
+    If !akKitten || akKitten.IsDead()
+        Return
+    EndIf
+    FormList platings = Game.GetFormFromFile(0x0000082B, "ArcaneConduit_RoboKitten.esm") as FormList
+    If !platings
+        Debug.Trace("arc_robokitten.EquipPlating: plating list missing")
+        Return
+    EndIf
+    Armor wanted = None
+    If aiMark >= 2 && aiMark <= platings.GetSize()
+        wanted = platings.GetAt(aiMark - 1) as Armor
+    EndIf
+    Int i = 1
+    While i < platings.GetSize()
+        Armor other = platings.GetAt(i) as Armor
+        If other && other != wanted && akKitten.GetItemCount(other) > 0
+            akKitten.UnequipItem(other, false, true)
+            akKitten.RemoveItem(other, -1, true)
+        EndIf
+        i += 1
+    EndWhile
+    If wanted
+        If akKitten.GetItemCount(wanted) == 0
+            akKitten.AddItem(wanted, 1, true)
+        EndIf
+        akKitten.EquipItem(wanted, true, true)
+    EndIf
+    Debug.Trace("arc_robokitten.EquipPlating " + akKitten + " Mk " + aiMark + " -> " + wanted)
+EndFunction
+
 Function RefreshLook(Actor akKitten) Global
     If !akKitten || akKitten.IsDead()
         Return
@@ -483,16 +667,6 @@ Function Pounce(Actor akKitten, Actor akTarget, Bool abUnaware) Global
     akTarget.DamageValue(Game.GetHealthAV(), damage)
 EndFunction
 
-; Its own AI (ArcaneConduit_RoboKitten.esm Arc_FLST_RoboKittenPackages): DefaultMaster_FollowPackage follows
-; a player teammate, so holding position = not a teammate for a while; following again = teammate again.
-Function SetFollow(Actor akKitten, Bool abFollow) Global
-    If !akKitten
-        Return
-    EndIf
-    akKitten.SetPlayerTeammate(abFollow, false, false)
-    akKitten.EvaluatePackage(false)
-EndFunction
-
 ; ---------------------------------------------------------------------------------------------
 ; Ankle slash (design "Ankle-biter"): the DLL calls this for every melee hit the kitten lands and
 ; times the slow (Hobble). Sneak attack: a victim that is not fighting the kitten and cannot see it
@@ -664,14 +838,70 @@ Function ShowStatus(Actor akKitten, String asName) Global
     Debug.Notification("Parts: Plating " + GetMark(akKitten, 0) + ", Blades " + GetMark(akKitten, 1) + ", Servos " + GetMark(akKitten, 2) + ", Optics " + GetMark(akKitten, 3) + ", Core " + GetMark(akKitten, 4))
 EndFunction
 
-; Send to dock: walk there and stay (not a teammate while docked, so the follow package lets go).
+; Repair (dock menu and dock panel): Titanium only, 1-4 by damage, 4 for a wreck (bleeding out or dead).
+; 0 = undamaged.
+Int Function RepairCost(Actor akKitten) Global
+    If !akKitten
+        Return 0
+    EndIf
+    If akKitten.IsDead() || akKitten.IsBleedingOut() != 0
+        Return 4
+    EndIf
+    Float hp = akKitten.GetValuePercentage(Game.GetHealthAV())
+    If hp >= 0.99
+        Return 0
+    EndIf
+    Int cost = Math.Ceiling((1.0 - hp) * 4.0) as Int
+    If cost < 1
+        cost = 1
+    EndIf
+    Return cost
+EndFunction
+
+; Pays the Titanium and restores the kitten. A wreck is rebooted on akDock when one is given.
+Bool Function Repair(Actor akPlayer, Actor akKitten, ObjectReference akDock) Global
+    If !akPlayer || !akKitten
+        Return false
+    EndIf
+    Int cost = RepairCost(akKitten)
+    If cost <= 0
+        Debug.Notification("Your kitten is undamaged.")
+        Return false
+    EndIf
+    Bool wreck = akKitten.IsDead() || akKitten.IsBleedingOut() != 0
+    Form titaniumForm = Game.GetForm(0x0000556D)
+    Int have = akPlayer.GetItemCount(titaniumForm)
+    If have < cost
+        Debug.Notification("Repairing your kitten needs " + cost + " Titanium (you have " + have + ").")
+        Return false
+    EndIf
+    akPlayer.RemoveItem(titaniumForm, cost, true, None)
+    If akKitten.IsDead()
+        akKitten.Resurrect()
+    EndIf
+    If wreck && akDock
+        akKitten.MoveTo(akDock, 0.0, 0.0, 0.0, true, false)
+    EndIf
+    akKitten.RestoreValue(Game.GetHealthAV(), 100000.0)
+    akKitten.EvaluatePackage(false)
+    If wreck
+        Debug.Notification("Kitten rebooted (" + cost + " Titanium).")
+    Else
+        Debug.Notification("Kitten repaired (" + cost + " Titanium).")
+    EndIf
+    Return true
+EndFunction
+
+; Send to dock: walk there and stay (not a teammate while docked; the own follow package is switched off too).
 Function GoToDock(Actor akKitten, ObjectReference akDock) Global
     If !akKitten || !akDock
         Return
     EndIf
+    SetFollow(akKitten, false)
     akKitten.SetPlayerTeammate(false, false, false)
-    akKitten.PathToReference(akDock, 0.5, 1.0, 0.8, false)
     akKitten.EvaluatePackage(false)
+    ; The brain walks it to the floor in front of the pod (GoTo, re-issued) and hops it onto the pad; DockTick holds
+    ; it there. Pathing to the dock itself aimed inside the pedestal's collision (bot run 2026-12-11 00:29).
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------
@@ -890,6 +1120,7 @@ Function UseSpot(Actor akKitten, ObjectReference akSpot) Global
         arc_kittenremote_native.ReportSpotUse(akKitten, akSpot, False)
         Return
     EndIf
+    SetFollow(akKitten, false)
     akKitten.SetPlayerTeammate(false, false, false)
     Bool ok = akKitten.SnapIntoInteraction(akSpot)
     If !ok

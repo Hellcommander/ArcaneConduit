@@ -44,6 +44,61 @@ Discovery: a trait shows as `???` until the player brews with it (Starfield
 cannot eat these items, so there is no eat-to-learn). Known traits are saved
 per save.
 
+## Adding reagents from another mod
+
+Built 2026-12-10, staged, not run in game yet. No master and no patch is
+needed either way; forms are found by EditorID.
+
+**1. Drop-in file.** Put a `.json` file in
+`Data/SFSE/Plugins/ArcaneConduit/Brewing/`. Files are read in file-name order
+after `Brewing.json`; comments are allowed.
+
+```json
+{
+  "requires": "MyPlants.esm",
+  "substances": { "spore": { "name": "Spore Haze", "withdrawal": "delay", "severity": 1.0 } },
+  "traits": {
+    "MyPlants_NightSight": { "name": "Night Sight", "kind": "potion",
+                             "mgef": "MyPlants_MGEF_NightSight", "mag": 20, "dur": 120 }
+  },
+  "rarity": { "Mythic": 1.8 },
+  "reagents": [
+    { "edid": "MyPlants_Gloomcap", "rarity": "Rare",
+      "traits": ["MyPlants_NightSight", "RestoreEssence"],
+      "addiction": { "spore": 0.2 } }
+  ]
+}
+```
+
+- `requires` (optional): plugin file name; the whole file is skipped when it
+  is not loaded. Entries can also carry their own `requires`.
+- Entries use the same fields as `Brewing.json`. An entry with an id (or
+  reagent `edid`) that already exists replaces the earlier one, so a file can
+  also re-balance a base trait or give a base reagent other traits.
+- A reagent must be a MISC item. A new trait needs an engine effect (`mgef`);
+  the arcane traits are fixed in the DLL, but any reagent may list them.
+- `slots`, `settings` and `perks` are read from `Brewing.json` only.
+- The log (`[Brewing] <file>: N entries added, M replaced`) shows what was
+  taken; unknown trait ids on a reagent are warned about.
+
+**2. From a script** (`arc_conduitbridge`, global natives):
+
+```papyrus
+arc_conduitbridge.RegisterBrewSubstance("spore", "Spore Haze", "delay", 1.0)
+arc_conduitbridge.RegisterBrewTrait("MyPlants_NightSight", "Night Sight", false, "MyPlants_MGEF_NightSight", 20.0, 120.0, false)
+arc_conduitbridge.RegisterBrewReagent("MyPlants_Gloomcap", "Rare", "MyPlants_NightSight,RestoreEssence", "spore:0.2")
+```
+
+Register substances and traits before the reagents that use them. Each call
+applies at once and is kept in
+`%LOCALAPPDATA%\ArcaneConduit\Brewing\registered.json`, which is read back
+after the drop-in files on the next start. That is why one call is enough: a
+saved brew that uses a registered trait must resolve at load, before any
+script runs. Calling again replaces the entry. A script cannot replace a
+built-in arcane trait. Deleting `registered.json` forgets all script entries.
+
+Use trait ids with your mod's prefix so two mods do not replace each other.
+
 ## Traits → effects
 
 `Brewing.json` (`traits`) maps each trait id to:
@@ -249,6 +304,9 @@ caches potion effects anywhere we do not rewrite (to check in game).
 
 ## Open / unverified
 
+- Drop-in folder and `RegisterBrew*` calls: compiled and staged 2026-12-10,
+  never loaded in game. The register calls change the catalog from the Papyrus
+  thread like the other brew natives; not checked against a brew in progress.
 - Runtime edit of ALCH effects, name and weight on 1.16.244 (layout from CommonLibSF).
 - Perk-rank reading for `Skill_*` perks (`currentRank` semantics unverified).
 - Whether the inventory menu shows the rewritten name without a reload.

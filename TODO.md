@@ -59,3 +59,28 @@ The v1 template spec is complete. New optional fields stay on schema v1 (same pa
 - [ ] Version-migrate old templates when schema goes past v1
 
 Do not bump the template schema to v2 just to add a field. Optional v1 objects (`fusion`, `autoload`) are the pattern until something actually cannot parse as v1.
+
+---
+
+## Ideas
+
+- [ ] **Biometal ships as living animals you pilot from inside** (user, 2026-12-08). The goal: true space
+  creatures, living beings that happen to be ships, not ships dressed as animals. Creatures can already be ridden
+  (CreatureMount, the kitten's ride mode). Go further for the Biometal ships: each ship is a real creature with its
+  own skeleton and bones (a rig, not a static hull), animated (breathing, flexing fins/wings, turning its head
+  toward targets, reacting to hits), and the player steps inside it and flies it from an inner cockpit.
+  - Decided (user, 2026-12-08): it stays a **real ship**. The ship records stay the source of truth, so the game's
+    ship UI (ship builder, ship status, cargo, crew, the ship menu) keeps tracking and showing it to the player.
+    It is **also a real creature with a skeleton and bones**, not just an animated mesh: several Biometal designs
+    are segmented (linked body sections), and those segments only move as intended when each one rides its own
+    bone. So: ship records for the game's ship systems and UI, plus a creature body (own rig, bones per segment)
+    that is driven from the ship's state.
+  - Our own UI on top (user, 2026-12-08): while a pilot sits in the seat, show extra creature panels alongside the
+    game's ship UI (e.g. the animal's mood/hunger/stamina, segment damage, bone/limb state), through the mod's own
+    UI (OSF UI web views, like the F7/F8 Arcane Conduit menus). Shown only while seated; the game's ship UI stays.
+  - The Robo-Kitten can mount it too (a seat or perch inside, like its creature riding).
+  - Open questions: how the ship's module parts map onto one skinned, animated body; interior: walkable
+    inside of the animal (see the Biometal interiors pipeline); collision while it moves.
+  - Builds on: [Biometal ships are organic modules], Astra's creature skeleton work (own bones, mount points,
+    armor slots), creature_scaffold.py, CreatureMount seats.
+- **Robo-Kitten modular armor and equipment** (ChatGPT chat advice, 2026-12-10; user: add to plans; not built): pieces by body area, proposed attachment nodes, five armor families, utility modules, seven material tiers, build order. Full text and the points to check against the installed rig and the Mk marks: docs/ROBO_KITTEN.md, "Modular armor and equipment".

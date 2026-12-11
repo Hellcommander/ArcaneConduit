@@ -15,7 +15,12 @@
         <div class="osf-segmented mode-switch" id="mode" role="tablist" aria-label="Screen">
           <button type="button" class="osf-segment is-on" data-mode="grid" role="tab" aria-selected="true">Spell Grid</button>
           <button type="button" class="osf-segment" data-mode="brew" role="tab" aria-selected="false">Brewing</button>
+          <button type="button" class="osf-segment" data-mode="enchant" role="tab" aria-selected="false">Enchanting</button>
         </div>
+      </div>
+      <div class="key-conflicts" id="keyConflicts" hidden>
+        <span class="osf-eyebrow" id="keyConflictsLabel">Also on this key</span>
+        <div class="key-conflicts-list" id="keyConflictsList"></div>
       </div>
       <p id="viewLead">One spell sits on the north edge. Runes go on the sockets and on the relays between them; only a path that reaches that spell counts.</p>
     </header>
@@ -71,10 +76,52 @@
         <p class="osf-note osf-note--info">Click a reagent to put it in the next empty socket; click a socket to empty it. Traits two reagents share go into the brew. ??? is a trait you have not brewed with yet. Dimmed reagents already failed with one in the sockets.</p>
       </aside>
     </div>
+    <div class="layout brew" id="enchantMode" hidden>
+      <div class="brew-stage">
+        <div class="osf-card ench-skill">
+          <div class="osf-eyebrow">Enchanting</div>
+          <div id="enchRank">Rank 1</div>
+          <div class="tox-track" role="presentation"><div class="tox-bar" id="enchXpBar"></div></div>
+        </div>
+        <div class="ench-row" id="enchAssemblies"></div>
+        <div class="brew-actions">
+          <input type="text" class="brew-search ench-name" id="enchNewName" maxlength="40" placeholder="Name for a new enchantment">
+          <button type="button" class="osf-btn" id="enchNew">Create</button>
+        </div>
+        <div class="osf-card brew-result" id="enchCard" hidden>
+          <div class="osf-eyebrow" id="enchKind">Enchantment</div>
+          <div class="brew-title" id="enchTitle"></div>
+          <div class="ench-slot">
+            <label>Slot <select id="enchSlot"></select></label>
+            <label id="enchPlaceBox">Place <select id="enchPlace"></select></label>
+          </div>
+          <ul class="brew-effects ench-effects" id="enchEffects"></ul>
+          <div class="brew-meta" id="enchCost"></div>
+          <div class="brew-actions ench-tools">
+            <input type="text" class="brew-search ench-name" id="enchRename" maxlength="40" placeholder="New name">
+            <button type="button" class="osf-btn osf-btn--ghost" id="enchRenameGo">Rename</button>
+            <button type="button" class="osf-btn osf-btn--ghost" id="enchDuplicate">Duplicate</button>
+            <button type="button" class="osf-btn osf-btn--ghost" id="enchExport">Export</button>
+            <button type="button" class="osf-btn osf-btn--ghost" id="enchDelete">Delete</button>
+          </div>
+        </div>
+        <p class="osf-note" id="enchProblem" hidden></p>
+        <div class="osf-card">
+          <div class="osf-eyebrow">Carried weapons and armor</div>
+          <div class="palette-list brew-list ench-items" id="enchItems"></div>
+        </div>
+      </div>
+      <aside class="palette">
+        <input type="search" class="brew-search" id="enchSearch" placeholder="Search learned effects">
+        <div class="palette-list brew-list" id="enchList"></div>
+        <p class="osf-note osf-note--info">Object mods are the material. Extract uses up one mod of an item and teaches you its effects; the item stays. Click a learned effect to add it to the selected enchantment. Apply puts the enchantment on its own slot; Replace puts it where one of the item's mods sits, and that mod is lost. Every item carrying the same enchantment changes when you edit it.</p>
+      </aside>
+    </div>
   </div>
   <script src="../../shared/osfui.js"></script>
   <script src="../padnav.js"></script>
   <script src="main.js"></script>
   <script src="brew.js"></script>
+  <script src="enchant.js"></script>
 </body>
 </html>

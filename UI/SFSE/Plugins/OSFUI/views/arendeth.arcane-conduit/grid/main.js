@@ -995,6 +995,37 @@ osfui.data.on("activeBank", (v) => {
 osfui.data.on("storedBank", (v) => { storedBank = Number.isFinite(Number(v)) ? Number(v) : -1; render(); });
 osfui.data.on("banks", (v) => { banks = Array.isArray(v) ? v : []; render(); });
 
+// Other mods bound to the key that opened this menu get a button each. Rows:
+// "kind;;mod;;action;;key;;our setting". kind "dll" = the press was kept from
+// that mod and only the button reaches it; "osf" = it fired on the press too.
+function renderKeyConflicts(rows) {
+  const box = document.getElementById("keyConflicts");
+  const list = document.getElementById("keyConflictsList");
+  if (!box || !list) return;
+  const mine = [];
+  (Array.isArray(rows) ? rows : []).forEach((row, index) => {
+    const [kind, mod, action, key, setting] = String(row).split(";;");
+    if (mod && setting === "OpenGridKey") mine.push({ index, kind, mod, action, key });
+  });
+  list.textContent = "";
+  box.hidden = mine.length === 0;
+  if (!mine.length) return;
+  document.getElementById("keyConflictsLabel").textContent = `Also on ${mine[0].key}`;
+  for (const item of mine) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "osf-btn osf-btn--ghost key-conflict";
+    button.textContent = item.mod;
+    button.title = item.kind === "dll"
+      ? `${item.mod} reads ${item.key} itself. The press was kept from it; this button passes it on.`
+      : `${item.mod}: ${item.action}. It shares ${item.key} and fired with this menu; this button fires it again on its own. Rebind one of the two in OSF Settings to separate them.`;
+    if (item.kind !== "dll") button.classList.add("is-shared");
+    button.addEventListener("click", () => osfui.action("replayKey", item.index));
+    list.appendChild(button);
+  }
+}
+osfui.data.on("keyConflicts", renderKeyConflicts);
+
 loadCatalog().then(() => {
   if (!osfui.available()) {
     setCell(ROOT.x, ROOT.y, TYPES.form, 0);

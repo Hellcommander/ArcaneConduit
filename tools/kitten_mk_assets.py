@@ -174,10 +174,87 @@ def stage_plugin() -> Path:
     return dest
 
 
+STEALTH = "Stealth"   # suffix of the no-glow twins (models + materials from the body build)
+GLOW_EDID = "Arc_ARMA_RoboKittenGlow"   # the separate glow part, second addon of the lit skins
+
+
+def stage_stealth_records() -> Path:
+    """No-glow twins of the four looks, for a sneaking kitten (user, 2026-12-10: 'glow should be disabled when
+    robo kitten is trying to sneak').
+
+    The body build supplies RoboKitten_Body[_Mk*]_Stealth.nif (same body, material without the emissive block).
+    This adds, by EditorID, an ARMA + ARMO per look cloned from the Mk II pair (worn over the race skin like
+    the platings) and extends Arc_FLST_KittenPlatingSkins to eight entries:
+        [Mk I, Mk II, Mk III, Mk IV, Mk I stealth, Mk II stealth, Mk III stealth, Mk IV stealth]
+    RoboKitten.cpp ApplyPlatingSkin equips entry mark + 4 while the kitten sneaks (arc_robokitten.EquipPlating
+    takes the list position, so the script needs no change). Only the plugin is touched; it is read from the
+    stage when one is there (the current build), else from Data, and written to the stage."""
+    src = sfpaths.STAGE / PLUGIN
+    doc = PluginDocument.load(src if src.is_file() else sfpaths.DATA / PLUGIN)
+    live = doc.by_edid()
+    for need in (f"{ARMA_EDID}_MkII", f"{SKIN_EDID}_MkII", LIST_EDID):
+        if need not in live:
+            raise SystemExit(f"{PLUGIN}: {need} missing (run the plating records first)")
+    fid = iter(range(0x00F00100, 0x00F00200))
+    recs, order = [], []
+    for mark, label in (("", "Mk I"),) + MARKS:
+        tail = f"_{mark}_{STEALTH}" if mark else f"_{STEALTH}"
+        model = BS.join(BODY_DIR.parts[1:]) + BS + f"RoboKitten_Body{tail}.nif"
+        arma = from_record(live[f"{ARMA_EDID}_MkII"], edid=f"{ARMA_EDID}{tail}", form_id=next(fid))
+        arma.set_sub(b"MOD2", model.encode("latin1") + b"\0")
+        armo = from_record(live[f"{SKIN_EDID}_MkII"], edid=f"{SKIN_EDID}{tail}", form_id=next(fid),
+                           full=f"Robo-Kitten Plating {label} (dark)")
+        armo.set_sub(b"MODL", struct.pack("<I", arma.form_id))
+        recs += [arma, armo]
+        order.append(armo.editor_id)
+    # The glow is its own part (user, 2026-12-10: 'have its eyes and other glowing parts as split parts'): the
+    # body build's RoboKitten_Glow.nif holds every lit triangle on an emissive material, the body itself does
+    # not emit. One addon for it, on the four lit skins only; the stealth skins leave it off, so the switch to
+    # entry mark + 4 takes the glow away with no extra code.
+    glow = from_record(live[ARMA_EDID], edid=GLOW_EDID, form_id=next(fid))
+    glow.set_sub(b"MOD2", (BS.join(BODY_DIR.parts[1:]) + BS + "RoboKitten_Glow.nif").encode("latin1") + bytes(1))
+    recs.append(glow)
+    added, _ = inject_factory_records(doc, recs)
+    live = doc.by_edid()
+    glow_id = struct.pack("<I", live[GLOW_EDID].form_id)
+    lit = [SKIN_EDID] + [f"{SKIN_EDID}_{mark}" for mark, _label in MARKS]
+    # Bot test 2026-12-11 (Claude): a skin that lists the glow addon next to the body addon draws ONLY the glow part
+    # in game: the kitten was invisible from 2026-12-10 15:30 until the addon was taken off. The glow shape now lives
+    # inside the body models (kitten_glow_merge.py, run on the packed set), so the addon is no longer added here.
+    # KITTEN_GLOW_ADDON=1 brings the old behaviour back for testing.
+    import os as _os
+    for edid in (lit if _os.environ.get("KITTEN_GLOW_ADDON") == "1" else []):
+        skin = live[edid]
+        subs = skin.subs
+        if any(sub.tag == b"MODL" and sub.data == glow_id for sub in subs):
+            continue
+        at = max(i for i, sub in enumerate(subs) if sub.tag == b"MODL") + 1   # addon pairs: INDX (u16) + MODL
+        sub_type = type(subs[0])
+        subs[at:at] = [sub_type(b"INDX", struct.pack("<H", 0)), sub_type(b"MODL", glow_id)]
+        skin.sync()
+    lst = live[LIST_EDID]
+    have = [struct.unpack("<I", sub.data)[0] for sub in lst.subs if sub.tag == b"LNAM"]
+    if len(have) < 4:
+        raise SystemExit(f"{LIST_EDID}: {len(have)} entries, expected the four marks first")
+    want = have[:4] + [live[e].form_id for e in order]
+    if have != want:
+        sub_type = type(lst.subs[0])
+        lst.subs[:] = [sub for sub in lst.subs if sub.tag != b"LNAM"] + [sub_type(b"LNAM", struct.pack("<I", f)) for f in want]
+        lst.sync()
+    dest = doc.save(sfpaths.STAGE / PLUGIN)
+    print(f"plugin       {dest} ({added} new record(s); {LIST_EDID}: {len(want)} entries; {GLOW_EDID} on {len(lit)} lit skins)")
+    return dest
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true", help="install the staged files (game closed)")
+    ap.add_argument("--stealth-records", action="store_true",
+                    help="only add the no-glow skin twins and the eight-entry list to the staged plugin")
     args = ap.parse_args(argv)
+    if args.stealth_records:
+        stage_stealth_records()
+        return 0
     for mark, _label in MARKS:
         tex = sfpaths.STAGE / "Textures/RoboKitten/RoboKitten_Body" / f"RoboKitten_Body_{mark}_color.dds"
         if not tex.is_file():

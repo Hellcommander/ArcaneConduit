@@ -146,12 +146,12 @@ def terrain_files(plugin: Path) -> list[str]:
     return sorted(names)
 
 
-def donor_of(root_graph_rel: str, anim_path: str, vanilla_root: str) -> str | None:
+def donor_of(root_graph_rel: str, anim_path: str, vanilla_root: str, asset_data: Path = sfpaths.DATA) -> str | None:
     """The vanilla animation folder this creature's root graph renamed to its own."""
-    loose = sfpaths.DATA / "Meshes" / Path(*root_graph_rel.split(BS))
+    loose = asset_data / "Meshes" / Path(*root_graph_rel.split(BS))
     if not loose.is_file():
         return None
-    pat = re.compile(r"<input> <name>(Actors\\[^<]+\\Animations)</name>")
+    pat = re.compile(r"<input>\s*<name>(Actors\\[^<]+\\Animations)</name>")
     mine = pat.findall(loose.read_text(encoding="utf-8", errors="replace"))
     theirs = pat.findall(vanilla_root)
     if len(mine) != len(theirs):
@@ -290,14 +290,34 @@ def add_subgraph(body: bytes, triples: list[tuple[str, str, int]]) -> tuple[byte
     return body[:at] + blob + body[at:], notes
 
 
+OFFSET_REGISTRY = ATD + "animationoffsets/persistantsubgraphinfoandoffsetdata.txt"
+
+
+def offset_registry(van, archives, own_tables):
+    names = set(van.read(OFFSET_REGISTRY).decode("ascii").splitlines())
+    for archive in archives:
+        for _, name, offset, packed, unpacked in ba2.iter_names(archive, (OFFSET_REGISTRY,)):
+            if name.replace(BS, "/").lower() == OFFSET_REGISTRY:
+                data = ba2.extract_one(archive, offset, packed, unpacked)
+                names.update(data.decode("ascii").splitlines())
+    names.update(own_tables)
+    names.discard("")
+    if any(not re.fullmatch(r"[0-9]+\.txt", name) for name in names):
+        raise ValueError("Unexpected persistent offset table name")
+    return ("\n".join(sorted(names, key=lambda name: int(name[:-4]))) + "\n").encode("ascii")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--asset-data", type=Path, default=sfpaths.DATA, help="Data tree containing finished actor assets and graphs")
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--stage", action="store_true")
     ap.add_argument("--source", type=Path, default=sfpaths.DATA / PLUGIN, help="plugin to read and patch (default: installed)")
     ap.add_argument("--only", action="append", default=[], help="race EditorID (repeatable)")
     ap.add_argument("--archive", default=ARCHIVE, help=f"archive to write (default {ARCHIVE!r})")
     ap.add_argument("--no-models", action="store_true", help=f"leave out the Meshes/{MODEL_ROOTS[0]} models")
+    ap.add_argument("--offset-archive", type=Path, action="append", default=[],
+                    help="also retain the offset registrations from this active profile archive (repeatable)")
     args = ap.parse_args(argv)
     plugin = args.source.name
     if not (args.plan or args.stage):
@@ -305,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
 
     van = Vanilla()
     vanilla_root = van.read(ROOT_GRAPH).decode("utf-8", "replace")
-    known = {m.lower() for m in re.findall(r"<input> <name>(Actors\\[^<]+\\Animations)</name>", vanilla_root)}
+    known = {m.lower() for m in re.findall(r"<input>\s*<name>(Actors\\[^<]+\\Animations)</name>", vanilla_root)}
 
     src_tree = sfpaths.STAGE.parent / "Archive" / args.archive[:-4]
     jobs: list[dict] = []
@@ -313,13 +333,13 @@ def main(argv: list[str] | None = None) -> int:
         anim = race.get("DNAM", "")
         if not anim or anim.lower() in known or (args.only and race["EDID"] not in args.only):
             continue
-        folder = sfpaths.DATA / "Meshes" / Path(*anim.split(BS))
+        folder = args.asset_data / "Meshes" / Path(*anim.split(BS))
         anims = [f for f in folder.rglob("*") if f.suffix.lower() in ANIM_EXTS] if folder.is_dir() else []
         # The creature's whole Actors\<X> folder is packed: the game takes none of it loose.
         files = sorted(f for f in folder.parent.rglob("*") if f.is_file()) if anims else []
-        rig = sfpaths.DATA / "Meshes" / Path(*race.get("NAM5", "x").split(BS))
-        skeleton = sfpaths.DATA / "Meshes" / Path(*race.get("ANAM", "x").split(BS))
-        donor = donor_of(race.get("NAM6", ""), anim, vanilla_root)
+        rig = args.asset_data / "Meshes" / Path(*race.get("NAM5", "x").split(BS))
+        skeleton = args.asset_data / "Meshes" / Path(*race.get("ANAM", "x").split(BS))
+        donor = donor_of(race.get("NAM6", ""), anim, vanilla_root, args.asset_data)
         keys = van.keys_for(donor) if donor else []
         why = ("no animation files" if not files else "skeleton.rig or skeleton.nif missing" if not (rig.is_file() and skeleton.is_file())
                else "donor not recognised from the root graph" if not donor
@@ -337,11 +357,11 @@ def main(argv: list[str] | None = None) -> int:
     for race in creature_races(args.source):
         if args.only and race["EDID"] not in args.only:
             continue
-        skel = sfpaths.DATA / "Meshes" / Path(*race.get("ANAM", "x").split(BS))
+        skel = args.asset_data / "Meshes" / Path(*race.get("ANAM", "x").split(BS))
         if skel.is_file() and skel.parent not in packed_dirs and skel.parent.parent.name.lower() not in VANILLA_ACTOR_DIRS:
             packed_dirs.add(skel.parent)
             own_skeletons.append((race["EDID"], skel))
-            print(f"{race['EDID']}: own skeleton {skel.relative_to(sfpaths.DATA)} (vanilla clips) - packed")
+            print(f"{race['EDID']}: own skeleton {skel.relative_to(args.asset_data)} (vanilla clips) - packed")
 
     # A creature skeleton without the vanilla scaffold cannot be moved by the engine (2026-12-07: nine creatures
     # shipped with no Havok bodies; PathToReference built paths they never walked). Refuse to pack them.
@@ -365,19 +385,22 @@ def main(argv: list[str] | None = None) -> int:
     edits: dict[str, list[tuple[str, str, int]]] = {}
     for j in jobs:
         graph = van.read(f"{ATD}animationoffsets/{j['key']}.txt")[4:].split(b"\0", 1)[0].decode("latin1")
-        loose_graph = sfpaths.DATA / "Meshes" / Path(*j["race"]["NAM6"].split(BS))
+        loose_graph = args.asset_data / "Meshes" / Path(*j["race"]["NAM6"].split(BS))
         # Own copy of the donor graph (2026-12-07, the kitten's RoboKitten_NonStrafing.agx with sneak / swim
         # prefixes): "<X>_Root.agx" + donor "Creature_NonStrafing.agx" -> "<X>_NonStrafing.agx" beside the root.
         own_graph_file = loose_graph.with_name(loose_graph.stem.removesuffix("_Root") + "_"
                                                + graph.rsplit(BS, 1)[-1].split("_", 1)[-1])
         extra_graphs = []
-        if loose_graph.stem.endswith("_Root") and own_graph_file.is_file():
+        if loose_graph.stem != "RoboKitten_Root" and loose_graph.stem.endswith("_Root") and own_graph_file.is_file():
             own_graph = graph.rsplit(BS, 1)[0] + BS + own_graph_file.name
             extra_graphs.append(own_graph_file)
         else:
             own_graph = graph
+        kitten_graph = None
+        if loose_graph.stem == "RoboKitten_Root":
+            import kitten_graph
         new_key = data_key(j["anim"], own_graph)
-        folder = sfpaths.DATA / "Meshes" / Path(*j["anim"].split(BS))
+        folder = args.asset_data / "Meshes" / Path(*j["anim"].split(BS))
         for kind in KEYED:
             blob = van.read(f"{ATD}{kind}/{j['key']}.txt")
             if kind == "animationfiledata":
@@ -389,43 +412,84 @@ def main(argv: list[str] | None = None) -> int:
                 # Laid out like the donor's own file (template mode: also the clips nested sub-graphs play).
                 import anim_offsets_gen
                 blob, st = anim_offsets_gen.build_from_template(
-                    blob, own_graph, [(j["donor"], j["anim"])], anim_offsets_gen.LooseResolver())
+                    blob, own_graph, [(j["donor"], j["anim"])], anim_offsets_gen.LooseResolver(args.asset_data / "Meshes"))
+                if kitten_graph:
+                    # Every tag the kitten graph plays through its own nodes (kitten_graph.ALL_TAGS: the scripted
+                    # motions and, since 2026-12-10, the whisker layer's clips). A bank built before the whiskers
+                    # has no whisker clips: those tags are then left out, the scripted motions stay mandatory.
+                    kitten_tags = list(getattr(kitten_graph, "ALL_TAGS", kitten_graph.MOTION_TAGS))
+                    extra, missing = anim_offsets_gen.build(own_graph, j["anim"], folder, j["rig"], kitten_tags)
+                    optional = set(getattr(kitten_graph, "WHISKER_TAGS", ()))
+                    if missing and set(missing) <= optional:
+                        print(f"  {j['race']['EDID']}: no clips for {sorted(missing)} (whisker layer): left out")
+                        kitten_tags = [t for t in kitten_tags if t not in missing]
+                        extra, missing = anim_offsets_gen.build(own_graph, j["anim"], folder, j["rig"], kitten_tags)
+                    if missing:
+                        raise ValueError(f"kitten graph names missing motions: {missing}")
+                    base = anim_offsets_gen.parse(blob)
+                    added = anim_offsets_gen.parse(extra)
+                    tags = dict(base["tags"])
+                    tags.update(added["tags"])
+                    records = {r["path"].lower(): r["raw"] for r in base["records"] + added["records"]}
+                    blob = anim_offsets_gen.write(own_graph, list(tags.items()), list(records.values()))
                 print(f"  {j['race']['EDID']}: AnimationOffsets from its own clips, {st['computed']} of "
                       f"{st['template']} donor record(s); {len(st['dropped'])} clip(s) it lacks left out")
             dest = src_tree / "Meshes" / "AnimTextData" / KEYED_OUT[kind] / f"{new_key}.txt"
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(blob)
-        if own_graph != graph:
+        if own_graph != graph or kitten_graph:
+            table_source = r"AnimTextData\Tables\Graphs\Creature_Root.agx" if kitten_graph else graph
+            table_target = j["race"]["NAM6"] if kitten_graph else own_graph
             # Per-graph tables, keyed BSCRC32(lower graph path): every vanilla graph a race names as SGNM has an
             # AnimEventInfo and a ClipGeneratorData file. Without them our own graph copy never ran (2026-12-07
             # bot run: kitten graph variables unreadable, engine pathing "moved 0.00 m"; on the vanilla swimmer
             # graph they had read). Copies of the donor's with the graph path renamed.
             for kind, out in (("animeventinfo", "AnimEventInfo"), ("clipgeneratordata", "ClipGeneratorData")):
-                blob = van.read(f"{ATD}{kind}/{bscrc(graph)}.txt")
+                blob = van.read(f"{ATD}{kind}/{bscrc(table_source)}.txt")
                 if kind == "clipgeneratordata":
-                    blob = rewrite_prefixed(blob, graph, own_graph)
+                    blob = rewrite_prefixed(blob, table_source, table_target)
+                    if kitten_graph:
+                        # V4 named generators: speed multiplier 1, flags zero, no end events.
+                        ofs = 4 + blob[3]
+                        count = struct.unpack_from("<I", blob, ofs)[0]
+                        new = [t for t in kitten_tags if t not in anim_offsets_gen.clipgen_tags(blob)]
+                        blob = blob[:ofs] + struct.pack("<I", count + len(new)) + blob[ofs + 4:]
+                        for tag in new:
+                            blob += anim_offsets_gen._s(tag) * 2 + struct.pack("<f", 1.0) + bytes(14)
+                        if not set(kitten_tags).issubset(anim_offsets_gen.clipgen_tags(blob)):
+                            raise ValueError("kitten generator table is incomplete")
                 else:
-                    blob = re.sub(re.escape(graph.encode("latin1")), lambda _m: own_graph.encode("latin1"), blob, flags=re.I)
-                dest = src_tree / "Meshes" / "AnimTextData" / out / f"{bscrc(own_graph)}.txt"
+                    blob = re.sub(re.escape(table_source.encode("latin1")), lambda _m: table_target.encode("latin1"), blob, flags=re.I)
+                dest = src_tree / "Meshes" / "AnimTextData" / out / f"{bscrc(table_target)}.txt"
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(blob)
         triples = [(own_graph, j["anim"], 1)]
         rows = furniture_sets(van, j, folder, src_tree, triples)
+        if kitten_graph:
+            graph_dir = src_tree / "Meshes" / "AnimTextData" / "Tables" / "Graphs"
+            graph_dir.mkdir(parents=True, exist_ok=True)
+            links = dict.fromkeys(g.rsplit(BS, 1)[-1] for g, _, _ in triples)
+            (graph_dir / "RoboKitten_Root_tolink.txt").write_bytes(("\n".join(links) + "\n").encode("ascii"))
         sub = src_tree / "Meshes" / "AnimTextData" / "GeneratedSubgraphData" / f"{j['race']['EDID']}.txt"
         sub.parent.mkdir(parents=True, exist_ok=True)
         sub.write_bytes(SUBGRAPH_HEADER + "".join(rows).encode("latin1"))
         for f in {*j["files"], j["rig"], j["skeleton"], loose_graph, *extra_graphs}:
-            dest = src_tree / f.relative_to(sfpaths.DATA)
+            dest = src_tree / f.relative_to(args.asset_data)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)
         edits[j["race"]["EDID"]] = triples
         print(f"  {j['race']['EDID']}: data set {new_key} ({own_graph})"
               + (f", {len(rows)} furniture subgraph row(s)" if rows else ""))
 
+    if "Arc_Race_RoboKitten" in edits:
+        registry = src_tree / OFFSET_REGISTRY
+        own = [p.name for p in registry.parent.glob("*.txt") if p.stem.isdigit()]
+        registry.write_bytes(offset_registry(van, args.offset_archive, own))
+
     for _edid, skel in own_skeletons:
         for f in skel.parent.iterdir():
             if f.is_file():
-                dest = src_tree / f.relative_to(sfpaths.DATA)
+                dest = src_tree / f.relative_to(args.asset_data)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dest)
 
@@ -436,8 +500,8 @@ def main(argv: list[str] | None = None) -> int:
     import nif_proxy
     models = repointed = unproxied = 0
     for root in () if args.no_models else MODEL_ROOTS:
-        for f in (sfpaths.DATA / "Meshes" / root).rglob("*.nif"):
-            dest = src_tree / f.relative_to(sfpaths.DATA)
+        for f in (args.asset_data / "Meshes" / root).rglob("*.nif"):
+            dest = src_tree / f.relative_to(args.asset_data)
             dest.parent.mkdir(parents=True, exist_ok=True)
             # A model still naming the exporter's default material (or a dead
             # path) is packed pointing at its own material instead.
@@ -497,10 +561,13 @@ def main(argv: list[str] | None = None) -> int:
     dest = sfpaths.STAGE / args.archive
     dest.unlink(missing_ok=True)
     sources = ",".join(str(src_tree / top) for top in ("Meshes", "Materials", "Terrain") if (src_tree / top).is_dir())
-    done = subprocess.run([str(archive2), sources, f"-c={dest}", f"-r={src_tree}", "-f=General"],
+    done = subprocess.run([str(archive2), sources, f"-c={dest}", f"-r={src_tree}", "-f=General",
+                           "-compression=None"],  # user rule: meshes and the like are never compressed
                           capture_output=True, text=True, check=False)
     if not dest.is_file():
         raise SystemExit(f"Archive2 failed ({done.returncode}): {done.stdout}{done.stderr}")
+    import ba2_pack  # vanilla's per-type compression tags (user rule 2026-12-08)
+    ba2_pack.repack(dest, dest)
     packed = ba2.iter_names(dest)
     print(f"staged {dest} ({len(packed)} files)" + (f" and {sfpaths.STAGE / plugin}" if changed else ""))
     print(f"install: python tools/install_build.py --only \"{args.archive}\" --apply"

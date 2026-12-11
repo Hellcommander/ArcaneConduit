@@ -26,6 +26,11 @@ re-run never moves an ID):
                  +0 CELL  +1 spawn  +2 gate  +3 gate portal  +4 return
                  +5 beacon  +6 bloom  +7..+0xB pads  +0x10.. piece STAT/REFR pairs
                  +0x38..+0x3F lights (QASmoke defaultLight04; the hub too)
+    0xD80 + n*0x10  ore veins of level n (8 each)
+    0xEB0 + h*0x70  Rift hub h (hand-built rest stop, never re-laid):
+                 +0 CELL  +1 arrive  +2 gate  +3 gate portal  +4 way back
+                 +5 safe  +6..+0xB furniture  +0xC..+0xF faction slots
+                 +0x10..+0x11 portal slots  +0x12..+0x67 pieces  +0x68..+0x6F lights
 
 Geometry comes from rift_level_build.py (Build/RiftLevels/<Stem>/manifest.json);
 a level or hub is only included when all its piece NIFs are staged or installed.
@@ -298,6 +303,303 @@ def _kit_refs(block: int, first: int, last: int) -> list:
             for i, (base, pos, yaw) in enumerate(spots)]
 
 
+# ---- stage 1 (user 2026-12-10): levels generated out of map pieces ----------
+# Each level cell owns a fixed POOL of persistent refs with EditorIDs: 36 floor
+# tiles (+0x10..+0x33), 4 stair pieces (+0x34..+0x37), 8 lights (+0x38..+0x3F).
+# RiftDungeon.cpp re-places the pool from the run seed for every floor
+# (KitLayout): no ids are created at run time, the same refs are reused. The
+# positions written here are the fallback layout (deck, stairs, gate platform);
+# tiles 0-8 are the 3x3 arrival room around the origin and never move.
+POOL_TILES = 36
+POOL_STAIRS = 4
+TILES_AT = 0x10
+STAIRS_AT = 0x34
+PARK = (0.0, 0.0, -400.0)       # spare stair pieces of the fallback layout
+
+
+# Ore veins: 8 per level in a second block, 0xD80 + n*0x10 (the 0x40 level
+# block is full). Parked far below until RiftDungeon.cpp places them.
+VEIN_BASE_AT = 0x18
+VEIN_MODEL = "Landscape\\Caves\\Mine\\Segment\\CaveMineSegWallSmScktBExt02.nif"   # 4 x 4.4 x 3 m rock
+VEINS0 = 0xD80
+VEIN_BLOCK = 0x10
+POOL_VEINS = 8
+
+
+def _level_veins(n: int, stem: str, base: int) -> tuple[list, list]:
+    start = VEINS0 + n * VEIN_BLOCK
+    if start + VEIN_BLOCK - 1 > 0xFFF:
+        raise SystemExit(f"level {n} ({stem}): vein block is past the small-master ID range")
+    refs, names = [], []
+    for i in range(POOL_VEINS):
+        edid = f"Arc_REFR_RiftVein_{stem}_{i}"
+        refs.append(refr(edid, _fid(start + i), base=base, pos=(4.0 * i, 0.0, -400.0), persistent=True))
+        names.append(edid)
+    return refs, names
+
+
+def _level_pool(block: int, stem: str, lighting) -> tuple[list, dict]:
+    from build_test_cell import _moved  # noqa: PLC0415
+    from sfform import FLAG_PERSISTENT  # noqa: PLC0415
+    spots = [(x, y, 0.0) for x in DECK_X for y in DECK_Y] + [(x, y, TOP_Z) for x in TOP_X for y in DECK_Y]
+    assert len(spots) == POOL_TILES and STAIRS_AT == TILES_AT + POOL_TILES and LIGHTS_AT == STAIRS_AT + POOL_STAIRS
+    names = {"tiles": [], "stairs": [], "lights": []}
+    refs = []
+    for i, pos in enumerate(spots):
+        edid = f"Arc_REFR_RiftTile_{stem}_{i:02d}"
+        refs.append(refr(edid, _fid(block + TILES_AT + i), base=SCI_FLOOR, pos=pos, persistent=True))
+        names["tiles"].append(edid)
+    stair_spots = [(STAIR_X, y, 0.0) for y in STAIR_Y] + [PARK, PARK]
+    for i, pos in enumerate(stair_spots):
+        edid = f"Arc_REFR_RiftStair_{stem}_{i}"
+        refs.append(refr(edid, _fid(block + STAIRS_AT + i), base=KIT_STAIRS, pos=pos, persistent=True))
+        names["stairs"].append(edid)
+    for i, light in enumerate(_lights({"frame": KIT["frame"]}, block, lighting)):
+        edid = f"Arc_REFR_RiftLight_{stem}_{i}"
+        light.subs.insert(0, Sub(b"EDID", edid.encode() + bytes(1)))
+        light.flags |= FLAG_PERSISTENT
+        light.sync()
+        refs.append(light)
+        names["lights"].append(edid)
+    return refs, names
+
+
+# ---- stage 4 (user 2026-12-11: "custom create the hubs") ---------------------
+# Hand-built rest stops between floors. A hub never resets and is never
+# re-laid: every piece is a plain placed ref at a fixed position. The DLL sends
+# the player to hub (floor / hub_every - 1) % len(HUBS) after every hub_every-th
+# floor. Each hub has a player safe, workbenches and a bed, plus named empty
+# markers for later stages: 4 faction slots (stage 5) and 2 portal slots
+# (stage 3: where other mods' portals are moved to).
+HUB0 = 0xEB0
+HUB_BLOCK = 0x70
+HUB_EVERY = 5
+HUB_FURN_AT = 0x06          # +6..+0xB
+HUB_FACTION_AT = 0x0C       # +0xC..+0xF
+HUB_PORTAL_AT = 0x10        # +0x10..+0x11
+HUB_PIECE_AT = 0x12         # +0x12..+0x67
+HUB_LIGHT_AT = 0x68         # +0x68..+0x6F
+ROCK = 0x002AA954           # CaveMineSegWallSmScktBExt02 (STAT): rock chunk 4 x 4.4 x 3 m
+SAFE = 0x00266E84           # Storage_Safe_Tall_Player
+FURN = {
+    "bed": 0x001FA770,          # Bed_Single01
+    "weapon": 0x002B6A63,       # WorkbenchWeapon
+    "armor": 0x002B6A62,        # WorkbenchArmor
+    "industrial": 0x001F50AD,   # WorkbenchIndustrial
+    "research": 0x0001A21B,     # WorkbenchResearch
+    "chem": 0x002B6A61,         # WorkbenchChem
+    "food": 0x002B6A65,         # WorkbenchFood
+}
+Z1 = TOP_Z                  # one stair flight up
+Z2 = 2 * TOP_Z
+
+
+def _rect(x0: float, y0: float, nx: int, ny: int, z: float) -> list:
+    """Tile centres of an nx x ny block whose first tile centre is (x0, y0)."""
+    return [(x0 + TILE * i, y0 + TILE * j, z) for i in range(nx) for j in range(ny)]
+
+
+HUBS = [
+    {   # open plaza with two wings and a raised gate dais
+        "stem": "LanternDeck", "name": "Lantern Deck",
+        "tiles": _rect(-8, -8, 5, 5, 0.0) + _rect(18, -4, 3, 3, Z1) + _rect(-4, 12, 3, 2, 0.0) + _rect(-4, -16, 3, 2, 0.0),
+        "stairs": [(10.0, -2.0, 0.0), (10.0, 0.0, 0.0)],
+        "gate": (23.0, 0.0, Z1), "exit": (-2.0, -6.0, 0.0), "safe": (4.0, -16.0, 0.0),
+        "furniture": [("bed", (0.0, -16.0, 0.0)), ("weapon", (-4.0, 16.0, 0.0)), ("armor", (0.0, 16.0, 0.0)),
+                      ("industrial", (4.0, 16.0, 0.0))],
+        "factions": [(-8.0, 8.0, 0.0), (8.0, 8.0, 0.0), (-8.0, -8.0, 0.0), (8.0, -8.0, 0.0)],
+        "portals": [(-8.0, 0.0, 0.0), (0.0, 8.0, 0.0)],
+        "lights": [(-4, -4, 6), (4, 4, 6), (-4, 4, 6), (4, -4, 6), (0, 14, 5), (0, -14, 5), (22, 0, 10), (13, 0, 8)],
+    },
+    {   # long hall inside a bored rock tunnel, workshop gallery over the middle
+        "stem": "UnderdeckVault", "name": "Underdeck Vault",
+        "tiles": _rect(-4, -4, 14, 3, 0.0) + _rect(26, -4, 3, 3, Z1),
+        "stairs": [(18.0, -2.0, 0.0), (18.0, 0.0, 0.0)],
+        "tunnel": True,
+        "rocks": [(48.0, 4.0, 0.0), (48.0, -4.0, 0.0)],
+        "gate": (46.0, 0.0, 0.0), "exit": (-2.0, -3.0, 0.0), "safe": (34.0, -4.0, Z1),
+        "furniture": [("bed", (-4.0, 4.0, 0.0)), ("research", (26.0, 4.0, Z1)), ("chem", (30.0, 4.0, Z1)),
+                      ("food", (34.0, 4.0, Z1))],
+        "factions": [(8.0, -4.0, 0.0), (8.0, 4.0, 0.0), (14.0, -4.0, 0.0), (14.0, 4.0, 0.0)],
+        "portals": [(40.0, -4.0, 0.0), (40.0, 4.0, 0.0)],
+        "lights": [(0, 0, 5), (10, 0, 5), (21, 0, 7), (30, 0, 9.5), (30, -4, 3.5), (40, 0, 5), (47, 0, 5), (30, 4, 3.5)],
+    },
+    {   # three terraces climbing to the gate
+        "stem": "SpireTerraces", "name": "Spire Terraces",
+        "tiles": _rect(-4, -4, 3, 3, 0.0) + _rect(14, -4, 4, 3, Z1) + _rect(36, -8, 3, 5, Z2),
+        "stairs": [(6.0, -2.0, 0.0), (6.0, 0.0, 0.0), (28.0, -2.0, Z1), (28.0, 0.0, Z1)],
+        "gate": (42.0, 0.0, Z2), "exit": (-3.0, -3.0, 0.0), "safe": (4.0, 4.0, 0.0),
+        "furniture": [("bed", (-4.0, 4.0, 0.0)), ("weapon", (16.0, 4.0, Z1)), ("armor", (20.0, 4.0, Z1)),
+                      ("research", (24.0, 4.0, Z1)), ("chem", (16.0, -4.0, Z1))],
+        "factions": [(36.0, -8.0, Z2), (36.0, 8.0, Z2), (44.0, -8.0, Z2), (44.0, 8.0, Z2)],
+        "portals": [(20.0, -4.0, Z1), (24.0, -4.0, Z1)],
+        "lights": [(0, 0, 5), (9, 0, 7), (16, 0, 10), (24, 0, 10), (31, 0, 13), (40, -6, 15), (40, 6, 15), (44, 0, 15)],
+    },
+]
+
+
+def _on_tile(hub: dict, pos, margin: float = 0.0) -> bool:
+    half = TILE / 2 - margin
+    return any(abs(pos[0] - t[0]) <= half and abs(pos[1] - t[1]) <= half and abs(pos[2] - t[2]) < 0.3
+               for t in hub["tiles"])
+
+
+def hub_problems(hub: dict) -> list[str]:
+    """Rule check of a hand-built hub: nothing floats, stairs join two decks, the gate is reachable."""
+    out = []
+    g = hub["gate"]
+    spots = {"arrive": (0.0, 0.0, 0.0), "gate": g, "gate console": (g[0] - 2.0, g[1], g[2]),
+             "gate ring": (g[0] + 1.5, g[1], g[2]), "exit": hub["exit"], "safe": hub["safe"]}
+    spots.update({f"furniture {k}": p for k, p in hub["furniture"]})
+    spots.update({f"faction slot {i}": p for i, p in enumerate(hub["factions"])})
+    spots.update({f"portal slot {i}": p for i, p in enumerate(hub["portals"])})
+    spots.update({f"rock {i}": p for i, p in enumerate(hub.get("rocks", []))})
+    for name, p in spots.items():
+        if not _on_tile(hub, p):
+            out.append(f"{name} at {p} is not on a tile")
+    taken: dict = {}
+    for name, p in spots.items():
+        key = (round(p[0], 1), round(p[1], 1), round(p[2], 1))
+        if key in taken:
+            out.append(f"{name} and {taken[key]} share {p}")
+        taken[key] = name
+    if len(set(hub["tiles"])) != len(hub["tiles"]):
+        out.append("duplicate tiles")
+    for x, y, z in hub["stairs"]:
+        if not _on_tile(hub, (x - 0.5, y + 1.0, z)):
+            out.append(f"stair at {(x, y, z)}: no deck at its foot")
+        if not _on_tile(hub, (x + 6.5, y + 1.0, z + TOP_Z)):
+            out.append(f"stair at {(x, y, z)}: no deck at its top")
+    # reachability: tiles joined edge to edge at one height, or by a stair
+    tiles = hub["tiles"]
+    link = {i: set() for i in range(len(tiles))}
+
+    def at(p):
+        return next((i for i, t in enumerate(tiles) if abs(p[0] - t[0]) <= 2 and abs(p[1] - t[1]) <= 2 and abs(p[2] - t[2]) < 0.3), None)
+
+    for i, a in enumerate(tiles):
+        for j, b in enumerate(tiles):
+            if i < j and abs(a[2] - b[2]) < 0.3 and abs(a[0] - b[0]) + abs(a[1] - b[1]) == TILE:
+                link[i].add(j)
+                link[j].add(i)
+    for x, y, z in hub["stairs"]:
+        a, b = at((x - 0.5, y + 1.0, z)), at((x + 6.5, y + 1.0, z + TOP_Z))
+        if a is not None and b is not None:
+            link[a].add(b)
+            link[b].add(a)
+    seen, todo = set(), [at((0.0, 0.0, 0.0))]
+    while todo:
+        i = todo.pop()
+        if i is None or i in seen:
+            continue
+        seen.add(i)
+        todo += list(link[i])
+    if len(seen) != len(tiles):
+        out.append(f"{len(tiles) - len(seen)} tile(s) cannot be reached from the arrival point")
+    pieces = len(tiles) + len(hub["stairs"]) + len(hub.get("rocks", [])) + (len(BORE_X) + 2 if hub.get("tunnel") else 0)
+    if pieces > HUB_LIGHT_AT - HUB_PIECE_AT:
+        out.append(f"{pieces} pieces do not fit the block ({HUB_LIGHT_AT - HUB_PIECE_AT})")
+    if len(hub["furniture"]) > HUB_FACTION_AT - HUB_FURN_AT or len(hub["factions"]) != 4 or len(hub["portals"]) != 2 \
+            or len(hub["lights"]) != 8:
+        out.append("furniture / slot / light counts do not match the block")
+    return out
+
+
+def _hub_cell(h: int, hub: dict, bases: dict, lighting) -> tuple:
+    """(cell, persistent refs, temp refs, bind entry) of one hand-built hub."""
+    from build_test_cell import _moved  # noqa: PLC0415
+    block = HUB0 + h * HUB_BLOCK
+    if block + HUB_BLOCK - 1 > 0xFFF:
+        raise SystemExit(f"hub {h} ({hub['stem']}) is past the small-master ID range")
+    bad = hub_problems(hub)
+    if bad:
+        raise SystemExit(f"hub {hub['stem']}: " + "; ".join(bad))
+    stem = hub["stem"]
+    cedid = f"Arc_CELL_RiftHub_{stem}"
+    c = _relight(cell(cedid, _fid(block), full=f"Infinite Rift - {hub['name']}", gravity_scale=1.0), lighting, 1.0)
+    g = hub["gate"]
+    names = {k: f"Arc_REFR_RiftHub{k}_{stem}" for k in ("Arrive", "Gate", "GatePortal", "Exit", "Safe")}
+    ex = hub["exit"]
+    persist = [
+        refr(names["Arrive"], _fid(block + 1), base=XMARKER_HEADING, pos=(0.0, 0.0, 0.1),
+             rot=(0.0, 0.0, _yaw_to((0, 0), g)), persistent=True),
+        refr(names["Gate"], _fid(block + 2), base=bases["Arc_ACTI_RiftGate"], pos=(g[0] - 2.0, g[1], g[2]),
+             rot=(0.0, 0.0, _yaw_to(g, (0, 0))), persistent=True),
+        refr(names["GatePortal"], _fid(block + 3), base=PORTAL_VISUAL, pos=(g[0] + 1.5, g[1], g[2] + 0.2), persistent=True),
+        refr(names["Exit"], _fid(block + 4), base=bases["Arc_ACTI_RiftReturn"], pos=ex,
+             rot=(0.0, 0.0, _yaw_to(ex, g)), persistent=True),
+        refr(names["Safe"], _fid(block + 5), base=SAFE, pos=hub["safe"], persistent=True),
+    ]
+    factions, portals = [], []
+    for i, pos in enumerate(hub["factions"]):
+        edid = f"Arc_REFR_RiftHubFaction_{stem}_{i}"
+        persist.append(refr(edid, _fid(block + HUB_FACTION_AT + i), base=XMARKER_HEADING, pos=pos,
+                            rot=(0.0, 0.0, _yaw_to(pos, (0, 0))), persistent=True))
+        factions.append(edid)
+    for i, pos in enumerate(hub["portals"]):
+        edid = f"Arc_REFR_RiftHubPortal_{stem}_{i}"
+        persist.append(refr(edid, _fid(block + HUB_PORTAL_AT + i), base=XMARKER_HEADING, pos=pos,
+                            rot=(0.0, 0.0, _yaw_to(pos, (0, 0))), persistent=True))
+        portals.append(edid)
+    temp = [refr("", _fid(block + HUB_FURN_AT + i), base=FURN[kind], pos=pos) for i, (kind, pos) in enumerate(hub["furniture"])]
+    spots = [(SCI_FLOOR, t, 0.0) for t in hub["tiles"]] + [(KIT_STAIRS, s, 0.0) for s in hub["stairs"]]
+    spots += [(ROCK, r, 0.0) for r in hub.get("rocks", [])]
+    if hub.get("tunnel"):
+        half = math.pi / 2
+        spots += [(BORE, (x, 0.0, BORE_Z), half) for x in BORE_X]
+        spots += [(BORE_END, (BORE_X[0] - 8.0, 0.0, BORE_Z), -half), (BORE_END, (BORE_X[-1] + 8.0, 0.0, BORE_Z), half)]
+    temp += [refr("", _fid(block + HUB_PIECE_AT + i), base=b, pos=pos, rot=(0.0, 0.0, yaw)) for i, (b, pos, yaw) in enumerate(spots)]
+    temp += [_moved(lighting[3], _fid(block + HUB_LIGHT_AT + i), tuple(float(v) for v in pos)) for i, pos in enumerate(hub["lights"])]
+    entry = {"stem": stem, "name": hub["name"], "cell": cedid, "arrive": names["Arrive"], "gate": names["Gate"],
+             "portal": names["GatePortal"], "exit": names["Exit"], "safe": names["Safe"],
+             "faction_slots": factions, "portal_slots": portals}
+    return c, persist, temp, entry
+
+
+def draw_hubs(out: Path) -> None:
+    """Top-down sheet of the hubs (deck height by shade)."""
+    from PIL import Image, ImageDraw  # noqa: PLC0415
+    sc, pad, w, hgt = 12, 30, 860, 470
+    im = Image.new("RGB", (w, hgt * len(HUBS)), (18, 18, 24))
+    d = ImageDraw.Draw(im)
+    shade = {0.0: (70, 110, 150), Z1: (110, 160, 200), Z2: (160, 205, 235)}
+    for n, hub in enumerate(HUBS):
+        ox, oy = pad + 14 * sc, n * hgt + hgt // 2
+
+        def px(x, y):
+            return ox + x * sc, oy - y * sc
+
+        d.text((10, n * hgt + 8), f"hub {n + 1}: {hub['name']}  (after floor {HUB_EVERY * (n + 1)}, then every {HUB_EVERY * len(HUBS)})",
+               fill=(230, 230, 230))
+        if hub.get("tunnel"):
+            d.rectangle([px(BORE_X[0] - 8, 10.8), px(BORE_X[-1] + 8, -10.8)], outline=(120, 90, 60), width=3)
+        for x, y, z in sorted(hub["tiles"], key=lambda t: t[2]):
+            d.rectangle([px(x - 2, y + 2), px(x + 2, y - 2)], fill=shade[z], outline=(20, 30, 40))
+        for x, y, z in hub["stairs"]:
+            d.rectangle([px(x, y + 2), px(x + 6, y)], fill=(215, 190, 90), outline=(40, 40, 20))
+        for x, y, z in hub.get("rocks", []):
+            d.rectangle([px(x - 1.6, y + 1.6), px(x + 1.6, y - 1.6)], fill=(120, 90, 60))
+
+        def dot(p, col, label):
+            x, y = px(p[0], p[1])
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=col)
+            d.text((x + 7, y - 6), label, fill=(240, 240, 240))
+
+        g = hub["gate"]
+        dot((0, 0), (90, 230, 120), "arrive")
+        dot((g[0] + 1.5, g[1]), (200, 90, 240), "gate ring")
+        dot(hub["exit"], (240, 120, 90), "way back")
+        dot(hub["safe"], (240, 220, 90), "safe")
+        for kind, p in hub["furniture"]:
+            dot(p, (250, 250, 250), kind)
+        for i, p in enumerate(hub["factions"]):
+            dot(p, (90, 160, 250), f"f{i}")
+        for i, p in enumerate(hub["portals"]):
+            dot(p, (160, 110, 250), f"p{i}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+
+
 def build(stage: bool) -> int:
     lighting = _qa_lighting()
     doc = json.loads(LEVELS_JSON.read_text(encoding="utf-8"))
@@ -339,6 +641,12 @@ def build(stage: bool) -> int:
     mouth = _scripted(acti("Arc_ACTI_VeilMireMouth", _fid(SHARED + 0x17), full="Veil Mire Cave",
                            model=CONSOLE_MODEL, color=(60, 160, 120, 0)), "arc_veildescent", [("Mode", 2)])
     records += [surface, mouth]
+    # Stage 2 (user 2026-12-10: "destructible walls and floors that hold
+    # resources"): a rock wall chunk that fills one 4 m tile. Using it breaks
+    # it (arc_riftvein disables the ref); RiftDungeon.cpp pays the ore.
+    vein = _scripted(acti("Arc_ACTI_RiftVein", _fid(SHARED + VEIN_BASE_AT), full="Ore Vein", model=VEIN_MODEL,
+                          color=(200, 150, 60, 0)), "arc_riftvein", [])
+    records.append(vein)
 
     # ---- hub 0x880: the Veil Mire cave ------------------------------------
     hub_def = next((h for h in doc.get("hubs", []) if h["stem"] == "VeilMire"), None)
@@ -412,16 +720,31 @@ def build(stage: bool) -> int:
             edid = f"Arc_REFR_RiftPad_{stem}_{i}"
             persist.append(refr(edid, _fid(block + 7 + i), base=XMARKER, pos=KIT["pads"][i], persistent=True))
             pads.append(edid)
-        temp = _kit_refs(block, PIECES_AT, LIGHTS_AT) + _lights(lm, block, lighting)
+        pool, pool_names = _level_pool(block, stem, lighting)
+        persist += pool
+        vein_refs, pool_names["veins"] = _level_veins(n, stem, vein.form_id)
+        persist += vein_refs
+        temp = []
         cells.append((c, persist, temp))
         bind["levels"].append({
             "stem": stem, "name": level["name"], "theme": level.get("theme", ""), "cell": cedid,
             "gravity": level.get("gravity") or 1.0, "spawn": names["Spawn"], "gate": names["Gate"],
             "exit": names["Return"], "beacon": names["Beacon"], "bloom": names["Bloom"], "portal": names["GatePortal"], "pads": pads,
+            "gate_portal_visual": names["GatePortal"], **pool_names,
         })
         plan.append(f"  level {n:2d} {stem:<14} {c.form_id:08X}: vanilla kit deck+stairs+platform, gate {gp}")
     if not bind["levels"]:
         raise SystemExit("no Rift level is exported yet")
+
+    # ---- hubs 0xEB0 + h*0x70 ------------------------------------------------
+    bind["hubs"] = []
+    bind["hub_every"] = HUB_EVERY
+    for h, hub in enumerate(HUBS):
+        c, persist, temp, entry = _hub_cell(h, hub, bases, lighting)
+        cells.append((c, persist, temp))
+        bind["hubs"].append(entry)
+        plan.append(f"  hub {h} {hub['stem']:<16} {c.form_id:08X}: {len(hub['tiles'])} tiles, {len(hub['stairs'])} stairs, "
+                    f"{len(hub['furniture'])} furniture, gate {hub['gate']}")
 
     total = len(records) + sum(1 + len(p) + len(t) for _c, p, t in cells)
     print("\n".join(plan))
@@ -463,7 +786,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--stage", action="store_true")
+    ap.add_argument("--hubs-png", action="store_true", help="draw the hand-built hubs to Build/RiftLevels/hub_layouts.png")
     a = ap.parse_args(argv)
+    if a.hubs_png:
+        for hub in HUBS:
+            for line in hub_problems(hub):
+                print(f"{hub['stem']}: {line}")
+        draw_hubs(WORK / "hub_layouts.png")
+        print(WORK / "hub_layouts.png")
+        return 0
     if not (a.plan or a.stage):
         ap.error("pick --plan or --stage")
     return build(a.stage)

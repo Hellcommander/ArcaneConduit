@@ -54,7 +54,10 @@ QUADRUPED_B_BPTD = 0x002CCAA9
 # for that). In game 2.8 is a tiny cat, about boot-top high like the rat. The user
 # first picked bobcat size, then on seeing it (2026-12-07) kept it tiny: "useful
 # for stealth missions". 5.6 would be the knee-high bobcat.
-HEIGHT = 2.8
+# 2026-12-10: the size is now baked into the rig, skeleton, mesh and clips (kitten_size.py,
+# kitten_gaits.WORLD_SCALE = 2.8) and the actor stays at scale 1. With a height here the engine scaled the clips'
+# root travel but not always the body (a freshly placed kitten drew at 1.0), so paws slid. Keep this at 1.0.
+HEIGHT = 1.0
 
 # Fast for its size, light on direct damage (user, 2026-12-07: "it should move relatively fast for
 # its size; this sort of companion isn't meant to be a big direct damage dealer"). The race came
@@ -87,6 +90,11 @@ MARK_EDIDS = tuple(f"Arc_AV_KittenMk{slot}" for slot in MARK_SLOTS)
 # upgrades and companion so you could bring it through the Unity"). Using it deploys the kitten (MadScience.dll sees
 # the use, like the remote); the DLL also keeps it in a file so it comes back after the Unity.
 PACKED_EDID = "Arc_Alch_PackedKitten"
+PACKED_MODEL = r"Actors\RoboKitten\Props\PackedKitten.nif"
+PACKED_GRAPH = r"AnimTextData\Tables\Graphs\SimpleIdleLoop01.agx"
+PACKED_RIG = r"Actors\RoboKitten\CharacterAssets\skeleton.rig"
+PACKED_CLIPS = r"Actors\RoboKitten\PackedSleep\Animations"
+PACKED_BOUNDS = (-0.104005, -0.085006, -0.003000, 0.103995, 0.195539, 0.215699)
 # Stealth-mission goals (user, 2026-12-07: "stealth missions"): counters on the player, read and paid out by
 # arc_robokitten.MissionProgress / ShowMissionLog. Order = the DLL's MissionGoal enum.
 GOAL_NAMES = ("GhostRun", "SilentPaws", "LightPaws")
@@ -98,12 +106,12 @@ GOAL_EDIDS = tuple(f"Arc_AV_KittenGoal{g}" for g in GOAL_NAMES)
 # it was befriended (Since). Appended after LastPet so the earlier IDs keep their places.
 GROWTH_NAMES = ("XP", "Level", "Bond", "LastPet", "Kills", "Worlds", "Missions", "Finds", "Since")
 GROWTH_EDIDS = tuple(f"Arc_AV_Kitten{g}" for g in GROWTH_NAMES)
-# Its own AI (user, 2026-12-07: "it should have its own AI"). The NPC came from the Rat Swarm with the vanilla
-# DefaultMasterPackageList_Creature (DPLT): DefaultMaster_AmbushPackage (the "ready to pounce" crouch it sat in),
-# predator/prey/lair/sleep packages for wild creatures. Its own list keeps only follow-as-teammate, a plain
-# sandbox and the fallback; the brain (MadScience.dll) does everything else. Aggression 0: the brain starts fights.
+# The NPC gets its conditioned Follow package directly. Its default list holds the
+# idle fallback used while the kitten is waiting or another behavior owns movement.
 PACKAGES_EDID = "Arc_FLST_RoboKittenPackages"
-KITTEN_PACKAGES = (0x000301C5, 0x000301C7, 0x0004FB2B)   # DefaultMaster_FollowPackage / _SandboxPackage / _FallbackPackage
+FOLLOW_PACK_DONOR = 0x000301C5   # DefaultMaster_FollowPackage
+FOLLOW_PACK_EDID = "Arc_Pack_KittenFollowPlayer"
+HOLD_AV_EDID = "Arc_AV_KittenFollowOn"
 # Ground movement (2026-12-07): the Rat Swarm race has no WKMV (walk movement type), so the engine could not walk the
 # kitten at all (0.00 m per 1.5 s in QASmoke). Its own type (user: "can you add its own custom walking type"):
 # a clone of vanilla CreatureStrafing_Default_MT (the Thornquill Rat's) with every linear speed x MOVT_SPEED_SCALE
@@ -129,14 +137,14 @@ VOICE_NO_LINES = 0x0007C61A
 QUAD_TAGS = (b"SPLO", b"ATKW", b"ENAM", b"NAM4", b"WED0", b"WED1", b"QNAM", b"ZNAM", b"UNWP")
 QUAD_DONOR_RACE = "Arc_Race_ThornquillRat"
 NEW_EDIDS = (KW_EDID, ARMA_EDID, SKIN_EDID, RACE_EDID, CSTY_EDID, NPC_EDID, REMOTE_EDID, MENU_EDID,
-             DOCK_EDID, DOCK_MENU_EDID, DOCK_COBJ_EDID, UPGRADE_MENU_EDID) + MARK_EDIDS + (PACKED_EDID,) + GOAL_EDIDS + (PACKAGES_EDID, MOVT_EDID) + GROWTH_EDIDS
+             DOCK_EDID, DOCK_MENU_EDID, DOCK_COBJ_EDID, UPGRADE_MENU_EDID) + MARK_EDIDS + (PACKED_EDID,) + GOAL_EDIDS + (PACKAGES_EDID, MOVT_EDID) + GROWTH_EDIDS + (HOLD_AV_EDID, FOLLOW_PACK_EDID)
 
 # The Kitten Dock (user, 2026-12-07: "build the dock"). An outpost build-menu object (Crafting category, like
 # the Industrial Workbench, co_Outpost_Crafting_WorkbenchIndustrialStation 0x2E2F2C, whose COBJ layout this copies)
 # that places a small robot pod with the Papyrus script arc_kittendock. Activating it: assemble a kitten (Caelumite
 # core, Titanium + Vanadium frame, Aluminum, Zero Wire, Isocentered Magnet), repair it (Titanium), recall it.
 # Outpost recipes take resources (IRES), not items: the dock costs Aluminum + Iron like the vanilla benches.
-DOCK_MODEL = r"Furniture\RobotPods\Small\RobotPodSmall_01.nif"
+DOCK_MODEL = r"Actors\RoboKitten\Dock\KittenDock.nif"   # the charging pod (kitten_dock_assets.py); was RobotPodSmall_01
 OUTPOST_CATEGORY_CRAFTING = 0x002CFDE6      # KYWD OutpostCategoryCrafting
 RES_ALUMINUM = 0x000057D6                   # IRES ResInorgCommonAluminum
 RES_IRON = 0x000057C7                       # IRES ResInorgCommonIron
@@ -273,17 +281,90 @@ def factory_records() -> list:
     from sfform import avif
     for edid, slot in zip(MARK_EDIDS, MARK_SLOTS):
         add(avif(edid, next_id(), full=f"Robo-Kitten {slot} mark"))
-    add(alch(PACKED_EDID, next_id(), full="Packed Robo-Kitten",
-             desc="Your Robo-Kitten folded into its travel shell, parts and upgrades included. Use it to deploy.",
-             effect=RESTORE_HEALTH_GENERIC, magnitude=0.0, duration=0, value=0, weight=1.5, flags=ALCH_MEDICINE))
+    # Animated inventory model (ChatGPT, 2026-12-10; merged by kitten_packed_merge.py): the open travel shell with
+    # the skinned kitten inside, and an animation graph component laid out like the vanilla powered desk fan's
+    # (Exotic_DeskFan01On): vanilla SimpleIdleLoop01 graph, the kitten's rig, a clip folder holding Idle.af (the nap,
+    # frames 65-305, looped). The component sits ahead of FULL; the bounds are the model's.
+    packed = alch(PACKED_EDID, next_id(), full="Packed Robo-Kitten", model=PACKED_MODEL,
+                  desc="Your Robo-Kitten folded into its travel shell, parts and upgrades included. Use it to deploy.",
+                  effect=RESTORE_HEALTH_GENERIC, magnitude=0.0, duration=0, value=0, weight=1.5, flags=ALCH_MEDICINE)
+    component = b"".join(pr._sub(tag, value.encode("latin1") + b"\0") for tag, value in (
+        (b"BFCB", "BGSAnimationGraph_Component"), (b"ANAM", PACKED_GRAPH), (b"BNAM", PACKED_RIG),
+        (b"CNAM", PACKED_CLIPS))) + pr._sub(b"BFCE", b"")
+    # PluginForge's gate refuses the component: no ALCH of the game or of an installed mod has one (the fan is a
+    # MISC, the only one of 26 game files with it), so whether the game plays a graph on an ingestible is unproven.
+    # Until it is seen working in game the builder leaves it out unless KITTEN_PACKED_ANIMATED=1; without it the
+    # model still shows the kitten asleep in the shell (its bones are posed in the NIF), just not breathing.
+    import os as _os
+    animated = _os.environ.get("KITTEN_PACKED_ANIMATED") == "1"
+    packed.payload = b"".join(
+        pr._sub(tag, _st.pack("<6f", *PACKED_BOUNDS)) if tag == b"OBND"
+        else (component if tag == b"FULL" and animated else b"") + packed.payload[start:end]
+        for tag, start, end in pr._subs(packed.payload))
+    add(packed)
     for edid, goal in zip(GOAL_EDIDS, GOAL_NAMES):
         add(avif(edid, next_id(), full=f"Robo-Kitten goal {goal}"))
     from sfform import flst
-    add(flst(PACKAGES_EDID, next_id(), *KITTEN_PACKAGES))
+    add(flst(PACKAGES_EDID, next_id(), 0x0004FB2B))
     add(movement_type(next_id()))
     for edid, g in zip(GROWTH_EDIDS, GROWTH_NAMES):
         add(avif(edid, next_id(), full=f"Robo-Kitten {g}"))
+    # Appended last so every earlier form ID keeps its place.
+    hold = add(avif(HOLD_AV_EDID, next_id(), full="Robo-Kitten follow on"))
+    add(follow_package(next_id(), hold.form_id))
     return recs
+
+
+def follow_package(form_id: int, hold_av: int):
+    """Configure the vanilla Follow template with player targets and the kitten follow condition."""
+    import struct
+    from sfplugin import iter_records
+    donor = next(r for r in iter_records(sfpaths.DATA / "Starfield.esm", {b"PACK"}) if r.form_id == FOLLOW_PACK_DONOR)
+    # CTDA (32 bytes): op 0 (==, AND), value 1.0, function 14 GetValue, param1 the AV, param2 0, run on 0 (subject),
+    # reference 0, param3 -1. Layout as in vanilla PACK conditions (e.g. LC180_Minibot_FollowPlayerPKG).
+    ctda = struct.pack("<I f H H I I I I i", 0, 1.0, 14, 0, hold_av, 0, 0, 0, -1)
+    f = Form("PACK", form_id, edid=FOLLOW_PACK_EDID)
+    distances = iter((1.0, 2.0, 8.0))
+    for sub in donor.subs:
+        if sub.tag == b"EDID":
+            continue
+        data = bytes(sub.data)
+        if sub.tag == b"PTDA":
+            data = struct.pack("<III", 0, 0x14, 0)  # reference target: player
+        elif sub.tag == b"CNAM":
+            data = struct.pack("<f", next(distances))
+        f.add(sub.tag, data)
+        if sub.tag == b"PSDT":
+            f.add("CTDA", ctda)
+    return f.build()
+
+
+def ground_controller(data):
+    """Select the standard walking controller used by the reference cat."""
+    import struct
+    out = bytearray(data)
+    flags = struct.unpack_from("<Q", out, 32)[0]
+    struct.pack_into("<Q", out, 32, flags & ~(1 << 52))
+    return bytes(out)
+
+
+def install_native_follow(doc):
+    """Assign the conditioned follow package directly to the NPC, ahead of its default list."""
+    from copy import deepcopy
+    import struct
+    live = doc.by_edid()
+    npc, pack = live[NPC_EDID], live[FOLLOW_PACK_EDID]
+    template = follow_package(pack.form_id, live[HOLD_AV_EDID].form_id)
+    pack.subs[:] = deepcopy(template.subs)
+    pack.sync()
+    ref = struct.pack("<I", pack.form_id)
+    defaults = live[PACKAGES_EDID]
+    defaults.subs[:] = [s for s in defaults.subs if not (s.tag == b"LNAM" and s.data == ref)]
+    defaults.sync()
+    npc.subs[:] = [s for s in npc.subs if not (s.tag == b"PKID" and s.data == ref)]
+    ai = next(i for i, s in enumerate(npc.subs) if s.tag == b"AIDT")
+    npc.subs.insert(ai + 1, type(npc.subs[ai])(b"PKID", ref))
+    npc.sync()
 
 
 def movement_type(form_id: int):
@@ -372,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
     race_rec.sync()
 
     added, _refs = inject_factory_records(doc, [r for e, r in recs.items() if e in missing])
+    install_native_follow(doc)
     dest = doc.save(args.out)
 
     import struct as _st
@@ -420,6 +502,8 @@ def main(argv: list[str] | None = None) -> int:
             out = bytearray(body)
             notes = []
             for t, s0, e0 in pr._subs(bytes(out)):
+                if t == b"DAT2":
+                    out[s0 + 6:e0] = ground_controller(out[s0 + 6:e0])
                 if t == b"WKMV":
                     _st.pack_into("<I", out, s0 + 6, movt_ref)
                     notes.append(f"WKMV -> {MOVT_EDID}")

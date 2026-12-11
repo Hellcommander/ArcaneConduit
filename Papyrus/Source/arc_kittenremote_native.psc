@@ -30,3 +30,10 @@ Bool Function IsSpotTaken(ObjectReference akSpot, Actor akAsker) Global Native
 Function ReportSpot(Actor akKitten, ObjectReference akSpot, Int aiKind) Global Native
 ; Answer to arc_robokitten.UseSpot: did the kitten settle into it.
 Function ReportSpotUse(Actor akKitten, ObjectReference akSpot, Bool abOk) Global Native
+; Dock panel (OSF UI view arendeth.robokitten/dock). DockKitten: the kitten the panel shows (a docked one nearest
+; the player, else the nearest). DockOf: the dock that kitten was sent to (None when it is not docked).
+; DockStatus: "state|reserve|rate|stored|storedMax|hull|hullMax|tailKind|name" ("" = no kitten); state 0 away,
+; 1 walking to the dock, 2 charging on the pad, 3 on the pad and full, 4 wreck.
+Actor Function DockKitten() Global Native
+ObjectReference Function DockOf(Actor akKitten) Global Native
+String Function DockStatus() Global Native

@@ -32,6 +32,80 @@ Function OnHotkey() Global
     OSFUI.Open("arendeth.robokitten/command")
 EndFunction
 
+; ---------------------------------------------------------------------------------------------
+; Dock panel (view arendeth.robokitten/dock; user 2026-12-11: "a gui that updates with charge status and other
+; data when pet is charging including the option to repair it"). Opened by activating a Kitten Dock that has a
+; working kitten, or from the wheel (CARE: Dock panel). The view sends "dockRefresh" twice a second while open;
+; nothing runs while it is closed.
+Bool Function OpenDock() Global
+    If OSFUI.GetVersion() <= 0
+        Return false
+    EndIf
+    PushDock()
+    Return OSFUI.Open("arendeth.robokitten/dock")
+EndFunction
+
+; dockStatus = the brain's row (arc_kittenremote_native.DockStatus);
+; dockExtra = "level|xp|xpNext|bond|bondName|plating|blades|servos|optics|core|repairCost|titanium|hasDock".
+Function PushDock() Global
+    Actor k = arc_kittenremote_native.DockKitten()
+    String row = arc_kittenremote_native.DockStatus()
+    If !k || row == ""
+        OSFUI.SetViewString("arendeth.robokitten", "dockStatus", "")
+        Return
+    EndIf
+    Float xp = k.GetValue(arc_robokitten.GrowthAV(0))
+    Int lvl = arc_robokitten.LevelFor(xp)
+    Int xpNext = 0
+    If lvl < 20
+        xpNext = (30.0 * (lvl + 1) * lvl) as Int
+    EndIf
+    Int bond = k.GetValue(arc_robokitten.GrowthAV(2)) as Int
+    Int hasDock = 0
+    If arc_kittenremote_native.DockOf(k)
+        hasDock = 1
+    EndIf
+    String extra = lvl + "|" + (xp as Int) + "|" + xpNext + "|" + bond + "|" + arc_robokitten.BondName(bond)
+    Int i = 0
+    While i < 5
+        extra += "|" + arc_robokitten.GetMark(k, i)
+        i += 1
+    EndWhile
+    extra += "|" + arc_robokitten.RepairCost(k) + "|" + Game.GetPlayer().GetItemCount(Game.GetForm(0x0000556D)) + "|" + hasDock
+    OSFUI.SetViewString("arendeth.robokitten", "dockExtra", extra)
+    OSFUI.SetViewString("arendeth.robokitten", "dockStatus", row)
+EndFunction
+
+Function OnDockAction(String asAction) Global
+    If asAction == "dockRefresh"
+        PushDock()
+    ElseIf asAction == "dockRepair"
+        Actor k = arc_kittenremote_native.DockKitten()
+        If k
+            arc_robokitten.Repair(Game.GetPlayer(), k, arc_kittenremote_native.DockOf(k))
+        EndIf
+        PushDock()
+    ElseIf asAction == "dockSend"
+        arc_kittenremote_native.Choose(18)
+        PushDock()
+    ElseIf asAction == "dockFollow"
+        arc_kittenremote_native.Choose(0)
+        PushDock()
+    ElseIf asAction == "dockMenu"
+        OSFUI.Close("arendeth.robokitten/dock")
+        Actor k = arc_kittenremote_native.DockKitten()
+        arc_kittendock dock = None
+        If k
+            dock = arc_kittenremote_native.DockOf(k) as arc_kittendock
+        EndIf
+        If dock
+            dock.ShowMenu()
+        EndIf
+    ElseIf asAction == "dockClose"
+        OSFUI.Close("arendeth.robokitten/dock")
+    EndIf
+EndFunction
+
 Function OnUIAction(String asAction, String[] asArgs) Global
     If asAction == "command"
         OSFUI.Close("arendeth.robokitten/command")
@@ -45,5 +119,10 @@ Function OnUIAction(String asAction, String[] asArgs) Global
         EndIf
     ElseIf asAction == "close"
         OSFUI.Close("arendeth.robokitten/command")
+    ElseIf asAction == "dockPanel"
+        OSFUI.Close("arendeth.robokitten/command")
+        OpenDock()
+    Else
+        OnDockAction(asAction)
     EndIf
 EndFunction

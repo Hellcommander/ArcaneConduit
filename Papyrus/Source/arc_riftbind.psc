@@ -36,3 +36,34 @@ Function Remove(ObjectReference akRef) Global
     akRef.Disable()
     akRef.Delete()
 EndFunction
+
+; Re-place one drawn piece of a level's pool (floor tile, stair, light):
+; Disable / SetPosition / Enable so its collision moves with it.
+Function Place(ObjectReference akRef, Float afX, Float afY, Float afZ) Global
+    If akRef == None
+        Return
+    EndIf
+    akRef.Disable()
+    akRef.SetPosition(afX, afY, afZ)
+    akRef.Enable()
+EndFunction
+
+; Show or hide one piece of a level's pool (an ore vein that is whole or mined).
+Function SetOn(ObjectReference akRef, Bool abOn) Global
+    If akRef == None
+        Return
+    EndIf
+    If abOn
+        akRef.Enable()
+    Else
+        akRef.Disable()
+    EndIf
+EndFunction
+
+; Ore from a mined vein.
+Function Give(ObjectReference akWho, Form akItem, Int aiCount) Global
+    If akWho == None || akItem == None || aiCount <= 0
+        Return
+    EndIf
+    akWho.AddItem(akItem, aiCount)
+EndFunction

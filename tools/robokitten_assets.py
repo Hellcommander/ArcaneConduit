@@ -106,6 +106,8 @@ def main() -> int:
     if not rep["ok"]:
         print(f"export lacks kitten clips {rep['missing']}", file=sys.stderr)
         return 1
+    from kitten_facing import face_forward
+    face_forward(actor_dest / "CharacterAssets" / "skeleton.rig", kitten_quadc._api())
     print(f"clips        {rep['clips']} QuadrupedC names, {rep['variants']} stance variants (sneak, swim, climb, leap), "
           f"{rep['furniture']} furniture; {rep['afx_from_quadc']} .afx from QuadrupedC, fallback {rep['afx_fallback']}")
     # Own copy of the land graph with the sneak / swim prefix switches (kitten_graph.py); the race names it.
@@ -116,33 +118,6 @@ def main() -> int:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(blob)
         print(f"graph        {dest}")
-
-    graph = vanilla_root_graph()
-    # The folder is named twice: once as a graph input, once as its value.
-    if graph.count(DONOR_FOLDER.encode()) != 2:
-        print(f"vanilla Creature_Root.agx: expected {DONOR_FOLDER} twice", file=sys.stderr)
-        return 1
-    graph = graph.replace(DONOR_FOLDER.encode(), f"Actors\\{ACTOR}\\Animations".encode())
-    graph = graph.replace(b"Creature_Root", f"{ACTOR}_Root".encode())
-    # The root's Swap Graph node lists the subgraphs it swaps in (Ambush/Creature_Flying/Creature_NonStrafing/...).
-    # Vanilla's unlisted SGNM graphs are wrappers ("Wrapped Graph" True) around a listed one (Creature_Wrapping_SwimmerA
-    # wraps Creature_Flying). Our RoboKitten_NonStrafing.agx is a full graph: unlisted, the kitten's root answered
-    # Speed but never iState (bot runs 2026-12-07 18:00 / 18:15), i.e. the subgraph was never swapped in.
-    import re
-    row = re.search(rb"<row>\s*<prop> <type>2</type> <value></value> </prop>\s*"
-                    rb"<prop> <type>2</type> <value>Creature_NonStrafing\.agx</value> </prop>\s*</row>", graph)
-    if not row:
-        print("vanilla Creature_Root.agx: Swap Graph row for Creature_NonStrafing.agx not found", file=sys.stderr)
-        return 1
-    for name in own:
-        if name.encode() not in graph:
-            nl = b"\r\n" if b"\r\n" in graph else b"\n"
-            graph = graph[:row.end()] + nl + b"\t\t" + row.group(0).replace(
-                b"Creature_NonStrafing.agx", name.encode()) + graph[row.end():]
-    graph_dest = stage / "Meshes" / "AnimTextData" / "Tables" / "Graphs" / GRAPH_NAME
-    graph_dest.parent.mkdir(parents=True, exist_ok=True)
-    graph_dest.write_bytes(graph)
-    print(f"graph        {graph_dest}")
 
     png_dir = JOB / "input" / "textures"
     extract_pbr(JOB / "input" / "model.glb", png_dir, STEM)

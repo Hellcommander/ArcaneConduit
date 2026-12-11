@@ -6,9 +6,15 @@
 // stealth missions: 9 Scout ahead, 10 Snatch item, 11 Silent hunt, 12 Mission log; 13 Disarm, 14 Pounce, 15 Ride shoulder (toggle), 16 Spell relay (how-to; the relay itself is the Familiar Relay grid rune). Entries with code null are not built yet.
 // CARE (SIKU comparison): 19 Pet, 20 Status, 17 Silent mode (toggle), 18 Send to dock; Rename (input: true) opens a
 // text box and sends the view action "rename" with the name. 21 Compartment, 22 Journal.
+// Dock panel (action: "dockPanel") opens the view arendeth.robokitten/dock: charge, hull, repair.
 // TRICKS: 23 Chase tail, 24 Sit and stare, 25 Bat a toy, 26 Hop up.
 // FREE SPOTS (CARE): 27 Use a spot (the creature furniture you aim at, else the nearest free one), 28 Free spots (count).
 // RIDE A CREATURE (STEALTH branch, next to Ride shoulder): 29 the creature you aim at (its Mount_Saddle / Mount_BackCargo); again: hop down.
+// TAIL (2026-12-09): 30 Tail shot (the fitted laser / flamer at the target you aim at; only ever on this order),
+// fit a piece: 31 Blade, 32 Laser, 33 Flamer, 35 Siphon, 34 Bare (paid once from your resources, then swapped freely).
+// Siphon (energy leech): contact only. Tail shot while the kitten climbs / rides a hostile plugs its tail in and drains
+// shields (other mods' shield values) and machine power (EMP) into the kitten; its claws are charged meanwhile.
+// 36 Supercharge (release / hold back the stored charge), 37 Hold power (toggle: store every drained point).
 "use strict";
 
 const TREE = [
@@ -20,11 +26,16 @@ const TREE = [
     { label: "Stay hidden", code: 8 }, { label: "Scout ahead", code: 9 }, { label: "Snatch item", code: 10 },
     { label: "Silent hunt", code: 11 }, { label: "Mission log", code: 12 }, { label: "Ride shoulder", code: 15 },
     { label: "Ride that creature", code: 29 } ] },
+  { label: "TAIL", sub: "weapon", items: [
+    { label: "Tail shot", code: 30 }, { label: "Fit blade tail", code: 31 }, { label: "Fit laser tail", code: 32 },
+    { label: "Fit flamer tail", code: 33 }, { label: "Fit siphon tail", code: 35 }, { label: "Bare tail", code: 34 },
+    { label: "Supercharge", code: 36 }, { label: "Hold power", code: 37 } ] },
   { label: "GADGETS", sub: "tricks", items: [
     { label: "Disarm", code: 13 }, { label: "Pounce", code: 14 }, { label: "Spell relay", code: 16 } ] },
   { label: "CARE", sub: "home", items: [
     { label: "Pet", code: 19 }, { label: "Status", code: 20 }, { label: "Rename", code: -1, input: true },
     { label: "Silent mode", code: 17 }, { label: "Send to dock", code: 18 },
+    { label: "Dock panel", code: -2, action: "dockPanel" },
     { label: "Use a spot", code: 27 }, { label: "Free spots", code: 28 },
     { label: "Compartment", code: 21 }, { label: "Journal", code: 22 } ] },
   { label: "TRICKS", sub: "play", items: [
@@ -119,6 +130,7 @@ function choose() {
   if (branch === null) { branch = focus; focus = 0; render(); return; }
   if (e.code === null) return;            // not built yet
   if (e.input) { askName(); return; }
+  if (e.action) { if (window.osfui && osfui.action) osfui.action(e.action); return; }
   if (window.osfui && osfui.action) osfui.action("command", String(e.code));
 }
 

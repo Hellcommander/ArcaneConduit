@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitten Dock</title>
+  <link rel="stylesheet" href="../../shared/osfui.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="view">
+    <section id="panel" aria-label="Kitten Dock">
+      <header>
+        <div>
+          <h1 id="name">Robo-Kitten</h1>
+          <div id="sub"></div>
+        </div>
+        <div id="state" class="state"></div>
+      </header>
+
+      <div class="meter" id="mCharge">
+        <div class="row"><span class="label">Tail reserve</span><span class="value" id="chargeText"></span></div>
+        <div class="bar"><div class="fill" id="chargeFill"></div></div>
+        <div class="note" id="chargeNote"></div>
+      </div>
+      <div class="meter" id="mStored">
+        <div class="row"><span class="label">Stored charge</span><span class="value" id="storedText"></span></div>
+        <div class="bar"><div class="fill alt" id="storedFill"></div></div>
+      </div>
+      <div class="meter" id="mHull">
+        <div class="row"><span class="label">Hull</span><span class="value" id="hullText"></span></div>
+        <div class="bar"><div class="fill" id="hullFill"></div></div>
+        <div class="note" id="hullNote"></div>
+      </div>
+
+      <dl id="facts">
+        <div><dt>Tail</dt><dd id="tail"></dd></div>
+        <div><dt>Bond</dt><dd id="bond"></dd></div>
+        <div><dt>Experience</dt><dd id="xp"></dd></div>
+        <div><dt>Parts</dt><dd id="parts"></dd></div>
+      </dl>
+
+      <div id="buttons">
+        <button type="button" id="bRepair"></button>
+        <button type="button" id="bMove"></button>
+        <button type="button" id="bMenu">Dock menu</button>
+        <button type="button" id="bClose">Close</button>
+      </div>
+      <div id="hint">Arrows / stick to move &bull; Enter to pick &bull; Esc to close</div>
+    </section>
+    <section id="empty" hidden>No kitten in range.</section>
+  </div>
+  <script src="../../shared/osfui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

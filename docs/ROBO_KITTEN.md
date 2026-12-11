@@ -189,6 +189,10 @@ Steps 3-5 need the user to test movement and combat by hand (the bot must not mo
   command menu (the bus topic exists), power-down/repair.
 
 ## Overnight asset pass (2026-12-07, user asleep: "produce better assets")
+
+### Smooth body and curl-up nap (2026-12-10)
+
+The candidate preserves the 2048 painted atlas through DDS staging. Hip weights blend across the connected body skin, and the right foreleg clears the chin during the nap. The Blender audit found zero face-to-right-forepaw intersections across 360 nap frames. The main archive includes the correction in the nap state, relaxed idle and sleep furniture loop. In-game lighting, tail tracking and movement still need a live check.
 Staged in Build/Data only; nothing installed, no game launched.
 - **Mesh v2b**: the user's own image again (they asked why new references; the SD standing-pose attempts made
   spiders and bipeds and were dropped), TRELLIS hard-surface settings (25 steps, guidance 8, simplify 80,
@@ -308,6 +312,30 @@ tick and expect them gone; loads drop queued events and bump the era.
   same paw spots, tail low), Swim (nose up, paws stroke under the chest), Climb (stride turned nose-up), Leap (pounce
   minus its lunge) derived from the finished clips by `_robo_kitten_walk.variant_keys` (no Blender). Every .afx is
   QuadrupedC's, retimed to the kitten clip. QuadrupedC's additive flinches / lookdirections are left out.
+- **2026-12-10: authored sets replace the stand-ins on the new body** (user: "implement real animations"). Before
+  that, the Sneak, Swim and Climb sets were derived from the walk and run with no face motion, and about 39
+  QuadrupedC names played the nearest kitten motion. `SFMAG/tools/blender/_robo_kitten_moves.py` (63 `k_*` motions,
+  registered into `_robo_kitten_anim` so every kitten export writes them) authors each one, with the jaw, eyelids,
+  whiskers and ears in it:
+  - **Sneak** (from the crouched rest pose): a stalk with long planted phases, the head locked level, the tail low with
+    the tip ticking and the eyes narrowed. Also a creeping trot, backing up, start/stop, pivot turns, and an idle
+    that ends in the pre-pounce wiggle.
+  - **Swim:** a dog paddle with the head held clear, squinting, whiskers fanned and the tail as a rudder. Treading,
+    fast, start/stop and rudder turns.
+  - **Climb:** belly to the wall, the body pitched 1.25 rad up about COM; diagonal reach-and-push, a bounding climb,
+    clinging with a re-grip and a glance down, and sideways shifts.
+  - **Attack variants:** side swipes (90/180), headbutt and side slam, lunge bite (which used to play the tail
+    stab), mouth and tail shots with recoil, low tail sweep, and the power attacks: lunge bite with shake, rear-up
+    double rake, charging ram and tail spin.
+  - **Threats:** assess, back down, curious, intimidate (arched side-on hiss) and listen.
+  - **Idles:** looking up, raking the ground.
+  - **Wallow:** a roll on the back.
+  - **Underground ambush:** dig in, buried watch, burst out.
+  - **Others:** ambush to run, jump down, dodges, a jump launch/fall/land, knockdowns, critical hits, and a
+    range-of-motion test.
+
+  `robokitten_candidate_assets.use_authored_motions` maps the game names to them for the candidate stage only, and
+  only for clips the export has (otherwise the old stand-in stays). Leap is still derived. Untested in game.
 - Race attacks: Claw01 0.5, Claw02 0.5, Tail01 0.4, Bite01 0.45, Power01 (pounce) 0.6 (`KITTEN_ATTACKS`).
 - Furniture: race SGNM Furniture.agx SRAF 7 and GeneratedSubgraphData rows AnimFurnAmbush / AmbushJumpDown / Graze
   / Sleep -> our furniture\<type> folders (sleep idle = curl-up nap). Nothing places such markers for it yet.
@@ -534,6 +562,280 @@ reboot chime. Hooked through the clips' .afx event tags (the copied Rat Swarm ta
 and the race's sound fields. Open: how this mod ships custom audio today (check `ArcaneConduit/audio` and the
 Wwise/SealedAudio route) before building.
 
+**Voice from real cat recordings (2026-12-08).** The Stable Audio vocals did not sound like a cat. The
+vocal events are now built by `tools/kitten_voice_from_clips.py` from two CC0 Freesound clips in
+`<game>/Sounds to use as base for robokitten` (pitch, length and order changed with plain DSP, plus a
+quiet metallic/bit-crush/servo layer, `--robot` 0..1, default 0.22):
+- meow, chirp, trill, growl, taunt: fully rebuilt from the clips.
+- hurt, powerdown, pounce, reboot, bat, splash, shake, disarm: a short kitten call laid over the old take.
+- purr, hiss, step, servo, swipe, tailstab, paddle: unchanged Stable Audio takes.
+The replaced takes are kept in `Build/kept/robokitten_sa3_takes/` (outside staging).
+
+Credits (CC0, no attribution required, credited anyway):
+- "tiny meow 2" by Ineedfreesoundeffectspls, https://freesound.org/s/877612/
+- "Cat Meowing" by qubodup (an edit of "cat meow II" by tuberatanka, CC0), https://freesound.org/s/813113/
+
+### Tail weapon armor (user ideas, 2026-12-07 and 2026-12-08; not built)
+Armor for the tail that is also a weapon, worn like the Mk plating (an ARMO on the tail's own attachment bones
+from Astra's skeleton, equipped through `arc_robokitten.EquipPlating`-style equipping, never a 3D reload):
+- **Blade tail** (first idea): a heavier blade over the stock tail stab; harder stab, more Laceration.
+- **Laser tail** (2026-12-08): a beam emitter on the tail tip, fired over the back at the target; energy damage,
+  short bursts with a heat/recharge limit. The tail tip is the emit point (see "Spell carrier").
+- **Flamethrower tail** (2026-12-08): a nozzle on the tail tip spraying fire in a short cone; burn damage over
+  time, sets flammable targets alight; fuel or heat limit, never fired while the player is in the cone.
+**The tail is the kitten's only ranged weapon** (user, 2026-12-08): every ranged attack (laser, flamer, any later
+gun-like part) mounts on the tail and fires from the tail tip. The claws stay melee only (and carry the robot
+energy leech); nothing ranged on the body, head or back.
+
+**Built 2026-12-09 (v1, untested in game):**
+- **Fitting:** the command wheel's TAIL branch has codes 31 blade, 32 laser, 33 flamer and 34 bare, and calls
+  `arc_robokitten.FitTail`. A piece is paid for once from the player's resources:
+  - blade: 3 Titanium, 2 Tungsten;
+  - laser: 4 Aluminum, 2 Zero Wire, 1 Isocentered Magnet;
+  - flamer: 2 Titanium, 3 Aluminum, 2 Tungsten.
+
+  After that it is swapped for free. State is kept in dynamic actor values (sidecar), not plugin records:
+  `Arc_DAV_KittenTailKind` and `Arc_DAV_KittenTailOwned`.
+- **No models yet.** The pieces have no mesh: worn tail art (ARMO on the tail attachment bones) is still to make.
+- **Firing:** code 30 "Tail shot", at the target you aim at, only ever on this order. The tail aims for 0.45 s (the
+  per-kitten tail-aim hook), then:
+  - **Laser:** a burst of 3 plugin-flown pulses, 70 m/s, 40 m range, 9 damage each, drawn with FLP plasma. A pulse
+    stops on cover (`WorldRay`) or on the first actor it passes; never the player. Each pulse costs 6 reserve.
+  - **Flamer:** Dragon Breath cast by the kitten from `Sensor_TailTip` (`Muzzle::From`), sprays 1.4 s and needs 15
+    reserve to start. Its Essence cost is paid from the reserve, 1.5 reserve per Essence (`Essence::Spend` ->
+    `RoboKitten::SpendReserve`). It never touches the player's Conduit overheat; it has its own per-breath heat cap.
+- **Hitscan:** none (user, 2026-12-09: "hitscan is boring and unrealistic").
+- **Safety:** holds fire while the player stands in the line of fire (a 20-degree cone, closer than the target).
+- **Reserve and debuff:** `Arc_DAV_KittenTailReserve`, 0–100, recharges 2/s after 8 s. While drained
+  (`Arc_DAV_KittenDrain`), the kitten loses up to 150 SpeedMult and up to 50% UnarmedDamage. The blade adds 25%
+  UnarmedDamage and costs nothing.
+- **Sound:** the laser plays the event `robokitten_laser`, which has no sound yet.
+- **Siphon tail = the energy leech** (kind 4, wheel code 35; user 2026-12-09: "tail that can drain robots can also
+  drain shields from mods that add shields"; "it requires a melee attack while it is climbing a hostile, it should plug
+  its tail at them to use the leech"). Costs 3 Aluminum, 2 Zero Wire, 2 Isocentered Magnet.
+  - **Contact only, no range, no dart.** Tail shot while the kitten climbs, clings to or rides a hostile plugs its tail
+    into that foe, whatever the player aims at. Not on a foe: it refuses ("get it climbing a foe first").
+  - **While plugged in** (4 s, as long as it stays on the foe), it drains:
+    - first shields from other mods: the actor value EditorIDs in `[RoboKitten] sSiphonShields`, comma-separated,
+      50 points per second, through the dynamic actor values module, so no plugin dependency;
+    - then machine power on robots and turrets (ActorTypeRobot 0x2702C9 / ActorTypeTurret 0x3C3672): 12 per second as
+      damage, plus an `ElectricCharge` EMP discharge twice a second.
+  - Organic foes without a shield have nothing to drain, so it lets go.
+  - The claws are charged while it leeches (+15% UnarmedDamage, charge glow).
+  - Energy visibly flows from the foe into the tail tip (FLP plasma).
+  - **Stored charge** (`Arc_DAV_KittenSupercharge`, 0–50; user: "it can also hold that power in reserve to use that at
+    any point on command"):
+    - Drained power refills the reserve first; the rest is stored.
+    - Wheel **Hold power** (code 37) is a toggle: every drained point goes into the store.
+    - Wheel **Supercharge** (code 36) releases the store: it burns 5 per second for +60 SpeedMult and +30%
+      UnarmedDamage, with charged, glowing claws. Pressing it again holds the rest back.
+    - The store never decays on its own; tail shots never draw from it.
+  - Open: vanilla `dtShield` damage with no shield mod; its sound (`robokitten_siphon`).
+
+**Tail vision sensors** (user, 2026-12-08): the tail carries a rig of vision sensor nodes, so the kitten can see
+from its tail as well as its head.
+- Nodes (attachment nodes, not animated bones, parented along the tail chain): `Sensor_Tail_01`..`03` on the tail
+  segments (wide, short-range ring) and `Sensor_TailTip` on the tip (narrow, long-range "eye" looking where the tip
+  points). Each node's +Y is its view axis. Added to Astra's skeleton like the other attachment joints, and marked
+  non-animated in the rig (the clip/rig mismatch fix).
+- Uses: line-of-sight checks from the tip (peek over cover or round a corner with only the tail raised while the
+  body stays hidden), the aim reference for the tail weapons (the tail aims with `Sensor_TailTip`), wider threat
+  detection behind the kitten, and visible sensor lights on the plating and tail armor.
+- **Built 2026-12-08** (`tools/kitten_tail_sensors.py`): the four nodes are plain NiNodes in skeleton.nif under
+  Tail_01..03 / Mount_TailTip with P- connect points; the rig and clips are unchanged (the rig API cannot add a
+  non-animated bone). Verified in game: all four present on the live kitten and following the tail.
+- **Sight built 2026-12-08** (RoboKitten.cpp `SightOf`): a target is seen when a ray from the head (16 cm up) or from
+  `Sensor_TailTip` reaches its body (a hit within its bound radius counts). The scout report now counts only hostiles
+  it can see ("N seen (M only by its tail sensors), K more sensed out of sight") and marks only those; before, it
+  counted every hostile within 25 m through walls. `[RoboKitten] bSightDebug=1` logs head/tail sight every 3 s.
+  Verified in the test hall (scenario `kitten_sight_cover`): open floor, head and tail both see the rat; a 1.6 m wall
+  placed between them, both blocked at the wall (~1 m). A low beam did not block (its origin sits mid-height, so
+  placeatme sank it half into the floor). Peeking (head blocked, tail sees) needs the tail raised over the cover: the
+  tip is only a few cm higher than the head at rest and sways with the animation, so it waits on the tail aim solver;
+  with it, also let any of the four sensors count.
+- Code side still open: the tail aim solver pointing `Sensor_TailTip` at the target; the wider sensor ring
+  (Sensor_Tail_01..03) is not used yet. Originally planned: the brain's sight checks (`WorldRay`, from the head) also cast from the sensor nodes' world
+  transforms; the tail aim solver points `Sensor_TailTip` at the target.
+
+**Sharp hearing** (user, 2026-12-08: "cats have very good hearing even if it's not a real cat"): the ears are its
+third sense, longer-reaching than sight and working through walls.
+- Range scales with how loud the source is: a hostile firing or fighting is heard far (~60 m), running ~30 m, walking
+  ~15 m, sneaking ~5 m; walls and doors between them cut the range (about half per blocking surface on the line).
+- Heard is not seen: the scout report says "N seen, M heard (direction, rough distance)"; heard foes are not
+  highlighted, but the kitten turns its head and ears toward the loudest one and can be sent to look.
+- The ears point at what it hears: `Ear_L` / `Ear_R` swivel toward the sound (the same per-frame bone override as the
+  tail aim, small angles), and flatten when it hisses.
+- **Silent alerts through the device** (user, 2026-12-08): what it hears or sees reaches the player through the
+  Kitten Remote (HUD line / remote screen ping with direction and distance), never as a meow, hiss or bark, so it does
+  not break the player's stealth or give itself away. While the player sneaks or a stealth mission runs, all kitten
+  sounds are suppressed (like the wheel's Silent mode) and alerts are device-only. This is what makes it a good
+  scout: it listens far ahead and reports quietly.
+- **Threat-aware routes** (user, 2026-12-08): what it has seen or heard goes into a short-lived threat map (hostiles,
+  turrets, mines, hazard zones, fire/acid/radiation fields, each with a danger radius from its weapon range or
+  hazard size and a confidence that fades over ~20 s unless refreshed). When it travels (scout, snatch, hunt, catch-up,
+  coming back), it routes around those: it picks detour waypoints that keep out of each danger radius and out of each
+  hostile's line of sight (reusing the hide/cover check that already casts from the foe's eyes), prefers cover and
+  shadows, and crosses an unavoidable gap fast and low (sneak gait). If no safe route exists it stops and reports
+  "path blocked by N threats" on the device instead of walking in.
+- **Built 2026-12-09 (hearing and alerts; untested in game; RoboKitten.cpp `HearingTick`):**
+  - **Listener:** once a second, the befriended kitten nearest the player listens for hostiles within 65 m.
+  - **Loudness:** in combat 60 m, running (over 3 m/s, from how far it moved since the last check) 30 m, walking 15 m,
+    standing 6 m, sneaking 5 m.
+  - **Walls:** each surface on the line from its head to the foe halves the range (up to 3 casts).
+  - **Seen vs heard:** sight (`SightOf`, head or tail sensors) counts as "spotted".
+  - **Device alerts:** a Kitten Remote HUD line, at most one every 6 s; the same hostile at most once every 20 s.
+    It names the loudest new contact ("hears fighting / running / movement" or "spotted"), its direction relative to
+    the player's facing ("ahead-left", "behind"), its distance rounded to 5 m, and a count of the new contacts. Never a
+    sound. `[RoboKitten] bHearingAlerts=0` turns the alerts off.
+  - **Silence:** all kitten sounds are muted while the player sneaks or any stealth mission runs, on top of the CARE
+    Silent mode.
+  - **Scout report:** out-of-sight hostiles are split into "heard out of sight" and "more nearby, silent".
+  - Contacts are remembered 20 s (`g_heard`): the seed of the threat map for threat-aware routes.
+  - **Not built:** ears swivelling toward the sound (bone override), "send it to look".
+- **Threat-aware routes built 2026-12-09 (untested in game; RoboKitten.cpp `PlanRoute` / `MissionGo`):**
+  - **Threat map:** the hostiles it heard or saw in the last 20 s, each with a danger circle: 9 m, 14 m while fighting,
+    25 m for turrets. The mission's own target is no threat.
+  - **Routing:** all mission travel goes through it (scout, snatch, hunt, disarm, pounce, scavenge), re-planned once a
+    second. If the straight line crosses a circle, it walks to a detour point beside it (radius + 2 m), picking the
+    side no foe can see (a ray from the foe's eyes, as in SeekCover), then the shorter way. The engine path is
+    re-issued whenever the waypoint changes.
+  - **Blocked:** a goal inside a circle, or no usable detour: it stops and the device says "path blocked by N threats;
+    holding" (every 10 s); it moves on once the map clears.
+  - **Scouting** does not block: it watches from the edge of danger (the point pulled back toward the kitten until it
+    is outside every circle), and that counts as arrived.
+  - `[RoboKitten] bThreatRoutes=0` turns it off.
+  - **Not covered:**
+    - following and the trip back to the player (the follow package walks those);
+    - hazard zones (fire, acid, radiation fields, mines);
+    - a sneak gait across unavoidable gaps;
+    - routes longer than one detour ahead (it re-plans as it goes);
+    - the vertical: circles are 2D.
+
+**Tail attacks only on command** (user, 2026-12-08): the brain never fires the tail on its own. Tail attacks run
+only when the player orders them (command wheel / remote / hotkey, like the existing Attack-target command).
+**Ranged tail shots draw from the kitten's reserves**: each laser burst or flamer spray spends the kitten's own
+power, and afterwards it is **debuffed** for a while (slower, weaker claws, lower resistances, dimmer seams; maybe
+it sits down to recharge), longer and deeper the more it spent. The blade tail (melee) has no such cost. The robot
+energy leech can refill the reserves (a supercharged kitten has power to spare).
+
+**Tail aims like an arm** (user, 2026-12-08): the tail is the kitten's weapon arm. Like a humanoid's arm that
+points the gun at what it shoots, the tail curls up over the back and points its tip (blade, laser, nozzle) at the
+target, tracking it while the body walks, turns or crouches.
+- Route: an aim chain on the tail bones (Tail_01..tip), solved each frame after the animation pass so it layers on
+  top of the walk/idle clips (CCD/FABRIK toward the target, joint limits per segment, tip axis = fire direction);
+  the body keeps animating underneath, like a human's upper body aiming over the legs.
+- Ready pose from the tail-stab clip (raised over the back); blend in when a target is picked, out when it is gone.
+- The tip bone is the emit point for the laser/flamer (see "Spell carrier"), so shots leave where the tip points.
+Open: which bone each piece hangs on (Astra's tail attachment bones), the attack animation (reuse the tail-stab
+clip as the aim pose), projectiles/beams from vanilla laser and flamer weapons, and how the brain picks it.
+Blocked first by the body-rebuild bug (2026-12-08: the kitten turns invisible after any equip or 3D reload).
+
+### Energy leech on robots (user idea, 2026-12-08; not built)
+Update 2026-12-09: the user chose a **siphon tail piece** for draining robots and mod shields from range (see "Tail weapon
+armor", built). The claw leech below stays the close-in, latched version.
+When the kitten has latched onto a robot (Model A/B, turrets, mechs, our MagiTech mechs), it sinks its **claws**
+into it and leeches power. Claws only (user, 2026-12-08): the tail is not part of this ability.
+- **EMP on the robot:** while latched, pulses an EMP into it: electromagnetic damage, stun/disable windows (vanilla
+  EM damage stuns robots and turrets), its weapons and shields drop while it is drained.
+- **Drain to supercharge:** the drained power flows into the kitten: a "supercharged" state for a while (faster,
+  harder claws and tail, glowing seams; tail weapons fire stronger or without heat limits), capped and decaying.
+- Only robots and machines (by race keyword / ActorTypeRobot), never organic creatures; allies only in Risk Mode.
+- Builds on: the riding/latching code (kMount: climbs onto a creature's back, hostility and size checks), the
+  existing `EnergyLeach` module (harvests energy into a pool on hit), `ElectricCharge` (EM effects), the
+  charge EFSH the kitten already uses for pounces (`iChargeShader`), and the claw swipe clips (claws dug in).
+- Sounds: an electric crackle under the kitten's purr, a rising whine while charging, a happy chirp when full.
+
+### Modular armor and equipment (ChatGPT chat advice, 2026-12-10; user: "still useful for project so add to plans"; not built)
+Source: a plain ChatGPT chat asked "advice for armor parts to implement for my robo kitten companion". It answered
+from its memory of the project and **had not inspected the current skeleton, meshes or records** (its own words), so
+every name and number below is a proposal to check against what is installed, not a spec.
+
+**Principle:** modular pieces, not full suits, so the kitten stays recognizably a kitten: ears, tail, feline posture
+and agility remain visible even at maximum armor ("an armored mechanical feline, not a generic quadrupedal combat
+robot"). No piece may restrict a joint used by walking, sneaking, pouncing or climbing.
+
+**Pieces by body area**
+- Head: forehead plate, retractable sensor visor, cheek plates, separate ear guards, replaceable optical sensors.
+- Chest and torso: reactor housing, segmented rib protection, belly armor, flexible abdominal plating,
+  interchangeable dorsal armor.
+- Legs and paws: upper and lower limb plates, floating joint guards, reinforced paws, retractable climbing claws,
+  shock-absorbing landing assemblies.
+- Tail: individually articulated segments, reinforced base, replaceable tip attachments, counterbalance upgrades,
+  electrical or energy-channeling modules. (Overlaps "Tail weapon armor" above, which is the decided design for
+  the tip: the tail is the only ranged weapon.)
+- Shoulders and back: independent left and right mounts, miniature shield generators, recon equipment, cargo
+  containers, optional utility modules. **No weapon modules on the back** (user, 2026-12-10: "that isn't what the
+  back is for"; ChatGPT's list had them, removed). The back and shoulders carry protection, sensors, cargo and
+  utility only; the tail stays the only ranged weapon (rule of 2026-12-08).
+
+**Proposed attachment nodes** (reserve them now so later armor needs no new skeleton change):
+`RK_Armor_Head`, `RK_Mount_Ear_L/R`, `RK_Mount_Optics`, `RK_Armor_Neck`, `RK_Armor_Chest`, `RK_Armor_Ventral`,
+`RK_Armor_Spine_01-03`, `RK_Mount_Shoulder_L/R`, `RK_Mount_Back`, `RK_Armor_Hip_L/R`, `RK_Armor_Limb_*`,
+`RK_Mount_Paw_*`, `RK_Armor_Tail_01-N`, `RK_Mount_TailTip`, `RK_Mount_Rider`, `RK_Mount_Collar`.
+Check first against the rig that is installed: it already carries armor-only bones (`Armor_Spine`, `Armor_Head`,
+`Armor_Shoulder_L/R`, `Armor_TailBlade`) and Astra's `Armor_` / `Clothing_` / `Mount_` attachment bones. Map the
+proposal onto those and add only what is missing; do not rename existing bones.
+
+**Armor families** (each with its own look, materials, strengths and weaknesses; pieces of different families mix):
+- Explorer: light ceramic composite, environmental sealing, radiation protection, better sensor range, almost no
+  mobility penalty.
+- Specter: sound-dampened joints, non-reflective plating, lower detection, thermal suppression, better sneak attacks.
+- Bastion: heavy ballistic protection, reinforced joints, EM shielding, stagger resistance; heavier, more power use.
+- Arcane Conduit: energy-channeling alloy, glowing conduits, reactive energy barriers, stronger conduit abilities.
+- Civilian and cosmetic: jackets, collars, scarves, boots, ear covers, small backpacks; cosmetic slots coexist with
+  armor.
+
+**Utility modules**
+| Module | Effect |
+|---|---|
+| Magnetic paws | climbing and zero-g adhesion on metal |
+| Gecko traction pads | climbing non-metal surfaces |
+| Inertial stabilizer | better pounce and landing |
+| Gravity compensator | higher jumps |
+| Phase-field generator | temporary energy protection |
+| Adaptive camouflage | better stealth |
+| Repair nanites | slow self-repair |
+| Medical support pack | helps injured allies |
+| Resource scanner | finds nearby resources |
+| Salvage module | recovers mechanical components |
+| Cargo panniers | more carry capacity |
+| Energy capacitor | larger ability reserve |
+| Conduit amplifier | stronger Arcane Conduit abilities |
+| Holographic decoy | distracts hostiles |
+| Environmental regulator | resistance to extreme temperatures |
+| Tail stabilizer | better balance and climbing |
+
+**Progression:** upgrade individual pieces, never replace whole sets. Seven material tiers: reinforced polymer,
+titanium alloy, ceramic composite, reactive metamaterial, adaptive nanocomposite, conduit-infused alloy, quantum
+phase armor. Higher tiers add properties, not only armor rating. (Reconcile with the built Mk I-IV part upgrades
+and plating looks under "Decisions": either the tiers extend the marks or they replace them, not both.)
+
+**Suggested architecture:** unique skeleton with permanent bones and attachment nodes; ARMO / ARMA for the meshes;
+OMOD for materials and upgrades; MadScience.dll for equipment state, abilities and the event bus; then animation
+integration. Its implementation notes:
+- Rigid bone-weighted plating for hard armor, flexible skinning for clothing.
+- Attachment nodes separate from animation and deformation bones.
+- The tail keeps full articulation when armored.
+- Equipment-dependent abilities update through bus events, never by polling.
+- Keep existing bone names, indices and transforms.
+- Keep gameplay equipment state separate from temporary visual attachments.
+- Validate native creature equipment behaviour before assigning custom biped slots.
+
+**Suggested order**
+1. Validate the existing skeleton and base mesh visibility (the equip / 3D-reload invisibility bug comes first).
+2. Add the permanent armor and utility attachment nodes.
+3. Modular head and torso armor.
+4. Articulated limb and tail armor.
+5. Test every existing locomotion animation with armor on.
+6. Shoulder, back and paw utility modules.
+7. Armor crafting and material upgrades.
+8. Event-driven equipment abilities in MadScience.
+9. Cosmetic clothing and miniature rider mounts.
+
+Open: which of this the user wants (nothing here is decided); how families and tiers relate to the Mk marks; which
+nodes already exist on the installed rig; whether creature ARMO pieces can be equipped without the body rebuild
+that makes the kitten invisible.
+
 ### AISS (AI Settled Systems, Nexus 17392) integration
 - Installed in MO2 but **switched off** in the Default profile (2026-12-07).
 - Supported route: an AISS **add-on pack** (`addons/<pack>/manifest.json` with `required_plugins`
@@ -586,7 +888,13 @@ Wwise/SealedAudio route) before building.
   KWDA). `arc_robokitten.SetMark` (dock upgrade, deploy, post-Unity restore) calls `ApplyPlatingLook`: RemoveMod our
   other marks, AttachMod the new one, then Cassiopeia Papyrus Extender's `UpdateAppearance` by name (soft dependency).
   Mk I = the base skin. Built by `tools/kitten_mk_assets.py`. Glow maps (red optics) baked but not used yet: the body
-  material has no emissive layer. Untested in game.
+  material has no emissive layer.
+  **Changed 2026-12-08:** the AttachMod / UpdateAppearance route above is superseded. The DLL now equips the mark's
+  `Arc_ARMO_Skin_RoboKitten_Mk*` like humanoid armor (`arc_robokitten.EquipPlating`: AddItem + EquipItem, BODY slot
+  over the race skin; Mk I removes them), with no 3D reload. Verified in game (bot close-up): Mk I silver, Mk II dark
+  with red glowing seams, Mk III dark armored with red seams, Mk IV dark with red seams on legs and back (2 m
+  close-up). The look only updates while the kitten's AI runs: an equip made while it is frozen (console `tai`) is
+  not redrawn until it runs again (normal play is unaffected).
 - **Kitten looks from other mods:** make an OMOD with instance `TESNPC_InstanceData`, attach point
   `Arc_ap_KittenPlating`, target keyword (MNAM) `Arc_ma_RoboKitten`, and an `NSKN` (set) property pointing at your own
   skin ARMO (ARMA race `Arc_Race_RoboKitten`, model skinned to the kitten rig). Attach it to a kitten with
@@ -789,3 +1097,128 @@ Wwise/SealedAudio route) before building.
 - Size: first **bobcat size**; after seeing it in game at height 2.8 (boot-top, "tiny cat") the user kept it tiny
   (2026-12-07): "useful for stealth missions".
 - Still open: the name ("Robo-Kitten" is a working label).
+
+### Charging pod dock + ChatGPT asset build (installed 2026-12-10 23:52, untested in game)
+- **ChatGPT's `RoboKitten-DynamicTracking` build** (zip in Downloads; its `source.patch` is applied to the project):
+  2048 textures (the staging step no longer shrinks Astra's atlas to 1024), softer hip weights
+  (`_robo_kitten_hip_weights.py`), the nap's right foreleg turned so the chin clears the paw, and the tail aim pose
+  table with yaw on Tail_01 and pitch on Tail_03/04. 14 files differed from the installed set; clips otherwise identical.
+- **Kitten Dock model** = a cat-eared charging pod: the user's Designer concept, cat and room removed, TRELLIS base
+  mesh (ChatGPT), then `SFMAG/dist/jobs/kitten_dock/fit/fit.py` (glass canopy cut out, cushion, light guides; Claude
+  added an inward-facing liner, since the shell is one-sided) and `ArcaneConduit/tools/kitten_dock_assets.py`
+  (speckle-cleaned colour map, PodShell / PodCushion / KittenDock_Lens materials, pedestal collision 2.1 x 1.8 x
+  0.58 m, NIF + meshes into the Main archive, dock record model -> `Actors\RoboKitten\Dock\KittenDock.nif`).
+  The pod is 2.3 m wide and 2.0 m tall. The dome has no collision.
+- **Seating:** `arc_robokitten.GoToDock` moves the kitten onto the pad (offset 0.006, -0.222, 0.579) once its walk ends
+  within 3 m of the dock. The sleeping kitten in the pod is the real companion, not a baked model.
+- **Open:** in-game look of the shell (TRELLIS atlas, partly cleaned), glass material (vanilla
+  GlassCleanTransparent01), light strength, whether the kitten stays put on the pad, outpost placement bounds;
+  the packed-item inventory preview with a sleeping kitten is not built.
+- Undo: `Build/RoboKitten-Dock/DataBackup-20261210-235219` and `BuildDataBackup-20261210-235219`; script backup in
+  `Backup/install-20261210-235246`.
+
+### Packed-kitten preview, dock seating by the brain, dock recharge (installed 2026-12-10 23:58, untested in game)
+- **Packed Robo-Kitten model** (ChatGPT's build, merged by `ArcaneConduit/tools/kitten_packed_merge.py`):
+  `Actors\RoboKitten\Props\PackedKitten.nif` = an open travel shell with the skinned kitten body inside. The ALCH
+  record carries a BGSAnimationGraph_Component (vanilla `SimpleIdleLoop01.agx`, the kitten rig, clip folder
+  `Actors\RoboKitten\PackedSleep\Animations` = nap frames 65-305 looped), set up like the vanilla powered desk fan.
+  Whether the inventory menu advances the loop is unknown. `build_robokitten_plugin.py` does NOT write this record
+  yet: a plugin rebuild loses it (ChatGPT's builder hunk is in its zip's source.patch, not applied because it also
+  moves the dock model).
+- **Dock seating** (user: "it should just let the real robo kitten mount it"): `RoboKitten.cpp DockTick` holds the
+  docked kitten on the pad every frame, in the dock's own axes (right 0.006, forward -0.222, up 0.579), the way
+  MountTick holds it on a creature. kDockReach is 2.0 m (the pedestal is solid to ~1.05 m). Follow / Come back hops
+  it down 1.7 m in front of the pod. The Papyrus MoveTo in GoToDock was removed again.
+- **Dock recharge** (user: "it should refill the cats ability energy pool over time"): while docked the tail reserve
+  (`Arc_DAV_KittenTailReserve`) refills at kDockCharge = 4 per second up to 100; HUD "Kitten: fully charged."; log
+  "[RoboKitten] <id> seated on dock <ref>, reserve N." once per docking.
+- Undo: `Build/RoboKitten-Packed/DataBackup-20261210-235833` + `BuildDataBackup-…`; DLL and script in
+  `Backup/install-20261210-235848`.
+- **2026-12-11 builder:** `build_robokitten_plugin.py` now writes the packed item's model and bounds. The animation
+  graph component is opt-in (`KITTEN_PACKED_ANIMATED=1`) because PluginForge's gate stops the build with it: no ALCH
+  of the game or of an installed mod carries a BGSAnimationGraph_Component (vanilla has it on one MISC, the desk
+  fan). The installed plugin still has the component (merged without the gate). Decide after seeing the item in
+  game: plays -> the gate needs a way to accept it; does not -> drop the component (the posed NIF still shows the
+  kitten asleep).
+
+### Bot test 2026-12-11: dock works, the smooth body is NOT DRAWN in game
+Scenarios `kitten_dock` and `kitten_view` (SFCoreFixes/tools/modbot/scenarios), runs under tools/modbot/runs.
+- Dock: model loads; kitten finds it, DockTick seats it on the pad (z 0.58 above the dock), Follow gets it down.
+  The walk to a dock 5 m away took 42-54 s (engine path stuck three times, fallback steering). The front of the pod is
+  washed out white: the light strips (glow material's ExposureOffset 6 / LuminousEmittance 150) are far too bright
+  for strips this size. Dock recharge not measured (reserve was already 100 when it sat down).
+- **The kitten's body is invisible**: alive, right place, scale 1, bones in place, but only 3-4 small specks are drawn.
+  Same with the 16:30 state of 2026-12-10 reinstalled (before the authored clips and ChatGPT's build), so the
+  smooth body has not rendered since its first install at 15:30. Ruled out by test: the body material (swapped
+  for a known-good one), 6 vs 8 weights per vertex (padded: `kitten_mesh_weights8.py`, no change). Ruled out on
+  disk: NIF structure (same as the glow part's), material id, textures present, mesh counts match the NIF. The old
+  kitten (drawn on 12-09; Build/RoboKitten-Smooth/DataBackup-20261210-153021) has mesh scale 0.377, the new 1.215.
+  Next: put the old body model back to confirm, then bisect (mesh scale / bone data / kitten_size pass).
+- The packed item dropped in the world showed the same specks only (its body is the same mesh).
+- The bot's Papyrus `spawn` / `additem` ops fail ("Type mismatch for argument 2, 3"): modbot_ops.pex and ModBot.dll
+  disagree. Placing by console works.
+
+### Invisible kitten: cause found and fixed (2026-12-11 01:19, bot-verified)
+- **Cause:** the skin armors listed two addons for the kitten's race, the body and the separate glow part
+  (`Arc_ARMA_RoboKittenGlow`, added 2026-12-10 by `kitten_mk_assets.py`). With both listed the game draws only the
+  glow part. Compared against the Dogs N Cats cat (a working custom creature): its body is ONE model with five
+  skinned shapes; everything else about our body (mesh layout, meshlets and cull bounds, bind matrices, skeleton,
+  material id) matched a working mesh. Tests in game: glow addon in another biped slot = still invisible; glow
+  addon off the skin = body drawn.
+- **Fix:** `ArcaneConduit/tools/kitten_glow_merge.py` adds the glow shape as a second BSGeometry inside each lit
+  body model (Mk I-IV) and takes the glow addon off the skins. Installed from `Build/RoboKitten-GlowMerged`; the
+  bot screenshot shows the body with its glow marks. `kitten_mk_assets.py` no longer adds the addon
+  (`KITTEN_GLOW_ADDON=1` for the old behaviour). **The merge is not yet part of `robokitten_candidate_pack.py`:
+  run it on the packed set after any rebuild.**
+- Seen in the same shots: the body reads as glossy dark metal, the tail and legs animate. Not re-checked: the dock
+  with a visible kitten, the packed item (its model already carries body + glow as two shapes of one model).
+- `Arc_FLST_RoboKittenPackages` in the installed plugin lists only the fallback package (0x4FB2B); the own follow
+  package (FE00082D) is no longer the first entry. Not investigated.
+
+### Dock pass 2 and the frame-rate fix (2026-12-11 07:40-08:45, bot-tested)
+Installed set: `Build/RoboKitten-Pearl` (GlowMerged -> Lights -> Pearl). Scenarios: `kitten_dock`, `kitten_dock_perf`,
+`kitten_packed_view` (not yet run).
+- **Dock approach.** The dock's origin sits inside the pedestal's collision, so engine paths to it always failed
+  (the old 45 s walk). The brain now walks to a floor point `kDockFront` (1.7 m) in front of the pod with mission-style
+  `GoTo` (re-issued every 3 s), then hops onto the pad (`HopTo` + `DockPad`). Papyrus `GoToDock` no longer paths to
+  the dock itself. `CheckProgress` has a closing check for point goals: not 1 m nearer after 5 s = steering fallback
+  ("engine path not closing in"). Measured dock trip: 3-18 s for 5 m (was 42-60 s).
+- **Recharge measured:** reserve 20 -> 97 in 16 s on the pad (log line "charging on its dock, reserve N" every 5 s;
+  HUD "Kitten: fully charged." when full).
+- **Dock lights:** the lens material's emissive is overridden in `kitten_dock_assets.py` (`LENS_EXPOSURE` 2 /
+  `LENS_EMITTANCE` 12; the kitten's eyes keep 6 / 150). **Shell texture:** the generated colour map had a yellow port
+  and dark smears on the pod's back; `pearl()` now squeezes the shell map into a light pearl band. The dent geometry
+  of the port is still in the mesh.
+- **Frame rate: 149 -> 44 fps with one kitten out was by-name skeleton searches, not ray casts.** `WhiskerPads`
+  searched the scene graph for `Sensor_Whisker_L/R` and the head every frame (13-17 ms). Fix: per-root cache in
+  `WhiskerPads` plus a general 0.5 s memo behind `FindNode` (misses kept too). Result: `RoboKitten::Update`
+  0.05-0.115 ms/frame, 134-140 fps with a kitten out (dock alone 148-155). Final build 08:41: all of kitten_dock
+  (35/35) and kitten_dock_perf pass, "Kitten: fully charged." seen at reserve 99. The same memo sits behind `FindNamed` in
+  CreatureMount `Mount.cpp`, and FluidProbe `MorphDrive.cpp` keeps `ListSegments` / `BindAllCollision` results per
+  reference for 0.5 s (dropped by `GraphChanged()` on any re-parent, discover or forget). The stage-system memo is
+  built and installed but **not yet exercised by a staged-spell test** (`bolt_stages` needs window focus).
+  `SFCF_TICK` timers around each part of `Update` are still in the code ([TickProfile] in MadScience.log).
+- **Follow-package list:** by design. `install_native_follow` puts the follow package on the NPC (`PKID`) and takes
+  it out of the default list, which keeps only the fallback.
+- Packed item (run kitten_packed_view_20261211-084954): draws as an open clam-shell case with a small kitten sitting
+  in it; the two shots 4 s apart are identical, so no visible motion in the world.
+- Open: in QASmoke the area behind the
+  player start is off the navmesh (engine circles, steering gets the kitten across); one launch stuck on the loading
+  screen (not investigated); `kitten_glow_merge.py` still not in the pack tool.
+
+### Dock panel (2026-12-11 09:10; built and staged, NOT yet installed or seen in game)
+User: "implement a gui that updates with charge status and other data when pet is charging including the option to
+repair it". OSF UI view `arendeth.robokitten/dock` (UI/SFSE/Plugins/OSFUI/views/arendeth.robokitten/dock), a
+non-pausing panel on the right of the screen.
+- Shows: name, level, state (off the dock / heading to it / charging / fully charged / wreck), tail reserve bar
+  with the dock's rate and time to full, stored charge, hull, tail piece, bond, XP, part marks, repair cost and the
+  Titanium carried. Buttons: Repair, Send to dock / Hop down and follow, Dock menu (the old message box: assemble,
+  upgrade, pack), Close.
+- Opens when a Kitten Dock with a working kitten is activated (`arc_kittendock.OnActivate` -> `arc_robokitten_ui.
+  OpenDock`; no kitten, a wreck or no OSF UI = the message-box menu as before) and from the wheel (CARE: Dock panel).
+- Data: the view sends `dockRefresh` twice a second while open; `arc_robokitten_ui.PushDock` sets two view strings,
+  `dockStatus` (native `arc_kittenremote_native.DockStatus`: state, reserve, rate, stored, hull, tail, name) and
+  `dockExtra` (level, XP, bond, marks, repair cost, Titanium, has dock). Nothing runs while it is closed.
+- Repair is now one shared function, `arc_robokitten.Repair` / `RepairCost` (Titanium 1-4 by damage, 4 for a wreck);
+  the dock's message-box "Repair my kitten" calls the same code.
+- New natives: `DockKitten`, `DockOf`, `DockStatus`. Bot scenario: `kitten_dock_panel`.

@@ -17,6 +17,7 @@
   const PICKS = 4;
   const GRID_LEAD = document.getElementById("viewLead").textContent;
   const BREW_LEAD = "Two to four reagents. Traits two of them share become the brew; rarer reagents and a trait's place on them set its strength, and your Alchemy or Medicine skill (whichever is better) scales it.";
+  const ENCHANT_LEAD = "Take the effects out of modded weapons and armor, combine them into an enchantment of your own, and put it on any item with a free place for it.";
 
   let mode = "grid";
   let available = false;
@@ -246,10 +247,13 @@
   function setMode(next) {
     mode = next;
     const brew = mode === "brew";
-    $("gridMode").hidden = brew;
+    const enchant = mode === "enchant";   // enchant.js draws it and hears "arcmode"
+    $("gridMode").hidden = mode !== "grid";
     $("brewMode").hidden = !brew;
-    $("viewTitle").textContent = brew ? "Brewing" : "Spell Grid";
-    $("viewLead").textContent = brew ? BREW_LEAD : GRID_LEAD;
+    $("enchantMode").hidden = !enchant;
+    $("viewTitle").textContent = brew ? "Brewing" : enchant ? "Enchanting" : "Spell Grid";
+    $("viewLead").textContent = brew ? BREW_LEAD : enchant ? ENCHANT_LEAD : GRID_LEAD;
+    document.dispatchEvent(new CustomEvent("arcmode", { detail: mode }));
     document.querySelectorAll("#mode .osf-segment").forEach((b) => {
       const on = b.dataset.mode === mode;
       b.classList.toggle("is-on", on);
