@@ -1,0 +1,8 @@
+{
+ "prompt": "one single curved hook-shaped claw blade lying on a table, a crescent shaped steel talon tapering to a sharp point with a hollow socket at its wide end, serrated inner edge, a thin glowing teal line along its outer curve, side view, only one blade, sci-fi hard surface game asset, white ceramic armor plates, dark graphite metal, coral orange trim, small teal status lights, smooth sculpted bevelled forms, single isolated object, centered, whole object in frame, plain white background, soft even studio lighting, product render",
+ "negative": "cat, kitten, animal, fur, paws, person, hand, face, text, watermark, logo, signature, frame, multiple objects, cropped, cut off, blurry, low detail, cartoon, drawing, sketch, shadow on floor, background scenery, ears, cat ears, helmet, head, character, robot, mascot, leg, foot, shoe, boot, ankle, wrist, arm, neck, head, toy, figure, mannequin, stand, pedestal, base, display stand, multiple blades",
+ "seed": 7202,
+ "steps": 32,
+ "guidance": 6.5,
+ "model": "SD 3.5 (local, toolkit sd35_server)"
+}

@@ -1,0 +1,9 @@
+{
+ "prompt": "a compact servo actuator ankle cuff for a robot cat leg, ring shaped with a hollow center, two small hydraulic pistons and coil springs on the sides, graphite and chrome, three-quarter view, sci-fi hard surface game asset for a small robot cat companion, white ceramic armor plates, dark graphite metal, coral orange trim, small teal status lights, smooth sculpted bevelled forms, single isolated object, centered, whole object in frame, plain white background, soft even studio lighting, product render",
+ "negative": "cat, kitten, animal, fur, paws, person, hand, face, text, watermark, logo, signature, frame, multiple objects, cropped, cut off, blurry, low detail, cartoon, drawing, sketch, shadow on floor, background scenery",
+ "seed": 7101,
+ "steps": 32,
+ "guidance": 6.5,
+ "model": "SD 3.5 (local, toolkit sd35_server)",
+ "batch": 1
+}

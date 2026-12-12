@@ -156,6 +156,7 @@ Please do not use these files to train or fine-tune AI models.
 |---|---|
 | Concept | Concept image by the mod author, generated with [Microsoft Designer](https://designer.microsoft.com) (AI image, Microsoft), `art/creature_refs/robo_kitten/a.webp`. Used only as the reference for the meshes; the image itself is not shipped. |
 | Mesh and its colour/roughness textures | [TRELLIS.2](https://github.com/microsoft/TRELLIS) image-to-3D (Microsoft; code MIT), run locally through IgorAherne's [StableProjectorz](https://github.com/IgorAherne) Windows build, from that reference image (job `SFMAG/dist/jobs/robo_kitten`, v2b take, seed 77). **That build includes NVIDIA code licensed for non-commercial use: these assets must not be sold.** |
+| Dock gear (claw sheaths, toe plates, leg cuffs, collars, scarf, jacket, armour shells, packs, pods, visor, ear guards, tail tools; 2026-12-12) | Concept images generated with Stable Diffusion 3.5, run locally (Stability AI Community License), one per gear family, prompts and seeds recorded next to each image in `art/kitten_gear_concepts/`; meshes and their colour/roughness textures from those concepts with TRELLIS.2 image-to-3D (Microsoft; code MIT; non-commercial NVIDIA code, see above), run locally; fitted, re-baked and skinned in Blender by `SFMAG/tools/blender/_robo_kitten_gear_trellis.py`. The concept images are references only and are not shipped. AI-generated media (IPTC DigitalSourceType `trainedAlgorithmicMedia`). |
 | Mesh clean-up, decimation, rig fitting, weight painting, clip authoring | [Blender](https://www.blender.org) (GPL), driven by `SFMAG/tools/blender/_robo_kitten.py` and `_robo_kitten_anim.py` (procedural; no motion capture or third-party clips) |
 | Skin NIF and `.mesh` export | [Void SFG Bridge](https://www.nexusmods.com/starfield/mods/17968) 1.8.10 by VoidLightCreations / Void SFG Bridge contributors (MIT), a fork of SesamePaste233's [Starfield Geometry Bridge / StarfieldMeshConverter](https://starfieldgeometrybridge.github.io/) (MIT) |
 | Skeleton `.rig` and `.af` clip export | `sf_animation_io` by Deveris, Calaverah & Jojo (MIT) |
@@ -167,7 +168,6 @@ Please do not use these files to train or fine-tune AI models.
 | Seat points on creatures for climbing / riding | The mod's own CreatureMount module (seat pick by mesh tag, sidecar, keyword, fallback bone) |
 | Surface map (navmesh-less tops), climbing links | The mod's own MadScience `SurfaceMesh` module; raycasts through the `WorldRay` port of the Climb plugin's Havok cast |
 | Rig fitting, weights, clips, collision, sound set and the tools for them | Written and run with Claude (Anthropic, via Claude Code), directed by the mod author |
-| Planned AISS add-on pack (not built) | [AISS - AI Settled Systems](https://www.nexusmods.com/starfield/mods/17392) by X-2357: a pack would only use AISS's documented add-on format; AISS itself is not included or modified |
 
 The mesh, textures and sounds are AI-generated assets (IPTC DigitalSourceType `trainedAlgorithmicMedia`).
 Please do not use them to train or fine-tune AI models.

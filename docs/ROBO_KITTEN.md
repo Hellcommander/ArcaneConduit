@@ -235,7 +235,7 @@ Staged in Build/Data only; nothing installed, no game launched.
   `python ArcaneConduit/tools/pack_textures.py --stage --archive "ArcaneConduit_RoboKitten - Textures.ba2" --root RoboKitten`,
   and `python tools/install_build.py --apply --only "ArcaneConduit_RoboKitten - Main.ba2" --only "ArcaneConduit_RoboKitten - Textures.ba2"`.
 
-## Requested additions (user, 2026-12-07): tactics, sound, AISS, commands
+## Requested additions (user, 2026-12-07): tactics, sound, commands
 
 Not built. Order and details still to confirm with the user.
 
@@ -254,6 +254,13 @@ Combat behaviour the kitten picks by situation (Papyrus combat timer switches it
     script pick of the nearest cover point out of the target's line of sight (navmesh cover edges or
     furniture/large statics within 6 m); falls back to "behind the player" when nothing is near.
   - Pairs with the tiny size the user chose: hard to see, hard to hit.
+  - **Ankle bite** (user 2026-12-12: "add an ankle bite using its mouth"; build after the pathing fix): the mouth alternative to the slash. Darts
+    in low, bites the ankle and lets go (jaw open/clamp from the existing bite clip, 24.5 deg jaw), same Laceration
+    + hobble; the brain picks bite or slash per pass (bite when the target stands still, slash on the run).
+  - **Dodge** (user 2026-12-12: "dodging side to side", like they do themselves; build after the pathing fix): quick sidesteps or hops when a
+    swing or shot comes, side chosen by a clear-space check; through the engine's movement or a collision-checked
+    move so walls and floors stop it. Never a raw SetPosition: in the 2026-12-12 bot runs raw position moves slid
+    the kitten sideways 48 m and dropped it through the floor. Uses the existing sidestep clips.
 - **Harass**: plain hit and run for open ground with no cover: swipe or tail stab, sidestep-hop out of
   reach, circle to the target's flank.
 - **Guard**: stays within ~3 m of the player and goes for whoever is attacking the player in melee.
@@ -295,7 +302,7 @@ tick and expect them gone; loads drop queued events and bump the era.
   changed or it is stale. Which parts run where is settled per task by measurement (see the Broodmother notes).
 - **Listeners, not calls**: sounds (`Audio::Play("robokitten_*")`) subscribe to `Companion.Kitten.**`
   (Strike -> swipe/tailstab, Opening -> tiny chirp, State downed -> powerdown, Disarm.Result -> disarm, Weapon.Batted -> bat);
-  the HUD/notifications and any later AISS awareness feed subscribe the same way, so the brain never
+  the HUD/notifications subscribe the same way, so the brain never
   knows about them.
 - `World.Load.Begin` (kNow): forget plans. `World.Ready`: re-find the kitten by FormID, resume follow.
 
@@ -745,7 +752,96 @@ into it and leeches power. Claws only (user, 2026-12-08): the tail is not part o
   charge EFSH the kitten already uses for pounces (`iChargeShader`), and the claw swipe clips (claws dug in).
 - Sounds: an electric crackle under the kitten's purr, a rising whine while charging, a happy chirp when full.
 
-### Modular armor and equipment (ChatGPT chat advice, 2026-12-10; user: "still useful for project so add to plans"; not built)
+### Equipment art and export (2026-12-12)
+
+The body carries 98 optional skinned shapes. They start hidden. MadScience changes their visibility
+on the befriended kitten without equipping another armor addon, changing statistics or reloading the actor.
+The normal and stealth variants use the same non-emissive gear material. The four original plating
+marks still control the body skin. Inventory and sleeping dock props use their own models.
+
+| Shapes | What selects them |
+|---|---|
+| RKG_00–14 | Each dock item and its two kitten modules. Making the item shows its base. Clearing a module hides that fitting. |
+| 15–29 | The three successive additions for each chassis part, from Mk II to IV. |
+| 30–34 | FitTail selects blade, laser, flamer or siphon plus the articulated cuffs. Bare hides all five. The tip follows Tail_04 and the original sensor bones remain unchanged. |
+| 35–48 | Six claw finishes, six knuckle housings, attack speed and damage. These follow the selected mod EditorID. |
+| 49–50 | Climbing talons on a climb path and contact-leech inserts while latched, with claws owned. |
+| 51–63 | Utility fittings. The other three utility models are the capacitor (04), repair nanites (05) and panniers (13). |
+| 64–68 | Explorer, Specter, Bastion, Arcane Conduit and Civilian trim. |
+| 69–74 | Jacket, dress collar, scarf, boots, ear covers and mini backpack. |
+| 75–81 | Seven alternative material inlays in the order listed below. They do not add new progression levels. |
+| 82–89 | Visor, cheek plates, ear guards, belly armor, joint guards, saddle, left shield and right recon unit. |
+| 90–97 | Cumulative quality indicators, independent shoulder mounts, landing springs and limb plates. |
+
+**Cosmetic selection.** In Data/SFSE/Plugins/MadScience/KittenGear/Appearance.ini set a listed
+entry to 1 to show, 0 to hide, or -1 for automatic. Reload a save or change gear at the dock.
+The file is global to this installation. For a civilian outfit try 69, 71, 72, 73 and 74.
+For a survey kit try 51, 53, 57, 58, 63, 64, 76, 82, 84, 86 and 97. Pick one material inlay
+and one device per rail. There is no rider saddle (87 is a retired, invisible slot: nobody rides a tiny kitten; see below). The small clothing
+pieces are rigid segmented accessories. Check clearance in motion when mixing sets.
+
+Automatic fittings include a visor for Perception, camouflage panels for Stealth, and a medical
+pack for Medic or Emergency Aid. Quality indicators show the highest fitted armor quality.
+The utility effects and family bonuses proposed below remain design goals unless separately
+implemented by the dock or brain. Showing a model alone never grants its proposed ability.
+
+**Authoring.** SFMAG/tools/blender/_robo_kitten.py runs _robo_kitten_gear.py after body export.
+The job's gear/RoboKitten_Gear.blend holds named editable objects with an upgrade property.
+Edit these and the three PNGs in gear/maps. The normal export imports the authored pieces
+onto the current body and rebinds their modifiers, adding any missing names from the generator.
+To export just the edited scene run Blender in background with
+`-P SFMAG/tools/blender/_robo_kitten_gear.py -- JOB --edited`. Use `--regenerate` only to replace
+the authored scene with the procedural design. The PNGs are preserved. Check the preview
+after changes to body proportions. The current attachment coordinates fit the v3b/v3o bind pose.
+
+ArcaneConduit/tools/robokitten_candidate_assets.py merges after the glow copy and stealth
+twins are made. kitten_gear_art.py builds the atlas maps, validates weights and links, and pads
+rigid skinning to the body layout. robokitten_candidate_pack.py checks for missing gear before
+packing. Keep shape IDs in sync with RoboKitten.cpp and the Appearance.ini template in
+SFCoreFixes/plugins/ArcaneConduit/KittenGear. Test normal, sneak, refit and save reload in game
+before release. The following design proposals describe goals beyond the visual implementation.
+
+### TRELLIS gear meshes (2026-12-12)
+User: "use concepts generated via sd server to make real higher quality meshes" for the dock gear, after the box
+placeholders "literally get in the way of those claws gripping the ground and hitting things". The bevelled boxes in
+_robo_kitten_gear.py are now only the fallback (`--boxes`) and the placement source for most parts.
+
+- **Concepts:** `ArcaneConduit/tools/kitten_gear_trellis.py concepts` draws one SD 3.5 concept per gear family
+  (22 families, local toolkit server on the shared GPU lease), each object alone on white. Images, picks sheet
+  (`picks_sheet.png`) and a prompt sidecar per image are in `ArcaneConduit/art/kitten_gear_concepts/`. Naming the cat in
+  the prompt made SD draw the cat (batch 1, seeds 7101-7102); batches 2-3 (7201-7202, 7301-7302) describe the item
+  "on its own". `PICKS` records the reviewed seed per family; `FAMILY` maps families to the 98 RKG parts.
+- **Meshes:** `kitten_gear_trellis.py meshes [--resolution 512]` runs TRELLIS on the picks (takes the GPU job lease
+  first, so it never stops someone else's SD server). Output `<family>.glb` next to the concepts. 512 voxels: the
+  pieces end at 200-6000 triangles, 1024 bought nothing visible and took 8-9 min each on the shared card.
+- **Fit:** `SFMAG/tools/blender/_robo_kitten_gear_trellis.py`, called by _robo_kitten_gear.py when every GLB exists.
+  Per family once (cache `JOB/gear/trellis/`): canonical frame (`CANON`, set from `-- review OUT_DIR` renders),
+  closed hole removed (`HOLE`), voxel remesh + repeated collapse to budget (`TRIS`, `FAM_TRIS`; coarser voxels close
+  tunnels), colour / roughness / tangent normal baked from the full TRELLIS mesh. Per part: rings around a limb,
+  neck or tail bone; shells over a body region (pushed outside the skin); devices on the surface; sheaths on the
+  claws; sleeves on Tail_04. Atlas 4096, one 409 px cell per part, finishes tinted (`TINT`); normal map green flipped
+  for the game. Weights: rings and devices rigid to their bone, shells and paw cuffs from the nearby skin only;
+  16-bit sums fixed after export (`fix_weight_sums`).
+- **Claw rule, enforced by `check()` (build fails otherwise):** nothing but the claw sheaths below 14 mm; nothing
+  within 8 mm of a claw tip; sheaths never below their own claw tip. Claws are found from the light claw texture
+  (front left 4, front right 3: two of its claws are fused in the body mesh). Paw gear (guards, servos, pads, boots,
+  magnetic, gecko, landing springs) is a cuff on the lower leg above the paw; claw upgrades are thin sheaths on top
+  of each claw; knuckle/tuning parts are small plates on the toe tops behind the claw roots.
+- **Saddle retired:** user: "why bother with a saddle you can't mount a tiny kitten". RKG_87 keeps its number (the
+  dock, RoboKitten.cpp and Appearance.ini count 98) but is a 1 mm stub inside the chest. A perch for the kitten on
+  the player would be a light pad on the player, not a saddle (not built).
+- **Rebuild:** `blender -b -P SFMAG/tools/blender/_robo_kitten_gear.py -- JOB [--regenerate] [--preview]`. The saved
+  gear scene keeps TRELLIS parts (hand edits survive); box parts in it are replaced. v3b and v3o (same rig; v3o
+  reused v3b's family cache) both rebuilt 2026-12-12. Box version backed up in `JOB/gear/_box_backup_20261212`.
+- **Installed 2026-12-12 08:47 (user approved)** into Data and Build/Data: both RoboKitten BA2s, the three gear
+  DDS, RoboKitten_Gear.mat and the four loose body NIFs; backup and file list in
+  `Backup/install-20261212-084732-kitten-trellis-gear`. The MO2 mod RoboKitten-Handoff-Repair (own BA2s) is disabled
+  in the Default profile, so Data's copy is the one loaded. Source of the install: `Build/RoboKitten-TrellisGear/Full` = the installed pack (RoboKitten-GearArt/Mod) with
+  the 98 shapes in all eight body NIFs repointed to the TRELLIS geometry and the new atlas in the Textures archive
+  (one-time swap; fresh packs go through kitten_gear_art.py as before). Not yet seen in game: check shading, the
+  claw sheaths in motion, cuffs during walk/run, and the tail sleeves while aiming.
+
+### Modular armor and equipment proposals (2026-12-10)
 Source: a plain ChatGPT chat asked "advice for armor parts to implement for my robo kitten companion". It answered
 from its memory of the project and **had not inspected the current skeleton, meshes or records** (its own words), so
 every name and number below is a proposal to check against what is installed, not a spec.
@@ -835,18 +931,6 @@ integration. Its implementation notes:
 Open: which of this the user wants (nothing here is decided); how families and tiers relate to the Mk marks; which
 nodes already exist on the installed rig; whether creature ARMO pieces can be equipped without the body rebuild
 that makes the kitten invisible.
-
-### AISS (AI Settled Systems, Nexus 17392) integration
-- Installed in MO2 but **switched off** in the Default profile (2026-12-07).
-- Supported route: an AISS **add-on pack** (`addons/<pack>/manifest.json` with `required_plugins`
-  ["ArcaneConduit_RoboKitten.esm"] and a `profiles/vanilla_starfield/npc_presets/robo_kitten.json` whose
-  `match` block names the plugin + `Arc_NPC_RoboKitten`). Gives the kitten a conversation persona
-  (talks in chirps and short machine readouts).
-- Where the pack lives is open: our rule is never to put files into another mod's folder, so it has to
-  ship in our own MO2 mod at the path AISS reads. Check that AISS_Backend.exe sees MO2's virtual files.
-- **Not possible without the AISS author's permission:** new AISS voice/AI commands (its crew_command
-  bridge has a fixed command set, and its license forbids modifying or building on its code). So the
-  commands above work through our own menu/hotkey, not AISS.
 
 ## Decisions (user, 2026-12-07)
 - Role: **fast skirmisher, not a damage dealer** ("it should move relatively fast for its size; this sort of
@@ -986,12 +1070,6 @@ that makes the kitten invisible.
   loaded data's water height; deeper than 0.12 m: float with the feet 0.12 m under the surface and paddle toward the
   goal at 1.3 m/s (native, no controller), paddle sound every 0.9 s; leaving the water: splash + shake-off sounds.
   No swim animation (it glides through the water).
-- **AISS add-on** (built 2026-12-07). AISS has no public live-state / command bridge for other mods: each live bridge
-  is hard-coded in AISS (state INIs under `SFSE\AISS\state`, request/result INIs under `AISSridge`) and its license
-  forbids reverse engineering. The public route is a data pack: `ArcaneConduit/AISS/addons/arendeth_robokitten_pack`
-  (manifest gated on ArcaneConduit_RoboKitten.esm; profile matched by Arc_NPC_RoboKitten: a stealth robot kitten that
-  answers in sounds and actions, never words). Delivered by MO2 mod `Arcane Conduit - AISS` (AISS folder = junction).
-  Live status / orders through AISS would need X-2357 to add a reader.
 - **Ankle slash** (built 2026-12-07, design "Ankle-biter"). Every melee hit the kitten lands (TESHitEvent, cause = kitten,
   within 3 m, one per victim per 0.5 s): SpeedMult -30 for 4 s, stacking to -50 (Papyrus `Hobble`: the restore waits on
   a Papyrus stack, so a save in between still gives the speed back). `AnkleSlash`: a victim that is not fighting the kitten
@@ -1206,7 +1284,7 @@ Installed set: `Build/RoboKitten-Pearl` (GlowMerged -> Lights -> Pearl). Scenari
   player start is off the navmesh (engine circles, steering gets the kitten across); one launch stuck on the loading
   screen (not investigated); `kitten_glow_merge.py` still not in the pack tool.
 
-### Dock panel (2026-12-11 09:10; built and staged, NOT yet installed or seen in game)
+### Dock panel (2026-12-11; installed 10:00, bot-tested 10:04: kitten_dock_panel 39/39)
 User: "implement a gui that updates with charge status and other data when pet is charging including the option to
 repair it". OSF UI view `arendeth.robokitten/dock` (UI/SFSE/Plugins/OSFUI/views/arendeth.robokitten/dock), a
 non-pausing panel on the right of the screen.
@@ -1222,3 +1300,268 @@ non-pausing panel on the right of the screen.
 - Repair is now one shared function, `arc_robokitten.Repair` / `RepairCost` (Titanium 1-4 by damage, 4 for a wreck);
   the dock's message-box "Repair my kitten" calls the same code.
 - New natives: `DockKitten`, `DockOf`, `DockStatus`. Bot scenario: `kitten_dock_panel`.
+- Bot run `kitten_dock_panel_20261211-100446`: panel opens on a docked kitten, reserve 25 -> 66 -> 100 with the
+  rate and time to full, hull 90/150 with "Repair (2 Titanium)", repair restores 150/150 and greys the button,
+  "Hop down and follow" flips the state to off the dock, close works. Not tested by hand: opening by activating
+  the dock, the wheel entry, keyboard / pad focus, the wreck state.
+- Stage-system memo (MorphDrive.cpp): `bolt_stages_20261211-100556` ran on this build, but no bolt was staged in
+  it ("no cast came, removed" for all six spells, the same as the 12-10 run before the change), so the memo is
+  still unexercised. One step failed for an unrelated reason (50 modifier runes, the test expects 48).
+
+### Real-kitten size + plated body rebuild (2026-12-11 10:10, in progress)
+User showed the reference picture again: "wrong size and wrong textures and connections". Answers to three
+questions: size = **real kitten, ~0.35 m** (the 0.95 m body was the temporary fixing size); look = **new body from
+the picture** (silver armour plates, not the dark painted atlas of the ChatGPT build); connections = **both** (joints
+look melted, and parts bend badly).
+- **Size (built, waiting for the game slot to install):** set `Build/RoboKitten-Micro35`, made from source in one
+  chain: `robokitten_candidate_assets.py --stage Build/RoboKitten-Micro/Data` -> `robokitten_candidate_pack.py --root
+  Build/RoboKitten-Micro --scale 1.0` (fast gear set for the small body: walk 0.47, jog 1.34, run 3.57, sprint
+  7.14 m/s; output `Mod-x1`, copied to `Build/RoboKitten-MicroBase/Mod`) -> `kitten_dock_assets.py --scale 0.357143`
+  (new option: pod meshes, node offsets and pedestal collision shrunk; pod now 0.82 m wide, collision 0.75 x 0.64 x
+  0.21 m) -> `kitten_packed_merge.py --donor Build/RoboKitten-Pearl/Mod --scale 0.357143` (new option: packed
+  model's bone nodes, skin, meshes and idle clip shrunk) -> `kitten_glow_merge.py`. `kitten_gaits.WORLD_SCALE` in the
+  shared tool is still 2.8; the size comes from `--scale`.
+- **Brain:** `kPodScale = 1/2.8` in RoboKitten.cpp scales `DockPad`, `kDockFront` (0.9 m), `kDockReach` (0.9 m) and the
+  arrival radius (0.6 m). NOT yet resized: every other distance tuned for the 0.95 m body (shoulder ride offsets,
+  hop heights, whisker fallback, pet reach, mount seats). Check each in game.
+- **Plated body:** being prototyped offline in Blender (job `SFMAG/dist/jobs/robo_kitten_plates`, script
+  `SFMAG/tools/blender/_robo_kitten_plates.py`): the generated model's plates as rigid one-bone parts over the
+  current smooth body as a dark inner liner, on the existing rig so clips, eyelids and jaw stay valid. Found on the
+  way: the smooth body's atlas was always near-black (mean 16/255); the silver look in the 12-10 previews came from
+  the lighting. The generated source (`robo_kitten_smooth/input/model.glb`) has the silver plates.
+- **Installed 10:36, bot run `kitten_dock_panel_20261211-104045` 39/39 at the small size:** small pod and 0.34 m
+  kitten drawn, kitten hops onto the pad and charges, panel works. Seen: the kitten stands at the pod's front edge
+  rather than lying in the middle; after "hop down" it is out of the camera's view (not checked where it went).
+  Undo: `Build/RoboKitten-Micro35/DataBackup-20261211-103650` + `BuildDataBackup-...` (game closed).
+- **Plated prototype result** (`robo_kitten_plates/compare/*.png`): silver plates and rigid pieces work, but edges are
+  ragged, inner sheets swing out at joints, front legs tangle, and it needs ~40k plate triangles (+22k liner); 25k is
+  faceted, 17k shatters. Cause: the single-view generated model is fused rough sheets. Options put to the user:
+  (1) generate a new multi-view source locally, (2) refine this prototype with clean shells + baked detail.
+- **New source + the remake's method (2026-12-11 ~11:15):** user chose to generate anew: job
+  `SFMAG/dist/jobs/robo_kitten_v3` (`generate.py`: same picture, TRELLIS.2 1024, 30 steps, 400k faces, 2048 texture,
+  seeds 77 and 2026; the generator takes one picture only). User then asked to build it "the same way the remake
+  did"; the mesh session ("Vision model QA for mesh cleanup") answered with the recipe in `_robo_kitten.py`:
+  `shape_source` (lift_head, lengthen_tail: separate touching parts in the SOURCE, never after) -> `smooth_shell`
+  (remesh 0.0025 x diagonal, displace 0.012, remesh 0.005, smooth, 2x shrinkwrap 0.0015 + smooth, decimate 16k;
+  grow 0.02 fuses chin and paw) -> `box_unwrap` (34-39 islands; Smart UV crumbles) -> `bake_clean_atlas` from the
+  shaped source (cage 0.012 m, ray 0.03 m, margin 8; metal input unlinked or the colour bakes black) . For robot
+  plates use its existing `rigid_plates` (KITTEN_RIGID_PLATES=1): each bone's region of the SHELL as a rigid piece
+  over a dark sleeve, head / jaw / ears kept one piece (eyes, lids, mouth, whiskers need a connected head), plate
+  detail baked from the generated model into the maps. Do not cut or decimate the generated geometry itself (what
+  the `robo_kitten_plates` prototype did: ragged, shatters under 40k). Astra's dark art (KITTEN_ART) cannot be
+  carried to a new source; marks come from `_robo_kitten.py mk` (needs only the CleanUV layer). Unchecked
+  assumption: the green flip of the normal map in the stage tool.
+- **Size, conflicting words:** on 12-10 the user told the mesh session to keep 2.8 ("making it any smaller would be
+  terrible"); on 12-11 they answered this session "Real kitten, ~0.35 m". The newer answer is installed.
+- **Nap:** user 12-11: "nap needs fixed", "its leg is in its face". The curl_nap pose has a paw under the face, rump off
+  the floor, tail high on both bodies (being reworked, job folder `robo_kitten_plates/nap`). Separately, in game the
+  docked kitten holds one standing pose although State02Index reads back 14 (probe scenario `kitten_nap_probe`).
+
+### New plated body v3 (2026-12-11 afternoon; in Blender only, NOT exported or installed)
+- **Source:** `SFMAG/dist/jobs/robo_kitten_v3/input/model_s77.glb` (396k tris, seed 77; seed 2026 is darker, no red,
+  jumbled plates: rejected). Raw views `robo_kitten_v3/snapshots/s77_sheet.png`.
+- **Refit job `robo_kitten_v3b`** (the one to export): fit env `KITTEN_SMOOTH_BODY=1 KITTEN_RIGID_PLATES=1
+  KITTEN_TAIL_SCALE=1.0 KITTEN_EYE_ROUND=0.5`; then post steps `_robo_kitten_v3_check.py -- post --job <job>` (sleeve
+  takes the plates' UVs), `python robo_kitten_v3b/fill_maps.py <job>` (unbaked texels), `python
+  robo_kitten_v3b/seam_glow.py <job>` (red seams, ears, lenses, blade into the glow map at 0.55 of their colour; eyes
+  keep full value). 23 rigid pieces on 21 bones (16,140 tris) + 3,761 sleeve. Preview / export env for a level
+  stance: `KITTEN_UPRIGHT_PITCH=10 KITTEN_UPRIGHT_PIVOT=shoulders KITTEN_UPRIGHT_FLAT_HIND=1`. Export with
+  `--target-tris 40000` (the default 16000 would collapse-decimate the rigid pieces).
+- **Clips changed the same day** (`_robo_kitten_anim.py`): `solve_nap` (body on the floor, paws clear of the head,
+  tail wrapped); `_com_move` (17 motions moved the body along the COM bone's own axes, Y up / Z back); `_lids`
+  cover_from mapping; tail carriage layer `_with_carriage` / `CARRY` (user: "tail on a cat is for balance and support
+  even if it's a robot": behind the body, counter-sway in gaits, prop in climbs; the scorpion arch only in weapon
+  clips; `KITTEN_TAIL_CARRIAGE=0` = old arch). These also change the smooth job's next export.
+- **Open on the body:** eye_glow paints eyes on the brow strips (two pairs of eyes; roundness 0 looks right but gives
+  no lids), tail root 56 mm off centre with the blade across the body, matte lid, paws in the floor in walk / run.
+  Five requests sent to the mesh session. Mk II-IV plating looks do not exist for this body (Astra's cannot carry
+  over; the stage tool stages none, and the plugin's Mk II-IV skins would point at missing models).
+- **Being built (staged only):** voice layer (nine mouth clips on a graph integer, played with each vocal sound),
+  triggers for the unused tail stab / reboot sounds, and a "tail ready" stance (tail rises into the arch before an
+  aimed tail shot, user approved). Missing wavs: robokitten_laser, robokitten_plugin.
+
+### Planned content pass (2026-12-11 evening; built and staged, NOT installed, never run in game)
+User: "also work on more of the planned robo kitten content". Staged: `Build/Data/SFSE/Plugins/MadScience.dll` (18:57),
+`Build/Data/Scripts/arc_robokitten.pex`, `arc_robokitten_ui.pex`, `arc_kittendock.pex`; the views are live through
+the UI mod's junction. Pre-change copies: scratchpad `RoboKitten.before_content.cpp`, `before_content/`.
+- **Body-size constant** (`kBody = 1/2.8` in RoboKitten.cpp; `kPodScale = kBody`). The brain's measures of the
+  kitten's OWN body were taken on the 0.95 m body: back height fallback `kMountOwnBack`, head height fallback (0.16 m,
+  two places), whisker pad fallback (+/- 6 cm), whisker touch ray `kWhiskTouch`, wading depth `kSwimDepth` /
+  `kSwimFloat`, origin offsets on a seat (0.05 / 0.03 m) and on the player's shoulder (`kRideUp`, `kRideBack`). They
+  now scale with the body. World distances (follow, ranges, pet reach, hop lengths, the player's shoulder height and
+  side offset) are unchanged on purpose. A set at another size needs `kBody` = WORLD_SCALE / 2.8 (the temporary big
+  inspection build is wrong with this DLL: dock and seat offsets are for the small body).
+- **Paw taps** (`FootstepTick`): `robokitten_step` had a file and no trigger. While the kitten travels on the ground
+  the brain plays it in time with its measured speed (0.26 s apart at a walk, 0.13 s at a run, nothing under
+  0.25 m/s); silent in its stealth stance and wherever `Sound()` is muted. Log: `paw taps at N m/s` (first three).
+  Scenario `kitten_footsteps`.
+- **Part upgrades in the dock panel.** `arc_robokitten.PartCost` / `PartRow` / `UpgradePart` (moved out of
+  arc_kittendock; the dock's message-box "Upgrade parts" calls the same code). The panel lists the five parts with
+  their mark, the next mark's cost with what the player carries, the level / Robotics gate, and an Upgrade button
+  per part (view action `dockUpgrade` + slot; data `dockParts`). Failures are HUD lines now: the dock used
+  Debug.MessageBox, which shows nothing in this build, so a refused upgrade gave no reason. Bot entry
+  `arc_robokitten_ui.TestUpgrade(slot)`. Scenario `kitten_panel_upgrade`.
+- **"Check the noise" order** (button 38, wheel STEALTH; "send it to look" from the hearing section). Picks the
+  freshest contact in its 20 s hearing memory, a heard-only one before a seen one, and scouts its last position
+  (the scout mission: quiet, routed round threats, watches from the edge of danger, reports). No contact: "nothing
+  heard to look at". Log `investigate: ...`. Scenario `kitten_investigate` (negative case only).
+- Found already built while surveying (the doc's older "not built" notes are stale): Guard (automatic, foe within
+  6 m of the player), claw / siphon leech with EMP and stored charge, disarm, pounce, play with toys and gifts,
+  scavenging.
+- Still unbuilt: brain-driven rest (needs the nap state, which freezes on the dock: being debugged), ears turning
+  toward a sound (needs a bone override), spell carrier forced charge / tether / Familiar Pounce, hazard zones and
+  a sneak gait in threat routes, modular armor (nothing decided), packed-item inventory preview, melee hits not
+  connecting against the Thornquill Rat (needs the game).
+
+### Kitten equipment: claws, kit and the game's own object mods, weakened (2026-12-11; built and staged, NOT installed, never run in game)
+User (2026-12-11, in order): "upgradable equipment for the [kitten] making use of omod system of the game and this mods
+enchantment system to help content scale"; "claw equipment would make sense too that takes melee weapon mods"; "we could
+also just rescale mods on them to the cat" -> "as in rescaling the damage and effects" -> "no as in weakening it";
+**"after all it is a stealth based small kitten companion with metal claws".**
+So: claws are the centre of the kit, the kit takes the game's EXISTING object mods (and ours), what a mod gives the kitten
+is a WEAKENED copy of its numbers, stealth beats brute force, and the kitten stays small and light. Design = Claude's
+proposal where the user did not decide; the factors are first guesses for the user to tune.
+
+**Layers.** The five Mk I-IV chassis parts (Plating, Blades, Servos, Optics, Core) stay as they are, saved on the kitten.
+The tail pieces (blade / laser / flamer / siphon) stay the only ranged weapon. Equipment is a third layer on top.
+
+**Original items** (one per slot. See Equipment art and export above for the current models. Original mount ideas in
+brackets). No weapons on the back, nothing covers a joint, nothing bulky.
+| Slot | Item (record) | Takes | Future model bone |
+|---|---|---|---|
+| 0 | Kitten Claws (`Arc_WEAP_KittenGear_Claws`, one-handed melee WEAP) | vanilla melee **Blade**, **Handle**, **Tuning** mods + 2 modules | the two forepaws (a future `Mount_Paw_FL/FR`) |
+| 1 | Kitten Collar (`Arc_ARMO_KittenGear_Collar`) | helmet **Quality**, Slot01 lining, Slot02 sensor, Slot04 stealth + 2 modules | `Clothing_Collar` |
+| 2 | Kitten Barding (`Arc_ARMO_KittenGear_Barding`) | spacesuit **Quality**, Slot01-04 + 2 modules | `Armor_Spine` |
+| 3 | Kitten Paw Guards (`Arc_ARMO_KittenGear_Paws`) | spacesuit **Quality** + 2 modules | the lower-leg bones (a future `Mount_Paw_*`) |
+| 4 | Kitten Pack (`Arc_ARMO_KittenGear_Pack`) | backpack **Quality**, Slot01 power, Slot02 support + 2 modules | `Mount_BackCargo` |
+Kitten-only modules (`Arc_OMOD_KittenGear_Module_<Slot>_<1|2>` on `Arc_ap_KittenGear_Module`): Claws = Serrated Edge
+(bleed) / Whisper Edge (unaware strikes); Collar = Capacitor (dock charging) / Repair Nanites (HealRate); Barding =
+Reactive Plating (energy resist) / Insulated Lining (EM resist); Paws = Sprint Servos (speed) / Silent Pads (no paw
+taps); Pack = Cargo Panniers (carry) / Field Charger (stored-charge cap).
+
+**What "takes melee weapon mods" means in this game (checked in Starfield.esm 1.16.244, not assumed).** Melee weapons DO
+have workbench mods now: 11 melee WEAPs (CombatKnife, Tanto, Wakizashi, RescueAxe, Cutlass, Gutter, OsmiumKnife,
+BarrowKnife, PainBlade, ...) carry `ap_melee_blade`, `ap_melee_handle`, `ap_weapon_melee_StatUpgrade` and legendary
+ranks 1-4. Each weapon has its own copy of 6 blades (Stainless / High Carbon / Alloyed Steel, Irradiated, Venomous,
+Corroding) and 6 handles (Ergonomic, Alloy, Weighted, Force Extruded, Lightweight, Experimental Alloy); the copies have
+no numbers of their own and include shared templates (`_Template_mod_Weapon_Blade_*`, `_Template_mod_Weapon_Handle_*`),
+so all knives get the same numbers. Recipes (`co_melee_mod_*`) need research (`Weapon_Research_Blades_01/02`,
+`Weapon_Research_Handle_01/02`). Tuning = `mod_wep_melee_statUpgrade_AttackSpeed / _Damage_new` (25,000 credits + an
+upgrade item). Legendary melee effects (e.g. `mod_Legendary_Wep_2_Lacerate`) are OMODs too. The kitten's claws use the
+CombatKnife copies as the stand-in for all of them.
+
+**How a claw item reaches the swipe (route chosen).** Two routes: (a) a real WEAP the kitten equips, or (b) an item whose
+mods feed the brain's hit handling. (a) would put a weapon in a creature's hands: its attacks are race unarmed attacks
+on a custom graph, and an equipped weapon changes the attack animations and keywords the graph needs; not taken. (b) is
+built, with one improvement over the earlier draft: the claw item is a real melee WEAP RECORD (so weapon-type mods fit
+it), but it is never equipped. Every melee hit the kitten lands (the brain's hit handler, `RoboKitten.cpp` DrainHits)
+calls `arc_kittengear.ClawHit` with the weakened claw numbers. Pounce, silent hunt and disarm strikes go through the same
+hit, so claw mods show most on unaware targets.
+
+**Where things live.** The items are made and modded at the Kitten Dock (Equipment block) and stay in the PLAYER's
+inventory, so packing, deploying, a lost kitten or the Unity lose no kitten (an item gone from the inventory counts as
+not made; making it again starts it empty). The dock attaches the vanilla mod to the item with
+`AttachModToInventoryItem`, so the game shows a modded item and Mod Assembly can see / enchant it. No vanilla
+mod-association keyword (`ma_*`) is on the items, so vanilla workbenches offer nothing for them: the dock's ledger is
+the one truth about what is fitted (a mod attached elsewhere would not reach the kitten: the DLL cannot read an
+inventory item's mods yet). Ledger = dynamic values ON THE PLAYER: `Arc_DAV_KittenGear_S<slot>Own`,
+`..._S<slot>F<family>` (fitted option + 1), `..._S<slot>Tune`. What was added to the kitten's actor values is kept
+ON THE KITTEN (`Arc_DAV_KittenGearApplied_Health/Armor/Energy/EM/Speed/Carry/HealRate`), so a load or a second
+`ApplyGear` moves values by the difference only. The brain calls `ApplyGear` once per kitten per load
+(`g_gearApplied`, cleared in `OnPreLoadGame`) and the dock after every change.
+
+**The weakening rule.** Every property of a fitted mod is read from the plugin files (tool `kitten_gear_mods.py` ->
+`SFSE/Plugins/MadScience/KittenGear/mods.txt`, includes resolved) and mapped to a kitten value:
+- A BONUS is multiplied by its family's factor; multiply-add numbers are already "the part above x1" in the files, so
+  x1.25 at 0.4 gives x1.10. A PENALTY (less damage, slower attacks, heavier, louder, worse than before) counts IN FULL,
+  or weakened mods would be free upgrades. "Set" properties are ignored.
+- Factors (named constants in `RoboKitten.cpp`, overridden by the table's `#factors` line): **damage 0.4** (claw damage,
+  attack rate, elemental, critical damage), **defence / utility 0.5** (armor rating, resists, carry, speed, hull,
+  modules), **stealth 0.75** (detection / noise, lighter weight's quietness, bleed / laceration, unaware strikes).
+- On-hit effects: the magnitude is weakened; ticks: 4 one-second ticks (vanilla Lacerate runs 12 s).
+- Mapping: WDMG -> claw damage; WSPD -> claw rate (counts like damage per second); WCDM -> unaware strikes; WENC
+  Lacerate -> bleed per second (magnitude x 100); WENC "*_Damage" (corroding / venomous / irradiated ...) -> elemental
+  share of a hit; ARAT and ADMG -> armor / energy / EM resist (multiply-add resists: 1 point per 1 %); AWGT / GWEI
+  (weight): heavier = -30 SpeedMult per +1.00 and +0.5 noise per +1.00, in full; lighter = the same weakened (speed at
+  0.5, quiet at 0.75); AACT Player_Detection_* -> noise; AACT PlayerMeleeDamageMult -> claw damage; AENC carry weight /
+  regenerate -> carry / self-repair. Kitten rule on top: armor quality tiers give +12 hull per tier above the first.
+  Everything else (oxygen, environmental resists, explosives) does nothing on the kitten.
+- Noise is the stealth line: on a target that has not noticed it, the kitten's strike gets x (1 + unaware bonus -
+  noise); loud gear eats the bonus, quiet gear adds to it.
+
+**Worked examples (real vanilla mods; player value -> factor -> kitten value):**
+| Mod | Player | Factor | Kitten |
+|---|---|---|---|
+| Blade: High Carbon Steel (`_Template_mod_Weapon_Blade_HighCarbonSteel`) | damage x1.20 | 0.4 | claw damage +8 % |
+| Handle: Weighted | damage x1.20, attack speed x0.80, weight x1.30 | 0.4 / full / full | claw damage +8 %, claw rate **-20 %**, speed **-9**, noise **+0.15** |
+| Handle: Lightweight | damage x0.80, attack speed x1.50, weight x0.70 | full / 0.4 / 0.5 + 0.75 | claw damage **-20 %**, claw rate +20 %, speed +4.5, noise -0.11 |
+| Tuning: Damage (`mod_wep_melee_statUpgrade_Damage_new`) | damage x1.20 | 0.4 | claw damage +8 % |
+| Spacesuit Quality 03 "Refined" | armor +32, energy +32, EM +32 | 0.5 | armor +16, energy +16, EM +16 (+24 hull, kitten rule) |
+| Spacesuit Slot04 Stealth | detection (light, movement) -20 % each, weight -20 % | 0.75 / 0.5 | noise -0.375 (unaware strikes +37.5 %), speed +3 |
+| Blade: Venomous | 3 % poison per hit | 0.4 | 1.2 % of each hit as poison over 4 s |
+| Legendary Lacerate (via a Mod Assembly enchantment) | 2 % laceration, 12 s | 0.75 | 1.5 bleed / s for 4 s |
+So the Weighted handle, a fine pick for a player's knife, is a bad pick for a small cat: +8 % damage for -20 % rate,
+-9 speed and a noisier kitten. A loaded kitten gets slower and easier to notice.
+
+**Claw damage on a hit** (`arc_kittengear.ClawHit`): extra = the kitten's UnarmedDamage (min 4) x ((1 + claw) x (1 +
+rate) - 1), x (1 + unaware bonus - noise, at least -50 %) on an unaware target; a negative result gives the target
+health back (penalties count in full). Bleed and elemental tick 4 times, once a second.
+
+**Scaling with the player.** The kitten can use a vanilla mod once the player could craft it: the dock checks the same
+research project as the game's recipe (`Game.IsResearchComplete`) and charges the recipe's own components (the tool
+swaps each resource type for the item the player carries). Armor quality (no recipe in the game; it comes with looted
+armor) costs our price and needs player level 10 / 25 / 40 / 60 (Calibrated / Refined / Advanced / Superior). Modules:
+level 5 / 20. Past the top quality tier an item can be **tuned** once per 10 player levels from 85 (+10 hull each, the
+item's price), so the kit keeps growing at level 100+. Mods from other plugins appear in the table when the tool is
+re-run with them (`--plugin`); Mod Assembly enchantments on the items count too (below), and its ranks are the
+open-ended part.
+
+**Mod Assembly (another session's module, `claude-code-modassembly`; used only through its documented Papyrus API).**
+`ApplyGear` walks `sfcf_modassembly.InstanceCount / InstanceItem / InstanceAssembly / AssemblyEffectCount /
+AssemblyEffectAt`; every effect `<OMOD EditorID>#<index>` on one of the kit items is applied weakened from our table
+(`GearAddEffect`). Gaps (request sent 2026-12-11, hub message 662): declared actor-value effects are player-only and
+their amounts are not readable by scripts, so the kitten ignores them; and whether an effect index counts a mod's own
+properties or the included template's is open (vanilla melee blade / handle mods have no own properties; we fall back
+to the n-th row of the include-resolved list).
+
+**Engine equip** stays OFF: the plating look fills the body slot and two armor addons on one race made the kitten
+invisible on 2026-12-11. Test switch `arc_kittengear.SetEngineEquip(true)` moves the made armor items onto the kitten
+and equips them; the engine then applies the items' real mods ON TOP of the weakened ledger (numbers double), so it is
+for a visibility test only. The claws are never engine-equipped.
+
+**Built and staged 2026-12-11 (NOT installed, never run in game):**
+- Records: `ArcaneConduit/tools/kitten_gear_records.py` (additive, by EditorID, never regenerates the plugin; patches
+  the weapon-OMOD attach point the injector's aligned remap misses). Run on a copy of the installed set
+  (`Build/RoboKitten-Gear`): 17 records, local ids 837-847 (the FormID block `claude-robokitten` holds), validator OK,
+  but the **PluginForge gate refused the plugin** for a record that was already there (`Arc_Alch_PackedKitten`: ANAM /
+  BNAM / CNAM "no record of the game's files has them on an ALCH"; the installed plugin fails the same audit). The
+  result is kept as `Mod/ArcaneConduit_RoboKitten.esm.gate_failed`; the set's esm is the untouched copy.
+- Table: `ArcaneConduit/tools/kitten_gear_mods.py` -> `Build/Data/SFSE/Plugins/MadScience/KittenGear/mods.txt`
+  (14,165 property rows from Starfield.esm, the official masters and the kitten plugin; 61 dock options).
+- Brain: `RoboKitten.cpp` equipment block (table loader, `GearOfProp` / `GearOfMod` / `GearOfEffect`, natives
+  `FormByEditorID`, `GearBegin / GearAdd / GearAddEffect / GearAddHull / GearGet / GearCommit`, `GearModText /
+  GearTotalText`, `GearFamilyCount / GearFamilyName / GearOptionCount / GearOptionField`, `GearCostCount / GearCostForm /
+  GearCostAmount / GearCostName`, declared in `arc_kittenremote_native.psc`); hooks: claws on landed hits, Silent Pads
+  in the paw taps, Capacitor on dock charging (also in the panel's rate), Field Charger on the stored-charge cap
+  (`SuperMaxOf`; the DynamicAV max went 50 -> 100 so the cap can rise). With nothing committed every hook reads 0.
+- Script `arc_kittengear.psc` (ledger, Make / Fit / Clear / Tune, ApplyGear, ClawHit, SetEngineEquip, PushGear for the
+  panel, bot entries TestMake / TestFit / TestReset); dock panel Equipment block (`dockGear`, `dockGearOpts`; actions
+  `gearShow / gearMake / gearFit / gearClear / gearTune` via `arc_robokitten_ui.OnDockAction`); 49 new dynamic values
+  in `ArcaneConduit_RoboKitten.json`; ModBot scenario `kitten_gear`.
+- Not verified offline: everything in game; whether `AttachModToInventoryItem` accepts a vanilla mod on our items (no
+  `ma_` keyword; the ledger works either way); the dock layout (no browser check); `GetItemCount` on the swapped
+  resource items; Mod Assembly instance tracking of our items.
+
+### Evening 2026-12-11: clips of the kitten's own graph never played; dock panel floated players
+- **Cause of every dead layer and the frozen nap:** tags of nodes in RoboKitten_Root.agx look their clips up in the
+  table keyed (rig, that graph). anim_textdata.py wrote only (rig, Creature_NonStrafing). It now writes the
+  AnimationOffsets / AnimationFileData / DynamicIdleData tables under the root-graph key as well. In game the nap
+  now plays (bones move into a held pose by +6 s; before, all 0.0 deg for 15 s).
+- **Voice layer:** kitten_graph.LAYER_MODE back to the vanilla merge node ("Merge Look"). Jaw still 0.0 deg: its local
+  rotation is identical in every probe sample, so nothing writes the Jaw bone at all. Next: VoiceTalk without the
+  Additive flag, to tell a layer that never reaches the pose from additive handling.
+- **Dock panel:** user: activating the dock made the player float, and nearby targets a little. The panel was an
+  input-capturing OSF UI menu with pausesGame false (for live charge numbers); now pausesGame true like the command
+  wheel. Numbers no longer tick while it is open. Not yet checked in game.
+- **Packed item:** kitten_packed_merge.py leaves the ALCH graph component out unless KITTEN_PACKED_ANIMATED=1, as the
+  plugin builder does; the plugin passes the PluginForge audit again (it blocked the equipment install).
