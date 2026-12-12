@@ -1,0 +1,8 @@
+<root>
+	<is_state>0</is_state>
+	<tag>TurnLeft</tag>
+	<filename>TurnLeft.af</filename>
+	<flags>
+		<flag>Additive</flag>
+	</flags>
+</root>

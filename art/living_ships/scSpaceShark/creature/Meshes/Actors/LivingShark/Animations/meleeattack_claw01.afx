@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<is_state>0</is_state>
+	<tag>MeleeAttack_Claw01</tag>
+	<filename>MeleeAttack_Claw01.af</filename>
+	<flags>
+		<flag>Motion Driven</flag>
+	</flags>
+	<events>
+		<event><frame>9</frame><name>WeaponSwing</name><payload /></event>
+		<event><frame>17</frame><name>PreHitFrame</name><payload /></event>
+		<event><frame>22</frame><name>HitFrame</name><payload /></event>
+	</events>
+</root>

@@ -1,0 +1,9 @@
+<root>
+	<is_state>1</is_state>
+	<tag>Death_Forward01</tag>
+	<filename>Death_Forward01.af</filename>
+	<events>
+		<event><frame>41</frame><name>AddRagdollToWorld</name><payload></payload></event>
+		<event><frame>41</frame><name>RemoveCharacterControllerFromWorld</name><payload></payload></event>
+	</events>
+</root>

@@ -1,0 +1,72 @@
+{
+  "boost": {
+    "frames": 42,
+    "seconds": 1.4,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "cruise_swim": {
+    "frames": 90,
+    "seconds": 3.0,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "disabled": {
+    "frames": 150,
+    "seconds": 5.0,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "hit_head": {
+    "frames": 24,
+    "seconds": 0.8,
+    "head_pivot_m": 0.1177786124533288,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "idle_breathe": {
+    "frames": 120,
+    "seconds": 4.0,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "land_deploy": {
+    "frames": 72,
+    "seconds": 2.4,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 1.8486576080322266,
+    "pod_open_radius_m": 0.0
+  },
+  "turn_L": {
+    "frames": 60,
+    "seconds": 2.0,
+    "head_pivot_m": 0.1261802918547769,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "turn_R": {
+    "frames": 60,
+    "seconds": 2.0,
+    "head_pivot_m": 0.1261802918547769,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.0
+  },
+  "kitten_pod_open": {
+    "frames": 12,
+    "seconds": 0.4,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.45880457758903503
+  },
+  "kitten_pod_close": {
+    "frames": 12,
+    "seconds": 0.4,
+    "head_pivot_m": 1.564621925354004e-07,
+    "hull_endpoint_delta_m": 0.0,
+    "pod_open_radius_m": 0.45880457758903503
+  }
+}

@@ -1,0 +1,12 @@
+<root>
+	<is_state>0</is_state>
+	<tag>TurnInPlace_Right30</tag>
+	<filename>TurnInPlace_Right30.af</filename>
+	<flags>
+		<flag>Turn Animation</flag>
+	</flags>
+	<events>
+		<event><frame>3</frame><name>SetOrientBegin</name><payload></payload></event>
+		<event><frame>20</frame><name>SetOrientEnd</name><payload></payload></event>
+	</events>
+</root>

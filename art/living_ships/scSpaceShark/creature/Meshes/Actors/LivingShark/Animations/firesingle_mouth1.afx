@@ -1,0 +1,8 @@
+<root>
+	<is_state>0</is_state>
+	<tag>FireSingle_Mouth1</tag>
+	<filename>FireSingle_Mouth1.af</filename>
+	<events>
+		<event><frame>13</frame><name>WeaponFire</name><payload>5</payload></event>
+	</events>
+</root>

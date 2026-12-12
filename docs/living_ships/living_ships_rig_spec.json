@@ -1,0 +1,2318 @@
+{
+ "schema": "living_ships_rig_spec/1",
+ "generated_from": [
+  "ArcaneConduit/assets/Transcendence/ship_queue.json",
+  "SFMAG/tools/hull_sizes.py"
+ ],
+ "units": "metres; game frame: +Y = nose (forward), +Z = up, +X = right (starboard). Deliver GLB in glTF Y-up; the build converts.",
+ "kitten": {
+  "actor": "Robo-Kitten (ArcaneConduit_RoboKitten.esm). Final size: body ~0.35 m nose to rump, actor scale 1.0.",
+  "perch_pad_min_m": [
+   0.4,
+   0.3
+  ],
+  "perch_max_slope_deg": 10,
+  "perch_headroom_min_m": 0.5,
+  "perch_max_jump_up_m": 1.2,
+  "facing": "socket +Y = the way the kitten faces while perched",
+  "pod": {
+   "socket": "Mount_KittenPod",
+   "pad_min_m": [
+    0.45,
+    0.35
+   ],
+   "headroom_closed_m": 0.5,
+   "membrane": "own shape + translucent material, opacity ~0.35-0.5, cyan rim glow",
+   "petals": "Pod_Petal_01..06 (or Pod_Lid_L/R)",
+   "clips": [
+    "kitten_pod_open",
+    "kitten_pod_close"
+   ],
+   "tether": {
+    "anchor": "Kitten_Tether_Anchor",
+    "kitten_clip": "Mount_TetherClip (proposed, parent Clothing_Back on the kitten rig)",
+    "asset": "KittenTether.glb, 24-bone chain Tether_00..23",
+    "max_len_m_proposed": 40,
+    "launch_mps_proposed": 20,
+    "reel_mps_proposed": 8
+   },
+   "design_ref": "LIVING_SHIPS_HANDOFF.md section 5.5a"
+  }
+ },
+ "hulls": {
+  "scBiometalDragon": {
+   "role": "head",
+   "family": "biometalDragon",
+   "body_plan": "dragon",
+   "note": "Whole-ship dragon, copper-ember vascular rails. User has walked its hall.",
+   "size_m_widest": 60.0,
+   "bbox_m_xyz": [
+    33.1,
+    60.0,
+    28.1
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scBiometalDragon.nif",
+   "source_glb": "SFMAG/dist/jobs/scBiometalDragon/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 200.7,
+    "main_deck": {
+     "floor_z": -6.32,
+     "flat_m2": 181.8,
+     "x_range": [
+      -7.3,
+      7.7
+     ],
+     "y_range": [
+      -23.8,
+      27.2
+     ],
+     "headroom_m": 9.5
+    },
+    "deck_count": 8,
+    "other_decks": [
+     {
+      "floor_z": -0.02,
+      "flat_m2": 5.2,
+      "x_range": [
+       -8.8,
+       -4.8
+      ],
+      "y_range": [
+       1.7,
+       13.2
+      ],
+      "headroom_m": 3.9
+     },
+     {
+      "floor_z": 0.06,
+      "flat_m2": 4.5,
+      "x_range": [
+       4.7,
+       8.7
+      ],
+      "y_range": [
+       1.7,
+       13.7
+      ],
+      "headroom_m": 3.9
+     },
+     {
+      "floor_z": -4.63,
+      "flat_m2": 1.0,
+      "x_range": [
+       -9.3,
+       -4.8
+      ],
+      "y_range": [
+       4.7,
+       11.2
+      ],
+      "headroom_m": 4.2
+     },
+     {
+      "floor_z": 4.15,
+      "flat_m2": 4.0,
+      "x_range": [
+       -1.3,
+       1.2
+      ],
+      "y_range": [
+       -24.3,
+       -16.8
+      ],
+      "headroom_m": 7.5
+     },
+     {
+      "floor_z": -10.24,
+      "flat_m2": 4.0,
+      "x_range": [
+       -10.3,
+       -7.8
+      ],
+      "y_range": [
+       0.7,
+       5.7
+      ],
+      "headroom_m": 7.0
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 6,
+    "Mount_Bunk_NN": 4,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 8,
+    "Link_Rear": 1
+   }
+  },
+  "scBiometalDragonSegment": {
+   "role": "segment",
+   "family": "biometalDragon",
+   "body_plan": "serpent_segment",
+   "note": "Body segment between head and tail.",
+   "size_m_widest": 16.0,
+   "bbox_m_xyz": [
+    10.6,
+    16.0,
+    11.2
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scBiometalDragonSegment.nif",
+   "source_glb": "SFMAG/dist/jobs/scBiometalDragonSegment/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 3.2,
+    "main_deck": {
+     "floor_z": -1.43,
+     "flat_m2": 3.2,
+     "x_range": [
+      -2.1,
+      1.9
+     ],
+     "y_range": [
+      -2.8,
+      3.2
+     ],
+     "headroom_m": 3.1
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scBiometalDragonTail": {
+   "role": "tail",
+   "family": "biometalDragon",
+   "body_plan": "serpent_tail",
+   "note": "Tail end; nose-up/down not levelled (yaw only).",
+   "size_m_widest": 14.0,
+   "bbox_m_xyz": [
+    5.0,
+    14.0,
+    6.1
+   ],
+   "source_yaw_deg": 39.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scBiometalDragonTail.nif",
+   "source_glb": "SFMAG/dist/jobs/scBiometalDragonTail/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1
+   }
+  },
+  "scBiometalDragonDrone": {
+   "role": "drone",
+   "family": "biometalDragon",
+   "body_plan": "drone_fish",
+   "note": "Small brood creature, no interior.",
+   "size_m_widest": 5.2,
+   "bbox_m_xyz": [
+    4.8,
+    5.2,
+    3.3
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scBiometalDragonDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scBiometalDragonDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  },
+  "scCeratotitan": {
+   "role": "head",
+   "family": "ceratotitan",
+   "body_plan": "hexapod_beetle",
+   "note": "Horned titan; read limbs off the mesh.",
+   "size_m_widest": 28.0,
+   "bbox_m_xyz": [
+    15.7,
+    28.0,
+    9.2
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scCeratotitan.nif",
+   "source_glb": "SFMAG/dist/jobs/scCeratotitan/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 21.8,
+    "main_deck": {
+     "floor_z": -2.88,
+     "flat_m2": 21.8,
+     "x_range": [
+      -7.1,
+      6.9
+     ],
+     "y_range": [
+      -11.3,
+      7.7
+     ],
+     "headroom_m": 5.1
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaArchitect": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "radial_tree",
+   "note": "Branching mote-garden that buds organ drones as fruit. Upright, no nose.",
+   "size_m_widest": 24.0,
+   "bbox_m_xyz": [
+    20.8,
+    16.0,
+    24.0
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaArchitect.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaArchitect/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 10.7,
+    "main_deck": {
+     "floor_z": -11.55,
+     "flat_m2": 10.2,
+     "x_range": [
+      -3.2,
+      2.8
+     ],
+     "y_range": [
+      -3.2,
+      2.8
+     ],
+     "headroom_m": 5.3
+    },
+    "deck_count": 2,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaAssault": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "fish",
+   "note": "Compact heart-lung pulse hunter, violet vascular sparks.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    15.7,
+    22.0,
+    13.1
+   ],
+   "source_yaw_deg": -175.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaAssault.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaAssault/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 15.8,
+    "main_deck": {
+     "floor_z": -0.26,
+     "flat_m2": 6.8,
+     "x_range": [
+      -2.6,
+      1.4
+     ],
+     "y_range": [
+      2.7,
+      4.2
+     ],
+     "headroom_m": 2.8
+    },
+    "deck_count": 3,
+    "other_decks": [
+     {
+      "floor_z": -3.42,
+      "flat_m2": 5.8,
+      "x_range": [
+       -3.6,
+       2.4
+      ],
+      "y_range": [
+       -5.8,
+       5.7
+      ],
+      "headroom_m": 4.5
+     },
+     {
+      "floor_z": -0.99,
+      "flat_m2": 3.2,
+      "x_range": [
+       -2.1,
+       1.9
+      ],
+      "y_range": [
+       4.7,
+       9.7
+      ],
+      "headroom_m": 2.4
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaBattery": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "ray",
+   "note": "Swollen capacitor ray with charge-chamber ribs.",
+   "size_m_widest": 23.2,
+   "bbox_m_xyz": [
+    23.2,
+    21.2,
+    6.3
+   ],
+   "source_yaw_deg": -90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaBattery.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaBattery/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 46.2,
+    "main_deck": {
+     "floor_z": -2.3,
+     "flat_m2": 46.2,
+     "x_range": [
+      -3.9,
+      3.6
+     ],
+     "y_range": [
+      -4.8,
+      7.7
+     ],
+     "headroom_m": 3.9
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 3,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 4,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaCarrier": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "raft_brood",
+   "note": "Pouch-backed spawn raft that buds constructs.",
+   "size_m_widest": 25.6,
+   "bbox_m_xyz": [
+    16.0,
+    25.6,
+    12.7
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaCarrier.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaCarrier/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 90.2,
+    "main_deck": {
+     "floor_z": -5.27,
+     "flat_m2": 90.2,
+     "x_range": [
+      -4.8,
+      4.7
+     ],
+     "y_range": [
+      -10.6,
+      11.4
+     ],
+     "headroom_m": 8.7
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 6,
+    "Mount_Bunk_NN": 3,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 8,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaCourser": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "eel_ray",
+   "note": "Tentacle-propelled eel-ray swimmer, needle body.",
+   "size_m_widest": 34.5,
+   "bbox_m_xyz": [
+    8.1,
+    34.5,
+    6.7
+   ],
+   "source_yaw_deg": 90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaCourser.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaCourser/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 25.2,
+    "main_deck": {
+     "floor_z": -2.29,
+     "flat_m2": 21.2,
+     "x_range": [
+      -2.3,
+      2.7
+     ],
+     "y_range": [
+      -6.0,
+      14.5
+     ],
+     "headroom_m": 4.3
+    },
+    "deck_count": 2,
+    "other_decks": [
+     {
+      "floor_z": -1.71,
+      "flat_m2": 4.0,
+      "x_range": [
+       -1.3,
+       1.2
+      ],
+      "y_range": [
+       -14.5,
+       -7.5
+      ],
+      "headroom_m": 2.7
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaEngineer": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "hexapod_beetle",
+   "note": "Barnacle-backed crawler crusted in turret polyps.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    22.0,
+    21.1,
+    15.1
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaEngineer.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaEngineer/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 53.7,
+    "main_deck": {
+     "floor_z": -3.79,
+     "flat_m2": 49.2,
+     "x_range": [
+      -6.8,
+      6.7
+     ],
+     "y_range": [
+      -9.3,
+      9.7
+     ],
+     "headroom_m": 7.3
+    },
+    "deck_count": 3,
+    "other_decks": [
+     {
+      "floor_z": -0.92,
+      "flat_m2": 2.5,
+      "x_range": [
+       -6.3,
+       -3.3
+      ],
+      "y_range": [
+       -7.8,
+       -3.3
+      ],
+      "headroom_m": 2.8
+     },
+     {
+      "floor_z": -3.57,
+      "flat_m2": 2.0,
+      "x_range": [
+       -6.8,
+       -3.3
+      ],
+      "y_range": [
+       5.2,
+       8.7
+      ],
+      "headroom_m": 3.2
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 3,
+    "Mount_Bunk_NN": 2,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 5,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaFirefly": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "moth_ray",
+   "note": "Moth-ray trailing plasma-thread heat wakes. Nose pitch not levelled.",
+   "size_m_widest": 20.8,
+   "bbox_m_xyz": [
+    20.8,
+    19.2,
+    11.3
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaFirefly.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaFirefly/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 6.5,
+    "main_deck": {
+     "floor_z": 0.48,
+     "flat_m2": 6.5,
+     "x_range": [
+      -2.2,
+      1.8
+     ],
+     "y_range": [
+      -1.4,
+      8.1
+     ],
+     "headroom_m": 4.4
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaHullbreaker": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "hexapod_beetle",
+   "note": "Iron-snout ram-beetle with shock sacs.",
+   "size_m_widest": 22.4,
+   "bbox_m_xyz": [
+    16.7,
+    22.4,
+    9.3
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaHullbreaker.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaHullbreaker/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 25.8,
+    "main_deck": {
+     "floor_z": -3.35,
+     "flat_m2": 25.8,
+     "x_range": [
+      -5.1,
+      4.4
+     ],
+     "y_range": [
+      -10.5,
+      3.5
+     ],
+     "headroom_m": 5.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaResearch": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "radial_jelly",
+   "note": "Open-lattice mutagen bloom, upright radial jellyfish. Grown deck at z 3.75.",
+   "size_m_widest": 23.2,
+   "bbox_m_xyz": [
+    19.3,
+    19.4,
+    23.2
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaResearch.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaResearch/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 59.1,
+    "main_deck": {
+     "floor_z": 3.7,
+     "flat_m2": 22.2,
+     "x_range": [
+      -6.9,
+      6.6
+     ],
+     "y_range": [
+      -7.5,
+      6.0
+     ],
+     "headroom_m": 3.6
+    },
+    "deck_count": 6,
+    "other_decks": [
+     {
+      "floor_z": 1.25,
+      "flat_m2": 7.5,
+      "x_range": [
+       -2.9,
+       2.1
+      ],
+      "y_range": [
+       -4.0,
+       2.5
+      ],
+      "headroom_m": 3.8
+     },
+     {
+      "floor_z": 5.79,
+      "flat_m2": 12.2,
+      "x_range": [
+       -2.9,
+       2.6
+      ],
+      "y_range": [
+       -2.5,
+       2.5
+      ],
+      "headroom_m": 4.7
+     },
+     {
+      "floor_z": 3.72,
+      "flat_m2": 7.0,
+      "x_range": [
+       1.1,
+       6.6
+      ],
+      "y_range": [
+       -2.0,
+       3.5
+      ],
+      "headroom_m": 4.3
+     },
+     {
+      "floor_z": 3.73,
+      "flat_m2": 8.2,
+      "x_range": [
+       -0.4,
+       5.1
+      ],
+      "y_range": [
+       3.5,
+       7.0
+      ],
+      "headroom_m": 3.7
+     },
+     {
+      "floor_z": -6.22,
+      "flat_m2": 2.0,
+      "x_range": [
+       -6.4,
+       -3.4
+      ],
+      "y_range": [
+       -7.0,
+       -4.0
+      ],
+      "headroom_m": 8.6
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 3,
+    "Mount_Bunk_NN": 2,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 5,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaSentinel": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "radial_urchin",
+   "note": "Orb-urchin under a translucent gel corona. Lower hall z -2.75 + spiral ramp.",
+   "size_m_widest": 24.8,
+   "bbox_m_xyz": [
+    24.8,
+    18.4,
+    18.7
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaSentinel.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaSentinel/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 100.2,
+    "main_deck": {
+     "floor_z": 2.5,
+     "flat_m2": 91.8,
+     "x_range": [
+      -9.2,
+      10.8
+     ],
+     "y_range": [
+      -7.4,
+      7.1
+     ],
+     "headroom_m": 3.3
+    },
+    "deck_count": 3,
+    "other_decks": [
+     {
+      "floor_z": -0.87,
+      "flat_m2": 4.2,
+      "x_range": [
+       -11.2,
+       -2.2
+      ],
+      "y_range": [
+       -8.4,
+       1.1
+      ],
+      "headroom_m": 4.0
+     },
+     {
+      "floor_z": -0.9,
+      "flat_m2": 4.2,
+      "x_range": [
+       2.3,
+       11.3
+      ],
+      "y_range": [
+       -8.4,
+       1.1
+      ],
+      "headroom_m": 4.1
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 6,
+    "Mount_Bunk_NN": 4,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 8,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaSpectre": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "fish",
+   "note": "Glass-needle skimmer with rift-veil fins. Very flat (4.6 m tall).",
+   "size_m_widest": 21.6,
+   "bbox_m_xyz": [
+    21.6,
+    21.3,
+    4.6
+   ],
+   "source_yaw_deg": -90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaSpectre.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaSpectre/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 6.8,
+    "main_deck": {
+     "floor_z": -1.16,
+     "flat_m2": 6.8,
+     "x_range": [
+      -0.6,
+      0.9
+     ],
+     "y_range": [
+      -2.4,
+      2.1
+     ],
+     "headroom_m": 2.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaStandard": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "fish",
+   "note": "Balanced piscine baseline.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    10.1,
+    22.0,
+    10.1
+   ],
+   "source_yaw_deg": -90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaStandard.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaStandard/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 18.5,
+    "main_deck": {
+     "floor_z": -2.3,
+     "flat_m2": 18.5,
+     "x_range": [
+      -2.3,
+      2.2
+     ],
+     "y_range": [
+      -4.3,
+      9.7
+     ],
+     "headroom_m": 5.1
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaStealth": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "cuttle",
+   "note": "Near-invisible cuttle-organism, chromatophore plates.",
+   "size_m_widest": 21.6,
+   "bbox_m_xyz": [
+    14.2,
+    21.6,
+    12.1
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaStealth.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaStealth/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 44.0,
+    "main_deck": {
+     "floor_z": -1.31,
+     "flat_m2": 44.0,
+     "x_range": [
+      -4.4,
+      4.1
+     ],
+     "y_range": [
+      -9.6,
+      7.4
+     ],
+     "headroom_m": 5.8
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 2,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 4,
+    "Link_Rear": 1
+   }
+  },
+  "scFaunaViper": {
+   "role": "head",
+   "family": "fauna",
+   "body_plan": "fish_lamprey",
+   "note": "Parasitic lamprey-shark, needle maw + leech tentacles. Ramp built.",
+   "size_m_widest": 23.2,
+   "bbox_m_xyz": [
+    9.6,
+    23.2,
+    10.1
+   ],
+   "source_yaw_deg": -128.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scFaunaViper.nif",
+   "source_glb": "SFMAG/dist/jobs/scFaunaViper/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 14.0,
+    "main_deck": {
+     "floor_z": -2.97,
+     "flat_m2": 14.0,
+     "x_range": [
+      -2.6,
+      1.9
+     ],
+     "y_range": [
+      -5.9,
+      10.1
+     ],
+     "headroom_m": 3.6
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scHornRam": {
+   "role": "head",
+   "family": "horn",
+   "body_plan": "hexapod_beetle",
+   "note": "Mandible / elytra brood, ram variant.",
+   "size_m_widest": 18.0,
+   "bbox_m_xyz": [
+    12.4,
+    18.0,
+    7.0
+   ],
+   "source_yaw_deg": 90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scHornRam.nif",
+   "source_glb": "SFMAG/dist/jobs/scHornRam/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 29.2,
+    "main_deck": {
+     "floor_z": -2.49,
+     "flat_m2": 29.2,
+     "x_range": [
+      -3.4,
+      3.6
+     ],
+     "y_range": [
+      -8.3,
+      6.7
+     ],
+     "headroom_m": 4.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scHornScythe": {
+   "role": "head",
+   "family": "horn",
+   "body_plan": "hexapod_beetle",
+   "note": "Mandible / elytra brood, scythe variant. Nose pitch not levelled.",
+   "size_m_widest": 18.0,
+   "bbox_m_xyz": [
+    18.0,
+    16.7,
+    12.7
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scHornScythe.nif",
+   "source_glb": "SFMAG/dist/jobs/scHornScythe/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 4.2,
+    "main_deck": {
+     "floor_z": -1.8,
+     "flat_m2": 4.2,
+     "x_range": [
+      -2.3,
+      -0.3
+     ],
+     "y_range": [
+      -3.6,
+      0.4
+     ],
+     "headroom_m": 3.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scHornDrone": {
+   "role": "drone",
+   "family": "horn",
+   "body_plan": "drone_insect",
+   "note": "Brood drone, no interior.",
+   "size_m_widest": 4.8,
+   "bbox_m_xyz": [
+    4.1,
+    4.8,
+    2.4
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scHornDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scHornDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  },
+  "scLeviathanBase": {
+   "role": "head",
+   "family": "leviathan",
+   "body_plan": "serpent_head",
+   "note": "White-cyan spiked segmented serpent (ND body).",
+   "size_m_widest": 30.0,
+   "bbox_m_xyz": [
+    27.5,
+    30.0,
+    22.9
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scLeviathanBase.nif",
+   "source_glb": "SFMAG/dist/jobs/scLeviathanBase/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 12.2,
+    "main_deck": {
+     "floor_z": 4.37,
+     "flat_m2": 10.0,
+     "x_range": [
+      -1.5,
+      1.5
+     ],
+     "y_range": [
+      -1.3,
+      9.7
+     ],
+     "headroom_m": 3.3
+    },
+    "deck_count": 2,
+    "other_decks": [
+     {
+      "floor_z": 4.06,
+      "flat_m2": 2.2,
+      "x_range": [
+       -1.5,
+       2.0
+      ],
+      "y_range": [
+       9.2,
+       12.2
+      ],
+      "headroom_m": 3.4
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scLeviathanSegment": {
+   "role": "segment",
+   "family": "leviathan",
+   "body_plan": "serpent_segment",
+   "note": "Serpent body segment.",
+   "size_m_widest": 16.8,
+   "bbox_m_xyz": [
+    16.8,
+    11.0,
+    7.7
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scLeviathanSegment.nif",
+   "source_glb": "SFMAG/dist/jobs/scLeviathanSegment/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 64.2,
+    "main_deck": {
+     "floor_z": -3.5,
+     "flat_m2": 63.2,
+     "x_range": [
+      -5.2,
+      5.3
+     ],
+     "y_range": [
+      -5.3,
+      3.2
+     ],
+     "headroom_m": 6.9
+    },
+    "deck_count": 2,
+    "other_decks": [
+     {
+      "floor_z": 0.39,
+      "flat_m2": 1.0,
+      "x_range": [
+       -3.2,
+       2.8
+      ],
+      "y_range": [
+       2.7,
+       4.7
+      ],
+      "headroom_m": 2.5
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_CrewSeat_NN": 4,
+    "Mount_Bunk_NN": 2,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 6,
+    "Link_Front": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceManta": {
+   "role": "head",
+   "family": "spaceManta",
+   "body_plan": "ray",
+   "note": "Gel-wing support veil. No interior deck found yet.",
+   "size_m_widest": 26.0,
+   "bbox_m_xyz": [
+    26.0,
+    21.9,
+    7.9
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceManta.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceManta/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceMantaGuardian": {
+   "role": "head",
+   "family": "spaceManta",
+   "body_plan": "ray",
+   "note": "Guardian manta, biggest manta deck (127 m2 flat).",
+   "size_m_widest": 27.2,
+   "bbox_m_xyz": [
+    27.2,
+    27.1,
+    14.7
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaGuardian.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaGuardian/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 163.9,
+    "main_deck": {
+     "floor_z": -1.02,
+     "flat_m2": 127.0,
+     "x_range": [
+      -6.9,
+      7.1
+     ],
+     "y_range": [
+      -6.8,
+      12.7
+     ],
+     "headroom_m": 4.5
+    },
+    "deck_count": 4,
+    "other_decks": [
+     {
+      "floor_z": 2.43,
+      "flat_m2": 19.2,
+      "x_range": [
+       -4.9,
+       4.6
+      ],
+      "y_range": [
+       -8.3,
+       3.7
+      ],
+      "headroom_m": 3.4
+     },
+     {
+      "floor_z": 2.78,
+      "flat_m2": 8.5,
+      "x_range": [
+       -6.9,
+       -3.4
+      ],
+      "y_range": [
+       -5.3,
+       7.2
+      ],
+      "headroom_m": 2.5
+     },
+     {
+      "floor_z": 2.83,
+      "flat_m2": 9.2,
+      "x_range": [
+       3.1,
+       7.1
+      ],
+      "y_range": [
+       -4.8,
+       7.2
+      ],
+      "headroom_m": 2.5
+     }
+    ]
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 6,
+    "Mount_Bunk_NN": 4,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 8,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceMantaRift": {
+   "role": "head",
+   "family": "spaceManta",
+   "body_plan": "ray",
+   "note": "Rift manta.",
+   "size_m_widest": 27.2,
+   "bbox_m_xyz": [
+    27.2,
+    24.8,
+    8.5
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaRift.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaRift/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 23.8,
+    "main_deck": {
+     "floor_z": -1.47,
+     "flat_m2": 23.8,
+     "x_range": [
+      -3.4,
+      3.6
+     ],
+     "y_range": [
+      -5.7,
+      8.8
+     ],
+     "headroom_m": 4.3
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceMantaScout": {
+   "role": "head",
+   "family": "spaceManta",
+   "body_plan": "ray",
+   "note": "Scout manta, no interior deck found yet.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    22.0,
+    13.9,
+    6.9
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaScout.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaScout/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceMantaWing": {
+   "role": "wing",
+   "family": "spaceManta",
+   "body_plan": "ray_wing",
+   "note": "Detachable wing module.",
+   "size_m_widest": 14.0,
+   "bbox_m_xyz": [
+    9.0,
+    14.0,
+    3.9
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaWing.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaWing/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 4.8,
+    "main_deck": {
+     "floor_z": -1.07,
+     "flat_m2": 4.8,
+     "x_range": [
+      -2.2,
+      1.8
+     ],
+     "y_range": [
+      4.7,
+      6.2
+     ],
+     "headroom_m": 2.7
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Front": 1
+   }
+  },
+  "scSpaceMantaTail": {
+   "role": "tail",
+   "family": "spaceManta",
+   "body_plan": "ray_tail",
+   "note": "Tail module.",
+   "size_m_widest": 12.0,
+   "bbox_m_xyz": [
+    12.0,
+    11.2,
+    6.3
+   ],
+   "source_yaw_deg": 174.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaTail.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaTail/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1
+   }
+  },
+  "scSpaceMantaDrone": {
+   "role": "drone",
+   "family": "spaceManta",
+   "body_plan": "drone_ray",
+   "note": "Brood drone, no interior.",
+   "size_m_widest": 4.8,
+   "bbox_m_xyz": [
+    4.8,
+    2.5,
+    1.2
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceMantaDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceMantaDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  },
+  "scSpaceShark": {
+   "role": "head",
+   "family": "spaceShark",
+   "body_plan": "fish",
+   "note": "Steel-cyan hit-and-run hunter. PILOT HULL (user decided 2026-12-12): rig this one first.",
+   "size_m_widest": 24.0,
+   "bbox_m_xyz": [
+    12.1,
+    24.0,
+    10.6
+   ],
+   "source_yaw_deg": -131.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceShark.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceShark/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 25.8,
+    "main_deck": {
+     "floor_z": -1.48,
+     "flat_m2": 25.8,
+     "x_range": [
+      -3.8,
+      1.2
+     ],
+     "y_range": [
+      -7.3,
+      6.7
+     ],
+     "headroom_m": 4.4
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceSharkApex": {
+   "role": "head",
+   "family": "spaceShark",
+   "body_plan": "fish",
+   "note": "Apex shark (8 m ramp built).",
+   "size_m_widest": 26.0,
+   "bbox_m_xyz": [
+    26.0,
+    26.0,
+    13.2
+   ],
+   "source_yaw_deg": -90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceSharkApex.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceSharkApex/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 40.2,
+    "main_deck": {
+     "floor_z": -3.18,
+     "flat_m2": 40.2,
+     "x_range": [
+      -3.7,
+      3.8
+     ],
+     "y_range": [
+      -7.8,
+      11.7
+     ],
+     "headroom_m": 4.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 2,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 4,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceSharkScout": {
+   "role": "head",
+   "family": "spaceShark",
+   "body_plan": "fish",
+   "note": "Scout shark.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    18.5,
+    22.0,
+    8.6
+   ],
+   "source_yaw_deg": -160.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceSharkScout.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceSharkScout/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 19.2,
+    "main_deck": {
+     "floor_z": -2.18,
+     "flat_m2": 19.2,
+     "x_range": [
+      -2.0,
+      2.0
+     ],
+     "y_range": [
+      -3.3,
+      6.2
+     ],
+     "headroom_m": 3.4
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceSharkSegment": {
+   "role": "segment",
+   "family": "spaceShark",
+   "body_plan": "fish_segment",
+   "note": "Body segment.",
+   "size_m_widest": 12.0,
+   "bbox_m_xyz": [
+    5.9,
+    12.0,
+    6.4
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceSharkSegment.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceSharkSegment/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 7.2,
+    "main_deck": {
+     "floor_z": -1.94,
+     "flat_m2": 7.2,
+     "x_range": [
+      -1.2,
+      0.8
+     ],
+     "y_range": [
+      -5.8,
+      1.2
+     ],
+     "headroom_m": 3.2
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Front": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceSharkTail": {
+   "role": "tail",
+   "family": "spaceShark",
+   "body_plan": "fish_tail",
+   "note": "Tail module. Nose pitch not levelled.",
+   "size_m_widest": 12.0,
+   "bbox_m_xyz": [
+    8.3,
+    12.0,
+    5.9
+   ],
+   "source_yaw_deg": -90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceSharkTail.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceSharkTail/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1
+   }
+  },
+  "scSpaceSharkDrone": {
+   "role": "drone",
+   "family": "spaceShark",
+   "body_plan": "drone_fish",
+   "note": "Brood drone, no interior.",
+   "size_m_widest": 4.0,
+   "bbox_m_xyz": [
+    2.8,
+    4.0,
+    2.3
+   ],
+   "source_yaw_deg": -103.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceSharkDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceSharkDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  },
+  "scSpaceWhale": {
+   "role": "head",
+   "family": "spaceWhale",
+   "body_plan": "whale",
+   "note": "Plated song leviathan.",
+   "size_m_widest": 32.0,
+   "bbox_m_xyz": [
+    22.6,
+    32.0,
+    19.0
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceWhale.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceWhale/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 73.8,
+    "main_deck": {
+     "floor_z": -3.86,
+     "flat_m2": 73.8,
+     "x_range": [
+      -4.1,
+      4.4
+     ],
+     "y_range": [
+      -12.3,
+      15.2
+     ],
+     "headroom_m": 6.1
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 4,
+    "Mount_Bunk_NN": 2,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 7,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceWhaleSegment": {
+   "role": "segment",
+   "family": "spaceWhale",
+   "body_plan": "whale_segment",
+   "note": "Body segment.",
+   "size_m_widest": 18.0,
+   "bbox_m_xyz": [
+    9.6,
+    18.0,
+    8.6
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceWhaleSegment.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceWhaleSegment/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 34.5,
+    "main_deck": {
+     "floor_z": -3.68,
+     "flat_m2": 34.5,
+     "x_range": [
+      -3.5,
+      4.0
+     ],
+     "y_range": [
+      -8.3,
+      7.7
+     ],
+     "headroom_m": 6.6
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_CrewSeat_NN": 2,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 3,
+    "Link_Front": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scSpaceWhaleFluke": {
+   "role": "tail",
+   "family": "spaceWhale",
+   "body_plan": "whale_fluke",
+   "note": "Fluke (tail) module.",
+   "size_m_widest": 16.0,
+   "bbox_m_xyz": [
+    16.0,
+    11.5,
+    8.2
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceWhaleFluke.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceWhaleFluke/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1
+   }
+  },
+  "scSpaceWhaleDrone": {
+   "role": "drone",
+   "family": "spaceWhale",
+   "body_plan": "drone_fish",
+   "note": "Brood drone, no interior.",
+   "size_m_widest": 5.6,
+   "bbox_m_xyz": [
+    4.2,
+    5.6,
+    2.2
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scSpaceWhaleDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scSpaceWhaleDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  },
+  "scVoidShark": {
+   "role": "head",
+   "family": "voidShark",
+   "body_plan": "fish",
+   "note": "Black-steel night-sea phase predator.",
+   "size_m_widest": 24.0,
+   "bbox_m_xyz": [
+    14.6,
+    24.0,
+    13.5
+   ],
+   "source_yaw_deg": 90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidShark.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidShark/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 10.0,
+    "main_deck": {
+     "floor_z": -2.9,
+     "flat_m2": 10.0,
+     "x_range": [
+      -2.5,
+      2.5
+     ],
+     "y_range": [
+      -4.8,
+      8.7
+     ],
+     "headroom_m": 4.9
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scVoidSharkOracle": {
+   "role": "head",
+   "family": "voidShark",
+   "body_plan": "fish",
+   "note": "Oracle variant.",
+   "size_m_widest": 26.0,
+   "bbox_m_xyz": [
+    17.9,
+    26.0,
+    16.9
+   ],
+   "source_yaw_deg": 90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidSharkOracle.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidSharkOracle/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 27.2,
+    "main_deck": {
+     "floor_z": -4.19,
+     "flat_m2": 27.2,
+     "x_range": [
+      -3.2,
+      3.3
+     ],
+     "y_range": [
+      -10.8,
+      10.2
+     ],
+     "headroom_m": 5.8
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_Bunk_NN": 1,
+    "Mount_Workbench_NN": 1,
+    "Mount_KittenPerch_NN": 2,
+    "Light_Interior_NN": 2,
+    "Link_Rear": 1
+   }
+  },
+  "scVoidSharkWraith": {
+   "role": "head",
+   "family": "voidShark",
+   "body_plan": "fish",
+   "note": "Wraith variant.",
+   "size_m_widest": 22.0,
+   "bbox_m_xyz": [
+    16.5,
+    22.0,
+    11.7
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidSharkWraith.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidSharkWraith/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 16.5,
+    "main_deck": {
+     "floor_z": -1.45,
+     "flat_m2": 16.5,
+     "x_range": [
+      -2.5,
+      2.5
+     ],
+     "y_range": [
+      -4.8,
+      5.7
+     ],
+     "headroom_m": 3.6
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_PilotSeat": 1,
+    "Mount_Hatch_Main": 1,
+    "Mount_LandingRamp": 1,
+    "Mount_DockingPort": 1,
+    "Mount_KittenDock": 1,
+    "Mount_KittenPerch_Cockpit": 1,
+    "Mount_KittenPod": 1,
+    "Kitten_Tether_Anchor": 1,
+    "Pod_Petal_NN": 6,
+    "Mount_CrewSeat_NN": 1,
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scVoidSharkSegment": {
+   "role": "segment",
+   "family": "voidShark",
+   "body_plan": "ring_segment",
+   "note": "Ring segment, axis already on Y.",
+   "size_m_widest": 12.0,
+   "bbox_m_xyz": [
+    12.0,
+    7.8,
+    12.0
+   ],
+   "source_yaw_deg": 0.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidSharkSegment.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidSharkSegment/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": true,
+    "flat_m2_total": 9.2,
+    "main_deck": {
+     "floor_z": -4.26,
+     "flat_m2": 9.2,
+     "x_range": [
+      -4.2,
+      4.3
+     ],
+     "y_range": [
+      -3.6,
+      3.9
+     ],
+     "headroom_m": 8.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Mount_KittenPerch_NN": 1,
+    "Light_Interior_NN": 1,
+    "Link_Front": 1,
+    "Link_Rear": 1
+   }
+  },
+  "scVoidSharkTail": {
+   "role": "tail",
+   "family": "voidShark",
+   "body_plan": "fish_tail",
+   "note": "Tail module.",
+   "size_m_widest": 12.0,
+   "bbox_m_xyz": [
+    3.1,
+    12.0,
+    12.0
+   ],
+   "source_yaw_deg": 180.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidSharkTail.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidSharkTail/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0.5,
+    "main_deck": {
+     "floor_z": -3.75,
+     "flat_m2": 0.5,
+     "x_range": [
+      -0.8,
+      0.7
+     ],
+     "y_range": [
+      -4.7,
+      -0.7
+     ],
+     "headroom_m": 3.5
+    },
+    "deck_count": 1,
+    "other_decks": []
+   },
+   "required_sockets": {
+    "Link_Front": 1
+   }
+  },
+  "scVoidSharkDrone": {
+   "role": "drone",
+   "family": "voidShark",
+   "body_plan": "drone_fish",
+   "note": "Brood drone, no interior.",
+   "size_m_widest": 4.0,
+   "bbox_m_xyz": [
+    1.9,
+    4.0,
+    2.2
+   ],
+   "source_yaw_deg": 90.0,
+   "hull_nif": "Data/Meshes/ArcaneConduit/hull_scVoidSharkDrone.nif",
+   "source_glb": "SFMAG/dist/jobs/scVoidSharkDrone/input/model.glb (model_source.glb = before ramp/deck edits)",
+   "interior": {
+    "walkable": false,
+    "flat_m2_total": 0,
+    "main_deck": null,
+    "deck_count": 0,
+    "other_decks": []
+   },
+   "required_sockets": {}
+  }
+ }
+}

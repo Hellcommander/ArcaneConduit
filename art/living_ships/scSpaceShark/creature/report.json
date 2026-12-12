@@ -1,0 +1,141 @@
+{
+ "bootstrap": "void_sfg_bridge",
+ "facing": {
+  "source_head_minus_com_y": 6.335931301116943,
+  "baked_yaw": 180,
+  "export_yaw": 180
+ },
+ "source": {
+  "bones": 39,
+  "sockets": [
+   "Kitten_Tether_Anchor",
+   "Light_Interior_01",
+   "Light_Interior_02",
+   "Link_Rear",
+   "Mount_Bunk_01",
+   "Mount_CrewSeat_01",
+   "Mount_DockingPort",
+   "Mount_Hatch_Main",
+   "Mount_KittenDock",
+   "Mount_KittenPerch_01",
+   "Mount_KittenPerch_02",
+   "Mount_KittenPerch_Cockpit",
+   "Mount_KittenPod",
+   "Mount_LandingRamp",
+   "Mount_PilotSeat",
+   "Mount_Workbench_01",
+   "Sensor_Window"
+  ]
+ },
+ "body": {
+  "verts": 40502,
+  "groups": 31,
+  "unweighted": 0,
+  "import_ok": true
+ },
+ "armature": {
+  "bones": 59,
+  "deform": 37
+ },
+ "blend": "D:\\games\\Steam\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\living_ships\\scSpaceShark\\creature\\LivingShark.blend",
+ "stamp": {
+  "donor_bones": 55,
+  "stamped_shared": 4,
+  "extras": [
+   "LivingShark_mrRigRoot",
+   "Core_01",
+   "Core_02",
+   "Core_03",
+   "Core_04",
+   "Core_05",
+   "Core_06",
+   "Tail_01",
+   "Tail_02",
+   "Tail_03",
+   "Tail_04",
+   "Fin_Caudal_Upper",
+   "Fin_Caudal_Lower",
+   "Fin_Dorsal_01",
+   "Fin_Dorsal_02",
+   "Organ_Lung_L",
+   "Fin_Pectoral_L_01",
+   "Fin_Pectoral_L_02",
+   "Fin_Pelvic_L",
+   "Organ_Lung_R",
+   "Fin_Pectoral_R_01",
+   "Fin_Pectoral_R_02",
+   "Fin_Pelvic_R",
+   "Organ_Heart",
+   "Pod_Petal_01",
+   "Pod_Petal_02",
+   "Pod_Petal_03",
+   "Pod_Petal_04",
+   "Pod_Petal_05",
+   "Pod_Petal_06",
+   "Kitten_Tether_Anchor",
+   "Light_Interior_01",
+   "Light_Interior_02",
+   "Link_Rear",
+   "Mount_Bunk_01",
+   "Mount_CrewSeat_01",
+   "Mount_DockingPort",
+   "Mount_Hatch_Main",
+   "Mount_KittenDock",
+   "Mount_KittenPerch_01",
+   "Mount_KittenPerch_02",
+   "Mount_KittenPerch_Cockpit",
+   "Mount_KittenPod",
+   "Mount_LandingRamp",
+   "Mount_PilotSeat",
+   "Mount_Workbench_01",
+   "Sensor_Window",
+   "Head",
+   "Jaw",
+   "Gill_L_01",
+   "Gill_L_02",
+   "Gill_L_03",
+   "Gill_R_01",
+   "Gill_R_02",
+   "Gill_R_03"
+  ],
+  "extra_count": 55,
+  "mirrored": 14,
+  "total": 59,
+  "next_index": 59
+ },
+ "rig": {
+  "ok": true,
+  "bytes": 6852
+ },
+ "skeleton_nif": {
+  "ok": true,
+  "path": "D:\\games\\Steam\\steamapps\\common\\Starfield\\ArcaneConduit\\art\\living_ships\\scSpaceShark\\creature\\skeleton_bones.nif",
+  "bytes": 7350,
+  "via": "NifIO",
+  "result": [
+   "FINISHED"
+  ],
+  "orphans_parented": 0,
+  "unit_scale": {
+   "applied": false,
+   "scale_before": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "material": "{'material_path': 'Materials\\\\ArcaneConduit\\\\hull_scSpaceShark.mat', 'material_name': 'Materials\\\\ArcaneConduit\\\\hull_scSpaceShark.mat', 'previous': 'Materials\\\\ArcaneConduit\\\\hull_scSpaceShark.mat', 'previous_property': None}",
+ "skin": {
+  "result": [
+   "FINISHED"
+  ],
+  "bytes": 3415
+ },
+ "bundle_fixup": "{'bundle': 'D:\\\\games\\\\Steam\\\\steamapps\\\\common\\\\Starfield\\\\ArcaneConduit\\\\art\\\\living_ships\\\\scSpaceShark\\\\creature', 'meshes_copied': 1, 'materials_copied': 0, 'geometries_root': 'D:\\\\games\\\\Steam\\\\steamapps\\\\common\\\\Starfield\\\\ArcaneConduit\\\\art\\\\living_ships\\\\scSpaceShark\\\\creature\\\\geometries'}",
+ "afx_copied": 53,
+ "clips": {
+  "ok": 53,
+  "fail": []
+ }
+}

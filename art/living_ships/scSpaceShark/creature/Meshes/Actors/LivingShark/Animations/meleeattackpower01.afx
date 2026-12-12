@@ -1,0 +1,13 @@
+<root>
+	<is_state>0</is_state>
+	<tag>MeleeAttackPower01</tag>
+	<filename>MeleeAttackPower01.af</filename>
+	<flags>
+		<flag>Motion Driven</flag>
+	</flags>
+	<events>
+		<event><frame>12</frame><name>WeaponSwing</name><payload></payload></event>
+		<event><frame>15</frame><name>PreHitFrame</name><payload></payload></event>
+		<event><frame>21</frame><name>HitFrame</name><payload></payload></event>
+	</events>
+</root>

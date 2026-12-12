@@ -1,0 +1,8 @@
+<root>
+	<is_state>0</is_state>
+	<tag>GetUp_Right</tag>
+	<filename>GetUp_Right.af</filename>
+	<events>
+		<event><frame>-9</frame><name>GetUpEnd</name><payload></payload></event>
+	</events>
+</root>

@@ -139,6 +139,25 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
         raise nc.CollisionError(f"skeleton has no {head} bone (pass --head, or an empty one for a rig facing +Y)")
 
     s = float(ol["COM"][2] / vl["COM"][2])
+    # A LivingShark has a separate static, walkable shell. Its height is
+    # not a locomotion scale. Leave other actor scaffolds unchanged.
+    shark = any(k.casefold() == "livingshark_mrrigroot" for k in on)
+    visual_scale = s
+    if shark:
+        # Fit the largest capsule to the Shark's navigation envelope.
+        # Only the three capsule shapes share this factor. Preserve their
+        # relative sizes, penetration ratios and controller ground contact.
+        template = next(bytes(b[4:]) for t,b in van.blocks
+                        if t == "bhkPhysicsSystem" and b"hknpCapsuleShape" in b)
+        radii = [struct.unpack_from("<f", template, off + 32)[0]
+                 for off in _items(nc.Tagfile(template), "hknpCapsuleShape")]
+        if not radii or not all(math.isfinite(r) and r > 0 for r in radii):
+            raise nc.CollisionError("Invalid LivingShark capsule template")
+        s = min(1.0, 0.22 / max(radii))
+        # build_shark_creature.py bakes the facing (head on the actor's +Y). Deep bones such as Head/Tail_01 are
+        # not read here: _local composes nested node rotations wrongly for this rig (2026-12-12, Head came out
+        # 90 deg off while COM was right), so the scaffold keeps the vanilla +Y forward (yaw 0).
+        head = ""
     yaw = 0.0
     if head:
         fwd = ol[head][:2] - ol["COM"][:2]
@@ -147,15 +166,24 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
     rz = _rz(yaw)
     vc = np.array([vl["COM"][0], vl["COM"][1], 0.0])
     oc = np.array([ol["COM"][0], ol["COM"][1], 0.0])
+    if shark:
+        # Put both bumpers and all four stability points in the same
+        # donor-relative footprint as the origin-centred controller.
+        oc = np.zeros(3)
     # Lengths along the ground follow the body's length, not its height: QuadrupedC is long for its height, so the
     # front bumper scaled by height alone landed ahead of the Thornquill Rat's head. Vanilla's front bumper stands
     # for the head end; the creature's head bone gives its own. Never longer than the height scale.
     sh = s
-    if head:
+    if head and not shark:
         v_len = float(np.linalg.norm(vl["CharacterBumper"][:2] - vl["COM"][:2]))
         o_len = float(np.linalg.norm(ol[head][:2] - ol["COM"][:2]))
         if v_len > 0 and o_len > 0:
             sh = min(s, o_len / v_len)
+
+    if shark:
+        reach = max(float(np.linalg.norm(vl[k][:2] - vc[:2])) for k in SCAFFOLD[:2])
+        if reach > 0:
+            sh = min(sh, 0.30 / reach)
 
     def mapf(p: np.ndarray) -> np.ndarray:
         d = np.asarray(p) - vc
@@ -190,8 +218,9 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
     sph = systems["sphere"]
     tf = nc.Tagfile(sph)
     vr_s = struct.unpack_from("<f", sph, _items(tf, "hknpSphereShape")[0] + 32)[0]
-    mass = max(10.0 * s ** 3, 2.0)
-    cc.attach(nif, on["COM"], cc.sphere_system(sph, vr_s * s, mass))
+    mass = 10.0 if shark else max(10.0 * s ** 3, 2.0)
+    sphere_radius = 0.14 if shark else vr_s * s
+    cc.attach(nif, on["COM"], cc.sphere_system(sph, sphere_radius, mass))
     cap = scale_capsules(systems["capsule"], s)
     sys_i = len(nif.blocks) + len(SCAFFOLD)
     for body, name in enumerate(SCAFFOLD):
@@ -219,8 +248,11 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
     for t, b in back.blocks:
         if t == "bhkPhysicsSystem":
             nc.Tagfile(bytes(b[4:]))
-    info = {"scale": round(s, 3), "ground_scale": round(sh, 3), "yaw_deg": round(math.degrees(yaw), 1), "sphere_r": round(vr_s * s, 3),
+    info = {"scale": round(s, 3), "ground_scale": round(sh, 3), "yaw_deg": round(math.degrees(yaw), 1), "sphere_r": round(sphere_radius, 3),
             "mass": round(mass, 2), "diamond_centre": [round(float(v), 3) for v in oc]}
+    if shark:
+        info.update(profile="LivingShark", visual_scale=round(visual_scale, 3),
+                    max_capsule_radius=round(max(radii)*s, 4))
     return out, info
 
 

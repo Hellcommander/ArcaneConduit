@@ -1,0 +1,7 @@
+<root>
+	<is_state>1</is_state>
+	<tag>Idle</tag>
+	<filename>Relaxed_Idle.af</filename>
+	<prefix>Relaxed</prefix>
+	<rampout>0</rampout>
+</root>
