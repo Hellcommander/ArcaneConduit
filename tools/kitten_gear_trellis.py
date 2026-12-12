@@ -2,7 +2,7 @@
 
 Replaces the bevelled-box placeholders that _robo_kitten_gear.py drew for RKG_00..97 with real meshes.
 Each FAMILY is one concept and one TRELLIS mesh; the Blender gear script fits that mesh to every part
-listed for it (see SFMAG/tools/blender/_robo_kitten_gear.py, FAMILY placement).
+listed for it (see tools/blender/_robo_kitten_gear.py and _robo_kitten_gear_trellis.py).
 
 Design rules (user, 2026-12-12):
 - Nothing may sit under or in front of the claws or under the paw pads: the kitten grips and hits with them.

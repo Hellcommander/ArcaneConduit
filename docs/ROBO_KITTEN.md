@@ -790,7 +790,7 @@ The job's gear/RoboKitten_Gear.blend holds named editable objects with an upgrad
 Edit these and the three PNGs in gear/maps. The normal export imports the authored pieces
 onto the current body and rebinds their modifiers, adding any missing names from the generator.
 To export just the edited scene run Blender in background with
-`-P SFMAG/tools/blender/_robo_kitten_gear.py -- JOB --edited`. Use `--regenerate` only to replace
+`-P ArcaneConduit/tools/blender/_robo_kitten_gear.py -- JOB --edited`. Use `--regenerate` only to replace
 the authored scene with the procedural design. The PNGs are preserved. Check the preview
 after changes to body proportions. The current attachment coordinates fit the v3b/v3o bind pose.
 
@@ -814,7 +814,7 @@ _robo_kitten_gear.py are now only the fallback (`--boxes`) and the placement sou
 - **Meshes:** `kitten_gear_trellis.py meshes [--resolution 512]` runs TRELLIS on the picks (takes the GPU job lease
   first, so it never stops someone else's SD server). Output `<family>.glb` next to the concepts. 512 voxels: the
   pieces end at 200-6000 triangles, 1024 bought nothing visible and took 8-9 min each on the shared card.
-- **Fit:** `SFMAG/tools/blender/_robo_kitten_gear_trellis.py`, called by _robo_kitten_gear.py when every GLB exists.
+- **Fit:** `ArcaneConduit/tools/blender/_robo_kitten_gear_trellis.py`, called by _robo_kitten_gear.py when every GLB exists.
   Per family once (cache `JOB/gear/trellis/`): canonical frame (`CANON`, set from `-- review OUT_DIR` renders),
   closed hole removed (`HOLE`), voxel remesh + repeated collapse to budget (`TRIS`, `FAM_TRIS`; coarser voxels close
   tunnels), colour / roughness / tangent normal baked from the full TRELLIS mesh. Per part: rings around a limb,
@@ -830,7 +830,11 @@ _robo_kitten_gear.py are now only the fallback (`--boxes`) and the placement sou
 - **Saddle retired:** user: "why bother with a saddle you can't mount a tiny kitten". RKG_87 keeps its number (the
   dock, RoboKitten.cpp and Appearance.ini count 98) but is a 1 mm stub inside the chest. A perch for the kitten on
   the player would be a light pad on the player, not a saddle (not built).
-- **Rebuild:** `blender -b -P SFMAG/tools/blender/_robo_kitten_gear.py -- JOB [--regenerate] [--preview]`. The saved
+- **Where the scripts live:** both gear Blender scripts are in `ArcaneConduit/tools/blender/` (moved 2026-12-12: SFMAG
+  is never published, it has the MAG content). They still import the kitten's Blender helpers (`_bootstrap`,
+  `_creature_rig`, `_render`, `_robo_kitten`) from the local SFMAG checkout; `_robo_kitten.py` adds the new folder
+  to its path before running the gear step.
+- **Rebuild:** `blender -b -P ArcaneConduit/tools/blender/_robo_kitten_gear.py -- JOB [--regenerate] [--preview]`. The saved
   gear scene keeps TRELLIS parts (hand edits survive); box parts in it are replaced. v3b and v3o (same rig; v3o
   reused v3b's family cache) both rebuilt 2026-12-12. Box version backed up in `JOB/gear/_box_backup_20261212`.
 - **Installed 2026-12-12 08:47 (user approved)** into Data and Build/Data: both RoboKitten BA2s, the three gear
