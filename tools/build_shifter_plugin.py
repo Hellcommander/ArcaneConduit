@@ -192,7 +192,7 @@ def _clean_donor(rec) -> int:
 def _write_flp(npc_edid: str, form: dict) -> None:
     doc = {
         "comment": f"Shifter Frame {form['role']} hull ({form['donor']} donor). Seat on COM until a unique mesh adds Seg_00.",
-        "mount": {"node": "COM", "offsetZ": 30.0, "speed": form["speed"]},
+        "mount": {"node": "COM", "offsetZ": 0.43, "speed": round(form["speed"] / 70, 2)},
     }
     text = json.dumps(doc, indent=2) + "\n"
     for folder in FLP_DIRS:

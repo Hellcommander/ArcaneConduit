@@ -62,11 +62,25 @@ Function SetFollow(Actor akKitten, Bool abOn) Global
         akKitten.SetValue(av, v)
         akKitten.EvaluatePackage(false)
     EndIf
-    Utility.Wait(0.5)
     TracePackage(akKitten, "SetFollow " + abOn)
 EndFunction
 
 ; Test aid: which AI package the kitten runs, its follow switch and distance to the player (Papyrus log).
+; Bot aid (2026-12-12 pathing hunt): the same facts as TracePackage, returned so ModBot's call step records them
+; (the Papyrus log is not flushed before a bot run quits).
+String Function PackageInfo(Actor akKitten) Global
+    If !akKitten
+        Return "no kitten"
+    EndIf
+    ActorValue av = Game.GetFormFromFile(0x82C, "ArcaneConduit_RoboKitten.esm") as ActorValue
+    ActorValue speed = Game.GetFormFromFile(0x2DA, "Starfield.esm") as ActorValue
+    String out = "package " + akKitten.GetCurrentPackage() + " followOn " + akKitten.GetValue(av) + " teammate " + akKitten.IsPlayerTeammate() + " dist " + akKitten.GetDistance(Game.GetPlayer()) + " AI " + akKitten.IsAIEnabled() + " 3D " + akKitten.Is3DLoaded()
+    If speed
+        out += " speedmult " + akKitten.GetValue(speed)
+    EndIf
+    Return out
+EndFunction
+
 Function TracePackage(Actor akKitten, String asWhy) Global
     If !akKitten
         Return
@@ -209,6 +223,39 @@ Function Taunt(Actor akFoe, Actor akKitten) Global
 EndFunction
 
 ; Break off: stop fighting (withdraw phase of hit-and-run, retreat, commands).
+; Hold order (the DLL): restrained in place while holding, so the default package list does not walk it about.
+Function HoldPlace(Actor akKitten, Bool abHold) Global
+    If !akKitten
+        Return
+    EndIf
+    akKitten.SetRestrained(abHold)
+    If !abHold
+        akKitten.EvaluatePackage(false)
+    EndIf
+EndFunction
+
+; Self-repair step (the DLL calls it every 0.25 s while the kitten hides at low health): restore health points.
+Function SelfRepairHeal(Actor akKitten, Float afAmount) Global
+    If akKitten && !akKitten.IsDead() && afAmount > 0.0
+        akKitten.RestoreValue(Game.GetHealthAV(), afAmount)
+    EndIf
+EndFunction
+
+; Bot entry: drop the nearest kitten to a share of its full health (0.15 = 15 %) without downing it.
+Bool Function TestHurt(Float afShare) Global
+    Actor k = arc_kittenremote_native.NearestKitten()
+    If !k
+        Return false
+    EndIf
+    ActorValue hp = Game.GetHealthAV()
+    Float target = k.GetBaseValue(hp) * afShare
+    Float now = k.GetValue(hp)
+    If now > target
+        k.DamageValue(hp, now - target)
+    EndIf
+    Return true
+EndFunction
+
 Function Calm(Actor akKitten) Global
     If !akKitten
         Return
@@ -451,6 +498,198 @@ Function RestorePacked(Form akPacked, Int aiPlating, Int aiBlades, Int aiServos,
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------
+; Kitten core (user, 2026-12-12: "when the robo kitten dies it should drop its module that is used to rebuild it
+; with its saved data / bonds etc intact"; chosen: the powered-down wreck stays and its core can be salvaged out of
+; it; any Kitten Dock rebuilds the kitten from a core, for parts). Using a wreck (the DLL catches the activation)
+; opens WreckMenu: Repair here / Salvage the core / Leave. Salvaging moves everything that is the kitten's own onto
+; the player (part marks as for a packed kitten, growth / bond / journal values, tail), removes the wreck and gives
+; Arc_Misc_KittenCore (0x848). The name and the fitted gear are kept already (prefs file, player ledger). The DLL's
+; Unity file gets the marks, experience and bond too, so a core carried into the Unity comes back as a travel shell.
+
+Form Function CoreForm() Global
+    Return Game.GetFormFromFile(0x848, "ArcaneConduit_RoboKitten.esm")
+EndFunction
+
+Bool Function IsWreck(Actor akKitten) Global
+    If !akKitten
+        Return false
+    EndIf
+    Return akKitten.IsDead() || akKitten.IsBleedingOut() != 0 || akKitten.GetValue(Game.GetHealthAV()) <= 0.0
+EndFunction
+
+Function WreckMenu(Actor akKitten) Global
+    If !IsWreck(akKitten)
+        Return
+    EndIf
+    Message menu = Game.GetFormFromFile(0x849, "ArcaneConduit_RoboKitten.esm") as Message
+    If !menu
+        Return
+    EndIf
+    Int choice = menu.Show()
+    If choice == 0
+        Repair(Game.GetPlayer(), akKitten, None)
+    ElseIf choice == 1
+        SalvageCore(akKitten)
+    EndIf
+EndFunction
+
+Bool Function SalvageCore(Actor akKitten) Global
+    Actor player = Game.GetPlayer()
+    Form core = CoreForm()
+    Form packed = Game.GetFormFromFile(0x811, "ArcaneConduit_RoboKitten.esm")
+    If !akKitten || !core || !IsWreck(akKitten)
+        Return false
+    EndIf
+    If player.GetItemCount(core) > 0 || (packed && player.GetItemCount(packed) > 0)
+        Debug.Notification("You already carry a kitten core or travel shell.")
+        Return false
+    EndIf
+    Int[] marks = new Int[5]
+    Int i = 0
+    While i < 5
+        marks[i] = GetMark(akKitten, i)
+        SetMark(player, i, marks[i])
+        i += 1
+    EndWhile
+    i = 0
+    While i < 9
+        ActorValue g = GrowthAV(i)
+        If g
+            player.SetValue(g, akKitten.GetValue(g))
+        EndIf
+        i += 1
+    EndWhile
+    arc_dynav.Set(player, "Arc_DAV_KittenTailOwned", arc_dynav.Get(akKitten, "Arc_DAV_KittenTailOwned"))
+    arc_dynav.Set(player, "Arc_DAV_KittenTailKind", arc_dynav.Get(akKitten, "Arc_DAV_KittenTailKind"))
+    arc_kittenremote_native.SavePacked(marks[0], marks[1], marks[2], marks[3], marks[4])
+    arc_kittenremote_native.SavePackedGrowth(akKitten.GetValue(GrowthAV(0)) as Int, akKitten.GetValue(GrowthAV(2)) as Int)
+    akKitten.Disable(false)
+    akKitten.Delete()
+    player.AddItem(core, 1, false)
+    Debug.Notification("You pull the core out of the wreck. Any Kitten Dock can rebuild your kitten from it.")
+    Return true
+EndFunction
+
+; Rebuild parts: the frame again (the core is the Caelumite part, so none of that), more Titanium for every
+; mark above Mk I the core remembers.
+Int Function RebuildTitanium(Actor akPlayer) Global
+    Int extra = 0
+    Int i = 0
+    While i < 5
+        Int m = akPlayer.GetValue(MarkAV(i)) as Int
+        If m > 1
+            extra += m - 1
+        EndIf
+        i += 1
+    EndWhile
+    Return 4 + extra
+EndFunction
+
+Actor Function RebuildFromCore(Actor akPlayer, ObjectReference akDock) Global
+    Form core = CoreForm()
+    If !akPlayer || !akDock || !core || akPlayer.GetItemCount(core) < 1
+        Return None
+    EndIf
+    Form titanium = Game.GetForm(0x0000556D)
+    Form vanadium = Game.GetForm(0x0000558B)
+    Form aluminum = Game.GetForm(0x0000557D)
+    Form zeroWire = Game.GetForm(0x00246B65)
+    Int ti = RebuildTitanium(akPlayer)
+    String missing = ""
+    If akPlayer.GetItemCount(titanium) < ti
+        missing += " " + (ti - akPlayer.GetItemCount(titanium)) + " Titanium,"
+    EndIf
+    If akPlayer.GetItemCount(vanadium) < 2
+        missing += " " + (2 - akPlayer.GetItemCount(vanadium)) + " Vanadium,"
+    EndIf
+    If akPlayer.GetItemCount(aluminum) < 3
+        missing += " " + (3 - akPlayer.GetItemCount(aluminum)) + " Aluminum,"
+    EndIf
+    If akPlayer.GetItemCount(zeroWire) < 1
+        missing += " 1 Zero Wire,"
+    EndIf
+    If missing != ""
+        Debug.Notification("Rebuilding your kitten needs" + missing + " more.")
+        Return None
+    EndIf
+    ActorBase npc = Game.GetFormFromFile(0x805, "ArcaneConduit_RoboKitten.esm") as ActorBase
+    If !npc
+        Return None
+    EndIf
+    akPlayer.RemoveItem(titanium, ti, true, None)
+    akPlayer.RemoveItem(vanadium, 2, true, None)
+    akPlayer.RemoveItem(aluminum, 3, true, None)
+    akPlayer.RemoveItem(zeroWire, 1, true, None)
+    akPlayer.RemoveItem(core, 1, true, None)
+    Actor kitten = akDock.PlaceActorAtMe(npc, 4, None, true)
+    If !kitten
+        akPlayer.AddItem(core, 1, true)
+        Return None
+    EndIf
+    Int i = 0
+    While i < 5
+        Int m = akPlayer.GetValue(MarkAV(i)) as Int
+        If m < 1
+            m = 1
+        EndIf
+        Int step = 2
+        While step <= m
+            ApplyMarkStep(kitten, i)
+            step += 1
+        EndWhile
+        SetMark(kitten, i, m)
+        SetMark(akPlayer, i, 0)
+        i += 1
+    EndWhile
+    ; Experience through AddXP so the level bonuses come back; the rest as it was.
+    AddXP(kitten, akPlayer.GetValue(GrowthAV(0)), "")
+    i = 2
+    While i < 9
+        ActorValue g = GrowthAV(i)
+        If g
+            kitten.SetValue(g, akPlayer.GetValue(g))
+        EndIf
+        i += 1
+    EndWhile
+    i = 0
+    While i < 9
+        If GrowthAV(i)
+            akPlayer.SetValue(GrowthAV(i), 0.0)
+        EndIf
+        i += 1
+    EndWhile
+    arc_dynav.Set(kitten, "Arc_DAV_KittenTailOwned", arc_dynav.Get(akPlayer, "Arc_DAV_KittenTailOwned"))
+    arc_dynav.Set(kitten, "Arc_DAV_KittenTailKind", arc_dynav.Get(akPlayer, "Arc_DAV_KittenTailKind"))
+    arc_dynav.Set(akPlayer, "Arc_DAV_KittenTailOwned", 0.0)
+    arc_dynav.Set(akPlayer, "Arc_DAV_KittenTailKind", 0.0)
+    arc_kittenremote_native.ClearPacked()
+    Debug.Notification("The dock rebuilds your kitten around its core (" + ti + " Titanium). It remembers you.")
+    Return kitten
+EndFunction
+
+; Bot entries: knock the nearest kitten down without killing it, and salvage / rebuild without the menus.
+Bool Function TestWreck() Global
+    Actor k = arc_kittenremote_native.NearestKitten()
+    If !k
+        Return false
+    EndIf
+    k.DamageValue(Game.GetHealthAV(), k.GetValue(Game.GetHealthAV()) + 50.0)
+    Return true
+EndFunction
+
+Bool Function TestSalvage() Global
+    Return SalvageCore(arc_kittenremote_native.NearestKitten())
+EndFunction
+
+; Rebuild at the Kitten Dock nearest the player (within 30 m), as the dock's Assemble would with a core.
+Bool Function TestRebuild() Global
+    Actor player = Game.GetPlayer()
+    Form dockBase = Game.GetFormFromFile(0x808, "ArcaneConduit_RoboKitten.esm")
+    ObjectReference dock = Game.FindClosestReferenceOfTypeFromRef(dockBase, player, 30.0)
+    Return RebuildFromCore(player, dock) != None
+EndFunction
+
+; ---------------------------------------------------------------------------------------------
 ; Stealth missions (orders from the wheel's STEALTH branch; the DLL runs them, these execute).
 
 ; Walk to a point: a temporary marker there and PathToReference (latent; a later call interrupts).
@@ -496,6 +735,18 @@ Function AttackPlayerTest(Actor akActor) Global
         Utility.Wait(3.0)
         Debug.Trace("arc_robokitten.AttackPlayerTest +3s " + akActor + " combat " + akActor.IsInCombat() + " state " + akActor.GetCombatState() + " target " + akActor.GetCombatTarget() + " AI " + akActor.IsAIEnabled() + " hostile " + akActor.IsHostileToActor(Game.GetPlayer()) + " aggression " + akActor.GetValue(Game.GetAggressionAV()) + " distance " + akActor.GetDistance(Game.GetPlayer()))
     EndIf
+EndFunction
+
+; Bot aid (2026-12-12): PathToPlayerTest with the result returned (ModBot call step). PathToReference waits until
+; the actor arrives or the path fails; the result and both distances tell "no path" from "walked".
+String Function PathResult(Actor akActor, Float afSpeed) Global
+    If !akActor
+        Return "no actor"
+    EndIf
+    Actor player = Game.GetPlayer()
+    Float before = akActor.GetDistance(player)
+    Int result = akActor.PathToReference(player, afSpeed, 1.0, 1.0, false)
+    Return "result " + result + " distance " + before + " -> " + akActor.GetDistance(player)
 EndFunction
 
 Function PathToPlayerTest(Actor akActor, Float afSpeed) Global
@@ -838,6 +1089,231 @@ Function ShowStatus(Actor akKitten, String asName) Global
     Debug.Notification("Parts: Plating " + GetMark(akKitten, 0) + ", Blades " + GetMark(akKitten, 1) + ", Servos " + GetMark(akKitten, 2) + ", Optics " + GetMark(akKitten, 3) + ", Core " + GetMark(akKitten, 4))
 EndFunction
 
+; ---------------------------------------------------------------------------------------------
+; Part upgrades (dock menu and dock panel, 2026-12-11). Slots: 0 Plating, 1 Blades, 2 Servos, 3 Optics, 4 Core;
+; marks I-IV live on the kitten (GetMark / SetMark). Moved here from arc_kittendock so the panel can show the
+; cost of the next mark and upgrade without the message boxes (Debug.MessageBox shows nothing in this build, so
+; a failed upgrade at the dock gave no reason).
+String Function PartName(Int aiSlot) Global
+    If aiSlot == 0
+        Return "Plating"
+    ElseIf aiSlot == 1
+        Return "Blades"
+    ElseIf aiSlot == 2
+        Return "Servos"
+    ElseIf aiSlot == 3
+        Return "Optics"
+    EndIf
+    Return "Core"
+EndFunction
+
+String Function MarkLabel(Int aiMark) Global
+    If aiMark == 2
+        Return "Mk II"
+    ElseIf aiMark == 3
+        Return "Mk III"
+    ElseIf aiMark >= 4
+        Return "Mk IV"
+    EndIf
+    Return "Mk I"
+EndFunction
+
+Function SetPartCost(Int[] ids, Int[] counts, String[] names, Int i, Int aiForm, Int aiCount, String asName) Global
+    ids[i] = aiForm
+    counts[i] = aiCount
+    names[i] = asName
+EndFunction
+
+; Cost of raising aiSlot to aiMark: up to 3 (form, count, name) entries; unused entries have form 0.
+; Common metals early, rare and exotic ones and manufactured parts later, Caelumite for the core.
+Function PartCost(Int aiSlot, Int aiMark, Int[] ids, Int[] counts, String[] names) Global
+    If aiSlot == 0          ; Plating: the Ti-V frame, then tungsten and tantalum armour
+        If aiMark == 2
+            SetPartCost(ids, counts, names, 0, 0x0000556D, 4, "Titanium")
+            SetPartCost(ids, counts, names, 1, 0x0000558B, 2, "Vanadium")
+        ElseIf aiMark == 3
+            SetPartCost(ids, counts, names, 0, 0x0000556D, 6, "Titanium")
+            SetPartCost(ids, counts, names, 1, 0x0000556B, 3, "Tungsten")
+            SetPartCost(ids, counts, names, 2, 0x00246B6A, 1, "Adaptive Frame")
+        Else
+            SetPartCost(ids, counts, names, 0, 0x0000556D, 8, "Titanium")
+            SetPartCost(ids, counts, names, 1, 0x0000556F, 3, "Tantalum")
+            SetPartCost(ids, counts, names, 2, 0x00246B7C, 2, "Austenitic Manifold")
+        EndIf
+    ElseIf aiSlot == 1      ; Blades: claws and tail
+        If aiMark == 2
+            SetPartCost(ids, counts, names, 0, 0x0000556D, 3, "Titanium")
+            SetPartCost(ids, counts, names, 1, 0x0000556B, 2, "Tungsten")
+        ElseIf aiMark == 3
+            SetPartCost(ids, counts, names, 0, 0x0000556B, 4, "Tungsten")
+            SetPartCost(ids, counts, names, 1, 0x0000558B, 2, "Vanadium")
+            SetPartCost(ids, counts, names, 2, 0x00246B77, 1, "Isocentered Magnet")
+        Else
+            SetPartCost(ids, counts, names, 0, 0x0000556F, 4, "Tantalum")
+            SetPartCost(ids, counts, names, 1, 0x00246B69, 1, "Supercooled Magnet")
+            SetPartCost(ids, counts, names, 2, 0x000788D6, 1, "Caelumite")
+        EndIf
+    ElseIf aiSlot == 2      ; Servos: legs
+        If aiMark == 2
+            SetPartCost(ids, counts, names, 0, 0x00246B65, 2, "Zero Wire")
+            SetPartCost(ids, counts, names, 1, 0x00246B77, 1, "Isocentered Magnet")
+            SetPartCost(ids, counts, names, 2, 0x0000557D, 3, "Aluminum")
+        ElseIf aiMark == 3
+            SetPartCost(ids, counts, names, 0, 0x00246B69, 2, "Supercooled Magnet")
+            SetPartCost(ids, counts, names, 1, 0x00246B66, 2, "Zero-G Gimbal")
+        Else
+            SetPartCost(ids, counts, names, 0, 0x00246B73, 2, "Paramagnon Conductor")
+            SetPartCost(ids, counts, names, 1, 0x00246B5F, 1, "Microsecond Regulator")
+        EndIf
+    ElseIf aiSlot == 3      ; Optics
+        If aiMark == 2
+            SetPartCost(ids, counts, names, 0, 0x000057D9, 2, "Beryllium")
+            SetPartCost(ids, counts, names, 1, 0x00246B6F, 1, "Reactive Gauge")
+        ElseIf aiMark == 3
+            SetPartCost(ids, counts, names, 0, 0x00246B6D, 2, "Semimetal Wafer")
+            SetPartCost(ids, counts, names, 1, 0x00246B64, 1, "Comm Relay")
+        Else
+            SetPartCost(ids, counts, names, 0, 0x00203EB4, 2, "Indicite Wafer")
+            SetPartCost(ids, counts, names, 1, 0x00246B5F, 1, "Microsecond Regulator")
+        EndIf
+    Else                    ; Core: Caelumite
+        If aiMark == 2
+            SetPartCost(ids, counts, names, 0, 0x000788D6, 1, "Caelumite")
+            SetPartCost(ids, counts, names, 1, 0x00246B71, 1, "Positron Battery")
+        ElseIf aiMark == 3
+            SetPartCost(ids, counts, names, 0, 0x000788D6, 2, "Caelumite")
+            SetPartCost(ids, counts, names, 1, 0x00246B5C, 1, "Power Circuit")
+        Else
+            SetPartCost(ids, counts, names, 0, 0x000788D6, 3, "Caelumite")
+            SetPartCost(ids, counts, names, 1, 0x00203EAF, 1, "Tasine Superconductor")
+        EndIf
+    EndIf
+EndFunction
+
+
+
+; Player level a mark needs (Mk III and IV also need the Robotics skill).
+Int Function PartNeedLevel(Int aiMark) Global
+    If aiMark == 3
+        Return 25
+    ElseIf aiMark >= 4
+        Return 40
+    EndIf
+    Return 10
+EndFunction
+
+Bool Function PartGateOk(Actor akPlayer, Int aiMark) Global
+    If akPlayer.GetLevel() < PartNeedLevel(aiMark)
+        Return false
+    EndIf
+    If aiMark >= 3
+        Perk robotics = Game.GetForm(0x002C5553) as Perk     ; Skill_Robotics
+        If robotics && !akPlayer.HasPerk(robotics)
+            Return false
+        EndIf
+    EndIf
+    Return true
+EndFunction
+
+; One row for the dock panel: "name|mark|next mark (0 = Mk IV already)|level needed|skill needed 0/1|
+; gate met 0/1|cost text|affordable 0/1". Cost text: "4 Titanium (have 2), 2 Vanadium (have 5)".
+String Function PartRow(Actor akPlayer, Actor akKitten, Int aiSlot) Global
+    Int mark = GetMark(akKitten, aiSlot)
+    If mark >= 4
+        Return PartName(aiSlot) + "|" + mark + "|0|0|0|1||0"
+    EndIf
+    Int nextMark = mark + 1
+    Int[] ids = new Int[3]
+    Int[] counts = new Int[3]
+    String[] names = new String[3]
+    PartCost(aiSlot, nextMark, ids, counts, names)
+    String cost = ""
+    Int affordable = 1
+    Int i = 0
+    While i < 3
+        If ids[i] != 0
+            Form item = Game.GetForm(ids[i])
+            Int have = 0
+            If item
+                have = akPlayer.GetItemCount(item)
+            EndIf
+            If cost != ""
+                cost += ", "
+            EndIf
+            cost += counts[i] + " " + names[i] + " (have " + have + ")"
+            If have < counts[i]
+                affordable = 0
+            EndIf
+        EndIf
+        i += 1
+    EndWhile
+    Int skill = 0
+    If nextMark >= 3
+        skill = 1
+    EndIf
+    Int gate = 0
+    If PartGateOk(akPlayer, nextMark)
+        gate = 1
+    EndIf
+    Return PartName(aiSlot) + "|" + mark + "|" + nextMark + "|" + PartNeedLevel(nextMark) + "|" + skill + "|" + gate + "|" + cost + "|" + affordable
+EndFunction
+
+; Raise one part by a mark: gates, cost, the stat step, the mark. HUD lines say why it did not happen.
+Bool Function UpgradePart(Actor akPlayer, Actor akKitten, Int aiSlot) Global
+    If !akPlayer || !akKitten || akKitten.IsDead() || aiSlot < 0 || aiSlot > 4
+        Debug.Notification("Assemble or repair a kitten before upgrading it.")
+        Return false
+    EndIf
+    Int mark = GetMark(akKitten, aiSlot)
+    If mark >= 4
+        Debug.Notification(PartName(aiSlot) + " is already Mk IV.")
+        Return false
+    EndIf
+    Int nextMark = mark + 1
+    If !PartGateOk(akPlayer, nextMark)
+        String req = "level " + PartNeedLevel(nextMark)
+        If nextMark >= 3
+            req += " and the Robotics skill"
+        EndIf
+        Debug.Notification(PartName(aiSlot) + " " + MarkLabel(nextMark) + " needs " + req + ".")
+        Return false
+    EndIf
+    Int[] ids = new Int[3]
+    Int[] counts = new Int[3]
+    String[] names = new String[3]
+    PartCost(aiSlot, nextMark, ids, counts, names)
+    String missing = ""
+    Int i = 0
+    While i < 3
+        If ids[i] != 0
+            Form item = Game.GetForm(ids[i])
+            Int have = 0
+            If item
+                have = akPlayer.GetItemCount(item)
+            EndIf
+            If have < counts[i]
+                missing += " " + (counts[i] - have) + " " + names[i] + ","
+            EndIf
+        EndIf
+        i += 1
+    EndWhile
+    If missing != ""
+        Debug.Notification(PartName(aiSlot) + " " + MarkLabel(nextMark) + " needs" + missing + " more.")
+        Return false
+    EndIf
+    i = 0
+    While i < 3
+        If ids[i] != 0
+            akPlayer.RemoveItem(Game.GetForm(ids[i]), counts[i], true, None)
+        EndIf
+        i += 1
+    EndWhile
+    ApplyMarkStep(akKitten, aiSlot)
+    SetMark(akKitten, aiSlot, nextMark)
+    Debug.Notification("Kitten " + PartName(aiSlot) + " upgraded to " + MarkLabel(nextMark) + ".")
+    Return true
+EndFunction
+
 ; Repair (dock menu and dock panel): Titanium only, 1-4 by damage, 4 for a wreck (bleeding out or dead).
 ; 0 = undamaged.
 Int Function RepairCost(Actor akKitten) Global
@@ -897,11 +1373,31 @@ Function GoToDock(Actor akKitten, ObjectReference akDock) Global
     If !akKitten || !akDock
         Return
     EndIf
-    SetFollow(akKitten, false)
+    ; Do not re-evaluate packages after the walk has started. The brain switches off Follow.
     akKitten.SetPlayerTeammate(false, false, false)
-    akKitten.EvaluatePackage(false)
-    ; The brain walks it to the floor in front of the pod (GoTo, re-issued) and hops it onto the pad; DockTick holds
-    ; it there. Pathing to the dock itself aimed inside the pedestal's collision (bot run 2026-12-11 00:29).
+EndFunction
+
+; Aim for the near side of the pedestal. Only the temporary target is snapped to navmesh.
+Function WalkToDock(Actor akKitten, ObjectReference akDock, Float afX, Float afY, Float afZ) Global
+    If !akKitten || !akDock
+        Return
+    EndIf
+    ObjectReference marker = akKitten.PlaceAtMe(Game.GetForm(0x0000003B), 1, false, false, true)
+    If !marker
+        Return
+    EndIf
+    marker.SetPosition(afX, afY, afZ)
+    marker.MoveToNearestNavmeshLocation()
+    If marker.GetDistance(akDock) < 1.5
+        Int result = akKitten.PathToReference(marker, 0.85, 1.0, 0.25, false)
+        If result == 1
+            ; The dock is a persistent alternative if the temporary marker could not be routed.
+            akKitten.PathToReference(akDock, 0.85, 1.0, 0.8, false)
+        EndIf
+    Else
+        akKitten.PathToReference(akDock, 0.85, 1.0, 0.8, false)
+    EndIf
+    marker.Delete()
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------

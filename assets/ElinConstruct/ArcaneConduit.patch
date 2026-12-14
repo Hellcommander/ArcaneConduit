@@ -1,0 +1,64 @@
+--- a/assets/ElinSummons/route_test.cpp
++++ b/assets/ElinSummons/route_test.cpp
+@@ -18,7 +18,60 @@
+         assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinTreant");
+         assert(std::string_view(b->npc)=="Arc_NPC_MycohydraStrider" && b->scale==.78f);
+     }
+-    assert(!Find("Arc_Spell_ElinAnimatedConstruct")->companionNPC);
++    {
++        auto b=Find("Arc_Spell_ElinAnimatedConstruct");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinAnimatedConstruct");
++        assert(b->companionScale==1.f && std::string_view(b->npc)=="Arc_NPC_MagitechMechBiped" && b->scale==.70f);
++        assert(!Find("Arc_Spell_ElinAnimatedConstructExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinSummonDeathKnight");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinDeathKnight");
++        assert(b->companionScale==1.f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.92f);
++        assert(!Find("Arc_Spell_ElinSummonDeathKnightExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinRaiseSkeleton");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinSkeletonWarrior");
++        assert(b->companionScale==.85f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinRaiseSkeletonExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinSummonSkeleton");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinSkeletonWarrior");
++        assert(b->companionScale==.85f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinSummonSkeletonExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinSkeletonWarrior");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinSkeletonWarrior");
++        assert(b->companionScale==.92f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinSkeletonWarriorExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinCrystalSkeleton");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinCrystalSkeleton");
++        assert(b->companionScale==.90f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinCrystalSkeletonExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinAnimateDead");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinGhoul");
++        assert(b->companionScale==.85f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinAnimateDeadExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinRaiseGhoul");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinGhoul");
++        assert(b->companionScale==.90f && std::string_view(b->npc)=="Arc_NPC_BoneGardenReclaimer" && b->scale==.68f);
++        assert(!Find("Arc_Spell_ElinRaiseGhoulExtra"));
++    }
++    {
++        auto b=Find("Arc_Spell_ElinSummonLesserDemon");
++        assert(b && b->companionNPC && std::string_view(b->companionNPC)=="Arc_NPC_ElinLesserDemon");
++        assert(b->companionScale==.78f && std::string_view(b->npc)=="Arc_NPC_MycohydraStrider" && b->scale==.62f);
++        assert(!Find("Arc_Spell_ElinSummonLesserDemonExtra"));
++    }
+     assert(!Find("Arc_Spell_ElinDeployTurret"));
+     assert(!Find("Arc_Spell_ElinStoneGolemSuffix"));
+     auto a=live.Open(),b=live.Open();

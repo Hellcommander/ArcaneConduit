@@ -1,0 +1,340 @@
+{
+	"Filename": "MATERIALS\\ArcaneConduit\\weap_conduit.mat",
+	"Import": [
+		"Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+	],
+	"Objects": [
+		{
+			"Components": [
+				{
+					"Data": {
+						"Name": "weap_conduit"
+					},
+					"Index": 0,
+					"Type": "BSComponentDB::CTName"
+				},
+				{
+					"Data": {
+						"ID": "res:7C169E38:0005DD03:A7CE75E1"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::LayerID"
+				},
+				{
+					"Data": {
+						"AdaptiveEmittance": "true",
+						"EmissiveClipThreshold": "0.30",
+						"EnableAdaptiveLimits": "false",
+						"Enabled": "true",
+						"ExposureOffset": "0",
+						"FirstBlenderIndex": "BLEND_LAYER_0",
+						"FirstBlenderMode": "Lerp",
+						"FirstLayerIndex": "MATERIAL_LAYER_0",
+						"FirstLayerMaskIndex": "None",
+						"FirstLayerTint": {
+							"Data": {
+								"Value": {
+									"Data": {
+										"w": "1",
+										"x": "0.16",
+										"y": "0.45",
+										"z": "1.00"
+									},
+									"Type": "XMFLOAT4"
+								}
+							},
+							"Type": "BSMaterial::Color",
+							"Version": 1
+						},
+						"LuminousEmittance": "40",
+						"MaxOffsetEmittance": "1",
+						"MinOffsetEmittance": "0",
+						"SecondBlenderIndex": "BLEND_LAYER_1",
+						"SecondBlenderMode": "Lerp",
+						"SecondLayerActive": "false",
+						"SecondLayerIndex": "MATERIAL_LAYER_1",
+						"SecondLayerMaskIndex": "None",
+						"SecondLayerTint": {
+							"Data": {
+								"Value": {
+									"Data": {
+										"w": "1",
+										"x": "1",
+										"y": "1",
+										"z": "1"
+									},
+									"Type": "XMFLOAT4"
+								}
+							},
+							"Type": "BSMaterial::Color",
+							"Version": 1
+						},
+						"ThirdLayerActive": "false",
+						"ThirdLayerIndex": "MATERIAL_LAYER_2",
+						"ThirdLayerMaskIndex": "None",
+						"ThirdLayerTint": {
+							"Data": {
+								"Value": {
+									"Data": {
+										"w": "1",
+										"x": "1",
+										"y": "1",
+										"z": "1"
+									},
+									"Type": "XMFLOAT4"
+								}
+							},
+							"Type": "BSMaterial::Color",
+							"Version": 1
+						}
+					},
+					"Index": 0,
+					"Type": "BSMaterial::LayeredEmissivityComponent",
+					"Version": 2
+				}
+			],
+			"Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+		},
+		{
+			"Components": [
+				{
+					"Data": {
+						"Name": "weap_conduit_Layer1"
+					},
+					"Index": 0,
+					"Type": "BSComponentDB::CTName"
+				},
+				{
+					"Data": {
+						"ID": "res:0B11AEAE:0005DD03:A7CE75E1"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::MaterialID"
+				},
+				{
+					"Data": {
+						"ID": "res:E51FCF82:0005DD03:A7CE75E1"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::UVStreamID"
+				}
+			],
+			"Edges": [
+				{
+					"EdgeIndex": 0,
+					"To": "<this>",
+					"Type": "BSComponentDB2::OuterEdge"
+				}
+			],
+			"ID": "res:7C169E38:0005DD03:A7CE75E1",
+			"Parent": "res:F316D5F5:0005A4F1:A487E721"
+		},
+		{
+			"Components": [
+				{
+					"Data": {
+						"Name": "weap_conduit_Material1"
+					},
+					"Index": 0,
+					"Type": "BSComponentDB::CTName"
+				},
+				{
+					"Data": {
+						"ID": "res:9218FF14:0005DD03:A7CE75E1"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::TextureSetID",
+					"Version": 3
+				}
+			],
+			"Edges": [
+				{
+					"EdgeIndex": 0,
+					"To": "res:7C169E38:0005DD03:A7CE75E1",
+					"Type": "BSComponentDB2::OuterEdge"
+				}
+			],
+			"ID": "res:0B11AEAE:0005DD03:A7CE75E1",
+			"Parent": "res:F316D64C:0005A4F1:A487E721"
+		},
+		{
+			"Components": [
+				{
+					"Data": {
+						"Name": "weap_conduit_TextureSet1"
+					},
+					"Index": 0,
+					"Type": "BSComponentDB::CTName"
+				},
+				{
+					"Data": {
+						"DisableMipBiasHint": "true"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::MipBiasSetting"
+				},
+				{
+					"Data": {
+						"Enabled": "true"
+					},
+					"Index": 2,
+					"Type": "BSMaterial::TextureReplacement"
+				},
+				{
+					"Data": {
+						"Enabled": "true",
+						"Color": {
+							"Data": {
+								"Value": {
+									"Data": {
+										"w": "1",
+										"x": "0",
+										"y": "0",
+										"z": "0"
+									},
+									"Type": "XMFLOAT4"
+								}
+							},
+							"Type": "BSMaterial::Color",
+							"Version": 1
+						}
+					},
+					"Index": 4,
+					"Type": "BSMaterial::TextureReplacement"
+				},
+				{
+					"Data": {
+						"Enabled": "true"
+					},
+					"Index": 19,
+					"Type": "BSMaterial::TextureReplacement"
+				},
+				{
+					"Data": {
+						"FileName": "Data\\Textures\\ArcaneConduit\\weap_conduit_color.dds"
+					},
+					"Index": 0,
+					"Type": "BSMaterial::MRTextureFile",
+					"Version": 2
+				},
+				{
+					"Data": {
+						"FileName": "Data\\Textures\\ArcaneConduit\\weap_conduit_normal.dds"
+					},
+					"Index": 1,
+					"Type": "BSMaterial::MRTextureFile",
+					"Version": 2
+				},
+				{
+					"Data": {
+						"FileName": "Data\\Textures\\ArcaneConduit\\weap_conduit_rough.dds"
+					},
+					"Index": 3,
+					"Type": "BSMaterial::MRTextureFile",
+					"Version": 2
+				}
+			],
+			"Edges": [
+				{
+					"EdgeIndex": 0,
+					"To": "res:0B11AEAE:0005DD03:A7CE75E1",
+					"Type": "BSComponentDB2::OuterEdge"
+				}
+			],
+			"ID": "res:9218FF14:0005DD03:A7CE75E1",
+			"Parent": "res:F316D666:0005A4F1:A487E721"
+		},
+		{
+			"Components": [
+				{
+					"Data": {
+						"Name": "weap_conduit_UVStream1"
+					},
+					"Index": 0,
+					"Type": "BSComponentDB::CTName"
+				}
+			],
+			"Edges": [
+				{
+					"EdgeIndex": 0,
+					"To": "res:7C169E38:0005DD03:A7CE75E1",
+					"Type": "BSComponentDB2::OuterEdge"
+				}
+			],
+			"ID": "res:E51FCF82:0005DD03:A7CE75E1",
+			"Parent": "res:20150940:0005A709:A487E721"
+		}
+	],
+	"Summary": {
+		"Layer1": {
+			"Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat",
+			"Textures": {
+				"Albedo": {
+					"File": "Data\\Textures\\ArcaneConduit\\weap_conduit_color.dds",
+					"Replacement": {
+						"w": 1,
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"TextureResolutionHint": "Tiling",
+					"UseReplacement": false
+				},
+				"Metalness": {
+					"File": "",
+					"Replacement": {
+						"w": 1,
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"UseReplacement": true
+				},
+				"Normal": {
+					"File": "Data\\Textures\\ArcaneConduit\\weap_conduit_normal.dds",
+					"Replacement": {
+						"w": 1,
+						"x": 0.5,
+						"y": 0.5,
+						"z": 1
+					},
+					"TextureResolutionHint": "Tiling",
+					"UseReplacement": false
+				},
+				"Opacity": {
+					"File": "",
+					"Replacement": {
+						"w": 1,
+						"x": 1,
+						"y": 1,
+						"z": 1
+					},
+					"UseReplacement": true
+				},
+				"Roughness": {
+					"File": "Data\\Textures\\ArcaneConduit\\weap_conduit_rough.dds",
+					"Replacement": {
+						"w": 1,
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"TextureResolutionHint": "Tiling",
+					"UseReplacement": false
+				},
+				"SecondaryOpacity": {
+					"File": "",
+					"Replacement": {
+						"w": 1,
+						"x": 1,
+						"y": 1,
+						"z": 1
+					},
+					"UseReplacement": true
+				}
+			},
+			"UseVertexColorAsTint": false
+		}
+	},
+	"Version": 1
+}

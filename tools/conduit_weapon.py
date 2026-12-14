@@ -1,5 +1,10 @@
 """Build the Arcane Conduit as ONE assembled weapon.
 
+Default art comes from assets/ConduitOrrery. Edit the master GLBs directly.
+Export stages the NIFs, geometry, finishes and Main archive. Check verifies
+the staged files. Cut inspects the separate masters without modifying them.
+Pass --legacy-art before the subcommand for the original workflow below.
+
 Why this exists (measured 2026-12-05). The Conduit showed in game as loose
 pieces for three reasons:
 
@@ -687,9 +692,12 @@ DROP_KEYWORDS = {
     0x00226454: "WeaponTypeShotgun",
     0x00077C2E: "ManufacturerCombaTech",
 }
-SWAP_KEYWORDS = {0x0002459F: 0x000245A0}               # ReticleTypeShotgun -> ReticleTypeLaser
+# Keep one skill family and match both the inventory and display racks.
+SWAP_KEYWORDS = {0x000FAEC0: 0x00103805,  # DisplayObjectTypeToolAndHeavyWeapon
+                 0x0027BAFE: 0x0004A0A3,  # WeaponTypeHeavyGun
+                 0x0002459F: 0x000245A0}               # ReticleTypeShotgun -> ReticleTypeLaser
 # Kept on purpose: AnimGripExtendedVertical (hands), s_40_Hand_Shotgun_Bigbang (sound switch for the
-# Big Bang WAUD the weapon still uses), WeaponTypeParticleBeam (skill), generic type/holster keywords.
+# Big Bang WAUD the weapon still uses), ma_Arc_Conduit, generic type/holster keywords.
 DROP_COMPONENTS = {
     b"BGSQualityUpgrade_Component",                    # QUPA: Big Bang quality tiers
     b"BGSAnimationGraph_Component",                    # FXAmmoCounterIndex.agx: the Big Bang's ammo counter
@@ -721,10 +729,16 @@ def patch_identity(body: bytes, pr) -> tuple[bytes, list[str]]:
                 if fid in DROP_KEYWORDS:
                     notes.append(f"keyword {DROP_KEYWORDS[fid]} removed")
                 elif fid in SWAP_KEYWORDS:
-                    notes.append(f"keyword {fid:08X} -> {SWAP_KEYWORDS[fid]:08X} (reticle)")
+                    notes.append(f"keyword {fid:08X} -> {SWAP_KEYWORDS[fid]:08X}")
                     kept.append(SWAP_KEYWORDS[fid])
                 else:
                     kept.append(fid)
+            # Also repair a fresh clone without a particle keyword, or an older export.
+            for required in (0x0004A0A3, 0x002811CF, 0x00103805):
+                if required not in kept:
+                    kept.append(required)
+                    notes.append(f"added heavy keyword {required:08X}")
+            kept = list(dict.fromkeys(kept))
             data = struct.pack(f"<{len(kept)}I", *kept)
             # KSIZ precedes KWDA; fix it in what was already written.
             ksiz = out.rfind(b"KSIZ")
@@ -811,6 +825,40 @@ def cmd_noreload(args) -> int:
     return _patch_conduit(args, edit)
 
 
+GRIP_KEYWORDS = {"extendedvertical": 0x0001EC33,   # AnimGripExtendedVertical: two-hand rifle (AR99, MagSniper)
+                 "heavy": 0x00016759}              # AnimGripHeavy: heavy weapons, held at the hip
+
+
+def cmd_grip(args) -> int:
+    """Swap the weapon's grip animation keyword (the first folder of its clip path).
+
+    The Aster's long rear body sat over the first-person camera with the rifle grip (12-14); the
+    user asked for it to handle like a spell-casting heavy weapon. Only existing vanilla keywords.
+    """
+    new = GRIP_KEYWORDS[args.to]
+
+    def edit(body: bytes, pr) -> tuple[bytes, list[str]]:
+        notes: list[str] = []
+        out = bytearray()
+        for tag, s, e in pr._subs(body):
+            data = body[s + 6:e]
+            if tag == b"KWDA":
+                ids = list(struct.unpack(f"<{len(data) // 4}I", data))
+                old = [i for i in ids if i in GRIP_KEYWORDS.values() and i != new]
+                if old:
+                    ids = [new if i in old else i for i in ids]
+                    ids = list(dict.fromkeys(ids))
+                    notes.append(f"grip keyword {old[0]:08X} -> {new:08X} ({args.to})")
+                    data = struct.pack(f"<{len(ids)}I", *ids)
+                    ksiz = out.rfind(b"KSIZ")
+                    if ksiz >= 0:
+                        struct.pack_into("<I", out, ksiz + 6, len(ids))
+            out += tag + struct.pack("<H", len(data)) + data
+        return bytes(out), notes
+
+    return _patch_conduit(args, edit)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--job", default=DEFAULT_JOB, help=f"SFMAG job holding the whole-gun GLB (default {DEFAULT_JOB})")
@@ -836,10 +884,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--capacity", type=int, default=999)
     p.add_argument("--plan", action="store_true")
     p.add_argument("--stage", action="store_true")
+    p = sub.add_parser("grip", help="swap the grip animation keyword (heavy = hip-held heavy weapon)")
+    p.add_argument("--to", choices=sorted(GRIP_KEYWORDS), default="heavy")
+    p.add_argument("--plan", action="store_true")
+    p.add_argument("--stage", action="store_true")
+    ap.add_argument("--legacy-art", action="store_true", help="use the original cut-up TRELLIS artwork")
     args = ap.parse_args(argv)
+    if (args.job == DEFAULT_JOB and not args.legacy_art and
+            args.command in ("cut", "export", "textures", "files", "check")):
+        import conduit_orrery
+        return conduit_orrery.stage(args.command)
     return {"cut": cmd_cut, "export": cmd_export, "textures": cmd_textures, "check": cmd_check,
             "files": cmd_files, "record": cmd_record, "identity": cmd_identity,
-            "noreload": cmd_noreload}[args.command](args)
+            "noreload": cmd_noreload, "grip": cmd_grip}[args.command](args)
 
 
 if __name__ == "__main__":

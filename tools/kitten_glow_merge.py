@@ -28,6 +28,7 @@ import sfpaths  # noqa: E402
 BODY_DIR = "meshes/actors/robokitten/mesh/robokitten_body/"
 GLOW_NIF = BODY_DIR + "robokitten_glow.nif"
 GLOW_ARMA_EDID = b"Arc_ARMA_RoboKittenGlow\0"
+PARTS = ("robokitten_thrust.nif",)   # extra part models in the body folder
 SHAPE = ["NiNode", "BSGeometry", "BSXFlags", "BSLightingShaderProperty", "NiIntegerExtraData", "SkinAttach",
          "BSSkin::Instance", "BSSkin::BoneData"]
 
@@ -40,7 +41,10 @@ def merge(body: bytes, glow: bytes) -> bytes:
     import nif_collision as nc
 
     dst, src = nc.NifFile(body), nc.NifFile(glow)
-    for nif in (dst, src):
+    # A fitted body may already carry the hidden equipment. Its original blocks stay first.
+    if [t for t, _ in dst.blocks[:len(SHAPE)]] != SHAPE or "RoboKitten_Glow" in dst.strings:
+        raise ValueError("Unexpected body layout or glow already merged")
+    for nif in (src,):
         if [t for t, _ in nif.blocks] != SHAPE:
             raise ValueError(f"unexpected block layout: {[t for t, _ in nif.blocks]}")
 
@@ -99,7 +103,9 @@ def main() -> int:
     out, done = [], []
     for name, blob in entries:
         key = name.lower().replace("\\", "/")
-        if key.startswith(BODY_DIR) and key.endswith(".nif") and key != GLOW_NIF and "_stealth" not in key:
+        # part models that live beside the body (the thrust cones, 2026-12-12) are not bodies: kitten_part_merge.py
+        if (key.startswith(BODY_DIR) and key.endswith(".nif") and key != GLOW_NIF and "_stealth" not in key
+                and not key.endswith(PARTS)):
             blob = merge(blob, glow)
             nif = nc.NifFile(blob)
             ids = {struct.unpack_from("<I", b, 4)[0] for t, b in nif.blocks if t == "NiIntegerExtraData"}

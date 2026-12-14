@@ -37,7 +37,7 @@ with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
     for f in folder.iterdir():
         if f.is_file() and f.name!='scSpaceShark_supports.glb':
             z.write(f,folder.name+'/'+f.name)
-    for f in ['shark_review.py','shark_maps.py','shark_test.py','shark_package.py','living_rig.py']:
+    for f in ['shark_review.py','shark_maps.py','shark_test.py','crew_deck.py','crew_layout.py','check_cabin.py','shark_package.py','living_rig.py']:
         z.write(HERE/f,folder.name+'/source/'+f)
 with zipfile.ZipFile(path) as z: assert z.testzip() is None
 print('validated',path.stat().st_size)

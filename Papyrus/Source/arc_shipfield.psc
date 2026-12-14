@@ -96,3 +96,62 @@ int Function ShipState() global
 	endif
 	return s
 EndFunction
+
+; Optional proof path for the hunter only. Do not change ownership or board
+; automatically when binding a ship the player already owns.
+Actor Function BindShark(SpaceshipReference vessel) global
+    If !vessel || !vessel.IsLanded() || !vessel.Is3DLoaded()
+        Return None
+    EndIf
+    Form base = Game.GetFormFromFile(0x804, "ArcaneConduit_LivingShips.esm")
+    Keyword species = Game.GetFormFromFile(0x800, "ArcaneConduit_LivingShips.esm") as Keyword
+    If !base || !species
+        Return None
+    EndIf
+    arc_livingshell existing = vessel.GetLinkedRef(species) as arc_livingshell
+    If existing && !existing.IsDeleted() && !existing.IsDead()
+        Return existing
+    EndIf
+    If vessel.GetDistance(Game.GetPlayer()) < 18.0
+        Return None
+    EndIf
+    arc_livingshell body = vessel.PlaceAtMe(base, 1, true, false, true, None, None, false) as arc_livingshell
+    If body && body.BindShip(vessel)
+        vessel.SetLinkedRef(body, species)
+        Return body
+    EndIf
+    If body
+        body.DisableNoWait()
+        body.Delete()
+    EndIf
+    Return None
+EndFunction
+
+Actor Function SpawnLivingShark() global
+    Form hunter = Game.GetFormFromFile(0x141, "MadScience_Biometal.esm")
+    If !hunter
+        Return None
+    EndIf
+    SpaceshipReference ship = SpawnAt(hunter, 70.0, true)
+    int attempts = 0
+    While ship && attempts < 60 && (!ship.Is3DLoaded() || !ship.IsLanded())
+        Utility.Wait(0.25)
+        attempts += 1
+    EndWhile
+    Return BindShark(ship)
+EndFunction
+
+; Commands 2 launch, 3 recall, 4 stow, 5 cockpit, 6/7 cabin perches.
+bool Function KittenMode(int command) global
+    SpaceshipReference ship = Game.GetPlayerHomeSpaceShip()
+    Keyword species = Game.GetFormFromFile(0x800, "ArcaneConduit_LivingShips.esm") as Keyword
+    If !ship || !species || command < 2 || command > 7
+        Return false
+    EndIf
+    arc_livingshell body = ship.GetLinkedRef(species) as arc_livingshell
+    If !body || !body.ActiveHull() || body.BoundShip() != ship || (command == 2 && ship.IsLanded())
+        Return false
+    EndIf
+    arc_livingpilot.Pulse(body, command)
+    Return true
+EndFunction

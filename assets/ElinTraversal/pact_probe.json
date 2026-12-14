@@ -1,0 +1,1130 @@
+{
+ "name": "Elin summon joint movement",
+ "description": "Fresh QASmoke only. No saves or loads. Check each body at four different times.",
+ "steps": [
+  {
+   "do": "mark"
+  },
+  {
+   "do": "console",
+   "command": "coc QASmoke",
+   "name": "Fresh QASmoke",
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait_world",
+   "settle": 7,
+   "timeout": 300,
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait",
+   "seconds": 8
+  },
+  {
+   "do": "console",
+   "name": "Place ElinStoneGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x804} 1 5 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinStoneGolem",
+   "tag": "ElinStoneGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x804",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneGolem 0",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneGolem 1",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneGolem 2",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneGolem 3",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinClayGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x808} 1 5 22"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinClayGolem",
+   "tag": "ElinClayGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x808",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinClayGolem 0",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinClayGolem 1",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinClayGolem 2",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinClayGolem 3",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinIronGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x80B} 1 5 45"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinIronGolem",
+   "tag": "ElinIronGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x80B",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinIronGolem 0",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinIronGolem 1",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinIronGolem 2",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinIronGolem 3",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinTreant",
+   "command": "player.placeatme {ElinSummons.esm:0x80E} 1 5 68"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinTreant",
+   "tag": "ElinTreant",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x80E",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinTreant 0",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinTreant 1",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinTreant 2",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinTreant 3",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinAnimatedConstruct",
+   "command": "player.placeatme {ElinSummons.esm:0x81A} 1 5 90"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinAnimatedConstruct",
+   "tag": "ElinAnimatedConstruct",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x81A",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinAnimatedConstruct 0",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinAnimatedConstruct 1",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinAnimatedConstruct 2",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinAnimatedConstruct 3",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinDeathKnight",
+   "command": "player.placeatme {ElinSummons.esm:0x81D} 1 5 112"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinDeathKnight",
+   "tag": "ElinDeathKnight",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x81D",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDeathKnight 0",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDeathKnight 1",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDeathKnight 2",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDeathKnight 3",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinSkeletonWarrior",
+   "command": "player.placeatme {ElinSummons.esm:0x820} 1 5 135"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinSkeletonWarrior",
+   "tag": "ElinSkeletonWarrior",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x820",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinSkeletonWarrior 0",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinSkeletonWarrior 1",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinSkeletonWarrior 2",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinSkeletonWarrior 3",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinCrystalSkeleton",
+   "command": "player.placeatme {ElinSummons.esm:0x823} 1 5 158"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinCrystalSkeleton",
+   "tag": "ElinCrystalSkeleton",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x823",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinCrystalSkeleton 0",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinCrystalSkeleton 1",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinCrystalSkeleton 2",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinCrystalSkeleton 3",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinGhoul",
+   "command": "player.placeatme {ElinSummons.esm:0x826} 1 5 180"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinGhoul",
+   "tag": "ElinGhoul",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x826",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinGhoul 0",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinGhoul 1",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinGhoul 2",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinGhoul 3",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinLesserDemon",
+   "command": "player.placeatme {ElinSummons.esm:0x829} 1 5 202"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinLesserDemon",
+   "tag": "ElinLesserDemon",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x829",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinLesserDemon 0",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinLesserDemon 1",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinLesserDemon 2",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinLesserDemon 3",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBoneGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x82C} 1 5 225"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBoneGolem",
+   "tag": "ElinBoneGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x82C",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneGolem 0",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneGolem 1",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneGolem 2",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneGolem 3",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBoneSpecterGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x82F} 1 5 248"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBoneSpecterGolem",
+   "tag": "ElinBoneSpecterGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x82F",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneSpecterGolem 0",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneSpecterGolem 1",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneSpecterGolem 2",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBoneSpecterGolem 3",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinDreamGuardian",
+   "command": "player.placeatme {ElinSummons.esm:0x832} 1 5 270"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinDreamGuardian",
+   "tag": "ElinDreamGuardian",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x832",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDreamGuardian 0",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDreamGuardian 1",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDreamGuardian 2",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinDreamGuardian 3",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinShadowWraith",
+   "command": "player.placeatme {ElinSummons.esm:0x835} 1 5 292"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinShadowWraith",
+   "tag": "ElinShadowWraith",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x835",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinShadowWraith 0",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinShadowWraith 1",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinShadowWraith 2",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinShadowWraith 3",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinStoneWraith",
+   "command": "player.placeatme {ElinSummons.esm:0x838} 1 5 315"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinStoneWraith",
+   "tag": "ElinStoneWraith",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x838",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneWraith 0",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneWraith 1",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneWraith 2",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinStoneWraith 3",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBloodThrall",
+   "command": "player.placeatme {ElinSummons.esm:0x83B} 1 5 338"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBloodThrall",
+   "tag": "ElinBloodThrall",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x83B",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBloodThrall 0",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBloodThrall 1",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBloodThrall 2",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose ElinBloodThrall 3",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  }
+ ],
+ "timeout": 540
+}

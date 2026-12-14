@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import struct
 import subprocess
@@ -35,6 +36,10 @@ import sfpaths  # noqa: E402
 sys.path.insert(0, str(HERE))
 
 VOICE_CLIPS = ("talk", "meow", "chirp", "trill", "purr", "hiss", "growl", "yowl", "yelp")
+# What a voice moves when it is laid over the body as an additive layer (kitten_graph.VOICE_TAGS). Measured on the
+# exported clips 2026-12-11: these turn 3-73 degrees; the tail (1-17 degrees, left to the tail's own layers) and
+# Spine_02 (under 4 degrees) are dropped.
+VOICE_BONES = ("Jaw", "Head", "Neck", "Ear_L", "Ear_R", "Eyelid_L", "Eyelid_R")
 # Additive layers (the .afx carries the Additive flag: without it the game plays them as full poses).
 # staged stem -> (export stem, QuadrupedC .afx to copy, tag prefix, bones whose tracks are kept).
 _NECK = ("Neck", "Head")
@@ -319,6 +324,7 @@ def build_glow_part(stage: Path, base, glow, glow_dds: str, lift: float = 0.0004
     if old_mat is None:
         return {"ok": False, "why": "the body model does not name its material"}
     part = Nif(part).with_material(old_mat, old_mat[: -len(f"{base.STEM}.mat")] + f"{GLOW_STEM}.mat")
+    part = _single_lod(part)   # the body's distance LODs stay on the body: the glow part draws its own mesh only
     (body_dir / f"{GLOW_STEM}.nif").write_bytes(part)
     mat_rel = base.MAT_REL.with_name(f"{GLOW_STEM}.mat")
     body_mat = json.loads((stage / base.MAT_REL).read_text(encoding="utf-8-sig"))
@@ -427,6 +433,39 @@ def use_authored_motions(qc, export_anims: Path) -> dict:
     import _robo_kitten_moves as moves
     qc.ATTACK_TIMING.update({k: v for k, v in moves.ATTACK_TIMING.items() if k in have})
     return {"used": used, "missing": sorted(missing)}
+
+
+
+def _additive_channels(rotation: list, last: int) -> dict:
+    """A track laid out like the game's additive clips: Scalar 1 and Translation 0 on frames 0 and last."""
+    return {"Scalar": [(0, (1.0,)), (last, (1.0,))], "Translation": [(0, (0.0, 0.0, 0.0)), (last, (0.0, 0.0, 0.0))],
+            "Rotation": rotation}
+
+def _single_lod(nif_blob: bytes) -> bytes:
+    """Keep only the first mesh entry of every BSGeometry (2026-12-12). The glow part starts as a copy of the
+    body's NIF; once the body carries distance LODs (_robo_kitten_lods.py) the copy would list the body's LOD
+    meshes too and draw the whole body in the glow material at a distance. Layout as _robo_kitten_lods.py
+    reads it: 132 header bytes, then 4 slots, each a 0 byte (empty) or 1 + 16 + path bytes."""
+    import nif_collision as nc
+
+    header, slots = 132, 4
+    nif = nc.NifFile(nif_blob)
+    changed = False
+    for i, (kind, blob) in enumerate(nif.blocks):
+        if kind != "BSGeometry":
+            continue
+        p, entries = header, []
+        for _ in range(slots):
+            if blob[p] == 0:
+                p += 1
+                continue
+            n = struct.unpack_from("<I", blob, p + 13)[0]
+            entries.append(bytes(blob[p:p + 17 + n]))
+            p += 17 + n
+        if len(entries) > 1:
+            nif.blocks[i] = (kind, bytes(blob[:header]) + entries[0] + b"\x00" * (slots - 1) + bytes(blob[p:]))
+            changed = True
+    return nif.encode() if changed else nif_blob
 
 
 def main() -> int:
@@ -567,6 +606,120 @@ def main() -> int:
             f"\t<flags>\n\t\t<flag>Additive</flag>\n\t</flags>\n</root>\n", encoding="utf-8")
         whisk.append(f"{tag} ({len(kept)} bones, {last + 1} frames)")
     print(f"whisker tell {', '.join(whisk) if whisk else 'no clips'}")
+
+    # The voice layer's clips (kitten_graph.VOICE_TAGS; 2026-12-11): additive, on the face bones only. The exported
+    # voice clips are full poses over the upright stance, so each kept bone's rotation is turned into its change
+    # since the clip's first frame, laid on the rig's rest rotation: frame 0 is then exactly the rest pose (mouth
+    # shut, lids open), whichever of "rest pose" or "first frame" the engine takes as an additive clip's zero. The
+    # flinch and look layers are keyed the same way (their frame 0 equals the exported rest pose).
+    # VoiceRest = the rest pose held: what the layer plays while the brain's voice value is 0.
+    # Rest rotations as the exporter writes them: the exported WhiskerRest clip keys every bone at the rest pose
+    # (the rig file's own bone rotations are NOT the same numbers: Head is 85 degrees off, measured 2026-12-11).
+    rest_src = export_anims / "whiskerrest.af"
+    rest_q = {}
+    if rest_src.is_file():
+        for name, _index, channels in gaits.read_clip(api, rig, rest_src)[1]:
+            if channels.get("Rotation"):
+                rest_q[name.decode() if isinstance(name, bytes) else name] = channels["Rotation"][0][1]
+    else:
+        print("voice layer  no whiskerrest.af in the export (the rest pose reference): layer not staged")
+
+    def mul(a, b):          # Hamilton product, (x, y, z, w)
+        ax, ay, az, aw = a
+        bx, by, bz, bw = b
+        return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+                aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+    def inv(a):
+        return (-a[0], -a[1], -a[2], a[3])
+
+    voiced, rest_tracks = [], None
+    for tag in (kitten_graph.VOICE_TAGS[1:] if rest_q else ()):
+        stem = tag[len("Voice"):].lower()
+        src = export_anims / f"{stem}.af"
+        if not src.is_file():
+            print(f"voice layer  {tag}: {src.name} is not in the export")
+            continue
+        dst = staged_anims / f"{tag.lower()}.af"
+        shutil.copy2(src, dst)
+        title, tracks, last = gaits.read_clip(api, rig, dst)
+        kept = []
+        for name, index, channels in tracks:
+            bone = name.decode() if isinstance(name, bytes) else name
+            rows = channels.get("Rotation")
+            if bone not in VOICE_BONES or not rows or bone not in rest_q:
+                continue
+            first = rows[0][1]
+            out = []
+            for frame, value in rows:
+                q = mul(rest_q[bone], mul(inv(first), value))
+                n = sum(v * v for v in q) ** 0.5
+                out.append((frame, tuple(v / n for v in q)))
+            # Every clip the game plays carries Scalar, Translation and Rotation on each track; the voice clips had
+            # Rotation only and never moved a bone in game (2026-12-11). Additive form as the flinch / whisker clips:
+            # scale 1 and no translation, keyed on the first and last frame.
+            if os.environ.get("KITTEN_VOICE_FULLPOSE") == "1":   # test: the exported full pose, its own scale / translation
+                kept.append((name, index, {**{k: channels[k] for k in ("Scalar", "Translation") if channels.get(k)}, "Rotation": rows}))
+            else:
+                kept.append((name, index, _additive_channels(out, last)))
+        gaits.write_clip(api, rig, dst, title, kept, last)
+        dst.with_suffix(".afx").write_text(
+            f"<root>\n\t<is_state>1</is_state>\n\t<tag>{tag}</tag>\n\t<filename>{tag}.af</filename>\n"
+            + (f"\t<flags>\n\t\t<flag>Additive</flag>\n\t</flags>\n" if os.environ.get("KITTEN_VOICE_FULLPOSE") != "1" else "")  # test switch 2026-12-11: no Additive flag
+            + "</root>\n", encoding="utf-8")
+        voiced.append(f"{tag} ({len(kept)} bones, {last + 1} frames)")
+        if rest_tracks is None:
+            rest_tracks = (title, [(name, index, _additive_channels([(f, rest_q[name.decode() if isinstance(name, bytes) else name])
+                                                                        for f in range(8)], 7)) for name, index, _ch in kept])
+    if rest_tracks is not None:
+        tag = kitten_graph.VOICE_TAGS[0]
+        dst = staged_anims / f"{tag.lower()}.af"
+        shutil.copy2(staged_anims / f"{kitten_graph.VOICE_TAGS[1].lower()}.af", dst)
+        gaits.write_clip(api, rig, dst, rest_tracks[0], rest_tracks[1], 7)
+        dst.with_suffix(".afx").write_text(
+            f"<root>\n\t<is_state>1</is_state>\n\t<tag>{tag}</tag>\n\t<filename>{tag}.af</filename>\n"
+            f"\t<flags>\n\t\t<flag>Additive</flag>\n\t</flags>\n</root>\n", encoding="utf-8")
+        voiced.insert(0, f"{tag} (8 frames)")
+    print(f"voice layer  {', '.join(voiced) if voiced else 'no clips'}")
+
+    # The tail-ready layer's clips (kitten_graph.TAIL_READY_TAGS; 2026-12-11): additive, Tail_01..04 only.
+    # TailReadyRest = the rest pose held (no change). TailReady = what must be added to the standing idle's tail
+    # carriage to get the rest arch back (the scorpion arch the tail aim table is measured from): per bone
+    # rest x inverse(idle carriage) x rest, so base x inverse(rest) x TailReady = rest when the base is the idle
+    # carriage. Other clips' carriage differs a little from the idle's; the arch then differs by that much.
+    tail_bones = ("Tail_01", "Tail_02", "Tail_03", "Tail_04")
+    idle = staged_anims / "idle.af"
+    if rest_q and idle.is_file() and all(b in rest_q for b in tail_bones):
+        title, tracks, _last = gaits.read_clip(api, rig, idle)
+        carried, index_of, raw_name = {}, {}, {}
+        for name, index, channels in tracks:
+            bone = name.decode() if isinstance(name, bytes) else name
+            if bone in tail_bones and channels.get("Rotation"):
+                carried[bone], index_of[bone], raw_name[bone] = channels["Rotation"][0][1], index, name
+        if len(carried) == len(tail_bones):
+            import math
+
+            def unit(q):
+                n = sum(v * v for v in q) ** 0.5
+                return tuple(v / n for v in q)
+
+            ready = {b: unit(mul(rest_q[b], mul(inv(carried[b]), rest_q[b]))) for b in tail_bones}
+            turn = {b: round(math.degrees(2 * math.acos(min(1.0, abs(sum(x * y for x, y in zip(rest_q[b], carried[b])))))), 1)
+                    for b in tail_bones}
+            for tag, pose in zip(kitten_graph.TAIL_READY_TAGS, (rest_q, ready)):
+                dst = staged_anims / f"{tag.lower()}.af"
+                shutil.copy2(idle, dst)
+                gaits.write_clip(api, rig, dst, title,
+                                 [(raw_name[b], index_of[b], {"Rotation": [(f, pose[b]) for f in range(8)]}) for b in tail_bones], 7)
+                dst.with_suffix(".afx").write_text(
+                    f"<root>\n\t<is_state>1</is_state>\n\t<tag>{tag}</tag>\n\t<filename>{tag}.af</filename>\n"
+                    f"\t<flags>\n\t\t<flag>Additive</flag>\n\t</flags>\n</root>\n", encoding="utf-8")
+            print(f"tail ready   {', '.join(kitten_graph.TAIL_READY_TAGS)} (4 bones, 8 frames); the idle carries the tail "
+                  f"{turn} degrees off the rest arch")
+        else:
+            print("tail ready   idle.af has no rotation tracks for the four tail bones: layer not staged")
+    else:
+        print("tail ready   no rest reference or no idle.af: layer not staged")
 
     # Every export leaves its own hash-named geometry in the job; stage only what the skin names.
     used = set()
@@ -774,6 +927,11 @@ def main() -> int:
         (body_dir / f"{new_stem}.nif").write_bytes(Nif(data).with_material(old, old[: -len(mat_file.name)] + f"{new_stem}.mat"))
         dark.append(new_stem)
     print(f"dark look    {len(dark)} no-glow twins for sneaking: {', '.join(dark) if dark else 'none (no glowing material)'}")
+
+    # Do this after generation of the glow-only mesh, stealth twins, and geometry pruning.
+    if (args.job / "gear").is_dir() or args.job.name in ("robo_kitten_v3b", "robo_kitten_v3o"):
+        from kitten_gear_art import stage_gear
+        stage_gear(args.job.resolve(), stage)
 
     files = [p for p in stage.rglob("*") if p.is_file()]
     print(f"staged       {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.1f} MB -> {stage}")

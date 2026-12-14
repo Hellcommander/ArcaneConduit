@@ -78,6 +78,15 @@ Function AssembleKitten(Actor akPlayer)
         Debug.Notification("This dock already has a kitten. Repair or recall it instead.")
         Return
     EndIf
+    ; Carrying a salvaged kitten core: rebuild that kitten (its parts, level, bond and memories) instead of a new one.
+    Form core = arc_robokitten.CoreForm()
+    If core && akPlayer.GetItemCount(core) > 0
+        Actor rebuilt = arc_robokitten.RebuildFromCore(akPlayer, Self)
+        If rebuilt
+            kKitten = rebuilt
+        EndIf
+        Return
+    EndIf
     String missing = ""
     missing += Need(akPlayer, Caelumite, 3, "Caelumite")
     missing += Need(akPlayer, Titanium, 4, "Titanium")
@@ -196,128 +205,9 @@ String Function MarkName(Int aiMark)
     Return "Mk I"
 EndFunction
 
-; Cost of raising aiSlot to aiMark: up to 3 (form, count, name) entries; unused entries have form 0.
-; Common metals early, rare and exotic ones and manufactured parts later, Caelumite for the core.
-Function FillCost(Int aiSlot, Int aiMark, Int[] ids, Int[] counts, String[] names)
-    If aiSlot == 0          ; Plating: the Ti-V frame, then tungsten and tantalum armour
-        If aiMark == 2
-            SetCost(ids, counts, names, 0, 0x0000556D, 4, "Titanium")
-            SetCost(ids, counts, names, 1, 0x0000558B, 2, "Vanadium")
-        ElseIf aiMark == 3
-            SetCost(ids, counts, names, 0, 0x0000556D, 6, "Titanium")
-            SetCost(ids, counts, names, 1, 0x0000556B, 3, "Tungsten")
-            SetCost(ids, counts, names, 2, 0x00246B6A, 1, "Adaptive Frame")
-        Else
-            SetCost(ids, counts, names, 0, 0x0000556D, 8, "Titanium")
-            SetCost(ids, counts, names, 1, 0x0000556F, 3, "Tantalum")
-            SetCost(ids, counts, names, 2, 0x00246B7C, 2, "Austenitic Manifold")
-        EndIf
-    ElseIf aiSlot == 1      ; Blades: claws and tail
-        If aiMark == 2
-            SetCost(ids, counts, names, 0, 0x0000556D, 3, "Titanium")
-            SetCost(ids, counts, names, 1, 0x0000556B, 2, "Tungsten")
-        ElseIf aiMark == 3
-            SetCost(ids, counts, names, 0, 0x0000556B, 4, "Tungsten")
-            SetCost(ids, counts, names, 1, 0x0000558B, 2, "Vanadium")
-            SetCost(ids, counts, names, 2, 0x00246B77, 1, "Isocentered Magnet")
-        Else
-            SetCost(ids, counts, names, 0, 0x0000556F, 4, "Tantalum")
-            SetCost(ids, counts, names, 1, 0x00246B69, 1, "Supercooled Magnet")
-            SetCost(ids, counts, names, 2, 0x000788D6, 1, "Caelumite")
-        EndIf
-    ElseIf aiSlot == 2      ; Servos: legs
-        If aiMark == 2
-            SetCost(ids, counts, names, 0, 0x00246B65, 2, "Zero Wire")
-            SetCost(ids, counts, names, 1, 0x00246B77, 1, "Isocentered Magnet")
-            SetCost(ids, counts, names, 2, 0x0000557D, 3, "Aluminum")
-        ElseIf aiMark == 3
-            SetCost(ids, counts, names, 0, 0x00246B69, 2, "Supercooled Magnet")
-            SetCost(ids, counts, names, 1, 0x00246B66, 2, "Zero-G Gimbal")
-        Else
-            SetCost(ids, counts, names, 0, 0x00246B73, 2, "Paramagnon Conductor")
-            SetCost(ids, counts, names, 1, 0x00246B5F, 1, "Microsecond Regulator")
-        EndIf
-    ElseIf aiSlot == 3      ; Optics
-        If aiMark == 2
-            SetCost(ids, counts, names, 0, 0x000057D9, 2, "Beryllium")
-            SetCost(ids, counts, names, 1, 0x00246B6F, 1, "Reactive Gauge")
-        ElseIf aiMark == 3
-            SetCost(ids, counts, names, 0, 0x00246B6D, 2, "Semimetal Wafer")
-            SetCost(ids, counts, names, 1, 0x00246B64, 1, "Comm Relay")
-        Else
-            SetCost(ids, counts, names, 0, 0x00203EB4, 2, "Indicite Wafer")
-            SetCost(ids, counts, names, 1, 0x00246B5F, 1, "Microsecond Regulator")
-        EndIf
-    Else                    ; Core: Caelumite
-        If aiMark == 2
-            SetCost(ids, counts, names, 0, 0x000788D6, 1, "Caelumite")
-            SetCost(ids, counts, names, 1, 0x00246B71, 1, "Positron Battery")
-        ElseIf aiMark == 3
-            SetCost(ids, counts, names, 0, 0x000788D6, 2, "Caelumite")
-            SetCost(ids, counts, names, 1, 0x00246B5C, 1, "Power Circuit")
-        Else
-            SetCost(ids, counts, names, 0, 0x000788D6, 3, "Caelumite")
-            SetCost(ids, counts, names, 1, 0x00203EAF, 1, "Tasine Superconductor")
-        EndIf
-    EndIf
-EndFunction
-
-Function SetCost(Int[] ids, Int[] counts, String[] names, Int i, Int aiForm, Int aiCount, String asName)
-    ids[i] = aiForm
-    counts[i] = aiCount
-    names[i] = asName
-EndFunction
-
+; Costs, gates and the upgrade itself live in arc_robokitten (PartCost / UpgradePart), shared with the dock panel.
 Function UpgradeSlot(Actor akPlayer, Int aiSlot)
-    Int mark = MarkOf(aiSlot)
-    If mark >= 4
-        Debug.Notification(SlotName(aiSlot) + " is already Mk IV.")
-        Return
-    EndIf
-    Int nextMark = mark + 1
-    ; Gates: scale with the game (player level), the top marks need the Robotics skill.
-    Int needLevel = 10
-    If nextMark == 3
-        needLevel = 25
-    ElseIf nextMark == 4
-        needLevel = 40
-    EndIf
-    Bool needSkill = nextMark >= 3
-    Perk robotics = Game.GetForm(RoboticsPerk) as Perk
-    If akPlayer.GetLevel() < needLevel || (needSkill && robotics && !akPlayer.HasPerk(robotics))
-        String req = "level " + needLevel
-        If needSkill
-            req += " and the Robotics skill"
-        EndIf
-        Debug.MessageBox(SlotName(aiSlot) + " " + MarkName(nextMark) + " needs " + req + ".")
-        Return
-    EndIf
-    Int[] ids = new Int[3]
-    Int[] counts = new Int[3]
-    String[] names = new String[3]
-    FillCost(aiSlot, nextMark, ids, counts, names)
-    String missing = ""
-    Int i = 0
-    While i < 3
-        If ids[i] != 0
-            missing += Need(akPlayer, ids[i], counts[i], names[i])
-        EndIf
-        i += 1
-    EndWhile
-    If missing != ""
-        Debug.MessageBox(SlotName(aiSlot) + " " + MarkName(nextMark) + " needs:" + missing)
-        Return
-    EndIf
-    i = 0
-    While i < 3
-        If ids[i] != 0
-            Take(akPlayer, ids[i], counts[i])
-        EndIf
-        i += 1
-    EndWhile
-    arc_robokitten.ApplyMarkStep(kKitten, aiSlot)
-    SetMarkOf(aiSlot, nextMark)
-    Debug.Notification("Kitten " + SlotName(aiSlot) + " upgraded to " + MarkName(nextMark) + ".")
+    arc_robokitten.UpgradePart(akPlayer, kKitten, aiSlot)
 EndFunction
 
 ; ---------------------------------------------------------------------------------------------

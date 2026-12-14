@@ -1,0 +1,7368 @@
+{
+ "name": "Elin summon companion",
+ "description": "Use a fresh test session with ElinSummons.esm enabled. Check the exact summon NPC and inspect cast screenshots.",
+ "vars": {
+  "cell": "QASmoke"
+ },
+ "on_fail": "continue",
+ "timeout": 1651.1999999999998,
+ "steps": [
+  {
+   "do": "mark"
+  },
+  {
+   "do": "console",
+   "name": "coc ${cell}",
+   "command": "coc ${cell}",
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait_world",
+   "name": "fresh game in ${cell}",
+   "timeout": 300,
+   "settle": 5,
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait",
+   "seconds": 15
+  },
+  {
+   "do": "close_menus",
+   "menus": [
+    "DataMenu",
+    "MessageBoxMenu",
+    "PauseMenu"
+   ],
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "god mode on",
+   "script": "Debug",
+   "fn": "SetGodMode",
+   "args": [
+    true
+   ],
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "bridge active",
+   "script": "arc_conduitbridge",
+   "fn": "IsPluginActive",
+   "expect": {
+    "equals": true
+   },
+   "abort_on_fail": true
+  },
+  {
+   "do": "call",
+   "name": "max essence",
+   "script": "arc_conduitbridge",
+   "fn": "GetMaxEssence",
+   "expect": {
+    "gt": 0
+   },
+   "save_as": "max_essence"
+  },
+  {
+   "do": "call",
+   "name": "form runes (934 in the INI)",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneCount",
+   "args": [
+    1
+   ],
+   "expect": {
+    "equals": 934
+   }
+  },
+  {
+   "do": "call",
+   "name": "element runes (7 in the INI)",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneCount",
+   "args": [
+    2
+   ],
+   "expect": {
+    "equals": 7
+   }
+  },
+  {
+   "do": "call",
+   "name": "modifier runes (50 in the INI)",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneCount",
+   "args": [
+    3
+   ],
+   "expect": {
+    "equals": 50
+   }
+  },
+  {
+   "do": "call",
+   "name": "trigger runes (48 in the INI)",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneCount",
+   "args": [
+    4
+   ],
+   "expect": {
+    "equals": 48
+   }
+  },
+  {
+   "do": "call",
+   "name": "grid width",
+   "script": "arc_conduitbridge",
+   "fn": "GetGridWidth",
+   "expect": {
+    "ge": 3
+   }
+  },
+  {
+   "do": "call",
+   "name": "grid height",
+   "script": "arc_conduitbridge",
+   "fn": "GetGridHeight",
+   "expect": {
+    "ge": 3
+   }
+  },
+  {
+   "do": "call",
+   "name": "conduit rank",
+   "script": "arc_conduitbridge",
+   "fn": "GetConduitRank",
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "conduit capacity",
+   "script": "arc_conduitbridge",
+   "fn": "GetCapacity",
+   "expect": {
+    "gt": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "give the Conduit",
+   "command": "player.additem {Arc_Weap_Conduit} 1"
+  },
+  {
+   "do": "console",
+   "name": "give fuse cells",
+   "command": "player.additem 002B558A 5000"
+  },
+  {
+   "do": "console",
+   "name": "equip the Conduit",
+   "command": "player.equipitem {Arc_Weap_Conduit}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "screenshot",
+   "name": "setup"
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Abyssal"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: rune [1:21] is 'Summon Shadow Wisp'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    21
+   ],
+   "expect": {
+    "equals": "Summon Shadow Wisp"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: place 'Summon Shadow Wisp' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    21
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Abyssal/Summon Shadow Wisp: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Abyssal_Summon_Shadow_Wisp"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Shadow Wisp: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonShadowWisp selects ElinShadowWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonShadowWisp -> Arc_NPC_ElinShadowWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Shadow Wisp: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Shadow Wisp: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Shadow Wisp: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: rune [1:22] is 'Summon Blood Servant'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    22
+   ],
+   "expect": {
+    "equals": "Summon Blood Servant"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: place 'Summon Blood Servant' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    22
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Abyssal/Summon Blood Servant: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Abyssal_Summon_Blood_Servant"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Blood Servant: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonBloodServant selects ElinBloodThrall",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonBloodServant -> Arc_NPC_ElinBloodThrall ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Abyssal/Summon Blood Servant: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Blood Servant: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Abyssal/Summon Blood Servant: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Bindings"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: rune [1:113] is 'Summon Familiar'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    113
+   ],
+   "expect": {
+    "equals": "Summon Familiar"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: place 'Summon Familiar' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    113
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Bindings/Summon Familiar: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Bindings_Summon_Familiar"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Familiar: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonFamiliar selects ElinFamiliar",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonFamiliar -> Arc_NPC_ElinFamiliar ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Familiar: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Familiar: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Familiar: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: rune [1:114] is 'Summon Lesser Demon'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    114
+   ],
+   "expect": {
+    "equals": "Summon Lesser Demon"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: place 'Summon Lesser Demon' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    114
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Bindings/Summon Lesser Demon: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Bindings_Summon_Lesser_Demon"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Lesser Demon: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonLesserDemon selects ElinLesserDemon",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonLesserDemon -> Arc_NPC_ElinLesserDemon ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Lesser Demon: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Lesser Demon: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Lesser Demon: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: rune [1:129] is 'Summon Elemental'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    129
+   ],
+   "expect": {
+    "equals": "Summon Elemental"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: place 'Summon Elemental' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    129
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Bindings/Summon Elemental: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Bindings_Summon_Elemental"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Elemental: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonElemental selects ElinFireElemental",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonElemental -> Arc_NPC_ElinFireElemental ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Bindings/Summon Elemental: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Elemental: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Bindings/Summon Elemental: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Celestial"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: rune [1:152] is 'Spirit Call'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    152
+   ],
+   "expect": {
+    "equals": "Spirit Call"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: place 'Spirit Call' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    152
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Celestial/Spirit Call: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Celestial_Spirit_Call"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Celestial/Spirit Call: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SpiritCall selects ElinEchoSpirit",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSpiritCall -> Arc_NPC_ElinEchoSpirit ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Celestial/Spirit Call: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Celestial/Spirit Call: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Celestial/Spirit Call: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Cryonics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: rune [1:235] is 'Scanner Drone'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    235
+   ],
+   "expect": {
+    "equals": "Scanner Drone"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: place 'Scanner Drone' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    235
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Cryonics/Scanner Drone: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Cryonics_Scanner_Drone"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Scanner Drone: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "ScannerDrone selects ElinScannerDrone",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinScannerDrone -> Arc_NPC_ElinScannerDrone ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Scanner Drone: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Scanner Drone: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Scanner Drone: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: rune [1:240] is 'Spirit Guide'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    240
+   ],
+   "expect": {
+    "equals": "Spirit Guide"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: place 'Spirit Guide' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    240
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Cryonics/Spirit Guide: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Cryonics_Spirit_Guide"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Spirit Guide: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SpiritGuide selects ElinSpiritGuide",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSpiritGuide -> Arc_NPC_ElinSpiritGuide ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Cryonics/Spirit Guide: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Spirit Guide: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Cryonics/Spirit Guide: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Entropy"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: rune [1:268] is 'Raise Skeleton'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    268
+   ],
+   "expect": {
+    "equals": "Raise Skeleton"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: place 'Raise Skeleton' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    268
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Raise Skeleton: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Raise_Skeleton"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Skeleton: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "RaiseSkeleton selects ElinSkeletonWarrior",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinRaiseSkeleton -> Arc_NPC_ElinSkeletonWarrior ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Skeleton: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Skeleton: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Skeleton: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: rune [1:269] is 'Summon Wraith'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    269
+   ],
+   "expect": {
+    "equals": "Summon Wraith"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: place 'Summon Wraith' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    269
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Summon Wraith: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Summon_Wraith"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Wraith: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonWraith selects ElinShadowWraith",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonWraith -> Arc_NPC_ElinShadowWraith ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Wraith: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Wraith: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Wraith: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: rune [1:270] is 'Animate Dead'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    270
+   ],
+   "expect": {
+    "equals": "Animate Dead"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: place 'Animate Dead' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    270
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Animate Dead: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Animate_Dead"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Animate Dead: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "AnimateDead selects ElinGhoul",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinAnimateDead -> Arc_NPC_ElinGhoul ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Animate Dead: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Animate Dead: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Animate Dead: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: rune [1:271] is 'Call Bone Golem'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    271
+   ],
+   "expect": {
+    "equals": "Call Bone Golem"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: place 'Call Bone Golem' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    271
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Call Bone Golem: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Call_Bone_Golem"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Call Bone Golem: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "CallBoneGolem selects ElinBoneGolem",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinCallBoneGolem -> Arc_NPC_ElinBoneGolem ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Call Bone Golem: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Call Bone Golem: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Call Bone Golem: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: rune [1:272] is 'Summon Death Knight'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    272
+   ],
+   "expect": {
+    "equals": "Summon Death Knight"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: place 'Summon Death Knight' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    272
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Summon Death Knight: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Summon_Death_Knight"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Death Knight: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonDeathKnight selects ElinDeathKnight",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonDeathKnight -> Arc_NPC_ElinDeathKnight ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Summon Death Knight: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Death Knight: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Summon Death Knight: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: rune [1:293] is 'Raise Ghoul'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    293
+   ],
+   "expect": {
+    "equals": "Raise Ghoul"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: place 'Raise Ghoul' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    293
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Raise Ghoul: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Raise_Ghoul"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Ghoul: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "RaiseGhoul selects ElinGhoul",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinRaiseGhoul -> Arc_NPC_ElinGhoul ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Raise Ghoul: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Ghoul: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Raise Ghoul: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: rune [1:294] is 'Bind Wraith'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    294
+   ],
+   "expect": {
+    "equals": "Bind Wraith"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: place 'Bind Wraith' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    294
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Entropy/Bind Wraith: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Entropy_Bind_Wraith"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Bind Wraith: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "BindWraith selects ElinShadowWraith",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinBindWraith -> Arc_NPC_ElinShadowWraith ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Entropy/Bind Wraith: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Bind Wraith: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Entropy/Bind Wraith: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Phasics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: rune [1:546] is 'Stone Wraith'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    546
+   ],
+   "expect": {
+    "equals": "Stone Wraith"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: place 'Stone Wraith' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    546
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Phasics/Stone Wraith: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Phasics_Stone_Wraith"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Stone Wraith: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "StoneWraith selects ElinStoneWraith",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinStoneWraith -> Arc_NPC_ElinStoneWraith ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Stone Wraith: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Stone Wraith: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Stone Wraith: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: rune [1:548] is 'Crystal Skeleton'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    548
+   ],
+   "expect": {
+    "equals": "Crystal Skeleton"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: place 'Crystal Skeleton' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    548
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Phasics/Crystal Skeleton: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Phasics_Crystal_Skeleton"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Crystal Skeleton: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "CrystalSkeleton selects ElinCrystalSkeleton",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinCrystalSkeleton -> Arc_NPC_ElinCrystalSkeleton ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Crystal Skeleton: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Crystal Skeleton: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Crystal Skeleton: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: rune [1:549] is 'Bone Specter Golem'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    549
+   ],
+   "expect": {
+    "equals": "Bone Specter Golem"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: place 'Bone Specter Golem' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    549
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Phasics/Bone Specter Golem: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Phasics_Bone_Specter_Golem"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Bone Specter Golem: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "BoneSpecterGolem selects ElinBoneSpecterGolem",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinBoneSpecterGolem -> Arc_NPC_ElinBoneSpecterGolem ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Bone Specter Golem: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Bone Specter Golem: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Bone Specter Golem: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: rune [1:568] is 'Dream Guardian'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    568
+   ],
+   "expect": {
+    "equals": "Dream Guardian"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: place 'Dream Guardian' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    568
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Phasics/Dream Guardian: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Phasics_Dream_Guardian"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Dream Guardian: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "DreamGuardian selects ElinDreamGuardian",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinDreamGuardian -> Arc_NPC_ElinDreamGuardian ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Phasics/Dream Guardian: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Dream Guardian: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Phasics/Dream Guardian: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Photonics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: rune [1:602] is 'Summon Prismatic Wisp'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    602
+   ],
+   "expect": {
+    "equals": "Summon Prismatic Wisp"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: place 'Summon Prismatic Wisp' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    602
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Photonics/Summon Prismatic Wisp: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Photonics_Summon_Prismatic_Wisp"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Summon Prismatic Wisp: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonPrismaticWisp selects ElinPrismaticWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonPrismaticWisp -> Arc_NPC_ElinPrismaticWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Summon Prismatic Wisp: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Summon Prismatic Wisp: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Summon Prismatic Wisp: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: rune [1:618] is 'Wisp Scout'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    618
+   ],
+   "expect": {
+    "equals": "Wisp Scout"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: place 'Wisp Scout' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    618
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Photonics/Wisp Scout: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Photonics_Wisp_Scout"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Wisp Scout: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "WispScout selects ElinScoutWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinWispScout -> Arc_NPC_ElinScoutWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Wisp Scout: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Wisp Scout: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Wisp Scout: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: rune [1:623] is 'Elite Wisp Scout'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    623
+   ],
+   "expect": {
+    "equals": "Elite Wisp Scout"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: place 'Elite Wisp Scout' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    623
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Photonics/Elite Wisp Scout: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Photonics_Elite_Wisp_Scout"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Elite Wisp Scout: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "EliteWispScout selects ElinEliteScoutWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinEliteWispScout -> Arc_NPC_ElinEliteScoutWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Photonics/Elite Wisp Scout: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Elite Wisp Scout: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Photonics/Elite Wisp Scout: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Pyrolysis"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: rune [1:661] is 'Call Drake'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    661
+   ],
+   "expect": {
+    "equals": "Call Drake"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: place 'Call Drake' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    661
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Pyrolysis/Call Drake: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Pyrolysis_Call_Drake"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Call Drake: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "CallDrake selects ElinEmberDrake",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinCallDrake -> Arc_NPC_ElinEmberDrake ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Call Drake: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Call Drake: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Call Drake: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: rune [1:676] is 'Summon Fire Wisp'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    676
+   ],
+   "expect": {
+    "equals": "Summon Fire Wisp"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: place 'Summon Fire Wisp' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    676
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Pyrolysis/Summon Fire Wisp: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Pyrolysis_Summon_Fire_Wisp"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Summon Fire Wisp: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonFireWisp selects ElinFireWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonFireWisp -> Arc_NPC_ElinFireWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Pyrolysis/Summon Fire Wisp: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Summon Fire Wisp: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Pyrolysis/Summon Fire Wisp: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Synthetics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: rune [1:735] is 'Skeleton Warrior'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    735
+   ],
+   "expect": {
+    "equals": "Skeleton Warrior"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: place 'Skeleton Warrior' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    735
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Skeleton Warrior: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Skeleton_Warrior"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Skeleton Warrior: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SkeletonWarrior selects ElinSkeletonWarrior",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSkeletonWarrior -> Arc_NPC_ElinSkeletonWarrior ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Skeleton Warrior: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Skeleton Warrior: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Skeleton Warrior: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: rune [1:736] is 'Blood Thrall'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    736
+   ],
+   "expect": {
+    "equals": "Blood Thrall"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: place 'Blood Thrall' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    736
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Blood Thrall: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Blood_Thrall"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Blood Thrall: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "BloodThrall selects ElinBloodThrall",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinBloodThrall -> Arc_NPC_ElinBloodThrall ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Blood Thrall: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Blood Thrall: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Blood Thrall: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: rune [1:737] is 'Shadow Wraith'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    737
+   ],
+   "expect": {
+    "equals": "Shadow Wraith"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: place 'Shadow Wraith' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    737
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Shadow Wraith: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Shadow_Wraith"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Shadow Wraith: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "ShadowWraith selects ElinShadowWraith",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinShadowWraith -> Arc_NPC_ElinShadowWraith ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Shadow Wraith: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Shadow Wraith: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Shadow Wraith: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: rune [1:742] is 'Holographic Decoy'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    742
+   ],
+   "expect": {
+    "equals": "Holographic Decoy"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: place 'Holographic Decoy' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    742
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Holographic Decoy: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Holographic_Decoy"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Holographic Decoy: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "HolographicDecoy selects ElinHolographicDecoy",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinHolographicDecoy -> Arc_NPC_ElinHolographicDecoy ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Holographic Decoy: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Holographic Decoy: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Holographic Decoy: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: rune [1:744] is 'Summon Skeleton'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    744
+   ],
+   "expect": {
+    "equals": "Summon Skeleton"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: place 'Summon Skeleton' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    744
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Summon Skeleton: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Summon_Skeleton"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Summon Skeleton: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonSkeleton selects ElinSkeletonWarrior",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonSkeleton -> Arc_NPC_ElinSkeletonWarrior ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Summon Skeleton: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Summon Skeleton: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Summon Skeleton: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: rune [1:748] is 'Animated Construct'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    748
+   ],
+   "expect": {
+    "equals": "Animated Construct"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: place 'Animated Construct' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    748
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Synthetics/Animated Construct: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Synthetics_Animated_Construct"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Animated Construct: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "AnimatedConstruct selects ElinAnimatedConstruct",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinAnimatedConstruct -> Arc_NPC_ElinAnimatedConstruct ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Synthetics/Animated Construct: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Animated Construct: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Synthetics/Animated Construct: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Vitalics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: rune [1:802] is 'Summon Wolf'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    802
+   ],
+   "expect": {
+    "equals": "Summon Wolf"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: place 'Summon Wolf' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    802
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Vitalics/Summon Wolf: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Vitalics_Summon_Wolf"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Wolf: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonWolf selects ElinSilverWolf",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonWolf -> Arc_NPC_ElinSilverWolf ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Wolf: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Wolf: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Wolf: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: rune [1:803] is 'Summon Bear'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    803
+   ],
+   "expect": {
+    "equals": "Summon Bear"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: place 'Summon Bear' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    803
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Vitalics/Summon Bear: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Vitalics_Summon_Bear"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Bear: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonBear selects ElinGrizzlyBear",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonBear -> Arc_NPC_ElinGrizzlyBear ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Vitalics/Summon Bear: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Bear: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Vitalics/Summon Bear: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "note",
+   "text": "spell_system: school Voltaics"
+  },
+  {
+   "do": "delete",
+   "name": "remove the old target",
+   "ref": "target",
+   "optional": true
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (x)",
+   "command": "player.setpos x -3.0"
+  },
+  {
+   "do": "console",
+   "name": "stand at the centre (y)",
+   "command": "player.setpos y 3.0"
+  },
+  {
+   "do": "console",
+   "name": "spawn a target",
+   "command": "player.placeatme 00054327 1"
+  },
+  {
+   "do": "console",
+   "name": "step back south",
+   "command": "player.setpos y -4.0"
+  },
+  {
+   "do": "console",
+   "name": "face the target",
+   "command": "player.setangle z 0"
+  },
+  {
+   "do": "console",
+   "name": "look level",
+   "command": "player.setangle x 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "tag",
+   "name": "find the target",
+   "tag": "target",
+   "nearest_actor": true,
+   "radius": 15
+  },
+  {
+   "do": "av",
+   "name": "target: health",
+   "ref": "target",
+   "av": "Health",
+   "set": 100000.0
+  },
+  {
+   "do": "av",
+   "name": "target: passive",
+   "ref": "target",
+   "av": "Aggression",
+   "set": 0,
+   "optional": true
+  },
+  {
+   "do": "av",
+   "name": "player: health",
+   "ref": "player",
+   "av": "Health",
+   "set": 100000.0,
+   "optional": true
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "mark"
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: clear grid",
+   "script": "arc_conduitbridge",
+   "fn": "ClearGrid"
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: rune [1:917] is 'Summon Storm Wisp'",
+   "script": "arc_conduitbridge",
+   "fn": "GetRuneName",
+   "args": [
+    1,
+    917
+   ],
+   "expect": {
+    "equals": "Summon Storm Wisp"
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: place 'Summon Storm Wisp' at 2,0",
+   "script": "arc_conduitbridge",
+   "fn": "SetCell",
+   "args": [
+    2,
+    0,
+    1,
+    917
+   ],
+   "expect": {
+    "equals": true
+   }
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: grid compiles",
+   "script": "arc_conduitbridge",
+   "fn": "IsGridValid",
+   "expect": {
+    "equals": true
+   },
+   "optional": false
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: description",
+   "script": "arc_conduitbridge",
+   "fn": "GetLoadoutDescription",
+   "expect": {
+    "not_empty": true
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: cost",
+   "script": "arc_conduitbridge",
+   "fn": "GetCastCost",
+   "expect": {
+    "ge": 0
+   },
+   "optional": true
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: essence full",
+   "script": "arc_conduitbridge",
+   "fn": "RefillEssence"
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: heat vented",
+   "script": "arc_conduitbridge",
+   "fn": "VentHeat"
+  },
+  {
+   "do": "console",
+   "name": "form Voltaics/Summon Storm Wisp: trigger pull (one fuse cell spent)",
+   "command": "player.removeitem 002B558A 1"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "screenshot",
+   "name": "cast_form_Voltaics_Summon_Storm_Wisp"
+  },
+  {
+   "do": "wait",
+   "seconds": 5.8
+  },
+  {
+   "do": "expect_log",
+   "name": "form Voltaics/Summon Storm Wisp: cast went out",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. (cast|fused) '",
+   "within": 0.3,
+   "optional": true
+  },
+  {
+   "do": "expect_log",
+   "name": "SummonStormWisp selects ElinStormWisp",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Arc_Spell_ElinSummonStormWisp -> Arc_NPC_ElinStormWisp ticket [1-9][0-9]*",
+   "within": 2.0
+  },
+  {
+   "do": "call",
+   "name": "form Voltaics/Summon Storm Wisp: essence was spent",
+   "script": "arc_conduitbridge",
+   "fn": "GetEssence",
+   "expect": {
+    "lt": "${max_essence}"
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "form Voltaics/Summon Storm Wisp: no dispatch warning",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": "Spells. .*(dispatch failed|no module claims|could not be resolved|failed to dispatch)",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "expect_log",
+   "name": "form Voltaics/Summon Storm Wisp: no new error lines",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.3
+  },
+  {
+   "do": "probe",
+   "name": "player still in the world",
+   "ref": "player",
+   "expect": {
+    "found": true
+   }
+  },
+  {
+   "do": "screenshot",
+   "name": "end"
+  }
+ ]
+}

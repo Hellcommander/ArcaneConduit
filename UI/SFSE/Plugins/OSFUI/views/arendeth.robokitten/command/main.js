@@ -15,6 +15,7 @@
 // Siphon (energy leech): contact only. Tail shot while the kitten climbs / rides a hostile plugs its tail in and drains
 // shields (other mods' shield values) and machine power (EMP) into the kitten; its claws are charged meanwhile.
 // 36 Supercharge (release / hold back the stored charge), 37 Hold power (toggle: store every drained point).
+// 38 Check the noise (STEALTH): scouts the place where it last heard a hostile it has not seen.
 "use strict";
 
 const TREE = [
@@ -23,7 +24,7 @@ const TREE = [
   { label: "ENGAGE", sub: "fight", items: [
     { label: "Attack target", code: 2 }, { label: "Distract target", code: 3 }, { label: "Free to engage", code: 7 } ] },
   { label: "STEALTH", sub: "unseen", items: [
-    { label: "Stay hidden", code: 8 }, { label: "Scout ahead", code: 9 }, { label: "Snatch item", code: 10 },
+    { label: "Stay hidden", code: 8 }, { label: "Scout ahead", code: 9 }, { label: "Check the noise", code: 38 }, { label: "Snatch item", code: 10 },
     { label: "Silent hunt", code: 11 }, { label: "Mission log", code: 12 }, { label: "Ride shoulder", code: 15 },
     { label: "Ride that creature", code: 29 } ] },
   { label: "TAIL", sub: "weapon", items: [

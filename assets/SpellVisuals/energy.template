@@ -1,0 +1,452 @@
+{
+  "Filename": "MATERIALS\\ArcaneConduit\\conduit_v3_energy.mat",
+  "Import": [
+    "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+  ],
+  "Objects": [
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "conduit_v3_energy"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:4E2B5D09:0005DD03:A7CE75E1"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayerID"
+        },
+        {
+          "Data": {
+            "AdaptiveEmittance": "true",
+            "EmissiveClipThreshold": "0.30",
+            "EnableAdaptiveLimits": "false",
+            "Enabled": "true",
+            "ExposureOffset": "0",
+            "FirstBlenderIndex": "BLEND_LAYER_0",
+            "FirstBlenderMode": "Lerp",
+            "FirstLayerIndex": "MATERIAL_LAYER_0",
+            "FirstLayerMaskIndex": "None",
+            "FirstLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "0.16",
+                    "y": "0.45",
+                    "z": "1.00"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            },
+            "LuminousEmittance": "12",
+            "MaxOffsetEmittance": "1",
+            "MinOffsetEmittance": "0",
+            "SecondBlenderIndex": "BLEND_LAYER_1",
+            "SecondBlenderMode": "Lerp",
+            "SecondLayerActive": "false",
+            "SecondLayerIndex": "MATERIAL_LAYER_1",
+            "SecondLayerMaskIndex": "None",
+            "SecondLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "1",
+                    "y": "1",
+                    "z": "1"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            },
+            "ThirdLayerActive": "false",
+            "ThirdLayerIndex": "MATERIAL_LAYER_2",
+            "ThirdLayerMaskIndex": "None",
+            "ThirdLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "1",
+                    "y": "1",
+                    "z": "1"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            }
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayeredEmissivityComponent",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "Route": "Effect"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::ShaderRouteComponent"
+        },
+        {
+          "Data": {
+            "FileName": "1LayerEffectGlass"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::ShaderModelComponent"
+        },
+        {
+          "Data": {
+            "BackLightingEnable": "true",
+            "BackLightingTintColor": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1.000000",
+                    "x": "0.550000",
+                    "y": "0.450000",
+                    "z": "1.000000"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color"
+            },
+            "BacklightingScale": "0.900000",
+            "BacklightingSharpness": "24.000000",
+            "FalloffStartAngle": "0.500000",
+            "FalloffStartOpacity": "0.480000",
+            "FalloffStopAngle": "70.000000",
+            "FalloffStopOpacity": "0.950000",
+            "Frosting": "false",
+            "FrostingBlurBias": "-2.000000",
+            "FrostingUnblurredBackgroundAlphaBlend": "0.999000",
+            "IsGlass": "true",
+            "MaterialOverallAlpha": "0.600000",
+            "ReceiveDirectionalShadows": "true",
+            "ReceiveNonDirectionalShadows": "true",
+            "UseFallOff": "true"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::EffectSettingsComponent"
+        },
+        {
+          "Data": {
+            "SpecularOpacityOverride": "1.000000"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::OpacityComponent"
+        },
+        {
+          "Data": {
+            "FalloffStartAngles": {
+              "Data": [
+                "0.800000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStartOpacities": {
+              "Data": [
+                "60.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStopAngles": {
+              "Data": [
+                "70.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStopOpacities": {
+              "Data": [
+                "95.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            }
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayeredEdgeFalloffComponent"
+        }
+      ],
+      "Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "conduit_v3_Layer1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:392C6D9F:0005DD03:A7CE75E1"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MaterialID"
+        },
+        {
+          "Data": {
+            "ID": "res:D7220CB3:0005DD03:A7CE75E1"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::UVStreamID"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "<this>",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:4E2B5D09:0005DD03:A7CE75E1",
+      "Parent": "res:F316D5F5:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "conduit_v3_Material1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:A0253C25:0005DD03:A7CE75E1"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::TextureSetID",
+          "Version": 3
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:4E2B5D09:0005DD03:A7CE75E1",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:392C6D9F:0005DD03:A7CE75E1",
+      "Parent": "res:F316D64C:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "conduit_v3_TextureSet1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "DisableMipBiasHint": "true"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MipBiasSetting"
+        },
+        {
+          "Data": {
+            "Enabled": "false"
+          },
+          "Index": 2,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "Enabled": "true",
+            "Color": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "0",
+                    "y": "0",
+                    "z": "0"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            }
+          },
+          "Index": 4,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "Enabled": "false"
+          },
+          "Index": 19,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\conduit_v3_color.dds"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\conduit_v3_normal.dds"
+          },
+          "Index": 1,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\conduit_v3_rough.dds"
+          },
+          "Index": 3,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\conduit_v3_opacity_energy.dds"
+          },
+          "Index": 2,
+          "Type": "BSMaterial::MRTextureFile"
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\conduit_v3_opacity_energy.dds"
+          },
+          "Index": 19,
+          "Type": "BSMaterial::MRTextureFile"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:392C6D9F:0005DD03:A7CE75E1",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:A0253C25:0005DD03:A7CE75E1",
+      "Parent": "res:F316D666:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "conduit_v3_UVStream1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:4E2B5D09:0005DD03:A7CE75E1",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:D7220CB3:0005DD03:A7CE75E1",
+      "Parent": "res:20150940:0005A709:A487E721"
+    }
+  ],
+  "Summary": {
+    "Layer1": {
+      "Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat",
+      "Textures": {
+        "Albedo": {
+          "File": "Data\\Textures\\ArcaneConduit\\conduit_v3_color.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "Metalness": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "UseReplacement": true
+        },
+        "Normal": {
+          "File": "Data\\Textures\\ArcaneConduit\\conduit_v3_normal.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "Opacity": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "UseReplacement": true
+        },
+        "Roughness": {
+          "File": "Data\\Textures\\ArcaneConduit\\conduit_v3_rough.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "SecondaryOpacity": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "UseReplacement": true
+        }
+      },
+      "UseVertexColorAsTint": false
+    }
+  },
+  "Version": 1
+}

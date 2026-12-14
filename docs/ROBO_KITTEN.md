@@ -1569,3 +1569,45 @@ for a visibility test only. The claws are never engine-equipped.
   wheel. Numbers no longer tick while it is open. Not yet checked in game.
 - **Packed item:** kitten_packed_merge.py leaves the ALCH graph component out unless KITTEN_PACKED_ANIMATED=1, as the
   plugin builder does; the plugin passes the PluginForge audit again (it blocked the equipment install).
+
+### Kitten core and self-repair (2026-12-12)
+
+User: "when the robo kitten dies it should drop its module that is used to rebuild it with its saved data / bonds etc
+intact"; chosen: the powered-down wreck stays and its core can be salvaged out of it; any Kitten Dock rebuilds from a
+core for parts. And: "if dropped to at least 20% health the robo kitten will flee from hostiles and hide somewhere where
+it starts a repair process that repairs it to 40% over time"; "how fast this can repair depends on reserves and drains
+those reserves if any exist by x".
+
+- **Wreck menu.** Using a powered-down kitten (RoboKitten.cpp ActivateSink -> DrainWreckUse on the main tick) calls
+  `arc_robokitten.WreckMenu`: MESG `Arc_MESG_KittenWreck` FE000849 = Repair here (the usual Titanium repair, in place) /
+  Salvage the core / Leave.
+- **Salvage.** `SalvageCore` copies the kitten's own state onto the player: the 5 part marks (as for a packed kitten),
+  the 9 growth values 0x817-0x81F (XP, level, bond, last pet, kills, worlds, missions, finds, days-together start),
+  `Arc_DAV_KittenTailOwned` / `TailKind`; writes marks, XP and bond to the DLL's Unity file (so a core carried into the
+  Unity comes back as a travel shell); deletes the wreck; gives MISC `Arc_Misc_KittenCore` FE000848. Refused while the
+  player already carries a core or a travel shell (one kitten at a time). Name (prefs file) and fitted gear (player
+  ledger) are kept anyway.
+- **Rebuild.** A dock's Assemble with a core in the inventory calls `RebuildFromCore`: 4 Titanium + 1 per mark above
+  Mk I, 2 Vanadium, 3 Aluminum, 1 Zero Wire (no Caelumite: the core is that part); places the kitten at the dock,
+  re-applies the marks step by step, experience through AddXP (level bonuses back), the other growth values and the
+  tail as they were; clears the player's copies and the Unity file.
+- **Self-repair.** Decide rung `SelfRepairDecide` (Mode `kSelfRepair` = 26), ahead of missions; not while docked,
+  riding or mounted. At 20 % health or less: a hostile within 8 m -> `SeekCover` from it (no cover: run 8 m away), asked
+  again at most every 3 s; once hidden (or nothing near) it heals every decide step toward 40 %: fast while the tail
+  reserve lasts (`fSelfRepairFast` 0.04 of full health per second), paying `fSelfRepairReserveCost` 2.0 reserve per 1 %
+  healed, slow with an empty reserve (`fSelfRepairSlow` 0.005/s). INI [RoboKitten] in ArcaneConduit.ini. Heal via
+  `arc_robokitten.SelfRepairHeal`.
+- Records: `ArcaneConduit/tools/kitten_core_records.py` (additive by EditorID, set `Build/RoboKitten-Core`).
+- **Bot-tested 2026-12-12** (scenario `kitten_core`, 35/35): hurt to 15 % -> repaired to 40 % in 11.7 s, reserve 100 ->
+  50; Mk III + 200 XP, knocked down, core salvaged, rebuilt at the dock with Mk III, befriended. Not tested: the wreck
+  menu by hand (player activation), hiding from a real hostile, XP / bond / tail carry-over values.
+- **Hold holds (2026-12-13).** User: "the kitten was running its failsafe movement while on hold", "it was moving and
+  rubberbanding during the test". The Hold order only switched the follow package off, so the default package list walked
+  the kitten 3-10 m around (the brain logged moving false / steering false the whole time). Now `HoldPin` restrains it
+  (`arc_robokitten.HoldPlace` -> SetRestrained) while it holds with no hostile near; any other order, a fight or
+  self-repair frees it; the first decide step after a load sends the real state (a kitten saved while held is freed).
+  Bot `kitten_hold` 26/26: position unchanged for 13 s on Hold, "hold: free to move" on Follow.
+- **Open Paw Guards (2026-12-12).** The user's OpenGuard zip (procedural open ceramic RKG_09, Blender source in the zip,
+  build.py / pack.py for ArcaneConduit/art/kitten_guard) was installed into the kitten BA2s, not as the zip's loose MO2
+  mod (our loose NIF/DDS do not load): 8 body NIFs (only the RKG_09 blocks differ), the guard .mesh, new gear atlas.
+  Seen in game as rings around the lower legs (bot `kitten_guard_look`).

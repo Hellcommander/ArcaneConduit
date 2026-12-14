@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRCC • Field guide</title>
+<style>
+body{margin:4vw auto;padding:0 4vw;max-width:950px;background:#111925;color:#e9dfc6;font:16px system-ui}h1{font:2.3rem Georgia;margin:.3em 0}small{color:#8cd5c6;letter-spacing:.14em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(277px,1fr));gap:26px;margin-top:22px}label{display:block;color:#d4c9b5;font-size:14px}button,select{font:inherit;color:#fff;background:#25344a;border:1px solid #43536a;border-radius:6px;padding:.55em;margin:.4em 0}select{width:100%}button{cursor:pointer;padding:9px 15px}button:hover,button.active{background:#427775}canvas{display:block;width:100%;background:radial-gradient(#314353,#16202e);border-radius:12px;image-rendering:pixelated}#dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#dirs button{margin:0}p{color:#aabaca;line-height:1.55}input{width:100%;accent-color:#86d4c2}
+</style>
+<small>CUSTOM RACE CLASS CREATOR</small><h1>Creature field guide</h1>
+<nav id="picks" aria-label="New creature models"></nav>
+<section><div><canvas width="384" height="384" id="stage"></canvas><p id="info"></p></div>
+<div><label>Creature<select id="actor"></select></label><label>Movement<select id="clip"><option>Walk</option><option>Attack</option><option>Cast</option><option>Hit</option><option>Rest</option></select></label>
+<div id="dirs"></div><label>Spell<select id="spell"><option value="">No effect</option></select></label>
+<button id="play">Pause</button> <button id="turn">Rotate</button> <button id="size">Native size</button><input type="range" id="frame" min="0" max="3" value="0" aria-label="Frame">
+</div></section>
+<script>
+const catalog=ACTORS, effects=EFFECTS, $=id=>document.getElementById(id), ctx=$('stage').getContext('2d');
+const model=new Image, fx=new Image, names=['S','W','E','N','SE','SW','NE','NW'],order=[3,6,2,4,0,5,1,7];
+let dir=4,start=performance.now(),paused=false,rot=false,last=start;
+for(const [key,v] of Object.entries(catalog)) $('actor').add(new Option(key.replace('Elin','').replace('-objs-',' • '),key));
+for(const [key,v] of Object.entries(effects)) $('spell').add(new Option(v.label+' · '+v.style,key));
+function face(j){dir=j;for(const b of $('dirs').children)b.classList.toggle('active',b.textContent===names[j])}
+for(const j of [7,3,6,1,-1,2,5,0,4]){const b=document.createElement('button');b.textContent=j<0?'•':names[j];b.disabled=j<0;b.onclick=()=>{face(j);rot=false};$('dirs').appendChild(b)}
+$('actor').onchange=()=>{const v=catalog[$('actor').value];model.src=v.folder+'/Paperdolls/Eight/'+v.key+'.png';$('info').textContent=v.folder+' / '+v.key;start=performance.now()};
+$('spell').onchange=()=>{if($('spell').value)fx.src='Overlay/Texture/'+$('spell').value+'.png';start=performance.now()};
+$('size').onclick=()=>$('size').classList.toggle('active');
+$('turn').onclick=()=>{rot=!rot;last=performance.now()};
+function pause(b){paused=b;$('play').textContent=b?'Play':'Pause'}
+$('play').onclick=()=>{pause(!paused);start=performance.now()};
+$('frame').oninput=()=>pause(true);
+for(const [tag,title] of [['orc-warrior','Orc warrior'],['ent-cold','Frost ent'],['ent-fire','Fire ent']]){
+ const b=document.createElement('button');
+ b.textContent=title;
+ b.onclick=()=>{ $('actor').value=Object.keys(catalog).find(k=>k.startsWith(tag+'-objs'));$('actor').onchange() };
+ $('picks').appendChild(b);
+}
+$('picks').firstElementChild.click();face(4);
+function draw(now){
+ const [col,n,rate]=[[0,4,10],[4,4,14],[8,4,10],[12,2,12],[14,1,1]][$('clip').selectedIndex],t=(now-start)/1000;
+ if(rot&&!paused&&now-last>700){face(order[(order.indexOf(dir)+1)%8]);last=now}
+ $('turn').classList.toggle('active',rot);$('frame').max=n-1;
+ if(!paused)$('frame').value=Math.floor(t*rate)%n;
+ const f=Number($('frame').value),w=model.naturalWidth/15;
+ ctx.clearRect(0,0,384,384);ctx.imageSmoothingEnabled=false;
+ if(model.complete&&w){
+   const h=model.naturalHeight/8,scale=$('size').classList.contains('active')?100/catalog[$('actor').value].ppu:Math.min(4,384/Math.max(w,h));
+   ctx.drawImage(model,w*(col+f),h*dir,w,h,(384-w*scale)/2,384-h*scale,w*scale,h*scale);
+ }
+ if($('spell').value&&fx.complete&&fx.naturalWidth)ctx.drawImage(fx,64*(paused?Math.floor(f*7/Math.max(1,n-1)):Math.floor(t*8/.7)%8),0,64,64,32,54,320,320);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw)
+</script></html>

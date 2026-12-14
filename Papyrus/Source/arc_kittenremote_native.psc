@@ -37,3 +37,34 @@ Function ReportSpotUse(Actor akKitten, ObjectReference akSpot, Bool abOk) Global
 Actor Function DockKitten() Global Native
 ObjectReference Function DockOf(Actor akKitten) Global Native
 String Function DockStatus() Global Native
+; Test entries for the ModBot scenarios kitten_voice / kitten_tail_ready. TestVoice: the nearest kitten plays voice
+; 1 talk, 2 meow, 3 chirp, 4 trill, 5 purr, 6 hiss, 7 growl, 8 yowl, 9 yelp (face clip and its sound), whatever the
+; mute rules say. TestTailReady: it raises its tail into the ready arch for afSeconds.
+Function TestVoice(Int aiVoice) Global Native
+Function TestTailReady(Float afSeconds) Global Native
+; Equipment (arc_kittengear.psc, 2026-12-11). FormByEditorID: any form by EditorID (vanilla mods are named, the gear
+; records get whatever ids are free). GearBegin / GearAdd (a fitted object mod) / GearAddEffect (a Mod Assembly effect
+; id "<OMOD EditorID>#<index>") / GearAddHull sum what the kit gives the kitten, WEAKENED (KittenGear/mods.txt);
+; GearGet reads a total (0 hull, 1 armor, 2 energy, 3 EM, 4 speed, 5 carry, 6 claw, 7 claw rate, 8 bleed/s,
+; 9 elemental, 10 unaware, 11 noise, 12 dock charging, 13 self-repair, 14 silent pads, 15 stored charge cap);
+; GearCommit hands the totals to the brain for that kitten. GearModText / GearTotalText: what one mod / the whole kit
+; gives on the kitten, as text. The dock's choices: GearFamilyCount / GearFamilyName / GearOptionCount /
+; GearOptionField (0 EditorID, 1 name, 2 level, 3 research project EditorID, 4 cost, 5 item bone; family -1 = the
+; item) and the cost rows GearCostCount / GearCostForm / GearCostAmount / GearCostName.
+Form Function FormByEditorID(String asEditorID) Global Native
+Function GearBegin() Global Native
+Function GearAdd(Form akMod) Global Native
+Function GearAddEffect(String asEffect) Global Native
+Function GearAddHull(Float afAmount) Global Native
+Float Function GearGet(Int aiStat) Global Native
+Function GearCommit(Actor akKitten) Global Native
+String Function GearModText(Form akMod) Global Native
+String Function GearTotalText() Global Native
+Int Function GearFamilyCount(Int aiSlot) Global Native
+String Function GearFamilyName(Int aiSlot, Int aiFamily) Global Native
+Int Function GearOptionCount(Int aiSlot, Int aiFamily) Global Native
+String Function GearOptionField(Int aiSlot, Int aiFamily, Int aiIndex, Int aiField) Global Native
+Int Function GearCostCount(Int aiSlot, Int aiFamily, Int aiIndex) Global Native
+Form Function GearCostForm(Int aiSlot, Int aiFamily, Int aiIndex, Int aiK) Global Native
+Int Function GearCostAmount(Int aiSlot, Int aiFamily, Int aiIndex, Int aiK) Global Native
+String Function GearCostName(Int aiSlot, Int aiFamily, Int aiIndex, Int aiK) Global Native

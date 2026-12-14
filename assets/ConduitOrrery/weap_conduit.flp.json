@@ -1,0 +1,17 @@
+{
+  "comment": "Arcane Conduit loom. Mesh nodes named Conduit_* (and FLP_* aliases) absorb spell energy. Combination of mat/absorb/expand/compress is how the gun changes uniquely during fire — ember swells rails, voltaic spins rods, cryo compresses the focus. Overlay documents the combo; live drive is ConduitVisuals matching those needles. Do not MorphTo the player (that would swell MAG liners).",
+  "mat": "metal",
+  "absorb": "plasma,mist,ember,prismatic_solvent,slush,gel,iron,tar,oil,ice,blood",
+  "nodes": {
+    "Conduit_MaterialStrip": { "role": "material_tint", "tags": "expand=0.16;mat=metal;absorb=ember,plasma,mist,slush,gel,iron,tar,prismatic_solvent,oil,ice,blood" },
+    "Conduit_Lattice": { "role": "grid_stub", "tags": "expand=0.12;absorb=plasma,mist,ember,prismatic_solvent" },
+    "Conduit_Weave": { "role": "module", "tags": "expand=0.08;absorb=plasma,mist,prismatic_solvent" },
+    "Conduit_Grip": { "role": "grip", "tags": "expand=0.07;absorb=plasma,mist" },
+    "Conduit_GripTap": { "role": "aether_draw", "tags": "expand=0.10;absorb=plasma,mist,ember" },
+    "Conduit_Cell": { "role": "essence", "tags": "expand=0.11;absorb=plasma,ember,mist,prismatic_solvent" },
+    "Conduit_Mag": { "role": "cassette", "tags": "expand=0.05;absorb=ember,plasma,mist,slush,gel" },
+    "FLP_MaterialStrip": { "role": "material_tint", "note": "alias if the NIF node kept the FLP_ name" },
+    "FLP_HexLattice": { "role": "grid_stub" },
+    "FLP_AetherGrip": { "role": "grip" }
+  }
+}

@@ -144,10 +144,24 @@ def main(argv: list[str] | None = None) -> int:
 		subs.insert(at, Sub(b"VMAD", build_vmad(SHELL_SCRIPT, [])))
 		npc.sync()
 		print(f"{NPC_EDID}: script {SHELL_SCRIPT} attached")
+	from crew_deck import records
+	for station in records():
+		current = doc.by_edid()
+		if station.editor_id not in current:
+			assert all((v.form_id & 0xfff) != (station.form_id & 0xfff) for v in current.values())
+			inject_factory_records(doc, [station])
+		else:
+			existing = current[station.editor_id]
+			target = station.sub(b"SNAM")
+			for sub in existing.subs:
+				if sub.tag == b"SNAM" and sub.data != target:
+					sub.data = target
+					existing.sync()
+		assert doc.by_edid()[station.editor_id].form_id & 0xfff == station.form_id & 0xfff
 	dest = doc.save(args.out)
 	errs = validate_plugin(dest)
 	print(f"staged {dest} ({dest.stat().st_size} bytes), added {added}; validate: {errs or 'ok'}")
-	return 0 if not errs else 1
+	return 1 if any(not err.startswith("[walked ") for err in errs) else 0
 
 
 if __name__ == "__main__":

@@ -72,17 +72,31 @@ Function PushDock() Global
         i += 1
     EndWhile
     extra += "|" + arc_robokitten.RepairCost(k) + "|" + Game.GetPlayer().GetItemCount(Game.GetForm(0x0000556D)) + "|" + hasDock
+    ; dockParts = five rows, one per part (arc_robokitten.PartRow): mark, next mark, gate, cost, affordable.
+    String[] parts = new String[5]
+    i = 0
+    While i < 5
+        parts[i] = arc_robokitten.PartRow(Game.GetPlayer(), k, i)
+        i += 1
+    EndWhile
+    OSFUI.SetViewStrings("arendeth.robokitten", "dockParts", parts)
     OSFUI.SetViewString("arendeth.robokitten", "dockExtra", extra)
     OSFUI.SetViewString("arendeth.robokitten", "dockStatus", row)
 EndFunction
 
-Function OnDockAction(String asAction) Global
+Function OnDockAction(String asAction, String[] asArgs = None) Global
     If asAction == "dockRefresh"
         PushDock()
     ElseIf asAction == "dockRepair"
         Actor k = arc_kittenremote_native.DockKitten()
         If k
             arc_robokitten.Repair(Game.GetPlayer(), k, arc_kittenremote_native.DockOf(k))
+        EndIf
+        PushDock()
+    ElseIf asAction == "dockUpgrade"
+        Actor k = arc_kittenremote_native.DockKitten()
+        If k && asArgs && asArgs.Length > 0
+            arc_robokitten.UpgradePart(Game.GetPlayer(), k, asArgs[0] as Int)
         EndIf
         PushDock()
     ElseIf asAction == "dockSend"
@@ -93,6 +107,9 @@ Function OnDockAction(String asAction) Global
         PushDock()
     ElseIf asAction == "dockMenu"
         OSFUI.Close("arendeth.robokitten/dock")
+        ; 2026-12-11 (user: after "Pack it for travel" the player started running by itself): the panel captured input;
+        ; let the game take keys back before the message box opens, so no key press is split between the two menus.
+        Utility.Wait(0.25)
         Actor k = arc_kittenremote_native.DockKitten()
         arc_kittendock dock = None
         If k
@@ -103,7 +120,25 @@ Function OnDockAction(String asAction) Global
         EndIf
     ElseIf asAction == "dockClose"
         OSFUI.Close("arendeth.robokitten/dock")
+    ElseIf asAction == "gearShow"
+        arc_kittengear.PushGear(arc_kittenremote_native.DockKitten())
+    ElseIf asAction == "gearMake" || asAction == "gearFit" || asAction == "gearClear" || asAction == "gearTune"
+        ; Equipment block (arc_kittengear, 2026-12-11): its rows are sent on gearShow and after each change only,
+        ; not with the twice-a-second refresh.
+        arc_kittengear.OnAction(asAction, asArgs)
+        PushDock()
     EndIf
+EndFunction
+
+; Bot test entry (ModBot cannot pass a string array): the panel's Upgrade button for one slot.
+Bool Function TestUpgrade(Int aiSlot) Global
+    Actor k = arc_kittenremote_native.DockKitten()
+    If !k
+        Return false
+    EndIf
+    Bool ok = arc_robokitten.UpgradePart(Game.GetPlayer(), k, aiSlot)
+    PushDock()
+    Return ok
 EndFunction
 
 Function OnUIAction(String asAction, String[] asArgs) Global
@@ -123,6 +158,6 @@ Function OnUIAction(String asAction, String[] asArgs) Global
         OSFUI.Close("arendeth.robokitten/command")
         OpenDock()
     Else
-        OnDockAction(asAction)
+        OnDockAction(asAction, asArgs)
     EndIf
 EndFunction

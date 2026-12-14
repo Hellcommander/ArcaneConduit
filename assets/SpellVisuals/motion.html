@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcane Conduit · Particle motion</title>
+<style>
+*{box-sizing:border-box}body{background:#080e19;color:#edf6ff;font:15px system-ui;margin:4vh auto;padding:0 4vw;max-width:1240px}
+h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;margin:12px 0}
+small{color:#76e7dc;font-weight:700;letter-spacing:.14em}p,output{color:#a1b5cf}
+section{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
+select,button,input{accent-color:#64dfce;color:inherit;background:#142239;border:1px solid #314765;border-radius:7px;padding:10px;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover{background:#24465b}canvas{width:100%;display:block;border-radius:14px;border:1px solid #334258}
+#seek{flex:1;min-width:140px}label{white-space:nowrap}#spell{flex:1;min-width:190px}
+</style>
+<small>ARCANE CONDUIT &nbsp; / &nbsp; PARTICLE MOTION</small>
+<h1 id="title"></h1>
+<section><select id="school" aria-label="School"></select><select id="spell" aria-label="Spell"></select><button id="next">Next spell →</button></section>
+<canvas width="1200" height="560" id="view"></canvas>
+<section><button id="play">Pause</button><button id="reset">Replay</button><input type="range" id="seek" min="0" max="5" value="0" step=".01" aria-label="Preview time"><output id="time"></output></section>
+<section><label><input type="checkbox" id="cast" checked> Cast cue</label><label><input type="checkbox" id="burst" checked> Opening burst</label><label><input type="checkbox" id="body" checked> Sustained effect</label><label>View <input id="angle" type="range" min="-180" max="180" value="22"></label><label>Zoom <input id="zoom" type="range" min="34" max="240" value="165"></label></section>
+<p id="details"></p><p>Motion study from the packed PSFX files. For spells with a world effect, the preview places it at the same origin 0.4 seconds after the cast and ends it after 3 seconds. Actual placement and timing depend on gameplay. Sprites and projection are approximations. Starfield supplies the final shading, world geometry and gameplay timing.</p>
+<script>
+const data=/*DATA*/{}, el=id=>document.getElementById(id), c=el('view').getContext('2d'),sp=el('spell'),sc=el('school');
+const keys=Object.keys(data).sort((a,b)=>data[a].name.localeCompare(data[b].name));
+let t=0,prev=0,running=true,particles=[];
+sc.add(new Option('All schools',''));for(const s of [...new Set(keys.map(k=>data[k].school))].sort())sc.add(new Option(s,s));
+function list(){sp.length=0;for(const k of keys)if(!sc.value||sc.value===data[k].school)sp.add(new Option(data[k].name+' · '+k,k))}
+function setup(){
+ const d=data[sp.value];t=0;
+ el('burst').disabled=el('body').disabled=d.layers.length===1;
+ el('seek').max=d.layers.length===1?1.2:5;particles=[];el('title').textContent=d.name;
+ el('details').textContent=d.school+'  /  '+d.theme+'  ·  '+d.layers.map(e=>(e.cast?'Cast ':e.loop?'Sustain ':'Burst ')+e.rate.toFixed(1)+'/s, cap '+e.cap).join('  ·  ');
+ let state=d.seed;const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ for(const e of d.layers){
+  for(let i=0;i/e.rate<(e.loop?3:e.duration);i++)particles.push({e,born:i/e.rate+(e.cast?0:.4),life:e.life[0]+rand()*(e.life[1]-e.life[0]),v:e.lo.map((x,j)=>x+rand()*(e.hi[j]-x))})
+ }
+}
+function draw(now){
+ if(prev&&running)t=(t+Math.min(.05,(now-prev)/1000))%Number(el('seek').max);prev=now;
+ el('seek').value=t;el('time').textContent=t.toFixed(2)+' s';
+ const a=Number(el('angle').value)*Math.PI/180,scale=Number(el('zoom').value),si=Math.sin(a),co=Math.cos(a);
+ const project=([x,y,z])=>[600+scale*(x*co-y*si),356-scale*(z*.89+(x*si+y*co)*.45)];
+ c.globalCompositeOperation='source-over';c.fillStyle='#0c1627';c.fillRect(0,0,1200,560);
+ c.strokeStyle='#1d2c42';c.lineWidth=1;
+ for(let k=-12;k<=12;k++)for(let axis=0;axis<2;axis++){c.beginPath();for(let j of [-13,13])c.lineTo(...project(axis?[j,k,0]:[k,j,0]));c.stroke()}
+ c.font='20px system-ui';c.fillStyle='#96b8d9';c.fillText(t<.4?'01    CAST':data[sp.value].layers.length===1?'02    FADE':t<.64?'02    OPENING':t<3.4?'03    SUSTAIN':'04    FADE',30,44);
+ c.globalCompositeOperation='lighter';
+ for(const {e,born,life,v} of particles){
+  const age=t-born,f=age/life;if(f<0||f>=1||!el(e.cast?'cast':e.loop?'body':'burst').checked)continue;
+  const point=s=>project(v.map((u,j)=>e.offset[j]+u*(s+e.lead)+.5*e.gravity[j]*s*s));
+  const [x,y]=point(age),[px,py]=point(age-.04),rgba=e.start.map((u,j)=>u+(e.end[j]-u)*f);
+  c.save();c.translate(x,y);c.rotate(Math.atan2(y-py,x-px));c.scale(e.stretch?1.9:1,1);
+  const r=Math.max(3,e.size*scale),g=c.createRadialGradient(0,0,0,0,0,r);
+  for(const [pos,k] of [[0,1],[.45,.45],[1,0]])g.addColorStop(pos,'rgba('+rgba.slice(0,3).join(',')+','+rgba[3]/255*k+')');
+  c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()
+ }
+ requestAnimationFrame(draw)
+}
+function run(value){running=value;el('play').textContent=value?'Pause':'Play'}
+sc.onchange=()=>{list();setup()};sp.onchange=setup;el('next').onclick=()=>{sp.selectedIndex=(sp.selectedIndex+1)%sp.length;setup()};
+el('play').onclick=()=>run(!running);el('reset').onclick=()=>{t=0;run(true)};el('seek').oninput=e=>{run(false);t=Number(e.target.value)};
+list();sp.value='WaterSplash';setup();requestAnimationFrame(draw)
+</script>

@@ -149,20 +149,42 @@ def build_materials(stage: Path, like_mat: Path) -> list[str]:
     return sorted(p.name for p in out.glob("*.mat") if p.stem in ("PodShell", "PodCushion", "KittenDock_Lens"))
 
 
-def with_collision(nif_bytes: bytes) -> tuple[bytes, str]:
+def scale_dock_mesh(blob: bytes, scale: float) -> bytes:
+    """The pod was fitted to the 0.95 m kitten (kitten_gaits.WORLD_SCALE 2.8). For another body size the same
+    model is shrunk the way kitten_size.py shrinks the body: the .mesh position scale and the meshlet bounds."""
+    import kitten_size
+
+    held = kitten_size.S
+    kitten_size.S = scale
+    try:
+        return kitten_size.scale_mesh(blob)[0]
+    finally:
+        kitten_size.S = held
+
+
+def with_collision(nif_bytes: bytes, scale: float = 1.0) -> tuple[bytes, str]:
     import numpy as np
 
     import nif_collision as nc
 
     nif = nc.NifFile(nif_bytes)
     nc.strip(nif)
-    ring = [(BASE_RADII[0] * math.cos(2 * math.pi * i / 20), BASE_RADII[1] * math.sin(2 * math.pi * i / 20)) for i in range(20)]
-    points = np.array([(x, y, z) for z in (0.0, PAD_HEIGHT) for x, y in ring], dtype=np.float64)
+    if scale != 1.0:
+        for i, (kind, body) in enumerate(list(nif.blocks)):
+            if kind == "NiNode":
+                node = nc.Node.parse(body)
+                mid = bytearray(node.middle)
+                struct.pack_into("<3f", mid, 8, *(v * scale for v in struct.unpack_from("<3f", mid, 8)))
+                node.middle = bytes(mid)
+                nif.blocks[i] = (kind, node.encode())
+    radii, pad = (BASE_RADII[0] * scale, BASE_RADII[1] * scale), PAD_HEIGHT * scale
+    ring = [(radii[0] * math.cos(2 * math.pi * i / 20), radii[1] * math.sin(2 * math.pi * i / 20)) for i in range(20)]
+    points = np.array([(x, y, z) for z in (0.0, pad) for x, y in ring], dtype=np.float64)
     hull = nc.hull_faces(points)
     if hull is None:
         raise RuntimeError("no hull for the pedestal")
     nc.attach(nif, [nc.convex_body_blob(*hull)])
-    return nif.encode(), f"1 body, {2 * BASE_RADII[0]:.2f} x {2 * BASE_RADII[1]:.2f} x {PAD_HEIGHT:.2f} m"
+    return nif.encode(), f"1 body, {2 * radii[0]:.2f} x {2 * radii[1]:.2f} x {pad:.2f} m"
 
 
 def patch_plugin(path: Path) -> str:
@@ -195,6 +217,8 @@ def main() -> int:
     ap.add_argument("--base", type=Path, required=True, help="a packed set: the folder that holds Mod/")
     ap.add_argument("--root", type=Path, default=sfpaths.GAME_ROOT / "Build" / "RoboKitten-Dock")
     ap.add_argument("--fit", type=Path, default=JOB / "fit")
+    ap.add_argument("--scale", type=float, default=1.0,
+                    help="pod size relative to the fit (made for body size 2.8): body size / 2.8, e.g. 0.357 for the 0.34 m kitten")
     args = ap.parse_args()
     base, root, fit = args.base.resolve() / "Mod", args.root.resolve(), args.fit.resolve()
     data, main_stage = sfpaths.DATA.resolve(), (sfpaths.GAME_ROOT / "Build" / "Data").resolve()
@@ -220,7 +244,7 @@ def main() -> int:
     body_mat = next(p for p in mod.rglob("*.mat") if p.name.lower() == "robokitten_body.mat")
     print(f"materials    {', '.join(build_materials(mod, body_mat))}")
 
-    nif, note = with_collision(nif_src.read_bytes())
+    nif, note = with_collision(nif_src.read_bytes(), args.scale)
     keys = sorted({m.decode().replace("\\", "/") for m in re.findall(rb"[0-9a-f]{20}\\[0-9a-f]{20}", nif)})
     meshes = {}
     for key in keys:
@@ -228,7 +252,7 @@ def main() -> int:
         if not src.is_file():
             print(f"the model names geometries/{key}.mesh, which the export does not have", file=sys.stderr)
             return 1
-        meshes[f"geometries/{key}.mesh"] = src.read_bytes()
+        meshes[f"geometries/{key}.mesh"] = src.read_bytes() if args.scale == 1.0 else scale_dock_mesh(src.read_bytes(), args.scale)
     print(f"model        {len(nif):,} bytes, {len(meshes)} meshes ({sum(map(len, meshes.values())) / 1e6:.1f} MB); collision {note}")
 
     arc = mod / ARCHIVE
@@ -238,8 +262,8 @@ def main() -> int:
     entries = [(k, v) for k, v in entries if k.lower().replace("\\", "/") != nif_rel]
     entries.append((nif_rel, nif))
     for rel, blob in meshes.items():
-        if rel not in have:
-            entries.append((rel, blob))
+        entries = [(k, v) for k, v in entries if k.lower().replace("\\", "/") != rel]
+        entries.append((rel, blob))
         (mod / rel).parent.mkdir(parents=True, exist_ok=True)
         (mod / rel).write_bytes(blob)                       # loose too, as the body's meshes are
     ba2_pack.write(entries, arc)

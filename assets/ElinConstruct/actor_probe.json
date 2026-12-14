@@ -1,0 +1,1125 @@
+{
+ "name": "Elin summon body probes",
+ "description": "Fresh QASmoke only. Resolve the plugin by name and inspect 3D twice for each actor. No save or load.",
+ "steps": [
+  {
+   "do": "mark"
+  },
+  {
+   "do": "console",
+   "command": "coc QASmoke",
+   "name": "Fresh QASmoke session",
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait_world",
+   "name": "Wait for world",
+   "settle": 7,
+   "timeout": 300,
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait",
+   "seconds": 10
+  },
+  {
+   "do": "console",
+   "name": "Place ElinStoneGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x804} 1 5 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinStoneGolem",
+   "tag": "ElinStoneGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x804",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinStoneGolem",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinClayGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x808} 1 5 12"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinClayGolem",
+   "tag": "ElinClayGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x808",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinClayGolem",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinIronGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x80B} 1 5 23"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinIronGolem",
+   "tag": "ElinIronGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x80B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinIronGolem",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinTreant",
+   "command": "player.placeatme {ElinSummons.esm:0x80E} 1 5 35"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinTreant",
+   "tag": "ElinTreant",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x80E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinTreant",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinAnimatedConstruct",
+   "command": "player.placeatme {ElinSummons.esm:0x81A} 1 5 46"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinAnimatedConstruct",
+   "tag": "ElinAnimatedConstruct",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x81A",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinAnimatedConstruct",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinDeathKnight",
+   "command": "player.placeatme {ElinSummons.esm:0x81D} 1 5 58"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinDeathKnight",
+   "tag": "ElinDeathKnight",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x81D",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinDeathKnight",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinSkeletonWarrior",
+   "command": "player.placeatme {ElinSummons.esm:0x820} 1 5 70"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinSkeletonWarrior",
+   "tag": "ElinSkeletonWarrior",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x820",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinSkeletonWarrior",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinCrystalSkeleton",
+   "command": "player.placeatme {ElinSummons.esm:0x823} 1 5 81"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinCrystalSkeleton",
+   "tag": "ElinCrystalSkeleton",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x823",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinCrystalSkeleton",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinGhoul",
+   "command": "player.placeatme {ElinSummons.esm:0x826} 1 5 93"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinGhoul",
+   "tag": "ElinGhoul",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x826",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinGhoul",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinLesserDemon",
+   "command": "player.placeatme {ElinSummons.esm:0x829} 1 5 105"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinLesserDemon",
+   "tag": "ElinLesserDemon",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x829",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinLesserDemon",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBoneGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x82C} 1 5 116"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBoneGolem",
+   "tag": "ElinBoneGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x82C",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinBoneGolem",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBoneSpecterGolem",
+   "command": "player.placeatme {ElinSummons.esm:0x82F} 1 5 128"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBoneSpecterGolem",
+   "tag": "ElinBoneSpecterGolem",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x82F",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinBoneSpecterGolem",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinDreamGuardian",
+   "command": "player.placeatme {ElinSummons.esm:0x832} 1 5 139"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinDreamGuardian",
+   "tag": "ElinDreamGuardian",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x832",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinDreamGuardian",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinShadowWraith",
+   "command": "player.placeatme {ElinSummons.esm:0x835} 1 5 151"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinShadowWraith",
+   "tag": "ElinShadowWraith",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x835",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinShadowWraith",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinStoneWraith",
+   "command": "player.placeatme {ElinSummons.esm:0x838} 1 5 163"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinStoneWraith",
+   "tag": "ElinStoneWraith",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x838",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinStoneWraith",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinBloodThrall",
+   "command": "player.placeatme {ElinSummons.esm:0x83B} 1 5 174"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinBloodThrall",
+   "tag": "ElinBloodThrall",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x83B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinBloodThrall",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinFireElemental",
+   "command": "player.placeatme {ElinSummons.esm:0x83E} 1 5 186"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinFireElemental",
+   "tag": "ElinFireElemental",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x83E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinFireElemental",
+   "ref": "ElinFireElemental",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinSpiritGuide",
+   "command": "player.placeatme {ElinSummons.esm:0x841} 1 5 197"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinSpiritGuide",
+   "tag": "ElinSpiritGuide",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x841",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinSpiritGuide",
+   "ref": "ElinSpiritGuide",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinEchoSpirit",
+   "command": "player.placeatme {ElinSummons.esm:0x844} 1 5 209"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinEchoSpirit",
+   "tag": "ElinEchoSpirit",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x844",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinEchoSpirit",
+   "ref": "ElinEchoSpirit",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinHolographicDecoy",
+   "command": "player.placeatme {ElinSummons.esm:0x877} 1 5 221"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinHolographicDecoy",
+   "tag": "ElinHolographicDecoy",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x877",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinHolographicDecoy",
+   "ref": "ElinHolographicDecoy",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinFireWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x862} 1 5 232"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinFireWisp",
+   "tag": "ElinFireWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x862",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinFireWisp",
+   "ref": "ElinFireWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinStormWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x865} 1 5 244"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinStormWisp",
+   "tag": "ElinStormWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x865",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinStormWisp",
+   "ref": "ElinStormWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinShadowWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x868} 1 5 255"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinShadowWisp",
+   "tag": "ElinShadowWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x868",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinShadowWisp",
+   "ref": "ElinShadowWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinPrismaticWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x86B} 1 5 267"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinPrismaticWisp",
+   "tag": "ElinPrismaticWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x86B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinPrismaticWisp",
+   "ref": "ElinPrismaticWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinScoutWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x86E} 1 5 279"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinScoutWisp",
+   "tag": "ElinScoutWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x86E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinScoutWisp",
+   "ref": "ElinScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinEliteScoutWisp",
+   "command": "player.placeatme {ElinSummons.esm:0x871} 1 5 290"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinEliteScoutWisp",
+   "tag": "ElinEliteScoutWisp",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x871",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinEliteScoutWisp",
+   "ref": "ElinEliteScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinScannerDrone",
+   "command": "player.placeatme {ElinSummons.esm:0x874} 1 5 302"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinScannerDrone",
+   "tag": "ElinScannerDrone",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x874",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinScannerDrone",
+   "ref": "ElinScannerDrone",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinFamiliar",
+   "command": "player.placeatme {ElinSummons.esm:0x87A} 1 5 314"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinFamiliar",
+   "tag": "ElinFamiliar",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x87A",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinFamiliar",
+   "ref": "ElinFamiliar",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinSilverWolf",
+   "command": "player.placeatme {ElinSummons.esm:0x87F} 1 5 325"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinSilverWolf",
+   "tag": "ElinSilverWolf",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x87F",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinSilverWolf",
+   "ref": "ElinSilverWolf",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinGrizzlyBear",
+   "command": "player.placeatme {ElinSummons.esm:0x882} 1 5 337"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinGrizzlyBear",
+   "tag": "ElinGrizzlyBear",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x882",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinGrizzlyBear",
+   "ref": "ElinGrizzlyBear",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place ElinEmberDrake",
+   "command": "player.placeatme {ElinSummons.esm:0x885} 1 5 348"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify ElinEmberDrake",
+   "tag": "ElinEmberDrake",
+   "nearest_actor": true,
+   "base": "ElinSummons.esm:0x885",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check ElinEmberDrake",
+   "ref": "ElinEmberDrake",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinStoneGolem",
+   "ref": "ElinStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinClayGolem",
+   "ref": "ElinClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinIronGolem",
+   "ref": "ElinIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinTreant",
+   "ref": "ElinTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinAnimatedConstruct",
+   "ref": "ElinAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinDeathKnight",
+   "ref": "ElinDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinSkeletonWarrior",
+   "ref": "ElinSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinCrystalSkeleton",
+   "ref": "ElinCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinGhoul",
+   "ref": "ElinGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinLesserDemon",
+   "ref": "ElinLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinBoneGolem",
+   "ref": "ElinBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinBoneSpecterGolem",
+   "ref": "ElinBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinDreamGuardian",
+   "ref": "ElinDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinShadowWraith",
+   "ref": "ElinShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinStoneWraith",
+   "ref": "ElinStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinBloodThrall",
+   "ref": "ElinBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinFireElemental",
+   "ref": "ElinFireElemental",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinSpiritGuide",
+   "ref": "ElinSpiritGuide",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinEchoSpirit",
+   "ref": "ElinEchoSpirit",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinHolographicDecoy",
+   "ref": "ElinHolographicDecoy",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinFireWisp",
+   "ref": "ElinFireWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinStormWisp",
+   "ref": "ElinStormWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinShadowWisp",
+   "ref": "ElinShadowWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinPrismaticWisp",
+   "ref": "ElinPrismaticWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinScoutWisp",
+   "ref": "ElinScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinEliteScoutWisp",
+   "ref": "ElinEliteScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinScannerDrone",
+   "ref": "ElinScannerDrone",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinFamiliar",
+   "ref": "ElinFamiliar",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinSilverWolf",
+   "ref": "ElinSilverWolf",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinGrizzlyBear",
+   "ref": "ElinGrizzlyBear",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck ElinEmberDrake",
+   "ref": "ElinEmberDrake",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "No new native errors",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.5
+  }
+ ],
+ "timeout": 480
+}

@@ -1,0 +1,471 @@
+{
+  "body_plan": "conduit_spell_reactor_unique",
+  "base_rig": "unique (no BigBang / Inflictor deform donor)",
+  "armature": "Conduit",
+  "note": "WEAPON is the engine 1P attach token every held WEAP needs. Everything under Conduit_Root is ours. Barrel axis is +Y.",
+  "attach": "WEAPON",
+  "forward": "+Y",
+  "units": "metres",
+  "connect_points": {
+    "C-Spine": "Conduit_Spine",
+    "P-Barrel": "Conduit_Spine",
+    "P-Grip": "Conduit_Spine",
+    "P-Cell": "Conduit_Spine",
+    "P-Mag": "Conduit_Spine",
+    "P-Weave": "Conduit_Spine",
+    "P-Rods": "Conduit_Barrel",
+    "P-Focus": "Conduit_Barrel",
+    "C-Rods": "Conduit_RodRing",
+    "C-Focus": "Conduit_Focus"
+  },
+  "non_deform": [
+    "WEAPON",
+    "Conduit_Root"
+  ],
+  "bones": [
+    {
+      "name": "WEAPON",
+      "parent": null,
+      "role": "engine 1P attach \u2014 required name, not a vanilla gun skeleton",
+      "head": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail": [
+        0.0,
+        0.06,
+        0.0
+      ]
+    },
+    {
+      "name": "Conduit_Root",
+      "parent": "WEAPON",
+      "role": "unique reactor root",
+      "head": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail": [
+        0.0,
+        0.08,
+        0.0
+      ]
+    },
+    {
+      "name": "Conduit_Spine",
+      "parent": "Conduit_Root",
+      "role": "spine bay for the swappable weave module; C-Spine parent",
+      "tag": "FLP_HexLattice",
+      "head": [
+        0.0,
+        0.02,
+        0.02
+      ],
+      "tail": [
+        0.0,
+        0.28,
+        0.02
+      ]
+    },
+    {
+      "name": "Conduit_Weave",
+      "parent": "Conduit_Spine",
+      "role": "internal weave module (the spell grid as a part)",
+      "tag": "FLP_WeaveModule",
+      "head": [
+        0.0,
+        0.12,
+        0.04
+      ],
+      "tail": [
+        0.0,
+        0.24,
+        0.04
+      ]
+    },
+    {
+      "name": "Conduit_Lattice",
+      "parent": "Conduit_Spine",
+      "role": "bay diagnostics that pulse with rod RPM",
+      "tag": "FLP_HexLattice",
+      "head": [
+        0.0,
+        0.08,
+        0.05
+      ],
+      "tail": [
+        0.0,
+        0.22,
+        0.08
+      ]
+    },
+    {
+      "name": "Conduit_MaterialStrip",
+      "parent": "Conduit_Spine",
+      "role": "MaterialID color as rods energize",
+      "tag": "FLP_MaterialStrip",
+      "head": [
+        0.0,
+        0.06,
+        0.07
+      ],
+      "tail": [
+        0.0,
+        0.26,
+        0.07
+      ]
+    },
+    {
+      "name": "Conduit_Grip",
+      "parent": "Conduit_Spine",
+      "role": "Aether Grip body",
+      "tag": "FLP_GripVeins",
+      "head": [
+        0.0,
+        0.1,
+        -0.02
+      ],
+      "tail": [
+        0.02,
+        0.1,
+        -0.14
+      ]
+    },
+    {
+      "name": "Conduit_Trigger",
+      "parent": "Conduit_Grip",
+      "role": "Magi-Tech trigger lever \u2014 pointing finger (index) pull; thumbs too short",
+      "tag": "FLP_GripVeins",
+      "head": [
+        0.0,
+        0.12,
+        -0.05
+      ],
+      "tail": [
+        0.0,
+        0.14,
+        -0.08
+      ]
+    },
+    {
+      "name": "Conduit_FirePlate",
+      "parent": "Conduit_Grip",
+      "role": "glowing pad under the pointing finger (index rest) \u2014 never a thumb control",
+      "tag": "FLP_GripVeins",
+      "head": [
+        0.0,
+        0.1,
+        -0.06
+      ],
+      "tail": [
+        0.0,
+        0.1,
+        -0.12
+      ]
+    },
+    {
+      "name": "Conduit_GripTap",
+      "parent": "Conduit_Grip",
+      "role": "legacy alias for Conduit_FirePlate (caster draw / veins)",
+      "tag": "FLP_GripVeins",
+      "head": [
+        0.0,
+        0.1,
+        -0.06
+      ],
+      "tail": [
+        0.0,
+        0.1,
+        -0.12
+      ]
+    },
+    {
+      "name": "Conduit_GripCollar",
+      "parent": "Conduit_Grip",
+      "role": "wrist shunt",
+      "head": [
+        0.0,
+        0.08,
+        -0.03
+      ],
+      "tail": [
+        -0.04,
+        0.08,
+        -0.03
+      ]
+    },
+    {
+      "name": "Conduit_Cell",
+      "parent": "Conduit_Spine",
+      "role": "energy cell bay (essence, not ammo)",
+      "tag": "FLP_CellBay",
+      "head": [
+        0.0,
+        0.16,
+        -0.01
+      ],
+      "tail": [
+        0.0,
+        0.16,
+        -0.08
+      ]
+    },
+    {
+      "name": "Conduit_Mag",
+      "parent": "Conduit_Spine",
+      "role": "caster mag cassette well",
+      "tag": "FLP_MagWell",
+      "head": [
+        0.0,
+        0.2,
+        -0.02
+      ],
+      "tail": [
+        0.0,
+        0.2,
+        -0.1
+      ]
+    },
+    {
+      "name": "Conduit_Barrel",
+      "parent": "Conduit_Spine",
+      "role": "spell chamber \u2014 not a muzzle",
+      "tag": "FLP_BarrelRails",
+      "head": [
+        0.0,
+        0.28,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.78,
+        0.03
+      ]
+    },
+    {
+      "name": "Conduit_Rails",
+      "parent": "Conduit_Barrel",
+      "role": "internal guide rails",
+      "tag": "FLP_BarrelRails",
+      "head": [
+        0.0,
+        0.32,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.7,
+        0.03
+      ]
+    },
+    {
+      "name": "Conduit_Ring_01",
+      "parent": "Conduit_Barrel",
+      "role": "expansion ring (widens with magnitude)",
+      "head": [
+        0.0,
+        0.42,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.46,
+        0.08
+      ]
+    },
+    {
+      "name": "Conduit_Ring_02",
+      "parent": "Conduit_Barrel",
+      "role": "expansion ring",
+      "head": [
+        0.0,
+        0.58,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.62,
+        0.08
+      ]
+    },
+    {
+      "name": "Conduit_Vent_L",
+      "parent": "Conduit_Barrel",
+      "role": "hex lattice side vents — byproduct bleed FORWARD past focus (operator-safe)",
+      "tag": "FLP_BarrelVents",
+      "head": [
+        -0.06,
+        0.55,
+        0.0
+      ],
+      "tail": [
+        -0.09,
+        0.72,
+        -0.02
+      ]
+    },
+    {
+      "name": "Conduit_Vent_R",
+      "parent": "Conduit_Barrel",
+      "role": "hex lattice side vents — byproduct bleed FORWARD past focus (operator-safe)",
+      "tag": "FLP_BarrelVents",
+      "head": [
+        0.06,
+        0.55,
+        0.0
+      ],
+      "tail": [
+        0.09,
+        0.72,
+        -0.02
+      ]
+    },
+    {
+      "name": "Conduit_IrisPorts",
+      "parent": "Conduit_Barrel",
+      "role": "iris port OMOD — crack open, dump forward-safe, reseal",
+      "tag": "FLP_BarrelVents",
+      "head": [
+        0.0,
+        0.52,
+        0.06
+      ],
+      "tail": [
+        0.0,
+        0.68,
+        0.02
+      ]
+    },
+    {
+      "name": "Conduit_RodRing",
+      "parent": "Conduit_Barrel",
+      "role": "turbine hub at chamber rear",
+      "tag": "FLP_RodArray",
+      "head": [
+        0.0,
+        0.3,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.34,
+        0.03
+      ]
+    },
+    {
+      "name": "Conduit_Rod_01",
+      "parent": "Conduit_RodRing",
+      "role": "independent spin / slide",
+      "tag": "FLP_RodArray",
+      "head": [
+        0.07,
+        0.3,
+        0.03
+      ],
+      "tail": [
+        0.12,
+        0.3,
+        0.03
+      ]
+    },
+    {
+      "name": "Conduit_Rod_02",
+      "parent": "Conduit_RodRing",
+      "role": "independent spin / slide",
+      "tag": "FLP_RodArray",
+      "head": [
+        0.022,
+        0.3,
+        0.096
+      ],
+      "tail": [
+        0.037,
+        0.3,
+        0.164
+      ]
+    },
+    {
+      "name": "Conduit_Rod_03",
+      "parent": "Conduit_RodRing",
+      "role": "independent spin / slide",
+      "tag": "FLP_RodArray",
+      "head": [
+        -0.057,
+        0.3,
+        0.059
+      ],
+      "tail": [
+        -0.097,
+        0.3,
+        0.101
+      ]
+    },
+    {
+      "name": "Conduit_Rod_04",
+      "parent": "Conduit_RodRing",
+      "role": "independent spin / slide",
+      "tag": "FLP_RodArray",
+      "head": [
+        -0.057,
+        0.3,
+        -0.029
+      ],
+      "tail": [
+        -0.097,
+        0.3,
+        -0.049
+      ]
+    },
+    {
+      "name": "Conduit_Rod_05",
+      "parent": "Conduit_RodRing",
+      "role": "independent spin / slide",
+      "tag": "FLP_RodArray",
+      "head": [
+        0.022,
+        0.3,
+        -0.066
+      ],
+      "tail": [
+        0.037,
+        0.3,
+        -0.112
+      ]
+    },
+    {
+      "name": "Conduit_Focus",
+      "parent": "Conduit_Barrel",
+      "role": "Arcane Focus Node armature",
+      "tag": "FLP_FocusNode",
+      "head": [
+        0.0,
+        0.78,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.86,
+        0.03
+      ]
+    },
+    {
+      "name": "Conduit_FocusLens",
+      "parent": "Conduit_Focus",
+      "role": "floating lens \u2014 compress / school shape / summon exit",
+      "tag": "FLP_FocusNode",
+      "head": [
+        0.0,
+        0.86,
+        0.03
+      ],
+      "tail": [
+        0.0,
+        0.92,
+        0.03
+      ]
+    }
+  ],
+  "bone_count": 23
+}

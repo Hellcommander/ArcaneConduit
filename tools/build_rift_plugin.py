@@ -1,4 +1,9 @@
-"""ArcaneConduit_Rift.esm: the Infinite Rift and its way in, the Veil Mire cave (small master).
+"""ArcaneConduit_Rift.esm: the Infinite Rift and its way in, the Veil Mire cave (medium master).
+
+Medium master since 2026-12-11 (user: "lets make the inf dungeon a medium
+plugin"): FD prefix, 16-bit object IDs 0x800-0xFFFF. The blocks below 0x1000
+keep the IDs they had as a small master; 0x1000-0xFFFF is free for the later
+stages (recycled sectors, portal registry, factions, more levels and hubs).
 
 The Rift's entrance is in the Veil Mire cave under Veil Nursery (user, 2026-12-06).
 Everything lives in this companion plugin; ArcaneConduit.esm gets no new
@@ -63,6 +68,7 @@ MASTERS = ["Starfield.esm"]
 LEVELS_JSON = HERE / "rift_levels.json"
 WORK = sfpaths.GAME_ROOT / "Build" / "RiftLevels"
 
+MAX_OBJECT = 0xFFFF        # medium master: 16-bit object IDs (FD prefix)
 SHARED = 0x800
 HUB = 0x880
 LEVEL0 = 0x8C0
@@ -98,7 +104,9 @@ RELOCATE = [
 
 
 def _fid(obj: int) -> int:
-    return local_form_id(len(MASTERS), obj, small=True)
+    if not 0x800 <= obj <= MAX_OBJECT:
+        raise SystemExit(f"object id {obj:#x} is outside the medium-master range")
+    return local_form_id(len(MASTERS), obj, medium=True)
 
 
 def _vmad(script: str, ints: list[tuple[str, int]]) -> bytes:
@@ -328,8 +336,8 @@ POOL_VEINS = 8
 
 def _level_veins(n: int, stem: str, base: int) -> tuple[list, list]:
     start = VEINS0 + n * VEIN_BLOCK
-    if start + VEIN_BLOCK - 1 > 0xFFF:
-        raise SystemExit(f"level {n} ({stem}): vein block is past the small-master ID range")
+    if start + VEIN_BLOCK - 1 >= HUB0:
+        raise SystemExit(f"level {n} ({stem}): vein block runs into the hub blocks")
     refs, names = [], []
     for i in range(POOL_VEINS):
         edid = f"Arc_REFR_RiftVein_{stem}_{i}"
@@ -373,6 +381,7 @@ def _level_pool(block: int, stem: str, lighting) -> tuple[list, dict]:
 # (stage 3: where other mods' portals are moved to).
 HUB0 = 0xEB0
 HUB_BLOCK = 0x70
+HUB_END = 0xFFF             # the first 3 hubs keep their small-master IDs; more go in a new block >= 0x1000
 HUB_EVERY = 5
 HUB_FURN_AT = 0x06          # +6..+0xB
 HUB_FACTION_AT = 0x0C       # +0xC..+0xF
@@ -509,8 +518,8 @@ def _hub_cell(h: int, hub: dict, bases: dict, lighting) -> tuple:
     """(cell, persistent refs, temp refs, bind entry) of one hand-built hub."""
     from build_test_cell import _moved  # noqa: PLC0415
     block = HUB0 + h * HUB_BLOCK
-    if block + HUB_BLOCK - 1 > 0xFFF:
-        raise SystemExit(f"hub {h} ({hub['stem']}) is past the small-master ID range")
+    if block + HUB_BLOCK - 1 > HUB_END:
+        raise SystemExit(f"hub {h} ({hub['stem']}) is past the hub ID range (0xEB0-{HUB_END:#x})")
     bad = hub_problems(hub)
     if bad:
         raise SystemExit(f"hub {hub['stem']}: " + "; ".join(bad))
@@ -689,8 +698,8 @@ def build(stage: bool) -> int:
     # ---- levels 0x8C0 + n*0x40 ----------------------------------------------
     for n, level in enumerate(doc["levels"]):
         block = LEVEL0 + n * LEVEL_BLOCK
-        if block + LEVEL_BLOCK - 1 > 0xFFF:
-            raise SystemExit(f"level {n} ({level['stem']}) is past the small-master ID range")
+        if block + LEVEL_BLOCK - 1 >= VEINS0:
+            raise SystemExit(f"level {n} ({level['stem']}) runs into the vein blocks")
         lm = _manifest(level["stem"])
         if lm is None:
             continue
@@ -760,10 +769,10 @@ def build(stage: bool) -> int:
         if sig in groups:
             body += build_group(sig.encode(), b"".join(r.encode() for r in sorted(groups[sig], key=lambda r: r.form_id)))
     body += build_group(b"CELL", pack_interiors(cells))
-    last = max(r.form_id & 0xFFF for r in records + [c for c, _p, _t in cells] + [x for _c, p, t in cells for x in (*p, *t)])
+    last = max(r.form_id & MAX_OBJECT for r in records + [c for c, _p, _t in cells] + [x for _c, p, t in cells for x in (*p, *t)])
     tes4 = build_tes4(masters=MASTERS, record_count=total + 1, next_object_id=last + 1, author="ArcaneConduit",
-                      description="Infinite Rift: level cells and the Veil Mire cave entrance (small master)",
-                      is_esm=True, small=True, interior_cell_count=len(cells))
+                      description="Infinite Rift: level cells and the Veil Mire cave entrance (medium master)",
+                      is_esm=True, medium=True, interior_cell_count=len(cells))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(tes4 + body)
     from pforge_gate import finish as _pforge_finish  # noqa: PLC0415

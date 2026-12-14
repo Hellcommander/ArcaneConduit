@@ -75,17 +75,21 @@ def main(argv: list[str] | None = None) -> int:
     import kitten_size as size
 
     entries = dict(ba2_pack.read(stage / ARCHIVE))
+    if (stage / "Materials/Actors/RoboKitten/RoboKitten_Gear.mat").is_file():
+        bodies = [v for k,v in entries.items() if Path(k).name.lower().startswith("robokitten_body") and k.lower().endswith(".nif")]
+        if not bodies or any(any(f"RKG_{i:02}".encode() not in body for i in range(98)) for body in bodies):
+            raise ValueError("Equipment geometry missing from kitten body. Rebuild candidate assets from the fitted job.")
     added = []
     for name in [k for k in entries if "/mesh/" in k.lower().replace("\\", "/") and k.lower().endswith(".nif")]:
-        mesh_key = size.body_mesh_key(entries[name])       # every model's own mesh (the body, the glow part)
-        if mesh_key in entries:
-            continue
-        loose = stage / mesh_key
-        if not loose.is_file():
-            print(f"{name} names {mesh_key}, which is not staged", file=sys.stderr)
-            return 1
-        entries[mesh_key] = loose.read_bytes()
-        added.append(mesh_key)
+        for mesh_key in size.body_mesh_keys(entries[name]):   # every model's own meshes, distance LODs included
+            if mesh_key in entries:
+                continue
+            loose = stage / mesh_key
+            if not loose.is_file():
+                print(f"{name} names {mesh_key}, which is not staged", file=sys.stderr)
+                return 1
+            entries[mesh_key] = loose.read_bytes()
+            added.append(mesh_key)
     ba2_pack.write(list(entries.items()), stage / ARCHIVE)
     assert dict(ba2_pack.read(stage / ARCHIVE)) == entries
     print(f"archive      + {', '.join(added)} ({len(entries)} files)")

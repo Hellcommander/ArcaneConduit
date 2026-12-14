@@ -1,0 +1,150 @@
+{
+  "golem-stone-objs-CL-128-3584": {
+    "cell": [
+      128,
+      256
+    ],
+    "dirs": [
+      "S",
+      "W",
+      "E",
+      "N"
+    ],
+    "clips": {
+      "walk": {
+        "col": 0,
+        "frames": 4,
+        "fps": 10,
+        "preview_rate": true
+      },
+      "attack": {
+        "col": 4,
+        "frames": 4,
+        "fps": 14
+      },
+      "cast": {
+        "col": 8,
+        "frames": 4,
+        "fps": 10
+      },
+      "hit": {
+        "col": 12,
+        "frames": 2,
+        "fps": 12
+      }
+    },
+    "walk": "Actor/PCC/crcc/pcc_body_golem-stone-objs-CL-128-3584.png",
+    "actions": "Paperdolls/Anim/anim_golem-stone-objs-CL-128-3584.json"
+  },
+  "turret-objs-C-2048-256": {
+    "cell": [
+      128,
+      128
+    ],
+    "dirs": [
+      "S",
+      "W",
+      "E",
+      "N"
+    ],
+    "clips": {
+      "walk": {
+        "col": 0,
+        "frames": 4,
+        "fps": 10,
+        "preview_rate": true
+      },
+      "attack": {
+        "col": 4,
+        "frames": 4,
+        "fps": 14
+      },
+      "cast": {
+        "col": 8,
+        "frames": 4,
+        "fps": 10
+      },
+      "hit": {
+        "col": 12,
+        "frames": 2,
+        "fps": 12
+      }
+    },
+    "walk": "Actor/PCC/crcc/pcc_body_turret-objs-C-2048-256.png",
+    "actions": "Paperdolls/Anim/anim_turret-objs-C-2048-256.json"
+  },
+  "golem-steel-objs-CL-256-3584": {
+    "cell": [
+      128,
+      256
+    ],
+    "dirs": [
+      "S",
+      "W",
+      "E",
+      "N"
+    ],
+    "clips": {
+      "walk": {
+        "col": 0,
+        "frames": 4,
+        "fps": 10,
+        "preview_rate": true
+      },
+      "attack": {
+        "col": 4,
+        "frames": 4,
+        "fps": 14
+      },
+      "cast": {
+        "col": 8,
+        "frames": 4,
+        "fps": 10
+      },
+      "hit": {
+        "col": 12,
+        "frames": 2,
+        "fps": 12
+      }
+    },
+    "walk": "Actor/PCC/crcc/pcc_body_golem-steel-objs-CL-256-3584.png",
+    "actions": "Paperdolls/Anim/anim_golem-steel-objs-CL-256-3584.json"
+  },
+  "golem-wood-objs-CL-0-3584": {
+    "cell": [
+      128,
+      256
+    ],
+    "dirs": [
+      "S",
+      "W",
+      "E",
+      "N"
+    ],
+    "clips": {
+      "walk": {
+        "col": 0,
+        "frames": 4,
+        "fps": 10,
+        "preview_rate": true
+      },
+      "attack": {
+        "col": 4,
+        "frames": 4,
+        "fps": 14
+      },
+      "cast": {
+        "col": 8,
+        "frames": 4,
+        "fps": 10
+      },
+      "hit": {
+        "col": 12,
+        "frames": 2,
+        "fps": 12
+      }
+    },
+    "walk": "Actor/PCC/crcc/pcc_body_golem-wood-objs-CL-0-3584.png",
+    "actions": "Paperdolls/Anim/anim_golem-wood-objs-CL-0-3584.json"
+  }
+}

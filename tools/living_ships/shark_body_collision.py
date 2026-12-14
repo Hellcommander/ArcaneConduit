@@ -135,7 +135,15 @@ def build(skeleton: bytes, body: bytes, *, thickness: float, fin_tolerance: floa
     if missing:
         raise nc.CollisionError(f"skeleton lacks bones {missing}")
     sockets = np.array([t for n, (_i, t, _r) in world.items() if n.startswith("Mount_")])
-    tris, used = nc.nif_triangles(nc.NifFile(body), render=True)
+    model = nc.NifFile(body)
+    # The separate inner film, pads and opening pod must never plug the hollow.
+    # This is a read-only triangle list, not the output block table.
+    if "View_Front" in model.strings:
+        model.blocks = [(k,b) for k,b in model.blocks if k!="BSGeometry" or
+                        model.strings[struct.unpack_from("<i",b)[0]] in ("View_Front","LivingShark_Body")]
+    tris, used = nc.nif_triangles(model, render=True)
+    if "View_Front" in model.strings and len(tris)!=44000:
+        raise nc.CollisionError("Incomplete split hull; do not stage its collision")
 
     spine_pts = np.stack([world[b][1] for b in SPINE])
     y0, y1 = float(tris[..., 1].min()), float(tris[..., 1].max())
@@ -200,6 +208,30 @@ def build(skeleton: bytes, body: bytes, *, thickness: float, fin_tolerance: floa
                 continue
             per_bone.setdefault(bone, []).append(pts)
 
+    # A single level crown and two shallow end ramps. Work in actor
+    # metres, then return to bind coordinates for the common hull writer.
+    # Stop short of the pod at y=-3.62. The bottom is inside the outer skin.
+    # Shift starboard to leave the dorsal docking socket clear.
+    x = float((ACTOR_FRAME @ world["Core_04"][1])[0]) + 0.32
+    top = 10.56
+    def strip(start, end, z0, z1):
+        points = np.array([(x+dx,y,z-dz) for dx in (-0.89,0.89)
+                           for y,z in ((start,z0),(end,z1)) for dz in (0.0,0.24)])
+        return points @ ACTOR_FRAME
+    pads = [strip(-2.25,2.55,top,top), strip(-2.93,-2.25,10.28,top),
+            strip(2.55,4.20,top,9.82)]
+    for pad in pads:
+        hull = nc._hull(pad)
+        if hull is None or (len(sockets) and
+                ((sockets @ hull.equations[:,:3].T + hull.equations[:,3]) <= 0).all(axis=1).any()):
+            raise nc.CollisionError("Back strip degenerate or covering a socket")
+    from crew_deck import points, reserve_cabin
+    for bone, shapes in per_bone.items():
+        cut = reserve_cabin([p @ ACTOR_FRAME.T for p in shapes])
+        per_bone[bone] = [p @ ACTOR_FRAME for p in cut]
+    per_bone["Cabin"] = [np.array(panel) @ ACTOR_FRAME for panel in points()]
+    per_bone["BackStrip"] = pads
+    report["deck_actor_xyz"] = [x, 0.15, top]
     nif = shell_container(body)
     blobs = []
     for bone, sets in per_bone.items():

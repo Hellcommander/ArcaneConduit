@@ -419,9 +419,10 @@ def main(argv: list[str] | None = None) -> int:
                     # has no whisker clips: those tags are then left out, the scripted motions stay mandatory.
                     kitten_tags = list(getattr(kitten_graph, "ALL_TAGS", kitten_graph.MOTION_TAGS))
                     extra, missing = anim_offsets_gen.build(own_graph, j["anim"], folder, j["rig"], kitten_tags)
-                    optional = set(getattr(kitten_graph, "WHISKER_TAGS", ()))
+                    optional = (set(getattr(kitten_graph, "WHISKER_TAGS", ())) | set(getattr(kitten_graph, "VOICE_TAGS", ()))
+                                | set(getattr(kitten_graph, "TAIL_READY_TAGS", ())))
                     if missing and set(missing) <= optional:
-                        print(f"  {j['race']['EDID']}: no clips for {sorted(missing)} (whisker layer): left out")
+                        print(f"  {j['race']['EDID']}: no clips for {sorted(missing)} (whisker / voice layer): left out")
                         kitten_tags = [t for t in kitten_tags if t not in missing]
                         extra, missing = anim_offsets_gen.build(own_graph, j["anim"], folder, j["rig"], kitten_tags)
                     if missing:
@@ -437,6 +438,19 @@ def main(argv: list[str] | None = None) -> int:
             dest = src_tree / "Meshes" / "AnimTextData" / KEYED_OUT[kind] / f"{new_key}.txt"
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(blob)
+            if kitten_graph:
+                # The same table keyed (rig, root graph) as well (2026-12-11): the kitten graph's own nodes (scripted
+                # motions, whisker / voice / tail-ready layers) sit in RoboKitten_Root.agx, and with only the
+                # (rig, Creature_NonStrafing) table none of their tags ever played (Jaw 0.0 deg under every layer
+                # construction; docked nap held a standing pose with State02Index = 14). Unproven until a bot run.
+                root_graph = j["race"]["NAM6"]
+                root_key = data_key(j["anim"], root_graph)
+                if kind == "animationoffsets":
+                    root_blob = anim_offsets_gen.write(root_graph, list(tags.items()), list(records.values()))
+                else:
+                    root_blob = rewrite_text(blob, own_graph, root_graph, new_key, root_key)
+                root_dest = dest.with_name(f"{root_key}.txt")
+                root_dest.write_bytes(root_blob)
         if own_graph != graph or kitten_graph:
             table_source = r"AnimTextData\Tables\Graphs\Creature_Root.agx" if kitten_graph else graph
             table_target = j["race"]["NAM6"] if kitten_graph else own_graph

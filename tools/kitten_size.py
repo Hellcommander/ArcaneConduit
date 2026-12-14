@@ -144,6 +144,17 @@ def body_mesh_key(nif_blob: bytes) -> str:
     return "geometries/" + key.replace(BS, "/") + ".mesh"
 
 
+def body_mesh_keys(nif_blob: bytes) -> list[str]:
+    """Every mesh a model names, in order: LOD0 of each shape and its distance LODs (_robo_kitten_lods.py
+    adds up to three per shape, 2026-12-12). body_mesh_key() is the first of these."""
+    out = []
+    for m in re.findall(rb"[0-9a-f]{20}\\[0-9a-f]{20}", nif_blob):
+        key = "geometries/" + m.decode().replace(BS, "/") + ".mesh"
+        if key not in out:
+            out.append(key)
+    return out
+
+
 def scale_mesh(blob: bytes) -> tuple[bytes, dict]:
     """Starfield .mesh as export_skin.py writes it: positions are int16 x a scale float; meshlet bounds are floats."""
     out = bytearray(blob)
@@ -246,7 +257,7 @@ def main(argv=None) -> int:
     print("skeleton:", info)
     mesh_keys = set()
     for key in [k for k in files if k.endswith(".nif") and "/mesh/" in k and k.startswith(BASE)]:
-        mesh_keys.add(body_mesh_key(files[key]))
+        mesh_keys.update(body_mesh_keys(files[key]))   # LOD0 and the distance LODs
         changes[key], bones = scale_body_nif(files[key])
         print(f"body nif {key.rsplit('/', 1)[-1]}: {bones} skin bones")
     for key in sorted(mesh_keys):
@@ -293,6 +304,10 @@ def main(argv=None) -> int:
               f"{gaits.planted_error(api, new_rig, rig_data, clip) * 1000:5.1f} mm")
 
     files.update(changes)
+    # Direct gait samples must not add root travel to the scripted position.
+    if b"KittenMoveSwitch" in files.get("meshes/animtextdata/tables/graphs/robokitten_root.agx", b""):
+        import kitten_steering
+        kitten_steering.apply(files, work / "steering")
     data = STAGE / "Data"
     if data.exists():
         shutil.rmtree(data)

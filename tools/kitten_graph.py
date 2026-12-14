@@ -55,9 +55,28 @@ MOTION_TAGS = ("Paddle", "WallClimb", "KittenLeap", "WalkForward", "RunForward",
 # (_robo_kitten_anim._whisker_layer) and carry the Additive flag.
 WHISKER_VAR = "iSyncStateAB"
 WHISKER_TAGS = ("WhiskerRest", "WhiskerTwitch", "WhiskerFlare")   # in the order of the variable's values
+# The voice (2026-12-11; user: "the other voices still need wired into actions"): a second additive layer, laid over
+# the whisker layer the same way, picked by an integer the brain writes for as long as a vocal sound plays
+# (RoboKitten.cpp Voice: 0 silent, 1..9 = VOICE_TAGS[1..9]). The clips move only Jaw, Head, Neck, the ears and
+# the eyelids (robokitten_candidate_assets.py stages them as deltas from the rest pose, Additive flag).
+# The variable was picked like the others on 2026-12-11: Integer in anim_variables.xtbl, named by none of the
+# 8,102 graph / table text files in Starfield - Animations.ba2 and not by Starfield.exe (ASCII or UTF-16).
+# Other free ones found by the same check: iSyncInjured, iSyncMoveDirection, iSyncOnGround.
+VOICE_VAR = "iSyncTransitions"
+VOICE_TAGS = ("VoiceRest", "VoiceTalk", "VoiceMeow", "VoiceChirp", "VoiceTrill", "VoicePurr", "VoiceHiss",
+              "VoiceGrowl", "VoiceYowl", "VoiceYelp")                 # in the order of the variable's values
 # Every tag this graph plays through its own animation nodes: each needs an offsets record and a generator entry
 # (anim_textdata.py).
-ALL_TAGS = MOTION_TAGS + WHISKER_TAGS
+# Tail ready (2026-12-11): the clips now carry the tail behind the body for balance; the brain's tail aim is an
+# additive layer measured from the rest arch (the scorpion arch over the back). While the brain is about to aim or
+# fire the tail weapon it sets TAIL_READY_VAR to 1: an additive layer on Tail_01..04, under the aim layer, that
+# turns the idle clip's carriage back into the rest arch (TailReady = rest x inverse(idle carriage) x rest, built by
+# robokitten_candidate_assets.py), blended in and out by its switch (TAIL_READY_BLEND seconds each way; a switch
+# has one blend time, so in and out are the same). Variable picked by the same check as VOICE_VAR.
+TAIL_READY_VAR = "iSyncMoveDirection"
+TAIL_READY_TAGS = ("TailReadyRest", "TailReady")                      # in the order of the variable's values
+TAIL_READY_BLEND = "0.3"
+ALL_TAGS = MOTION_TAGS + WHISKER_TAGS + VOICE_TAGS + TAIL_READY_TAGS
 
 
 
@@ -87,7 +106,7 @@ def _prop_row(key: str, value_xml: str) -> str:
     return f"\t\t<row>\n\t\t\t<prop> <type>2</type> <value>{key}</value> </prop>\n\t\t\t{value_xml}\n\t\t</row>"
 
 
-def _switch(name: str, var: str, prefix: bool, rows: list[tuple], x: int, y: int) -> str:
+def _switch(name: str, var: str, prefix: bool, rows: list[tuple], x: int, y: int, blend: str = "fBlendTime_Default") -> str:
     """rows: (input name, param value, tag, link[, event list])."""
     ins = [_input(r[0], i + 1 if i < 2 else i + 2, i, r[3]) for i, r in enumerate(rows)]
     out_id = 3
@@ -98,7 +117,7 @@ def _switch(name: str, var: str, prefix: bool, rows: list[tuple], x: int, y: int
         _prop_row("Name", f"<prop> <type>2</type> <value>{name}</value> </prop>"),
         _prop_row("Variable Name", f"<prop> <type>0</type> <value>{var}</value> </prop>"),
         _prop_row("Variable Type", "<prop> <type>2</type> <value>Variable</value> <listindex>1</listindex> </prop>"),
-        _prop_row("Max Blend Time", "<prop> <type>1</type> <value>fBlendTime_Default</value> </prop>"),
+        _prop_row("Max Blend Time", f"<prop> <type>1</type> <value>{blend}</value> </prop>"),
         _prop_row("Randomize If Invalid", "<prop> <type>3</type> <value>False</value> </prop>"),
         _prop_row("Tag Alteration", "<prop> <type>2</type> <value>Prefix</value> <listindex>1</listindex> </prop>" if prefix
                   else "<prop> <type>2</type> <value>Do Nothing</value> <listindex>0</listindex> </prop>"),
@@ -263,7 +282,126 @@ def _tail_aim_nodes(donor, body_link, first_new: int) -> list:
     return [ref, switch, aim, look_ref, look_switch, look]
 
 
-def build(tail_aim: bool = True, whiskers: bool = True) -> dict[str, bytes]:
+def _always_on(blend) -> None:
+    """A copy of the donor's FlinchBlend lays its "Hit" input over "Idle" only between the events in the row's
+    Enable Events / Disable Events cells (FlinchStart / FlinchEnd; columns Param, SM Evt, Enable Events, Disable
+    Events, read from vanilla graphs 2026-12-11). Our layers are driven by a variable through a switch whose value 0
+    is a rest clip, so the layered input must be enabled all the time, like "Idle", whose cells are empty."""
+    for row in blend.findall("property_sheet/row"):
+        props = row.findall("prop")
+        if len(props) == 5 and props[0].findtext("value") == "Hit":
+            # The second cell is the input's weight (the donor gives "Hit" 0 and raises it only between its events;
+            # with the events blanked it stayed 0 and the layer added nothing: rotation probe 2026-12-11 19:01, jaw
+            # 0.0 deg through all nine voices). Weight 1 lays the additive clip on fully.
+            props[1].find("value").text = "1"
+            props[3].find("value").text = ""
+            props[4].find("value").text = ""
+
+
+# How a layer is laid over the body (2026-12-11, layers had no effect in game). "blend": a copy of the donor's
+# FlinchBlend with the layered input at weight 1 (additive clips add their change). "merge": a vanilla
+# NT_MERGE_NODE ("Merge Look" in 1stperson_gun.agx: base on Input1, layer on Input2); what a merge does with an
+# additive clip (adds, or replaces the layer's bones) is not known yet. One layer is built each way so a single
+# rotation probe tells which works; pick one for all once that is known.
+# "blend" tried 19:24: jaw still 0.0 deg (the FlinchBlend copy is a full-body switch between Idle and its Hit
+# input, not an additive layer). "directat": a copy of the donor's DirectAt_Tail node, the one node type proven to
+# lay an additive pose on the body in this graph (the tail aim works in game): passthrough = the body, modification
+# = the layer's clip switch, never disabled, its heading / pitch / active outputs cleared so it cannot disturb the
+# real tail aim and look layers, which write DirectAtHeadingVar / DirectAtPitchVar / bAimActive.
+# 2026-12-11 19:4x: every earlier try failed for another reason: none of the tags of nodes in RoboKitten_Root.agx
+# resolved (anim_textdata wrote the tag table only for (rig, Creature_NonStrafing)). With the (rig, root graph)
+# table the nap plays; the merge is the vanilla way ("Merge Look"), so all layers use it again.
+LAYER_MODE = {"KittenVoice": "merge", "KittenTailReady": "merge"}   # the whisker layer (built inline below) is still the blend
+
+
+def _merge_node(name: str, base: str, layer: str) -> "ET.Element":
+    import xml.etree.ElementTree as ET
+    return ET.fromstring(
+        "<node>\n\t<node_type>NT_MERGE_NODE</node_type>\n\t<noninstanced>False</noninstanced>\n\t<name>Merge</name>\n"
+        "\t<pos_x>3000</pos_x>\n\t<pos_y>300</pos_y>\n\t<expanded_pos_x>3000</expanded_pos_x>\n\t<expanded_pos_y>300</expanded_pos_y>\n"
+        "\t<use_color_2>False</use_color_2>\n\t<user_id>0</user_id>\n\t<collapsed>True</collapsed>\n"
+        f"\t<guid>{uuid.uuid5(uuid.NAMESPACE_URL, 'robokitten/' + name + '/merge')}</guid>\n"
+        f"\t<input> <name>Input1</name> <id>1</id> <idx>0</idx>\n\t\t<link>\n\t\t\t<node>{base}</node> <output>0</output> <hidden>False</hidden>\n\t\t</link>\n </input>\n"
+        f"\t<input> <name>Input2</name> <id>2</id> <idx>1</idx>\n\t\t<link>\n\t\t\t<node>{layer}</node> <output>0</output> <hidden>False</hidden>\n\t\t</link>\n </input>\n"
+        "\t<output> <name>Out</name> <id>3</id> <idx>0</idx>\n </output>\n"
+        "\t<property_sheet>\n\t\t<num_columns>2</num_columns>\n"
+        "\t\t<column> <header>Property</header> <types>5</types> </column>\n\t\t<column> <header>Value</header> <types>5</types> </column>\n"
+        f"\t\t<row>\n\t\t\t<prop> <type>2</type> <value>Name</value> </prop>\n\t\t\t<prop> <type>2</type> <value>{name}Merge</value> </prop>\n\t\t</row>\n"
+        "\t</property_sheet>\n</node>")
+
+
+def _additive_layer(entries: list, switch_id: int, link, donor, template, name: str, var: str, tags: tuple, x: int,
+                    blend: str = "fBlendTime_Default") -> None:
+    """Lay additive clips over everything `link` points at: one animation node per tag, a switch on `var` (value i
+    plays tags[i]; tags[0] is the rest clip) and an always-on copy of the donor's FlinchBlend. `link` is re-pointed
+    at the blend. Node ids are positions: entries[0] is node switch_id."""
+    import copy
+    import xml.etree.ElementTree as ET
+
+    first = switch_id + len(entries)
+    clip_ids = [first + i for i in range(len(tags))]
+    pick_id, blend_id = first + len(tags), first + len(tags) + 1
+    for tag in tags:
+        node = copy.deepcopy(template)
+        node.find("guid").text = str(uuid.uuid5(uuid.NAMESPACE_URL, f"robokitten/{name}/" + tag))
+        for row in node.findall("property_sheet/row"):
+            key, value = row.findall("prop/value")
+            if key.text == "TagName": value.text = tag
+            if key.text == "Process Inactive Events": value.text = "False"
+        entries.append(node)
+    entries.append(ET.fromstring(_switch(name, var, False, [(tag, i, "", clip_ids[i]) for i, tag in enumerate(tags)], x, 300, blend)))
+    if LAYER_MODE.get(name) == "directat":
+        d_nodes = donor.findall("node")
+        tpl = next(n for n in d_nodes if n.findtext("node_type") == "NT_DIRECT_AT" and any(
+            r.findall("prop/value")[0].text == "Name" and r.findall("prop/value")[1].text == "DirectAt_Tail"
+            for r in n.findall("property_sheet/row") if len(r.findall("prop/value")) > 1))
+        node = copy.deepcopy(tpl)
+        node.find("guid").text = str(uuid.uuid5(uuid.NAMESPACE_URL, f"robokitten/{name}/directat"))
+        for row in node.findall("property_sheet/row"):
+            vals = row.findall("prop/value")
+            if len(vals) < 2:
+                continue
+            key = vals[0].text
+            if key == "Name":
+                vals[1].text = name + "Layer"
+            elif key in ("Disable Variable", "Heading Offset Output", "Pitch Offset Output", "Is Active Var", "Heading Delta Variable"):
+                vals[1].text = ""
+            elif key == "Disable Heading Min":
+                vals[1].text = "-180"
+            elif key == "Disable Heading Max":
+                vals[1].text = "180"
+            elif key == "Blend Rate":
+                vals[1].text = "0.2"
+        for inp in node.findall("input"):
+            n = inp.find("link/node")
+            if inp.findtext("name") == "passthrough":
+                n.text = link.text
+            elif inp.findtext("name") == "modification":
+                n.text = str(pick_id)
+        entries.append(node)
+        link.text = str(blend_id)
+        return
+    if LAYER_MODE.get(name) == "merge":
+        entries.append(_merge_node(name, link.text, str(pick_id)))
+        link.text = str(blend_id)
+        return
+    flinch = next(n for n in donor.findall("node") if n.findtext("node_type") == "NT_BLEND_NODE" and any(
+        r.findall("prop/value")[1].text == "FlinchBlend" for r in n.findall("property_sheet/row")
+        if len(r.findall("prop/value")) > 1 and r.findall("prop/value")[0].text == "Name"))
+    layer = copy.deepcopy(flinch)
+    layer.find("guid").text = str(uuid.uuid5(uuid.NAMESPACE_URL, f"robokitten/{name}/blend"))
+    for row in layer.findall("property_sheet/row"):
+        vals = row.findall("prop/value")
+        if len(vals) > 1 and vals[0].text == "Name":
+            vals[1].text = name + "Blend"
+    _always_on(layer)
+    for inp in layer.findall("input"):
+        inp.find("link/node").text = link.text if inp.findtext("name") == "Idle" else str(pick_id)
+    entries.append(layer)
+    link.text = str(blend_id)
+
+
+def build(tail_aim: bool = True, whiskers: bool = True, voice: bool = True, tail_ready: bool = True) -> dict[str, bytes]:
     """Keep the engine's race subgraph in the swap node. Select explicit poses in the kitten root."""
     from robokitten_assets import vanilla_root_graph, DONOR_FOLDER, GRAPH_NAME
     import xml.etree.ElementTree as ET
@@ -296,10 +434,15 @@ def build(tail_aim: bool = True, whiskers: bool = True) -> dict[str, bytes]:
             if key.text == "Process Inactive Events": value.text = "False"
         entries.append(node)
     entries.append(ET.fromstring(_assign("KittenMotionDefaults", [(SNEAK_VAR, 0), (MOVE_VAR, 0)] + ([(TAIL_OFF_VAR, 1)] if tail_aim else [])
-                                         + ([(WHISKER_VAR, 0)] if whiskers else []),
+                                         + ([(WHISKER_VAR, 0)] if whiskers else []) + ([(VOICE_VAR, 0)] if voice else [])
+                                         + ([(TAIL_READY_VAR, 0)] if tail_ready else []),
                                       switch_id, 2300, 300)))
+    if tail_ready:
+        # Under the tail aim and look layers: they are measured from the rest arch this layer restores.
+        _additive_layer(entries, switch_id, link, donor, template, "KittenTailReady", TAIL_READY_VAR, TAIL_READY_TAGS, 2600,
+                        TAIL_READY_BLEND)
     if tail_aim:
-        entries += _tail_aim_nodes(donor, link, first_new=switch_id + len(MOTION_TAGS) + 2)
+        entries += _tail_aim_nodes(donor, link, first_new=switch_id + len(entries))
     if whiskers:
         # Laid over everything else the kitten does, the way the donor lays its flinches over the body: a copy of
         # its FlinchBlend node (base on "Idle", the additive clips on "Hit"), fed by a switch on WHISKER_VAR.
@@ -325,10 +468,14 @@ def build(tail_aim: bool = True, whiskers: bool = True) -> dict[str, bytes]:
             vals = row.findall("prop/value")
             if len(vals) > 1 and vals[0].text == "Name":
                 vals[1].text = "KittenWhiskerBlend"
+        _always_on(blend)      # 2026-12-11: as copied it was only laid on between FlinchStart and FlinchEnd
         for inp in blend.findall("input"):
             inp.find("link/node").text = link.text if inp.findtext("name") == "Idle" else str(tell_id)
         entries.append(blend)
         link.text = str(blend_id)
+    if voice:
+        # The voice layer, over the whisker layer (or the body when there is none).
+        _additive_layer(entries, switch_id, link, donor, template, "KittenVoice", VOICE_VAR, VOICE_TAGS, 2900)
     at = list(doc).index(nodes[-1]) + 1
     for i, node in enumerate(entries):
         doc.insert(at+i, node)

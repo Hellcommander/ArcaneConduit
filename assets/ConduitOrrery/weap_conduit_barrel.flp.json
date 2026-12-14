@@ -1,0 +1,25 @@
+{
+  "comment": "Arcane Conduit crystal chamber. Lattice vents are BASE operator-safe byproduct bleed (forward/down past focus, never toward wrap). IrisPorts is the OMOD crack-open with the same forward dump; reverse/jam = lockup.",
+  "mat": "glass",
+  "absorb": "plasma,mist,ember,prismatic_solvent,slush,gel,oil,ice",
+  "nodes": {
+    "Conduit_Barrel": { "role": "chamber", "tags": "expand=0.06;absorb=ember,plasma,mist,slush,gel" },
+    "Conduit_Rails": { "role": "material_tint", "tags": "expand=0.14;axis=y;absorb=ember,plasma,mist,slush,gel,oil,ice" },
+    "Conduit_RodRing": { "role": "turbine", "tags": "expand=0.05;absorb=plasma,ember,mist" },
+    "Conduit_Rod_01": { "role": "rod", "tags": "expand=0.07;absorb=plasma,ember,mist" },
+    "Conduit_Rod_02": { "role": "rod", "tags": "expand=0.07;absorb=plasma,ember,mist" },
+    "Conduit_Rod_03": { "role": "rod", "tags": "expand=0.07;absorb=plasma,ember,mist" },
+    "Conduit_Rod_04": { "role": "rod", "tags": "expand=0.07;absorb=plasma,ember,mist" },
+    "Conduit_Rod_05": { "role": "rod", "tags": "expand=0.07;absorb=plasma,ember,mist" },
+    "Conduit_Ring_01": { "role": "magnitude", "tags": "expand=0.20;absorb=ember,plasma,mist,slush,gel,oil" },
+    "Conduit_Ring_02": { "role": "magnitude", "tags": "expand=0.16;absorb=ember,plasma,mist,slush,gel,oil" },
+    "Conduit_Vent_L": { "role": "byproduct_vent", "tags": "expand=0.10;absorb=mist,plasma,ember,prismatic_solvent,slush,gel" },
+    "Conduit_Vent_R": { "role": "byproduct_vent", "tags": "expand=0.10;absorb=mist,plasma,ember,prismatic_solvent,slush,gel" },
+    "Conduit_IrisPorts": { "role": "iris_vent_omod", "tags": "expand=0.18;absorb=mist,plasma,ember,prismatic_solvent,slush,gel,oil" },
+    "Conduit_Focus": { "role": "compress", "tags": "compress=0.16;absorb=plasma,ember,mist,slush" },
+    "Conduit_FocusLens": { "role": "compress", "tags": "compress=0.28;absorb=plasma,ember,mist,slush,prismatic_solvent" },
+    "FLP_BarrelRails": { "role": "material_tint" },
+    "FLP_BarrelVents": { "role": "byproduct_bleed" },
+    "FLP_ExpansionRings": { "role": "magnitude_stub" }
+  }
+}

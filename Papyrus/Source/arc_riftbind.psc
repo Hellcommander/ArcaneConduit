@@ -28,6 +28,42 @@ Function SpawnAt(ObjectReference akPad, Form akBase) Global
     akPad.PlaceAtMe(akBase, 1, false, false, true)
 EndFunction
 
+; A Venworks Dynamic Scenes Engine scene for the next floor, staged in its
+; level cell before the player arrives (RiftDungeon.cpp StageDseScene). The
+; manager is DSE's own CellOnLoad activator with its default spawn group
+; (random faction, Scene A); every marker is linked back to it with DSE's
+; linked-ref keywords, so DSE spawns the scene when the cell loads. All DSE
+; forms come in as arguments (the plugin finds them by EditorID): this
+; script has no DSE dependency and DSE stays optional.
+Function StageDseScene(ObjectReference akCenter, ObjectReference akBoss, ObjectReference akMin0, ObjectReference akMin1, ObjectReference akMin2, ObjectReference akMin3, ObjectReference akChest, Form akManager, Form akCenterBase, Form akMapBase, Form akBossBase, Form akMinionBase, Form akChestBase, Keyword kwCenter, Keyword kwMap, Keyword kwBoss, Keyword kwMinion, Keyword kwChest) Global
+    If akCenter == None || akManager == None
+        Return
+    EndIf
+    ObjectReference mgr = akCenter.PlaceAtMe(akManager, 1, true, false, false)
+    If mgr == None
+        Return
+    EndIf
+    LinkNew(akCenter, akCenterBase, mgr, kwCenter)
+    LinkNew(akCenter, akMapBase, mgr, kwMap)
+    LinkNew(akBoss, akBossBase, mgr, kwBoss)
+    LinkNew(akMin0, akMinionBase, mgr, kwMinion)
+    LinkNew(akMin1, akMinionBase, mgr, kwMinion)
+    LinkNew(akMin2, akMinionBase, mgr, kwMinion)
+    LinkNew(akMin3, akMinionBase, mgr, kwMinion)
+    LinkNew(akChest, akChestBase, mgr, kwChest)
+EndFunction
+
+; One marker at akAt, linked to akManager with akKw (marker -> manager).
+Function LinkNew(ObjectReference akAt, Form akBase, ObjectReference akManager, Keyword akKw) Global
+    If akAt == None || akBase == None || akManager == None || akKw == None
+        Return
+    EndIf
+    ObjectReference m = akAt.PlaceAtMe(akBase, 1, true, false, false)
+    If m != None
+        m.SetLinkedRef(akManager, akKw)
+    EndIf
+EndFunction
+
 ; Remove a leftover Rift enemy when its level cell is used again.
 Function Remove(ObjectReference akRef) Global
     If akRef == None

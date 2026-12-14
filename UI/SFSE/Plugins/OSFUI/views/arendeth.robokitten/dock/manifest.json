@@ -10,7 +10,7 @@
   "height": 900,
   "transparent": true,
   "capturesInput": true,
-  "pausesGame": false,
+  "pausesGame": true,
   "permissions": {
     "nativeBridge": true,
     "filesystem": false,
