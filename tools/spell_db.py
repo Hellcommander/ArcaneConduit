@@ -302,6 +302,15 @@ def build_db(legacy_ini: Path) -> dict:
         if "=" in line and not line.startswith(";"):
             current_order.setdefault(line.split("=", 1)[1].split("|", 1)[0], len(current_order))
 
+    # The live [Spells] rows win over the catalog: other pipelines write into
+    # them directly (assets/SpellVisuals/hazards.py replaces the hazard column
+    # with its own Arc_Hazd_SV_* records and does not touch catalog.json).
+    # Matched by EditorID; the INI row order is the order Config sees.
+    live = {}
+    for i, (k, v) in enumerate(ini_sections(SRC_INI, {"Spells"})["Spells"]):
+        f = fields(v, 6)
+        live.setdefault(f[0], (i, k, f))
+
     forms = []
     for s in cat["spells"]:
         arch = archetypes[s["archetype"]]
@@ -331,6 +340,19 @@ def build_db(legacy_ini: Path) -> dict:
             "legacyIndex": legacy_forms.get(edid, -1),
             "order": current_order.get(edid, -1),
         }
+        if edid in live:
+            i, k, f = live[edid]
+            row["name"] = k
+            row["cost"] = num(f[1], row["cost"])
+            row["hazard"] = f[2]
+            row["material"] = f[3]
+            row["school"] = f[4] or row["school"]
+            row["life"] = num(f[5], row["life"])
+            row["order"] = i
+            if f[2] != (s.get("hazard") or ""):
+                row["catalogHazard"] = s.get("hazard") or ""
+        else:
+            row["order"] = 100000 + row["order"]
         extra = {k: v for k, v in s.items()
                  if k not in row and k not in AUTHORING_ONLY
                  and k not in {"id", "magnitude", "area", "duration"}}
@@ -343,31 +365,37 @@ def build_db(legacy_ini: Path) -> dict:
     leg = ini_sections(legacy_ini, {"Elements", "Modifiers", "Triggers"})
     leg_e, leg_m, leg_t = (legacy_order(leg[n]) for n in ("Elements", "Modifiers", "Triggers"))
 
+    # A blank INI field means "the DLL's default" (ModifierDef capacity 28,
+    # TriggerDef delay 1.0 / threshold 0.25 ...), so blanks stay null here and
+    # the DLL fills its own defaults, exactly as it does for the INI.
+    def opt(text):
+        return num(text, None) if text else None
+
     elements = []
     for k, v in sec["Elements"]:
         f = fields(v, 3)
         elements.append({"rune": mkid("elem", k), "name": k, "payloadSpell": f[0],
-                         "costMult": num(f[1], 1.0), "capacity": num(f[2], 0.0),
+                         "costMult": opt(f[1]), "capacity": opt(f[2]),
                          "legacyIndex": leg_e.get(k, -1)})
 
     modifiers = []
     for k, v in sec["Modifiers"]:
         f = fields(v, 9)
-        modifiers.append({"rune": mkid("mod", k), "name": k, "costMult": num(f[0], 1.0),
+        modifiers.append({"rune": mkid("mod", k), "name": k, "costMult": opt(f[0]),
                           "addSpell": f[1], "overrideSpell": f[2],
-                          "extraProjectiles": num(f[3], 0), "capacity": num(f[4], 0.0),
-                          "heatMult": num(f[5], 1.0), "essenceMult": num(f[6], 1.0),
-                          "instability": num(f[7], 0.0), "rank": f[8] or "Common",
+                          "extraProjectiles": opt(f[3]), "capacity": opt(f[4]),
+                          "heatMult": opt(f[5]), "essenceMult": opt(f[6]),
+                          "instability": opt(f[7]), "rank": f[8],
                           "legacyIndex": leg_m.get(k, -1)})
 
     triggers = []
     for k, v in sec["Triggers"]:
         f = fields(v, 8)
         triggers.append({"rune": mkid("trig", k), "name": k, "kind": f[0],
-                         "costMult": num(f[1], 1.0), "delay": num(f[2], 0.0),
-                         "repeats": num(f[3], 1), "threshold": num(f[4], 0.0),
-                         "capacity": num(f[5], 0.0), "consume": num(f[6], 0.0),
-                         "rank": f[7] or "Common", "legacyIndex": leg_t.get(k, -1)})
+                         "costMult": opt(f[1]), "delay": opt(f[2]),
+                         "repeats": opt(f[3]), "threshold": opt(f[4]),
+                         "capacity": opt(f[5]), "consume": opt(f[6]),
+                         "rank": f[7], "legacyIndex": leg_t.get(k, -1)})
 
     shot_names = ["material", "collisionLayer", "damageAV", "effect", "damage", "speedMult",
                   "range", "ricochet", "damageMult", "lifeScale", "bounceAdd", "knockBounce",
@@ -396,7 +424,7 @@ def build_db(legacy_ini: Path) -> dict:
         "forms": forms,
         # Row -> rune id of the INI the saves were made with. A saved cell whose
         # display name is ambiguous (or missing) is resolved through its index here.
-        "legacyForms": [mkid("form", e[len("Arc_Spell_"):]) if e.startswith("Arc_Spell_") else e
+        "legacyForms": [mkid("form", e[len("Arc_Spell_"):] if e.startswith("Arc_Spell_") else e)
                         for e in legacy_rows],
         "elements": elements,
         "modifiers": modifiers,
@@ -544,14 +572,27 @@ def parity(db: dict, legacy_ini: Path) -> list[str]:
     """The DB must reproduce today's [Spells] rows exactly, and every INI
     row of the other rune sections must be present."""
     problems = []
-    cat = load_json(SPELLS_DIR / "catalog.json")
-    block_rows = [l for l in sd.emit_ini_block(cat).splitlines() if "=" in l and not l.startswith(";")]
-    if len(block_rows) != len(db["forms"]):
-        problems.append(f"forms: generator has {len(block_rows)} rows, DB {len(db['forms'])}")
-    for line, r in zip(block_rows, db["forms"]):
-        mine = f"{r['name']}={r['spellEditorID']}|{r['cost']:.1f}|{r['hazard']}|{r['material']}|{r['school']}|{r['life']:.2f}"
-        if mine != line:
-            problems.append(f"form row differs:\n   ini {line}\n   db  {mine}")
+
+    def same(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        try:
+            return float(a) == float(b)
+        except ValueError:
+            return False
+
+    # Against the live [Spells] rows: those are what the DLL reads today.
+    live = ini_sections(SRC_INI, {"Spells"})["Spells"]
+    if len(live) != len(db["forms"]):
+        problems.append(f"forms: [Spells] has {len(live)} rows, DB {len(db['forms'])}")
+    for (k, v), r in zip(live, db["forms"]):
+        mine = [r["spellEditorID"], str(r["cost"]), r["hazard"], r["material"], r["school"], str(r["life"])]
+        theirs = fields(v, 6)[:6]
+        if k != r["name"] or not all(same(a, b) for a, b in zip(mine, theirs)):
+            problems.append(f"form row differs:\n   ini {k}={v}\n   db  {r['name']}={'|'.join(mine)}")
+    n_cat = sum(1 for r in db["forms"] if "catalogHazard" in r)
+    if n_cat:
+        print(f"note: {n_cat} form(s) use the INI's hazard instead of catalog.json's (SpellVisuals)")
     by_edid = {r["spellEditorID"]: r for r in db["forms"]}
     for i, e in enumerate(legacy_form_rows(legacy_ini)):
         r = by_edid.get(e)
