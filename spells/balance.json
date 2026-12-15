@@ -1,0 +1,26 @@
+{
+  "_about": "Balance tables for crafted Conduit spells (spell DB design, 2026-12-15). Read only when [Balance] sMode=balanced; the default mode 'catalog' keeps the catalog numbers. DRAFT values: tune with tools/spell_db.py report before use. power = tierPower[tier] x element.powerMult x prod(modifier.powerMult) x castPower; magnitude = archetypeBase x power x shape; cost = costBase x power^costExp x shapeCost x prod(trigger.costMult); recovery = recoveryBase x power^recoveryExp x prod(rune.recoveryMult); life = archetypeLife x (lifeMin + (1 - lifeMin) x castPower).",
+  "mode": "catalog",
+  "tierFromCost": [12, 20, 32, 48],
+  "tierPower": [1.0, 1.35, 1.8, 2.4, 3.2],
+  "costBase": 10.0,
+  "costExp": 1.5,
+  "recoveryBase": 0.25,
+  "recoveryExp": 1.0,
+  "lifeMin": 0.55,
+  "chargeScalesCost": true,
+  "shape": {
+    "areaPerMetre": 0.04,
+    "projectileCost": 0.6,
+    "durationPerSecond": 0.02
+  },
+  "rank": {
+    "Common": { "powerMult": 1.0, "recoveryMult": 1.0 },
+    "Rare": { "powerMult": 1.1, "recoveryMult": 1.15 },
+    "Epic": { "powerMult": 1.2, "recoveryMult": 1.35 },
+    "Unique": { "powerMult": 1.3, "recoveryMult": 1.5 },
+    "Mythic": { "powerMult": 1.45, "recoveryMult": 1.8 }
+  },
+  "archetypeBase": {},
+  "schoolMult": {}
+}
