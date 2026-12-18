@@ -1,4 +1,7 @@
 #include "SpellForms.h"
+#include "FieldContact.h"
+#include "VmBridge.h"
+#include "RE/A/Actor.h"
 #include "FusionLook.h"
 #include "TriggerPower.h"
 #include "VolatileCorpse.h"
@@ -1534,6 +1537,36 @@ namespace ARC::SpellForms
         slot.traits = built->traits;
         Hold(slot);
         return result;
+    }
+
+    void FieldContact::Bind(RE::SpellItem* spell)
+    {
+        auto it = g_byForm.find(spell);
+        if (it == g_byForm.end()) return;
+        const auto& slot = g_slots[it->second];
+        if (slot.traits.tuning.mode != 'v' || slot.key.empty()) return;
+        recipe = slot.recipe;
+        radius = slot.traits.tuning.extent;
+        duration = slot.traits.tuning.secondary;
+    }
+
+    void FieldContact::Apply(RE::Actor* caster, RE::Actor* target)
+    {
+        if (!Bound() || !caster || !target || target == caster || target->IsDead()) return;
+        const auto tick = ticks.Next(target->GetFormID());
+        if (!tick) return;
+        const auto deliver = [&](Cached& cached,const std::string& text) {
+            if (text.empty()) return;
+            auto it = g_byForm.find(cached.form);
+            if (it == g_byForm.end() || g_slots[it->second].key != cached.key) {
+                cached.form = Craft(text,0,caster);
+                if (!cached.form) return;
+                cached.key = SlotFor(cached.form).key;
+            }
+            (void)VmBridge::CastSpell(caster,cached.form,target);
+        };
+        if (tick == 1) deliver(timed,ticks.timed);
+        deliver(instant,ticks.instant);
     }
 
     SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode)

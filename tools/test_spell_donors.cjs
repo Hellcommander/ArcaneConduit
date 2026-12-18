@@ -223,6 +223,28 @@ const run = new Function("rows","assert", `
     }
     console.log("Independent air and gravity, duration limits, duplicate guards and removal passed");
   }
+  assert.deepEqual(Object.keys(fieldCosts).sort(),["MagneticTwister","MiniTwister","ShadowVortex","Storm"]);
+  custom=make(records.get(positive[0]));
+  custom.when=[5,10,2,25,0];
+  const original=customRecipe();
+  for (const key of Object.keys(fieldCosts)) {
+    setFollowTarget(key);
+    for (const size of [50,100,150]) {
+      custom.fieldTune=["v",size,200-size];
+      for (const payload of [
+        [[positive[4][0][0],40,0]],
+        [[timed[4][0][0],0,6]],
+        [[positive[4][0][0],40,0],[timed[4][0][0],0,6],[positive[4][0][0],3,0]]
+      ]) {
+        custom.payload=payload;
+        drawCustom();
+        save();
+      }
+    }
+  }
+  setFollowTarget("actor");
+  custom.payload=make(records.get(positive[0])).payload;
+  assert.equal(customRecipe(),original);
   console.log(records.size,"deliveries,",switches,"compatible switches,",recipes.length,"recipes");
   console.log(split,"mixed spells,",pieces,"individual deliveries,",names.size,"distinct parts");
   assert.equal(mixed.size,[...records.values()].filter(r=>r.parts.length>1).length);

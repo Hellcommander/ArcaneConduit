@@ -1,4 +1,6 @@
 #include "Wave.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -73,6 +75,8 @@ namespace ARC::Wave
 			float energy{ 0.0f };
 			float radius{ 0.0f };
 			float startRadius{ 0.0f };
+			float reach{ 1.0f };
+			float pulseSpeed{ 1.0f };
 			float remaining{ 0.0f };
 			float life0{ 0.0f };
 			// Impulse per second along the ray. Extra emitters stack linearly.
@@ -411,7 +415,7 @@ namespace ARC::Wave
 				return;
 			}
 
-			const float length = PlanetContext::Range(cfg.WaveBeamLength());
+			const float length = PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
 			const auto  muzzle = a_front.origin;
 			const auto  tip = muzzle + (a_front.dir * length);
 			const auto  midpoint = muzzle + (a_front.dir * (length * 0.5f));
@@ -470,7 +474,7 @@ namespace ARC::Wave
 		{
 			const auto& cfg = Config::Get();
 			const auto  muzzle = a_front.origin;
-			const float length = PlanetContext::Range(cfg.WaveBeamLength());
+			const float length = PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
 			const auto  tip = muzzle + (a_front.dir * length);
 			const auto  midpoint = muzzle + (a_front.dir * (length * 0.5f));
 			const auto  nearby = Targeting::ActorsNearPoint(
@@ -521,14 +525,16 @@ namespace ARC::Wave
 		{
 			const auto& cfg = Config::Get();
 			const float was = a_front.radius;
-			a_front.radius += cfg.WavePulseSpeed() * a_seconds;
+			const float speed = cfg.WavePulseSpeed() * a_front.pulseSpeed;
+			a_front.radius = std::min(a_front.radius + speed * a_seconds,
+				PlanetContext::Radius(cfg.WavePulseMaxRadius()) * a_front.reach);
 
 			{
 				auto radial = a_front.dir;
 				if (radial.Unitize() <= 0.0f) {
 					radial = { 0.0f, 0.0f, 1.0f };
 				}
-				const RE::NiPoint3 wind = radial * (cfg.WavePulseSpeed() * 0.35f);
+				const RE::NiPoint3 wind = radial * (speed * 0.35f);
 				Liquid::Stir(a_front.origin, a_front.radius, wind, a_front.energy * 0.08f);
 				SurfaceFlow::Stir(a_front.origin, a_front.radius, wind, a_front.energy * 0.08f);
 				Host::Stir(a_front.origin, a_front.radius, wind, a_front.energy * 0.08f);
@@ -681,12 +687,15 @@ namespace ARC::Wave
 		const bool push = a_spell->HasKeywordString(Targeting::kPushKeyword);
 		const bool beamKw = a_spell->HasKeywordString(Targeting::kBeamKeyword);
 		const bool channel = cfg.WaveHoldToChannel() && !pulse && a_caster->IsPlayerRef();
+		const auto tuning = SpellForms::TuningFor(a_spell, pulse ? 'p' : 'b');
 
 		if (channel) {
 			if (auto* live = FindChannel(a_caster->GetFormID())) {
 				live->spell = a_spell->GetFormID();
 				live->sinceFire = 0.0f;
 				TuneBeam(*live, a_projectiles, pull, push, beamKw);
+				live->reach = tuning.extent;
+				live->radius *= tuning.secondary;
 				CopyPayloads(*live, a_spell, a_payloads);
 				return true;
 			}
@@ -704,6 +713,7 @@ namespace ARC::Wave
 		front.spell = a_spell->GetFormID();
 		front.kind = pulse ? Kind::kPulse : Kind::kBeam;
 		front.channel = channel;
+		front.reach = tuning.extent;
 		front.origin = a_caster->GetPosition();
 		front.origin.z += cfg.WaveLaunchHeight();
 		front.origin = Muzzle::From(a_caster, front.origin);
@@ -717,10 +727,13 @@ namespace ARC::Wave
 			front.radius = front.startRadius;
 			// The shell dies when it reaches its maximum radius; the lifetime
 			// is only a backstop for a pulse that somehow never gets there.
-			front.remaining = (PlanetContext::Radius(cfg.WavePulseMaxRadius()) / std::max(cfg.WavePulseSpeed(), 1.0f)) + 1.0f;
+			front.pulseSpeed = tuning.secondary;
+			front.remaining = PlanetContext::Radius(cfg.WavePulseMaxRadius()) * front.reach /
+				std::max(cfg.WavePulseSpeed() * front.pulseSpeed, 1.0f) + 1.0f;
 			front.life0 = front.remaining;
 		} else {
 			TuneBeam(front, a_projectiles, pull, push, beamKw);
+			front.radius *= tuning.secondary;
 			front.remaining = cfg.WaveBeamDuration();
 			front.life0 = front.remaining;
 		}
@@ -939,7 +952,7 @@ namespace ARC::Wave
 
 			if (front.kind == Kind::kPulse) {
 				PulseStep(front, caster, a_seconds);
-				if (front.radius >= PlanetContext::Radius(cfg.WavePulseMaxRadius())) {
+				if (front.radius >= PlanetContext::Radius(cfg.WavePulseMaxRadius()) * front.reach) {
 					ConvertLeftover(front, caster);
 					it = g_fronts.erase(it);
 					continue;
@@ -961,7 +974,7 @@ namespace ARC::Wave
 						caster,
 						front.origin,
 						front.dir,
-						cfg.WaveBeamLength(),
+						cfg.WaveBeamLength() * front.reach,
 						a_seconds,
 						front.seek,
 						nullptr);

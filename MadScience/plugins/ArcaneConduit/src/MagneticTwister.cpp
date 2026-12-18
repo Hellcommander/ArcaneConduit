@@ -1,4 +1,5 @@
 #include "MagneticTwister.h"
+#include "FieldContact.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -80,6 +81,7 @@ namespace ARC::MagneticTwister
 
 		struct Twister
 		{
+			SpellForms::FieldContact contact;
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			RE::TESFormID              host{ 0 };
@@ -721,6 +723,7 @@ namespace ARC::MagneticTwister
 				}
 				if (shear > 0.05f) {
 					const float capped = std::min(shear, cfg.MagneticTwisterMaxDamage());
+					a_t.contact.Apply(a_caster, victim);
 					Kinetics::ApplyDamage(victim, capped);
 					MaterialFx::Wound(victim, capped * 0.55f, a_t.material);
 					if (a_t.harvestRate > 0.0f) {
@@ -803,8 +806,9 @@ namespace ARC::MagneticTwister
 			t.center = origin;
 			t.dir = Facing(a_caster);
 			t.phase = a_phase;
-			t.radius = cfg.MagneticTwisterRadius() * fatten;
-			t.coreR = cfg.MagneticTwisterCoreRadius() * fatten;
+			t.contact.Bind(a_spell);
+			t.radius = cfg.MagneticTwisterRadius() * fatten * t.contact.radius;
+			t.coreR = cfg.MagneticTwisterCoreRadius() * fatten * t.contact.radius;
 			t.radiusCap = std::clamp(t.radius * 1.85f, 3.0f, 22.0f * fatten);
 			t.pull = cfg.MagneticTwisterPull() * fatten;
 			t.torque = cfg.MagneticTwisterTorque() * fatten;
@@ -818,7 +822,8 @@ namespace ARC::MagneticTwister
 			t.pulseMul = cfg.MagneticTwisterPulse();
 			t.orbitR = std::max(2.0f, t.radius * 0.45f);
 			t.sweepR = std::max(1.3f, t.radius * 0.38f);
-			t.life = std::max(cfg.MagneticTwisterDuration(), cfg.FormLifeSeconds(a_spell));
+			t.life = t.contact.Bound() ? cfg.MagneticTwisterDuration() * t.contact.duration :
+				std::max(cfg.MagneticTwisterDuration(), cfg.FormLifeSeconds(a_spell));
 			t.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
 			t.potential = Construct::LastCost() * 0.30f;
 			t.material = t.charge.material ?
@@ -852,6 +857,7 @@ namespace ARC::MagneticTwister
 				t.lift *= 1.20f;
 			}
 
+			t.contact.Prepare(t.life, cfg.MagneticTwisterHitCooldown());
 			g_live.push_back(std::move(t));
 			auto& live = g_live.back();
 			live.loopSound = Audio::Play("field_loop", live.pos, true);

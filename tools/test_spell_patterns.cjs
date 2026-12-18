@@ -91,7 +91,9 @@ const exercise = new Function("rows","el","assert", `
   const water = "WaterSplash WaterBolt WaterJet SplashStep GeyserBurst Undertow WaterVortex WhirlpoolBlast TidalWave Deluge Mistform BrineSkin Riptide FlashFreeze IceLance FogBank SteamBurst".split(" ");
   const portals = "ChaoticRift VoidMaw TemporalFracture PlasmaBreach NaniteGate".split(" ");
   const fields = "Lift Crush Throw Slam Gyre Plate Scatter Restrain".split(" ");
-  assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named,...water,...portals,...fields].sort());
+  const abyss = "Tendril Maw Eye Mass Weave Wraith Seed Flesh Rift Parasite Flytrap".split(" ");
+  const devices = {Beam:"b",Push:"b",Pull:"b",Pulse:"p",Well:"F",Mine:"m",Drone:"d",Turret:"D"};
+  assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named,...water,...portals,...fields,...abyss,...Object.keys(devices)].sort());
   const expected = {B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
   for (const key of [...water,...portals]) {
     expected[key] = water.includes(key) ? "Hydro" : "Portal";
@@ -120,13 +122,27 @@ const exercise = new Function("rows","el","assert", `
       assert.equal(customRecipeError(text),"");
       const price = (custom.effects.reduce((sum,e) => sum+effectCost(e),0)+behaviorCost())*tuningFactor(custom.tune);
       recipes.push([text,"",price,["Arc_Rune","Arc_Behavior_"+(expected[id] || id)],[...custom.tune],id]);
-      if (fields.includes(id)) {
-        assert.equal(mode,"Q");
-        applySwitches(["EnergyLeach"]);
-        assert.deepEqual(enabledSwitches(),["EnergyLeach"]);
+      if (Object.hasOwn(devices,id)) {
+        assert.equal(mode,devices[id]);
+        const flags = profileFlags[id];
+        assert(flags.length);
+        for (const group of [...flags.map(k=>[k]),...(flags.length>1 ? [flags] : [])]) {
+          applySwitches([...group].reverse());
+          assert.deepEqual(enabledSwitches(),group);
+          assert.equal(customRecipeError(customRecipe()),"");
+          recipes.push([customRecipe(),"",price+group.length*switchCost*tuningFactor(custom.tune),
+            ["Arc_Rune",...([id,...group].map(k=>"Arc_Behavior_"+k))],[...custom.tune],id]);
+          delete custom.shapeFlags;
+        }
+      }
+      if (fields.includes(id) || abyss.includes(id)) {
+        const flag = abyss.includes(id) ? "Forking" : "EnergyLeach";
+        assert.equal(mode,abyss.includes(id) ? "U" : "Q");
+        applySwitches([flag]);
+        assert.deepEqual(enabledSwitches(),[flag]);
         assert.equal(customRecipeError(customRecipe()),"");
         recipes.push([customRecipe(),"",price+switchCost*tuningFactor(custom.tune),
-          ["Arc_Rune","Arc_Behavior_"+id,"Arc_Behavior_EnergyLeach"],[...custom.tune],id]);
+          ["Arc_Rune","Arc_Behavior_"+id,"Arc_Behavior_"+flag],[...custom.tune],id]);
         delete custom.shapeFlags;
       }
     }

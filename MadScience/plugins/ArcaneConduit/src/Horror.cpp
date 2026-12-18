@@ -24,14 +24,14 @@
 #include "RE/S/SpellItem.h"
 #include "RE/T/TESForm.h"
 
-#include "Util/FormLookup.h"
+#include "SpellForms.h"
 
 #include "REX/LOG.h"
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include <unordered_map>
+#include "SpellCraft.h"
 #include <vector>
 
 namespace ARC::Horror
@@ -78,6 +78,7 @@ namespace ARC::Horror
 			float                      sinceSpawn{ 0.0f };
 			float                      travelled{ 0.0f };
 			float                      length{ 0.0f };
+			float                      reach{ 1.0f };
 			std::uint32_t              stack{ 1 };
 			bool                       snapped{ false };
 			bool                       pulsed{ false };
@@ -176,35 +177,6 @@ namespace ARC::Horror
 			pos = Muzzle::From(a_caster, pos);
 			const auto dir = AimFrom(a_caster, pos);
 			return pos + (dir * 400.0f);
-		}
-
-		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
-		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
 		}
 
 		void Feed(RE::Actor* a_actor, float a_amount)
@@ -488,7 +460,7 @@ namespace ARC::Horror
 		void StepEye(Instance& a_inst, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			auto*       target = Targeting::NearestHostile(a_caster, cfg.HorrorEyeBeamLength() + 400.0f);
+			auto*       target = Targeting::NearestHostile(a_caster, (cfg.HorrorEyeBeamLength() * a_inst.reach) + 400.0f);
 			if (target) {
 				auto dir = target->GetPosition() - a_inst.pos;
 				if (dir.Unitize() > 0.0f) {
@@ -510,7 +482,7 @@ namespace ARC::Horror
 			const auto nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				(a_inst.pos + target->GetPosition()) * 0.5f,
-				cfg.HorrorEyeBeamLength() * 0.5f + cfg.HorrorEyeBeamRadius(),
+				(cfg.HorrorEyeBeamLength() * a_inst.reach) * 0.5f + a_inst.radius,
 				cfg.HorrorHurtsCaster() ? nullptr : a_caster);
 
 			const float damage = std::min(
@@ -526,7 +498,7 @@ namespace ARC::Horror
 				auto rel = victim->GetPosition() - a_inst.pos;
 				const float t = lenSq > 0.0001f ? std::clamp(rel.Dot(span) / lenSq, 0.0f, 1.0f) : 0.0f;
 				const auto  closest = a_inst.pos + (span * t);
-				if (closest.GetDistance(victim->GetPosition()) > cfg.HorrorEyeBeamRadius()) {
+				if (closest.GetDistance(victim->GetPosition()) > a_inst.radius) {
 					continue;
 				}
 				Kinetics::ApplyDamage(victim, damage);
@@ -542,9 +514,9 @@ namespace ARC::Horror
 		{
 			const auto& cfg = Config::Get();
 			a_inst.kind = Kind::kMaw;
-			a_inst.radius = cfg.HorrorMawRadius() * std::sqrt(static_cast<float>(a_inst.stack));
+			a_inst.radius = cfg.HorrorMawRadius() * a_inst.reach * std::sqrt(static_cast<float>(a_inst.stack));
 			a_inst.vel = {};
-			a_inst.remaining = std::max(a_inst.remaining, cfg.HorrorDuration() * 0.6f);
+			a_inst.remaining = std::max(a_inst.remaining, a_inst.life0 * 0.6f);
 			SpawnRing(a_inst, a_inst.pos, cfg.HorrorSeedArms() * a_inst.stack, a_inst.remaining, false);
 			a_inst.length = cfg.HorrorTendrilLength();
 			if (cfg.Verbose()) {
@@ -603,7 +575,7 @@ namespace ARC::Horror
 			const auto& cfg = Config::Get();
 			auto        origin = a_caster->GetPosition();
 			auto        dest = origin;
-			float       trail = cfg.HorrorFlytrapTrail();
+			float       trail = cfg.HorrorFlytrapTrail() * a_inst.reach;
 
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				dest = target->GetPosition();
@@ -623,7 +595,7 @@ namespace ARC::Horror
 			dest.z = origin.z;
 
 			a_inst.pos = dest;
-			a_inst.radius = cfg.HorrorMawRadius() * 0.85f *
+			a_inst.radius = cfg.HorrorMawRadius() * a_inst.reach * 0.85f *
 			                std::sqrt(static_cast<float>(a_inst.stack));
 			a_inst.length = trail;
 
@@ -675,7 +647,7 @@ namespace ARC::Horror
 				a_child.vel = AimFrom(a_caster, a_child.pos) * cfg.HorrorSeedSpeed();
 				break;
 			case Kind::kWeave: {
-				const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.HorrorWeaveRange());
+				const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.HorrorWeaveRange() * a_child.reach);
 				const auto n = std::min<std::uint32_t>(
 					cfg.HorrorWeaveThreads() * a_child.stack,
 					static_cast<std::uint32_t>(hostiles.size()));
@@ -906,9 +878,9 @@ namespace ARC::Horror
 		void TickVines(Instance& a_inst, RE::Actor* a_caster, float a_seconds, std::size_t a_active)
 		{
 			const auto& cfg = Config::Get();
-			const float gas = cfg.HorrorFlytrapGasRadius() *
+			const float gas = cfg.HorrorFlytrapGasRadius() * a_inst.reach *
 			                  (a_inst.energy > 500.0f ? 1.4f : 1.0f);
-			const float bind = std::max(cfg.HorrorFlytrapVineRadius(), 20.0f);
+			const float bind = std::max(cfg.HorrorFlytrapVineRadius() * a_inst.reach, 20.0f);
 			const float radius = std::max(gas, bind);
 
 			a_inst.sinceTick += a_seconds;
@@ -1142,7 +1114,9 @@ namespace ARC::Horror
 		inst.caster = a_caster->GetFormID();
 		inst.spell = a_spell->GetFormID();
 		inst.stack = std::max<std::uint32_t>(1, a_projectiles);
-		inst.remaining = cfg.HorrorDuration();
+		const auto tuning = SpellForms::TuningFor(a_spell, 'U');
+		inst.reach = tuning.extent;
+		inst.remaining = cfg.HorrorDuration() * tuning.secondary;
 		inst.energy = 220.0f * static_cast<float>(inst.stack);
 		inst.pos = a_caster->GetPosition();
 		inst.pos.z += cfg.HorrorLaunchHeight();
@@ -1176,7 +1150,7 @@ namespace ARC::Horror
 			inst.radius = cfg.HorrorMassRadius() * std::sqrt(emitters);
 			break;
 		case Kind::kWeave: {
-			const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.HorrorWeaveRange());
+			const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.HorrorWeaveRange() * inst.reach);
 			const auto n = std::min<std::uint32_t>(
 				cfg.HorrorWeaveThreads() * inst.stack,
 				static_cast<std::uint32_t>(hostiles.size()));
@@ -1227,7 +1201,12 @@ namespace ARC::Horror
 			return false;
 		}
 
-		if (const auto hazard = HazardFor(a_spell)) {
+		if (kind != Kind::kFlytrap) {
+			inst.radius *= inst.reach;
+			inst.length *= inst.reach;
+		}
+
+		if (const auto hazard = SpellForms::ProfileHazard(a_spell)) {
 			auto* anchor = Targeting::CombatTarget(a_caster);
 			if (anchor) {
 				(void)VmBridge::PlaceHazard(hazard, anchor);
@@ -1267,7 +1246,7 @@ namespace ARC::Horror
 		}
 		Audio::Play("horror_open", live.pos, false);
 		live.loopSound = Audio::Play("horror_loop", live.pos, true);
-		Construct::SpawnAt(a_caster, live.pos, cfg.HorrorDuration());
+		Construct::SpawnAt(a_caster, live.pos, live.remaining);
 		return true;
 	}
 
@@ -1384,7 +1363,7 @@ namespace ARC::Horror
 				break;
 			case Kind::kMaw:
 				TickZone(inst, caster, inst.radius, true, a_seconds);
-				StepTips(inst, caster, a_seconds, cfg.HorrorTendrilLength() * 0.7f, 0.0f);
+				StepTips(inst, caster, a_seconds, cfg.HorrorTendrilLength() * inst.reach * 0.7f, 0.0f);
 				break;
 			case Kind::kEye:
 				StepEye(inst, caster, a_seconds);
@@ -1446,7 +1425,7 @@ namespace ARC::Horror
 					inst.pos,
 					70.0f,
 					cfg.HorrorHurtsCaster() ? nullptr : caster);
-				if (!nearby.empty() || inst.travelled >= cfg.HorrorSeedRange()) {
+				if (!nearby.empty() || inst.travelled >= cfg.HorrorSeedRange() * inst.reach) {
 					GrowSeed(inst);
 				}
 				break;

@@ -1,6 +1,7 @@
 // Link only SpellCraft.cpp. Minimal fake database and Config stand in for the
 // loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
 #include "../src/SpellCraft.h"
+#include "../src/FieldContact.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -99,6 +100,50 @@ int main(int argc, char** argv)
             const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
             assert(decoded && decoded->spec.spellEditorID.empty());
             auto input = json::parse(entry.at(0).get<std::string>());
+            if (input[2].contains("fieldTune")) {
+                const auto child = SpellCraft::Decode(decoded->follow,0);
+                const auto& tune = input[2]["fieldTune"];
+                assert(child && child->follow.empty() && decoded->followDelivery == "touch");
+                assert(child->traits.tuning.mode == 'v' && child->spec.behaviorRune.empty());
+                assert(json(child->spec.keywords) == json::array({"Arc_Rune",
+                    "Arc_Behavior_" + input[2]["target"].get<std::string>()}));
+                assert(std::abs(child->traits.tuning.extent * 100 - tune[1].get<int>()) < .001f);
+                assert(std::abs(child->traits.tuning.secondary * 100 - tune[2].get<int>()) < .001f);
+                const auto& payload = input[2]["payload"];
+                assert(child->spec.effects.size() == (payload[0].is_string() ? 1 : payload.size()));
+                SpellForms::FieldTicks ticks;
+                ticks.Prepare(decoded->follow,4.f,.5f);
+                if (!ticks.instant.empty()) {
+                    const auto hit = SpellCraft::Decode(ticks.instant,0);
+                    assert(hit && hit->traits.tuning.mode == 0 && ticks.count == 8);
+                    assert(hit->spec.effects.front().magnitude == 5.f);
+                    for (int i=1; i<=8; ++i) assert(ticks.Next(1)==i);
+                    assert(ticks.Next(1)==0 && ticks.Next(2)==1);
+                    auto mixed = json::parse(decoded->follow);
+                    auto tiny = mixed[2]["effects"][0];
+                    tiny[1] = .01;
+                    mixed[2]["effects"] = json::array({mixed[2]["effects"][0],tiny});
+                    SpellForms::FieldTicks split;
+                    split.Prepare(mixed.dump(),4.f,.5f);
+                    assert(split.count==8 && json::parse(split.instant)[2]["effects"][0][1]==5);
+                    assert(json::parse(split.timed)[2]["effects"][0][1]==.01);
+                }
+                if (!ticks.timed.empty()) {
+                    const auto timer = SpellCraft::Decode(ticks.timed,0);
+                    assert(timer && timer->spec.effects.size()==1 && timer->spec.effects.front().duration==6);
+                    if (ticks.instant.empty()) assert(ticks.Next(1)==1 && ticks.Next(1)==0);
+                }
+                assert(!ticks.timed.empty() || !ticks.instant.empty());
+                auto bad = input;
+                bad[2]["fieldTune"][2] = 151;
+                assert(!SpellCraft::Decode(bad.dump(),0));
+                bad = input;
+                bad[2]["target"] = "actor";
+                assert(!SpellCraft::Decode(bad.dump(),0));
+                bad = input;
+                bad[2].erase("fieldTune");
+                assert(!SpellCraft::Decode(bad.dump(),0));
+            }
             auto checkCell = [&](const char* key,const SpellCraft::CellReduction& cell) {
                 if (!input[2].contains(key)) {
                     assert(!cell.seconds && !cell.percent);
@@ -153,7 +198,14 @@ int main(int argc, char** argv)
                     assert(!SpellCraft::Decode(bad.dump(),0));
                 }
                 bad[2]["shapeFlags"] = {"EnergyLeach"};
-                assert(bool(SpellCraft::Decode(bad.dump(),0)) == (m == 'Q'));
+                assert(bool(SpellCraft::Decode(bad.dump(),0)) == (m == 'Q' || entry[5] == "Well" ||
+                    entry[5] == "Mine" || entry[5] == "Turret" || entry[5] == "Drone"));
+                bad[2]["shapeFlags"] = {"Forking"};
+                assert(bool(SpellCraft::Decode(bad.dump(),0)) == (m == 'U' || m == 'b' || m == 'p' || m == 'm'));
+                bad[2]["shapeFlags"] = {"EnergyLeach","Forking"};
+                assert(bool(SpellCraft::Decode(bad.dump(),0)) == (entry[5] == "Mine"));
+                bad[2]["shapeFlags"] = {"Forking","EnergyLeach"};
+                assert(!SpellCraft::Decode(bad.dump(),0));
                 bad[2].erase("shapeFlags");
                 bad[2]["pattern"] = {"unknown", {"Elin"}};
                 assert(!SpellCraft::Decode(bad.dump(), 0));
@@ -223,6 +275,7 @@ int main(int argc, char** argv)
                     restored->traits.recordRadius == decoded->traits.recordRadius);
             }
             assert(restored && restored->traits.tuning.mode == decoded->traits.tuning.mode &&
+                restored->follow == decoded->follow &&
                 restored->traits.air.percent == decoded->traits.air.percent &&
                 restored->traits.air.seconds == decoded->traits.air.seconds &&
                 restored->traits.gravity.percent == decoded->traits.gravity.percent &&

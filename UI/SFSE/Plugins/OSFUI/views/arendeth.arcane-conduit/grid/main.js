@@ -1016,6 +1016,12 @@ const designer = (() => {
   let custom = null;
   let shapeCosts = {}, shapeModes = {};
   let cellCosts = {};
+  let fieldCosts = {};
+  function setFollowTarget(value) {
+    custom.target = value;
+    if (Object.hasOwn(fieldCosts,value)) custom.fieldTune ||= ["v",100,100];
+    else delete custom.fieldTune;
+  }
   const cellLabels = {Air:"Air density", CellG:"Gravity"};
   const cellPrice = key => {
     const [amount,seconds] = custom[key];
@@ -1076,7 +1082,9 @@ const designer = (() => {
     M:["Amalgam","Gather radius","Forge strength"], V:["Environment","Effect strength","Duration"],
     G:["Spiral","Speed","Lifetime"], D:["Turret","Range","Hull"],
     O:["Construct order","Selection radius","Duration"], X:["Detonation","Radius","Damage"],
-    Q:["Telekinesis","Grab range","Duration"]
+    Q:["Telekinesis","Grab range","Duration"], U:["Abyssal","Reach","Duration"],
+    b:["Force beam","Reach","Width"], p:["Pulse","Radius","Speed"],
+    m:["Mine","Radius","Duration"], d:["Drone","Speed","Lifetime"]
   };
   const defaultTuning = mode => mode === "B" ? [mode,100,100,0,0,0] : [mode,100,100];
   // Editor-session clipboard. Recipes store actual values, never a link to
@@ -1104,14 +1112,16 @@ const designer = (() => {
   }
   const partName = key => key.replace(/([a-z])([A-Z])/g, "$1 $2");
   const shapeMode = id => shapeModes[id] || id;
-  const shapeName = id => id.length === 1 ? deliveryControls[id][0] : partName(id);
+  const standaloneFlags = id => profileFlags[id] || [];
+  const shapeName = id => id === "Beam" ? "Channeled Beam" :
+    id.length === 1 ? deliveryControls[id][0] : partName(id);
   function selectShape(id) {
     const mode = shapeMode(id);
     if (!Object.hasOwn(shapeCosts, id) || !deliveryControls[mode]) return false;
     const tuned = transferTuning(custom.tune, mode);
-    const leach = mode === "Q" && enabledSwitches().includes("EnergyLeach");
+    const keep = standaloneFlags(id).filter(flag => enabledSwitches().includes(flag));
     delete custom.shapeFlags;
-    if (leach) custom.shapeFlags = ["EnergyLeach"];
+    if (keep.length) custom.shapeFlags = keep;
     delete custom.pattern;
     delete custom.behavior;
     delete custom.traits;
@@ -1137,7 +1147,7 @@ const designer = (() => {
     const [id, parts, changes] = custom.pattern;
     const record = records.get(id);
     if (!record || parts.length !== 1 || (changes?.length &&
-        !(record.mode === "Q" && changes.length === 1 && changes[0] === "EnergyLeach")) ||
+        !changes.every(flag => standaloneFlags(shapeForPart(parts[0],record.mode,id)).includes(flag))) ||
         JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
     const key = parts[0];
     const shape = shapeForPart(key,record.mode,id);
@@ -1149,7 +1159,7 @@ const designer = (() => {
   // and serialize in the order advertised by the native decoder.
   let copiedSwitches = [];
   function switchParts() {
-    if (custom.shape) return shapeMode(custom.shape) === "Q" ? ["EnergyLeach"] : [];
+    if (custom.shape) return standaloneFlags(custom.shape);
     if (custom.pattern) return availableFlags(custom.pattern[1]);
     return cores[custom.behavior?.[0]] || [];
   }
@@ -1174,7 +1184,8 @@ const designer = (() => {
   function applySwitches(add = missingSwitches()) {
     if (!add.length) return;
     if (custom.shape) {
-      if (switchParts().includes("EnergyLeach") && add.includes("EnergyLeach")) custom.shapeFlags = ["EnergyLeach"];
+      const selected = switchParts().filter(flag => add.includes(flag) || enabledSwitches().includes(flag));
+      if (selected.length) custom.shapeFlags = selected;
       return;
     }
     if (custom.pattern) {
@@ -1599,8 +1610,12 @@ const designer = (() => {
   }
 
   function customRecipeError(recipe) {
-    if (custom.shapeFlags && (!custom.shape || shapeMode(custom.shape) !== "Q" ||
-        JSON.stringify(custom.shapeFlags) !== '["EnergyLeach"]')) return "Reset the incompatible delivery switch.";
+    if (custom.when && !["actor","self"].includes(custom.target) &&
+        (!Object.hasOwn(fieldCosts,custom.target) || custom.fieldTune?.[0] !== "v"))
+      return "Choose an available follow-up delivery.";
+    if (custom.shapeFlags && (!custom.shape || !Array.isArray(custom.shapeFlags) || !custom.shapeFlags.length ||
+        JSON.stringify(custom.shapeFlags) !== JSON.stringify(switchParts().filter(k => custom.shapeFlags.includes(k)))))
+      return "Reset the incompatible delivery switch.";
     for (const [key,label] of Object.entries(cellLabels)) {
       if (!custom[key]) continue;
       if (!cellCosts[key]) return label + " requires an updated MadScience runtime.";
@@ -1668,7 +1683,8 @@ const designer = (() => {
     let capacity = 0;
     let heat = 1 + load * .3;
     if (custom.when) {
-      const follow = custom.payload.reduce((sum, effect) => sum + effectCost(effect), 0);
+      const follow = (custom.payload.reduce((sum, effect) => sum + effectCost(effect), 0) +
+        (fieldCosts[custom.target] || 0)) * tuningFactor(custom.fieldTune);
       const repeats = custom.when[2];
       cost += follow * repeats * 1.15;
       capacity = 40 + 20 * repeats + Math.ceil(follow * .5);
@@ -1847,7 +1863,10 @@ const designer = (() => {
               value => {
                 if (custom.pattern) setFlag(custom.pattern, flag, value === "1");
                 else if (value === "1") applySwitches([flag]);
-                else delete custom.shapeFlags;
+                else {
+                  custom.shapeFlags = enabledSwitches().filter(k => k !== flag);
+                  if (!custom.shapeFlags.length) delete custom.shapeFlags;
+                }
               });
           }
         }
@@ -1952,6 +1971,7 @@ const designer = (() => {
       } else {
         custom.when = null;
         custom.payload = null;
+        if (custom.fieldTune) setFollowTarget("actor");
       }
     });
     if (kind) {
@@ -1962,7 +1982,16 @@ const designer = (() => {
         number(trigger, fraction ? "Below %" : "Threshold",custom.when,3,1,fraction ? 100 : 10000);
       }
       number(trigger, "Energy %",custom.when,4,0,100);
-      control(trigger,"Target",custom.target,[["actor","Actor"],["self","Self"]],v=>{custom.target=v;});
+      control(trigger,"Follow-up",custom.target,[["actor","Actor"],["self","Self"],
+        ...Object.entries(fieldCosts).map(([id,cost])=>[id,partName(id)+" (+"+cost+")"])],setFollowTarget);
+      if (custom.fieldTune) {
+        const row = line(host);
+        number(row,"Field radius %",custom.fieldTune,1,50,150);
+        number(row,"Lifetime %",custom.fieldTune,2,50,150);
+        const hint = document.createElement("span");
+        hint.textContent = "Each damage tick delivers part of the instant effects. Timed effects start on the first hit per actor.";
+        row.appendChild(hint);
+      }
       custom.payload.forEach((_, i) => effectRow(host, custom.payload, i, "Follow-up effect", 1));
       const addFollow = document.createElement("button");
       addFollow.id = "addFollowEffect";
@@ -2201,6 +2230,7 @@ const designer = (() => {
       [cores, coreCost, switchCost, patternVersion = 0, profileFlags = {}] = rows[0][7] || [{},0,0];
       shapeCosts = rows[0][7]?.[6] || {};
       cellCosts = rows[0][7]?.[8] || {};
+      fieldCosts = rows[0][7]?.[9] || {};
       shapeModes = rows[0][7]?.[7] || {};
       const modeCodes = rows[0][7]?.[5] || "";
       let modeIndex = 0;

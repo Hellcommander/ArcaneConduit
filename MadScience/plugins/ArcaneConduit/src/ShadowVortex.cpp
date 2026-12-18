@@ -1,4 +1,5 @@
 #include "ShadowVortex.h"
+#include "FieldContact.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -78,6 +79,7 @@ namespace ARC::ShadowVortex
 
 		struct Vortex
 		{
+			SpellForms::FieldContact contact;
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			RE::TESFormID              host{ 0 };
@@ -478,6 +480,7 @@ namespace ARC::ShadowVortex
 				const float shear = a_v.shearDps * hitCd * lin;
 				if (shear > 0.05f) {
 					const float capped = std::min(shear, cfg.ShadowVortexMaxDamage());
+					a_v.contact.Apply(a_caster, victim);
 					Kinetics::ApplyDamage(victim, capped);
 					MaterialFx::Wound(victim, capped * 0.70f, a_v.material);
 					if (a_v.charge.energyLeach || EnergyLeach::Live()) {
@@ -559,7 +562,8 @@ namespace ARC::ShadowVortex
 			v.center = origin;
 			v.dir = Facing(a_caster);
 			v.phase = a_phase;
-			v.radius = cfg.ShadowVortexRadius() * fatten;
+			v.contact.Bind(a_spell);
+			v.radius = cfg.ShadowVortexRadius() * fatten * v.contact.radius;
 			v.growth = cfg.ShadowVortexGrowth();
 			v.radiusCap = std::clamp(
 				v.radius + cfg.ShadowVortexGrowth() * cfg.ShadowVortexTime(),
@@ -571,7 +575,8 @@ namespace ARC::ShadowVortex
 			v.instAmp = cfg.ShadowVortexInstabilityAmp();
 			v.orbSpeed = cfg.ShadowVortexOrbSpeed();
 			v.orbitR = std::max(2.0f, v.radius * 0.45f);
-			v.life = std::max(cfg.ShadowVortexTime(), cfg.FormLifeSeconds(a_spell));
+			v.life = v.contact.Bound() ? cfg.ShadowVortexTime() * v.contact.duration :
+				std::max(cfg.ShadowVortexTime(), cfg.FormLifeSeconds(a_spell));
 			v.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
 			v.potential = Construct::LastCost() * 0.30f;
 			v.material = v.charge.material ?
@@ -605,6 +610,7 @@ namespace ARC::ShadowVortex
 				v.radiusCap *= 1.15f;
 			}
 
+			v.contact.Prepare(v.life, cfg.ShadowVortexHitCooldown());
 			g_vortices.push_back(std::move(v));
 			auto& live = g_vortices.back();
 			live.loopSound = Audio::Play("field_loop", live.pos, true);

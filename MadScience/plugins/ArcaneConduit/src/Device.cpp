@@ -2164,7 +2164,8 @@ namespace ARC::Device
 			const auto  heading = AimFrom(a_caster, origin);
 			const float spread = cfg.DeviceSpread();
 
-			float life = a_recall ? cfg.DeviceRecallLife() : cfg.DeviceDroneLifetime();
+			const auto tuning = SpellForms::TuningFor(a_spell, 'd');
+			float life = a_recall ? cfg.DeviceRecallLife() : cfg.DeviceDroneLifetime() * tuning.secondary;
 			if (a_recall) {
 				if (const float form = cfg.FormLifeSeconds(a_spell); form >= 0.25f) {
 					life = std::min(life, form);
@@ -2177,7 +2178,7 @@ namespace ARC::Device
 				fill(*drone);
 				drone->flying = true;
 				drone->mass = cfg.DeviceDroneMass();
-				drone->speed = a_recall ? cfg.DeviceRecallSpeed() : cfg.DeviceDroneSpeed();
+				drone->speed = a_recall ? cfg.DeviceRecallSpeed() : cfg.DeviceDroneSpeed() * tuning.extent;
 				drone->radius = a_recall ? cfg.DeviceRecallRadius() : cfg.DeviceDroneRadius();
 				drone->energy = a_recall ? cfg.DeviceRecallWarhead() : cfg.DeviceDroneEnergy();
 				drone->remaining = life;
@@ -2217,9 +2218,10 @@ namespace ARC::Device
 
 		if (kind == Kind::kMine) {
 			MineParams p;
-			p.radius = cfg.DeviceMineRadius() * std::cbrt(emitters);
+			const auto tuning = SpellForms::TuningFor(a_spell, 'm');
+			p.radius = cfg.DeviceMineRadius() * std::cbrt(emitters) * tuning.extent;
 			p.energy = cfg.DeviceMineEnergy() * emitters;
-			p.lifetime = cfg.DeviceMineDuration();
+			p.lifetime = cfg.DeviceMineDuration() * tuning.secondary;
 			p.armDelay = cfg.DeviceMineArm();
 			p.throwSpeed = cfg.DeviceMineThrowSpeed();
 			p.triggerMul = cfg.DeviceMineTriggerMul();

@@ -115,7 +115,11 @@ namespace ARC::SpellCraft
             {"Dash",'K'}, {"Liquid",'J'}, {"Host",'N'}, {"Amalgam",'M'},
             {"Air",'V'}, {"CellG",'V'}, {"Spirally",'G'}, {"Cloak",'C'},
             {"Lift",'Q'}, {"Crush",'Q'}, {"Throw",'Q'}, {"Slam",'Q'},
-            {"Gyre",'Q'}, {"Plate",'Q'}, {"Scatter",'Q'}, {"Restrain",'Q'}
+            {"Gyre",'Q'}, {"Plate",'Q'}, {"Scatter",'Q'}, {"Restrain",'Q'},
+            {"Tendril",'U'}, {"Maw",'U'}, {"Eye",'U'}, {"Mass",'U'}, {"Weave",'U'},
+            {"Wraith",'U'}, {"Seed",'U'}, {"Flesh",'U'}, {"Rift",'U'}, {"Parasite",'U'}, {"Flytrap",'U'},
+            {"Beam",'b'}, {"Push",'b'}, {"Pull",'b'}, {"Pulse",'p'},
+            {"Well",'F'}, {"Turret",'D'}, {"Mine",'m'}, {"Drone",'d'}
         };
         if (const auto it = controls.find(parts.front()); it != controls.end()) return it->second;
         if (parts.front() == "Repair") return 'R';
@@ -196,9 +200,18 @@ namespace ARC::SpellCraft
         {"Throw",{25,'Q',"Throw"}}, {"Slam",{25,'Q',"Slam"}},
         {"Gyre",{27,'Q',"Gyre"}}, {"Plate",{26,'Q',"Plate"}},
         {"Scatter",{28,'Q',"Scatter"}}, {"Restrain",{23,'Q',"Restrain"}},
+        {"Tendril",{30,'U',"Tendril"}}, {"Maw",{28,'U',"Maw"}}, {"Eye",{26,'U',"Eye"}},
+        {"Mass",{27,'U',"Mass"}}, {"Weave",{24,'U',"Weave"}}, {"Wraith",{25,'U',"Wraith"}},
+        {"Seed",{26,'U',"Seed"}}, {"Flesh",{29,'U',"Flesh"}}, {"Rift",{28,'U',"Rift"}},
+        {"Parasite",{27,'U',"Parasite"}}, {"Flytrap",{36,'U',"Flytrap"}},
+        {"Beam",{24,'b',"Beam"}}, {"Push",{14,'b',"Push"}}, {"Pull",{15,'b',"Pull"}},
+        {"Pulse",{20,'p',"Pulse"}}, {"Well",{20,'F',"Well"}},
+        {"Turret",{22,'D',"Turret"}}, {"Mine",{20,'m',"Mine"}}, {"Drone",{18,'d',"Drone"}},
     };
 
     constexpr int airCost = 20, gravityCost = 22;
+    static const std::unordered_map<std::string,int> fieldCosts{
+        {"Storm",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18}};
     std::string Catalog()
     {
         json rows = json::array();
@@ -224,7 +237,7 @@ namespace ARC::SpellCraft
                 tuning[id] = std::string(1, shape.tuning);
             }
             rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning,
-                json{{"Air",airCost},{"CellG",gravityCost}}});
+                json{{"Air",airCost},{"CellG",gravityCost}},fieldCosts});
         }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
@@ -396,6 +409,17 @@ namespace ARC::SpellCraft
         // school and trigger still come from the scratch recipe. Reject stale
         // signatures instead of silently changing a saved spell on DB updates.
         char tuningMode = '-';
+        if (options.contains("field")) {
+            const auto it = fieldCosts.find(options.at("field").get<std::string>());
+            if (it == fieldCosts.end() || !options.contains("tune") || result.spec.delivery != "touch" ||
+                options.contains("shape") || options.contains("pattern") || options.contains("behavior") ||
+                options.contains("traits") || options.contains("flight") || options.contains("cargo") ||
+                options.contains("Air") || options.contains("CellG") || !options.at("when").is_null() ||
+                options.at("mod") != json::array({1,0,0,100,100})) return {};
+            tuningMode = 'v';
+            result.spec.keywords.emplace_back("Arc_Behavior_" + it->first);
+            result.cost += it->second;
+        }
         if (options.contains("shape")) {
             const auto shape = options.at("shape").get<std::string>();
             const auto entry = shapes.find(shape);
@@ -464,10 +488,18 @@ namespace ARC::SpellCraft
             tuningMode = DeliveryMode(*profile, parts);
         }
         if (options.contains("shapeFlags")) {
-            if (!options.contains("shape") || tuningMode != 'Q' ||
-                options.at("shapeFlags") != json::array({"EnergyLeach"})) return {};
-            result.spec.keywords.emplace_back("Arc_Behavior_EnergyLeach");
-            result.cost += switchCost;
+            if (!options.contains("shape")) return {};
+            const auto allowed = switches.find(options.at("shape").get<std::string>());
+            const auto& flags = options.at("shapeFlags");
+            if (allowed == switches.end() || !flags.is_array() || flags.empty()) return {};
+            std::size_t next = 0;
+            for (const auto& flag : allowed->second) {
+                if (next == flags.size() || flags[next] != flag) continue;
+                ++next;
+                result.spec.keywords.emplace_back("Arc_Behavior_" + flag);
+                result.cost += switchCost;
+            }
+            if (next != flags.size()) return {};
         }
         if (options.contains("tune")) {
             const auto mode = tuningMode;
@@ -538,6 +570,7 @@ namespace ARC::SpellCraft
         if (!reduction("Air",result.traits.air,airCost) || !reduction("CellG",result.traits.gravity,gravityCost))
             return {};
         const auto& when = options.at("when");
+        if (when.is_null() && options.contains("fieldTune")) return {};
         if (!when.is_null()) {
             if (!when.is_array() || when.size() != 5 || !Integer(when[0], 1, 14) ||
                 !Integer(when[1], 1, 300) || !Integer(when[2], 1, 8) ||
@@ -560,11 +593,18 @@ namespace ARC::SpellCraft
             if (!payload.is_array() || payload.empty() || payload.size() > 3) return {};
             // Older recipes store one effect tuple. New recipes can carry up to three.
             const auto followEffects = payload[0].is_string() ? json::array({payload}) : payload;
-            const json next = {
+            json next = {
                 {"school", result.school}, {"material", result.material},
                 {"delivery", options.at("target")}, {"effects", followEffects},
                 {"mod", {1, 0, 0, 100, 100}}, {"when", nullptr}
             };
+            const auto target = options.at("target").get<std::string>();
+            if (fieldCosts.contains(target)) {
+                if (!options.contains("fieldTune")) return {};
+                next["delivery"] = "touch";
+                next["field"] = target;
+                next["tune"] = options.at("fieldTune");
+            } else if (options.contains("fieldTune")) return {};
             const auto child = BuildScratch(json::array({ "Follow-up", json::array(), next }), index);
             if (!child) return {};
             result.follow = child->encoded;

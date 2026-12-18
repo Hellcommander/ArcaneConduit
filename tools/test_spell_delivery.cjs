@@ -25,7 +25,7 @@ new Function("assert","shapes", `
     return host;
   }
   const base = {delivery:"touch", school:"Pyrolysis", material:"ember",
-    effects:[["Contact",24,1]], mod:[1,0,0,100,100], when:[5,10,2,25,0], payload:[["Burn",2,3]]};
+    effects:[["Contact",24,1]], mod:[1,0,0,100,100], when:[5,10,2,25,0], target:"actor", payload:[["Burn",2,3]]};
   for (const [,key,cost,mode,handler] of shapes) {
     shapeCosts[key] = Number(cost);
     shapeModes[key] = mode;
@@ -69,7 +69,7 @@ new Function("assert","shapes", `
   assert.deepEqual(custom.pattern,["field",["Field","Forking"],["Groundburst"]]);
   assert.deepEqual(enabledSwitches(),["Groundburst","Forking"]);
   assert.deepEqual(missingSwitches(),[]);
-  profileFlags.Lift = ["EnergyLeach"];
+  profileFlags.Lift = profileFlags.Throw = ["EnergyLeach"];
   custom = {...base,pattern:["Lift",["Lift"],["EnergyLeach"]],tune:["Q",85,130]};
   actions().find(b => b.textContent.startsWith("Use standalone")).onclick();
   assert.deepEqual(custom.shapeFlags,["EnergyLeach"]);
@@ -78,5 +78,24 @@ new Function("assert","shapes", `
   assert.deepEqual(custom.shapeFlags,["EnergyLeach"]);
   assert(selectShape("WaterBolt"));
   assert(!custom.shapeFlags);
+  profileFlags.Maw = profileFlags.Eye = ["Forking"];
+  custom = {...base,pattern:["Maw",["Maw"],["Forking"]],tune:["U",80,145]};
+  actions().find(b => b.textContent.startsWith("Use standalone")).onclick();
+  assert.deepEqual(custom.shapeFlags,["Forking"]);
+  assert(selectShape("Eye"));
+  assert.deepEqual(custom.tune,["U",80,145]);
+  assert.deepEqual(custom.shapeFlags,["Forking"]);
+  assert(selectShape("Lift"));
+  assert(!custom.shapeFlags);
+  applySwitches(["Forking"]);
+  assert(!custom.shapeFlags);
+  profileFlags.Drone = ["EnergyLeach","Groundburst"];
+  assert(selectShape("Mine"));
+  applySwitches(["Forking","Groundburst","EnergyLeach"]);
+  assert.deepEqual(enabledSwitches(),["EnergyLeach","Groundburst","Forking"]);
+  assert(selectShape("Drone"));
+  assert.deepEqual(enabledSwitches(),["EnergyLeach","Groundburst"]);
+  custom.shapeFlags.reverse();
+  assert(customRecipeError(customRecipe()));
   console.log(shapes.length, "standalone shape mappings and switch transfers passed");
 `)(assert,shapes);

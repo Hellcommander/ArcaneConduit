@@ -1,4 +1,5 @@
 #include "MiniTwister.h"
+#include "FieldContact.h"
 
 #include "Audio.h"
 #include "ChargedRunes.h"
@@ -73,6 +74,7 @@ namespace ARC::MiniTwister
 
 		struct Vortex
 		{
+			SpellForms::FieldContact contact;
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -953,6 +955,7 @@ namespace ARC::MiniTwister
 				const float concentrate = 1.0f + a_v.ingestedMass * 0.22f * cfg.MiniTwisterIngestDpsMul();
 				if (shear > 0.05f) {
 					const float capped = std::min(shear * concentrate, cfg.MiniTwisterMaxDamage());
+					a_v.contact.Apply(a_caster, victim);
 					Kinetics::ApplyDamage(victim, capped);
 					MaterialFx::Wound(victim, capped * 0.65f, mat);
 					if (a_v.charge.energyLeach || EnergyLeach::Live()) {
@@ -1082,13 +1085,14 @@ namespace ARC::MiniTwister
 		v.spell = a_spell->GetFormID();
 		v.pattern = PatternOf(a_hint, overpressure);
 		v.pos = origin;
-		v.radius = cfg.MiniTwisterRadius() * fatten;
+		v.contact.Bind(a_spell);
+		v.radius = cfg.MiniTwisterRadius() * fatten * v.contact.radius;
 		v.spinRate = cfg.MiniTwisterSpinRate();
 		v.lift = cfg.MiniTwisterLift();
 		v.pull = cfg.MiniTwisterPull();
 		v.shearDps = cfg.MiniTwisterShearDps() * fatten;
-		v.life = cfg.FormLifeSeconds(a_spell);
-		if (v.life < 0.50f) {
+		v.life = v.contact.Bound() ? cfg.MiniTwisterTime() * v.contact.duration : cfg.FormLifeSeconds(a_spell);
+		if (!v.contact.Bound() && v.life < 0.50f) {
 			v.life = cfg.MiniTwisterTime();
 		}
 		v.scatter = cfg.MiniTwisterScatterImpulse();
@@ -1108,6 +1112,7 @@ namespace ARC::MiniTwister
 		}
 		v.radius = std::clamp(v.radius, 1.0f, 8.0f * fatten);  // metres
 		v.life = std::clamp(v.life, 0.50f, 12.0f);
+		v.contact.Prepare(v.life, cfg.MiniTwisterHitCooldown());
 
 		Construct::Spawn(a_caster, v.life);
 		Remember(origin);

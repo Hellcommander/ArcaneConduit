@@ -1,4 +1,5 @@
 #include "Storm.h"
+#include "FieldContact.h"
 #include "Air.h"
 
 #include "ArcPath.h"
@@ -66,6 +67,7 @@ namespace ARC::Storm
 
 		struct Node
 		{
+			SpellForms::FieldContact contact;
 			RE::TESFormID caster{ 0 };
 			RE::NiPoint3  pos{};
 			float         radius{ 6.0f };  // metres
@@ -387,6 +389,7 @@ namespace ARC::Storm
 				sky.y += (U01(rng) - 0.5f) * a_node.radius * 0.55f;
 				sky.z += 2.3f + U01(rng) * 1.15f;  // metres
 
+				a_node.contact.Apply(caster, victim);
 				Kinetics::ApplyDamage(victim, dmg);
 				ApplySlow(a_node, victim);
 
@@ -573,12 +576,15 @@ namespace ARC::Storm
 		float               a_potential,
 		std::uint32_t       a_material,
 		bool                a_follow,
-		float               a_fatten)
+		float               a_fatten,
+		RE::SpellItem*      a_spell)
 	{
 		if (!Enabled() || !a_caster) {
 			return false;
 		}
-		if (!a_follow && RecentlyOpened(a_pos)) {
+		Node node;
+		node.contact.Bind(a_spell);
+		if (!node.contact.Bound() && !a_follow && RecentlyOpened(a_pos)) {
 			return true;
 		}
 		if (g_fields.size() >= MaxLive()) {
@@ -587,8 +593,8 @@ namespace ARC::Storm
 
 		const Mode mode = LiveMode();
 		float fatten = a_fatten > 0.01f ? a_fatten : EmitterFatten();
-		float radius = BaseRadius() * fatten;
-		float life = BaseDuration();
+		float radius = BaseRadius() * fatten * node.contact.radius;
+		float life = BaseDuration() * node.contact.duration;
 		if (BurgeoningGrowth::Count() > 0) {
 			radius *= 1.20f;
 			fatten *= 1.10f;
@@ -615,12 +621,12 @@ namespace ARC::Storm
 			(void)Essence::Spend(a_caster, tax);
 		}
 
-		Node node;
 		node.caster = a_caster->GetFormID();
 		node.pos = at;
 		node.radius = std::clamp(radius, 1.15f, 20.0f);  // metres
 		node.remaining = life;
 		node.life0 = life;
+		node.contact.Prepare(life, std::max(PulseInterval(), HitCooldown()));
 		node.pulseWait = 0.05f;
 		node.arcane = std::max(0.0f, a_arcane);
 		node.potential = std::max(0.0f, a_potential);
@@ -690,7 +696,7 @@ namespace ARC::Storm
 			0.0f,
 			Construct::LastMaterial(),
 			false,
-			fatten);
+			fatten, a_spell);
 	}
 
 	bool LastImpact(RE::NiPoint3& a_out)
