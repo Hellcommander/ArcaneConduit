@@ -1110,6 +1110,45 @@ const designer = (() => {
     custom.tune = tuned?.values || defaultTuning(mode);
     return true;
   }
+  // A tuning code alone cannot identify a dispatcher (e.g. Prism and
+  // Glyph both use Z). Only detach exact, single-handler profiles.
+  function detachedShape() {
+    if (!custom.pattern || custom.delivery !== "touch" || custom.flight || custom.cargo ||
+        custom.traits || custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) return "";
+    const [id, parts, changes] = custom.pattern;
+    const record = records.get(id);
+    if (!record || parts.length !== 1 || changes?.length ||
+        JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
+    const key = parts[0];
+    const shape = key === "Elin" ? (["B","E","H"].includes(record.mode) ? record.mode : "") :
+      ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
+    return Object.hasOwn(shapeCosts, shape) && shapeMode(shape) === record.mode &&
+      (!custom.tune || custom.tune[0] === record.mode) ? shape : "";
+  }
+
+  // Copy only enabled secondary hooks. Preserve destination-only switches
+  // and serialize in the order advertised by the native decoder.
+  let copiedSwitches = [];
+  function switchParts() {
+    if (custom.pattern) return availableFlags(custom.pattern[1]);
+    return cores[custom.behavior?.[0]] || [];
+  }
+  function enabledSwitches() {
+    return switchParts().filter(k => custom.pattern ? flagOn(custom.pattern,k) : custom.behavior.includes(k));
+  }
+  function missingSwitches() {
+    const active = enabledSwitches();
+    return switchParts().filter(k => copiedSwitches.includes(k) && !active.includes(k));
+  }
+  function applySwitches() {
+    const add = missingSwitches();
+    if (!add.length) return;
+    if (custom.pattern) {
+      for (const key of add) setFlag(custom.pattern, key, true);
+    } else {
+      custom.behavior = [custom.behavior[0], ...switchParts().filter(k => custom.behavior.includes(k) || add.includes(k))];
+    }
+  }
   const behaviorCost = () => custom.shape ? (shapeCosts[custom.shape] || 0) : custom.pattern ?
     Math.max(records.get(custom.pattern[0])?.cost || 0, coreCost + (custom.pattern[1].length - 1) * switchCost) +
       (custom.pattern[2] || []).filter(k => !custom.pattern[1].includes(k)).length * switchCost :
@@ -1123,13 +1162,13 @@ const designer = (() => {
   const components = () => [...new Set([...records.values()].flatMap(r => r.effects.map(e => e[0])))].sort();
   const distinct = key => [...new Set([...records.values()].map(r => r[key]).filter(Boolean))].sort();
 
-  function control(host, title, value, options, change) {
+  function control(host, title, value, options, change, redraw = true) {
     const label = document.createElement("label");
     label.textContent = title;
     const select = document.createElement("select");
     for (const [key, name] of options) select.add(new Option(name, key));
     select.value = String(value);
-    select.onchange = () => { change(select.value); drawCustom(); };
+    select.onchange = () => { change(select.value); if (redraw) drawCustom(); };
     label.appendChild(select);
     host.appendChild(label);
   }
@@ -1165,6 +1204,133 @@ const designer = (() => {
     row.className = "craft-row component";
     parent.appendChild(row);
     return row;
+  }
+
+  // Keep the picker outside the serialized recipe. Copy only the effect
+  // tuple, never the donor's dispatch, cost, trigger or mutable array.
+  let donorSchool = "";
+  function effectPicker(host) {
+    const row = line(host);
+    const schools = distinct("school");
+    if (!schools.includes(donorSchool)) donorSchool = "";
+    control(row, "Take effect from", donorSchool,
+      [["", "Current spell"], ...schools.map(s => [s, s])], value => { donorSchool = value; });
+    const choices = [];
+    function collect(name, effects) {
+      effects.forEach((effect, i) => {
+        if (!validEffect(effect)) return;
+        const [id, magnitude, duration] = effect;
+        // Numeric inputs edit in place. Refer to live slots by position
+        // so changing their values never leaves stale numbers in the menu.
+        const label = donorSchool ? name + " / " + effectName(id) + " (" + magnitude + ", " +
+          (duration ? duration + " s" : "instant") + ")" : name + " " + (i + 1) + " / " + effectName(id);
+        choices.push([label, effect]);
+      });
+    }
+    if (donorSchool) {
+      for (const record of records.values())
+        if (record.school === donorSchool) collect(record.name, record.effects);
+      choices.sort(([a], [b]) => a.localeCompare(b));
+    } else {
+      collect("Main", custom.effects);
+      if (custom.when) collect("Follow-up", custom.payload);
+    }
+    if (!choices.length) return;
+    // Rebuild both lists after a copy so a removed slot cannot be targeted.
+    const slots = [];
+    function destinations(name, effects, limit) {
+      if (effects.length < limit) slots.push(["Add to " + name, effects, effects.length]);
+      effects.forEach((e, i) => slots.push(["Replace " + name + " " + (i + 1) +
+        " / " + effectName(e[0]), effects, i]));
+    }
+    destinations("main", custom.effects, 6);
+    if (custom.when) destinations("follow-up", custom.payload, 3);
+    const copy = document.createElement("button");
+    let slot = slots.findIndex(([, effects, index]) => index === effects.length), source = 0;
+    const options = slots.map(([name], i) => [i, name]);
+    if (slot < 0) options.unshift([-1, "Choose a slot to replace"]);
+    control(row, "Effect to copy", source, choices.map(([name], i) => [i, name]),
+      value => { source = Number(value); }, false);
+    control(row, "Destination", slot, options,
+      value => { slot = Number(value); copy.disabled = slot < 0; }, false);
+    copy.disabled = slot < 0;
+    copy.textContent = "Copy effect";
+    copy.onclick = () => {
+      if (slot < 0) return;
+      const [, effects, index] = slots[slot];
+      effects[index] = [...choices[source][1]];
+      drawCustom();
+    };
+    row.appendChild(copy);
+  }
+
+  // Independent snapshots for the lifetime of this Grid view. The recipe
+  // still holds plain values, so saved casts never depend on this list.
+  const recordParts = [
+    {name:"Trajectory", slots:[1,2,3], describe:([speed,range,g]) =>
+      speed + " m/s, " + range + " m, " + g + "% gravity"},
+    {name:"Explosion", slots:[4,8,9], describe:([id,radius,damage]) =>
+      library.explosions[id] + ", " + radius + " m, " + damage + " peak"},
+    {name:"Fragments", slots:[5,6,7], describe:([count,angle,id]) =>
+      count + " x " + library.projectiles[id] + ", " + angle + " deg"}
+  ].map(part => ({...part, saved:new Map()}));
+
+  function recordError(r) {
+    const within = (i,lo,hi) => Number.isInteger(r[i]) && r[i] >= lo && r[i] <= hi;
+    if (!Array.isArray(r) || r.length !== 10 || ![0,4,7].every(i => typeof r[i] === "string") ||
+        !within(1,5,75) || !within(2,5,60) || !within(3,0,200) || !within(5,0,4) ||
+        !within(6,0,90) || !within(8,0,8) || !within(9,0,100))
+      return "Check projectile speed, range, gravity and impact values.";
+    if (!library || !Object.hasOwn(library.projectiles,r[0]) ||
+        (r[4] && !Object.hasOwn(library.explosions,r[4])) ||
+        (r[7] && !Object.hasOwn(library.projectiles,r[7])))
+      return "This recipe requires a missing component.";
+    if (r[4] ? !r[8] : r[8] || r[9] || r[5]) return "Choose an explosion with a radius first.";
+    if (r[5] ? !r[7] : r[6] || r[7]) return "Check fragment count, body and spread.";
+    return "";
+  }
+
+  function recordPicker(host, r) {
+    const row = line(host);
+    componentAction(row, "Copy projectile parts", () => {
+      const error = recordError(r);
+      if (error) return status(error);
+      const copied = [];
+      for (const part of recordParts) {
+        const values = part.slots.map(i => r[i]);
+        if (!values[0]) continue;
+        part.saved.set(JSON.stringify(values), values);
+        copied.push(part.name);
+      }
+      status("Available in this Grid session: " + copied.join(", ") + ". Choose each part separately.");
+    });
+    for (const part of recordParts) {
+      const options = [["", "Keep current"]];
+      for (const [key, values] of part.saved) {
+        const next = [...r];
+        part.slots.forEach((slot,i) => { next[slot] = values[i]; });
+        if (!recordError(next)) options.push([key, part.describe(values)]);
+      }
+      if (options.length > 1) control(row, "Reuse " + part.name, "", options, key => {
+        const values = part.saved.get(key);
+        if (!values) return;
+        const next = [...r];
+        part.slots.forEach((slot,i) => { next[slot] = values[i]; });
+        const error = recordError(next);
+        if (error) return status(error);
+        custom.record = next;
+        status("Applied " + part.name + ". Other components were kept.");
+      });
+    }
+  }
+
+  function componentAction(actions, caption, run) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "osf-btn osf-btn--ghost";
+    button.textContent = caption;
+    button.onclick = () => { run(); drawCustom(); };
+    actions.appendChild(button);
   }
 
   function effectRow(parent, effects, index, label, minimum = 0) {
@@ -1246,10 +1412,10 @@ const designer = (() => {
       if (!changes.length || JSON.stringify(changes) !== JSON.stringify(allowed.filter(k => changes.includes(k))))
         return "A behavior switch is unavailable. Reset the behavior to continue.";
     }
-    if (custom.record && (!library || !Object.hasOwn(library.projectiles,custom.record[0]) ||
-        (custom.record[4] && !Object.hasOwn(library.explosions,custom.record[4])) ||
-        (custom.record[7] && !Object.hasOwn(library.projectiles,custom.record[7]))))
-      return "This recipe requires a missing component.";
+    if (custom.record || custom.delivery === "aimed") {
+      const error = recordError(custom.record);
+      if (error) return error;
+    }
     if (custom.flight) {
       const [spread,,redirects] = custom.flight;
       if (redirects && (custom.traits?.blast || custom.traits?.containment))
@@ -1377,6 +1543,7 @@ const designer = (() => {
           number(impact,"Spread (degrees)",r,6,0,90);
         }
       }
+      recordPicker(host, r);
       line(host).id="nativePoints";
     }
     if (route === "touch" && Object.keys(cores).length) {
@@ -1438,19 +1605,11 @@ const designer = (() => {
           const transfer = transferTuning(copiedTuning, mode, t);
           if (labels && (transfer || t?.[0] === mode)) {
             const actions = line(host);
-            const addAction = (caption, run) => {
-              const button = document.createElement("button");
-              button.type = "button";
-              button.className = "osf-btn osf-btn--ghost";
-              button.textContent = caption;
-              button.onclick = () => { run(); drawCustom(); };
-              actions.appendChild(button);
-            };
-            if (t?.[0] === mode) addAction("Copy tuning", () => {
+            if (t?.[0] === mode) componentAction(actions, "Copy tuning", () => {
               copiedTuning = [...t];
               status("Copied " + labels[0] + " tuning. Choose another spell to reuse matching settings.");
             });
-            if (transfer) addAction("Paste " + transfer.names.join(" + "), () => {
+            if (transfer) componentAction(actions, "Paste " + transfer.names.join(" + "), () => {
               custom.tune = transfer.values;
               status("Applied " + transfer.names.join(" and ") + ". Other components were kept.");
             });
@@ -1502,6 +1661,23 @@ const designer = (() => {
         }
       }
     }
+    if (route === "touch" && (custom.pattern || custom.behavior)) {
+      const shape = detachedShape();
+      const enabled = enabledSwitches(), add = missingSwitches();
+      if (shape || enabled.length || add.length) {
+        const actions = line(host);
+        if (shape) componentAction(actions, "Use standalone " + shapeName(shape) + " (+" + shapeCosts[shape] + ")", () => {
+          if (selectShape(shape))
+            status("Removed the profile link. Standalone defaults and pricing now apply. Custom tuning was kept.");
+        });
+        if (enabled.length) componentAction(actions, "Copy switches", () => {
+          copiedSwitches = enabled;
+          status("Copied " + enabled.map(partName).join(", ") + ". Choose a compatible behavior to add them.");
+        });
+        if (add.length) componentAction(actions, "Add " + add.map(partName).join(" + "), applySwitches);
+      }
+    }
+    effectPicker(host);
     custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
     if (!custom.shape && custom.delivery === "touch") {
       const mods = line(host);

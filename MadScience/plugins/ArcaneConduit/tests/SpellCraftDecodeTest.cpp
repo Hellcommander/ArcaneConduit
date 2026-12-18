@@ -84,9 +84,9 @@ int main(int argc, char** argv)
                 spec.effects.push_back({e.at("mgef").get<std::string>(), e.at("magnitude").get<float>(),
                     e.at("area").get<float>(), e.at("duration").get<int>()});
         }
+        const auto components = json::parse(std::ifstream(root / "SpellDB/components.json"),nullptr,true,true);
+        assert(SpellCraft::LoadComponents(components.dump()));
         if (std::string_view(argv[2]) == "export") {
-            const auto components = json::parse(std::ifstream(root / "SpellDB/components.json"),nullptr,true,true);
-            assert(SpellCraft::LoadComponents(components.dump()));
             const auto rows = SpellCraft::Catalog();
             assert(rows.size() <= 128 * 1024 && json::parse(rows)[0].size() >= 9);
             std::ofstream(argv[3]) << rows;
@@ -156,6 +156,24 @@ int main(int argc, char** argv)
             }
             assert(std::abs(decoded->cost - entry.at(2).get<float>()) < .01f);
             const auto restored = SpellCraft::Decode(decoded->encoded, forms.size());
+            if (decoded->spec.delivery == "aimed") {
+                const auto r = json::parse(entry.at(0).get<std::string>())[2]["record"];
+                const auto projectile = json::parse(decoded->spec.projectile);
+                assert(projectile["base"] == r[0] && projectile["speed"] == r[1] &&
+                    projectile["reach"] == r[2] && projectile["gravity"] == r[3]);
+                assert(decoded->traits.recordRadius == r[8] && decoded->traits.recordDamage == r[9]);
+                if (r[4] == "") assert(decoded->spec.explosion.empty());
+                else {
+                    const auto blast = json::parse(decoded->spec.explosion);
+                    assert(blast["base"] == r[4] && blast["spawnCount"] == r[5] && blast["spawnSpread"] == r[6]);
+                    if (r[5] != 0) assert(blast["fragment"] == r[7]);
+                    else assert(!blast.contains("fragment"));
+                }
+                assert(restored && restored->spec.projectile == decoded->spec.projectile &&
+                    restored->spec.explosion == decoded->spec.explosion &&
+                    restored->traits.recordDamage == decoded->traits.recordDamage &&
+                    restored->traits.recordRadius == decoded->traits.recordRadius);
+            }
             assert(restored && restored->traits.tuning.mode == decoded->traits.tuning.mode &&
                 restored->traits.shapeMaterial == decoded->traits.shapeMaterial &&
                 restored->spec.keywords == decoded->spec.keywords &&
