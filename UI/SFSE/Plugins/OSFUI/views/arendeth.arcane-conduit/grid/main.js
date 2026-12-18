@@ -1110,6 +1110,10 @@ const designer = (() => {
     custom.tune = tuned?.values || defaultTuning(mode);
     return true;
   }
+  function shapeForPart(key, mode) {
+    return key === "Elin" ? (["B","E","H"].includes(mode) ? mode : "") :
+      ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
+  }
   // A tuning code alone cannot identify a dispatcher (e.g. Prism and
   // Glyph both use Z). Only detach exact, single-handler profiles.
   function detachedShape() {
@@ -1120,8 +1124,7 @@ const designer = (() => {
     if (!record || parts.length !== 1 || changes?.length ||
         JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
     const key = parts[0];
-    const shape = key === "Elin" ? (["B","E","H"].includes(record.mode) ? record.mode : "") :
-      ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
+    const shape = shapeForPart(key,record.mode);
     return Object.hasOwn(shapeCosts, shape) && shapeMode(shape) === record.mode &&
       (!custom.tune || custom.tune[0] === record.mode) ? shape : "";
   }
@@ -1140,8 +1143,7 @@ const designer = (() => {
     const active = enabledSwitches();
     return switchParts().filter(k => copiedSwitches.includes(k) && !active.includes(k));
   }
-  function applySwitches() {
-    const add = missingSwitches();
+  function applySwitches(add = missingSwitches()) {
     if (!add.length) return;
     if (custom.pattern) {
       for (const key of add) setFlag(custom.pattern, key, true);
@@ -1162,6 +1164,19 @@ const designer = (() => {
   const components = () => [...new Set([...records.values()].flatMap(r => r.effects.map(e => e[0])))].sort();
   const distinct = key => [...new Set([...records.values()].map(r => r[key]).filter(Boolean))].sort();
 
+  // Use the same dispatch rules for unpacking and borrowing a delivery.
+  function presetDelivery(id) {
+    const {parts} = records.get(id);
+    if (parts.length === 1 && parts[0] === "Self") return {delivery:"self"};
+    const core = parts.find(k => Object.hasOwn(cores, k)) ||
+      (parts.length && parts.every(k => cores.Flight?.includes(k)) ? "Flight" : "");
+    if (!parts.length) return {delivery:"touch"};
+    if (core && parts.every(k => k === core || cores[core].includes(k)))
+      return {delivery:"touch", behavior:[core, ...cores[core].filter(k => parts.includes(k))]};
+    if (patterns.get(JSON.stringify(parts))?.includes(id))
+      return {delivery:"touch", pattern:[id, [...parts]]};
+    return null;
+  }
   function control(host, title, value, options, change, redraw = true) {
     const label = document.createElement("label");
     label.textContent = title;
@@ -1206,8 +1221,102 @@ const designer = (() => {
     return row;
   }
 
-  // Keep the picker outside the serialized recipe. Copy only the effect
-  // tuple, never the donor's dispatch, cost, trigger or mutable array.
+  // Extract only keywords with their own native dispatch or Flight flag.
+  // A mixed profile's mode describes the whole spell, never its subparts.
+  function individualDeliveries(donor) {
+    const choices = [];
+    if (donor.parts.length < 2) return choices;
+    for (const key of new Set(donor.parts)) {
+      const shape = shapeForPart(key);
+      if (Object.hasOwn(shapeCosts,shape) && deliveryControls[shapeMode(shape)])
+        choices.push([shapeName(shape), shapeCosts[shape], {shape,tune:defaultTuning(shapeMode(shape))}]);
+      else if (Object.hasOwn(cores,key) && key !== "Flight")
+        choices.push([partName(key), coreCost, {behavior:[key]}]);
+      else if (cores.Flight?.includes(key))
+        choices.push([partName(key), coreCost + switchCost, {behavior:["Flight",key]}]);
+    }
+    return choices;
+  }
+  // A profile carries a real dispatch rune. Offer each exact variant by
+  // name and price, without guessing a handler from the tuning code.
+  function profileComponents(donor) {
+    const options = [];
+    if (donor.parts.length < 2) return options;
+    for (const key of new Set(donor.parts)) {
+      if (Object.hasOwn(shapeCosts,shapeForPart(key)) || Object.hasOwn(cores,key) ||
+          cores.Flight?.includes(key)) continue;
+      const parts = key === "Embed" ? ["Saw","Embed"] : [key];
+      if (JSON.stringify(parts) === JSON.stringify(donor.parts)) continue;
+      for (const id of patterns.get(JSON.stringify(parts)) || []) {
+        const row = records.get(id);
+        const price = Math.max(row.cost || 0, coreCost + (parts.length - 1) * switchCost);
+        const label = key === "Embed" ? "Embed on Saw" : partName(key);
+        options.push([id, label + " / " + row.name + " (" + row.school + ", +" + price + ")", price]);
+      }
+    }
+    // Keep the broad Magitech family below specific choices.
+    return options.sort(([a],[b]) => {
+      const rank = id => {
+        const row = records.get(id);
+        return (row.parts[0] === "Magitech" ? 2 : 0) + Number(row.school !== donor.school);
+      };
+      return rank(a) - rank(b);
+    });
+  }
+  function borrowDelivery(delivery, name) {
+    const t = custom.traits;
+    if (custom.record || custom.flight || custom.cargo || t && (t.hitscan || t.blast || t.range !== 100 ||
+        t.containment || t.volley > 1) || custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) {
+      status("Reset custom projectile settings before borrowing a delivery.");
+      return;
+    }
+    for (const key of ["shape","tune","behavior","pattern","traits"]) delete custom[key];
+    Object.assign(custom, {delivery:"touch"}, delivery);
+    status("Using " + name + " delivery with your effects.");
+  }
+  function donorActions(host, id) {
+    const donor = records.get(id);
+    if (!donor?.parts) return;
+    const row = line(host);
+    const delivery = presetDelivery(id);
+    if (delivery) {
+      const mode = delivery.pattern && deliveryControls[donor.mode]?.[0];
+      const label = donor.parts.map(k => k === "Elin" && mode ? mode : partName(k)).join(" + ") || "Standard projectile";
+      componentAction(row, "Use delivery: " + label, () => borrowDelivery(delivery, donor.name));
+    }
+    // A fixed keyword on the donor can be optional on the destination.
+    // Match the exact keyword, preserving distinctions like Pierce/Piercing.
+    for (const flag of switchParts())
+      if (donor.parts.includes(flag) && !enabledSwitches().includes(flag))
+        componentAction(row, "Add " + partName(flag), () => applySwitches([flag]));
+    if (donor.material && donor.material !== custom.material)
+      componentAction(row, "Use material: " + donor.material, () => { custom.material = donor.material; });
+    if (donor.school && donor.school !== custom.school)
+      componentAction(row, "Use school: " + donor.school, () => { custom.school = donor.school; });
+    const pieces = individualDeliveries(donor);
+    if (pieces.length) {
+      const separate = line(host);
+      for (const [name,cost,part] of pieces)
+        componentAction(separate, "Use " + name + " alone (+" + cost + ")", () => borrowDelivery(part,name));
+    }
+    const variants = profileComponents(donor);
+    if (variants.length) {
+      const separate = line(host);
+      let selected = variants[0][0];
+      control(separate,"Component profile",selected,variants, v => { selected = v; },false);
+      componentAction(separate,"Use profile", () => {
+        const part = presetDelivery(selected);
+        if (part?.pattern) borrowDelivery(part, records.get(selected).name);
+      });
+      if (donor.parts.includes("Mortar")) {
+        const note = document.createElement("span");
+        note.textContent = "Use the full delivery for Mortar + Hydro. Hydro alone removes the mortar.";
+        separate.appendChild(note);
+      }
+    }
+  }
+  // Keep the selected source outside the serialized recipe.
+  let donorId = "";
   let donorSchool = "";
   function effectPicker(host) {
     const row = line(host);
@@ -1216,7 +1325,7 @@ const designer = (() => {
     control(row, "Take effect from", donorSchool,
       [["", "Current spell"], ...schools.map(s => [s, s])], value => { donorSchool = value; });
     const choices = [];
-    function collect(name, effects) {
+    function collect(name, effects, rune = "") {
       effects.forEach((effect, i) => {
         if (!validEffect(effect)) return;
         const [id, magnitude, duration] = effect;
@@ -1224,12 +1333,12 @@ const designer = (() => {
         // so changing their values never leaves stale numbers in the menu.
         const label = donorSchool ? name + " / " + effectName(id) + " (" + magnitude + ", " +
           (duration ? duration + " s" : "instant") + ")" : name + " " + (i + 1) + " / " + effectName(id);
-        choices.push([label, effect]);
+        choices.push([label, effect, rune]);
       });
     }
     if (donorSchool) {
-      for (const record of records.values())
-        if (record.school === donorSchool) collect(record.name, record.effects);
+      for (const [rune, record] of records)
+        if (record.school === donorSchool) collect(record.name, record.effects, rune);
       choices.sort(([a], [b]) => a.localeCompare(b));
     } else {
       collect("Main", custom.effects);
@@ -1246,22 +1355,48 @@ const designer = (() => {
     destinations("main", custom.effects, 6);
     if (custom.when) destinations("follow-up", custom.payload, 3);
     const copy = document.createElement("button");
-    let slot = slots.findIndex(([, effects, index]) => index === effects.length), source = 0;
+    let slot = slots.findIndex(([, effects, index]) => index === effects.length);
+    let source = Math.max(0, choices.findIndex(c => c[2] === donorId));
+    const actions = document.createElement("div");
+    function refreshActions() {
+      donorId = choices[source][2];
+      actions.textContent = "";
+      if (donorId) donorActions(actions, donorId);
+    }
     const options = slots.map(([name], i) => [i, name]);
     if (slot < 0) options.unshift([-1, "Choose a slot to replace"]);
     control(row, "Effect to copy", source, choices.map(([name], i) => [i, name]),
-      value => { source = Number(value); }, false);
+      value => { source = Number(value); refreshActions(); }, false);
+    let field = -1;
+    function updateCopy() {
+      const replace = slot >= 0 && slots[slot][1].length > slots[slot][2];
+      copy.disabled = slot < 0 || (field >= 0 && !replace);
+      copy.title = field >= 0 && !replace ? "Choose an existing effect to change one value." : "";
+    }
     control(row, "Destination", slot, options,
-      value => { slot = Number(value); copy.disabled = slot < 0; }, false);
-    copy.disabled = slot < 0;
+      value => { slot = Number(value); updateCopy(); }, false);
+    control(row, "Copy", field, [[-1,"Whole effect"],[0,"Effect type"],[1,"Magnitude"],[2,"Duration"]],
+      value => { field = Number(value); updateCopy(); }, false);
+    updateCopy();
     copy.textContent = "Copy effect";
     copy.onclick = () => {
-      if (slot < 0) return;
+      if (copy.disabled) return;
       const [, effects, index] = slots[slot];
-      effects[index] = [...choices[source][1]];
+      const selected = choices[source][1];
+      const next = field < 0 ? [...selected] : [...effects[index]];
+      if (field >= 0) next[field] = selected[field];
+      if (!validEffect(next)) {
+        status("Zero magnitude requires a duration-only effect with a positive duration.");
+        return;
+      }
+      effects[index] = next;
       drawCustom();
     };
     row.appendChild(copy);
+    if (donorSchool) {
+      host.appendChild(actions);
+      refreshActions();
+    }
   }
 
   // Independent snapshots for the lifetime of this Grid view. The recipe
@@ -1779,20 +1914,13 @@ const designer = (() => {
       status("These values exceed the component editor limits. Use preset controls to preserve them.");
       return;
     }
-    const parts = base.parts;
-    const self = parts.length === 1 && parts[0] === "Self";
-    const core = parts.find(k => Object.hasOwn(cores, k)) ||
-      (parts.length && parts.every(k => cores.Flight?.includes(k)) ? "Flight" : "");
-    const usePattern = !self && parts.length && (!core || parts.some(k => k !== core && !cores[core].includes(k)));
-    if (usePattern && !patterns.get(JSON.stringify(parts))?.includes(draft[0][0])) {
-      status("Keep this preset to retain " + parts.map(partName).join(" + ") + ". These parts cannot yet be edited separately.");
+    const delivery = presetDelivery(draft[0][0]);
+    if (!delivery) {
+      status("Keep this preset to retain " + base.parts.map(partName).join(" + ") + ". These parts cannot yet be edited separately.");
       return;
     }
     custom = {school:base.school || distinct("school")[0], material:base.material || distinct("material")[0],
-      delivery:"touch", effects, mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
-    if (self) custom.delivery = "self";
-    if (usePattern) selectPattern(draft[0][0]);
-    else if (core) custom.behavior = [core, ...cores[core].filter(k => parts.includes(k))];
+      ...delivery, effects, mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
     if (!el("spellName").value) el("spellName").value = base.name;
     drawCustom();
     status("Editing independent components. Original preset remains available.");
