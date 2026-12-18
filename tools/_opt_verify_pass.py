@@ -21,7 +21,7 @@ CAT = json.loads((ROOT / "ArcaneConduit" / "spells" / "catalog.json").read_text(
 BRIDGE = (ROOT / "ArcaneConduit" / "tools" / "humble_starfield_spell_bridge.py").read_text(encoding="utf-8")
 MESH = ROOT / "Data" / "Meshes" / "ArcaneConduit"
 SND = ROOT / "Data" / "Sound" / "ArcaneConduit"
-SRC = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src"
+SRC = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
 
 # Map stem -> expected Audio::Play prefixes used in generated modules (stem-based).
 STEM_AUDIO = {

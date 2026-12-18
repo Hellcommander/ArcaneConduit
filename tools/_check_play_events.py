@@ -21,7 +21,7 @@ import wave
 from pathlib import Path
 
 ROOT = sfpaths.GAME_ROOT
-src = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src"
+src = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
 sound = ROOT / "Data" / "Sound" / "ArcaneConduit"
 
 

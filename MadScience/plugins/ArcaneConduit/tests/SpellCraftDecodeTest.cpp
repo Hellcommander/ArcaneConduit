@@ -1,0 +1,243 @@
+// Link only SpellCraft.cpp. Minimal fake database and Config stand in for the
+// loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
+#include "../src/SpellCraft.h"
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <nlohmann/json.hpp>
+
+namespace ARC {
+Config& Config::Get()
+{
+    static Config config;
+    if (config._forms.empty()) {
+        FormDef a;
+        a.displayName = "Fire"; a.spellEditorID = "Arc_Fire";
+        a.school = "Pyrolysis"; a.material = "ember"; a.essenceCost = 10;
+        FormDef b;
+        b.displayName = "Mend"; b.spellEditorID = "Arc_Mend";
+        b.school = "Vitalics"; b.material = "gel"; b.essenceCost = 12;
+        config._forms = {a, b};
+    }
+    return config;
+}
+namespace SpellDB {
+std::string FormRune(std::string_view id) { return std::string(id); }
+const FormSpec* Form(std::string_view id)
+{
+    static const FormSpec fire = [] {
+        FormSpec s; s.rune = s.spellEditorID = "Arc_Fire"; s.name = "Fire";
+        s.keywords = {"Arc_Behavior_NeedleShower","Arc_Behavior_Pierce"}; s.delivery = "touch"; s.effects = {{"MGEF_Damage", 20, 0, 5}}; return s;
+    }();
+    static const FormSpec mend = [] {
+        FormSpec s; s.rune = s.spellEditorID = "Arc_Mend"; s.name = "Mend";
+        s.delivery = "self"; s.effects = {{"MGEF_Mend", 10, 0, 2}}; return s;
+    }();
+    return id == fire.rune ? &fire : id == mend.rune ? &mend : nullptr;
+}
+}
+}
+
+int main()
+{
+    using namespace ARC;
+    using json = nlohmann::json;
+    const auto raw = R"(["Healing weave",[],{"school":"Vitalics","material":"gel","delivery":"self","effects":[["MGEF_Mend",10,2]],"mod":[1,0,0,100,100],"when":null,"payload":null,"target":"actor"}])";
+    const auto a = SpellCraft::Decode(raw, 0);
+    const auto b = SpellCraft::Decode(raw, 1);
+    const auto c = SpellCraft::Decode(raw, std::numeric_limits<std::size_t>::max());
+    assert(a && b && c && a->encoded == b->encoded && a->encoded == c->encoded);
+    assert(a->spec.spellEditorID.empty() && a->spec.rune == "craft:new");
+    assert(std::ranges::find(a->spec.keywords, "Arc_Behavior_Self") != a->spec.keywords.end());
+    assert(std::abs(a->cost - 10.4f) < .001f);
+    assert(SpellCraft::IsScratchRecipe(raw));
+    assert(SpellCraft::RecipeRune(raw) == "craft:new");
+    assert(SpellCraft::RecipeRune("broken").empty());
+    auto& forms = const_cast<std::vector<FormDef>&>(Config::Get().Forms());
+    std::reverse(forms.begin(), forms.end());
+    assert(SpellCraft::Decode(a->encoded, 0)->encoded == a->encoded);
+
+    auto parts = json::parse(raw);
+    parts[2]["delivery"] = "touch";
+    parts[2]["behavior"] = {"NeedleShower","Pierce"};
+    auto split = SpellCraft::Decode(parts.dump(), 0);
+    assert(split && split->spec.spellEditorID.empty() && split->spec.effects[0].mgef == "MGEF_Mend");
+    assert(split->spec.keywords.at(2) == "Arc_Behavior_Pierce" && std::abs(split->cost - 26.4f) < .001f);
+    assert(SpellCraft::Decode(split->encoded, 1)->encoded == split->encoded);
+    parts[2]["behavior"].push_back("Pierce");
+    assert(!SpellCraft::Decode(parts.dump(), 0));
+    parts[2]["behavior"] = {"NeedleShower","Pull"};
+    assert(!SpellCraft::Decode(parts.dump(), 0));
+    parts[2]["behavior"] = {"Unknown"};
+    assert(!SpellCraft::Decode(parts.dump(), 0));
+    static_assert(SpellCraft::BlastDamage(0,4,40)==40);
+    static_assert(SpellCraft::BlastDamage(2,4,40)==25);
+    static_assert(SpellCraft::BlastDamage(4,4,40)==10);
+    static_assert(SpellCraft::BlastDamage(4.001f,4,40)==0);
+    static_assert(SpellCraft::BlastDamage(0,0,40)==0);
+    auto native = json::parse(raw);
+    native[2]["delivery"]="aimed";
+    native[2]["record"]={"Arc_Proj_A",30,40,100,"Arc_Expl_B",2,30,"Arc_Proj_A",4,40};
+    assert(!SpellCraft::Decode(native.dump(),0));
+    assert(SpellCraft::LoadComponents(R"({"version":1,"projectiles":{"Arc_Proj_A":"Test"},"explosions":{"Arc_Expl_B":"Test"}})"));
+    auto aimed=SpellCraft::Decode(native.dump(),0);
+    assert(aimed && aimed->traits.recordRadius==4 && aimed->traits.recordDamage==40);
+    assert(json::parse(aimed->spec.explosion)["fragment"]=="Arc_Proj_A");
+    assert(json::parse(aimed->spec.projectile)["speed"]==30);
+    assert(SpellCraft::Decode(aimed->encoded,1)->encoded==aimed->encoded);
+    assert(std::abs(aimed->cost - 41.6f)<.001f);
+    for (int i=0; i<10; ++i) {
+        auto broken=native;
+        broken[2]["record"][i]=999;
+        assert(!SpellCraft::Decode(broken.dump(),0));
+    }
+    native[2]["record"][4]="Arc_Expl_Missing";
+    assert(!SpellCraft::Decode(native.dump(),0));
+    auto carrier = json::parse(raw);
+    carrier[2]["delivery"]="touch";
+    carrier[2]["effects"]=json::array();
+    assert(!SpellCraft::Decode(carrier.dump(),0));
+    carrier[2]["cargo"]={50,3,1};
+    auto filled=SpellCraft::Decode(carrier.dump(),0);
+    assert(filled && filled->spec.effects.empty() && filled->traits.substance=="gel");
+    assert(filled->traits.fill==50 && filled->traits.spillRadius==3 && std::abs(filled->cost-22)<.001);
+    assert(SpellCraft::Decode(filled->encoded,1)->encoded==filled->encoded);
+    for(int count=1;count<=24;++count) for(int fill=1;fill<=100;++fill){
+        int total=0;
+        for(int i=0;i<count;++i) total+=SpellCraft::PayloadShare(fill*100,count,i);
+        assert(total==fill*100);
+    }
+    for(auto bad:{json{0,3,0},json{101,3,0},json{100,7,0},json{50,3,2}}){
+        auto test=carrier;test[2]["cargo"]=bad;assert(!SpellCraft::Decode(test.dump(),0));
+    }
+    carrier[2]["flight"]={100,0,1};
+    assert(!SpellCraft::Decode(carrier.dump(),0));
+    carrier[2].erase("flight");
+    carrier[2]["effects"]={{"MGEF_Mend",10,2}};
+    assert(SpellCraft::Decode(carrier.dump(),0));
+    std::cout<<"PASS 2400 material splits, carrier with and without effects, validation, reload"<<std::endl;
+    auto fractional = json::parse(raw);
+    fractional[2]["effects"][0][1] = 0.25;
+    const auto low = SpellCraft::Decode(fractional.dump(), 0);
+    assert(low && low->spec.effects[0].magnitude == 0.25f);
+    assert(std::abs(low->cost - 5.33f) < .001f);
+    assert(SpellCraft::Decode(low->encoded, 1)->spec.effects[0].magnitude == 0.25f);
+    for (const double bad : {0.0, 0.001, -0.25, 200.001}) {
+        fractional[2]["effects"][0][1] = bad;
+        assert(!SpellCraft::Decode(fractional.dump(), 0));
+    }
+
+    auto custom = json::parse(raw);
+    custom[2]["delivery"] = "touch";
+    custom[2]["traits"] = {{"range", 175}, {"hitscan", 0}, {"containment", 100}, {"blast", {8, 8}}};
+    custom[2]["mod"] = {6, 5, 100, 250, 300};
+    const auto projectile = SpellCraft::Decode(custom.dump(), 0);
+    assert(projectile && projectile->traits.rangePercent == 175 && projectile->traits.containment == 100);
+    assert(projectile->traits.blastRadius == 8 && projectile->traits.blastTargets == 8);
+    assert(std::abs(projectile->cost - 169.0f) < .001f);
+    custom[2]["delivery"] = "actor";
+    custom[2]["mod"] = {1, 0, 0, 100, 100};
+    assert(!SpellCraft::Decode(custom.dump(), 0)); // reject projectile traits on actor delivery
+    custom[2]["traits"]["range"] = 100;
+    custom[2]["traits"]["containment"] = 0;
+    custom[2]["traits"]["hitscan"] = 5;
+    const auto hitscan = SpellCraft::Decode(custom.dump(), 0);
+    assert(hitscan && hitscan->traits.hitscanRange == 5 && hitscan->cost > projectile->cost);
+    auto reopened = SpellCraft::Decode(hitscan->encoded, 1);
+    assert(reopened && reopened->traits.hitscanRange == 5 && reopened->cost == hitscan->cost);
+    custom[2]["traits"]["blast"] = {9, 8};
+    assert(!SpellCraft::Decode(custom.dump(), 0));
+    custom[2]["traits"]["blast"] = {3, 0};
+    assert(!SpellCraft::Decode(custom.dump(), 0));
+
+    auto shards = json::parse(raw);
+    shards[2]["delivery"] = "touch";
+    shards[2]["traits"] = {{"range", 100}, {"hitscan", 0}, {"containment", 0}, {"blast", {4, 3}}, {"volley", 3}};
+    const auto volley = SpellCraft::Decode(shards.dump(), 0);
+    assert(volley && volley->traits.volley == 3);
+    assert(std::abs(volley->cost - 48.4f) < .001f);
+    for (int n = 2; n <= 4; ++n) {
+        const auto profile = SpellCraft::Volley(6, n);
+        assert(profile.count == 6 * n && profile.magnitude * n <= 1.0f);
+        assert(profile.size < 1.0f && std::abs(profile.blastRadius * profile.blastRadius * n - 1) < .001f);
+    }
+    static_assert(SpellCraft::ReboundPower(1.0f, 0.82f) == 0.65f);
+    static_assert(SpellCraft::ReboundPower(0.30f, 0.82f) == 0.20f);
+    static_assert(SpellCraft::ReboundPower(0.05f, 0.82f) == 0.0f);
+    static_assert(SpellCraft::KineticEnergy(40, 2200) == 4 * SpellCraft::KineticEnergy(10, 2200));
+    static_assert(SpellCraft::KineticEnergy(10, 100) == 4 * SpellCraft::KineticEnergy(10, 50));
+    auto flight = shards;
+    flight[2]["flight"] = {50,75,2};
+    assert(!SpellCraft::Decode(flight.dump(),0));
+    flight[2]["traits"]["blast"] = nullptr;
+    const auto curved = SpellCraft::Decode(flight.dump(),0);
+    assert(curved && curved->traits.ricochets == 2 && curved->traits.spiral == 75);
+    assert(std::abs(curved->cost - (18.4f * 2.3f + 16.0f)) < .001f);
+    assert(SpellCraft::Decode(curved->encoded,1)->traits.spread == 50);
+    flight[2]["traits"]["containment"] = 10;
+    assert(!SpellCraft::Decode(flight.dump(),0));
+    flight[2]["traits"]["containment"] = 0;
+    for (auto invalid : {json{201,0,0},json{100,-1,0},json{100,0,4},json{100,0.5,1}}) {
+        flight[2]["flight"] = invalid;
+        assert(!SpellCraft::Decode(flight.dump(),0));
+    }
+    auto regression = json::parse(raw);
+    regression[2]["delivery"] = "touch";
+    regression[2]["effects"][0][1] = 40;
+    regression[2]["mod"][0] = 4;
+    const auto four = SpellCraft::Decode(regression.dump(),0);
+    assert(four && std::abs(four->cost - 84.5f)<.001f && std::abs(four->heat - 1.675f)<.001f);
+    shards[2]["traits"]["volley"] = 5;
+    assert(!SpellCraft::Decode(shards.dump(), 0));
+    shards[2]["traits"]["volley"] = 2;
+    shards[2]["traits"]["hitscan"] = 25;
+    shards[2]["delivery"] = "actor";
+    assert(!SpellCraft::Decode(shards.dump(), 0));
+
+    auto data = json::parse(raw);
+    data[2]["delivery"] = "touch";
+    data[2]["mod"] = {2, 1, 50, 150, 100};
+    data[2]["when"] = {5, 10, 2, 25, 50};
+    data[2]["payload"] = {"MGEF_Damage", 10, 0};
+    const auto triggered = SpellCraft::Decode(data.dump(), 0);
+    assert(triggered && triggered->count == 2 && triggered->bounces == 1);
+    assert(triggered->trigger.repeats == 2 && triggered->trigger.capacity == 84);
+    const auto child = SpellCraft::Decode(triggered->follow, 99);
+    assert(child && child->spec.spellEditorID.empty() && child->spec.delivery == "actor");
+    assert(child->spec.effects.size() == 1 && child->spec.effects[0].mgef == "MGEF_Damage");
+    assert(child->trigger.kind == TriggerKind::kNone);
+
+    const auto legacy = data;
+    data[2]["payload"] = json::array({legacy[2]["payload"], {"MGEF_Mend", 10, 2}});
+    const auto combined = SpellCraft::Decode(data.dump(), 0);
+    assert(combined && combined->trigger.capacity == 90);
+    assert(std::abs(combined->cost - triggered->cost - 10.4f * 2 * 1.15f) < .001f);
+    const auto follow = SpellCraft::Decode(combined->follow, 99);
+    assert(follow && follow->spec.effects.size() == 2 && follow->spec.effects[1].mgef == "MGEF_Mend");
+    assert(follow->count == 1 && follow->trigger.kind == TriggerKind::kNone);
+    data[2]["payload"][1][0] = "missing-effect";
+    assert(!SpellCraft::Decode(data.dump(), 0));
+    data[2]["payload"] = json::array();
+    assert(!SpellCraft::Decode(data.dump(), 0));
+    data[2]["payload"] = json::array({legacy[2]["payload"], legacy[2]["payload"],
+                                     legacy[2]["payload"], legacy[2]["payload"]});
+    assert(!SpellCraft::Decode(data.dump(), 0));
+    data = legacy;
+
+    data[2]["effects"][0][0] = "missing-effect";
+    assert(!SpellCraft::Decode(data.dump(), 0));
+    assert(SpellCraft::RecipeRune(data.dump()) == "craft:new"); // preserve invalid authored data
+    data[2]["effects"][0][0] = "MGEF_Mend";
+    data[2]["delivery"] = "self"; // the contact mods would be incompatible
+    assert(!SpellCraft::Decode(data.dump(), 0));
+
+    const auto preset = R"(["Preset",[["Arc_Fire",100,100]]])";
+    assert(!SpellCraft::IsScratchRecipe(preset));
+    assert(SpellCraft::RecipeRune(preset) == "Arc_Fire");
+    assert(!SpellCraft::Decode(preset, 0)); // now Mend sits at index 0
+    const auto old = SpellCraft::Decode(preset, 1);
+    assert(old && old->spec.spellEditorID == "Arc_Fire" && old->cost == 10);
+    std::cout << "SpellCraftDecode: scratch identity, reordered catalog, costs, trigger child, validation and legacy preset passed\n";
+}

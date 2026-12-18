@@ -5,7 +5,7 @@ D=Path(__file__).resolve().parent
 root=D.parents[2]
 w=root/'Build/ElinConstruct'
 out=w/'SealReload'
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 sys.path.insert(0,str(root/'ArcaneConduit/tools'))
 import ba2_pack
 from nif_collision import NifFile
@@ -67,7 +67,7 @@ dest=w/'ElinRebound-MO2.zip'
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
     for k,v in files.items():z.writestr(k,v)
 updates={p.relative_to(root).as_posix():p for p in [native/'ElinRuntime.cpp',native/'SummonSeal.h',D/'madscience_test.cpp',D/'madscience_test.cmd',D/'link_seal.py',D/'seal_pack.py',D/'README.md']}
-for p in [D/'link_reload.py',D/'reload_pack.py']+[root/'SFCoreFixes/plugins/FluidProbe/src'/n for n in ['MorphDrive.h','MorphDrive.cpp','SegmentRegistry.cpp']]:
+for p in [D/'link_reload.py',D/'reload_pack.py']+[root/'ArcaneConduit/MadScience/plugins/FluidProbe/src'/n for n in ['MorphDrive.h','MorphDrive.cpp','SegmentRegistry.cpp']]:
     updates[p.relative_to(root).as_posix()]=p
 updates['seal_probe.json']=out/'seal_probe.json'
 source=w/'ElinRebound-Source.zip'

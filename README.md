@@ -1,5 +1,7 @@
 # Arcane Conduit
 
+The [MadScience native source](MadScience/README.md) lives in this repository.
+
 A craftable magic-casting device for Starfield, powered by a refillable
 **Arcane Essence** resource, with spells composed on a rune grid.
 
@@ -74,30 +76,16 @@ after CK until TES4 Small is restored). Engine ammo
 is vanilla Particle Fuse Light (`AmmoParticleFuseLight`); there is no
 `Arc_Ammo_Essence` record.
 
-## SFSE plugin — `ArcaneConduit.dll`
+## MadScience.dll
 
-Some things records cannot do. Where that is true, the work moves into native
-code rather than being faked in Papyrus.
+The native runtime lives in `MadScience/plugins/ArcaneConduit/src`.
+The shared plugin entry point lives in `MadScience/src/main.cpp`.
+Run `./MadScience/build.ps1` from the ArcaneConduit checkout in PowerShell.
 
-The plugin owns the **reservoir arithmetic** — clamping, regeneration and spend
-checks — so gameplay, a future HUD meter and any overcharge module all read the
-same numbers. Papyrus supplies only the tick timing. This split means no hooks
-and no trampoline are needed, which keeps the plugin simple and robust across
-game updates.
-
-**The DLL is optional.** `arc_conduitcontroller` calls
-`arc_conduitbridge.IsPluginActive()` at init and falls back to script-only
-arithmetic when the plugin is missing, so the mod stays fully playable either
-way.
-
-Source: `SFCoreFixes\plugins\ArcaneConduit\` (target `ArcaneConduit` in
-`SFCoreFixes\xmake.lua`).
-
-```powershell
-cd F:\SteamLibrary\steamapps\common\Starfield\SFCoreFixes
-$env:XSE_SF_GAME_PATH = "F:\SteamLibrary\steamapps\common\Starfield"
-xmake build -y ArcaneConduit    # builds + deploys to Data\SFSE\Plugins
-```
+The build stages the DLL under `Build/Data/SFSE/Plugins`. Leave
+`XSE_SF_GAME_PATH` and `XSE_SF_MODS_PATH` unset. To install just the DLL
+from the Starfield folder, use
+`python tools/install_build.py --only SFSE/Plugins/MadScience.dll --apply`.
 
 Tuning lives in `Data\SFSE\Plugins\ArcaneConduit.ini`. It references the actor
 value by **Editor ID**, not FormID, so load order does not matter.
@@ -839,7 +827,7 @@ Data\ArcaneConduit.esm
 Data\Scripts\arc_conduitcontroller.pex
 Data\Scripts\arc_conduitcast.pex
 Data\Scripts\arc_conduitbridge.pex
-Data\SFSE\Plugins\ArcaneConduit.dll
+Data\SFSE\Plugins\MadScience.dll
 Data\SFSE\Plugins\ArcaneConduit.ini
 ```
 

@@ -1,6 +1,6 @@
-#include "../../../SFCoreFixes/plugins/ArcaneConduit/src/SummonActors.h"
+#include "../../../ArcaneConduit/MadScience/plugins/ArcaneConduit/src/SummonActors.h"
 #include <cassert>
-#include "../../../SFCoreFixes/plugins/ArcaneConduit/src/SummonMotion.h"
+#include "../../../ArcaneConduit/MadScience/plugins/ArcaneConduit/src/SummonMotion.h"
 struct P {
     float x,y;
     float Dot(P b) const {return x*b.x+y*b.y;}

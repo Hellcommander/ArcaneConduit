@@ -237,7 +237,7 @@ def check_native_parity() -> None:
     """
     root = sfpaths.GAME_ROOT
     psc = root / "ArcaneConduit" / "Papyrus" / "Source" / "arc_conduitbridge.psc"
-    cpp = root / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src" / "VmBridge.cpp"
+    cpp = root / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src" / "VmBridge.cpp"
     pex = root / "Data" / "Scripts" / "arc_conduitbridge.pex"
 
     check(psc.is_file(), "papyrus bridge source exists")
@@ -378,7 +378,7 @@ def check_executor_parity() -> None:
     """
     root = sfpaths.GAME_ROOT
     psc = root / "ArcaneConduit" / "Papyrus" / "Source" / "arc_conduitcast.psc"
-    cpp = root / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src" / "VmBridge.cpp"
+    cpp = root / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src" / "VmBridge.cpp"
     pex = root / "Data" / "Scripts" / "arc_conduitcast.pex"
 
     check(psc.is_file(), "papyrus executor source exists")
@@ -639,6 +639,7 @@ def main() -> int:
             check(abs(value) < 0.01, f"{edid} {label} zeroed", f"{value}")
 
     thorn_proj = recs["Arc_Proj_MyconidraThorn"]
+    import myconidra_thorn as thorn_flight
     thorn_xpl = recs["Arc_Expl_ThornImpact"]
     thorn_prod = thorn_proj.sub(b"PROD")
     check(
@@ -646,6 +647,8 @@ def main() -> int:
         f"Myconidra thorn PROD is CK-safe (>= {PROD_CK_MIN})",
         f"len={len(thorn_prod) if thorn_prod else 0}",
     )
+    check(thorn_prod == thorn_flight.missile(thorn_prod), "Myconidra thorn flies as a missile")
+    check(bool(thorn_proj.sub(b"MODL")), "Myconidra thorn has a visible model")
     check(u32(thorn_prod, PROD_EXPLOSION) == thorn_xpl.form_id,
           "Myconidra thorn projectile detonates ThornImpact",
           f"PROD expl={u32(thorn_prod, PROD_EXPLOSION):08X}")

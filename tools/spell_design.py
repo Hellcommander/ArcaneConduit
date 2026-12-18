@@ -103,7 +103,7 @@ def ensure_life(cat: dict) -> int:
 # authors a keyword nobody reads, and the spell quietly behaves like a plain
 # bolt -- so the two lists are worth tying together rather than maintaining
 # side by side.
-TARGETING_H = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src" / "Targeting.h"
+TARGETING_H = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src" / "Targeting.h"
 
 
 def implemented_behaviors() -> set[str] | None:
@@ -243,14 +243,21 @@ def catalog_templates(cat: dict) -> list[str]:
 
 def emit_ini_block(cat: dict) -> str:
     """The [Spells] body, grouped by school, that patch_ini splices in."""
+    # A form rune's index is its row number in [Spells], and saved grids store
+    # that index. Spells marked "rune_tail" (added after saves exist) go after
+    # every school group, in catalog order, so they never shift older runes.
     by_school: dict[str, list[dict]] = defaultdict(list)
+    tail: list[dict] = []
     for s in cat["spells"]:
-        by_school[s["school"]].append(s)
+        (tail if s.get("rune_tail") else by_school[s["school"]]).append(s)
 
     lines = [BEGIN]
-    for school in sorted(by_school):
+    groups = [(school, by_school[school]) for school in sorted(by_school)]
+    if tail:
+        groups.append(("appended later (keeps older rune indices)", tail))
+    for school, rows in groups:
         lines.append(f"; {school}")
-        for s in by_school[school]:
+        for s in rows:
             cost = float(s["cost"])
             # Third field is the zone visual, and only field/flail spells have
             # one. Emitted blank rather than omitted so the column stays in the

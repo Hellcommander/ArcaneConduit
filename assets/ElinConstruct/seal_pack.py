@@ -5,7 +5,7 @@ D=Path(__file__).resolve().parent
 root=D.parents[2]
 w=root/'Build/ElinConstruct'
 out=w/'SealRuntime'
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 sys.path.insert(0,str(root/'ArcaneConduit/tools'))
 import ba2_pack
 from nif_collision import NifFile

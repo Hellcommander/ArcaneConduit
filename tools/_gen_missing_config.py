@@ -12,7 +12,7 @@ import sfpaths  # noqa: E402
 import re
 from pathlib import Path
 
-root = (sfpaths.GAME_ROOT / r"SFCoreFixes\plugins\ArcaneConduit\src")
+root = (sfpaths.GAME_ROOT / r"ArcaneConduit\MadScience\plugins\ArcaneConduit\src")
 hdr_path = root / "Config.h"
 cpp_path = root / "Config.cpp"
 ini_path = Path(

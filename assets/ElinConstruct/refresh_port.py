@@ -47,7 +47,7 @@ out.mkdir(exist_ok=True)
 ba.write(merged,out/main)
 assert dict(ba.read(out/main))==dict(merged)
 added=['FireElemental','SpiritGuide','EchoSpirit','HolographicDecoy']
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 runtime=root/'Build/Data'
 dll=w/'Orders/SFSE/Plugins/MadScience.dll'
 from roster import routes

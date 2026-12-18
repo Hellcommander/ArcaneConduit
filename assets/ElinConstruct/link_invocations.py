@@ -18,7 +18,7 @@ assert link.name=='link.exe'
 args=[x for x in args if not x.lower().lstrip('-/').startswith(('pdb:', 'debug','incremental'))]
 files=re.findall(r'\[\[(.*?)\]\]',objects)
 for name in ['ElinRuntime.cpp','Targeting.cpp','VmBridge.cpp']:
-    source=tree/'plugins/ArcaneConduit/src'/name
+    source=tree/'../ArcaneConduit/MadScience/plugins/ArcaneConduit/src'/name
     obj,=[tree/f for f in files if f.endswith('ArcaneConduit\\src\\'+name+'.obj')]
     assert obj.stat().st_mtime >= source.stat().st_mtime,source
 assert not any('out:' in x.lower() or 'implib:' in x.lower() for x in args)

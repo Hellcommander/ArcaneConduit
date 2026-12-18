@@ -1,0 +1,595 @@
+#include "Field.h"
+
+#include "Audio.h"
+#include "Config.h"
+#include "Construct.h"
+#include "Host.h"
+#include "Hydra.h"
+#include "ClusterBomb.h"
+#include "Forking.h"
+#include "GravityMatrix.h"
+#include "Liquid.h"
+#include "PlaceAim.h"
+#include "MaterialFx.h"
+#include "PlanetContext.h"
+#include "SurfaceFlow.h"
+#include "Targeting.h"
+#include "Triggers.h"
+#include "VmBridge.h"
+#include "Vortex.h"
+
+#include "MaterialCatalog.h"
+
+#include "RE/A/Actor.h"
+#include "RE/N/NiPoint.h"
+#include "RE/S/SpellItem.h"
+#include "RE/T/TESForm.h"
+
+#include "Util/FormLookup.h"
+
+#include "REX/LOG.h"
+
+#include <algorithm>
+#include <cmath>
+#include <unordered_map>
+#include <vector>
+
+namespace ARC::Field
+{
+	namespace
+	{
+		// A standing zone.
+		//
+		// Held by FormID like everything else that outlives a frame, so a cell
+		// change or a save load turns into a failed lookup rather than a
+		// dangling read.
+		struct Zone
+		{
+			RE::TESFormID              caster{ 0 };
+			RE::TESFormID              spell{ 0 };
+			std::vector<RE::TESFormID> payloads;
+			RE::NiPoint3               pos;
+			float                      radius{ 0.0f };
+			float                      remaining{ 0.0f };
+			// Time since the payload last ticked. Kept per zone rather than
+			// globally so two fields placed a moment apart do not sync up.
+			float sinceTick{ 0.0f };
+			float pull{ 0.0f };
+			std::uint32_t loopSound{ 0 };
+			std::uint32_t material{ 14 };
+			float         life0{ 0.0f };
+			float         arcane{ 0.0f };
+			std::uint32_t hydraGen{ 0 };
+			bool          hydraGrew{ false };
+			std::uint32_t clusterBombGen{ 0 };
+			bool          clusterBombGrew{ false };
+			std::uint32_t forkingGen{ 0 };
+			bool          forkingGrew{ false };
+		};
+
+		std::vector<Zone> g_zones;
+		std::vector<Zone> g_pending;
+
+		void Tick(const Zone& a_zone, RE::Actor* a_caster);
+
+		void EnqueueHydraZones(Zone& a_zone, RE::Actor* a_caster)
+		{
+			if (!a_caster || a_zone.hydraGrew || !Hydra::CanGrow(a_zone.hydraGen)) {
+				return;
+			}
+			const auto& cfg = Config::Get();
+			const auto  heads = Hydra::HeadCount();
+			if (!Hydra::PayGrow(a_caster, a_zone.arcane, heads, a_zone.hydraGen)) {
+				return;
+			}
+			const float strength = Hydra::HeadStrength();
+			std::vector<RE::NiPoint3> dirs;
+			Hydra::FillHeadDirs(
+				a_caster,
+				a_zone.pos,
+				RE::NiPoint3{ 0.0f, 0.0f, 1.0f },
+				heads,
+				Hydra::ResolvePattern(Hydra::Condition::Break),
+				dirs);
+			std::uint32_t spawned = 0;
+			for (const auto& dir : dirs) {
+				if (g_zones.size() + g_pending.size() >= cfg.FieldMaxZones()) {
+					break;
+				}
+				Zone child = a_zone;
+				child.loopSound = 0;
+				child.sinceTick = 0.0f;
+				child.hydraGen = a_zone.hydraGen + 1;
+				child.hydraGrew = true;
+				child.remaining = std::max(0.40f, a_zone.life0 * strength);
+				child.life0 = child.remaining;
+				child.radius = std::max(24.0f, a_zone.radius * std::sqrt(strength));
+				child.pull *= strength;
+				child.arcane *= strength;
+				const auto mut = Hydra::MutateHead(a_zone.material, spawned, a_zone.hydraGen);
+				child.radius = std::max(24.0f, child.radius * mut.radiusMul);
+				if (mut.material) {
+					child.material = mut.material;
+				}
+				child.pos = a_zone.pos + dir * std::max(a_zone.radius * 0.85f, 48.0f);
+				g_pending.push_back(std::move(child));
+				Hydra::Crackle(g_pending.back().pos, dir, g_pending.back().material);
+				++spawned;
+			}
+			if (spawned > 0) {
+				a_zone.hydraGrew = true;
+				Hydra::Announce(a_zone.pos);
+			}
+		}
+
+		void EnqueueClusterBombZones(Zone& a_zone, RE::Actor* a_caster)
+		{
+			if (!a_caster || a_zone.clusterBombGrew ||
+			    !ClusterBomb::CanSplit(a_zone.clusterBombGen)) {
+				return;
+			}
+			const auto& cfg = Config::Get();
+			const auto  subs = ClusterBomb::SubCount();
+			const float n = static_cast<float>(std::max(subs, 1u));
+			const float even = 1.0f / n;
+			const float strength = std::min(even, ClusterBomb::SubStrength());
+			std::vector<RE::NiPoint3> dirs;
+			ClusterBomb::FillSubDirs(
+				a_caster,
+				a_zone.pos,
+				RE::NiPoint3{ 0.0f, 0.0f, 1.0f },
+				subs,
+				ClusterBomb::ResolvePattern(ClusterBomb::Condition::Break),
+				dirs);
+			std::uint32_t spawned = 0;
+			for (const auto& dir : dirs) {
+				if (g_zones.size() + g_pending.size() >= cfg.FieldMaxZones()) {
+					break;
+				}
+				if (spawned >= ClusterBomb::MaxLiveSubs()) {
+					break;
+				}
+				Zone child = a_zone;
+				child.loopSound = 0;
+				child.sinceTick = 0.0f;
+				child.clusterBombGen = a_zone.clusterBombGen + 1;
+				child.clusterBombGrew = false;
+				child.hydraGen = 0;
+				child.hydraGrew = true;
+				child.remaining = std::max(0.40f, a_zone.life0 * even);
+				child.life0 = child.remaining;
+				child.radius = std::max(24.0f, a_zone.radius * std::sqrt(even));
+				child.pull *= strength;
+				child.arcane *= strength;
+				child.pos = a_zone.pos + dir * std::max(a_zone.radius * 0.85f, 48.0f);
+				g_pending.push_back(std::move(child));
+				++spawned;
+			}
+			if (spawned > 0) {
+				a_zone.clusterBombGrew = true;
+				ClusterBomb::Announce(a_zone.pos);
+			}
+		}
+
+		void EnqueueForkingZones(Zone& a_zone, RE::Actor* a_caster)
+		{
+			if (!a_caster || a_zone.forkingGrew) {
+				return;
+			}
+			Forking::NativeShare share;
+			if (!Forking::PrepareNativeSplit(
+					a_caster,
+					a_zone.pos,
+					RE::NiPoint3{ 0.0f, 0.0f, 1.0f },
+					a_zone.forkingGen,
+					Forking::Condition::Impact,
+					share)) {
+				return;
+			}
+			const auto& cfg = Config::Get();
+			std::uint32_t spawned = 0;
+			for (const auto& dir : share.dirs) {
+				if (g_zones.size() + g_pending.size() >= cfg.FieldMaxZones()) {
+					break;
+				}
+				if (spawned >= Forking::MaxLiveHeads()) {
+					break;
+				}
+				Zone child = a_zone;
+				child.loopSound = 0;
+				child.sinceTick = 0.0f;
+				child.forkingGen = a_zone.forkingGen + 1;
+				child.forkingGrew = false;
+				child.hydraGen = 0;
+				child.hydraGrew = true;
+				child.clusterBombGen = 0;
+				child.clusterBombGrew = true;
+				child.remaining = std::max(0.40f, a_zone.life0 * share.even);
+				child.life0 = child.remaining;
+				child.radius = std::max(24.0f, a_zone.radius * std::sqrt(share.even));
+				child.pull *= share.strength;
+				child.arcane *= share.strength;
+				child.pos = a_zone.pos + dir * std::max(a_zone.radius * 0.85f, 48.0f);
+				g_pending.push_back(std::move(child));
+				++spawned;
+			}
+			if (spawned > 0) {
+				a_zone.forkingGrew = true;
+			}
+		}
+
+		void FlushPending()
+		{
+			const auto cap = Config::Get().FieldMaxZones();
+			for (auto& child : g_pending) {
+				if (g_zones.size() >= cap) {
+					break;
+				}
+				Audio::Play("field_open", child.pos, false);
+				child.loopSound = Audio::Play("field_loop", child.pos, true);
+				if (auto* caster = child.caster ?
+						RE::TESForm::LookupByID<RE::Actor>(child.caster) :
+						nullptr) {
+					Tick(child, caster);
+				}
+				g_zones.push_back(std::move(child));
+			}
+			g_pending.clear();
+		}
+
+		// Applies the zone's spell and its mutation payloads to everyone caught.
+		void Tick(const Zone& a_zone, RE::Actor* a_caster)
+		{
+			const auto& cfg = Config::Get();
+
+			// The caster is excluded from the search rather than filtered after
+			// it, so they cannot even be chosen as the pull anchor. Standing in
+			// your own cryo storm should be survivable by default; standing in
+			// somebody else's should not.
+			const auto caught = Targeting::ActorsNearPoint(
+				a_caster,
+				a_zone.pos,
+				a_zone.radius,
+				cfg.FieldHurtsCaster() ? nullptr : a_caster);
+
+			if (caught.empty()) {
+				return;
+			}
+
+			// One OnImpact per payload tick, not per body -- coalesced further
+			// to one per graphics frame by Triggers::ReportImpact.
+			Triggers::ReportImpact();
+
+			auto* spell = a_zone.spell ? RE::TESForm::LookupByID<RE::SpellItem>(a_zone.spell) : nullptr;
+
+			for (auto* victim : caught) {
+				if (!victim) {
+					continue;
+				}
+				if (spell) {
+					(void)VmBridge::CastSpell(a_caster, spell, victim);
+				}
+				for (const auto id : a_zone.payloads) {
+					if (auto* payload = RE::TESForm::LookupByID<RE::SpellItem>(id)) {
+						(void)VmBridge::CastSpell(a_caster, payload, victim);
+					}
+				}
+			}
+		}
+
+		void Drag(const Zone& a_zone, RE::Actor* a_caster, float a_seconds)
+		{
+			const auto& cfg = Config::Get();
+			Vortex::ForceDesc desc;
+			desc.pos = a_zone.pos;
+			desc.innerRadius = a_zone.radius * 0.30f;
+			desc.outerRadius = a_zone.radius;
+			desc.strength = a_zone.pull;
+			desc.linearFalloff = true;
+			desc.omegaMax = 0.0f;
+			desc.dt = a_seconds;
+			desc.maxImpulse = cfg.VortexMaxImpulse();
+			desc.hurtsCaster = cfg.FieldHurtsCaster();
+			desc.projectiles = true;
+			desc.debris = false;
+			Vortex::ApplyForces(a_caster, desc);
+		}
+
+		// The HAZD a spell puts down, looked up from its [Spells] entry.
+		//
+		// Resolved by Editor ID on demand and cached, the same as every other
+		// record this plugin touches: the form does not exist until the master
+		// is loaded, and a miss should degrade the spell rather than the plugin.
+		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
+		{
+			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
+
+			if (!a_spell) {
+				return 0;
+			}
+			const auto key = a_spell->GetFormID();
+			if (const auto it = cache.find(key); it != cache.end()) {
+				return it->second;
+			}
+
+			RE::TESFormID resolved = 0;
+			for (const auto& form : Config::Get().Forms()) {
+				if (form.hazardEditorID.empty()) {
+					continue;
+				}
+				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
+				if (!candidate || candidate->GetFormID() != key) {
+					continue;
+				}
+				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
+					resolved = hazard->GetFormID();
+				} else {
+					// Worth saying out loud: the spell asked for art that is
+					// not there, so the zone will be invisible and the cause
+					// would otherwise be impossible to guess in-game.
+					REX::WARN(
+						"[Field] '{}' names hazard '{}', which is not in the load order.",
+						form.displayName,
+						form.hazardEditorID);
+				}
+				break;
+			}
+
+			cache.emplace(key, resolved);
+			return resolved;
+		}
+
+		[[nodiscard]] RE::NiPoint3 Placement(RE::Actor* a_caster)
+		{
+			// Two-pull aim marker (PlaceAim): the confirmed floor point wins.
+			if (RE::NiPoint3 marked; PlaceAim::TakePoint(marked)) {
+				return marked;
+			}
+			// Thrown at whoever is being fought, since a zone dropped at the
+			// caster's feet is a zone the caster is standing in.
+			if (auto* target = Targeting::CombatTarget(a_caster)) {
+				return target->GetPosition();
+			}
+			return a_caster->GetPosition();
+		}
+
+		bool PlaceZone(
+			RE::Actor*                         a_caster,
+			RE::SpellItem*                     a_spell,
+			const RE::NiPoint3&                a_pos,
+			std::uint32_t                      a_projectiles,
+			const std::vector<RE::SpellItem*>* a_payloads,
+			float                              a_duration)
+		{
+			const auto& cfg = Config::Get();
+
+			if (g_zones.size() >= cfg.FieldMaxZones()) {
+				auto& oldest = g_zones.front();
+				auto* caster = oldest.caster ? RE::TESForm::LookupByID<RE::Actor>(oldest.caster) : nullptr;
+				Construct::Dump(caster, oldest.pos, 0.0f, 0.0f);
+				g_zones.erase(g_zones.begin());
+			}
+
+			Zone zone;
+			zone.caster = a_caster->GetFormID();
+			zone.spell = a_spell->GetFormID();
+			zone.pos = a_pos;
+			zone.remaining = a_duration > 0.0f ? a_duration : cfg.FieldDuration();
+			zone.life0 = zone.remaining;
+			zone.material = Construct::LastMaterial();
+			zone.arcane = Construct::LastCost();
+			if (Hydra::Active()) {
+				zone.hydraGen = 1;
+			}
+			if (ClusterBomb::Active()) {
+				zone.clusterBombGen = 1;
+			}
+			if (Forking::Active()) {
+				zone.forkingGen = 1;
+			}
+
+			const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
+			zone.radius = PlanetContext::Radius(cfg.FieldRadius() * std::sqrt(emitters));
+
+			if (Targeting::IsWellSpell(a_spell)) {
+				zone.pull = PlanetContext::Impulse(cfg.FieldPull() * emitters);
+			}
+
+			if (a_payloads) {
+				for (auto* payload : *a_payloads) {
+					if (payload && payload != a_spell) {
+						zone.payloads.push_back(payload->GetFormID());
+					}
+				}
+			}
+
+			if (const auto hazard = HazardFor(a_spell)) {
+				// The hazard is the field you see: put it where the zone is (the aim
+				// marker, a combat target or the caster), not on the caster.
+				(void)VmBridge::PlaceHazardAt(hazard, a_caster, a_pos);
+			}
+
+			Tick(zone, a_caster);
+
+			g_zones.push_back(std::move(zone));
+			auto& live = g_zones.back();
+			Audio::Play("field_open", live.pos, false);
+			live.loopSound = Audio::Play("field_loop", live.pos, true);
+
+			if (cfg.Verbose()) {
+				REX::DEBUG(
+					"[Field] placed {} r={:.0f} for {:.1f}s ({} emitter(s), pull {:.0f}).",
+					a_spell->GetFullName(),
+					g_zones.back().radius,
+					g_zones.back().remaining,
+					a_projectiles,
+					g_zones.back().pull);
+			}
+
+			Construct::SpawnAt(a_caster, live.pos, live.remaining);
+			return true;
+		}
+	}
+
+	bool Fire(
+		RE::Actor*                         a_caster,
+		RE::SpellItem*                     a_spell,
+		std::uint32_t                      a_projectiles,
+		const std::vector<RE::SpellItem*>* a_payloads)
+	{
+		if (!a_caster || !a_spell) {
+			return false;
+		}
+
+		return PlaceZone(
+			a_caster,
+			a_spell,
+			Placement(a_caster),
+			a_projectiles,
+			a_payloads,
+			-1.0f);
+	}
+
+	bool AtPoint(
+		RE::Actor*                         a_caster,
+		RE::SpellItem*                     a_spell,
+		const RE::NiPoint3&                a_point,
+		std::uint32_t                      a_projectiles,
+		const std::vector<RE::SpellItem*>* a_payloads,
+		float                              a_duration)
+	{
+		if (!a_caster || !a_spell) {
+			return false;
+		}
+
+		return PlaceZone(a_caster, a_spell, a_point, a_projectiles, a_payloads, a_duration);
+	}
+
+	void Update(float a_seconds)
+	{
+		if (a_seconds <= 0.0f) {
+			return;
+		}
+
+		FlushPending();
+		if (g_zones.empty()) {
+			return;
+		}
+
+		const auto& cfg = Config::Get();
+		const float interval = std::max(0.05f, cfg.FieldTickInterval());
+
+		for (auto it = g_zones.begin(); it != g_zones.end();) {
+			auto& zone = *it;
+
+			zone.remaining -= a_seconds;
+			if (zone.remaining <= 0.0f) {
+				auto* caster = zone.caster ? RE::TESForm::LookupByID<RE::Actor>(zone.caster) : nullptr;
+				EnqueueHydraZones(zone, caster);
+				EnqueueClusterBombZones(zone, caster);
+				EnqueueForkingZones(zone, caster);
+				Audio::Release(zone.loopSound);
+				it = g_zones.erase(it);
+				continue;
+			}
+
+			auto* caster = zone.caster ? RE::TESForm::LookupByID<RE::Actor>(zone.caster) : nullptr;
+			if (!caster) {
+				// The caster is gone, so there is nobody to attribute the field
+				// to and no cell to search from.
+				Audio::Release(zone.loopSound);
+				it = g_zones.erase(it);
+				continue;
+			}
+
+			// The pull is a rate, so it runs every frame. The payload is a
+			// discrete application, so it runs on the interval -- casting a
+			// damage spell sixty times a second would be sixty times the
+			// intended effect and would flood the VM.
+			const bool nullified = GravityMatrix::Nullifying(zone.pos);
+			if (zone.pull > 0.0f && !nullified) {
+				Drag(zone, caster, a_seconds);
+			}
+
+			RE::NiPoint3 wind{ 48.0f, 22.0f, 10.0f };
+			if (zone.pull > 0.0f) {
+				wind = { 0.0f, 0.0f, -55.0f };
+			}
+			if (!nullified) {
+				Liquid::Stir(zone.pos, zone.radius, wind, 90.0f * a_seconds);
+				SurfaceFlow::Stir(zone.pos, zone.radius, wind, 90.0f * a_seconds);
+				Host::Stir(zone.pos, zone.radius, wind, 90.0f * a_seconds);
+			}
+
+			zone.sinceTick += a_seconds;
+			if (!nullified && zone.sinceTick >= interval) {
+				zone.sinceTick -= interval;
+				Tick(zone, caster);
+				if (FLP::Catalog::MagneticAffinity(zone.material) > 0.20f) {
+					MaterialFx::ArcChain(caster, zone.pos, zone.material, 48.0f);
+				}
+			}
+
+			++it;
+		}
+
+		FlushPending();
+	}
+
+	std::size_t Count()
+	{
+		return g_zones.size();
+	}
+
+	float DevourNear(const RE::NiPoint3& a_origin, float a_radius)
+	{
+		if (g_zones.empty() || a_radius <= 0.0f) {
+			return 0.0f;
+		}
+		const float rangeSq = a_radius * a_radius;
+		float taken = 0.0f;
+		for (auto it = g_zones.begin(); it != g_zones.end();) {
+			const auto d = it->pos - a_origin;
+			if (d.SqrLength() > rangeSq) {
+				++it;
+				continue;
+			}
+			taken += std::max(0.0f, it->arcane);
+			Audio::Release(it->loopSound);
+			it = g_zones.erase(it);
+		}
+		return taken;
+	}
+
+	void NudgeZones(
+		const RE::NiPoint3& a_origin,
+		float               a_radius,
+		const RE::NiPoint3& a_delta)
+	{
+		if (g_zones.empty() || a_radius <= 0.0f) {
+			return;
+		}
+		const float rangeSq = a_radius * a_radius;
+		for (auto& zone : g_zones) {
+			const auto d = zone.pos - a_origin;
+			if (d.SqrLength() > rangeSq) {
+				continue;
+			}
+			zone.pos = zone.pos + a_delta;
+		}
+	}
+
+	void Collapse()
+	{
+		Clear();
+	}
+
+	void Clear()
+	{
+		for (auto& zone : g_zones) {
+			Audio::Release(zone.loopSound);
+		}
+		g_zones.clear();
+		g_pending.clear();
+	}
+}

@@ -1,7 +1,7 @@
 """Draw Infinite Rift floor layouts offline.
 
 A line-for-line mirror of BuildKitLayout in
-SFCoreFixes/plugins/ArcaneConduit/src/RiftDungeon.cpp (same hash, same order of
+ArcaneConduit/MadScience/plugins/ArcaneConduit/src/RiftDungeon.cpp (same hash, same order of
 draws), so a seed logged by the game ("[RiftDungeon] layout floor ... seed
 XXXXXXXX") can be drawn here. Keep the two in step.
 

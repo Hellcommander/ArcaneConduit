@@ -1,5 +1,5 @@
 #include <cassert>
-#include "../../../SFCoreFixes/plugins/ArcaneConduit/src/SummonSeal.h"
+#include "../../../ArcaneConduit/MadScience/plugins/ArcaneConduit/src/SummonSeal.h"
 #include <iostream>
 #include <string>
 #include "FluidTags.h"

@@ -192,7 +192,7 @@ with zipfile.ZipFile(w/'ElinGrouped-MO2.zip') as z:
 print(len(actors),'actors,',len(names),'nodes per skeleton,',len(loaded),'main archive entries')
 
 # Ship the changed sources alongside the body build inputs.
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 psc=root/'ArcaneConduit/Papyrus/Source/arc_summonactor.psc'
 assert psc.read_bytes()==(w/'MagicSource'/psc.name).read_bytes()
 updates={p.relative_to(root).as_posix():p for p in [

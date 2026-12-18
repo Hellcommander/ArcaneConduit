@@ -42,7 +42,7 @@ if hasattr(sys.stdout, "reconfigure"):
 GAME = sfpaths.GAME_ROOT
 SFCF = GAME / "SFCoreFixes"
 CLIB = SFCF / "lib" / "commonlibsf" / "include"
-SRC = SFCF / "plugins" / "ArcaneConduit" / "src"
+SRC = GAME / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
 
 # --- the layout contract ---------------------------------------------------
 #

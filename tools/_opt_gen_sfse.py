@@ -14,7 +14,7 @@ import sfpaths  # noqa: E402
 from pathlib import Path
 
 ROOT = sfpaths.GAME_ROOT
-SRC = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "src"
+SRC = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
 INI = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini"
 BUILD = ROOT / "ArcaneConduit" / "tools" / "build.py"
 

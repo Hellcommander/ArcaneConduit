@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "projectiles": {
+    "Arc_Proj_Fireburst": "Fireburst",
+    "Arc_Proj_MagitechShell": "Magitech shell",
+    "Arc_Proj_MyconidraThorn": "Myconidra thorn"
+  },
+  "explosions": {
+    "Arc_Expl_Bloom_Sm": "Small bloom",
+    "Arc_Expl_Bloom_Md": "Medium bloom",
+    "Arc_Expl_Bloom_Lg": "Large bloom",
+    "Arc_Expl_ThornImpact": "Thorn impact",
+    "Arc_Expl_SporeBurst": "Spore cloud",
+    "Arc_Expl_SporeBurstDefensive": "Spore burst"
+  }
+}

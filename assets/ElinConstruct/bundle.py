@@ -113,7 +113,7 @@ for path,folder in [(w/'CRCC-EightDirections.zip',root),(w/'ElinPact-Source.zip'
             for name in ('actors.json','clips.json'):
                 p=D.parent/'ElinExport/UnityBases'/name
                 z.write(p,p.relative_to(D.parents[2]))
-            for p in [D.parent/'ElinSummons/route_test.cpp',D.parents[2]/'SFCoreFixes/plugins/ArcaneConduit/src/SummonActors.h',*list((D.parent/'ElinTraversal').glob('*.py')),D.parent/'ElinTraversal/pact_probe.json']:
+            for p in [D.parent/'ElinSummons/route_test.cpp',D.parents[2]/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src/SummonActors.h',*list((D.parent/'ElinTraversal').glob('*.py')),D.parent/'ElinTraversal/pact_probe.json']:
                 z.write(p,p.relative_to(D.parents[2]))
     with zipfile.ZipFile(path) as z:assert z.testzip() is None
     print(path,path.stat().st_size)

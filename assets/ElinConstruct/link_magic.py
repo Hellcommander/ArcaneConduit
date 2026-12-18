@@ -18,7 +18,7 @@ assert link.name=='link.exe'
 args=[x for x in args if not x.lower().lstrip('-/').startswith(('pdb:', 'debug','incremental'))]
 files=re.findall(r'\[\[(.*?)\]\]',objects)
 for name in ['ElinRuntime.cpp','Targeting.cpp','VmBridge.cpp']:
-    source=tree/'plugins/ArcaneConduit/src'/name
+    source=tree/'../ArcaneConduit/MadScience/plugins/ArcaneConduit/src'/name
     obj,=[tree/f for f in files if f.endswith('ArcaneConduit\\src\\'+name+'.obj')]
     if name=='Targeting.cpp':assert obj.stat().st_mtime >= source.stat().st_mtime,source
 assert not any('out:' in x.lower() or 'implib:' in x.lower() for x in args)
@@ -35,7 +35,7 @@ for name in ['ElinRuntime.cpp','VmBridge.cpp']:
     obj=out/(name+'.obj')
     cmd=out/'compile-order.cmd'
     vc=cl.parents[6]/'Auxiliary/Build/vcvars64.bat'
-    cmd.write_text(f'@call "{vc}" >nul || exit /b 1\n@'+subprocess.list2cmdline([str(cl),*flags,'/cgthreads2','/c','/Fo'+str(obj),'plugins/ArcaneConduit/src/'+name])+'\n')
+    cmd.write_text(f'@call "{vc}" >nul || exit /b 1\n@'+subprocess.list2cmdline([str(cl),*flags,'/cgthreads2','/c','/Fo'+str(obj),'../ArcaneConduit/MadScience/plugins/ArcaneConduit/src/'+name])+'\n')
     subprocess.run([os.environ['COMSPEC'],'/d','/c',str(cmd)],cwd=tree,check=True)
     files[i]=str(obj)
 args.extend(f for f in files if f.endswith('.obj'))

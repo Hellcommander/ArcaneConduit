@@ -1,7 +1,7 @@
 """Arcane Conduit spell database: one file with every part a spell is built from.
 
 Step 1 of the spell-DB design (2026-12-15). It reads the current sources and
-writes two staged files. Nothing it reads is changed:
+writes staged files. Nothing it reads is changed:
 
   * spells/catalog.json        form runes, archetypes (MGEF), behaviours (KYWD)
   * ArcaneConduit.ini          [Spells] (only for the legacy rune order),
@@ -11,6 +11,8 @@ writes two staged files. Nothing it reads is changed:
 
 Outputs (Build/Data/SFSE/Plugins/ArcaneConduit/SpellDB/):
 
+  * components.json    projectile and impact donors
+  * spell_parts.json   preset references and shared payloads and patterns
   * spells.db.json   readable form of the whole DB (also the DLL's fallback)
   * spells.acdb      the pack: chunked, zlib-compressed MessagePack, one chunk
                      per table (form runes one chunk per school), CRC-32 per
@@ -20,7 +22,18 @@ Rune ids are stable text ids ("form:Emberlance", "mod:Dense Impact") instead
 of the row number. Every rune that exists today keeps a "legacyIndex" (its row
 in the INI the saves were made with) for the one-time migration of saved grids.
 
-    python tools/spell_db.py build            # write both files to staging
+    python tools/spell_db.py build            # write files to staging
+    python tools/spell_db.py split PACK --out DIR  # export the unmodified pack
+
+Edit spells/spell_parts.overrides.json to retain changes across builds.
+Payload rows use [archetype key, magnitude, area metadata, seconds].
+For example, add "spark": [["arc",12,0,2]] to payloads and assign
+"form:Emberlance": {"payload":"spark"} in presets. A pattern is an
+ordered list of behavior keys. Keep compatible handlers together.
+A preset can override payload, pattern, school and material independently.
+Editing a shared key updates all references. Use a new key to isolate edits.
+Existing costs, progression, rune IDs and legacy indices remain unchanged.
+
     python tools/spell_db.py check            # parity with the INI + pack round trip
     python tools/spell_db.py info [pack]      # chunk table and timings
 
@@ -353,6 +366,11 @@ def build_db(legacy_ini: Path) -> dict:
                 row["catalogHazard"] = s.get("hazard") or ""
         else:
             row["order"] = 100000 + row["order"]
+        # Optional real delivery (design §35): the DLL builds the runtime spell
+        # and MGEF variants from these; catalog spells without them stay Touch.
+        for key in ("delivery", "castType", "projectile", "explosion", "range"):
+            if key in s:
+                row[key] = s[key]
         extra = {k: v for k, v in s.items()
                  if k not in row and k not in AUTHORING_ONLY
                  and k not in {"id", "magnitude", "area", "duration"}}
@@ -618,13 +636,100 @@ def legacy_ini_path() -> Path:
 
 # --------------------------------------------------------------------------
 
+def split_parts(db: dict) -> dict:
+    """Use stable component keys, independent of preset order or runtime IDs."""
+    effects = {a["edid"]: a["key"] for a in db["archetypes"]}
+    flags = {b["keyword"]: b["key"] for b in db["behaviors"]}
+    payloads, patterns, presets = {}, {}, {}
+    for row in db["forms"]:
+        payload = [[effects[e["mgef"]], e["magnitude"], e["area"], e["duration"]]
+                   for e in row["effects"]]
+        pattern = [flags[key] for key in row["behaviorKeywords"]]
+        def intern(table, parts, key):
+            if key in table and table[key] != parts:
+                raise ValueError(f"Ambiguous spell component {key}")
+            table[key] = parts
+            return key
+        payload_id = "+".join(":".join(map(str, effect)) for effect in payload)
+        pattern_id = "+".join(pattern) or "direct"
+        presets[row["rune"]] = {
+            "payload": intern(payloads, payload, payload_id),
+            "pattern": intern(patterns, pattern, pattern_id),
+            "school": row["school"], "material": row["material"]}
+    if len(presets) != len(db["forms"]):
+        raise ValueError("Duplicate spell rune")
+    return {"version": 1, "pack": canonical_hash(db).hex(),
+            "payloads": payloads, "patterns": patterns, "presets": presets}
+
+
+def authored_parts(db: dict, changes: dict) -> dict:
+    doc = split_parts(db)
+    if not isinstance(changes, dict) or changes.get("version") != 1 or changes.keys() - doc.keys() or "pack" in changes:
+        raise ValueError("Invalid spell component override document")
+    for group in ("payloads", "patterns", "presets"):
+        entries = changes.get(group, {})
+        if not isinstance(entries, dict):
+            raise ValueError(f"Expected a map for {group}")
+        for key, value in entries.items():
+            if not key:
+                raise ValueError(f"Empty {group} key")
+            if group == "presets":
+                if key not in doc[group] or not isinstance(value, dict) or value.keys() - doc[group][key].keys():
+                    raise ValueError(f"Invalid preset override {key}")
+                doc[group][key].update(value)
+            else:
+                doc[group][key] = value
+    effects = {a["key"] for a in db["archetypes"]}
+    flags = {b["key"] for b in db["behaviors"]}
+    for key, payload in doc["payloads"].items():
+        if not isinstance(payload, list) or not 1 <= len(payload) <= 6:
+            raise ValueError(f"Invalid effect count in {key}")
+        for row in payload:
+            if (not isinstance(row, list) or len(row) != 4 or not isinstance(row[0], str) or row[0] not in effects or
+                    any(type(n) not in (int, float) or not 0 <= n <= limit
+                        for n, limit in zip(row[1:], (200, 1400, 60)))):
+                raise ValueError(f"Invalid effect in {key}")
+    for key, pattern in doc["patterns"].items():
+        if (not isinstance(pattern, list) or len(pattern) > 7 or
+                any(not isinstance(b, str) or b not in flags for b in pattern) or len(set(pattern)) != len(pattern)):
+            raise ValueError(f"Invalid behavior pattern {key}")
+    allowed = {"pattern": doc["patterns"], "payload": doc["payloads"],
+               "material": {r["material"] for r in db["forms"]}, "school": {r["school"] for r in db["forms"]}}
+    for key, preset in doc["presets"].items():
+        for field, value in preset.items():
+            if not isinstance(value, str) or value not in allowed[field]:
+                raise ValueError(f"Unknown {field} for {key}")
+    return doc
+
+
+def write_parts(doc: dict, out: Path):
+    path = out / "spell_parts.json"
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{path}: {len(doc['presets'])} presets, {len(doc['payloads'])} payloads, {len(doc['patterns'])} patterns")
+
+
+def cmd_split(args):
+    db, _ = read_pack(Path(args.pack))
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_parts(split_parts(db), out)
+    return 0
+
+
 def cmd_build(args) -> int:
     legacy = Path(args.legacy_ini) if args.legacy_ini else legacy_ini_path()
     db = build_db(legacy)
     out = Path(args.out) if args.out else OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
+    parts = authored_parts(db, load_json(SPELLS_DIR / "spell_parts.overrides.json"))
     (out / JSON_NAME).write_text(json.dumps(db, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # Keep independently editable projectile and impact donors beside the pack.
+    components = SPELLS_DIR / "components.json"
+    if load_json(components).get("version") != 1:
+        raise ValueError("Incompatible Spell Grid component catalog")
+    (out / "components.json").write_bytes(components.read_bytes())
     info = write_pack(db, out / PACK_NAME)
+    write_parts(parts, out)
     print(f"legacy order from {legacy}")
     print(f"forms {len(db['forms'])}, elements {len(db['elements'])}, modifiers {len(db['modifiers'])}, "
           f"triggers {len(db['triggers'])}, shotpatch {len(db['shotpatch'])}")
@@ -638,6 +743,9 @@ def cmd_check(args) -> int:
     db = build_db(legacy)
     problems = parity(db, legacy)
     out = Path(args.out) if args.out else OUT_DIR
+    expected = authored_parts(db, load_json(SPELLS_DIR / "spell_parts.overrides.json"))
+    if not (out / "spell_parts.json").is_file() or load_json(out / "spell_parts.json") != expected:
+        problems.append("spell_parts.json missing or stale")
     pack = out / PACK_NAME
     if pack.is_file():
         back, _ = read_pack(pack, workers=8)
@@ -671,10 +779,13 @@ def main(argv=None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--out", help=f"output folder (default {OUT_DIR})")
         p.add_argument("--legacy-ini", help="INI whose row order saved grids use (default: installed Data INI)")
+    p = sub.add_parser("split", help="export editable components from an existing pack")
+    p.add_argument("pack")
+    p.add_argument("--out", required=True)
     p = sub.add_parser("info")
     p.add_argument("pack", nargs="?")
     args = ap.parse_args(argv)
-    return {"build": cmd_build, "check": cmd_check, "info": cmd_info}[args.cmd](args)
+    return {"build": cmd_build, "check": cmd_check, "info": cmd_info, "split": cmd_split}[args.cmd](args)
 
 
 if __name__ == "__main__":

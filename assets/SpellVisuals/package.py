@@ -22,8 +22,8 @@ package('WorldVisuals',[(out/'World'/name,name) for name in ('ArcaneConduit_Spel
 source=[p for p in src.iterdir() if p.is_file()]+[root/'ArcaneConduit/tools/bolt_looks.py',root/'ArcaneConduit/spells/catalog.json']
 source+=[out/file for file in ('verified.csv','jobs.json','inputs.json','SpellVisuals.png','SpellVisuals.blend','WorldVisuals.png','WorldVisuals.blend')]
 source+=sorted((out/'png').glob('*.png'))
-source.append(root/'SFCoreFixes/plugins/ArcaneConduit/src/Device.cpp')
-source.append(root/'SFCoreFixes/plugins/ArcaneConduit/src/Spells.cpp')
+source.append(root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src/Device.cpp')
+source.append(root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src/Spells.cpp')
 source.append(out/'cast-audit.csv')
 source.append(out/'SpellMotion.html')
 source.extend(out/p for p in ['world-audit.csv','particle-audit.csv','reference-records.json','reference-index.json'])

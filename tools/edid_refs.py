@@ -40,6 +40,7 @@ NAME_RE = re.compile(r"\b((?:Arc|SWP|MS|FLP|SFMAG|Echo)_?[A-Z][A-Za-z0-9_]{3,})\
 # Things in code that look like names but are not EditorIDs.
 IGNORE_SUFFIX = (".nif", ".dds", ".mat", ".psc", ".pex", ".esm", ".ini", ".json", ".wem", ".ba2")
 SOURCE_DIRS = [
+    ("cpp", GAME / "ArcaneConduit" / "MadScience", ("*.cpp", "*.h", "*.hpp", "*.inl")),
     ("cpp", GAME / "SFCoreFixes" / "plugins", ("*.cpp", "*.h", "*.hpp")),
     ("cpp", GAME / "SFCoreFixes" / "src", ("*.cpp", "*.h", "*.hpp")),
     ("psc", GAME / "ArcaneConduit" / "Papyrus", ("*.psc",)),

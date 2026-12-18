@@ -11,7 +11,7 @@ out=root/'Build/ElinSummons'
 combined='--combined' in sys.argv
 add=root/'Build/ElinConstruct'
 data=add/'Combined/Data' if combined else out/'Data'
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 sys.path[:0]=[str(root/'ArcaneConduit/tools'),str(root/'SFMAG/tools')]
 import ba2_pack,anim_offsets_gen as g
 from plugin_doc import PluginDocument

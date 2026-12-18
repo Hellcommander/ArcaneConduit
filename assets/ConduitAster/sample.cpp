@@ -1,5 +1,5 @@
 // Sample the same state machine used by the game for the editable mesh preview.
-#include "../../../SFCoreFixes/plugins/ArcaneConduit/src/AsterMotion.h"
+#include "../../../ArcaneConduit/MadScience/plugins/ArcaneConduit/src/AsterMotion.h"
 #include <cstdio>
 using namespace ARC::ConduitVisuals;
 int main(int argc, char** argv)

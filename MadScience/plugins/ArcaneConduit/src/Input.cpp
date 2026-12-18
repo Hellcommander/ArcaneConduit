@@ -1,0 +1,468 @@
+#include "Input.h"
+
+#include "RE/B/BSInputEventReceiver.h"
+#include "RE/B/BSInputEventUser.h"
+#include "RE/P/PlayerCamera.h"
+#include "RE/U/UI.h"
+
+#include "REL/Utility.h"
+#include "REX/LOG.h"
+#include "SFSE/InputMap.h"
+
+#include <array>
+#include <string_view>
+#include <atomic>
+#include <mutex>
+#include <unordered_map>
+#include <unordered_set>
+
+namespace ARC::Input
+{
+	namespace
+	{
+		// PerformInputProcessing is slot 1 of BSInputEventReceiver: the class
+		// declares a virtual destructor and then that one function, so the
+		// secondary vtable is [0] destructor, [1] this. Taken from the class
+		// definition rather than an address, which is what makes it safe to
+		// patch without an Address Library entry for the function itself.
+		constexpr std::size_t kProcessSlot = 1;
+
+		using ProcessFn = void (*)(RE::BSInputEventReceiver*, const RE::InputEvent*);
+
+		struct Hooked
+		{
+			void**    vtable{ nullptr };
+			ProcessFn original{ nullptr };
+		};
+
+		// Fixed rather than a vector because the hook reads this while the game
+		// runs, and a reallocation underneath it would be a crash. Two entries
+		// are used; the slack costs nothing.
+		std::array<Hooked, 4>    g_hooked{};
+		std::atomic<std::size_t> g_hookCount{ 0 };
+		std::atomic<bool>        g_live{ false };
+
+		bool g_reload = false;
+		bool g_frameReload = false;
+		bool g_blockAttack = false;
+		struct KeyState
+		{
+			bool  held{ false };
+			float heldSecs{ 0.0f };
+			// A completed short press waiting to be consumed, and how long it
+			// lasted, so the caller decides what counts as a tap.
+			bool  tap{ false };
+			float tapSecs{ 0.0f };
+		};
+
+		// Guarded because queries come from the Papyrus VM thread as well as
+		// from the game thread the hook runs on.
+		std::mutex                                    g_mutex;
+		std::unordered_map<std::uint32_t, KeyState>   g_state;
+		std::unordered_map<std::uint32_t, std::uint32_t> g_chords;  // key -> modifier
+		std::unordered_set<std::uint32_t>                g_steal;
+
+		// Defer / ReleaseAsPress. A code in g_passing has been handed back to
+		// the game for the rest of its press: `fresh` is the event rewritten
+		// as the new press, `release` the key-up event once it has come by.
+		// Both receivers read the same queue, so an event is recognised by
+		// its address when the second one sees it again; the entry is dropped
+		// on the first queue that no longer holds the key-up.
+		struct Passing
+		{
+			const RE::InputEvent* fresh{ nullptr };
+			const RE::InputEvent* release{ nullptr };
+		};
+		std::unordered_set<std::uint32_t>             g_defer;
+		std::unordered_map<std::uint32_t, Passing>    g_passing;
+		std::unordered_map<std::uint32_t, std::string> g_userEvent;
+
+		// Collapses the per-device code space into SFSE::InputMap's single one.
+		// Mouse wheel arrives as mouse buttons 8 and 9, which land on
+		// kMacro_MouseWheelOffset without needing a case of its own.
+		[[nodiscard]] std::uint32_t Normalize(const RE::ButtonEvent* a_event)
+		{
+			const auto id = static_cast<std::uint32_t>(a_event->idCode);
+			switch (a_event->deviceType) {
+			case RE::InputEvent::DeviceType::kKeyboard:
+				return id;
+			case RE::InputEvent::DeviceType::kMouse:
+				return SFSE::InputMap::kMacro_MouseButtonOffset + id;
+			case RE::InputEvent::DeviceType::kGamepad:
+				return SFSE::InputMap::GamepadMaskToKeycode(id);
+			default:
+				return kInvalid;
+			}
+		}
+
+		// Records state for every watched code, then masks chorded keys.
+		//
+		// Two passes because the modifier and the key it guards can arrive in
+		// the same queue, and the mask has to be decided against the modifier's
+		// state after that queue has been read, not before.
+		void Consume(const RE::InputEvent* a_head)
+		{
+			std::scoped_lock lock(g_mutex);
+
+			// A key handed back whose key-up went by in an earlier queue is
+			// held back again from here on.
+			for (auto it = g_passing.begin(); it != g_passing.end();) {
+				bool here = false;
+				for (auto* event = a_head; it->second.release && event; event = event->next) {
+					here = here || event == it->second.release;
+				}
+				it = (it->second.release && !here) ? g_passing.erase(it) : std::next(it);
+			}
+
+			for (auto* event = a_head; event; event = event->next) {
+				if (event->eventType != RE::InputEvent::EventType::kButton) {
+					continue;
+				}
+				const auto* button = static_cast<const RE::ButtonEvent*>(event);
+				const auto  code = Normalize(button);
+				if (code == kInvalid) {
+					continue;
+				}
+
+				g_live.store(true, std::memory_order_relaxed);
+				if (!button->disabled && button->value > 0.f && button->heldDownSecs == 0.f) {
+					const std::string_view action = button->strUserEvent;
+					if (action == "Reload" || action == "ReloadWeapon" ||
+						(action.empty() && (code == 0x13 || code == SFSE::InputMap::kGamepadButtonOffset_X)))
+						g_reload = true;
+				}
+
+				const auto it = g_state.find(code);
+				if (it == g_state.end()) {
+					continue;
+				}
+				auto& state = it->second;
+
+				if (button->value > 0.0f) {
+					const std::string_view userEvent = button->strUserEvent;
+					if (!userEvent.empty() && userEvent != "DISABLED") {
+						g_userEvent[code] = std::string(userEvent);
+					}
+					// heldDownSecs is the engine's own accumulator, so holding
+					// is measured against the same clock the game uses rather
+					// than a timer of ours that a loading screen would skew.
+					state.held = true;
+					state.heldSecs = button->heldDownSecs;
+					continue;
+				}
+
+				// Release. heldDownSecs carries the total press duration here,
+				// which is what makes a tap distinguishable from a hold without
+				// tracking any time locally.
+				if (state.held || button->heldDownSecs > 0.0f) {
+					state.tapSecs = button->heldDownSecs > 0.0f ? button->heldDownSecs : state.heldSecs;
+					state.tap = true;
+				}
+				state.held = false;
+				state.heldSecs = 0.0f;
+			}
+
+			if (g_blockAttack && !g_state[kMouseLeft].held && !g_state[kGamepadRT].held)
+				g_blockAttack = false;
+			if (g_chords.empty() && g_steal.empty() && g_defer.empty() && g_passing.empty()) {
+				return;
+			}
+
+			for (auto* event = a_head; event; event = event->next) {
+				if (event->eventType != RE::InputEvent::EventType::kButton) {
+					continue;
+				}
+				auto*      button = static_cast<const RE::ButtonEvent*>(event);
+				const auto code = Normalize(button);
+
+				if (const auto pass = g_passing.find(code); pass != g_passing.end()) {
+					// Handed back: never masked. The first event of it the game
+					// sees is made to read as the key going down just now.
+					if (button->value > 0.0f) {
+						if (!pass->second.fresh) {
+							const_cast<RE::ButtonEvent*>(button)->heldDownSecs = 0.0f;
+							pass->second.fresh = event;
+						}
+					} else {
+						pass->second.release = event;
+					}
+					continue;
+				}
+
+				if (g_steal.contains(code) || g_defer.contains(code)) {
+					const_cast<RE::ButtonEvent*>(button)->disabled = true;
+					continue;
+				}
+
+				const auto chord = g_chords.find(code);
+				if (chord == g_chords.end()) {
+					continue;
+				}
+				const auto modifier = g_state.find(chord->second);
+				if (modifier == g_state.end() || !modifier->second.held) {
+					continue;  // unmodified: leave it to the game
+				}
+
+				// IDEvent::disabled is how the engine itself marks an event the
+				// control map should ignore, so this borrows that rather than
+				// mangling the queue. QUserEvent() then reports "DISABLED" and
+				// whatever Z is bound to never sees it.
+				const_cast<RE::ButtonEvent*>(button)->disabled = true;
+			}
+		}
+
+		// The replacement vtable entry. Reads the queue, then hands it to the
+		// implementation it displaced so the engine behaves exactly as before.
+		void Process(RE::BSInputEventReceiver* a_this, const RE::InputEvent* a_head)
+		{
+			ProcessFn original = nullptr;
+
+			// this points at the BSInputEventReceiver subobject, so the vtable
+			// at offset 0 is the same one that was patched -- which is what
+			// tells the two hooked receivers apart.
+			if (a_this) {
+				auto** vtable = *reinterpret_cast<void***>(a_this);
+				const auto count = g_hookCount.load(std::memory_order_acquire);
+				for (std::size_t i = 0; i < count; ++i) {
+					if (g_hooked[i].vtable == vtable) {
+						original = g_hooked[i].original;
+						break;
+					}
+				}
+			}
+
+			if (a_head) {
+				Consume(a_head);
+			}
+
+			if (original) {
+				original(a_this, a_head);
+			}
+		}
+
+		bool Patch(RE::BSInputEventReceiver* a_receiver, const char* a_label)
+		{
+			if (!a_receiver) {
+				REX::WARN("[Input] {} receiver does not exist yet; not hooked.", a_label);
+				return false;
+			}
+
+			auto** vtable = *reinterpret_cast<void***>(a_receiver);
+			if (!vtable) {
+				return false;
+			}
+
+			auto count = g_hookCount.load(std::memory_order_acquire);
+			for (std::size_t i = 0; i < count; ++i) {
+				if (g_hooked[i].vtable == vtable) {
+					return true;  // already ours
+				}
+			}
+			if (count >= g_hooked.size()) {
+				return false;
+			}
+
+			auto* original = reinterpret_cast<ProcessFn>(vtable[kProcessSlot]);
+			if (!original || original == &Process) {
+				return original == &Process;
+			}
+
+			// Published before the slot is redirected, so the very first call
+			// through the new pointer can already find what it displaced. The
+			// game is running while this happens.
+			g_hooked[count] = Hooked{ vtable, original };
+			g_hookCount.store(count + 1, std::memory_order_release);
+
+			const auto slot = reinterpret_cast<std::uintptr_t>(&vtable[kProcessSlot]);
+			if (!REL::WriteSafeData(slot, reinterpret_cast<std::uintptr_t>(&Process))) {
+				g_hookCount.store(count, std::memory_order_release);
+				REX::WARN("[Input] could not write {} vtable slot at {:#x}.", a_label, slot);
+				return false;
+			}
+
+			REX::INFO(
+				"[Input] hooked {} input processing (vtable {:#x}, displaced {:#x}).",
+				a_label,
+				reinterpret_cast<std::uintptr_t>(vtable),
+				reinterpret_cast<std::uintptr_t>(original));
+			return true;
+		}
+	}
+
+	bool Install()
+	{
+		// Both, not whichever looks likeliest: the headers do not say which
+		// receiver the engine pumps outside a menu, and hooking both removes
+		// the need to be right about it.
+		const bool ui = Patch(
+			static_cast<RE::BSInputEventReceiver*>(RE::UI::GetSingleton()),
+			"UI");
+		const bool camera = Patch(
+			static_cast<RE::BSInputEventReceiver*>(RE::PlayerCamera::GetSingleton()),
+			"PlayerCamera");
+
+		if (!ui && !camera) {
+			REX::WARN(
+				"[Input] no input receiver could be hooked. Key bindings will do "
+				"nothing; drive dual casting from Papyrus instead.");
+			return false;
+		}
+		return true;
+	}
+
+	bool Installed()
+	{
+		return g_hookCount.load(std::memory_order_acquire) > 0;
+	}
+
+	bool Live()
+	{
+		return g_live.load(std::memory_order_relaxed);
+	}
+
+	void Watch(std::uint32_t a_code)
+	{
+		if (a_code == kInvalid) {
+			return;
+		}
+		std::scoped_lock lock(g_mutex);
+		g_state.try_emplace(a_code);
+	}
+
+	void Chord(std::uint32_t a_modifier, std::uint32_t a_code)
+	{
+		if (a_modifier == kInvalid || a_code == kInvalid) {
+			return;
+		}
+		std::scoped_lock lock(g_mutex);
+		g_state.try_emplace(a_modifier);
+		g_state.try_emplace(a_code);
+		g_chords[a_code] = a_modifier;
+	}
+
+	void ClearChords()
+	{
+		std::scoped_lock lock(g_mutex);
+		g_chords.clear();
+	}
+
+	void Steal(std::uint32_t a_code, bool a_on)
+	{
+		if (a_code == kInvalid) {
+			return;
+		}
+		std::scoped_lock lock(g_mutex);
+		if (a_on) {
+			g_state.try_emplace(a_code);
+			g_steal.insert(a_code);
+			return;
+		}
+		g_steal.erase(a_code);
+	}
+
+	void ClearSteals()
+	{
+		std::scoped_lock lock(g_mutex);
+		g_steal.clear();
+	}
+
+	void Defer(std::uint32_t a_code, bool a_on)
+	{
+		if (a_code == kInvalid) {
+			return;
+		}
+		std::scoped_lock lock(g_mutex);
+		if (a_on) {
+			g_state.try_emplace(a_code);
+			g_defer.insert(a_code);
+			return;
+		}
+		g_defer.erase(a_code);
+	}
+
+	void ReleaseAsPress(std::uint32_t a_code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_state.find(a_code);
+		if (it != g_state.end() && it->second.held) {
+			g_passing.try_emplace(a_code);
+		}
+	}
+
+	std::string UserEvent(std::uint32_t a_code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_userEvent.find(a_code);
+		return it != g_userEvent.end() ? it->second : std::string{};
+	}
+
+	// Snapshot once before any staged spell can interpret button-up as release.
+	void BeginCastFrame()
+	{
+		std::scoped_lock lock(g_mutex);
+		g_frameReload = g_reload;
+		g_reload = false;
+	}
+
+	bool ReloadThisFrame() { return g_frameReload; }
+	bool ConsumeReload() { return g_frameReload; }
+
+	void CancelAttack()
+	{
+		std::scoped_lock lock(g_mutex);
+		g_blockAttack = g_state[kMouseLeft].held || g_state[kGamepadRT].held;
+	}
+
+	bool AttackBlocked()
+	{
+		std::scoped_lock lock(g_mutex);
+		return g_blockAttack;
+	}
+
+	bool Held(std::uint32_t a_code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_state.find(a_code);
+		if (g_blockAttack && (a_code == kMouseLeft || a_code == kGamepadRT)) return false;
+		return it != g_state.end() && it->second.held;
+	}
+
+	float HeldSeconds(std::uint32_t a_code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_state.find(a_code);
+		if (g_blockAttack && (a_code == kMouseLeft || a_code == kGamepadRT)) return 0.f;
+		return (it != g_state.end() && it->second.held) ? it->second.heldSecs : 0.0f;
+	}
+
+	bool ConsumeTap(std::uint32_t a_code, float a_maxSeconds)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_state.find(a_code);
+		if (it == g_state.end() || !it->second.tap) {
+			return false;
+		}
+		// Cleared either way: a press too long to be a tap is spent, not left
+		// queued to be mistaken for one later.
+		it->second.tap = false;
+		return it->second.tapSecs <= a_maxSeconds;
+	}
+
+	std::string Name(std::uint32_t a_code)
+	{
+		if (a_code == kInvalid) {
+			return "unbound";
+		}
+		auto name = SFSE::InputMap::GetKeyName(a_code);
+		return name.empty() ? std::to_string(a_code) : name;
+	}
+
+	void Reset()
+	{
+		std::scoped_lock lock(g_mutex);
+		g_reload = g_frameReload = g_blockAttack = false;
+		for (auto& [code, state] : g_state) {
+			state = KeyState{};
+		}
+	}
+}

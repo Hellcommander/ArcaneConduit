@@ -26928,6 +26928,78 @@
       "stem": "staticlattice",
       "fx_prompt": "single voltaic lattice cage of interlocking plasma threads around a hollow core, solid reconstructable volume, studio product photo, orthographic view, centered, plain solid grey background, no creature, no hand",
       "mesh_kind": "fx"
+    },
+    {
+      "id": "ElinSummonGraniteGolem",
+      "name": "Summon Granite Golem",
+      "school": "Gravitics",
+      "inspired_by": "Elin golemancy: Summon Stone Warrior (tmpl_golemancy_summon_stone)",
+      "archetype": "contact",
+      "magnitude": 8.0,
+      "area": 0,
+      "duration": 0,
+      "cost": 48.0,
+      "behaviors": [
+        "elin"
+      ],
+      "desc": "Create a durable stone golem specialized for combat. Ported from Elin CustomRaceClassCreator spell design. Starfield Conduit: real-time gun delivery (not Elin tile turns). (Elin source handoff 2026-12-14.)",
+      "source": "elin",
+      "elin_system": "golemancy",
+      "elin_file": "golemancy_spells.xml",
+      "asset_hint": "elinGolemancy",
+      "life": 3.5,
+      "material": "iron",
+      "stem": "elin_golemancy_summon_stone",
+      "hazard": "Arc_Hazd_ElinGolemancySummonStone",
+      "hazd_tpl": "T_HAZD_SINK",
+      "proj_prompt": "single compact living-construct totem core, faceted seed, not an animal for Summon Stone Warrior, hard surface, CAD product render, iron material silhouette, Gravitics Conduit projectile, studio product photo, orthographic three-quarter view, centered, plain solid grey background, no glow, no trail, no hand, no aura, no smoke, no creature",
+      "fx_prompt": "single split riveted stone-block husk for Summon Stone Warrior, solid reconstructable volume, iron material read, Gravitics fantasy spell residue, studio product photo, orthographic view, centered, plain solid grey background, no creature, no hand, no fog plume, no glow, no trail",
+      "starfield": {
+        "delivery": "drone",
+        "mapped": [
+          "drone"
+        ],
+        "from": "elin_tile_turn",
+        "mode": "summon",
+        "runtime": "ElinRuntime"
+      },
+      "rune_tail": true
+    },
+    {
+      "id": "ElinSummonLightningChargedDragonfly",
+      "name": "Summon Lightning-Charged Dragonfly",
+      "school": "Voltaics",
+      "inspired_by": "Elin wisp: Summon Storm Wisp (tmpl_wisp_summon_storm)",
+      "archetype": "em",
+      "magnitude": 19.1,
+      "area": 0,
+      "duration": 0,
+      "cost": 24.8,
+      "behaviors": [
+        "elin"
+      ],
+      "desc": "Call a crackling wisp of lightning that chains electricity to foes. Ported from Elin CustomRaceClassCreator spell design. Starfield Conduit: real-time gun delivery (not Elin tile turns). (Elin source handoff 2026-12-14.)",
+      "source": "elin",
+      "elin_system": "wisp",
+      "elin_file": "wisp_spells.xml",
+      "asset_hint": "elinWispMagic",
+      "life": 3.0,
+      "material": "plasma",
+      "stem": "elin_wisp_summon_storm",
+      "hazard": "Arc_Hazd_ElinWispSummonStorm",
+      "hazd_tpl": "T_HAZD_WARP",
+      "proj_prompt": "single hollow lantern-orb with radial fins for Summon Storm Wisp, hard surface, CAD product render, plasma material silhouette, Voltaics Conduit projectile, studio product photo, orthographic three-quarter view, centered, plain solid grey background, no glow, no trail, no hand, no aura, no smoke, no creature",
+      "fx_prompt": "single fractured storm-glass hazard shell for Summon Storm Wisp, solid reconstructable volume, plasma material read, Voltaics fantasy spell residue, studio product photo, orthographic view, centered, plain solid grey background, no creature, no hand, no fog plume, no glow, no trail",
+      "starfield": {
+        "delivery": "storm",
+        "mapped": [
+          "storm"
+        ],
+        "from": "elin_tile_turn",
+        "mode": "bolt",
+        "runtime": "ElinRuntime"
+      },
+      "rune_tail": true
     }
   ]
 }

@@ -14,7 +14,7 @@ TRAVEL=co.ASTER_TRAVEL
 def check_travel():
     # The hinge travel lives in two places: the native motion and this exporter.
     import re
-    h=body.ROOT/'SFCoreFixes/plugins/ArcaneConduit/src/AsterMotion.h'
+    h=body.ROOT/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src/AsterMotion.h'
     if h.exists():
         m=re.search(r'kPetalTravel\s*=\s*([0-9.]+)f',h.read_text())
         assert m and abs(float(m.group(1))-TRAVEL)<1e-6,('AsterMotion::kPetalTravel differs from',TRAVEL)

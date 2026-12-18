@@ -3,7 +3,7 @@ from pathlib import Path
 from roster import routes
 D=Path(__file__).resolve().parent
 root=D.parents[2]
-header=(root/'SFCoreFixes/plugins/ArcaneConduit/src/SummonActors.h').read_text()
+header=(root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src/SummonActors.h').read_text()
 test=(D.parent/'ElinSummons/route_test.cpp').read_text()
 dll=(root/'Build/Data/SFSE/Plugins/MadScience.dll').read_bytes()
 for spell,base,scale,name,newscale in routes:

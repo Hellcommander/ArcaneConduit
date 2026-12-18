@@ -6,7 +6,7 @@ D=Path(__file__).resolve().parent
 root=D.parents[2]
 out=root/'Build/ElinSummons'
 data=out/'Data'
-native=root/'SFCoreFixes/plugins/ArcaneConduit/src'
+native=root/'ArcaneConduit/MadScience/plugins/ArcaneConduit/src'
 sys.path[:0]=[str(root/'ArcaneConduit/tools'),str(root/'SFMAG/tools')]
 import ba2_pack,anim_offsets_gen as g
 from plugin_doc import PluginDocument
