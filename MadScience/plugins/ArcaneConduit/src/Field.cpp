@@ -1,4 +1,6 @@
 #include "Field.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -302,41 +304,7 @@ namespace ARC::Field
 		// is loaded, and a miss should degrade the spell rather than the plugin.
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				} else {
-					// Worth saying out loud: the spell asked for art that is
-					// not there, so the zone will be invisible and the cause
-					// would otherwise be impossible to guess in-game.
-					REX::WARN(
-						"[Field] '{}' names hazard '{}', which is not in the load order.",
-						form.displayName,
-						form.hazardEditorID);
-				}
-				break;
-			}
-
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		[[nodiscard]] RE::NiPoint3 Placement(RE::Actor* a_caster)
@@ -374,7 +342,8 @@ namespace ARC::Field
 			zone.caster = a_caster->GetFormID();
 			zone.spell = a_spell->GetFormID();
 			zone.pos = a_pos;
-			zone.remaining = a_duration > 0.0f ? a_duration : cfg.FieldDuration();
+			const auto tuning = SpellForms::TuningFor(a_spell, 'F');
+			zone.remaining = (a_duration > 0.0f ? a_duration : cfg.FieldDuration()) * tuning.secondary;
 			zone.life0 = zone.remaining;
 			zone.material = Construct::LastMaterial();
 			zone.arcane = Construct::LastCost();
@@ -389,7 +358,7 @@ namespace ARC::Field
 			}
 
 			const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
-			zone.radius = PlanetContext::Radius(cfg.FieldRadius() * std::sqrt(emitters));
+			zone.radius = PlanetContext::Radius(cfg.FieldRadius() * tuning.extent * std::sqrt(emitters));
 
 			if (Targeting::IsWellSpell(a_spell)) {
 				zone.pull = PlanetContext::Impulse(cfg.FieldPull() * emitters);

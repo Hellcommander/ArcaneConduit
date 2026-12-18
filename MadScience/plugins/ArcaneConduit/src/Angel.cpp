@@ -1,4 +1,6 @@
 #include "Angel.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -91,30 +93,7 @@ namespace ARC::Angel
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		[[nodiscard]] RE::NiPoint3 AimFrom(RE::Actor* a_caster, const RE::NiPoint3& a_origin)
@@ -572,7 +551,7 @@ namespace ARC::Angel
 			inst.caster = a_caster->GetFormID();
 			inst.spell = a_spell->GetFormID();
 			inst.stack = stack;
-			inst.remaining = cfg.AngelDuration();
+			inst.remaining = cfg.AngelDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary;
 			inst.mass = cfg.AngelMass();
 			inst.charge = Construct::Make(share, inst.mass);
 			inst.pos = a_caster->GetPosition();
@@ -605,6 +584,7 @@ namespace ARC::Angel
 				break;
 			}
 
+			inst.radius *= SpellForms::TuningFor(a_spell, 'Z').extent;
 			g_live.push_back(std::move(inst));
 			auto& live = g_live.back();
 			Audio::Play("angel_summon", live.pos, false);

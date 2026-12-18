@@ -1,4 +1,6 @@
 #include "Flora.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -51,6 +53,7 @@ namespace ARC::Flora
 
 		struct Beam
 		{
+			float maxLife{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -362,8 +365,8 @@ namespace ARC::Flora
 			zone.caster = a_caster->GetFormID();
 			zone.spell = a_spell->GetFormID();
 			zone.pos = Placement(a_caster);
-			zone.remaining = cfg.FloraFieldDuration();
-			zone.radius = PlanetContext::Radius(cfg.FloraFieldRadius() * std::sqrt(emitters)) * scale;
+			zone.remaining = cfg.FloraFieldDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary;
+			zone.radius = PlanetContext::Radius(cfg.FloraFieldRadius() * SpellForms::TuningFor(a_spell, 'Z').extent * std::sqrt(emitters)) * scale;
 			zone.extract = a_extract;
 			CopyPayloads(zone.payloads, a_spell, a_payloads);
 
@@ -397,7 +400,7 @@ namespace ARC::Flora
 			const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 			const float scale = PlanetContext::FloraScale();
 			const float range = PlanetContext::Range(cfg.FloraBeamRange()) * scale;
-			const float radius = cfg.FloraBeamRadius() * std::sqrt(emitters);
+			const float radius = cfg.FloraBeamRadius() * SpellForms::TuningFor(a_spell, 'Z').extent * std::sqrt(emitters);
 
 			if (channel) {
 				if (auto* live = FindChannel(a_caster->GetFormID())) {
@@ -419,14 +422,14 @@ namespace ARC::Flora
 			beam.spell = a_spell->GetFormID();
 			beam.range = range;
 			beam.radius = radius;
-			beam.remaining = cfg.FloraBeamDuration();
+			beam.remaining = beam.maxLife = cfg.FloraBeamDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary;
 			beam.channel = channel;
 			CopyPayloads(beam.payloads, a_spell, a_payloads);
 
 			TickBeam(beam, a_caster);
 			g_beams.push_back(std::move(beam));
 			if (!channel) {
-				Construct::Spawn(a_caster, cfg.FloraBeamDuration());
+				Construct::Spawn(a_caster, cfg.FloraBeamDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary);
 			}
 			if (cfg.Verbose()) {
 				REX::DEBUG(
@@ -503,7 +506,7 @@ namespace ARC::Flora
 			if (beam.channel) {
 				beam.elapsed += a_seconds;
 				beam.sinceFire += a_seconds;
-				const float maxLife = cfg.FloraBeamDuration();
+				const float maxLife = beam.maxLife;
 				const bool  held = ChannelHeld();
 				if ((!held && beam.elapsed >= cfg.FloraBeamMinDuration()) ||
 				    (maxLife > 0.0f && beam.elapsed >= maxLife)) {

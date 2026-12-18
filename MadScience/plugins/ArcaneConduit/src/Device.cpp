@@ -1,4 +1,6 @@
 #include "Device.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 #include "SummonMotion.h"
 #include "Muzzle.h"
 
@@ -211,7 +213,7 @@ namespace ARC::Device
 			if (!a_spell) {
 				return Kind::kMine;
 			}
-			const auto* id = a_spell->GetFormEditorID();
+			const auto* id = SpellForms::ProfileEditorID(a_spell);
 			if ((id && SummonMotion::IsDeployment(id)) || a_spell->HasKeywordString(Targeting::kTurretKeyword)) {
 				return Kind::kTurret;
 			}
@@ -231,32 +233,7 @@ namespace ARC::Device
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		void PlaceBody(Unit& a_unit, RE::Actor* a_caster);
@@ -2029,7 +2006,7 @@ namespace ARC::Device
 		if (!slot) {
 			return nullptr;
 		}
-		const auto* spellID = a_spell ? a_spell->GetFormEditorID() : nullptr;
+		const auto* spellID = SpellForms::ProfileEditorID(a_spell);
 		slot->elinBody = spellID && SummonMotion::IsDeployment(spellID) && SFCF::Forms::ByEditorID(kElinBody);
 		slot->caster = a_caster->GetFormID();
 		slot->spell = a_spell ? a_spell->GetFormID() : 0;
@@ -2041,7 +2018,7 @@ namespace ARC::Device
 		if (!anchored && !HasFlag(slot->flags, TurretFlag::PointDefense)) {
 			slot->flags |= static_cast<std::uint32_t>(TurretFlag::Mobile);
 		}
-		float hull = (std::max)(8.0f, cfg.DeviceTurretHull());
+		float hull = (std::max)(8.0f, cfg.DeviceTurretHull() * SpellForms::TuningFor(a_spell, 'D').secondary);
 		float degen = cfg.DeviceTurretDegen();
 		if (HasFlag(slot->flags, TurretFlag::PointDefense)) {
 			hull *= 1.40f;
@@ -2262,7 +2239,7 @@ namespace ARC::Device
 		}
 
 		TurretParams p;
-		p.radius = cfg.DeviceTurretRange() * std::sqrt(emitters);
+		p.radius = cfg.DeviceTurretRange() * SpellForms::TuningFor(a_spell, 'D').extent * std::sqrt(emitters);
 		p.energy = cfg.DeviceTurretEnergy() * emitters;
 		p.lifetime = cfg.DeviceTurretDuration();
 		p.armDelay = cfg.DeviceTurretArm();
@@ -2271,7 +2248,7 @@ namespace ARC::Device
 		auto origin = Placement(a_caster, kind);
 		// A reused slot can precede older live turrets. Bind the payload
 		// to exactly the unit that was allocated for this cast.
-		const auto* id = a_spell->GetFormEditorID();
+		const auto* id = SpellForms::ProfileEditorID(a_spell);
 		auto* turret = CreateTurret(a_caster, a_spell, origin, p, id && SummonMotion::IsDeployment(id));
 		if (!turret) return false;
 		fill(*turret);

@@ -50,6 +50,7 @@ namespace ARC::SpellDB
 		std::string explosion;   // EXPL EditorID, or an explosion spec as JSON text
 		float       range{ 0.0f };
 		std::vector<EffectSpec> effects;
+		std::string behaviorRune;  // Profile metadata only, never a SPEL template.
 	};
 
 	// nullptr when the DB is not loaded or has no such rune. Form specs stay

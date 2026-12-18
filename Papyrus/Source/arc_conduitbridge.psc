@@ -158,6 +158,11 @@ Int Function GetGridHeight() Global Native
 ; Places a rune. Pass aiType = 0 to clear the cell. aiIndex selects which rune
 ; of that type, matching the order in ArcaneConduit.ini. Returns False when the
 ; coordinates are off-grid or aiIndex does not exist.
+Int Function CraftRefresh() Global Native
+String Function CraftChunk(Int aiIndex) Global Native
+String Function CraftCurrent() Global Native
+String Function CraftApply(String asRune, String asRecipe) Global Native
+
 Bool Function SetCell(Int aiX, Int aiY, Int aiType, Int aiIndex) Global Native
 
 ; Reads back a cell. GetCellRune returns -1 for an empty cell.
@@ -366,6 +371,33 @@ Int Function GetCarriedCount() Global Native
 ; 1-based. Reads 1 when Arc_AV_ConduitRank is unset, so an untouched save has a
 ; working weapon rather than one with no capacity.
 Int Function GetConduitRank() Global Native
+; Custom gun recipes live in the current save's DynamicForms sidecar.
+String Function GetConduitGunRecipes() Global Native
+String Function BeginConduitBuild(String asRecipe) Global Native
+Form Function ConduitRefitPart(String asTicket, Int aiIndex) Global Native
+Bool Function RecordRefitRejection(String asTicket, Int aiIndex) Global Native
+String Function FinishConduitRefit(String asTicket, Bool abAccepted) Global Native
+
+String Function BuildCustomConduit(String asRecipe) Global
+    String ticket = BeginConduitBuild(asRecipe)
+    Form destination = ConduitRefitPart(ticket, -1)
+    If !destination
+        Return ticket
+    EndIf
+    Actor player = Game.GetPlayer()
+    Int i = 0
+    ObjectMod part = ConduitRefitPart(ticket, i) as ObjectMod
+    While part && i < 64
+        If !player.AttachModToInventoryItem(destination, part)
+            If !RecordRefitRejection(ticket, i)
+                Return FinishConduitRefit(ticket, false)
+            EndIf
+        EndIf
+        i += 1
+        part = ConduitRefitPart(ticket, i) as ObjectMod
+    EndWhile
+    Return FinishConduitRefit(ticket, true)
+EndFunction
 
 ; Capacity available to a single loadout, and to a fused pair. The fused figure
 ; is larger but well short of double: overclocking buys headroom, it does not

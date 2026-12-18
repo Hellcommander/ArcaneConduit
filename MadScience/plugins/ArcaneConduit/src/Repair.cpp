@@ -1,5 +1,7 @@
 #include "SpellArt.h"
 #include "Repair.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -260,36 +262,7 @@ namespace ARC::Repair
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			if (!resolved) {
-				if (auto* fallback = SFCF::Forms::ByEditorID("Arc_Hazd_RepairSphere")) {
-					resolved = fallback->GetFormID();
-				}
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		void Activate(RE::Actor* a_target, Corruption& a_c, const Config& a_cfg)
@@ -788,7 +761,8 @@ namespace ARC::Repair
 			origin = aim->GetPosition();
 		}
 
-		const float life = cfg.RepairDuration();
+		const auto tuning = SpellForms::TuningFor(a_spell, 'R');
+		const float life = cfg.RepairDuration() * tuning.secondary;
 		for (std::uint32_t i = 0; i < seeds; ++i) {
 			Orb orb;
 			orb.caster = a_caster->GetFormID();
@@ -801,7 +775,7 @@ namespace ARC::Repair
 				orb.pos.x += std::cos(ang) * ring;
 				orb.pos.y += std::sin(ang) * ring;
 			}
-			orb.radius = cfg.RepairRadius() / std::sqrt(static_cast<float>(seeds));
+			orb.radius = cfg.RepairRadius() * tuning.extent / std::sqrt(static_cast<float>(seeds));
 			orb.remaining = life;
 			orb.reserveMax = cfg.RepairReserveMax() / static_cast<float>(seeds);
 			orb.reserve = 0.0f;

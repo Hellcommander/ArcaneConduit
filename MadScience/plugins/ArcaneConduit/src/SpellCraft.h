@@ -5,8 +5,19 @@
 
 namespace ARC::SpellCraft
 {
+    // Delivery-specific factors. A neutral recipe is identical to its profile.
+    struct DeliveryTuning {
+        char mode{};
+        float extent{1.f}, secondary{1.f};
+        int homing{}, burst{}, pierce{}; // 0 inherits flags, 1 disables, 2 enables
+    };
+    void ClearElinModes();
+    void SetElinMode(std::string_view editorID, std::string_view mode);
+
     struct Traits
     {
+        DeliveryTuning tuning;
+        std::string shapeMaterial; // Only standalone Elin deliveries set this.
         int rangePercent{100};
         int hitscanRange{};
         int blastRadius{};

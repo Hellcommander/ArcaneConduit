@@ -1,4 +1,6 @@
 #include "DimRift.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "RiftAccretion.h"
 #include "Muzzle.h"
 
@@ -222,30 +224,7 @@ namespace ARC::DimRift
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		void Feed(Mouth& a_m, float a_energy)
@@ -785,7 +764,7 @@ namespace ARC::DimRift
 		} else if (const float form = cfg.FormLifeSeconds(a_spell); form > 0.0f) {
 			duration = form;
 		}
-		duration = std::clamp(duration, 0.30f, 12.0f);
+		duration = std::clamp(duration * SpellForms::TuningFor(a_spell, 'Z').secondary, 0.30f, 12.0f);
 
 		const bool accrete = riftPair && want == 2;
 		if (accrete) {
@@ -824,7 +803,7 @@ namespace ARC::DimRift
 					m.axis = back;
 				}
 			}
-			m.radius = cfg.DimRiftRadius();
+			m.radius = cfg.DimRiftRadius() * SpellForms::TuningFor(a_spell, 'Z').extent;
 			m.depth = cfg.DimRiftDepth();
 			m.remaining = duration;
 			m.bandwidthLeft = cfg.DimRiftBandwidth();

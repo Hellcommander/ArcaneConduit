@@ -1,4 +1,6 @@
 #include "Hydro.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -287,6 +289,7 @@ namespace ARC::Hydro
 			float                          a_soakBonus = 0.0f)
 		{
 			const auto& cfg = Config::Get();
+			const float soak = cfg.HydroSoak() * SpellForms::TuningFor(a_spell, 'Y').secondary;
 			auto* exclude = cfg.HydroHurtsCaster() ? nullptr : a_caster;
 			const auto caught = Targeting::ActorsNearPoint(a_caster, a_pos, a_radius, exclude);
 			const auto blood = static_cast<std::uint32_t>(FLP::Emit::Material::Blood);
@@ -309,7 +312,7 @@ namespace ARC::Hydro
 				if (dmg > 0.05f) {
 					MaterialFx::Wound(victim, dmg, a_mat);
 					MaterialFx::Soak(victim, a_mat, dmg, a_hit == HitKind::Cut);
-					Wetness::Splash(victim, a_mat, cfg.HydroSoak() * share);
+					Wetness::Splash(victim, a_mat, soak * share);
 					if (a_hit == HitKind::Cut) {
 						AddBleed(victim, a_caster, dmg);
 						const auto at = victim->GetPosition();
@@ -351,30 +354,7 @@ namespace ARC::Hydro
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		void PlantPuddle(
@@ -709,7 +689,7 @@ namespace ARC::Hydro
 		const auto  emitters = std::max(1u, a_projectiles);
 		const float fat = std::sqrt(static_cast<float>(emitters));
 		auto        mat = WaterFamily(Construct::LastMaterial());
-		const char* edid = a_spell ? a_spell->GetFormEditorID() : "";
+		const char* edid = SpellForms::ProfileEditorID(a_spell);
 		const auto  mode = ModeOf(edid ? edid : "", a_hint);
 
 		std::vector<RE::TESFormID> payloadIDs;
@@ -737,7 +717,7 @@ namespace ARC::Hydro
 		auto       count = static_cast<std::uint32_t>(cfg.HydroJetCount() * fat);
 		float      damage = cfg.HydroMaxDamage() * 0.22f * fat;
 		float      shove = 8.0f * fat;
-		float      radius = cfg.HydroHitRadius();
+		float      radius = cfg.HydroHitRadius() * SpellForms::TuningFor(a_spell, 'Y').extent;
 		float      fallHeight = 0.0f;
 		const char* id = edid ? edid : "";
 

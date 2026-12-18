@@ -1,4 +1,6 @@
 #include "HostOfChains.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -321,30 +323,7 @@ namespace ARC::HostOfChains
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		[[nodiscard]] std::uint32_t IronMat()
@@ -1236,7 +1215,7 @@ namespace ARC::HostOfChains
 		web.spell = a_spell->GetFormID();
 		web.pattern = PatternOf(a_hint, overcharge);
 		web.pos = origin;
-		web.radiusCap = cfg.HostOfChainsRadius() * fatten;
+		web.radiusCap = cfg.HostOfChainsRadius() * fatten * SpellForms::TuningFor(a_spell, 'Z').extent;
 		web.radius = std::max(2.0f, web.radiusCap * 0.55f);  // metres
 		web.maxLinks = static_cast<float>(cfg.HostOfChainsMaxLinks()) * fatten;
 		web.tension = cfg.HostOfChainsTension();
@@ -1245,7 +1224,7 @@ namespace ARC::HostOfChains
 		web.collapseAt = cfg.HostOfChainsCollapse();
 		web.crush = cfg.HostOfChainsCrush() * fatten;
 		web.pulse = cfg.HostOfChainsPulse() * fatten;
-		web.life = cfg.HostOfChainsTime();
+		web.life = cfg.HostOfChainsTime() * SpellForms::TuningFor(a_spell, 'Z').secondary;
 		web.charge = Construct::Make(share, 8.0f * fatten);
 		web.potential = share * 0.35f;
 		web.chainCharge = web.potential * 0.80f;

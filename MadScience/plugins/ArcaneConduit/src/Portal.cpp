@@ -1,4 +1,6 @@
 #include "Portal.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -70,7 +72,7 @@ namespace ARC::Portal
 
 		[[nodiscard]] std::string FoldEdid(RE::SpellItem* a_spell)
 		{
-			const char* raw = a_spell ? a_spell->GetFormEditorID() : nullptr;
+			const char* raw = SpellForms::ProfileEditorID(a_spell);
 			std::string s = raw ? raw : "";
 			constexpr std::string_view kPrefix = "Arc_Spell_";
 			if (s.size() > kPrefix.size() && s.compare(0, kPrefix.size(), kPrefix) == 0) {
@@ -171,35 +173,7 @@ namespace ARC::Portal
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				} else {
-					REX::WARN(
-						"[Portal] '{}' names hazard '{}', which is not in the load order.",
-						form.displayName,
-						form.hazardEditorID);
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		void ApplyPayloads(RE::Actor* a_caster, const Instance& a_inst, RE::Actor* a_victim)
@@ -485,10 +459,11 @@ namespace ARC::Portal
 			inst.spell = a_spell->GetFormID();
 			inst.stack = 1;
 			inst.pos = a_pos;
-			inst.radius = cfg.PortalRadius();
+			const auto tuning = SpellForms::TuningFor(a_spell, 'P');
+			inst.radius = cfg.PortalRadius() * tuning.extent;
 			inst.energy = 260.0f * std::max(0.25f, a_share);
 			inst.durability = cfg.PortalDurability();
-			inst.remaining = cfg.PortalDuration();
+			inst.remaining = cfg.PortalDuration() * tuning.secondary;
 			if (inst.flavor == Flavor::kVoid) {
 				inst.remaining *= 0.65f;
 				inst.energy *= 1.15f;
@@ -555,7 +530,8 @@ namespace ARC::Portal
 		const bool  air = Targeting::CombatTarget(a_caster) == nullptr;
 		auto        origin = Placement(a_caster, air);
 		const auto  dir = AimFlat(a_caster, origin);
-		const float spacing = cfg.PortalRadius() * 0.85f;
+		const auto tuning = SpellForms::TuningFor(a_spell, 'P');
+		const float spacing = cfg.PortalRadius() * tuning.extent * 0.85f;
 
 		for (std::uint32_t i = 0; i < chain; ++i) {
 			if (g_live.size() >= cfg.PortalMaxLive()) {
@@ -577,7 +553,7 @@ namespace ARC::Portal
 			}
 		}
 
-		Construct::SpawnAt(a_caster, origin, cfg.PortalDuration());
+		Construct::SpawnAt(a_caster, origin, cfg.PortalDuration() * tuning.secondary);
 		if (cfg.Verbose()) {
 			REX::DEBUG(
 				"[Portal] '{}' x{} chain {} for {:.1f}s.",

@@ -1,4 +1,6 @@
 #include "Host.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -47,6 +49,7 @@ namespace ARC::Host
 			RE::NiPoint3               vel;
 			float                      mass{ 1.0f };
 			float                      radius{ 70.0f };
+			float                      contactScale{ 1.f }, pursuit{ 1.f };
 			float                      hitCool{ 0.0f };
 			float                      pulse{ 0.0f };
 			std::uint32_t              material{ 14 };
@@ -71,7 +74,7 @@ namespace ARC::Host
 
 		[[nodiscard]] float RadiusOf(const Node& a_node)
 		{
-			return 48.0f + a_node.mass * 28.0f;
+			return (48.0f + a_node.mass * 28.0f) * a_node.contactScale;
 		}
 
 		void ApplyPayloads(RE::Actor* a_caster, const Node& a_node, RE::Actor* a_victim)
@@ -257,6 +260,8 @@ namespace ARC::Host
 			Node n;
 			n.caster = a_caster->GetFormID();
 			n.spell = a_spell->GetFormID();
+			n.contactScale = SpellForms::TuningFor(a_spell, 'N').extent;
+			n.pursuit = SpellForms::TuningFor(a_spell, 'N').secondary;
 			n.payloads = payloadIDs;
 			n.material = mat;
 			n.mass = massEach;
@@ -370,7 +375,7 @@ namespace ARC::Host
 			auto dir = goal - node.pos;
 			dir.z *= 0.35f;
 			if (dir.Unitize() > 0.0f) {
-				node.vel = node.vel + (dir * (SeekSpeed(node.material) * a_seconds));
+				node.vel = node.vel + (dir * (SeekSpeed(node.material) * node.pursuit * a_seconds));
 			}
 			const float visc = std::clamp(FLP::Catalog::Viscosity(node.material), 0.05f, 1.0f);
 			node.vel = node.vel * std::exp(-1.6f * visc * a_seconds);

@@ -1,4 +1,6 @@
 #include "Liquid.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "MaterialConservation.h"
 #include "PlanetContext.h"
 #include "Muzzle.h"
@@ -320,7 +322,7 @@ namespace ARC::Liquid
 			if (n) (void)FLP::Emit::SplashAt(a_pos.x, a_pos.y, a_pos.z, a_mat, n, speed * spread);
 
 			const auto shape = ShapeOf(a_mat, a_school);
-			const float radius = a_radius > 0.f ? a_radius : cfg.LiquidHitRadius() * (0.55f + d.viscosity);
+			const float radius = (a_radius > 0.f ? a_radius : cfg.LiquidHitRadius() * (0.55f + d.viscosity)) * SpellForms::TuningFor(a_spell, 'J').secondary;
 			MaterialFx::HitWorld(a_pos, a_mat, radius, a_energy);
 
 			auto* exclude = cfg.LiquidHurtsCaster() ? nullptr : a_caster;
@@ -490,7 +492,7 @@ namespace ARC::Liquid
 			s->school = school;
 			s->count = SplashCount(mat, school, 1.0f) / 4;
 			s->count = std::max(8u, s->count * emitters);
-			s->speed = FLP::Catalog::Speed(mat);
+			s->speed = FLP::Catalog::Speed(mat) * SpellForms::TuningFor(a_spell, 'J').extent;
 			s->charge = Construct::Forge(20.0f * static_cast<float>(emitters));
 			s->payloads = std::move(payloadIDs);
 			if (cfg.Verbose()) {
@@ -509,7 +511,7 @@ namespace ARC::Liquid
 		auto origin = a_caster->GetPosition();
 		origin = Muzzle::From(a_caster, origin + RE::NiPoint3{ 0.0f, 0.0f, 1.3f });
 		auto dir = AimFrom(a_caster, origin);
-		const float speed = cfg.LiquidSpeed() * (0.55f + FLP::Catalog::Spread(mat) * 0.45f);
+		const float speed = cfg.LiquidSpeed() * SpellForms::TuningFor(a_spell, 'J').extent * (0.55f + FLP::Catalog::Spread(mat) * 0.45f);
 		if (const auto* row = FindSchool(school)) {
 			dir = dir * row->velMul;
 		}

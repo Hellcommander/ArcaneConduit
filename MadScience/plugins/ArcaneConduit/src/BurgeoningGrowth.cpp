@@ -1,4 +1,6 @@
 #include "BurgeoningGrowth.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -205,30 +207,7 @@ namespace ARC::BurgeoningGrowth
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		[[nodiscard]] bool IsHeld(const Patch& a_p, RE::TESFormID a_id)
@@ -927,12 +906,12 @@ namespace ARC::BurgeoningGrowth
 		p.spell = a_spell->GetFormID();
 		p.pattern = PatternOf(a_hint, overgrowth);
 		p.pos = origin;
-		p.radiusCap = cfg.BurgeoningGrowthRadius() * fatten;
+		p.radiusCap = cfg.BurgeoningGrowthRadius() * fatten * SpellForms::TuningFor(a_spell, 'Z').extent;
 		p.radius = std::max(0.26f, p.radiusCap * 0.12f); // metres
 		p.rate = cfg.BurgeoningGrowthRate();
 		p.bind = cfg.BurgeoningGrowthBind();
 		p.bloomDmg = cfg.BurgeoningGrowthBloomDamage() * fatten;
-		p.life = cfg.BurgeoningGrowthTime();
+		p.life = cfg.BurgeoningGrowthTime() * SpellForms::TuningFor(a_spell, 'Z').secondary;
 		p.charge = Construct::Make(share, 6.0f * fatten);
 		p.potential = share * 0.40f;
 		p.biomass = p.potential * cfg.BurgeoningGrowthNutrient();

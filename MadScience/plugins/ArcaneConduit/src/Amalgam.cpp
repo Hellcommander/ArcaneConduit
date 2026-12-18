@@ -1,4 +1,6 @@
 #include "Amalgam.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "Air.h"
 #include "MaterialConservation.h"
 #include "PlanetContext.h"
@@ -1634,7 +1636,7 @@ namespace ARC::Amalgam
 			? 0u
 			: std::min(static_cast<std::uint32_t>(kMaxNodes), std::max(1u, a_projectiles));
 		const auto origin = Origin(a_caster);
-		const auto radius = EffectArea(a_spell);
+		const auto radius = EffectArea(a_spell) * SpellForms::TuningFor(a_spell, 'M').extent;
 		std::vector<RE::Actor*> corpses;
 		if (budget > 0) {
 			corpses = Targeting::CorpsesNearPoint(a_caster, origin, radius);
@@ -1682,7 +1684,7 @@ namespace ARC::Amalgam
 		FoldBranch(blend);
 
 		const bool wantSwarm = DualCast::FusionRequested() && budget > 0;
-		const float forgeMul = 16.0f / (1.0f + 0.35f * static_cast<float>(std::max(1u, blend.donors) - 1));
+		const float forgeMul = 16.0f * SpellForms::TuningFor(a_spell, 'M').secondary / (1.0f + 0.35f * static_cast<float>(std::max(1u, blend.donors) - 1));
 
 		if (mergeIn) {
 			if (wantSwarm && !g_bind.swarm) {

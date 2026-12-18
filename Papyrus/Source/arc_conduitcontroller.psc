@@ -711,7 +711,31 @@ Function OnOSFUIViewAction(String actionName, String[] args)
 		Return
 	EndIf
 
-	If actionName == "setCell"
+	If actionName == "craftRefresh"
+        PublishSpellCatalog()
+        Return
+    EndIf
+
+    If actionName == "gunCraftRefresh"
+        OSFUI.SetViewString(OSF_MOD, "gunRecipes", arc_conduitbridge.GetConduitGunRecipes())
+        Return
+    EndIf
+
+    If actionName == "gunCraftApply"
+        OSFUI.SetViewString(OSF_MOD, "gunCraftStatus", arc_conduitbridge.BuildCustomConduit(ArgAt(args, 0)))
+        OSFUI.SetViewString(OSF_MOD, "gunRecipes", arc_conduitbridge.GetConduitGunRecipes())
+        Return
+    EndIf
+
+    If actionName == "craftApply"
+        OSFUI.SetViewString(OSF_MOD, "craftStatus", arc_conduitbridge.CraftApply(ArgAt(args, 0), ArgAt(args, 1)))
+        PublishGrid()
+        PublishBanks()
+        PublishLiveState()
+        Return
+    EndIf
+
+    If actionName == "setCell"
 		arc_conduitbridge.SetCell(ArgAt(args, 0) as Int, ArgAt(args, 1) as Int, ArgAt(args, 2) as Int, ArgAt(args, 3) as Int)
 		PublishLiveState()
 		PublishBanks()
@@ -886,6 +910,25 @@ Function PublishBanks()
 	OSFUI.SetViewInt(OSF_MOD, "storedBank", arc_conduitbridge.GetStoredLoadout())
 EndFunction
 
+Function PublishSpellCatalog()
+    Int n
+    Int i
+    String[] rows
+    n = arc_conduitbridge.CraftRefresh()
+    If n <= 0 || n > 128
+        OSFUI.SetViewString(OSF_MOD, "craftStatus", "Spell database unavailable or too large for this view.")
+        Return
+    EndIf
+    rows = new String[n]
+    i = 0
+    While i < n
+        rows[i] = arc_conduitbridge.CraftChunk(i)
+        i += 1
+    EndWhile
+    OSFUI.SetViewStrings(OSF_MOD, "craftRows", rows)
+    OSFUI.SetViewString(OSF_MOD, "craftCurrent", arc_conduitbridge.CraftCurrent())
+EndFunction
+
 Function PublishGrid()
 	Int w
 	Int h
@@ -912,7 +955,8 @@ Function PublishGrid()
 		i += 1
 	EndWhile
 	OSFUI.SetViewInt(OSF_MOD, "gridWidth", w)
-	OSFUI.SetViewStrings(OSF_MOD, "gridCells", cells)
+	OSFUI.SetViewString(OSF_MOD, "craftCurrent", arc_conduitbridge.CraftCurrent())
+    OSFUI.SetViewStrings(OSF_MOD, "gridCells", cells)
 	OSFUI.SetViewString(OSF_MOD, "gridRelays", arc_conduitbridge.GetRelays())
 	OSFUI.SetViewString(OSF_MOD, "hiddenSpells", hiddenSpells)
 	OSFUI.SetViewInt(OSF_MOD, "linkMode", arc_conduitbridge.GetLinkMode())

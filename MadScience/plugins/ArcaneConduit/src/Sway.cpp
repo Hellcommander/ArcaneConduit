@@ -1,4 +1,6 @@
 #include "Sway.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Config.h"
 #include "Spells.h"
@@ -209,9 +211,9 @@ namespace ARC::Sway
 		}
 
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
-		const float radius = EffectArea(a_spell) * std::sqrt(emitters);
+		const float radius = EffectArea(a_spell) * SpellForms::TuningFor(a_spell, 'Z').extent * std::sqrt(emitters);
 		const float mag = EffectMagnitude(a_spell);
-		const float duration = EffectDuration(a_spell);
+		const float duration = EffectDuration(a_spell) * SpellForms::TuningFor(a_spell, 'Z').secondary;
 		const auto  origin = Origin(a_caster);
 		const auto  caught = Targeting::ActorsNearPoint(a_caster, origin, radius, a_caster);
 

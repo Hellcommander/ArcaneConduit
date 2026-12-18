@@ -5,10 +5,14 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <fstream>
+#include <filesystem>
+#include <map>
 #include <limits>
 #include <nlohmann/json.hpp>
 
 namespace ARC {
+static std::vector<FormDef>* fixture;
 Config& Config::Get()
 {
     static Config config;
@@ -21,12 +25,19 @@ Config& Config::Get()
         b.school = "Vitalics"; b.material = "gel"; b.essenceCost = 12;
         config._forms = {a, b};
     }
+    fixture = &config._forms;
     return config;
 }
 namespace SpellDB {
-std::string FormRune(std::string_view id) { return std::string(id); }
+static std::map<std::string,FormSpec> catalog;
+static std::map<std::string,std::string> runes;
+std::string FormRune(std::string_view id) { return runes.contains(std::string(id)) ? runes.at(std::string(id)) : std::string(id); }
 const FormSpec* Form(std::string_view id)
 {
+    if (!catalog.empty()) {
+        auto it = catalog.find(std::string(id));
+        return it == catalog.end() ? nullptr : &it->second;
+    }
     static const FormSpec fire = [] {
         FormSpec s; s.rune = s.spellEditorID = "Arc_Fire"; s.name = "Fire";
         s.keywords = {"Arc_Behavior_NeedleShower","Arc_Behavior_Pierce"}; s.delivery = "touch"; s.effects = {{"MGEF_Damage", 20, 0, 5}}; return s;
@@ -40,11 +51,138 @@ const FormSpec* Form(std::string_view id)
 }
 }
 
-int main()
+int main(int argc, char** argv)
 {
     using namespace ARC;
     using json = nlohmann::json;
+    if (argc == 4) {
+        (void)Config::Get();
+        auto& forms = *fixture;
+        forms.clear();
+        const auto db = json::parse(std::ifstream(argv[1]));
+        const auto root = std::filesystem::path(argv[1]).parent_path().parent_path();
+        const auto elin = json::parse(std::ifstream(root.parent_path() / "MadScience/ElinProfiles.json"));
+        const auto rules = json::parse(std::ifstream(root / "behaviours.json"), nullptr, true, true);
+        const auto modes = rules.value("elinModes", json::object());
+        for (const auto& [id, row] : elin.items())
+            SpellCraft::SetElinMode(id, modes.value(id, row.value("mode", std::string("bolt"))));
+        for (const auto& row : db.at("forms")) {
+            FormDef form;
+            form.displayName = row.at("name").get<std::string>();
+            form.spellEditorID = row.at("spellEditorID").get<std::string>();
+            form.material = row.at("material").get<std::string>();
+            form.school = row.at("school").get<std::string>();
+            form.essenceCost = row.at("cost").get<float>();
+            forms.push_back(form);
+            const auto rune = row.at("rune").get<std::string>();
+            SpellDB::runes[form.spellEditorID] = rune;
+            auto& spec = SpellDB::catalog[rune];
+            spec.rune = rune;
+            spec.spellEditorID = form.spellEditorID;
+            spec.keywords = row.at("behaviorKeywords").get<std::vector<std::string>>();
+            for (const auto& e : row.at("effects"))
+                spec.effects.push_back({e.at("mgef").get<std::string>(), e.at("magnitude").get<float>(),
+                    e.at("area").get<float>(), e.at("duration").get<int>()});
+        }
+        if (std::string_view(argv[2]) == "export") {
+            const auto components = json::parse(std::ifstream(root / "SpellDB/components.json"),nullptr,true,true);
+            assert(SpellCraft::LoadComponents(components.dump()));
+            const auto rows = SpellCraft::Catalog();
+            assert(rows.size() <= 128 * 1024 && json::parse(rows)[0].size() >= 9);
+            std::ofstream(argv[3]) << rows;
+            return 0;
+        }
+        std::ranges::reverse(forms);
+        const auto recipes = json::parse(std::ifstream(argv[3]));
+        assert(recipes.size() >= forms.size());
+        for (const auto& entry : recipes) {
+            const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
+            assert(decoded && decoded->spec.spellEditorID.empty());
+            assert(decoded->spec.behaviorRune == entry.at(1).get<std::string>());
+            if (entry.size() == 6) {
+                assert(decoded->spec.behaviorRune.empty() && json(decoded->spec.keywords) == entry[3]);
+                assert(std::string(1,decoded->traits.tuning.mode) == entry[4][0]);
+                assert(json::parse(decoded->encoded)[2]["shape"] == entry[5]);
+                const auto m = decoded->traits.tuning.mode;
+                if (m == 'B' || m == 'E' || m == 'H')
+                    assert(decoded->traits.shapeMaterial == decoded->material && !decoded->material.empty());
+                auto bad = json::parse(decoded->encoded);
+                bad[2]["pattern"] = {"unknown", {"Elin"}};
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2].erase("pattern");
+                bad[2]["mod"][0] = 2;
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2]["mod"][0] = 1;
+                bad[2]["shape"] = "invalid";
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2]["shape"] = entry[5];
+                bad[2]["tune"][0] = "unknown";
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2].erase("tune");
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+            } else if (entry.size() == 5) {
+                const auto& tune = decoded->traits.tuning;
+                const auto& values = entry.at(4);
+                assert(std::string(1,tune.mode) == values[0]);
+                assert(std::abs(tune.extent * 100 - values[1].get<int>()) < .001f);
+                assert(std::abs(tune.secondary * 100 - values[2].get<int>()) < .001f);
+                if (tune.mode == 'B')
+                    assert(tune.homing == values[3] && tune.burst == values[4] && tune.pierce == values[5]);
+                auto bad = json::parse(decoded->encoded);
+                bad[2]["tune"][1] = 151;
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2]["tune"][1] = 100;
+                if (tune.mode == 'V') {
+                    bad[2]["tune"][1] = 101;
+                    assert(!SpellCraft::Decode(bad.dump(), 0));
+                    bad[2]["tune"][1] = 100;
+                }
+                bad[2]["tune"][0] = "unknown";
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2]["tune"][0] = tune.mode == 'X' ? "F" : "X";
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                bad[2]["tune"] = values;
+                bad[2].erase("pattern");
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+            } else if (entry.size() > 3) {
+                assert(json(decoded->spec.keywords) == entry.at(3));
+                auto bad = json::parse(entry.at(0).get<std::string>());
+                auto& delta = bad[2]["pattern"][2];
+                const auto first = delta[0];
+                delta.push_back(first);
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+                delta = json::array({"Self"});
+                assert(!SpellCraft::Decode(bad.dump(), 0));
+            }
+            assert(std::abs(decoded->cost - entry.at(2).get<float>()) < .01f);
+            const auto restored = SpellCraft::Decode(decoded->encoded, forms.size());
+            assert(restored && restored->traits.tuning.mode == decoded->traits.tuning.mode &&
+                restored->traits.shapeMaterial == decoded->traits.shapeMaterial &&
+                restored->spec.keywords == decoded->spec.keywords &&
+                restored->spec.behaviorRune == decoded->spec.behaviorRune);
+        }
+        std::cout << recipes.size() << " editor recipes decoded and restored in reverse catalog order\n";
+        return 0;
+    }
     const auto raw = R"(["Healing weave",[],{"school":"Vitalics","material":"gel","delivery":"self","effects":[["MGEF_Mend",10,2]],"mod":[1,0,0,100,100],"when":null,"payload":null,"target":"actor"}])";
+    // Neither fixture form carries Elin, and no profile modes are registered.
+    auto standalone = json::parse(raw);
+    standalone[2]["delivery"] = "touch";
+    standalone[2]["shape"] = "E";
+    standalone[2]["tune"] = {"E",120,95};
+    const auto beam = SpellCraft::Decode(standalone.dump(), 9999);
+    assert(beam && beam->spec.behaviorRune.empty() && beam->spec.spellEditorID.empty());
+    assert(beam->traits.tuning.mode == 'E' && beam->traits.shapeMaterial == "gel");
+    assert(beam->spec.keywords.back() == "Arc_Behavior_Elin");
+    standalone[2]["shape"] = "Prism";
+    standalone[2]["tune"] = {"Z",125,95};
+    const auto prism = SpellCraft::Decode(standalone.dump(), 9999);
+    standalone[2]["shape"] = "Glyph";
+    const auto glyph = SpellCraft::Decode(standalone.dump(), 9999);
+    assert(prism && glyph && prism->encoded != glyph->encoded);
+    assert(prism->spec.keywords.back() == "Arc_Behavior_Prism");
+    assert(glyph->spec.keywords.back() == "Arc_Behavior_Glyph");
+    assert(prism->spec.behaviorRune.empty() && glyph->spec.behaviorRune.empty());
     const auto a = SpellCraft::Decode(raw, 0);
     const auto b = SpellCraft::Decode(raw, 1);
     const auto c = SpellCraft::Decode(raw, std::numeric_limits<std::size_t>::max());
@@ -61,6 +199,19 @@ int main()
 
     auto parts = json::parse(raw);
     parts[2]["delivery"] = "touch";
+    auto patterned = parts;
+    patterned[2]["pattern"] = {"Arc_Fire", {"NeedleShower","Pierce"}};
+    auto mixed = SpellCraft::Decode(patterned.dump(), 1);
+    assert(mixed && mixed->spec.behaviorRune == "Arc_Fire" && mixed->spec.spellEditorID.empty());
+    assert(mixed->spec.effects.front().mgef == "MGEF_Mend" && mixed->spec.keywords.size() == 3);
+    assert(mixed->cost >= 26.39f && SpellCraft::Decode(mixed->encoded, 0)->spec.behaviorRune == "Arc_Fire");
+    patterned[2]["behavior"] = {"Flight","Pierce"};
+    assert(!SpellCraft::Decode(patterned.dump(), 0));
+    patterned[2].erase("behavior");
+    patterned[2]["pattern"][1] = {"NeedleShower"};
+    assert(!SpellCraft::Decode(patterned.dump(), 0));
+    patterned[2]["pattern"][0] = "Unknown";
+    assert(!SpellCraft::Decode(patterned.dump(), 0));
     parts[2]["behavior"] = {"NeedleShower","Pierce"};
     auto split = SpellCraft::Decode(parts.dump(), 0);
     assert(split && split->spec.spellEditorID.empty() && split->spec.effects[0].mgef == "MGEF_Mend");

@@ -3,6 +3,7 @@
 #endif
 
 #include "MagiTechRuntime.h"
+#include "SpellForms.h"
 
 #include "Config.h"
 #include "Conduit.h"
@@ -1642,7 +1643,7 @@ namespace ARC::MagiTechRuntime
 				if (!spell) {
 					continue;
 				}
-				const char* id = spell->GetFormEditorID();
+				const char* id = SpellForms::ProfileEditorID(spell);
 				if (!id || !id[0]) {
 					continue;
 				}
@@ -1702,7 +1703,7 @@ namespace ARC::MagiTechRuntime
 					if (!spell) {
 						continue;
 					}
-					const char* id = spell->GetFormEditorID();
+					const char* id = SpellForms::ProfileEditorID(spell);
 					if (!id || !id[0] || g_byEdid.find(id) == g_byEdid.end()) {
 						continue;
 					}

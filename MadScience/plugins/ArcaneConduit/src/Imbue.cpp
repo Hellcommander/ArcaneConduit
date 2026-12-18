@@ -1,4 +1,6 @@
 #include "Imbue.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -38,6 +40,7 @@ namespace ARC::Imbue
 			Construct::Charge          charge{};
 			float                      remaining{ 0.0f };
 			std::uint32_t              hitsLeft{ 0 };
+			float                      hitRate{ 1.f };
 			std::uint32_t              hitsMax{ 1 };
 		};
 
@@ -265,7 +268,7 @@ namespace ARC::Imbue
 				}
 
 				Strike(caster, victim);
-				g_cool[id] = cfg.ImbueHitCooldown();
+				g_cool[id] = cfg.ImbueHitCooldown() / g_coat.hitRate;
 				if (g_coat.hitsLeft == 0) {
 					Drop("spent");
 				}
@@ -296,11 +299,13 @@ namespace ARC::Imbue
 		if (window <= 0.0f) {
 			window = cfg.ImbueDuration();
 		}
-		window = std::max(0.25f, window);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'I');
+		window = std::max(0.25f, window * tuning.secondary);
 
 		g_coat = {};
 		g_coat.caster = a_caster->GetFormID();
 		g_coat.spell = a_spell->GetFormID();
+		g_coat.hitRate = tuning.extent;
 		g_coat.hitsMax = hits;
 		g_coat.hitsLeft = hits;
 		g_coat.remaining = window;

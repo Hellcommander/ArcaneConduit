@@ -35,6 +35,12 @@ def run(db):
             if test.stem == "SpellComponentsTest":
                 args.extend([db / "spells.db.json", db / "spell_parts.json", header[16:].hex()])
             subprocess.run(args, cwd=temp, check=True)
+            if test.stem == "SpellCraftDecodeTest" and shutil.which("node"):
+                catalog, recipes = Path(temp) / "rows.json", Path(temp) / "recipes.json"
+                subprocess.run([exe, db / "spells.db.json", "export", catalog], cwd=temp, check=True)
+                subprocess.run(["node", ROOT.parent / "tools/test_spell_patterns.cjs", catalog, recipes],
+                               cwd=temp, check=True)
+                subprocess.run([exe, db / "spells.db.json", "check", recipes], cwd=temp, check=True)
     print(f"Passed {len(tests)} native test programs.")
 
 

@@ -6000,7 +6000,7 @@ namespace ARC
 		}
 		// The engine drops SPEL EditorIDs (GetFormEditorID returns ""), so fall
 		// back to the plugin index; it also answers for runtime copies (alias).
-		const char*      raw = a_spell->GetFormEditorID();
+		const char*      raw = SpellForms::ProfileEditorID(a_spell);
 		std::string_view edid = raw ? raw : "";
 		if (edid.empty()) {
 			edid = SFCF::EditorIDIndex::EditorIDOf(static_cast<std::uint32_t>(a_spell->GetFormID()));

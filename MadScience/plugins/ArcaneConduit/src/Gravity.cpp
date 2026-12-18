@@ -1,4 +1,7 @@
 #include "Gravity.h"
+#include "SpellCraft.h"
+#include <cmath>
+#include "SpellForms.h"
 
 #include "Config.h"
 #include "VmBridge.h"
@@ -121,11 +124,13 @@ namespace ARC::Gravity
 			Restore();
 		}
 
-		const float scale = EffectMagnitude(a_spell);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'V');
 		g_hold.cell = cell->GetFormID();
 		g_hold.saved = a_caster->GetGravityScale();
+		const float scale = tuning.extent == 1.f ? EffectMagnitude(a_spell) :
+			std::lerp(g_hold.saved, EffectMagnitude(a_spell), tuning.extent);
 		g_hold.applied = scale;
-		g_hold.remaining = EffectDuration(a_spell);
+		g_hold.remaining = EffectDuration(a_spell) * tuning.secondary;
 		g_live = true;
 
 		if (!ApplyScale(cell, scale)) {

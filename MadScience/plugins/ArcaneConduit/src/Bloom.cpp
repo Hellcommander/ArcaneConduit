@@ -1,4 +1,6 @@
 #include "Bloom.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 #include "Muzzle.h"
 
 #include "Config.h"
@@ -354,7 +356,8 @@ namespace ARC::Bloom
 		spawn.z += cfg.BloomLaunchHeight();
 		spawn = Muzzle::From(a_caster, spawn);
 		const auto heading = AimFrom(a_caster, spawn);
-		const float radius0 = PlanetContext::Radius(cfg.BloomRadius() * std::cbrt(charges));
+		const auto tuning = SpellForms::TuningFor(a_spell, 'L');
+		const float radius0 = PlanetContext::Radius(cfg.BloomRadius() * tuning.extent * std::cbrt(charges));
 
 		auto make = [&](float a_share) {
 			Bolt bolt;
@@ -366,7 +369,7 @@ namespace ARC::Bloom
 			bolt.dir = heading;
 			bolt.energy0 = cfg.BloomEnergy() * (twine ? a_share : charges);
 			bolt.radius0 = radius0;
-			bolt.speed = std::max(1.0f, cfg.BloomSpeed());
+			bolt.speed = std::max(1.0f, cfg.BloomSpeed() * tuning.secondary);
 			bolt.charge = Construct::Make(Construct::LastCost() * a_share, 1.0f);
 			if (a_payloads) {
 				for (auto* payload : *a_payloads) {

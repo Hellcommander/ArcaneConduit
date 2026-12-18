@@ -1,4 +1,6 @@
 #include "Ward.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -265,13 +267,14 @@ namespace ARC::Ward
 		if (window <= 0.0f) {
 			window = cfg.WardWindow();
 		}
-		window = std::clamp(window, cfg.WardWindowMin(), cfg.WardWindowMax());
+		const auto tuning = SpellForms::TuningFor(a_spell, 'W');
+		window = std::clamp(window * tuning.secondary, cfg.WardWindowMin(), cfg.WardWindowMax());
 		window *= std::sqrt(emitters);
 
 		g_plate = {};
 		g_plate.caster = a_caster->GetFormID();
 		g_plate.spell = a_spell->GetFormID();
-		g_plate.budget = cfg.WardAbsorb() * magScale * emitters;
+		g_plate.budget = cfg.WardAbsorb() * tuning.extent * magScale * emitters;
 		g_plate.remaining = window;
 		g_plate.stack = std::max<std::uint32_t>(1, a_projectiles);
 		g_plate.lastHealth = HealthOf(a_caster);

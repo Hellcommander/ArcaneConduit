@@ -1,0 +1,125 @@
+// Exercise the shipped editor callbacks with the real native Catalog() rows.
+const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
+const source = fs.readFileSync(path.join(__dirname,
+  "../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/grid/main.js"), "utf8");
+function section(begin, end) {
+  const i = source.indexOf(begin), j = source.indexOf(end, i);
+  assert(i >= 0 && j > i);
+  return source.slice(i, j);
+}
+const rows = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const fields = {};
+const el = id => fields[id] ||= {value:""};
+const exercise = new Function("rows","el","assert", `
+  const drawCustom = () => {};
+  ${section("  const records = new Map();","  function control(")}
+  ${section("  function customRecipe()","  function priceCustom()")}
+  ${section('  el("unpack").onclick', '  el("newRecipe").onclick')}
+  ${section("      records.clear();","      const select = el(\"schoolFilter\");")}
+  const bolt = ["B",125,95,2,1,3];
+  const bloom = ["L",85,100];
+  assert.deepEqual(transferTuning(bolt,"L",bloom).values, ["L",85,125]);
+  assert.deepEqual(bloom, ["L",85,100]);
+  assert.equal(transferTuning(bolt,"V"), null);
+  const clone = transferTuning(bolt,"B").values;
+  assert.deepEqual(clone,bolt);
+  clone[3] = 0;
+  assert.equal(bolt[3],2);
+  const recipes = [];
+  let converted = 0, adjustable = 0, additional = 0;
+  const modes = {};
+  for (const [id, row] of records) {
+    custom = null;
+    draft = [[id,100,100]];
+    el("spellName").value = "";
+    el("unpack").onclick();
+    assert(custom, id + " " + el("craftStatus").textContent);
+    const recipe = customRecipe();
+    assert.equal(customRecipeError(recipe), "", id);
+    assert.deepEqual(custom.effects.map(([id,m,t]) => [id,Math.fround(m),t]), row.effects);
+    if (custom.pattern) {
+      ++converted;
+      assert.deepEqual(custom.pattern,[id,row.parts]);
+    }
+    const price = () => behaviorCost()+custom.effects.reduce((s,e)=>s+effectCost(e),0);
+    recipes.push([recipe,custom.pattern?.[0] || "",price()]);
+    const flags = custom.pattern ? availableFlags(row.parts) : [];
+    if (custom.pattern && deliveryControls[row.mode]) {
+      modes[row.mode] = (modes[row.mode] || 0) + 1;
+      if (!flags.length) ++additional;
+      const t = custom.tune = defaultTuning(row.mode);
+      assert.equal(tuningFactor(t),1);
+      t[1] = row.mode === "V" ? 75 : 125;
+      t[2] = 140;
+      if (row.mode === "B") t.splice(3,3,2,1,3);
+      assert.equal(customRecipeError(customRecipe()),"");
+      recipes.push([customRecipe(),id,price()*tuningFactor(t),null,[...t]]);
+      t[1] = 50;
+      t[2] = 50;
+      if (row.mode === "B") t.splice(3,3,1,2,0);
+      recipes.push([customRecipe(),id,price()*tuningFactor(t),null,[...t]]);
+      delete custom.tune;
+      assert.equal(customRecipe(),recipe);
+    }
+    if (!flags.length) continue;
+    ++adjustable;
+    for (const group of [...flags.map(f=>[f]), ...(flags.length > 1 ? [flags] : [])]) {
+      const expected = [...row.parts];
+      for (const flag of group) {
+        const on = row.parts.includes(flag);
+        setFlag(custom.pattern,flag,!on);
+        assert.equal(flagOn(custom.pattern,flag),!on);
+        if (on) expected.splice(expected.indexOf(flag),1);
+        else expected.push(flag);
+      }
+      assert.equal(customRecipeError(customRecipe()),"");
+      recipes.push([customRecipe(),id,price(),["Arc_Rune",...expected.map(f=>"Arc_Behavior_"+f)]]);
+      for (const flag of group) setFlag(custom.pattern,flag,row.parts.includes(flag));
+      assert.equal(customRecipe(),recipe);
+    }
+  }
+  assert.equal(converted, adjustable + additional, "Unmapped specialized profile");
+  const ids = patterns.get(JSON.stringify(["Elin"]));
+  assert(ids.length > 1);
+  const effects = JSON.stringify(custom.effects);
+  assert(selectPattern(ids[1]));
+  assert.equal(JSON.stringify(custom.effects),effects);
+  custom.pattern[1].push("Unknown");
+  assert(customRecipeError(customRecipe()));
+  assert(!selectPattern("missing"));
+  const named = "Horology SteamCone Ratchet Cograil PilotSeal CryoCrust GravTether Umbra StarSpike Prism Stake Glyph WatchRune BreachMark TacticsDash TracerNet Lattice Lane SlowTime AngelSeraph AngelCherub AngelOphanim Frenzy Calm Liquid Imbue Dash Host Extract Regrow Amalgam Spirally HostOfChains CatchProjectile DimRift BurgeoningGrowth".split(" ");
+  assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named].sort());
+  const expected = {B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
+  el("spellName").value = "Standalone";
+  for (const id of Object.keys(shapeCosts)) {
+    const mode = shapeMode(id);
+    assert(deliveryControls[mode]);
+    assert(selectPattern(ids[0]));
+    custom.tune = defaultTuning(mode);
+    custom.tune[1] = 120;
+    assert(selectShape(id));
+    assert.equal(custom.shape,id);
+    assert(!custom.pattern && !custom.behavior && custom.tune[1] === 120);
+    assert.equal(JSON.stringify(custom.effects),effects);
+    for (const amount of [50,100,150]) {
+      custom.tune[1] = amount;
+      custom.tune[2] = amount;
+      if (mode === "B") custom.tune.splice(3,3,2,1,2);
+      const text = customRecipe();
+      assert(!text.includes("form:"));
+      assert.equal(customRecipeError(text),"");
+      const price = (custom.effects.reduce((sum,e) => sum+effectCost(e),0)+behaviorCost())*tuningFactor(custom.tune);
+      recipes.push([text,"",price,["Arc_Rune","Arc_Behavior_"+(expected[id] || id)],[...custom.tune],id]);
+    }
+  }
+  assert(!selectShape("unknown"));
+  assert(selectShape("Prism"));
+  custom.tune[1] = 135;
+  assert(selectShape("Glyph"));
+  assert.equal(custom.tune[1],135);
+  assert.equal(JSON.parse(customRecipe())[2].shape,"Glyph");
+  console.log(Object.keys(shapeCosts).length, "standalone shapes and tuning transfer passed");
+  console.log(converted, "profile recipes,", records.size-converted, "direct or switch recipes", adjustable, "switch profiles", additional, "tuning only", adjustable + additional - 188, "newly adjustable", converted-adjustable-additional, "remaining", modes);
+  return recipes;
+`);
+fs.writeFileSync(process.argv[3], JSON.stringify(exercise(rows,el,assert)));

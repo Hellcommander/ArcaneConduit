@@ -22,6 +22,43 @@ namespace ARC::SpellCraft
                 {"ElectricCharge", {"Orbit","Twining","Pierce","EnergyLeach"}}, {"ElectricOrb", {"Homing"}},
                 {"Bloom", {}}, {"Chain", {}}, {"Flail", {}}, {"VineOrb", {}}, {"DragonBreath", {}}
             };
+    // Only secondary cast hooks. Never toggle a primary delivery or a
+    // profile's identity. Entries also define canonical recipe order.
+    static const std::unordered_map<std::string, std::vector<std::string>> switches{
+        {"Magitech", {"Piercing","Forking","Shadowphase","Seeking","Spirally","Wildmagic"}},
+        {"Mine", {"ChargedRunes","Wildmagic","EnergyLeach","Groundburst","Forking"}},
+        {"Turret", {"ChargedRunes","EnergyLeach"}},
+        {"Field", {"Groundburst","Forking"}}, {"Storm", {"Wildmagic","Shadowphase"}}, {"Well", {"EnergyLeach"}},
+        // LiveProjectile observes these flags independently. Keep the
+        // authored base flag and never combine secondary splitting systems.
+        {"ChargedRunes", {"Seeking","Piercing","EnergyLeach","Groundburst"}},
+        {"EnergyLeach", {"Seeking","Piercing","ChargedRunes","Groundburst"}},
+        {"Seeking", {"ChargedRunes","Piercing","EnergyLeach","Groundburst"}},
+        {"Piercing", {"Seeking","ChargedRunes","EnergyLeach"}},
+        {"Forking", {"Seeking","ChargedRunes","EnergyLeach"}},
+        {"Stun", {"Seeking","ChargedRunes"}}, {"Irradiate", {"Seeking","Piercing"}},
+        {"Wildmagic", {"Seeking","ChargedRunes","EnergyLeach"}},
+        {"GravityMatrix", {"Seeking","ChargedRunes"}},
+        {"LobbingGrenade", {"Seeking","EnergyLeach"}},
+        {"DevouringChaos", {"Seeking","ChargedRunes"}},
+        {"Drone", {"EnergyLeach","Groundburst"}}, {"Mortar", {"EnergyLeach","Wildmagic"}},
+        {"Saw", {"Piercing","Forking"}}, {"LightningOrb", {"Piercing","Forking"}},
+        {"ChaosBalls", {"Piercing","Forking"}}, {"FlameLance", {"ChargedRunes","Piercing"}},
+        {"MiniTwister", {"ChargedRunes","Wildmagic"}}, {"MagneticTwister", {"Wildmagic"}},
+        {"RatSwarm", {"EnergyLeach"}}, {"ReflectEnergy", {"Wildmagic"}},
+        {"ShadowVortex", {"Wildmagic"}}, {"Shrinkwarp", {"Wildmagic"}}, {"Twining", {"Wildmagic"}},
+        {"ClusterBomb", {"Seeking"}}, {"Splitter", {"Seeking"}}, {"Hydra", {"Seeking"}},
+        {"Groundburst", {"Wildmagic"}}, {"Shadowphase", {"Wildmagic"}},
+        {"SlowTime+Pull", {"Forking"}}, {"Beam", {"Forking"}}, {"Pulse", {"Forking"}}, {"Push", {"Forking"}}, {"Pull", {"Forking"}},
+        // Horror and telekinesis read these switches at construct creation.
+        {"Tendril", {"Forking"}}, {"Maw", {"Forking"}}, {"Eye", {"Forking"}},
+        {"Mass", {"Forking"}}, {"Weave", {"Forking"}}, {"Wraith", {"Forking"}},
+        {"Seed", {"Forking"}}, {"Flesh", {"Forking"}}, {"Rift", {"Forking"}},
+        {"Parasite", {"Forking"}}, {"Flytrap", {"Forking"}},
+        {"Lift", {"EnergyLeach"}}, {"Crush", {"EnergyLeach"}}, {"Throw", {"EnergyLeach"}},
+        {"Slam", {"EnergyLeach"}}, {"Gyre", {"EnergyLeach"}}, {"Plate", {"EnergyLeach"}},
+        {"Scatter", {"EnergyLeach"}}, {"Restrain", {"EnergyLeach"}}
+    };
     constexpr int coreCost = 12, switchCost = 4;
 
     // Loaded alongside the packed SpellDB. Recipes refer to stable EditorIDs.
@@ -44,9 +81,108 @@ namespace ARC::SpellCraft
         return true;
     }
 
+    // Reflect the effective modes after behaviours.json overrides. Construct
+    // commands and device deployment bypass Elin's normal profile dispatch.
+    static std::unordered_map<std::string, char> elinModes;
+    void ClearElinModes() { elinModes.clear(); }
+    void SetElinMode(std::string_view id, std::string_view mode)
+    {
+        if (id == "Arc_Spell_ElinDeployTurret") { elinModes[std::string(id)] = 'D'; return; }
+        if (id == "Arc_Spell_ElinGolemSelfDestruct") { elinModes[std::string(id)] = 'X'; return; }
+        if (id == "Arc_Spell_ElinGolemOverdrive" || id == "Arc_Spell_ElinReinforceGolem" ||
+            id == "Arc_Spell_ElinTransferConsciousness") { elinModes[std::string(id)] = 'O'; return; }
+        static const std::unordered_map<std::string, char> codes{
+            {"bolt",'B'}, {"field",'F'}, {"beam",'E'}, {"breath",'H'}, {"bloom",'L'},
+            {"cloak",'C'}, {"ward",'W'}, {"repair",'R'}, {"summon",'S'}, {"drone",'S'}};
+        if (auto it = codes.find(std::string(mode)); it != codes.end())
+            elinModes[std::string(id)] = it->second;
+    }
+
+    static char DeliveryMode(const SpellDB::FormSpec& profile, const std::vector<std::string>& parts)
+    {
+        if (parts.empty()) return '-';
+        if (parts.front() == "Elin") {
+            const auto it = elinModes.find(profile.spellEditorID);
+            return it == elinModes.end() ? '-' : it->second;
+        }
+        // Each code describes a pair of controls understood by the handler.
+        static const std::unordered_map<std::string,char> controls{
+            {"Horology",'Z'}, {"SteamCone",'Z'}, {"Ratchet",'Z'}, {"Cograil",'Z'}, {"PilotSeal",'Z'}, {"CryoCrust",'Z'}, {"GravTether",'Z'}, {"Umbra",'Z'}, {"StarSpike",'Z'}, {"Prism",'Z'}, {"Stake",'Z'}, {"Glyph",'Z'}, {"WatchRune",'Z'}, {"BreachMark",'Z'}, {"TacticsDash",'Z'}, {"TracerNet",'Z'}, {"Lattice",'Z'},
+            {"HostOfChains",'Z'}, {"AngelSeraph",'Z'}, {"AngelCherub",'Z'}, {"AngelOphanim",'Z'},
+            {"Calm",'Z'}, {"Frenzy",'Z'}, {"CatchProjectile",'Z'}, {"DimRift",'Z'},
+            {"Extract",'Z'}, {"Regrow",'Z'}, {"BurgeoningGrowth",'Z'},
+            {"Dash",'K'}, {"Liquid",'J'}, {"Host",'N'}, {"Amalgam",'M'},
+            {"Air",'V'}, {"CellG",'V'}, {"Spirally",'G'}, {"Cloak",'C'}
+        };
+        if (const auto it = controls.find(parts.front()); it != controls.end()) return it->second;
+        if (parts.front() == "Repair") return 'R';
+        if (parts.front() == "Ward") return 'W';
+        if (parts.front() == "Hydro") return 'Y';
+        if (parts.front() == "Bloom") return 'L';
+        if (parts.front() == "Lane") return 'A';
+        if (parts.size() != 1) return '-';
+        if (parts.front() == "Portal") return 'P';
+        if (parts.front() == "Imbue") return 'I';
+        if (parts.front() == "SlowTime") return 'T';
+        if (parts.front() == "Field") return 'F';
+        return '-';
+    }
+
+    // Scratch shapes use a fixed dispatch keyword and their own base cost.
+    // No FormSpec, rune or static spell supplies behavior or pricing.
+    struct Shape {
+        int cost;
+        char tuning;
+        const char* keyword;
+    };
+    // Keep the eight original wire IDs readable. Named entries distinguish
+    // dispatchers that share the same tuning controls (e.g. Prism and Glyph).
+    static const std::unordered_map<std::string, Shape> shapes{
+        {"B",{18,'B',"Elin"}}, {"E",{18,'E',"Elin"}}, {"H",{25,'H',"Elin"}},
+        {"F",{19,'F',"Field"}}, {"L",{18,'L',"Bloom"}}, {"C",{22,'C',"Cloak"}},
+        {"W",{21,'W',"Ward"}}, {"R",{13,'R',"Repair"}},
+        {"Horology",{16,'Z',"Horology"}},
+        {"SteamCone",{14,'Z',"SteamCone"}},
+        {"Ratchet",{16,'Z',"Ratchet"}},
+        {"Cograil",{14,'Z',"Cograil"}},
+        {"PilotSeal",{14,'Z',"PilotSeal"}},
+        {"CryoCrust",{14,'Z',"CryoCrust"}},
+        {"GravTether",{16,'Z',"GravTether"}},
+        {"Umbra",{14,'Z',"Umbra"}},
+        {"StarSpike",{16,'Z',"StarSpike"}},
+        {"Prism",{16,'Z',"Prism"}},
+        {"Stake",{18,'Z',"Stake"}},
+        {"Glyph",{18,'Z',"Glyph"}},
+        {"WatchRune",{18,'Z',"WatchRune"}},
+        {"BreachMark",{12,'Z',"BreachMark"}},
+        {"TacticsDash",{12,'Z',"TacticsDash"}},
+        {"TracerNet",{10,'Z',"TracerNet"}},
+        {"Lattice",{14,'Z',"Lattice"}},
+        {"Lane",{20,'A',"Lane"}},
+        {"SlowTime",{24,'T',"SlowTime"}},
+        {"AngelSeraph",{44,'Z',"AngelSeraph"}},
+        {"AngelCherub",{40,'Z',"AngelCherub"}},
+        {"AngelOphanim",{46,'Z',"AngelOphanim"}},
+        {"Frenzy",{18,'Z',"Frenzy"}},
+        {"Calm",{16,'Z',"Calm"}},
+        {"Liquid",{20,'J',"Liquid"}},
+        {"Imbue",{16,'I',"Imbue"}},
+        {"Dash",{20,'K',"Dash"}},
+        {"Host",{28,'N',"Host"}},
+        {"Extract",{16,'Z',"Extract"}},
+        {"Regrow",{18,'Z',"Regrow"}},
+        {"Amalgam",{28,'M',"Amalgam"}},
+        {"Spirally",{14,'G',"Spirally"}},
+        {"HostOfChains",{22,'Z',"HostOfChains"}},
+        {"CatchProjectile",{14,'Z',"CatchProjectile"}},
+        {"DimRift",{28,'Z',"DimRift"}},
+        {"BurgeoningGrowth",{18,'Z',"BurgeoningGrowth"}},
+    };
+
     std::string Catalog()
     {
         json rows = json::array();
+        std::string modes;
         for (const auto& form : Config::Get().Forms()) {
             const auto* spec = Lookup(form);
             if (!spec || spec->effects.empty()) continue;
@@ -57,10 +193,18 @@ namespace ARC::SpellCraft
             std::vector<std::string> parts;
             for (const auto& key : spec->keywords)
                 if (key.starts_with("Arc_Behavior_")) parts.push_back(key.substr(13));
+            modes += DeliveryMode(*spec, parts);
             rows.push_back({ spec->rune, form.displayName, form.school, form.essenceCost, effects, form.material, parts });
         }
         // One capability table per catalog, shared with the recipe validator.
-        if (!rows.empty()) rows[0].push_back({handlers, coreCost, switchCost});
+        if (!rows.empty()) {
+            json costs = json::object(), tuning = json::object();
+            for (const auto& [id, shape] : shapes) {
+                costs[id] = shape.cost;
+                tuning[id] = std::string(1, shape.tuning);
+            }
+            rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning});
+        }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
             if (rows.dump(-1, ' ', true).size() > 128 * 1024) rows[0].erase(8);
@@ -226,6 +370,97 @@ namespace ARC::SpellCraft
             const float speed = result.speed / 100.0f;
             result.cost += 5 + t.fill * (.10f + .12f * speed * speed) + t.spillRadius * 2.0f +
                 (result.count - 1) * 2.0f + result.bounces + result.seeking * .04f;
+        }
+        // A profile selects only the authored dispatch pattern. Effects, material,
+        // school and trigger still come from the scratch recipe. Reject stale
+        // signatures instead of silently changing a saved spell on DB updates.
+        char tuningMode = '-';
+        if (options.contains("shape")) {
+            const auto shape = options.at("shape").get<std::string>();
+            const auto entry = shapes.find(shape);
+            if (entry == shapes.end() || !options.contains("tune") ||
+                options.contains("pattern") || options.contains("behavior") ||
+                options.contains("cargo") || options.contains("flight") || options.contains("traits") ||
+                result.spec.delivery != "touch" || result.count != 1 || result.bounces ||
+                result.seeking || result.speed != 100 || result.scale != 100) return {};
+            const auto& def = entry->second;
+            tuningMode = def.tuning;
+            result.spec.keywords.emplace_back(std::string("Arc_Behavior_") + def.keyword);
+            result.cost += static_cast<float>(def.cost);
+            if (tuningMode == 'B' || tuningMode == 'E' || tuningMode == 'H') {
+                if (result.material.empty()) return {};
+                result.traits.shapeMaterial = result.material;
+            }
+        }
+        if (options.contains("pattern")) {
+            const auto& pattern = options.at("pattern");
+            if (!pattern.is_array() || (pattern.size() != 2 && pattern.size() != 3) || !pattern[0].is_string() ||
+                options.contains("behavior") || options.contains("cargo") || options.contains("flight") ||
+                result.spec.delivery != "touch" || result.traits.volley > 1 ||
+                result.traits.blastRadius || result.traits.containment ||
+                result.traits.rangePercent != 100) return {};
+            const auto rune = pattern[0].get<std::string>();
+            const auto* profile = SpellDB::Form(rune);
+            if (!profile || profile->rune != rune || profile->effects.empty()) return {};
+            const auto row = std::ranges::find(forms, profile->spellEditorID, &FormDef::spellEditorID);
+            if (row == forms.end() || Lookup(*row) != profile) return {};
+            std::vector<std::string> parts;
+            for (const auto& key : profile->keywords) {
+                if (!key.starts_with("Arc_Behavior_")) continue;
+                parts.push_back(key.substr(13));
+                result.spec.keywords.push_back(key);
+            }
+            if (parts.empty() || parts == std::vector<std::string>{"Self"} || pattern[1] != json(parts)) return {};
+            // Optional third element lists differences from the authored flags.
+            // Removing an included flag never discounts the base profile.
+            if (pattern.size() == 3) {
+                const auto allowed = switches.find(parts == std::vector<std::string>{"SlowTime","Pull"} ?
+                    "SlowTime+Pull" : parts.front());
+                const auto& changes = pattern[2];
+                if (allowed == switches.end() || !changes.is_array() || changes.empty() ||
+                    changes.size() > allowed->second.size()) return {};
+                std::size_t next = 0;
+                for (const auto& flag : allowed->second) {
+                    if (next == changes.size() || changes[next] != flag) continue;
+                    ++next;
+                    auto key = "Arc_Behavior_" + flag;
+                    auto& keywords = result.spec.keywords;
+                    if (std::erase(keywords, key)) continue;
+                    if (!std::ranges::any_of(forms, [&](const auto& form) {
+                        const auto* spec = Lookup(form);
+                        return spec && std::ranges::find(spec->keywords, key) != spec->keywords.end();
+                    })) return {};
+                    keywords.push_back(key);
+                    result.cost += switchCost;
+                }
+                if (next != changes.size()) return {};
+            }
+            result.spec.behaviorRune = rune;
+            const float points = static_cast<float>(coreCost + (parts.size() - 1) * switchCost);
+            result.cost += std::max(points, static_cast<float>(row->essenceCost));
+            tuningMode = DeliveryMode(*profile, parts);
+        }
+        if (options.contains("tune")) {
+            const auto mode = tuningMode;
+            const auto& values = options.at("tune");
+            if (mode == '-' || !values.is_array() || values.size() != (mode == 'B' ? 6u : 3u) ||
+                values[0] != std::string(1, mode) || !Integer(values[1], 50, mode == 'V' ? 100 : 150) ||
+                !Integer(values[2], 50, 150)) return {};
+            auto& tune = result.traits.tuning;
+            tune.mode = mode;
+            tune.extent = values[1].get<int>() * .01f;
+            tune.secondary = values[2].get<int>() * .01f;
+            // A wider area or faster bolt scales quadratically. Reductions
+            // never subsidize an upgrade or discount the authored profile.
+            const float extent = std::max(1.f, tune.extent);
+            result.cost *= extent * extent * std::max(1.f, tune.secondary);
+            if (mode == 'B') {
+                if (!Integer(values[3],0,2) || !Integer(values[4],0,2) || !Integer(values[5],0,3)) return {};
+                tune.homing = values[3].get<int>();
+                tune.burst = values[4].get<int>();
+                tune.pierce = values[5].get<int>();
+                result.cost *= 1.f + .25f * (tune.pierce + (tune.homing == 2) + (tune.burst == 2));
+            }
         }
         // A single dispatch handler, plus independent switches read by that handler.
         // Never accept arbitrary keyword IDs or borrow a donor spell.

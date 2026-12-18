@@ -287,3 +287,54 @@ body { margin: 0; font-family: var(--osf-font-sans); color: var(--osf-text-body)
 .key-conflicts { display: flex; align-items: center; gap: var(--osf-space-3); flex-wrap: wrap; margin-top: var(--osf-space-2); }
 .key-conflicts-list { display: flex; gap: var(--osf-space-2); flex-wrap: wrap; }
 .key-conflict.is-shared { border-style: dashed; }
+
+/* SpellDB workbench */
+.board { max-width: 1460px; padding: 22px 32px; }
+#gridMode { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 39%); gap: 24px; margin-top: 14px; }
+#gridMode .board-column, #gridMode .palette {
+  box-sizing: border-box; min-width: 0; padding: 16px; border-radius: 12px;
+  background: rgba(11,14,26,.94); border: 1px solid #383d52; color: #e4e9f6;
+}
+#gridMode .board-column { background: radial-gradient(ellipse at 50% 42%, #282239, #101421 72%); }
+#gridMode .palette { gap: 12px; max-height: calc(100vh - 146px); overflow: auto; }
+#gridMode .stage { min-height: 0; width: min(100%, 78vh); margin: auto; }
+#gridMode .stage svg { width: 100%; }
+.craft-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.craft-row > * { min-width: 0; }
+.craft-row input, .craft-row select, .craft-row button, .recipe-list button {
+  box-sizing: border-box; color: #e1e7f5; font: 500 14px/1.25 "Segoe UI", sans-serif;
+  padding: 8px 11px; border-radius: 6px; border: 1px solid #46516a; background: #20283b;
+}
+.craft-row input { flex: 1; background: #0b101d; }
+.craft-row select { max-width: 46%; }
+.craft-row button, .recipe-list button { cursor: pointer; }
+.craft-row button:hover, .recipe-list button:hover { border-color: #ad9dff; background: #312e52; }
+#designer { display: grid; gap: 10px; }
+.craft-kicker, #equippedName { font: 600 14px "Segoe UI",sans-serif; color: #ffbc78; letter-spacing: .05em; }
+.recipe-list { height: clamp(120px, 20vh, 205px); overflow-y: auto; }
+.recipe-list .preset { width: 100%; display: grid; text-align: left; grid-template-columns: 1fr auto;
+  margin-bottom: 3px; background: #181e2e; border-color: transparent; }
+.preset small { color: #acbed1; grid-column: 1; }
+.preset span { color: #80ddce; grid-area: 1/2/3/3; align-self: center; }
+.preset[aria-pressed=true] { background: #322847; border-color: #ab8bff; }
+#layers { display: grid; gap: 7px; }
+.spell-layer { padding: 8px 12px; background: #191f2d; border-left: 3px solid #585c77; }
+.spell-layer.selected { border-color: #ffaf60; }
+.spell-layer button { padding: 2px 0; border: 0; background: transparent; color: #ccbaff; }
+.spell-layer label { flex: 1; font-size: 13px; color: #cbd3e2; }
+.spell-layer input { margin: 0; display: block; width: 100%; padding: 0; accent-color: #b49aff; }
+#essencePreview, .effect-values { color: #80ddce; font: 13px/1.6 Consolas,monospace; }
+#craftApply { color: #15101b; background: #ffb365; border-color: #ffbe84; font-weight: 700; }
+#gridMode button:disabled { opacity: .48; cursor: default; }
+#craftStatus, #summary { color: #c0cbe0; font-size: 14px; line-height: 1.4; }
+#boardFoot { border-top: 1px solid #363d56; padding-top: 10px; }
+#boardFoot button { flex-shrink: 0; }
+#gridMode .dock-hex { overflow-wrap: anywhere; }
+@media(max-width: 900px) { #gridMode { grid-template-columns: 1fr; } #gridMode .palette { max-height: none; } }
+#designer.custom > :nth-child(2), #designer.custom > :nth-child(3), #designer.custom #layers,
+#designer.custom #presets, #designer.custom #essencePreview, #designer:not(.custom) #balance { display:none; }
+.component { gap: 8px; align-items: flex-end; margin-bottom: 9px; }
+.component label { flex: 1; font: 12px/1.5 "Segoe UI", sans-serif; color: #bdcbe0; }
+.component label:has(select) { flex: 1.5; }
+.component input, .component select { display:block; width:100%; max-width:none; padding:6px; margin-top:2px; }
+#balance { background:#172e34; border-left:3px solid #81ddce; padding:10px; color:#99f2dc; font:14px Consolas,monospace; }

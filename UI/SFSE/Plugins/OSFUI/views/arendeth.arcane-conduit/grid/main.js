@@ -8,7 +8,7 @@ const SCALE = 52;
 const NS = "http://www.w3.org/2000/svg";
 const TYPES = { empty: 0, form: 1, element: 2, modifier: 3, trigger: 4, seal: 5 };
 const TABS = [
-  { id: "form", label: "Spell", type: TYPES.form },
+  { id: "form", label: "Craft", type: TYPES.form },
   { id: "modifier", label: "Mod", type: TYPES.modifier },
   { id: "trigger", label: "Trigger", type: TYPES.trigger },
   { id: "element", label: "Element", type: TYPES.element },
@@ -255,6 +255,13 @@ const SOCKET_TABS = TABS.filter((t) => t.id !== "form");
 let picker = null; // { x, y, tab, filter }
 
 function openPicker(x, y) {
+  if (isRoot(x, y) && designer.ready()) {
+    tab = "form";
+    closePicker();
+    render();
+    document.getElementById("presetQuery").focus();
+    return;
+  }
   const cell = cells[idx(x, y)];
   let pickTab = "form";
   if (!isRoot(x, y)) {
@@ -297,6 +304,7 @@ function closePicker() {
 function choose(type, index) {
   if (!picker) return;
   const { x, y } = picker;
+  if (type === TYPES.form) designer.clearCurrent();
   if (picker.relay) setRelay(picker.relay, type, index);
   else setCell(x, y, type, index);
   pick = { type, index };
@@ -527,7 +535,7 @@ function showOtherGrid() {
 function summary(live) {
   const root = cells[idx(ROOT.x, ROOT.y)];
   if (root.type !== TYPES.form) return "Dock a spell on the north edge.";
-  const parts = [nameOf(TYPES.form, root.index) || "Spell"];
+  const parts = [designer.equipped() || nameOf(TYPES.form, root.index) || "Spell"];
   for (const i of live) {
     const x = i % SIZE;
     const y = (i / SIZE) | 0;
@@ -563,6 +571,11 @@ function renderTabs() {
 }
 
 function renderPalette() {
+  const designing = tab === "form" && designer.ready();
+  document.getElementById("designer").hidden = !designing;
+  document.getElementById("palette").hidden = designing;
+  document.getElementById("hint").hidden = designing;
+  if (designing) return;
   const box = document.getElementById("palette");
   box.textContent = "";
   const list = catalog[tab] || [];
@@ -575,6 +588,7 @@ function renderPalette() {
     b.addEventListener("click", () => {
       pick = { type: TABS.find((t) => t.id === tab).type, index: i };
       if (tab === "form") {
+        designer.clearCurrent();
         setCell(ROOT.x, ROOT.y, TYPES.form, i);
       }
       render();
@@ -841,8 +855,10 @@ function renderBoard() {
   const rootCell = cells[idx(ROOT.x, ROOT.y)];
   const activeIndex = rootCell.type === TYPES.form ? rootCell.index : 0;
   const sockets = socketCount(live);
+  const title = designer.equipped() || (rootCell.type === TYPES.form ? forms[activeIndex] : "") || "No spell";
+  document.getElementById("equippedName").textContent = "Grid " + (shown() + 1) + "   /   " + title;
   const rootPx = pixel(ROOT.x, ROOT.y);
-  paintDock(docks, L, rootPx.x, rootPx.y, rootCell.type === TYPES.form ? (forms[activeIndex] || "Spell") : "No spell", true, sockets, (ev) => {
+  paintDock(docks, L, rootPx.x, rootPx.y, title, true, sockets, (ev) => {
     ev.stopPropagation();
     openPicker(ROOT.x, ROOT.y);
   });
@@ -919,11 +935,12 @@ function render() {
 
 document.getElementById("clear").addEventListener("click", () => {
   const keep = cells[idx(ROOT.x, ROOT.y)];
+  relays.clear();
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
       if (isRoot(x, y)) continue;
       if (!onBoard(x, y)) continue;
-      setCell(x, y, 0, -1);
+      cells[idx(x,y)] = {type:0, index:-1};
     }
   }
   if (keep.type !== TYPES.form) setCell(ROOT.x, ROOT.y, TYPES.form, 0);
@@ -938,12 +955,13 @@ document.addEventListener("click", (ev) => {
 });
 
 document.addEventListener("keydown", (ev) => {
+  if (document.getElementById("gridMode").hidden) return;
   if (ev.key === "Escape" && picker) {
     ev.preventDefault();
     closePicker();
     return;
   }
-  const typing = ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA");
+  const typing = ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA" || ev.target.tagName === "SELECT");
   if (!typing && (ev.key === "e" || ev.key === "E")) {
     ev.preventDefault();
     showOtherGrid();
@@ -983,6 +1001,856 @@ function hydrateCells(values) {
   hydrating = false;
   render();
 }
+
+// The form editor works in stable SpellDB rune ids. Only the DLL owns the form pool.
+const designer = (() => {
+  const el = id => document.getElementById(id);
+  const records = new Map();
+  let equipped = "";
+  let draft = [];
+  let target = 0;
+  const status = message => { el("craftStatus").textContent = message; };
+  const effectName = id => id.replace(/^Arc_MGEF_/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+  const pretty = value => String(Math.round(value * 100) / 100);
+
+  let custom = null;
+  let shapeCosts = {}, shapeModes = {};
+  let library = null;
+  let cores = {}, coreCost = 0, switchCost = 0, patternVersion = 0, profileFlags = {};
+  const patterns = new Map();
+  function indexPatterns() {
+    patterns.clear();
+    if (patternVersion !== 1) return;
+    for (const [id, {parts}] of records) {
+      if (!parts.length || (parts.length === 1 && parts[0] === "Self")) continue;
+      const key = JSON.stringify(parts);
+      if (!patterns.has(key)) patterns.set(key, []);
+      patterns.get(key).push(id);
+    }
+    for (const ids of patterns.values())
+      ids.sort((a,b) => records.get(a).name.localeCompare(records.get(b).name));
+  }
+  function selectPattern(id) {
+    const row = records.get(id);
+    if (!row || !patterns.get(JSON.stringify(row.parts))?.includes(id)) return false;
+    // Preserve switches across variants of the same pattern.
+    delete custom.shape;
+    const prior = custom.pattern;
+    if (custom.tune && custom.tune[0] !== row.mode) delete custom.tune;
+    custom.pattern = [id, [...row.parts]];
+    if (prior?.[2] && JSON.stringify(prior[1]) === JSON.stringify(row.parts))
+      custom.pattern.push([...prior[2]]);
+    delete custom.behavior;
+    return true;
+  }
+  function availableFlags(parts) {
+    return profileFlags[parts.join("+")] || profileFlags[parts[0]] || [];
+  }
+  function flagOn(pattern, flag) {
+    return pattern[1].includes(flag) !== !!pattern[2]?.includes(flag);
+  }
+  function setFlag(pattern, flag, on) {
+    const changed = new Set(pattern[2] || []);
+    if (on !== pattern[1].includes(flag)) changed.add(flag);
+    else changed.delete(flag);
+    const ordered = availableFlags(pattern[1]).filter(k => changed.has(k));
+    if (ordered.length) pattern[2] = ordered;
+    else pattern.length = 2;
+  }
+  const deliveryControls = {
+    B:["Bolt","Speed","Lifetime"], F:["Field","Radius","Duration"],
+    E:["Beam","Reach","Width"], H:["Breath","Reach","Cone angle"],
+    L:["Bloom","Radius","Speed"], C:["Cloak","Radius","Duration"],
+    W:["Ward","Absorption","Window"], R:["Repair","Radius","Duration"],
+    S:["Summon","Leash","Lifetime"], Y:["Hydro","Radius","Soak"],
+    A:["Lane","Radius","Duration"], P:["Portal","Radius","Duration"],
+    T:["Slow time","Radius","Duration"], I:["Imbue","Hit rate","Duration"],
+    Z:["Area","Radius","Duration"], K:["Boost","Wake radius","Duration"],
+    J:["Liquid","Speed","Impact radius"], N:["Colony","Contact radius","Pursuit"],
+    M:["Amalgam","Gather radius","Forge strength"], V:["Environment","Effect strength","Duration"],
+    G:["Spiral","Speed","Lifetime"], D:["Turret","Range","Hull"],
+    O:["Construct order","Selection radius","Duration"], X:["Detonation","Radius","Damage"]
+  };
+  const defaultTuning = mode => mode === "B" ? [mode,100,100,0,0,0] : [mode,100,100];
+  // Editor-session clipboard. Recipes store actual values, never a link to
+  // the copied profile. Match by parameter name even when its position differs.
+  let copiedTuning = null;
+  function transferTuning(source, mode, current) {
+    const from = deliveryControls[source?.[0]], to = deliveryControls[mode];
+    if (!from || !to) return null;
+    if (source[0] === mode) return {values:[...source], names:[to[0] + " tuning"]};
+    const values = current?.[0] === mode ? [...current] : defaultTuning(mode);
+    const names = [];
+    for (const index of [1,2]) {
+      const slot = from.indexOf(to[index], 1);
+      if (slot < 1) continue;
+      values[index] = source[slot];
+      names.push(to[index]);
+    }
+    return names.length ? {values,names} : null;
+  }
+  function tuningFactor(t) {
+    if (!t) return 1;
+    const [mode,x,y,homing,burst,pierce] = t;
+    return Math.max(1,x/100) ** 2 * Math.max(1,y/100) *
+      (mode === "B" ? 1 + .25 * (pierce + Number(homing === 2) + Number(burst === 2)) : 1);
+  }
+  const partName = key => key.replace(/([a-z])([A-Z])/g, "$1 $2");
+  const shapeMode = id => shapeModes[id] || id;
+  const shapeName = id => id.length === 1 ? deliveryControls[id][0] : partName(id);
+  function selectShape(id) {
+    const mode = shapeMode(id);
+    if (!Object.hasOwn(shapeCosts, id) || !deliveryControls[mode]) return false;
+    const tuned = transferTuning(custom.tune, mode);
+    delete custom.pattern;
+    delete custom.behavior;
+    delete custom.traits;
+    custom.mod = [1,0,0,100,100];
+    custom.shape = id;
+    custom.tune = tuned?.values || defaultTuning(mode);
+    return true;
+  }
+  const behaviorCost = () => custom.shape ? (shapeCosts[custom.shape] || 0) : custom.pattern ?
+    Math.max(records.get(custom.pattern[0])?.cost || 0, coreCost + (custom.pattern[1].length - 1) * switchCost) +
+      (custom.pattern[2] || []).filter(k => !custom.pattern[1].includes(k)).length * switchCost :
+    custom.behavior ? coreCost + (custom.behavior.length - 1) * switchCost : 0;
+  const events = ["None", "Impact", "Kill", "Take damage", "Delay", "Periodic", "Low essence", "Cast",
+    "Distance", "Tension", "Speed", "Construct breaks", "Held mass", "Potential", "Low durability"];
+  const routes = {touch:"Conduit bolt", actor:"Target actor", self:"Self"};
+  const timedOnly = new Set();
+  const validEffect = ([id,m,t]) => t >= 0 && t <= 60 &&
+    ((m >= .01 && m <= 200) || (m === 0 && t > 0 && timedOnly.has(id)));
+  const components = () => [...new Set([...records.values()].flatMap(r => r.effects.map(e => e[0])))].sort();
+  const distinct = key => [...new Set([...records.values()].map(r => r[key]).filter(Boolean))].sort();
+
+  function control(host, title, value, options, change) {
+    const label = document.createElement("label");
+    label.textContent = title;
+    const select = document.createElement("select");
+    for (const [key, name] of options) select.add(new Option(name, key));
+    select.value = String(value);
+    select.onchange = () => { change(select.value); drawCustom(); };
+    label.appendChild(select);
+    host.appendChild(label);
+  }
+
+  function number(host, title, tuple, index, min, max, fractional = false, update = () => {}) {
+    const label = document.createElement("label");
+    label.textContent = title;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = min;
+    input.max = max;
+    input.step = fractional ? "any" : 1;
+    input.value = tuple[index];
+    const set = () => {
+      if (input.value === "" || !Number.isFinite(Number(input.value))) return;
+      const entered = Number(input.value);
+      const value = fractional ? entered : Math.round(entered);
+      tuple[index] = Math.max(min, Math.min(max, value));
+      update();
+      priceCustom();
+    };
+    input.oninput = set;
+    input.onchange = () => {
+      set();
+      input.value = tuple[index];
+    };
+    label.appendChild(input);
+    host.appendChild(label);
+  }
+
+  function line(parent) {
+    const row = document.createElement("div");
+    row.className = "craft-row component";
+    parent.appendChild(row);
+    return row;
+  }
+
+  function effectRow(parent, effects, index, label, minimum = 0) {
+    const effect = effects[index];
+    const row = line(parent);
+    control(row, label + " " + (index + 1), effect[0],
+      components().map(id => [id, effectName(id)]), id => {
+        if (!effect[1] && !timedOnly.has(id)) effect[1] = 1;
+        effect[0] = id;
+      });
+    const details = document.createElement("span");
+    const updateCost = () => {
+      details.textContent = pretty(effectCost(effect)) + " base essence";
+    };
+    if (effect[1] === 0) {
+      const toggle = document.createElement("button");
+      toggle.textContent = "Duration only • Add magnitude";
+      toggle.onclick = () => { effect[1] = 1; drawCustom(); };
+      row.appendChild(toggle);
+    } else number(row, "Magnitude", effect, 1, 0.01, 200, true, updateCost);
+    number(row, "Duration (s)", effect, 2, effect[1] === 0 ? 1 : 0, 60, false, updateCost);
+    updateCost();
+    row.appendChild(details);
+    const variants = new Map();
+    for (const record of records.values()) {
+      for (const [id, mag, seconds] of record.effects) {
+        if (id !== effect[0] || !validEffect([id,mag,seconds])) continue;
+        const key = JSON.stringify([mag, seconds]);
+        if (!variants.has(key)) variants.set(key, record.name);
+      }
+    }
+    if (variants.size) {
+      const choices = [...variants].map(([key, name]) => {
+        const [mag, seconds] = JSON.parse(key);
+        return [key, mag + " / " + (seconds ? seconds + " s" : "instant") + " (" + name + ")"];
+      });
+      control(row, "Copy effect values", "", [["", "Choose spell values"], ...choices], key => {
+        if (key) [effect[1], effect[2]] = JSON.parse(key);
+      });
+    }
+    const instant = document.createElement("button");
+    instant.textContent = "Make instant";
+    instant.title = "Set duration to zero";
+    instant.onclick = () => { effect[2] = 0; drawCustom(); };
+    if (effect[1] > 0) {
+      row.appendChild(instant);
+      if (timedOnly.has(effect[0])) {
+        const zero = document.createElement("button");
+        zero.textContent = "Duration only";
+        zero.onclick = () => { effect[1] = 0; effect[2] ||= 1; drawCustom(); };
+        row.appendChild(zero);
+      }
+    }
+    if (effects.length > minimum) {
+      const remove = document.createElement("button");
+      remove.textContent = "x";
+      remove.title = "Remove " + label.toLowerCase();
+      remove.onclick = () => { effects.splice(index, 1); drawCustom(); };
+      row.appendChild(remove);
+    }
+  }
+
+  function customRecipe() {
+    const name = el("spellName").value.trim() || "Custom spell";
+    const payload = custom.payload?.length === 1 ? custom.payload[0] : custom.payload;
+    return JSON.stringify([name, [], { ...custom, payload }]);
+  }
+
+  function customRecipeError(recipe) {
+    if (custom.pattern && !patterns.get(JSON.stringify(custom.pattern[1]))?.includes(custom.pattern[0]))
+      return "The saved behavior profile has changed or is unavailable. Choose a new behavior.";
+    if (custom.shape && (!Object.hasOwn(shapeCosts,custom.shape) || !custom.tune || custom.pattern || custom.behavior))
+      return "This standalone delivery is unavailable. Choose a behavior again.";
+    if (custom.tune && custom.tune[0] !== (custom.shape ? shapeMode(custom.shape) : records.get(custom.pattern?.[0])?.mode))
+      return "This delivery mode has changed. Reset tuning before applying.";
+    if (custom.pattern?.[2]) {
+      const changes = custom.pattern[2];
+      const allowed = availableFlags(custom.pattern[1]);
+      if (!changes.length || JSON.stringify(changes) !== JSON.stringify(allowed.filter(k => changes.includes(k))))
+        return "A behavior switch is unavailable. Reset the behavior to continue.";
+    }
+    if (custom.record && (!library || !Object.hasOwn(library.projectiles,custom.record[0]) ||
+        (custom.record[4] && !Object.hasOwn(library.explosions,custom.record[4])) ||
+        (custom.record[7] && !Object.hasOwn(library.projectiles,custom.record[7]))))
+      return "This recipe requires a missing component.";
+    if (custom.flight) {
+      const [spread,,redirects] = custom.flight;
+      if (redirects && (custom.traits?.blast || custom.traits?.containment))
+        return "Ricochets require direct impact and zero material charge.";
+      if (spread !== 100 && custom.mod[0] * (custom.traits?.volley || 1) === 1)
+        return "Spread needs multiple bolts or Volleyfire. Use 100% for one bolt.";
+    }
+    const encoder = new TextEncoder();
+    const name = el("spellName").value.trim();
+    if (/[\x00-\x1f]/.test(name) || encoder.encode(name).length > 96) {
+      return "Use a shorter spell name without control characters.";
+    }
+    return encoder.encode(recipe).length > 768 ? "This recipe is too large. Shorten the name or remove an effect." : "";
+  }
+
+  const defaultTraits = () => ({ range: 100, hitscan: 0, containment: 0, blast: null });
+
+  const effectCost = effect => (4 + effect[1] * .4) * (1 + effect[2] * .15);
+
+  function priceCustom() {
+    const [count, bounce, seek, speed, size] = custom.mod;
+    const load = (count - 1) * .75 + bounce * .35 + seek * .005 +
+      Math.max(0, speed - 100) * .002 + Math.max(0, size - 100) * .001;
+    const effects = custom.effects.reduce((sum, e) => sum + effectCost(e), 0);
+    const traits = custom.traits || defaultTraits();
+    const blast = traits.blast ? 6 + traits.blast[0] * 3 + traits.blast[1] * 4 : 0;
+    let delivery = traits.hitscan
+      ? 7 * effects + 55 + 1.5 * traits.hitscan
+      : effects * load + .12 * Math.max(0, traits.range - 100) + .2 * traits.containment + 4 * ((traits.volley || 1) - 1);
+    if (custom.flight) {
+      const [spread, spiral, redirects] = custom.flight;
+      delivery += .04 * Math.abs(100 - spread) + .08 * spiral + redirects * (4 + .65 * (effects + delivery + blast));
+    }
+    if (custom.record) {
+      const [,speed,reach,gravity,impact,count,angle,,radius,damage] = custom.record;
+      const projectile = 5 + speed * .2 + reach * .15 + Math.abs(100-gravity) * .03;
+      const explosion = (impact ? 4 : 0) + count*2 + angle*.02 + damage*(.08+.015*radius);
+      delivery += projectile + explosion;
+      el("nativePoints").textContent = "Effects " + pretty(effects) + " | Projectile " + pretty(projectile) +
+        " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
+    }
+    let cost = (effects + blast + delivery + behaviorCost()) * tuningFactor(custom.tune);
+    let capacity = 0;
+    let heat = 1 + load * .3;
+    if (custom.when) {
+      const follow = custom.payload.reduce((sum, effect) => sum + effectCost(effect), 0);
+      const repeats = custom.when[2];
+      cost += follow * repeats * 1.15;
+      capacity = 40 + 20 * repeats + Math.ceil(follow * .5);
+      heat += repeats * .1;
+    }
+    el("balance").textContent = pretty(cost) + " essence   ·   " + capacity + " capacity   ·   ×" + pretty(heat) + " heat";
+    if (custom.traits) el("traitPoints").textContent =
+      "Effect points " + pretty(effects) + " | Delivery " + pretty(delivery) +
+      " | Explosion " + pretty(blast) + (custom.when ? " | Trigger " + pretty(cost - effects - delivery - blast) : "");
+    if (!traits.hitscan && (traits.volley || 1) > 1) {
+      const multiplier = traits.volley;
+      const magnitude = Math.floor(20 / multiplier) * 5;
+      el("traitPoints").textContent += " | " + count * multiplier + " shards at " + magnitude +
+        "% strength each, " + Math.round(100 / Math.cbrt(multiplier)) + "% size, " +
+        Math.round(100 / Math.sqrt(multiplier)) + "% blast radius";
+    }
+    const error = customRecipeError(customRecipe());
+    if (custom.flight && custom.traits && error) el("traitPoints").textContent += " | " + error;
+    el("craftApply").disabled = !!error || !custom.effects.length || !osfui.available();
+    el("craftApply").title = error;
+  }
+
+  function drawCustom() {
+    el("designer").classList.toggle("custom", !!custom);
+    const host = el("components");
+    host.hidden = !custom;
+    if (!custom) return;
+    host.textContent = "";
+    const base = line(host);
+    const route = custom.traits?.hitscan ? "hitscan" : custom.delivery;
+    const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
+    if (library) routeChoices.push(["aimed","Custom projectile record"]);
+    control(base, "Delivery", route, routeChoices, v => {
+      if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
+      else delete custom.record;
+      custom.delivery = v === "hitscan" ? "actor" : v;
+      if (v !== "touch") { delete custom.shape; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
+      if (v === "hitscan") {
+        custom.traits ||= defaultTraits();
+        custom.traits.hitscan = custom.traits.hitscan || 25;
+        custom.traits.range = 100;
+        custom.traits.containment = 0;
+        if (custom.traits.volley) custom.traits.volley = 1;
+      } else if (custom.traits) {
+        custom.traits.hitscan = 0;
+        if (v !== "touch") delete custom.traits;
+      }
+    });
+    for (const key of ["school", "material"]) {
+      control(base, key === "school" ? "School" : "Material", custom[key],
+        distinct(key).map(v => [v,v]), v => { custom[key] = v; });
+    }
+    if (route === "aimed" && custom.record) {
+      if (!library) {
+        status("Component catalog unavailable. Reopen after restoring components.json.");
+        el("craftApply").disabled = true;
+        return;
+      }
+      const r = custom.record, body = line(host), impact = line(host);
+      control(body, "Projectile", r[0], Object.entries(library.projectiles), v => { r[0] = v; });
+      number(body,"Speed (m/s)",r,1,5,75);
+      number(body,"Range (m)",r,2,5,60);
+      number(body,"Gravity %",r,3,0,200);
+      control(impact, "Explosion", r[4], [["","None"],...Object.entries(library.explosions)], v => {
+        if (v && !r[4]) { r[8]=3; r[9]=20; }
+        if (!v) r.splice(5,5,0,0,"",0,0);
+        r[4]=v;
+      });
+      if (r[4]) {
+        number(impact,"Radius (m)",r,8,1,8);
+        number(impact,"Peak damage",r,9,0,100);
+        control(impact,"Fragments",r[5],[0,1,2,3,4].map(i=>[i,String(i)]), v => {
+          r[5]=Number(v);
+          if (!r[5]) { r[6]=0; r[7]=""; }
+          else if (!r[7]) { r[7]=r[0]; r[6]=20; }
+        });
+        if (r[5]) {
+          control(impact,"Fragment body",r[7],Object.entries(library.projectiles),v=>{ r[7]=v; });
+          number(impact,"Spread (degrees)",r,6,0,90);
+        }
+      }
+      line(host).id="nativePoints";
+    }
+    if (route === "touch" && Object.keys(cores).length) {
+      const core = custom.behavior?.[0] || "";
+      const active = custom.pattern && JSON.stringify(custom.pattern[1]);
+      const choices = [...patterns.keys()].map(k => [k, JSON.parse(k).map(partName).join(" + ")])
+        .sort((a,b) => a[1].localeCompare(b[1]));
+      const shapes = Object.entries(shapeCosts).filter(([id]) => deliveryControls[shapeMode(id)])
+        .map(([id,cost]) => ["shape:" + id, "Standalone " + shapeName(id) + " (+" + cost + ")"])
+        .sort((a,b) => a[1].localeCompare(b[1]));
+      control(base, "Behavior", custom.shape ? "shape:" + custom.shape : active || core,
+        [["", "Standard projectile"], ...shapes, ...Object.keys(cores).map(k =>
+        [k, partName(k) + " (+" + coreCost + ")"]), ...choices], key => {
+        if (!key) { delete custom.shape; delete custom.tune; delete custom.pattern; delete custom.behavior; return; }
+        const t = custom.traits;
+        if (custom.flight || t && (t.blast || t.range !== 100 || t.containment || t.volley > 1)) {
+          status("Reset flight, range, material charge, explosion and Volleyfire before changing behavior.");
+          return;
+        }
+        if (key.startsWith("shape:")) {
+          if (custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) {
+            status("Reset bolts, bounces, seek, speed and size before switching to standalone delivery.");
+            return;
+          }
+          if (selectShape(key.slice(6)))
+            status("Standalone delivery uses its own defaults. Matching tuning and your effects are kept.");
+          return;
+        }
+        delete custom.traits;
+        if (patterns.has(key)) {
+          const ids = patterns.get(key);
+          selectPattern(ids.find(id => records.get(id).school === custom.school) || ids[0]);
+          return;
+        }
+        delete custom.shape; delete custom.tune; delete custom.pattern;
+        custom.behavior = [key, ...(custom.behavior || []).slice(1).filter(k => cores[key].includes(k))];
+        if (key === "Flight" && custom.behavior.length === 1) custom.behavior.push("Spiral");
+        status("Choose how the spell moves and reacts. Each switch adds " + switchCost + " points.");
+      });
+      if (custom.shape || (active && patterns.has(active))) {
+        const row = line(host);
+        if (!custom.shape) control(row, "Behavior profile", custom.pattern[0], patterns.get(active).map(id => {
+          const r = records.get(id);
+          return [id, r.name + " (" + [r.school, deliveryControls[r.mode]?.[0]].filter(Boolean).join(" / ") + ")"];
+        }), selectPattern);
+        const points = document.createElement("span");
+        points.textContent = "Behavior +" + pretty(behaviorCost());
+        row.appendChild(points);
+        const mode = custom.shape ? shapeMode(custom.shape) : records.get(custom.pattern[0])?.mode;
+        const labels = deliveryControls[mode];
+        if (labels || custom.tune) {
+          const panel = line(host);
+          if (!custom.shape) control(panel, (labels?.[0] || "Delivery") + " tuning", custom.tune ? "1" : "0",
+            [["0","Profile defaults"],["1","Custom"]], value => {
+              if (value === "1" && labels) custom.tune = defaultTuning(mode);
+              else delete custom.tune;
+            });
+          const t = custom.tune;
+          const transfer = transferTuning(copiedTuning, mode, t);
+          if (labels && (transfer || t?.[0] === mode)) {
+            const actions = line(host);
+            const addAction = (caption, run) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "osf-btn osf-btn--ghost";
+              button.textContent = caption;
+              button.onclick = () => { run(); drawCustom(); };
+              actions.appendChild(button);
+            };
+            if (t?.[0] === mode) addAction("Copy tuning", () => {
+              copiedTuning = [...t];
+              status("Copied " + labels[0] + " tuning. Choose another spell to reuse matching settings.");
+            });
+            if (transfer) addAction("Paste " + transfer.names.join(" + "), () => {
+              custom.tune = transfer.values;
+              status("Applied " + transfer.names.join(" and ") + ". Other components were kept.");
+            });
+          }
+          if (t && labels && t[0] === mode) {
+            if (custom.shape) {
+              const title = document.createElement("span");
+              title.textContent = shapeName(custom.shape) + " tuning";
+              panel.appendChild(title);
+            }
+            number(panel, labels[1] + " %", t, 1, 50, mode === "V" ? 100 : 150);
+            number(panel, labels[2] + " %", t, 2, 50, 150);
+            if (mode === "B") {
+              const impacts = line(host);
+              for (const [i,label] of [[3,"Homing"],[4,"Groundburst"]])
+                control(impacts,label,t[i],[["0",custom.shape ? "Default (off)" : "Inherit"],["1","Off"],["2","On"]],v => { t[i] = Number(v); });
+              number(impacts,"Extra pierces",t,5,0,3);
+            }
+          }
+        }
+        const flags = custom.shape ? [] : availableFlags(custom.pattern[1]);
+        if (flags.length) {
+          const switches = line(host);
+          for (const flag of flags) {
+            const included = custom.pattern[1].includes(flag);
+            control(switches, partName(flag), flagOn(custom.pattern, flag) ? "1" : "0",
+              [["0","Off"], ["1", included ? "On (included)" : "On (+" + switchCost + ")"]],
+              value => setFlag(custom.pattern, flag, value === "1"));
+          }
+        }
+      }
+      if (core) {
+        const row = line(host);
+        const points = document.createElement("span");
+        points.textContent = "Behavior +" + behaviorCost() +
+          (core === "Flight" && custom.behavior.includes("Bounce") && custom.behavior.includes("Cluster")
+            ? " | Shatter on bounce" : "");
+        row.appendChild(points);
+        for (const part of cores[core] || []) {
+          control(row, partName(part), custom.behavior.includes(part) ? "1" : "0",
+            [["0","Off"], ["1","On (+" + switchCost + ")"]], v => {
+              const enabled = new Set(custom.behavior.slice(1));
+              if (v === "1") enabled.add(part); else enabled.delete(part);
+              if (core === "Flight" && !enabled.size) {
+                delete custom.behavior;
+                status("All motion and contact options are off. Using standard projectile.");
+              } else custom.behavior = [core, ...cores[core].filter(k => enabled.has(k))];
+            });
+        }
+      }
+    }
+    custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
+    if (!custom.shape && custom.delivery === "touch") {
+      const mods = line(host);
+      ["Bolts", "Bounces", "Seek %", "Speed %", "Size %"].forEach((name,i) =>
+        number(mods, name, custom.mod, i, [1,0,0,25,25][i], [6,5,100,250,300][i]));
+    }
+    if (!custom.shape && !custom.pattern && !custom.behavior && (route === "touch" || route === "hitscan")) {
+      const traits = custom.traits;
+      const traitRow = traits ? line(host) : base;
+      if (route === "hitscan") {
+        const range = [traits.hitscan];
+        number(traitRow, "Hitscan reach (m)", range, 0, 5, 60, false, () => { traits.hitscan = range[0]; });
+      } else if (traits) {
+        const values = [traits.range, traits.containment];
+        number(traitRow, "Range %", values, 0, 25, 175, false, () => { traits.range = values[0]; });
+        number(traitRow, "Material charge %", values, 1, 0, 100, false, () => { traits.containment = values[1]; });
+        control(traitRow, "Volleyfire", traits.volley || 1,
+          [[1, "Off"], [2, "×2 shards"], [3, "×3 shards"], [4, "×4 shards"]],
+          v => { traits.volley = Number(v); });
+        const flight = custom.flight || [100, 0, 0];
+        const updateFlight = () => {
+          if (flight[0] === 100 && !flight[1] && !flight[2]) delete custom.flight;
+          else custom.flight = flight;
+        };
+        const motion = line(host);
+        number(motion, "Spread %", flight, 0, 0, 200, false, updateFlight);
+        number(motion, "Spiral %", flight, 1, 0, 100, false, updateFlight);
+        number(motion, "Actor ricochets", flight, 2, 0, 3, false, updateFlight);
+        const hint = document.createElement("span");
+        hint.textContent = "Ricochets prefer new targets. A surface bounce can return a weaker shot.";
+        motion.appendChild(hint);
+      }
+      if (!traits) {
+        const add = document.createElement("button");
+        add.textContent = "Customize projectile and explosion";
+        add.onclick = () => { custom.traits = defaultTraits(); drawCustom(); };
+        traitRow.appendChild(add);
+      } else {
+        control(traitRow, "Impact", traits.blast ? "blast" : "direct",
+          [["direct", "Direct hit"], ["blast", "Explosion"]], v => { traits.blast = v === "blast" ? [3, 3] : null; });
+        if (traits.blast) {
+          number(traitRow, "Blast radius (m)", traits.blast, 0, 1, 8);
+          number(traitRow, "Max targets", traits.blast, 1, 1, 8);
+        }
+        const points = document.createElement("span");
+        points.id = "traitPoints";
+        traitRow.appendChild(points);
+      }
+    }
+    const trigger = line(host);
+    const kind = custom.when?.[0] || 0;
+    control(trigger, "Trigger", kind, events.map((v,i) => [i,v]), v => {
+      const nextKind = Number(v);
+      const [, delay, repeats, threshold, energy] = custom.when || [0, 10, 1, 25, 0];
+      if (nextKind) {
+        const repeatable = [5, 8].includes(nextKind);
+        const maxThreshold = [6, 14].includes(nextKind) ? 100 : 10000;
+        custom.when = [nextKind, delay, repeatable ? repeats : 1, Math.min(threshold, maxThreshold), energy];
+        custom.payload ||= [[components()[0], 10, 0]];
+      } else {
+        custom.when = null;
+        custom.payload = null;
+      }
+    });
+    if (kind) {
+      if ([4,5].includes(kind)) number(trigger,"Delay × 0.1s",custom.when,1,1,300);
+      if ([5,8].includes(kind)) number(trigger,"Repeats",custom.when,2,1,8);
+      if ([6,8,9,10,12,13,14].includes(kind)) {
+        const fraction = [6,14].includes(kind);
+        number(trigger, fraction ? "Below %" : "Threshold",custom.when,3,1,fraction ? 100 : 10000);
+      }
+      number(trigger, "Energy %",custom.when,4,0,100);
+      control(trigger,"Target",custom.target,[["actor","Actor"],["self","Self"]],v=>{custom.target=v;});
+      custom.payload.forEach((_, i) => effectRow(host, custom.payload, i, "Follow-up effect", 1));
+      const addFollow = document.createElement("button");
+      addFollow.id = "addFollowEffect";
+      addFollow.textContent = "+ Add follow-up effect";
+      addFollow.disabled = custom.payload.length >= 3;
+      addFollow.onclick = () => {
+        if (custom.payload.length >= 3) return;
+        custom.payload.push([components()[0], 10, 0]);
+        drawCustom();
+      };
+      line(host).appendChild(addFollow);
+    }
+    el("spellName").placeholder = "Name your spell";
+    el("addLayer").disabled = custom.effects.length >= 6;
+    priceCustom();
+  }
+
+  el("unpack").onclick = () => {
+    if (!draft.length) return;
+    const base = records.get(draft[0][0]);
+    const effects = draft.flatMap(([id, strength, time]) =>
+      records.get(id).effects.map(([effect, magnitude, seconds]) => [
+        effect, Number((magnitude * strength / 100).toFixed(5)), seconds > 0 ? Math.max(1, Math.round(seconds * time / 100)) : 0
+      ]));
+    if (effects.length > 6 || effects.some(e => !validEffect(e))) {
+      status("These values exceed the component editor limits. Use preset controls to preserve them.");
+      return;
+    }
+    const parts = base.parts;
+    const self = parts.length === 1 && parts[0] === "Self";
+    const core = parts.find(k => Object.hasOwn(cores, k)) ||
+      (parts.length && parts.every(k => cores.Flight?.includes(k)) ? "Flight" : "");
+    const usePattern = !self && parts.length && (!core || parts.some(k => k !== core && !cores[core].includes(k)));
+    if (usePattern && !patterns.get(JSON.stringify(parts))?.includes(draft[0][0])) {
+      status("Keep this preset to retain " + parts.map(partName).join(" + ") + ". These parts cannot yet be edited separately.");
+      return;
+    }
+    custom = {school:base.school || distinct("school")[0], material:base.material || distinct("material")[0],
+      delivery:"touch", effects, mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
+    if (self) custom.delivery = "self";
+    if (usePattern) selectPattern(draft[0][0]);
+    else if (core) custom.behavior = [core, ...cores[core].filter(k => parts.includes(k))];
+    if (!el("spellName").value) el("spellName").value = base.name;
+    drawCustom();
+    status("Editing independent components. Original preset remains available.");
+  };
+  el("newRecipe").onclick = () => {
+    custom = {school: distinct("school")[0], material: distinct("material")[0], delivery:"touch",
+      effects:[], mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
+    el("spellName").value = "";
+    drawCustom();
+    status("Add effects. Costs update before grid modifiers. Zero seconds means instant.");
+  };
+  el("showPresets").onclick = () => {
+    custom = null;
+    draft = [];
+    target = 0;
+    el("spellName").value = "";
+    drawCustom();
+    renderDraft();
+    status("Choose an existing spell to start from its original values.");
+  };
+
+  function storedRecipe() {
+    if (records.has(equipped)) return ["", [[equipped, 100, 100]]];
+    try {
+      const recipe = JSON.parse(equipped);
+      if (recipe[2] || recipe[1].length && recipe[1].every(layer => records.has(layer[0]))) return recipe;
+    } catch (_) { /* A new bank can be empty. */ }
+    return null;
+  }
+
+  function reset() {
+    const recipe = storedRecipe();
+    draft = recipe ? recipe[1] : [];
+    el("spellName").value = recipe ? recipe[0] : "";
+    status(recipe ? "Editing the equipped recipe." : "Start a new spell or choose a preset.");
+    target = 0;
+    if (!recipe) return el("newRecipe").onclick();
+    custom = recipe[2] || null;
+    if (custom?.when && typeof custom.payload?.[0] === "string") {
+      custom.payload = [custom.payload];
+    }
+    drawCustom();
+    if (!custom) renderDraft();
+  }
+
+  function browse() {
+    const query = el("presetQuery").value.trim().toLowerCase().split(/\s+/);
+    const school = el("schoolFilter").value;
+    const list = el("presets");
+    const fragment = document.createDocumentFragment();
+    el("recipeTarget").textContent = target ? "Choose effect " + (target + 1) : "Choose base preset";
+    for (const [id, record] of records) {
+      if (school && record.school !== school) continue;
+      if (!query.every(word => record.search.includes(word))) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset";
+      b.setAttribute("aria-pressed", String(draft[target]?.[0] === id));
+      const label = document.createElement("strong");
+      label.textContent = record.name;
+      const info = document.createElement("small");
+      info.textContent = record.school + " · " + record.effects.map(e => effectName(e[0])).join(" + ");
+      const price = document.createElement("span");
+      price.textContent = pretty(record.cost);
+      b.append(label, info, price);
+      b.title = id + " / " + record.material;
+      b.onclick = () => {
+        draft[target] = [id, 100, 100];
+        renderDraft();
+        status(target ? "Added the effect only. The base still controls delivery." : "The base controls behavior, delivery and material.");
+      };
+      fragment.appendChild(b);
+    }
+    list.textContent = fragment.childNodes.length ? "" : "No matching presets";
+    list.appendChild(fragment);
+  }
+
+  function updatePreview() {
+    let total = 0;
+    draft.forEach(([id, power, time], i) => {
+      const record = records.get(id);
+      let durationCost = 1;
+      el("effect" + i).textContent = record.effects.map(([effect, magnitude, seconds]) => {
+        const duration = seconds > 0 ? Math.max(1, Math.round(seconds * time / 100)) : 0;
+        if (seconds > 0) durationCost = Math.max(durationCost, duration / seconds);
+        return effectName(effect) + "  " + pretty(magnitude * power / 100) + (duration ? " · " + duration + " s" : " · instant");
+      }).join("  +  ");
+      total += record.cost * Math.max(1, power / 100) * durationCost;
+    });
+    el("essencePreview").textContent = pretty(total) + " base essence";
+    el("craftApply").disabled = !draft.length || !osfui.available();
+  }
+
+  function renderDraft() {
+    const host = el("layers");
+    host.textContent = "";
+    draft.forEach((layer, i) => {
+      const record = records.get(layer[0]);
+      const panel = document.createElement("section");
+      panel.className = "spell-layer" + (target === i ? " selected" : "");
+      const heading = document.createElement("div");
+      heading.className = "craft-row";
+      const choose = document.createElement("button");
+      choose.textContent = (i ? "Effect " + (i + 1) : "Base") + "   /   " + record.name;
+      choose.title = "Choose a replacement from the list";
+      choose.onclick = () => { target = i; renderDraft(); };
+      heading.appendChild(choose);
+      if (i) {
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.onclick = () => { draft.splice(i, 1); target = 0; renderDraft(); };
+        heading.appendChild(remove);
+      }
+      const numbers = document.createElement("div");
+      numbers.id = "effect" + i;
+      numbers.className = "effect-values";
+      panel.append(heading, numbers);
+      if (!i) {
+        const parts = document.createElement("div");
+        parts.className = "effect-values";
+        parts.textContent = [record.school, record.material, ...record.parts.map(partName)].filter(Boolean).join(" / ");
+        panel.appendChild(parts);
+      }
+      const controls = document.createElement("div");
+      controls.className = "craft-row";
+      for (const [k, title] of [[1, "Power"], [2, "Duration"]]) {
+        if (!record.effects.some(e => e[k] !== 0)) continue;
+        const label = document.createElement("label");
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = "25";
+        slider.max = "200";
+        slider.step = "5";
+        slider.value = layer[k];
+        const value = document.createElement("span");
+        value.textContent = title + " " + layer[k] + "%";
+        slider.oninput = () => {
+          layer[k] = Number(slider.value);
+          value.textContent = title + " " + layer[k] + "%";
+          updatePreview();
+        };
+        label.append(value, slider);
+        controls.appendChild(label);
+      }
+      panel.appendChild(controls);
+      host.appendChild(panel);
+    });
+    el("unpack").disabled = !draft.length;
+    el("addLayer").disabled = !draft.length || draft.length >= 3;
+    el("spellName").placeholder = draft.length ? records.get(draft[0][0]).name : "Name your spell";
+    updatePreview();
+    browse();
+  }
+
+  el("editCraft").onclick = () => openPicker(ROOT.x, ROOT.y);
+  el("presetQuery").oninput = browse;
+  el("spellName").oninput = () => { if (custom) priceCustom(); };
+  el("schoolFilter").onchange = browse;
+  el("addLayer").onclick = () => {
+    if (custom) {
+      custom.effects.push([components()[0],10,0]);
+      drawCustom();
+      return;
+    }
+    target = draft.length;
+    el("presetQuery").value = "";
+    el("schoolFilter").value = "";
+    renderDraft();
+    el("presetQuery").focus();
+    status("Choose another preset to borrow its magic effect.");
+  };
+  el("revertRecipe").onclick = () => { reset(); status("Restored the equipped recipe."); };
+  el("craftApply").onclick = () => {
+    if (custom) {
+      if (!custom.effects.length || !osfui.available()) return;
+      const recipe = customRecipe();
+      const error = customRecipeError(recipe);
+      if (error) { status(error); return; }
+      osfui.action("craftApply", "craft:new", recipe);
+      return;
+    }
+    if (!draft.length || !osfui.available()) return;
+    const recipe = JSON.stringify([el("spellName").value.trim(), draft]);
+    status("Applying recipe…");
+    osfui.action("craftApply", draft[0][0], recipe);
+  };
+  osfui.data.on("craftStatus", message => status(String(message || "")));
+  osfui.data.on("craftCurrent", value => {
+    const next = String(value || "");
+    if (next === equipped) return;
+    equipped = next;
+    if (records.size) { reset(); render(); }
+  });
+  osfui.data.on("craftRows", chunks => {
+    try {
+      const rows = JSON.parse(chunks.slice().sort().map(s => s.slice(4)).join(""));
+      if (!rows.length) throw Error("empty");
+      records.clear();
+      timedOnly.clear();
+      library = rows[0][8] || null;
+      [cores, coreCost, switchCost, patternVersion = 0, profileFlags = {}] = rows[0][7] || [{},0,0];
+      shapeCosts = rows[0][7]?.[6] || {};
+      shapeModes = rows[0][7]?.[7] || {};
+      const modeCodes = rows[0][7]?.[5] || "";
+      let modeIndex = 0;
+      for (const [id, name, school, cost, effects, material, parts = []] of rows) {
+        const mode = modeCodes[modeIndex++];
+        const search = [name, id, school, material, ...parts.map(partName), ...effects.map(e => effectName(e[0]))].join(" ").toLowerCase();
+        for (const [key, amount, duration] of effects)
+          if (amount === 0 && duration > 0) timedOnly.add(key);
+        records.set(id, {name, school, cost, effects, material, search, parts, mode});
+      }
+      indexPatterns();
+      const select = el("schoolFilter");
+      select.length = 1;
+      for (const school of [...new Set(rows.map(r => r[2]))].filter(Boolean).sort()) select.add(new Option(school, school));
+      reset();
+      render();
+    } catch (_) {
+      fieldError();
+    }
+  });
+  function fieldError() {
+    document.getElementById("hint").textContent = "SpellDB could not load. Reopen the grid to retry.";
+  }
+  return {
+    ready: () => records.size > 0,
+    clearCurrent: () => { equipped = ""; },
+    equipped: () => {
+      const recipe = storedRecipe();
+      return recipe ? recipe[0] || (recipe[2] ? "Custom spell" : records.get(recipe[1][0][0]).name) : "";
+    }
+  };
+})();
 
 osfui.data.on("gridCells", hydrateCells);
 osfui.data.on("gridRelays", hydrateRelays);
@@ -1037,6 +1905,150 @@ loadCatalog().then(() => {
   osfui.ready.then(() => {
     osfui.action("setBank", SHOW + 99);
     osfui.action("refresh");
+    osfui.action("craftRefresh");
     osfui.viewReady();
   });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const byId = id => document.getElementById(id);
+  const panel = byId("gunDesigner");
+  const name = byId("gunName");
+  const form = byId("gunForm");
+  const formHelp = byId("gunFormHelp");
+  const descriptions = [
+    "",
+    "Launches spell-filled grenades that release their payload on impact.",
+    "Casts custom Spell Grid spells with Starborn power tags.",
+    "Fires smaller, compressed spells in quick succession at reduced strength.",
+    "Energy arrows leave damaging spell trails and burst on impact."
+  ];
+  const inputs = ["gunDamage", "gunRate", "gunReload", "gunCapacity"].map(byId);
+  const select = byId("gunRecipes");
+  const price = byId("gunPrice");
+  const status = byId("gunCraftStatus");
+  const button = byId("gunBuild");
+  const sourceRow = document.createElement("label");
+  sourceRow.className = "craft-row";
+  sourceRow.textContent = "Build or refit";
+  const source = document.createElement("select");
+  source.id = "gunSource";
+  source.style.maxWidth = "68%";
+  sourceRow.append(source);
+  sourceRow.hidden = true;
+  price.parentElement.before(sourceRow);
+  const hint = document.createElement("p");
+  sourceRow.after(hint);
+  let available = [];
+  let stale = false;
+  const save = document.createElement("button");
+  save.type = "button";
+  save.textContent = "Save design";
+  button.before(save);
+  const gate = document.createElement("p");
+  gate.setAttribute("aria-live", "polite");
+  status.before(gate);
+  let rank = 0;
+  let budgets = [], design = "";
+  let recipes = [];
+  let pending = false;
+  const stats = () => inputs.map(input => input.valueAsNumber);
+  function update() {
+    const [damage, rate, reload, capacity] = stats();
+    const valid = inputs.every(input => Number.isInteger(input.valueAsNumber) && input.checkValidity());
+    const formIndex = Number(form.value);
+    const hasUpgrade = damage + rate + reload + capacity > 0 || formIndex !== 0;
+    formHelp.textContent = descriptions[formIndex] || "";
+    formHelp.hidden = !formHelp.textContent;
+    price.textContent = valid && hasUpgrade
+      ? (12 + damage + 2 * rate + reload + Math.ceil(capacity / 10)) + " fuse cells"
+      : "Choose an improvement";
+    const cost = 12 + damage + 2 * rate + reload + Math.ceil(capacity / 10);
+    const locked = budgets.length > 0 && !(cost <= budgets[rank - 1]);
+    const needed = budgets.findIndex(limit => limit >= cost);
+    gate.textContent = !valid || !hasUpgrade || !budgets.length ? "" :
+      locked ? (needed < 0 ? "Above current progression limits. You can still save this design." :
+        "Requires Conduit rank " + (needed + 1) + ". Current rank " + rank + ". You can still save this design.") :
+        "Conduit rank " + rank + " | " + cost + " of " + budgets[rank - 1] + " build points";
+    const blocked = pending || !valid || !hasUpgrade || !name.value.trim() || !osfui.available();
+    const savedCount = recipes.find(r => r[0] === (design || name.value.trim()))?.[6]?.length || 0;
+    if (savedCount) gate.textContent += " | " + savedCount + " saved mods. Each missing mod costs its crafting ingredients.";
+    const chosen = available.find(s => s[0] === source.value);
+    button.textContent = chosen ? "Refit weapon" : "Craft gun";
+    source.disabled = pending;
+    hint.textContent = stale ? "That weapon is no longer available. Select another weapon or choose Craft new." :
+      chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weapon’s current mods." :
+      available.length ? "Choose an unequipped Conduit to replace it instead of making another." :
+      sourceRow.hidden ? "" : "Carry one unequipped Conduit to refit. Remove favorites first. Compatible mods transfer.";
+    button.disabled = blocked || locked || stale;
+    save.disabled = blocked || stale || !budgets.length;
+  }
+  panel.addEventListener("toggle", () => {
+    if (panel.open && osfui.available()) osfui.action("gunCraftRefresh");
+    update();
+  });
+  source.addEventListener("change", () => {
+    stale = source.value === "missing";
+    update();
+  });
+  form.addEventListener("change", update);
+  [name, ...inputs].forEach(input => input.addEventListener("input", update));
+  function submit(saveOnly) {
+    if ((saveOnly ? save : button).disabled) return;
+    pending = true;
+    status.textContent = saveOnly ? "Saving design..." : source.value ? "Refitting..." : "Crafting...";
+    update();
+    const recipe = [name.value.trim(), ...stats()];
+    if (Number(form.value) !== 0) recipe.push(Number(form.value));
+    const selected = available.find(s => s[0] === source.value);
+    const request = saveOnly ? {save: recipe} : selected ? {refit: selected[0], recipe} : design ? {recipe} : recipe;
+    if (design) request.design = design;
+    if (saveOnly && selected) {
+      request.source = selected[0];
+      // Subsequent builds should use the newly captured attachments.
+      design = "";
+    }
+    osfui.action("gunCraftApply", JSON.stringify(request));
+  }
+  button.addEventListener("click", () => submit(false));
+  save.addEventListener("click", () => submit(true));
+  osfui.data.on("gunCraftStatus", message => {
+    pending = false;
+    status.textContent = String(message || "");
+    update();
+  });
+  osfui.data.on("gunRecipes", value => {
+    try { recipes = JSON.parse(String(value)); } catch (_) { recipes = []; }
+    const previous = source.value;
+    available = Array.isArray(recipes?.sources) ? recipes.sources : [];
+    sourceRow.hidden = !Array.isArray(recipes?.sources);
+    source.replaceChildren(new Option("Craft new", ""));
+    available.forEach(([key, label]) => source.add(new Option(label, key)));
+    stale = Boolean(previous) && !available.some(s => s[0] === previous);
+    if (stale) source.add(new Option("Select a weapon", "missing"));
+    source.value = stale ? "missing" : previous;
+    budgets = Array.isArray(recipes?.budgets) ? recipes.budgets : [];
+    rank = Number(recipes?.rank || 0);
+    if (budgets.length) {
+      [10000, 10000, 90, 1000000].forEach((limit, i) => { inputs[i].max = String(limit); });
+      recipes = recipes.recipes;
+    }
+    if (!Array.isArray(recipes)) recipes = [];
+    update();
+    select.replaceChildren(new Option("Saved recipes", ""));
+    recipes.forEach((recipe, i) => select.add(new Option(recipe[0] + (recipe[6]?.length ? " (" + recipe[6].length + " mods)" : ""), String(i))));
+    const active = recipes.findIndex(r => r[0] === (design || name.value.trim()));
+    select.value = active < 0 ? "" : String(active);
+  });
+  select.addEventListener("change", () => {
+    if (select.value === "") { design = ""; update(); return; }
+    const recipe = recipes[Number(select.value)];
+    if (!recipe) return;
+    design = recipe[6]?.length ? recipe[0] : "";
+    name.value = recipe[0];
+    form.value = String(recipe[5] ?? 0);
+    inputs.forEach((input, i) => { input.value = recipe[i + 1]; });
+    update();
+  });
+  update();
 });

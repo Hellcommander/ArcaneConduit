@@ -1,4 +1,6 @@
 #include "SlowTime.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -185,12 +187,13 @@ namespace ARC::SlowTime
 		g_bubble.caster = a_caster->GetFormID();
 		g_bubble.spell = a_spell->GetFormID();
 		g_bubble.stack = std::max<std::uint32_t>(1, a_projectiles);
-		g_bubble.radius = cfg.SlowTimeRadius() * widen;
+		const auto tuning = SpellForms::TuningFor(a_spell, 'T');
+		g_bubble.radius = cfg.SlowTimeRadius() * widen * tuning.extent;
 		g_bubble.scale = std::max(
 			cfg.SlowTimeMinScale(),
 			std::pow(cfg.SlowTimeScale(), widen));
 		g_bubble.energy = cfg.SlowTimePower() * emitters;
-		g_bubble.remaining = cfg.SlowTimeDuration();
+		g_bubble.remaining = cfg.SlowTimeDuration() * tuning.secondary;
 		g_bubble.life0 = g_bubble.remaining;
 		g_bubble.sinceTick = 0.0f;
 		g_bubble.payloads.clear();

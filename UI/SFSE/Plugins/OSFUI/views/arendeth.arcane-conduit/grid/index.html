@@ -22,23 +22,58 @@
         <span class="osf-eyebrow" id="keyConflictsLabel">Also on this key</span>
         <div class="key-conflicts-list" id="keyConflictsList"></div>
       </div>
-      <p id="viewLead">One spell sits on the north edge. Runes go on the sockets and on the relays between them; only a path that reaches that spell counts.</p>
+      <p id="viewLead">Build a new spell from effects or start with a preset. Connect modifiers, triggers and elements to the north socket to shape the cast.</p>
     </header>
     <div class="layout" id="gridMode">
-      <div class="stage" id="stage">
+      <div class="board-column">
+        <div class="craft-row equipped"><strong id="equippedName">Equipped spell</strong><button id="editCraft">Edit spell</button></div>
+        <div class="stage" id="stage">
         <svg id="mesh" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
         <div class="docks" id="docks"></div>
         <div class="picker osf-card" id="picker" hidden></div>
       </div>
+        <div class="craft-row" id="boardFoot"><div id="summary"></div><button id="clear">Clear runes</button></div>
+      </div>
       <aside class="palette">
         <div class="osf-segmented" id="tabs"></div>
+        <section id="designer" hidden>
+          <div class="craft-row"><button id="newRecipe">New spell</button><button id="showPresets">Browse presets</button><button id="revertRecipe">Revert</button></div>
+          <div class="craft-row"><span class="craft-kicker" id="recipeTarget">Base preset</span><button id="unpack">Edit components</button></div>
+          <div class="craft-row">
+            <input type="search" id="presetQuery" placeholder="Find spell or effect" aria-label="Search presets">
+            <select id="schoolFilter" aria-label="Filter by school"><option value="">All schools</option></select>
+          </div>
+          <div class="recipe-list" id="presets"></div>
+          <div class="craft-row"><input type="text" id="spellName" maxlength="32" aria-label="Custom spell name" placeholder="Name this spell"><span id="essencePreview"></span></div>
+          <div id="layers"></div>
+          <div id="components" hidden></div>
+          <div id="balance"></div>
+          <div class="craft-row"><button id="addLayer">+ Add effect</button><button id="craftApply">Craft &amp; equip</button></div>
+          <div id="craftStatus" role="status">Select a base. Its behavior and delivery carry through.</div>
+        </section>
+        <details class="osf-card" id="gunDesigner">
+          <summary>Build a custom Conduit</summary>
+          <div class="craft-row">
+            <input id="gunName" maxlength="40" value="Custom Conduit" aria-label="Gun name">
+            <select id="gunRecipes" aria-label="Saved gun recipe"><option value="">Saved recipes</option></select>
+          </div>
+          <div class="craft-row"><label>Weapon form <select id="gunForm">
+            <option value="0">Conduit</option>
+            <option value="1">Spell grenade launcher</option>
+            <option value="2">Forearm spellcaster</option>
+            <option value="3">Compression SMG</option>
+            <option value="4">Energy bow</option>
+          </select></label></div>
+          <p class="osf-note" id="gunFormHelp" hidden></p>
+          <div class="craft-row"><label>Damage +% <input id="gunDamage" type="number" min="0" max="100" step="1" value="0"></label></div>
+          <div class="craft-row"><label>Fire rate +% <input id="gunRate" type="number" min="0" max="50" step="1" value="0"></label></div>
+          <div class="craft-row"><label>Reload time −% <input id="gunReload" type="number" min="0" max="40" step="1" value="0"></label></div>
+          <div class="craft-row"><label>Extra spell capacity <input id="gunCapacity" type="number" min="0" max="1000" step="1" value="0"></label></div>
+          <div class="craft-row"><span id="gunPrice"></span><button type="button" id="gunBuild">Craft gun</button></div>
+          <p id="gunCraftStatus" role="status"></p>
+        </details>
         <div class="palette-list" id="palette"></div>
         <p class="osf-note osf-note--info" id="hint">Click a socket to choose a mod, trigger or element for it. Click a small diamond between two sockets for a relay: a rune there joins the branch that reaches it, a trigger there splits off a sub-spell, and a seal cuts the link. Click the north hex to choose the spell.</p>
-        <div class="readout osf-card">
-          <div class="osf-eyebrow">Loadout</div>
-          <div id="summary">Empty</div>
-        </div>
-        <button type="button" class="osf-btn osf-btn--ghost" id="clear">Clear board</button>
       </aside>
     </div>
     <div class="layout brew" id="brewMode" hidden>

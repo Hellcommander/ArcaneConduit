@@ -1,4 +1,6 @@
 #include "Lane.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 #include "PlaceAim.h"
 #include "Muzzle.h"
 
@@ -65,33 +67,7 @@ namespace ARC::Lane
 
 		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
 		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				} else {
-					REX::WARN("[Lane] hazard '{}' missing for '{}'.",
-						form.hazardEditorID, form.displayName);
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
+			return SpellForms::ProfileHazard(a_spell);
 		}
 
 		[[nodiscard]] RE::NiPoint3 AimFrom(RE::Actor* a_caster, const RE::NiPoint3& a_origin)
@@ -238,7 +214,8 @@ namespace ARC::Lane
 		unit.spell = a_spell->GetFormID();
 		unit.material = Construct::LastMaterial();
 		unit.damage = cfg.LaneDamage() * fatten;
-		unit.radius = cfg.LaneRadius() * fatten;
+		const auto tuning = SpellForms::TuningFor(a_spell, 'A');
+		unit.radius = cfg.LaneRadius() * fatten * tuning.extent;
 		unit.remaining = cfg.FormLifeSeconds(a_spell) >= 0.25f ?
 			cfg.FormLifeSeconds(a_spell) : cfg.LaneDuration();
 		unit.armLeft = cfg.LaneArmTime();
@@ -248,6 +225,7 @@ namespace ARC::Lane
 		unit.pos.z += cfg.LaneLaunchHeight();
 		unit.pos = Muzzle::From(a_caster, unit.pos);
 		unit.dir = AimFrom(a_caster, unit.pos);
+		unit.remaining *= tuning.secondary;
 		unit.speed = cfg.LaneSpeed();
 
 		if (a_payloads) {

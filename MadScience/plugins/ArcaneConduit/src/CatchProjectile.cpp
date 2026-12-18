@@ -1,4 +1,6 @@
 #include "CatchProjectile.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -521,11 +523,11 @@ namespace ARC::CatchProjectile
 			}
 		}
 
-		float radius = cfg.CatchProjectileRadius() * fatten;
+		float radius = cfg.CatchProjectileRadius() * fatten * SpellForms::TuningFor(a_spell, 'Z').extent;
 		if (GravityMatrix::Encloses(origin)) {
 			radius *= 1.25f;
 		}
-		float hold = cfg.CatchProjectileHoldDuration();
+		float hold = cfg.CatchProjectileHoldDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary;
 		if (HostOfChains::Count() > 0) {
 			hold *= 1.15f;
 		}

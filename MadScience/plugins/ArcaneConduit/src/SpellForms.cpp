@@ -71,6 +71,7 @@ namespace ARC::SpellForms
 			RE::SpellItem* form{ nullptr };
 			RE::SpellItem* base{ nullptr };  // template it was copied from
 			std::string    key;
+			std::string    behaviorID;
 			std::string recipe;
             std::size_t recipeIndex{};
             SpellCraft::Traits traits;
@@ -616,6 +617,7 @@ namespace ARC::SpellForms
 				      { "source", a_spec.spellEditorID }, { "keywords", a_spec.keywords }, { "effects", std::move(effects) },
 				      { "starbornPower", a_power } };
 			if (a_spec.rune == "craft:new" && a_spec.effects.empty()) out["materialOnly"] = true;
+			if (!a_spec.behaviorRune.empty()) out["behaviorRune"] = a_spec.behaviorRune;
 			if (!a_spec.delivery.empty()) out["delivery"] = a_spec.delivery;
 			if (!a_spec.castType.empty()) out["castType"] = a_spec.castType;
 			if (!a_spec.projectile.empty()) out["projectile"] = a_spec.projectile.front() == '{' ?
@@ -771,11 +773,38 @@ namespace ARC::SpellForms
 			}
 			// The catalog spell this copy stands for: modules see it (StaticOf) and
 			// EditorID lookups on the copy answer with its EditorID.
-			const auto srcID = a_data.value("source", tmplID);
+			auto srcID = a_data.value("source", tmplID);
+			if (fresh && (a_data.contains("behaviorRune") || (a_copy && key.starts_with("craft:v2:")))) {
+				// Rebuild the effective keywords from the recipe, including any
+				// switches, before accepting a restored dynamic record.
+				constexpr std::string_view prefix = "craft:v2:";
+				const auto scale = key.rfind(':');
+				if (!key.starts_with(prefix) || scale == std::string::npos) return false;
+				const auto power = key.rfind(':', scale - 1);
+				if (power == std::string::npos || power <= prefix.size()) return false;
+				const auto recipe = std::string_view(key).substr(prefix.size(), power - prefix.size());
+				const auto decoded = SpellCraft::Decode(recipe, 0);
+				if (!decoded || decoded->spec.behaviorRune != a_data.value("behaviorRune", std::string{}) ||
+				    a_data.value("keywords", json::array()) != json(decoded->spec.keywords)) return false;
+				// A standalone shape restores its delivery from the recipe alone.
+				// Only authored profiles need an alias for identity-based handlers.
+				if (!decoded->spec.behaviorRune.empty()) {
+					const auto* profile = SpellDB::Form(decoded->spec.behaviorRune);
+					if (!profile) return false;
+					srcID = profile->spellEditorID;
+				}
+				slot.recipe = decoded->encoded;
+				slot.recipeIndex = 0;
+				slot.traits = decoded->traits;
+			}
 			auto*      source = srcID == tmplID ? base : SFCF::Forms::ByEditorID<RE::SpellItem>(srcID);
-			slot.base = source ? source : base;
-			if (slot.base) SFCF::EditorIDIndex::SetAlias(static_cast<std::uint32_t>(a_spell->GetFormID()),
-				static_cast<std::uint32_t>(slot.base->GetFormID()));
+			slot.behaviorID = fresh ? srcID : std::string{};
+			slot.base = fresh ? nullptr : (source ? source : base);
+			// A catalog profile can exist without a static SPEL. Its stable
+			// identity is still available to handlers via BehaviorID.
+			const auto* alias = fresh ? source : slot.base;
+			SFCF::EditorIDIndex::SetAlias(static_cast<std::uint32_t>(a_spell->GetFormID()),
+				alias ? static_cast<std::uint32_t>(alias->GetFormID()) : 0u);
 			if (fresh) {
 				static_cast<RE::BGSKeywordForm&>(*a_spell).keywords.clear();
 				const int delivery = DeliveryCode(a_data.value("delivery", std::string{}));
@@ -856,7 +885,7 @@ namespace ARC::SpellForms
 				Field<float>(a_spell, kSpellRange) = range->get<float>();
 			}
 
-			if (a_copy && (key.starts_with("craft:v1:") || key.starts_with("craft:v2:"))) {
+			if (a_copy && key.starts_with("craft:v1:")) {
 				// Existing sidecars store the recipe in the key. Strip the power
 				// and scale suffixes from the right because recipe JSON uses colons.
 				constexpr auto recipeStart = std::string_view{ "craft:v1:" }.size();
@@ -865,10 +894,9 @@ namespace ARC::SpellForms
 					const auto powerSeparator = key.rfind(':', scaleSeparator - 1);
 					if (powerSeparator > recipeStart && powerSeparator != std::string::npos) {
 						const auto recipe = std::string_view{ key }.substr(recipeStart, powerSeparator - recipeStart);
-						// Presets resolve by EditorID so reordered catalog rows still
-						// work. Scratch recipes only need a valid routing index.
+						// Resolve legacy presets by EditorID after a catalog reorder.
 						const auto& forms = Config::Get().Forms();
-						const auto form = fresh ? forms.begin() : std::find_if(forms.begin(), forms.end(),
+						const auto form = std::find_if(forms.begin(), forms.end(),
 							[&](const FormDef& candidate) { return candidate.spellEditorID == srcID; });
 						if (form != forms.end()) {
 							const auto index = static_cast<std::size_t>(form - forms.begin());
@@ -1508,6 +1536,15 @@ namespace ARC::SpellForms
         return result;
     }
 
+    SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode)
+    {
+        if (auto it = g_byForm.find(spell); it != g_byForm.end()) {
+            const auto& t = g_slots[it->second].traits.tuning;
+            if (t.mode == mode) return t;
+        }
+        return {};
+    }
+
     SpellCraft::Traits TraitsFor(const RE::SpellItem* spell)
     {
         const auto it = g_byForm.find(spell);
@@ -1587,6 +1624,51 @@ namespace ARC::SpellForms
 		auto* result = key.empty() ? nullptr : SFCF::DynamicForms::Find(kOwner, key);
 		SFCF::DynamicForms::Touch(result);
 		return result;
+	}
+
+	std::uint32_t ProfileHazard(const RE::SpellItem* spell)
+	{
+		if (!spell) return 0;
+		// Recycled runtime IDs are not stable hazard keys. Resolve a crafted
+		// profile by EditorID, and cache only the underlying static records.
+		const auto id = BehaviorID(spell);
+		if (const auto* base = StaticOf(spell)) spell = base;
+		const auto key = static_cast<std::uint32_t>(spell->GetFormID());
+		static std::unordered_map<std::uint32_t, std::uint32_t> cache;
+		const bool fixed = id.empty() && (key >> 24) != 0xff;
+		if (fixed) {
+			if (auto it = cache.find(key); it != cache.end()) return it->second;
+		}
+		std::uint32_t result = 0;
+		for (const auto& form : Config::Get().Forms()) {
+			if (form.hazardEditorID.empty()) continue;
+			if (!id.empty()) {
+				if (form.spellEditorID != id) continue;
+			} else if (SFCF::Forms::ByEditorID(form.spellEditorID) != spell) continue;
+			if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID))
+				result = static_cast<std::uint32_t>(hazard->GetFormID());
+			break;
+		}
+		if (fixed) cache.emplace(key, result);
+		return result;
+	}
+
+	const char* ProfileEditorID(const RE::SpellItem* a_spell)
+	{
+		if (!a_spell) return nullptr;
+		if (const auto it = g_byForm.find(a_spell); it != g_byForm.end()) {
+			const auto& slot = g_slots[it->second];
+			if (!slot.behaviorID.empty()) return slot.behaviorID.c_str();
+			if (slot.base) return slot.base->GetFormEditorID();
+		}
+		return a_spell->GetFormEditorID();
+	}
+
+	std::string_view BehaviorID(const RE::SpellItem* a_spell)
+	{
+		const auto it = g_byForm.find(a_spell);
+		if (it == g_byForm.end()) return {};
+		return g_slots[it->second].behaviorID;
 	}
 
 	RE::SpellItem* StaticOf(const RE::SpellItem* a_spell)

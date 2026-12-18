@@ -1,4 +1,6 @@
 #include "Cloak.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -132,9 +134,10 @@ namespace ARC::Cloak
 		g_shroud.caster = a_caster->GetFormID();
 		g_shroud.spell = a_spell->GetFormID();
 		g_shroud.stack = std::max<std::uint32_t>(1, a_projectiles);
-		g_shroud.radius = cfg.CloakRadius() * std::sqrt(emitters);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'C');
+		g_shroud.radius = cfg.CloakRadius() * tuning.extent * std::sqrt(emitters);
 		g_shroud.energy = cfg.CloakPower() * emitters;
-		g_shroud.remaining = cfg.CloakDuration();
+		g_shroud.remaining = cfg.CloakDuration() * tuning.secondary;
 		g_shroud.life0 = g_shroud.remaining;
 		g_shroud.sinceTick = 0.0f;
 		g_shroud.payloads.clear();

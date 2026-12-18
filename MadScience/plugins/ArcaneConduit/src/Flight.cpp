@@ -1,4 +1,6 @@
 #include "Flight.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "Air.h"
 #include "MaterialConservation.h"
 #include "MaterialHeat.h"
@@ -1188,7 +1190,7 @@ namespace ARC::Flight
 		base.spell = a_spell->GetFormID();
 		StampTravel(base, a_spell, a_payloads);
 		base.mass = cfg.FlightMass();
-		base.speed = cfg.FlightSpeed();
+		base.speed = cfg.FlightSpeed() * SpellForms::TuningFor(a_spell, 'G').extent;
 		LiveProjectile::ApplyKineticTune(base.speed, base.mass);
 		float shrinkSz = Shrinkwarp::OutgoingSizeFor(a_caster->GetFormID());
 		float shrinkDmg = Shrinkwarp::OutgoingDamageFor(a_caster->GetFormID());
@@ -1199,7 +1201,7 @@ namespace ARC::Flight
 		if (twine) {
 			base.speed = std::clamp(base.speed, kTwineSpeedMin, kTwineSpeedMax);
 		}
-		base.remaining = cfg.FormLifeSeconds(a_spell) + Spirally::ExtraLife();
+		base.remaining = (cfg.FormLifeSeconds(a_spell) + Spirally::ExtraLife()) * SpellForms::TuningFor(a_spell, 'G').secondary;
 		base.lifeSpan = base.remaining;
 		base.lifeScale = LiveProjectile::TuneLifeScale();
 		if (base.lifeScale < 1.0f) {

@@ -1,4 +1,6 @@
 #include "Boost.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -316,10 +318,10 @@ namespace ARC::Boost
 		g_burst.spell = a_spell->GetFormID();
 		g_burst.stack = std::max<std::uint32_t>(1, a_projectiles);
 		g_burst.energy = cfg.BoostPower() * emitters;
-		g_burst.wakeRadius = cfg.BoostWakeRadius() * std::sqrt(emitters);
+		g_burst.wakeRadius = cfg.BoostWakeRadius() * SpellForms::TuningFor(a_spell, 'K').extent * std::sqrt(emitters);
 		g_burst.beamRange = PlanetContext::Range(cfg.BoostBeamRange()) * std::sqrt(emitters);
-		g_burst.beamRadius = cfg.BoostBeamRadius();
-		g_burst.remaining = cfg.BoostDuration();
+		g_burst.beamRadius = cfg.BoostBeamRadius() * SpellForms::TuningFor(a_spell, 'K').extent;
+		g_burst.remaining = cfg.BoostDuration() * SpellForms::TuningFor(a_spell, 'K').secondary;
 		g_burst.life0 = g_burst.remaining;
 		g_burst.sinceTick = 0.0f;
 		g_burst.startZ = a_caster->GetPosition().z;

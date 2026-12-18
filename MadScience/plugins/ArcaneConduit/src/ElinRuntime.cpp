@@ -1,4 +1,6 @@
 #include "ElinRuntime.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
 #include "ElinCapture.h"
 #include "RE/B/BSFixedString.h"
 #include "RE/N/NiAVObject.h"
@@ -138,6 +140,7 @@ namespace ARC::ElinRuntime
 			bool                       homing{ false };
 			bool                       groundburst{ false };
 			float                      damageScale{ 1.0f };
+			float                      beamWidth{ 1.f };
 			float                      coneCos{ 0.88f };
 			float                      coneRange{ 13.0f };  // metres
 			float                      essencePerSecond{ 0.0f };
@@ -272,9 +275,34 @@ namespace ARC::ElinRuntime
 			return p;
 		}
 
+		const char* DeliveryName(Mode mode)
+		{
+			switch (mode) {
+			case Mode::kRepair: return "repair";
+			case Mode::kField:
+				return "field";
+			case Mode::kBeam:
+				return "beam";
+			case Mode::kBreath:
+				return "breath";
+			case Mode::kBloom:
+				return "bloom";
+			case Mode::kCloak:
+				return "cloak";
+			case Mode::kWard:
+				return "ward";
+			case Mode::kSummon:
+				return "summon";
+			case Mode::kBolt:
+				break;
+			}
+			return "bolt";
+		}
+
 		void LoadProfiles()
 		{
 			g_profiles.clear();
+			SpellCraft::ClearElinModes();
 			g_loaded = true;
 			const auto path = ProfilesPath();
 			if (path.empty() || !fs::exists(path)) {
@@ -312,6 +340,8 @@ namespace ARC::ElinRuntime
 					}
 				}
 			}
+			for (const auto& [id, profile] : g_profiles)
+				SpellCraft::SetElinMode(id, DeliveryName(profile.mode));
 			REX::INFO("[ElinRuntime] loaded {} profiles from {}", g_profiles.size(), path.string());
 		}
 
@@ -321,15 +351,24 @@ namespace ARC::ElinRuntime
 		[[nodiscard]] std::string_view SpellEditorID(const RE::TESForm* a_form)
 		{
 			if (!a_form) return {};
+			if (const auto id = SpellForms::BehaviorID(a_form->As<RE::SpellItem>()); !id.empty()) return id;
 			if (const char* own = a_form->GetFormEditorID(); own && *own) return own;
 			return SFCF::EditorIDIndex::EditorIDOf(static_cast<std::uint32_t>(a_form->GetFormID()));
 		}
 
-		[[nodiscard]] const Profile& ProfileFor(RE::SpellItem* a_spell)
+		[[nodiscard]] Profile ProfileFor(RE::SpellItem* a_spell)
 		{
 			static const Profile kDefault{};
 			if (!a_spell) {
 				return kDefault;
+			}
+			const auto traits = SpellForms::TraitsFor(a_spell);
+			if (!traits.shapeMaterial.empty()) {
+				Profile shape;
+				shape.mode = traits.tuning.mode == 'E' ? Mode::kBeam :
+				             traits.tuning.mode == 'H' ? Mode::kBreath : Mode::kBolt;
+				shape.material = traits.shapeMaterial;
+				return shape;
 			}
 			const auto id = SpellEditorID(a_spell);
 			if (id.empty()) {
@@ -361,10 +400,10 @@ namespace ARC::ElinRuntime
 			if (!a_spell) {
 				return 0;
 			}
-			const auto key = a_spell->GetFormID();
+			const auto key = SpellEditorID(a_spell);
+			if (key.empty()) return 0;
 			for (const auto& form : Config::Get().Forms()) {
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
+				if (form.spellEditorID != key) {
 					continue;
 				}
 				if (form.hazardEditorID.empty()) {
@@ -696,7 +735,7 @@ namespace ARC::ElinRuntime
 					continue;
 				}
 				const auto closest = origin + (a_shot.dir * along);
-				if (closest.GetDistance(actor->GetPosition()) > 1.0f) {
+				if (closest.GetDistance(actor->GetPosition()) > a_shot.beamWidth) {
 					continue;
 				}
 				Wound(caster, a_shot, actor, a_dt * 4.0f);
@@ -1055,12 +1094,12 @@ namespace ARC::ElinRuntime
 			}
 		}
 
-		bool CommandConstruct(RE::Actor* owner, SummonActors::Order order, const Profile& profile)
+		bool CommandConstruct(RE::Actor* owner, SummonActors::Order order, const Profile& profile, SpellCraft::DeliveryTuning tuning)
 		{
 			using enum SummonActors::Order;
 			auto focus=owner->GetPosition();
 			const bool placed=owner->IsPlayerRef() && PlaceAim::TakePoint(focus);
-			float best=placed ? 4.f : 24.f;
+			float best=(placed ? 4.f : 24.f) * (order == Detonate ? 1.f : tuning.extent);
 			Shot* selected=nullptr;
 			for (auto& shot : g_live) {
 				if (!shot.orders.construct || !shot.summonTicket || shot.caster!=owner->GetFormID()) continue;
@@ -1081,16 +1120,16 @@ namespace ARC::ElinRuntime
 			const auto mat=ResolveMaterial(profile);
 			switch (order) {
 			case Overdrive:
-				selected->orders.drive=6.f;
+				selected->orders.drive=6.f * tuning.secondary;
 				selected->effectCooldown=0.f;
 				break;
 			case Reinforce:
-				selected->orders.armor=6.f;
+				selected->orders.armor=6.f * tuning.secondary;
 				break;
 			case Transfer:
 				for (auto& shot : g_live)
 					if (shot.caster==owner->GetFormID()) shot.orders.link=0.f;
-				selected->orders.link=8.f;
+				selected->orders.link=8.f * tuning.secondary;
 				break;
 			case Detonate:
 				// Retire before any impact callbacks. The VM removes the bound actor.
@@ -1098,10 +1137,11 @@ namespace ARC::ElinRuntime
 				ReleaseSeal(*selected);
 				SummonActors::live.Close(selected->summonTicket);
 				selected->summonTicket=0;
-				for (auto* foe : Targeting::ActorsNearPoint(owner,pos,5.f,owner)) {
+				for (auto* foe : Targeting::ActorsNearPoint(owner,pos,5.f * tuning.extent,owner)) {
 					if (!foe || foe==owner || foe->IsDead() || !foe->IsHostileToActor(owner)) continue;
 					const auto range=pos.GetDistance(foe->GetPosition());
-					if (range<5.f) MaterialFx::Wound(foe,std::min(45.f*(1.f-range/5.f),Config::Get().ElinMaxDamage()),mat);
+					const float radius = 5.f * tuning.extent;
+					if (range<radius) MaterialFx::Wound(foe,std::min(45.f*tuning.secondary*(1.f-range/radius),Config::Get().ElinMaxDamage()),mat);
 				}
 				break;
 			default: return false;
@@ -1132,6 +1172,7 @@ namespace ARC::ElinRuntime
 			const auto limit = Config::Get().ElinMaxLive();
 			if (g_live.size() >= limit) { REX::INFO("[Summon] fire {}: live summons at the limit ({}).", name, limit); return; }
 			count = std::min(count, static_cast<std::uint32_t>(limit - g_live.size()));
+			const auto tuning = SpellForms::TuningFor(a_spell, 'S');
 			const float life = std::max(a_profile.life, a_profile.fieldDuration);
 			// Tame balance: the creature's tier and the cast's power (charge, modifier runes, trigger patch)
 			// set level class, stats and an extra Essence cost on the creature's own curve.
@@ -1163,13 +1204,13 @@ namespace ARC::ElinRuntime
 				shot.tame = tame;
 				shot.speed = std::clamp(a_profile.speed, 3.1f, 10.0f);  // m/s
 				shot.mass = std::max(a_profile.mass, 16.0f);
-				shot.remaining = shot.familiar ? 60.f : std::clamp(life, 6.0f, 18.0f);
+				shot.remaining = (shot.familiar ? 60.f : std::clamp(life, 6.0f, 18.0f)) * tuning.secondary;
 				shot.orbit = ang;
 				shot.anchor = base;
 				shot.gather = SummonMotion::Gather(i, count);
 				shot.linger = marked ? 1.25f : 0.f;
 				shot.remaining += shot.gather;
-				shot.leash = std::max(a_profile.leash, 13.0f);  // metres
+				shot.leash = std::max(a_profile.leash, 13.0f) * tuning.extent;  // metres
 				g_live.push_back(std::move(shot));
 			}
 			VisualFx::OverlayBurst(origin, ResolveMaterial(a_profile), 1.2f);
@@ -1231,26 +1272,7 @@ namespace ARC::ElinRuntime
 		if (!g_loaded) {
 			LoadProfiles();
 		}
-		switch (ProfileFor(a_spell).mode) {
-		case Mode::kRepair: return "repair";
-		case Mode::kField:
-			return "field";
-		case Mode::kBeam:
-			return "beam";
-		case Mode::kBreath:
-			return "breath";
-		case Mode::kBloom:
-			return "bloom";
-		case Mode::kCloak:
-			return "cloak";
-		case Mode::kWard:
-			return "ward";
-		case Mode::kSummon:
-			return "summon";
-		case Mode::kBolt:
-			break;
-		}
-		return "bolt";
+		return DeliveryName(ProfileFor(a_spell).mode);
 	}
 
 	bool Fire(
@@ -1272,7 +1294,8 @@ namespace ARC::ElinRuntime
 			return Device::Fire(a_caster, a_spell, a_projectiles, a_payloads);
 		const auto order=!id.empty() ? SummonActors::OrderFor(id) : SummonActors::Order::None;
 		if (order!=SummonActors::Order::None)
-			return !a_caster->IsDead() && CommandConstruct(a_caster,order,ProfileFor(a_spell));
+			return !a_caster->IsDead() && CommandConstruct(a_caster,order,ProfileFor(a_spell),
+				SpellForms::TuningFor(a_spell, order == SummonActors::Order::Detonate ? 'X' : 'O'));
 		if (id=="Arc_Spell_ElinSummonFamiliar" &&
 			std::any_of(g_live.begin(),g_live.end(),[&](const Shot& pet) {
 				return pet.familiar && pet.caster==a_caster->GetFormID() && pet.remaining>0.f;
@@ -1281,7 +1304,20 @@ namespace ARC::ElinRuntime
 			return false;
 		}
 
-		const auto& profile = ProfileFor(a_spell);
+		// Work on a cast-local copy. Never change another recipe or the preset.
+		auto profile = ProfileFor(a_spell);
+		if (profile.mode == Mode::kBolt) {
+			const auto t = SpellForms::TuningFor(a_spell, 'B');
+			profile.speed *= t.extent;
+			profile.life *= t.secondary;
+			if (t.homing) profile.homing = t.homing == 2;
+			if (t.burst) profile.groundburst = t.burst == 2;
+			profile.pierce += t.pierce;
+		} else if (profile.mode == Mode::kBeam || profile.mode == Mode::kBreath) {
+			const auto t = SpellForms::TuningFor(a_spell, profile.mode == Mode::kBeam ? 'E' : 'H');
+			profile.coneRange *= t.extent;
+			if (profile.mode == Mode::kBreath) profile.coneDegrees *= t.secondary;
+		}
 		switch (profile.mode) {
 		case Mode::kRepair:
 			return Repair::Fire(a_caster, a_spell, a_projectiles, a_payloads);
@@ -1308,6 +1344,7 @@ namespace ARC::ElinRuntime
 		auto       dir = AimFrom(a_caster, origin);
 		if (profile.mode == Mode::kBeam || profile.mode == Mode::kBreath) {
 			auto shot = MakeShot(a_caster, a_spell, a_payloads, profile, origin, dir);
+			if (profile.mode == Mode::kBeam) shot.beamWidth = SpellForms::TuningFor(a_spell, 'E').secondary;
 			shot.remaining = profile.mode == Mode::kBreath ? 0.45f : 8.0f;
 			g_live.push_back(std::move(shot));
 			return true;

@@ -1,11 +1,12 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string_view>
 
-namespace ARC::SpellCraft { struct Traits; }
+namespace ARC::SpellCraft { struct Traits; struct DeliveryTuning; }
 
 namespace RE
 {
@@ -64,6 +65,7 @@ namespace ARC::SpellForms
 {
 	[[nodiscard]] RE::SpellItem* Craft(std::string_view recipe, std::size_t index, RE::Actor* caster, float scale = 1.0f);
     [[nodiscard]] bool CraftAvailable();
+    [[nodiscard]] SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode);
     [[nodiscard]] SpellCraft::Traits TraitsFor(const RE::SpellItem* spell);
 
     struct Settings
@@ -126,6 +128,10 @@ namespace ARC::SpellForms
 
 	// The static SPEL a runtime spell was copied from (for code that compares
 	// against a static record). nullptr for anything that is not one of ours.
+	// Profile EditorID for crafted spells, native EditorID for ordinary spells.
+	[[nodiscard]] std::uint32_t ProfileHazard(const RE::SpellItem* spell);
+	[[nodiscard]] const char* ProfileEditorID(const RE::SpellItem* a_spell);
+	[[nodiscard]] std::string_view BehaviorID(const RE::SpellItem* a_spell);
 	[[nodiscard]] RE::SpellItem* StaticOf(const RE::SpellItem* a_spell);
 
 	// A runtime copy of hazard a_base with radius and lifetime times a_scale

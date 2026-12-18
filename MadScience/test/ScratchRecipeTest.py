@@ -40,7 +40,7 @@ struct FormSpec {
     std::vector<std::string> keywords;
     std::vector<Effect> effects;
     std::string projectile, explosion;
-    float range{};
+    float range{}; std::string behaviorRune;
 };
 inline std::string FormRune(std::string id) { return id; }
 inline const FormSpec* Form(std::string id) {
