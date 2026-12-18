@@ -55,6 +55,9 @@ namespace SWP::ShipEntity
 		std::uint64_t                                 wildTissue{ 0 };
 		std::string                                   chamberId;
 		std::uint32_t                                 fireMods{ 0 };
+		std::string secondary;
+		float secondaryCooldown{ 0.0f };
+		int mutationLoad{ 0 };
 		std::string                                   shieldId;
 		MutationPool::BodyKit                         bodyKit{ MutationPool::BodyKit::None };
 		bool                                          dyingStarOn{ false };
@@ -146,11 +149,19 @@ namespace SWP::ShipEntity
 	bool                       PulseHullScale(RE::TESObjectREFR* a_ship, float a_mul, float a_seconds);
 	[[nodiscard]] int          GetWeaponSlots(RE::TESObjectREFR* a_ship);
 	[[nodiscard]] float        GetWeaponXp(RE::TESObjectREFR* a_ship);
+	void WasteContacts(RE::TESObjectREFR* ship, int ticket, const std::vector<RE::TESObjectREFR*>& hostiles);
+	bool Grazing(RE::TESObjectREFR* ship, int token, int units);
+	bool FeedStage(RE::TESObjectREFR* ship, RE::TESObjectREFR* target, int stage, bool recover);
 	bool                       SwallowPrey(RE::TESObjectREFR* a_ship, RE::TESObjectREFR* a_target);
 	[[nodiscard]] bool         HasSwallow(RE::TESObjectREFR* a_ship);
 	[[nodiscard]] float        GetSwallowLeft(RE::TESObjectREFR* a_ship);
 	[[nodiscard]] std::string  DescribeSwallow(RE::TESObjectREFR* a_ship);
 
+	enum class KitEdit { Chamber, Shield, Install, Remove, Secondary };
+	bool EditKit(RE::TESObjectREFR* ship, KitEdit edit, std::string_view id);
+	std::string DescribeDrift(RE::TESObjectREFR* ship);
+	std::string ReserveSecondary(RE::TESObjectREFR* ship);
+	void FinishSecondary(RE::TESObjectREFR* ship, bool deployed);
 	bool                       EquipLivingOption(RE::TESObjectREFR* a_ship, std::string_view a_id);
 
 	[[nodiscard]] std::int32_t GetWeaponClass(RE::TESObjectREFR* a_ship);

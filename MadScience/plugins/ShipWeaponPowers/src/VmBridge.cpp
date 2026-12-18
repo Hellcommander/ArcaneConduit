@@ -1,4 +1,9 @@
+#include "WhaleGrazing.h"
 #include "VmBridge.h"
+#include "RE/T/TESObjectCELL.h"
+#include "RE/T/TESBoundObject.h"
+#include <algorithm>
+#include <vector>
 
 #include "ActorBridge.h"
 #include "Biometal.h"
@@ -431,6 +436,56 @@ namespace SWP::VmBridge
 			return ShipEntity::PickPoolOffer(ResolveShip(a_ship), a_index);
 		}
 
+		RE::BSFixedString NativeGetChamber(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return RE::BSFixedString{ ShipEntity::Get(ResolveShip(ship)).chamberId.c_str() };
+		}
+
+		RE::BSFixedString NativeGetShieldModule(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return RE::BSFixedString{ ShipEntity::Get(ResolveShip(ship)).shieldId.c_str() };
+		}
+
+		RE::BSFixedString NativeGetSecondary(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return RE::BSFixedString{ ShipEntity::Get(ResolveShip(ship)).secondary.c_str() };
+		}
+
+		float NativeGetSecondaryCooldown(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return ShipEntity::Get(ResolveShip(ship)).secondaryCooldown;
+		}
+
+		RE::BSFixedString NativeDescribeDrift(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return RE::BSFixedString{ ShipEntity::DescribeDrift(ResolveShip(ship)).c_str() };
+		}
+
+		bool NativeSetChamber(std::monostate, RE::TESObjectREFR* ship, RE::BSFixedString id)
+		{
+			return ShipEntity::EditKit(ResolveShip(ship), ShipEntity::KitEdit::Chamber, id.c_str() ? id.c_str() : "");
+		}
+
+		bool NativeSetShieldModule(std::monostate, RE::TESObjectREFR* ship, RE::BSFixedString id)
+		{
+			return ShipEntity::EditKit(ResolveShip(ship), ShipEntity::KitEdit::Shield, id.c_str() ? id.c_str() : "");
+		}
+
+		bool NativeInstallDriftMod(std::monostate, RE::TESObjectREFR* ship, RE::BSFixedString id)
+		{
+			return ShipEntity::EditKit(ResolveShip(ship), ShipEntity::KitEdit::Install, id.c_str() ? id.c_str() : "");
+		}
+
+		bool NativeRemoveDriftMod(std::monostate, RE::TESObjectREFR* ship, RE::BSFixedString id)
+		{
+			return ShipEntity::EditKit(ResolveShip(ship), ShipEntity::KitEdit::Remove, id.c_str() ? id.c_str() : "");
+		}
+
+		bool NativeSetSecondary(std::monostate, RE::TESObjectREFR* ship, RE::BSFixedString id)
+		{
+			return ShipEntity::EditKit(ResolveShip(ship), ShipEntity::KitEdit::Secondary, id.c_str() ? id.c_str() : "");
+		}
+
 		std::int32_t NativeGetMutationLoad(std::monostate, RE::TESObjectREFR* a_ship)
 		{
 			return ShipEntity::GetMutationLoad(ResolveShip(a_ship));
@@ -464,6 +519,59 @@ namespace SWP::VmBridge
 		float NativeGetWeaponXp(std::monostate, RE::TESObjectREFR* a_ship)
 		{
 			return ShipEntity::GetWeaponXp(ResolveShip(a_ship));
+		}
+
+		std::vector<RE::TESObjectREFR*> MineralRefs(std::monostate, RE::TESObjectREFR* ship, std::int32_t token, bool rocks)
+		{
+			std::vector<RE::TESObjectREFR*> refs;
+			if (!ship || !ship->parentCell || !ShipEntity::Grazing(ship, token, -1)) return refs;
+			const auto origin = ship->GetPosition();
+			WhaleGrazing::Scan<RE::NiPointer<RE::TESObjectREFR>> scan;
+			ship->parentCell->ForEachReference([&](const RE::NiPointer<RE::TESObjectREFR>& ref) {
+				if (ref) {
+					const float d2 = origin.GetSquaredDistance(ref->GetPosition());
+					if (d2 <= 300.0f * 300.0f) {
+						const auto base = ref->GetBaseObject();
+						const int kind = base ? WhaleGrazing::MineralKind(base->GetFormID()) : 0;
+						if (rocks ? kind == 1 : kind >= 2) scan.Add(d2, ref);
+					}
+				}
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+			scan.Nearest();
+			for (const auto& entry : scan.candidates) refs.push_back(entry.ref.get());
+			return refs;
+		}
+
+		void WasteContacts(std::monostate, RE::TESObjectREFR* ship, std::int32_t ticket, std::vector<RE::TESObjectREFR*> hostiles)
+		{
+			ShipEntity::WasteContacts(ship, ticket, hostiles);
+		}
+
+		bool GrazeStage(std::monostate, RE::TESObjectREFR* ship, std::int32_t token, std::int32_t units)
+		{
+			return ShipEntity::Grazing(ship, token, units);
+		}
+
+		std::vector<RE::TESObjectREFR*> FeedRefs(std::monostate, RE::TESObjectCELL* cell, bool markers)
+		{
+			std::vector<RE::TESObjectREFR*> refs;
+			if (cell) {
+				cell->ForEachReference([&](const RE::NiPointer<RE::TESObjectREFR>& ref) {
+					if (ref) {
+						auto base = ref->GetBaseObject();
+						if (markers ? (base && base->GetFormID() == 0x2C0F62) : ref->As<RE::Actor>() != nullptr)
+							refs.push_back(ref.get());
+					}
+					return RE::BSContainer::ForEachResult::kContinue;
+				});
+			}
+			return refs;
+		}
+
+		bool FeedStage(std::monostate, RE::TESObjectREFR* ship, RE::TESObjectREFR* prey, std::int32_t stage, bool recover)
+		{
+			return ShipEntity::FeedStage(ship, prey, stage, recover);
 		}
 
 		bool NativeSwallowPrey(std::monostate, RE::TESObjectREFR* a_ship, RE::TESObjectREFR* a_target)
@@ -609,6 +717,16 @@ namespace SWP::VmBridge
 		vm->BindNativeMethod(kScript, "ApplyMutagen", &NativeApplyMutagen, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "DescribePool", &NativeDescribePool, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "PickPoolOffer", &NativePickPoolOffer, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "GetChamber", &NativeGetChamber, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "GetShieldModule", &NativeGetShieldModule, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "GetSecondary", &NativeGetSecondary, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "GetSecondaryCooldown", &NativeGetSecondaryCooldown, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "DescribeDrift", &NativeDescribeDrift, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "SetChamber", &NativeSetChamber, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "SetShieldModule", &NativeSetShieldModule, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "InstallDriftMod", &NativeInstallDriftMod, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "RemoveDriftMod", &NativeRemoveDriftMod, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "SetSecondary", &NativeSetSecondary, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetMutationLoad", &NativeGetMutationLoad, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetMutationCapacity", &NativeGetMutationCapacity, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetHullScale", &NativeGetHullScale, std::nullopt, false);
@@ -616,12 +734,63 @@ namespace SWP::VmBridge
 		vm->BindNativeMethod(kScript, "PulseHullScale", &NativePulseHullScale, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetWeaponSlots", &NativeGetWeaponSlots, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetWeaponXp", &NativeGetWeaponXp, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "MineralRefs", &MineralRefs, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "WasteContacts", &WasteContacts, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "GrazeStage", &GrazeStage, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "FeedRefs", &FeedRefs, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "FeedStage", &FeedStage, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "SwallowPrey", &NativeSwallowPrey, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "HasSwallow", &NativeHasSwallow, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetSwallowLeft", &NativeGetSwallowLeft, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "DescribeSwallow", &NativeDescribeSwallow, std::nullopt, false);
 
 		REX::INFO("[VmBridge] registered ship-weapon, organ, aether, compiler, hull, vent, void-squid, armor, and shield natives.");
+	}
+
+	static bool DispatchShipRequest(const char* function, RE::TESObjectREFR* ship, int token)
+	{
+		return DispatchBridgeCall(function, [&](auto& args) {
+			RE::BSScript::Variable hunter, key;
+			RE::BSScript::PackVariable(hunter, ship);
+			RE::BSScript::PackVariable(key, token);
+			args.push_back(hunter);
+			args.push_back(key);
+			return true;
+		});
+	}
+
+	bool WasteHud(const char* text)
+	{
+		return DispatchBridgeCall("WasteHud", [&](auto& args) {
+			RE::BSScript::Variable message;
+			RE::BSScript::PackVariable(message, RE::BSFixedString{ text });
+			args.push_back(message);
+			return true;
+		});
+	}
+
+	bool CheckWaste(RE::TESObjectREFR* ship, int ticket)
+	{
+		return DispatchShipRequest("CheckWaste", ship, ticket);
+	}
+
+	bool Graze(RE::TESObjectREFR* ship, int token)
+	{
+		return DispatchShipRequest("WhaleGraze", ship, token);
+	}
+
+	bool Feed(RE::TESObjectREFR* ship, RE::TESObjectREFR* target, bool recover, bool request)
+	{
+		return DispatchBridgeCall(request || !target ? "RequestFeed" : "FinishFeed", [&](auto& args) {
+			RE::BSScript::Variable hunter, prey, capture;
+			RE::BSScript::PackVariable(hunter, ship);
+			RE::BSScript::PackVariable(prey, target);
+			RE::BSScript::PackVariable(capture, recover);
+			args.push_back(hunter);
+			args.push_back(prey);
+			args.push_back(capture);
+			return true;
+		});
 	}
 
 	bool CastShipPower(RE::Actor* a_caster, RE::SpellItem* a_spell, RE::TESObjectREFR* a_target)

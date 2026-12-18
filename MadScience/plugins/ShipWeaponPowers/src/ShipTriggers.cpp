@@ -475,6 +475,21 @@ namespace SWP::ShipTriggers
 			chance.SetCooldown(shipID, binding->powerFormID, cooldown);
 			if (event.shipRef && cfg.Organs().enabled) {
 				ShipEntity::CommitShot(event.shipRef, compile);
+				if (arcane) {
+					const auto slot = ShipEntity::ReserveSecondary(event.shipRef);
+					if (!slot.empty()) {
+						auto device = params;
+						device.gravityField = device.deploySphere = false;
+						device.deployMine = slot == "Mines";
+						device.deployTurret = slot == "Hardpoint";
+						device.deployAlly = slot == "Companion";
+						device.deployBrood = slot == "Brood";
+						device.extraHexes = 0;
+						device.sphereCharges = 1;
+						const bool valid = device.deployMine || device.deployTurret || device.deployAlly || device.deployBrood;
+						ShipEntity::FinishSecondary(event.shipRef, valid && PowersBridge::CastWeaponPower(event, *binding, device));
+					}
+				}
 				auto hexParams = params;
 				for (std::uint32_t hex = 0; hex < compile.extraHexes; ++hex) {
 					if (compile.twinBolt) {

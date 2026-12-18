@@ -1,3 +1,8 @@
+#include "WasteBlast.h"
+#include "WorldRay.h"
+#include "RE/N/NiNode.h"
+#include "RE/P/PlayerCamera.h"
+#include "WhaleGrazing.h"
 #include "ShipEntity.h"
 
 #include "Aether.h"
@@ -23,6 +28,7 @@
 #include "Targeting.h"
 #include "VisualFx.h"
 #include "../../ArcaneConduit/src/VmBridge.h"
+#include "VmBridge.h"
 
 #include "Util/FormLookup.h"
 #include "Util/Jobs.h"
@@ -132,6 +138,9 @@ namespace SWP::ShipEntity
 			std::uint64_t                         wildTissue{ 0 };
 			std::string                           chamberId;
 			std::uint32_t                         fireMods{ 0 };
+			std::string secondary;
+			float secondaryCooldown{ 0.0f };
+			bool deployingSecondary{ false };
 			std::string                           shieldId;
 			float                                 salvoStock{ 0.0f };
 			float                                 heatStacks{ 0.0f };
@@ -159,6 +168,15 @@ namespace SWP::ShipEntity
 			float                                 discordPulse{ 0.0f };
 			float                                 galvanicLeft{ 0.0f };
 			std::uint32_t                         swallowId{ 0 };
+			WasteBlast::Meter waste;
+			RE::NiPoint3 wasteEye{}, wasteDirection{};
+			std::unordered_set<std::uint32_t> wasteHostiles;
+			bool wasteReady{ false };
+			std::uint32_t wasteTarget{};
+			bool wasteLost{ false };
+			WhaleGrazing::Pass grazing;
+			bool swallowPending{ false };
+			bool recoverCrew{ false };
 			float                                 swallowDigestLeft{ 0.0f };
 			float                                 swallowEscape{ 0.0f };
 			float                                 swallowEscapeNeed{ 0.18f };
@@ -291,7 +309,7 @@ namespace SWP::ShipEntity
 					load += MutationPool::CostOfMutagen(id);
 				}
 			}
-			return load;
+			return load + (a_living.secondary.empty() ? 0 : 1);
 		}
 
 		bool KickAlongLook(RE::TESObjectREFR* a_ship, float a_speed, std::uint32_t a_mat, bool a_hop);
@@ -1242,11 +1260,6 @@ namespace SWP::ShipEntity
 			return false;
 		}
 
-		[[nodiscard]] bool IsWhaleHull(const LivingShip& a_living)
-		{
-			return Transcendence::ArmorFamilyKey(a_living.familyLine, a_living.familyId) == "spaceWhale";
-		}
-
 		void NoteSwallowStruggle(LivingShip& a_living, float a_taken)
 		{
 			if (a_living.swallowId == 0 || a_taken <= 0.0f) {
@@ -1258,6 +1271,7 @@ namespace SWP::ShipEntity
 		void ClearSwallow(LivingShip& a_living, float a_cooldown)
 		{
 			a_living.swallowId = 0;
+			a_living.swallowPending = false;
 			a_living.swallowDigestLeft = 0.0f;
 			a_living.swallowEscape = 0.0f;
 			a_living.swallowCooldown = std::max(a_living.swallowCooldown, a_cooldown);
@@ -1486,7 +1500,7 @@ namespace SWP::ShipEntity
 				GrantXpLocked(a_hunter, a_living, cfg.xpCaptainOff);
 				REX::INFO("[Biometal] captain off {:#x}", id);
 			}
-			if (hull <= 0.02f && watch.hull > 0.02f && !watch.creditedDestroy) {
+			if (hull <= 0.0f && !watch.creditedDestroy && id != a_living.swallowId) {
 				watch.creditedDestroy = true;
 				float xp = cfg.xpDestroy;
 				if (watch.creditedCaptain) {
@@ -1542,7 +1556,7 @@ namespace SWP::ShipEntity
 					}
 					continue;
 				}
-				if (!watch.creditedDestroy && watch.unseen > 2.0f &&
+				if (!watch.creditedDestroy && watch.unseen > 2.0f && id != a_living.swallowId &&
 					((watch.hull >= 0.0f && watch.hull <= 0.20f) || watch.creditedCaptain)) {
 					watch.creditedDestroy = true;
 					const auto& cfg = GrowthCfg();
@@ -2959,44 +2973,13 @@ namespace SWP::ShipEntity
 			a_ship->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, *av->health, -base * a_fraction);
 		}
 
-		[[nodiscard]] RE::TESObjectREFR* AcquireSwallowTarget(
-			RE::TESObjectREFR* a_whale,
-			LivingShip&        a_living,
-			RE::TESObjectREFR* a_explicit)
+		bool Edible(RE::TESObjectREFR* hunter, RE::TESObjectREFR* prey)
 		{
-			if (auto* ship = ShipOf(a_explicit); ship && ship != a_whale) {
-				return ship;
-			}
-			if (auto* atk = InferAttacker(a_whale, a_living)) {
-				if (auto* ship = ShipOf(atk); ship && ship != a_whale) {
-					return ship;
-				}
-			}
-			if (a_living.lastHostileId != 0) {
-				if (auto* last = SFCF::RefrSidecar::Lookup(a_living.lastHostileId)) {
-					if (auto* ship = ShipOf(last); ship && ship != a_whale) {
-						return ship;
-					}
-				}
-			}
-			RE::TESObjectREFR* best = nullptr;
-			float              bestD = 1.0e20f;
-			const auto         origin = a_whale ? a_whale->GetPosition() : RE::NiPoint3{};
-			for (const auto& [id, watch] : a_living.prey) {
-				(void)watch;
-				auto* prey = SFCF::RefrSidecar::Lookup(id);
-				if (!prey || prey == a_whale) {
-					continue;
-				}
-				if (auto* ship = ShipOf(prey)) {
-					const float d = origin.GetSquaredDistance(ship->GetPosition());
-					if (d < bestD) {
-						bestD = d;
-						best = ship;
-					}
-				}
-			}
-			return best;
+			if (!hunter || !prey || prey == hunter || !PlayerPilots(hunter)) return false;
+			const float hull = HullPercentOf(prey);
+			const float range = SwallowCfg().range;
+			return hull > 0.0f && hull <= 0.05f &&
+				hunter->GetPosition().GetSquaredDistance(prey->GetPosition()) <= range * range;
 		}
 
 		void EscapeSwallow(RE::TESObjectREFR* a_whale, LivingShip& a_living, RE::TESObjectREFR* a_prey)
@@ -3005,7 +2988,6 @@ namespace SWP::ShipEntity
 			if (a_prey) {
 				const auto away = ForwardOf(a_whale);
 				(void)ARC::Havok::Drive(a_prey, away * (cfg.pullImpulse * 1.6f));
-				WoundHull(a_prey, 0.06f);
 				ARC::VisualFx::OverlayBurst(a_prey->GetPosition(), CatalogId(HullMaterial::PlasmaThread), 0.80f);
 			}
 			a_living.overloadStun = std::max(a_living.overloadStun, cfg.stunSeconds);
@@ -3017,13 +2999,171 @@ namespace SWP::ShipEntity
 			REX::INFO("[Biometal] swallow escape prey={:#x}", a_prey ? IdOf(a_prey) : 0u);
 		}
 
+		void ShowWaste(const LivingShip& live, const char* hint)
+		{
+			const auto filled = live.waste.percent / 10;
+			const auto text = std::format("Waste [{}{}] {}%  {}", std::string(filled, '|'),
+				std::string(10 - filled, '.'), live.waste.percent, hint);
+			(void)SWP::VmBridge::WasteHud(text.c_str());
+		}
+
+		void AddWaste(LivingShip& live, int points)
+		{
+			if (live.waste.Full()) return;
+			live.waste.Feed(points);
+			ShowWaste(live, live.waste.Full() ? "Aim now. Shift+C to fire, automatic in 10s." : "");
+		}
+
+		WasteBlast::Point ToPoint(RE::NiPoint3 v) { return {v.x, v.y, v.z}; }
+
+		bool ReleaseWaste(RE::TESObjectREFR* ship, LivingShip& live)
+		{
+			using namespace WasteBlast;
+			if (!ship->parentCell || !PlayerPilots(ship)) return false;
+			const auto origin = ship->GetPosition();
+			std::vector<RE::NiPointer<RE::TESObjectREFR>> nearby;
+			ship->parentCell->ForEachReference([&](const RE::NiPointer<RE::TESObjectREFR>& ref) {
+				if (ref && ref.get() != ship && ref->Is(RE::FormType::kREFR) && !ref->IsDeleted() && !ref->IsDisabled() &&
+					origin.GetSquaredDistance(ref->GetPosition()) <= 3200.0f * 3200.0f) nearby.push_back(ref);
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+			// An empty cell scan cannot establish that the firing lane is clear.
+			if (nearby.empty()) return false;
+			std::vector<Contact> contacts;
+			std::vector<RE::TESObjectREFR*> targets;
+			for (const auto& ref : nearby) {
+				const bool hostile = live.wasteHostiles.contains(IdOf(ref.get()));
+				if (!hostile && !ref->GetSpaceshipPilot()) continue;
+				contacts.push_back({ ToPoint(ref->GetPosition()), hostile, IdOf(ref.get()) });
+				if (hostile) targets.push_back(ref.get());
+			}
+			// A combat target missing from the cell scan may be unloading.
+			for (const auto id : live.wasteHostiles) {
+				auto* other = SFCF::RefrSidecar::Lookup(id);
+				if (other && origin.GetSquaredDistance(other->GetPosition()) < Range*Range &&
+					std::find(targets.begin(), targets.end(), other) == targets.end()) return false;
+			}
+			const auto solution = Aim(ToPoint(origin), ToPoint(origin + live.wasteEye), ToPoint(live.wasteDirection), contacts, live.wasteTarget);
+			if (live.wasteTarget && !solution.target) {
+				live.wasteLost = true;
+				return false;
+			}
+			live.wasteTarget = solution.target;
+			if (!solution.safe) return false;
+			const RE::NiPoint3 impact{solution.impact.x, solution.impact.y, solution.impact.z};
+			auto dir = impact - origin;
+			const float distance = dir.Unitize();
+			if (!(distance > 0.0f)) return false;
+			// Begin outside the firing hull. Keep the charge if a solid object
+			// occludes the selected ship. The ship safety scan also runs when
+			// the physics world has no raycast support.
+			constexpr float muzzle = 55.0f;
+			const auto obstruction = ARC::WorldRay::CastFor(RE::PlayerCharacter::GetSingleton(),
+				origin + dir * muzzle, impact);
+			if (obstruction.hit && Obstructed(distance, muzzle + obstruction.distance)) return false;
+			// The actual discharge uses only explicitly hostile ships. No radial
+			// engine explosion or physics impulse can catch a bystander.
+			const auto plasma = CatalogId(HullMaterial::PlasmaThread);
+			const auto gel = CatalogId(HullMaterial::ArcaneGel);
+			const int segments = std::clamp(static_cast<int>(distance / 32.0f), 6, 48);
+			ARC::Audio::Play("biometal_pulse", origin, false);
+			ARC::VisualFx::OverlayBurst(origin + dir * 20.0f, gel, 1.8f);
+			for (int i = 1; i <= segments; ++i) {
+				const auto point = origin + dir * (distance * static_cast<float>(i) / static_cast<float>(segments));
+				ARC::VisualFx::Overlay(point, dir, i % 3 ? plasma : gel, 8, 190.0f, 0.32f);
+			}
+			ARC::VisualFx::OverlayBurst(impact, plasma, 3.5f);
+			for (auto* target : targets) {
+				const auto d2 = impact.GetSquaredDistance(target->GetPosition());
+				if (!(d2 <= Splash * Splash) || HullPercentOf(target) <= 0.0f) continue;
+				const float force = 1.0f - 0.65f * std::sqrt(d2) / Splash;
+				auto* shieldAV = ShieldHealthInfo();
+				const float shield = shieldAV && ShieldMaxOf(target, shieldAV) > 0.0f ? ShieldPercentOf(target) : 0.0f;
+				const float absorbed = std::min(shield, force);
+				WoundShield(target, absorbed);
+				WoundHull(target, 0.45f * (force - absorbed));
+				ARC::VisualFx::OverlayBurst(target->GetPosition(), plasma, 1.6f * force);
+			}
+			live.wasteTarget = 0;
+			live.wasteLost = false;
+			live.waste.Fire();
+			ShowWaste(live, "Discharged");
+			REX::INFO("[Biometal] waste blast ship={:#x} distance={:.1f}", IdOf(ship), distance);
+			return true;
+		}
+
+		void TickWaste(RE::TESObjectREFR* ship, LivingShip& live, float dt, bool manual)
+		{
+			auto& meter = live.waste;
+			if (!meter.Full()) {
+				if (manual) ShowWaste(live, "");
+				return;
+			}
+			auto* camera = RE::PlayerCamera::GetSingleton();
+			// Docking and landing are checked through SpaceshipReference in
+			// CheckWaste. The corresponding CommonLib relocations are unset.
+			if (!PlayerPilots(ship) || !camera || !camera->cameraRoot ||
+				(camera->currentState && (camera->QCameraEquals(RE::CameraState::kPhotoMode) ||
+					camera->QCameraEquals(RE::CameraState::kShipFarTravel) ||
+					camera->QCameraEquals(RE::CameraState::kShipAction)))) {
+				meter.Interrupt(live.wasteTarget != 0 || live.wasteLost);
+				live.wasteReady = false;
+				live.wasteTarget = 0;
+				live.wasteHostiles.clear();
+				return;
+			}
+			if (manual) {
+				// Supersede an in-flight VM reply as well as a blocked lock.
+				meter.Retarget();
+				live.wasteReady = false;
+				live.wasteTarget = 0;
+				live.wasteLost = false;
+			} else if (meter.needsAim) {
+				if (meter.notifyAim) {
+					ShowWaste(live, "Charge held. Shift+C to select a new target.");
+					meter.notifyAim = false;
+				}
+				return;
+			}
+			const int before = static_cast<int>(std::ceil(meter.remaining));
+			const bool request = meter.Tick(dt, manual);
+			const int left = static_cast<int>(std::ceil(meter.remaining));
+			if (before != left && (left == 5 || left == 2)) ShowWaste(live, left == 5 ? "5s to discharge" : "2s to discharge");
+			if (live.wasteReady) {
+				live.wasteReady = false;
+				if (meter.pending > 0.0f && ReleaseWaste(ship, live)) return;
+				meter.Hold();
+				if (live.wasteLost) {
+					meter.Interrupt(true);
+					meter.notifyAim = false;
+					ShowWaste(live, "Target lost. Shift+C to aim again.");
+				} else if (!meter.warned) {
+					ShowWaste(live, live.wasteTarget ? "Tracking target. Holding fire until clear." : "Holding fire. Clear the firing lane.");
+					meter.warned = true;
+				}
+				return;
+			}
+			if (live.wasteLost || (!request && !(live.wasteTarget && meter.retry <= 0 && meter.pending <= 0))) return;
+
+			const auto& world = camera->cameraRoot->world;
+			live.wasteEye = world.translate - ship->GetPosition();
+			live.wasteDirection = world.rotate * RE::NiPoint3{0.0f, 1.0f, 0.0f};
+			if (!(live.wasteDirection.Unitize() > 0.0f)) { meter.Hold(); return; }
+			// Do not reuse the first ticket of a previous game process on load.
+			static int sequence = static_cast<int>(std::chrono::steady_clock::now().time_since_epoch().count() % 1000000000);
+			sequence = (sequence % 1000000000) + 1;
+			meter.Request(sequence);
+			if (!SWP::VmBridge::CheckWaste(ship, sequence)) meter.Hold();
+		}
+
 		void CompleteDigest(RE::TESObjectREFR* a_whale, LivingShip& a_living, RE::TESObjectREFR* a_prey)
 		{
 			const auto& cfg = SwallowCfg();
-			if (a_prey) {
-				WoundHull(a_prey, 0.45f);
-				ObservePrey(a_whale, a_living, a_prey);
-				ARC::VisualFx::OverlayBurst(a_prey->GetPosition(), CatalogId(HullMaterial::PlasmaThread), 1.10f);
+			auto& watch = TrackPrey(a_living, a_prey);
+			if (!watch.creditedDestroy) {
+				watch.creditedDestroy = true;
+				GrantXpLocked(a_whale, a_living, GrowthCfg().xpDestroy * (watch.creditedCaptain ? 1.25f : 1.0f));
+				NoteKillLocked(a_whale, a_living);
 			}
 			if (a_whale) {
 				HealHull(a_whale, 0.08f);
@@ -3032,8 +3172,8 @@ namespace SWP::ShipEntity
 			}
 			SyncAetherCapacity(a_living);
 			a_living.aether = std::min(a_living.aetherMax, a_living.aether + cfg.aetherGrant);
+			AddWaste(a_living, 25);
 			GrantXpLocked(a_whale, a_living, GrowthCfg().xpDestroy * 0.85f);
-			NoteKillLocked(a_whale, a_living);
 			if (EggCfg().enabled) {
 				a_living.eggStock = std::min(EggCapacityOf(a_living), a_living.eggStock + 1);
 			}
@@ -3051,23 +3191,20 @@ namespace SWP::ShipEntity
 			if (!cfg.enabled || a_living.swallowId == 0 || !a_whale || a_dt <= 0.0f) {
 				return;
 			}
-			auto* prey = ShipOf(SFCF::RefrSidecar::Lookup(a_living.swallowId));
-			if (!prey || HullPercentOf(prey) <= 0.02f) {
-				CompleteDigest(a_whale, a_living, prey);
+			if (a_living.swallowPending) {
+				a_living.swallowDigestLeft -= a_dt;
+				if (a_living.swallowDigestLeft <= 0.0f) ClearSwallow(a_living, cfg.cooldown);
 				return;
 			}
-			const float range = cfg.range * 1.65f;
-			if (a_whale->GetPosition().GetSquaredDistance(prey->GetPosition()) > range * range) {
-				EscapeSwallow(a_whale, a_living, prey);
+			auto* prey = SFCF::RefrSidecar::Lookup(a_living.swallowId);
+			if (!Edible(a_whale, prey)) {
+				ClearSwallow(a_living, cfg.cooldown);
 				return;
 			}
 			RE::NiPoint3 toWhale = a_whale->GetPosition() - prey->GetPosition();
 			if (toWhale.Unitize() > 0.0f) {
 				(void)ARC::Havok::Drive(prey, toWhale * cfg.pullImpulse);
 			}
-			WoundHull(prey, cfg.preyWoundPerSecond * a_dt);
-			HealShield(a_whale, 0.012f * a_dt);
-			HealHull(a_whale, 0.006f * a_dt);
 			if (g_unit(g_rng) < 0.12f * a_dt * 60.0f) {
 				ARC::VisualFx::OverlayBurst(a_whale->GetPosition(), CatalogId(HullMaterial::ArcaneGel), 0.42f);
 			}
@@ -3077,29 +3214,26 @@ namespace SWP::ShipEntity
 				return;
 			}
 			if (a_living.swallowDigestLeft <= 0.0f) {
-				CompleteDigest(a_whale, a_living, prey);
+				a_living.swallowPending = true;
+				a_living.swallowDigestLeft = 60.0f; // VM watchdog, never a success signal
+				if (!SWP::VmBridge::Feed(a_whale, prey, a_living.recoverCrew)) {
+					ClearSwallow(a_living, cfg.cooldown);
+				}
 			}
 		}
 
 		bool BeginSwallow(RE::TESObjectREFR* a_whale, LivingShip& a_living, RE::TESObjectREFR* a_target)
 		{
 			const auto& cfg = SwallowCfg();
-			if (!cfg.enabled || !a_whale || !IsWhaleHull(a_living)) {
+			if (!cfg.enabled || !Edible(a_whale, a_target)) {
 				return false;
 			}
-			if (a_living.swallowId != 0 || a_living.swallowCooldown > 0.0f || a_living.overloadStun > 0.0f) {
+			if (a_living.grazing.left > 0.0f || a_living.swallowId != 0 || a_living.swallowCooldown > 0.0f || a_living.overloadStun > 0.0f) {
 				return false;
 			}
-			auto* prey = AcquireSwallowTarget(a_whale, a_living, a_target);
-			if (!prey) {
-				return false;
-			}
-			const float dist2 = a_whale->GetPosition().GetSquaredDistance(prey->GetPosition());
-			if (dist2 > cfg.range * cfg.range) {
-				return false;
-			}
+			auto* prey = a_target;
 			const float instCeil = OrgansCfg().catastropheAt * GrowthOf(a_living).instabilityCap + 0.25f;
-			if (AetherCfg().enabled && a_living.aether < cfg.aetherCost * 0.50f) {
+			if (AetherCfg().enabled && a_living.aether < cfg.aetherCost) {
 				return false;
 			}
 			(void)SpendAetherLocked(a_living, cfg.aetherCost, instCeil);
@@ -3374,7 +3508,7 @@ namespace SWP::ShipEntity
 			}
 			a_living.activeCompiles = std::max(0.0f, a_living.activeCompiles - a_dt * CompilerCfg().activeDecay);
 
-			if (PlayerPilots(a_ship) && (cfg.bioMeshInput || AetherCfg().ventInput)) {
+			if (PlayerPilots(a_ship) && (cfg.bioMeshInput || AetherCfg().ventInput || a_living.waste.Full())) {
 				WatchPilotInput();
 			}
 			if (cfg.bioMeshInput && PlayerPilots(a_ship)) {
@@ -3401,6 +3535,8 @@ namespace SWP::ShipEntity
 
 			TickResize(a_ship, a_living, a_dt);
 			TickSpine(a_ship, a_living, a_dt);
+			a_living.secondaryCooldown = std::max(0.0f, a_living.secondaryCooldown - a_dt);
+			a_living.grazing.Tick(a_dt);
 			TickSwallow(a_ship, a_living, a_dt);
 			a_living.masochismLeft = std::max(0.0f, a_living.masochismLeft - a_dt);
 			a_living.outrageLeft = std::max(0.0f, a_living.outrageLeft - a_dt);
@@ -3411,29 +3547,51 @@ namespace SWP::ShipEntity
 			a_living.pressure += (a_living.pressureTarget - a_living.pressure) * lerp;
 			a_living.pressure = std::clamp(a_living.pressure, 0.05f, 1.0f);
 
+			bool fireWaste = false;
+			if (!AetherCfg().ventInput && a_living.waste.Full() && PlayerPilots(a_ship) && ARC::Input::Live() &&
+				(ARC::Input::Held(kKeyLShift) || ARC::Input::Held(kKeyRShift))) {
+				fireWaste = ARC::Input::ConsumeTap(kKeyC, 0.35f);
+			}
 			if (AetherCfg().ventInput && PlayerPilots(a_ship) && ARC::Input::Live()) {
 				if (ARC::Input::ConsumeTap(kKeyV, 0.35f)) {
-					(void)VentBloomLocked(a_ship, a_living);
+					const bool graze = (ARC::Input::Held(kKeyLShift) || ARC::Input::Held(kKeyRShift)) &&
+						Transcendence::ArmorFamilyKey(a_living.familyLine, a_living.familyId) == "spaceWhale";
+					if (!graze) {
+						(void)VentBloomLocked(a_ship, a_living);
+					} else if (SwallowCfg().enabled && !a_living.swallowId && a_living.grazing.left <= 0.0f &&
+						a_living.swallowCooldown <= 0.0f && a_living.overloadStun <= 0.0f) {
+						// Do not restart the token sequence when a save rebinds a ship.
+						static int sequence = 0;
+						sequence = (sequence % 1000000000) + 1;
+						a_living.grazing.token = sequence;
+						if (SWP::VmBridge::Graze(a_ship, a_living.grazing.token)) a_living.grazing.left = 15.0f;
+					}
 				}
 				if (ARC::Input::ConsumeTap(kKeyC, 0.35f)) {
-					(void)VentRiftLocked(a_ship, a_living);
+					fireWaste = ARC::Input::Held(kKeyLShift) || ARC::Input::Held(kKeyRShift);
+					if (!fireWaste) (void)VentRiftLocked(a_ship, a_living);
 				}
 				EnsureAbilityFavs(a_living);
 				const int load = MutationLoadOf(a_living);
 				const int cap = MutationPool::CapacityForLevel(a_living.level);
 				const float cycleDelay = load > cap ? 0.55f : 0.28f;
+				const bool feed = ARC::Input::Held(kKeyLShift) || ARC::Input::Held(kKeyRShift);
 				if (ARC::Input::ConsumeTap(kKeyB, cycleDelay)) {
-					if (!a_living.abilityFavs.empty()) {
+					if (feed) {
+						(void)SWP::VmBridge::Feed(a_ship, nullptr, true);
+					} else if (!a_living.abilityFavs.empty()) {
 						a_living.abilityIndex =
 							(a_living.abilityIndex + 1u) % static_cast<std::uint32_t>(a_living.abilityFavs.size());
 						REX::INFO("[Biometal] ability index {}", a_living.abilityIndex);
 					}
 				}
 				if (ARC::Input::ConsumeTap(kKeyN, 0.35f)) {
-					ActivateAbilityLocked(a_ship, a_living);
+					if (feed) (void)SWP::VmBridge::Feed(a_ship, nullptr, false);
+					else ActivateAbilityLocked(a_ship, a_living);
 				}
 			}
 
+			TickWaste(a_ship, a_living, a_dt, fireWaste);
 			SyncAetherCapacity(a_living);
 			const auto& aetherCfg = AetherCfg();
 			if (aetherCfg.enabled) {
@@ -3728,6 +3886,9 @@ namespace SWP::ShipEntity
 				{ "level", a_ship.level },
 				{ "rank", a_ship.rank },
 				{ "xp", a_ship.xp },
+				{ "wastePercent", a_ship.waste.percent },
+				{ "wasteSeconds", a_ship.waste.remaining },
+				{ "wasteNeedsAim", a_ship.waste.Interrupted(a_ship.wasteTarget != 0 || a_ship.wasteLost) },
 				{ "xpTotal", a_ship.xpTotal },
 				{ "aether", a_ship.aether },
 				{ "aetherMax", a_ship.aetherMax },
@@ -3748,6 +3909,8 @@ namespace SWP::ShipEntity
 				{ "chamberId", a_ship.chamberId },
 				{ "fireMods", a_ship.fireMods },
 				{ "shieldId", a_ship.shieldId },
+			{ "secondary", a_ship.secondary },
+			{ "secondaryCooldown", a_ship.secondaryCooldown },
 				{ "salvoStock", a_ship.salvoStock },
 				{ "bodyKit", MutationPool::BodyKitName(a_ship.bodyKit) },
 				{ "dyingStarOn", a_ship.dyingStarOn },
@@ -3776,6 +3939,12 @@ namespace SWP::ShipEntity
 			a_ship.pressureCommand = a_json.value("pressureCommand", a_ship.pressure);
 			a_ship.level = std::max(1, a_json.value("level", a_ship.level));
 			a_ship.xp = std::max(0.0f, a_json.value("xp", a_ship.xp));
+			a_ship.waste.Restore(a_json.value("wastePercent", 0), a_json.value("wasteSeconds", 10.0f),
+				a_json.value("wasteNeedsAim", false));
+			a_ship.wasteReady = false;
+			a_ship.wasteTarget = 0;
+			a_ship.wasteLost = false;
+			a_ship.wasteHostiles.clear();
 			a_ship.xpTotal = std::max(0.0f, a_json.value("xpTotal", a_ship.xpTotal));
 			a_ship.rank = Biometal::RankFromLevel(a_ship.level, GrowthCfg().rankAtLevels);
 			if (a_json.contains("rank")) {
@@ -3800,6 +3969,9 @@ namespace SWP::ShipEntity
 			a_ship.chamberId = a_json.value("chamberId", a_ship.chamberId);
 			a_ship.fireMods = a_json.value("fireMods", a_ship.fireMods);
 			a_ship.shieldId = a_json.value("shieldId", a_ship.shieldId);
+		a_ship.secondary = a_json.value("secondary", std::string{});
+		a_ship.secondaryCooldown = std::max(0.0f, a_json.value("secondaryCooldown", 0.0f));
+		a_ship.deployingSecondary = false;
 			a_ship.salvoStock = a_json.value("salvoStock", a_ship.salvoStock);
 			a_ship.bodyKit = MutationPool::ParseBodyKit(a_json.value("bodyKit", "none"));
 			a_ship.research.persistent = a_json.value("researchPersistent", a_ship.research.persistent);
@@ -4826,6 +4998,9 @@ namespace SWP::ShipEntity
 		snap.chamberId = living->chamberId;
 		snap.fireMods = living->fireMods;
 		snap.shieldId = living->shieldId;
+		snap.secondary = living->secondary;
+		snap.secondaryCooldown = living->secondaryCooldown;
+		snap.mutationLoad = MutationLoadOf(*living);
 		snap.bodyKit = living->bodyKit;
 		snap.dyingStarOn = living->dyingStarOn;
 		snap.maelstromOn = living->maelstromOn;
@@ -4905,28 +5080,7 @@ namespace SWP::ShipEntity
 			NovaDriftOption::DescribeKit(snap.chamberId, snap.fireMods, snap.shieldId) :
 			std::string{};
 		const int capacity = MutationPool::CapacityForLevel(snap.level);
-		int load = MutationPool::LoadOf(
-			snap.chamberId,
-			snap.fireMods,
-			snap.shieldId,
-			snap.wildTissue,
-			std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityDyingStar) !=
-				snap.mutations.end(),
-			std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityMaelstrom) !=
-				snap.mutations.end());
-		for (const int id : {
-				 MutagenId::AbilityIncubationField,
-				 MutagenId::AbilityAccelerateStudy,
-				 MutagenId::AbilityDroneRecall,
-				 MutagenId::AbilityMutagenSynthesis,
-				 MutagenId::ResearchBroodHp,
-				 MutagenId::ResearchBroodDmg,
-				 MutagenId::ResearchExtraSlot,
-				 MutagenId::ResearchPromoteTrait }) {
-			if (std::find(snap.mutations.begin(), snap.mutations.end(), id) != snap.mutations.end()) {
-				load += MutationPool::CostOfMutagen(id);
-			}
-		}
+		const int load = snap.mutationLoad;
 		std::string offer;
 		if (!snap.poolOffer.empty()) {
 			offer = " offer=";
@@ -5275,15 +5429,7 @@ namespace SWP::ShipEntity
 		if (snap.poolOffer.empty()) {
 			return std::format(
 				"pool empty load={}/{} mutations={}",
-				MutationPool::LoadOf(
-					snap.chamberId,
-					snap.fireMods,
-					snap.shieldId,
-					snap.wildTissue,
-					std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityDyingStar) !=
-						snap.mutations.end(),
-					std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityMaelstrom) !=
-						snap.mutations.end()),
+				snap.mutationLoad,
 				MutationPool::CapacityForLevel(snap.level),
 				snap.mutations.size());
 		}
@@ -5298,15 +5444,7 @@ namespace SWP::ShipEntity
 			"offer={} pick={} load={}/{} n={}",
 			offer,
 			snap.poolPicked,
-			MutationPool::LoadOf(
-				snap.chamberId,
-				snap.fireMods,
-				snap.shieldId,
-				snap.wildTissue,
-				std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityDyingStar) !=
-					snap.mutations.end(),
-				std::find(snap.mutations.begin(), snap.mutations.end(), MutagenId::AbilityMaelstrom) !=
-					snap.mutations.end()),
+			snap.mutationLoad,
 			MutationPool::CapacityForLevel(snap.level),
 			snap.mutations.size());
 	}
@@ -5404,14 +5542,63 @@ namespace SWP::ShipEntity
 		return true;
 	}
 
-	bool SwallowPrey(RE::TESObjectREFR* a_ship, RE::TESObjectREFR* a_target)
+	bool SwallowPrey(RE::TESObjectREFR* ship, RE::TESObjectREFR* target)
+	{
+		return ship && PlayerPilots(ship) && SWP::VmBridge::Feed(ship, target, false, true);
+	}
+
+	void WasteContacts(RE::TESObjectREFR* ship, int ticket, const std::vector<RE::TESObjectREFR*>& hostiles)
+	{
+		if (!ship) return;
+		std::scoped_lock lock(g_mutex);
+		auto* live = FindLocked(IdOf(ship));
+		if (!live || !live->waste.Matches(ticket) || live->wasteReady) return;
+		live->wasteHostiles.clear();
+		for (auto* target : hostiles) {
+			if (target && target != ship) live->wasteHostiles.insert(IdOf(target));
+		}
+		live->wasteReady = true;
+	}
+
+	// Negative units checks the current request. Completion consumes its token
+	// even on an empty pass. A stale VM callback cannot pay twice.
+	bool Grazing(RE::TESObjectREFR* ship, int token, int units)
 	{
 		std::scoped_lock lock(g_mutex);
-		auto* living = EnsureLocked(a_ship, true);
-		if (!living) {
-			return false;
+		auto* live = EnsureLocked(ship, false);
+		if (!live || !live->grazing.Active(token)) return false;
+		const bool valid = PlayerPilots(ship) && !live->swallowId && SwallowCfg().enabled &&
+			Transcendence::ArmorFamilyKey(live->familyLine, live->familyId) == "spaceWhale";
+		if (!live->grazing.Check(token, valid, units)) return false;
+		if (units == -1) return true;
+		const float amount = static_cast<float>(WhaleGrazing::Pass::RewardUnits(units));
+		live->swallowCooldown = std::max(live->swallowCooldown, 3.0f);
+		AddWaste(*live, 2 * WhaleGrazing::Pass::RewardUnits(units));
+		GrantXpLocked(ship, *live, GrowthCfg().xpCast * amount * 0.25f);
+		SyncAetherCapacity(*live);
+		if (AetherCfg().enabled) live->aether = std::min(live->aetherMax, live->aether + amount);
+		ARC::VisualFx::OverlayBurst(ship->GetPosition(), CatalogId(HullMaterial::ArcaneGel), 0.88f);
+		ARC::Audio::Play("biometal_pulse", ship->GetPosition(), false);
+		REX::INFO("[Biometal] whale {:#x} collected {} mineral units", IdOf(ship), units);
+		return true;
+	}
+
+	bool FeedStage(RE::TESObjectREFR* ship, RE::TESObjectREFR* target, int stage, bool recover)
+	{
+		if (!ship || !target) return false;
+		std::scoped_lock lock(g_mutex);
+		auto* living = EnsureLocked(ship, false);
+		if (!living) return false;
+		if (stage == 0) {
+			if (!BeginSwallow(ship, *living, target)) return false;
+			living->recoverCrew = recover;
+			return true;
 		}
-		return BeginSwallow(a_ship, *living, a_target);
+		if (!living->swallowPending || living->swallowId != IdOf(target)) return false;
+		if (stage == 1) return Edible(ship, target);
+		if (stage == 2) CompleteDigest(ship, *living, target);
+		else ClearSwallow(*living, SwallowCfg().cooldown);
+		return true;
 	}
 
 	bool HasSwallow(RE::TESObjectREFR* a_ship)
@@ -5431,9 +5618,6 @@ namespace SWP::ShipEntity
 		if (!living) {
 			return "no living hull";
 		}
-		if (!IsWhaleHull(*living)) {
-			return "not a whale";
-		}
 		if (living->swallowId == 0) {
 			return std::format(
 				"maw idle cd={:.1f}s",
@@ -5445,6 +5629,103 @@ namespace SWP::ShipEntity
 			living->swallowDigestLeft,
 			100.0f * living->swallowEscape / need,
 			living->swallowId);
+	}
+
+	// Papyrus setters specify the desired state. The interactive picker below
+	// toggles existing selections, so repeated script calls must not use it.
+	bool EditKit(RE::TESObjectREFR* ship, KitEdit edit, std::string_view id)
+	{
+		using namespace NovaDriftOption;
+		if (!Enabled()) return false;
+		std::scoped_lock lock(g_mutex);
+		auto* live = EnsureLocked(ship, false);
+		if (!live) return false;
+		const int limit = std::max(MutationLoadOf(*live), MutationPool::CapacityForLevel(live->level));
+		const auto kind = Classify(id);
+		auto replace = [&](std::string& slot, std::string value) {
+			if (slot == value) return true;
+			slot.swap(value);
+			if (MutationLoadOf(*live) <= limit) return true;
+			slot.swap(value);
+			return false;
+		};
+		if (edit == KitEdit::Secondary) {
+			if (live->deployingSecondary || !Config::Get().NovaDriftOption().registerMods) return false;
+			if (id.empty() || id == "None" || id == "none") return replace(live->secondary, {});
+			for (const auto name : { "Companion", "Hardpoint", "Mines", "Brood" }) {
+				if (id == name || id == std::string("lw") + name) return replace(live->secondary, name);
+			}
+			return false;
+		}
+		if (edit == KitEdit::Chamber) {
+			if (kind != Kind::Chamber || !replace(live->chamberId, ResolveAsset(id))) return false;
+		} else if (edit == KitEdit::Shield) {
+			if (!id.empty() && kind != Kind::Shield) return false;
+			if (!replace(live->shieldId, ResolveAsset(id))) return false;
+		} else {
+			const bool add = edit == KitEdit::Install;
+			if (kind == Kind::FireMod) {
+				const auto bit = FireBitOf(id);
+				if (!bit) return false;
+				const auto old = live->fireMods;
+				live->fireMods = add ? old | bit : old & ~bit;
+				if (MutationLoadOf(*live) > limit) {
+					live->fireMods = old;
+					return false;
+				}
+			} else if (kind == Kind::WildMod) {
+				const auto mutagen = MutagenOf(id);
+				const auto bit = WildBitOf(mutagen);
+				if (!bit) return false;
+				if (HasWild(live->wildTissue, bit) == add) return true;
+				if (add) {
+					live->wildTissue |= bit;
+					const bool fits = MutationLoadOf(*live) <= limit;
+					live->wildTissue &= ~bit;
+					if (!fits) return false;
+				}
+				return ToggleWildTissue(ship, *live, mutagen);
+			} else return false;
+		}
+		live->lastWeaponLabel = DescribeKit(live->chamberId, live->fireMods, live->shieldId);
+		return true;
+	}
+
+	std::string DescribeDrift(RE::TESObjectREFR* ship)
+	{
+		const auto snap = Get(ship);
+		return std::format("{} wild={} secondary={} cd={:.1f}s load={}/{}",
+			NovaDriftOption::DescribeKit(snap.chamberId, snap.fireMods, snap.shieldId),
+			WildTagString(snap.wildTissue), snap.secondary.empty() ? "None" : snap.secondary,
+			snap.secondaryCooldown, snap.mutationLoad, MutationPool::CapacityForLevel(snap.level));
+	}
+
+	// Dispatch devices outside the ship mutex. Prevent recursive fire while
+	// a deployment is in progress. Only a successful launch spends aether.
+	static constexpr float kSecondaryCost = 6.0f;
+	std::string ReserveSecondary(RE::TESObjectREFR* ship)
+	{
+		std::scoped_lock lock(g_mutex);
+		auto* live = EnsureLocked(ship, false);
+		if (!live || live->secondary.empty() || live->deployingSecondary ||
+			live->secondaryCooldown > 0.0f || live->overloadStun > 0.0f ||
+			!NovaDriftOption::Enabled() || !Config::Get().NovaDriftOption().registerMods ||
+			(AetherCfg().enabled && live->aether < kSecondaryCost)) return {};
+		live->deployingSecondary = true;
+		return live->secondary;
+	}
+
+	void FinishSecondary(RE::TESObjectREFR* ship, bool deployed)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_ships.find(IdOf(ship));
+		if (it == g_ships.end() || !it->second.deployingSecondary) return;
+		auto& live = it->second;
+		live.deployingSecondary = false;
+		if (deployed) {
+			live.secondaryCooldown = live.secondary == "Mines" ? 6.0f : 12.0f;
+			(void)SpendAetherLocked(live, kSecondaryCost, 1.25f * GrowthOf(live).instabilityCap);
+		}
 	}
 
 	bool EquipLivingOption(RE::TESObjectREFR* a_ship, std::string_view a_id)
