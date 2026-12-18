@@ -127,10 +127,12 @@ namespace ARC::Gravity
 		const auto tuning = SpellForms::TuningFor(a_spell, 'V');
 		g_hold.cell = cell->GetFormID();
 		g_hold.saved = a_caster->GetGravityScale();
-		const float scale = tuning.extent == 1.f ? EffectMagnitude(a_spell) :
+		const auto reduction = SpellForms::TraitsFor(a_spell).gravity;
+		const float scale = reduction.seconds ? reduction.Apply(g_hold.saved) :
+			tuning.extent == 1.f ? EffectMagnitude(a_spell) :
 			std::lerp(g_hold.saved, EffectMagnitude(a_spell), tuning.extent);
 		g_hold.applied = scale;
-		g_hold.remaining = EffectDuration(a_spell) * tuning.secondary;
+		g_hold.remaining = reduction.seconds ? static_cast<float>(reduction.seconds) : EffectDuration(a_spell) * tuning.secondary;
 		g_live = true;
 
 		if (!ApplyScale(cell, scale)) {

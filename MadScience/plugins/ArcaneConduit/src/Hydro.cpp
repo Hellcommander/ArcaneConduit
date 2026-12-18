@@ -689,7 +689,10 @@ namespace ARC::Hydro
 		const auto  emitters = std::max(1u, a_projectiles);
 		const float fat = std::sqrt(static_cast<float>(emitters));
 		auto        mat = WaterFamily(Construct::LastMaterial());
-		const char* edid = SpellForms::ProfileEditorID(a_spell);
+		const auto variant = SpellForms::TuningFor(a_spell, 'Y').variant;
+		// An explicit recipe variant wins over text in the player's spell name.
+		const char* edid = variant.empty() ? SpellForms::ProfileEditorID(a_spell) : variant.data();
+		if (!variant.empty()) a_hint = {};
 		const auto  mode = ModeOf(edid ? edid : "", a_hint);
 
 		std::vector<RE::TESFormID> payloadIDs;

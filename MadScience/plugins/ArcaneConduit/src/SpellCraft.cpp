@@ -16,7 +16,8 @@ namespace ARC::SpellCraft
 
     static const std::unordered_map<std::string, std::vector<std::string>> handlers{
                 {"Flight", {"Spiral","Homing","Orbit","Pierce","Bounce","Cluster"}},
-                {"NeedleShower", {"Orbit","Twining","Pierce"}}, {"Saw", {"Homing","Bounce","Pierce","Pull"}},
+                {"NeedleShower", {"Orbit","Twining","Pierce"}}, {"Saw", {"Homing","Bounce","Pierce","Pull","Embed"}},
+                {"Mortar", {}},
                 {"Meteorite", {"Pull","Bounce","Homing"}}, {"ColdSpiral", {"Pull","Bounce","Homing"}},
                 {"LightningOrb", {"Pull","Homing","Bounce"}}, {"MagmaOrb", {"Bounce"}},
                 {"ElectricCharge", {"Orbit","Twining","Pierce","EnergyLeach"}}, {"ElectricOrb", {"Homing"}},
@@ -112,7 +113,9 @@ namespace ARC::SpellCraft
             {"Calm",'Z'}, {"Frenzy",'Z'}, {"CatchProjectile",'Z'}, {"DimRift",'Z'},
             {"Extract",'Z'}, {"Regrow",'Z'}, {"BurgeoningGrowth",'Z'},
             {"Dash",'K'}, {"Liquid",'J'}, {"Host",'N'}, {"Amalgam",'M'},
-            {"Air",'V'}, {"CellG",'V'}, {"Spirally",'G'}, {"Cloak",'C'}
+            {"Air",'V'}, {"CellG",'V'}, {"Spirally",'G'}, {"Cloak",'C'},
+            {"Lift",'Q'}, {"Crush",'Q'}, {"Throw",'Q'}, {"Slam",'Q'},
+            {"Gyre",'Q'}, {"Plate",'Q'}, {"Scatter",'Q'}, {"Restrain",'Q'}
         };
         if (const auto it = controls.find(parts.front()); it != controls.end()) return it->second;
         if (parts.front() == "Repair") return 'R';
@@ -177,8 +180,25 @@ namespace ARC::SpellCraft
         {"CatchProjectile",{14,'Z',"CatchProjectile"}},
         {"DimRift",{28,'Z',"DimRift"}},
         {"BurgeoningGrowth",{18,'Z',"BurgeoningGrowth"}},
+        {"WaterSplash",{10,'Y',"Hydro"}}, {"WaterBolt",{12,'Y',"Hydro"}},
+        {"WaterJet",{14,'Y',"Hydro"}}, {"SplashStep",{12,'Y',"Hydro"}},
+        {"GeyserBurst",{18,'Y',"Hydro"}}, {"Undertow",{18,'Y',"Hydro"}},
+        {"WaterVortex",{20,'Y',"Hydro"}}, {"WhirlpoolBlast",{18,'Y',"Hydro"}},
+        {"TidalWave",{24,'Y',"Hydro"}}, {"Deluge",{32,'Y',"Hydro"}},
+        {"Mistform",{16,'Y',"Hydro"}}, {"BrineSkin",{16,'Y',"Hydro"}},
+        {"Riptide",{14,'Y',"Hydro"}}, {"FlashFreeze",{18,'Y',"Hydro"}},
+        {"IceLance",{16,'Y',"Hydro"}}, {"FogBank",{16,'Y',"Hydro"}},
+        {"SteamBurst",{16,'Y',"Hydro"}},
+        {"ChaoticRift",{42,'P',"Portal"}}, {"VoidMaw",{48,'P',"Portal"}},
+        {"TemporalFracture",{50,'P',"Portal"}}, {"PlasmaBreach",{44,'P',"Portal"}},
+        {"NaniteGate",{46,'P',"Portal"}},
+        {"Lift",{24,'Q',"Lift"}}, {"Crush",{26,'Q',"Crush"}},
+        {"Throw",{25,'Q',"Throw"}}, {"Slam",{25,'Q',"Slam"}},
+        {"Gyre",{27,'Q',"Gyre"}}, {"Plate",{26,'Q',"Plate"}},
+        {"Scatter",{28,'Q',"Scatter"}}, {"Restrain",{23,'Q',"Restrain"}},
     };
 
+    constexpr int airCost = 20, gravityCost = 22;
     std::string Catalog()
     {
         json rows = json::array();
@@ -203,7 +223,8 @@ namespace ARC::SpellCraft
                 costs[id] = shape.cost;
                 tuning[id] = std::string(1, shape.tuning);
             }
-            rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning});
+            rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning,
+                json{{"Air",airCost},{"CellG",gravityCost}}});
         }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
@@ -385,6 +406,8 @@ namespace ARC::SpellCraft
                 result.seeking || result.speed != 100 || result.scale != 100) return {};
             const auto& def = entry->second;
             tuningMode = def.tuning;
+            if (tuningMode == 'Y' || tuningMode == 'P')
+                result.traits.tuning.variant = entry->first;
             result.spec.keywords.emplace_back(std::string("Arc_Behavior_") + def.keyword);
             result.cost += static_cast<float>(def.cost);
             if (tuningMode == 'B' || tuningMode == 'E' || tuningMode == 'H') {
@@ -440,6 +463,12 @@ namespace ARC::SpellCraft
             result.cost += std::max(points, static_cast<float>(row->essenceCost));
             tuningMode = DeliveryMode(*profile, parts);
         }
+        if (options.contains("shapeFlags")) {
+            if (!options.contains("shape") || tuningMode != 'Q' ||
+                options.at("shapeFlags") != json::array({"EnergyLeach"})) return {};
+            result.spec.keywords.emplace_back("Arc_Behavior_EnergyLeach");
+            result.cost += switchCost;
+        }
         if (options.contains("tune")) {
             const auto mode = tuningMode;
             const auto& values = options.at("tune");
@@ -475,6 +504,11 @@ namespace ARC::SpellCraft
             // Flight is a group of motion/contact flags, not an engine keyword.
             const bool flight = handler->first == "Flight";
             if (flight && parts.size() == 1) return {};
+            // Saw::ContactOf gives Embed priority. Do not charge for a
+            // second contact response that the blade would never execute.
+            if (handler->first == "Saw" && std::ranges::find(parts, "Embed") != parts.end() &&
+                (std::ranges::find(parts, "Bounce") != parts.end() ||
+                 std::ranges::find(parts, "Pierce") != parts.end())) return {};
             if (flight) result.cost += coreCost;
             for (std::size_t i = flight ? 1 : 0; i < parts.size(); ++i) {
                 const auto part = parts[i].get<std::string>();
@@ -489,6 +523,20 @@ namespace ARC::SpellCraft
                 result.cost += i ? switchCost : coreCost;
             }
         }
+        // Cell effects are paid once per successful primary cast, independent
+        // of projectile count, effect magnitude and repeated trigger payloads.
+        const auto reduction = [&](const char* key, CellReduction& out, int points) {
+            if (!options.contains(key)) return true;
+            const auto& row = options.at(key);
+            if (!row.is_array() || row.size() != 2 || !Integer(row[0],1,100) || !Integer(row[1],1,60) ||
+                std::ranges::find(result.spec.keywords,std::string("Arc_Behavior_")+key) != result.spec.keywords.end())
+                return false;
+            out = {row[0].get<int>(), row[1].get<int>()};
+            result.cost += points * (0.5f + out.percent * .005f) * (0.5f + out.seconds / 16.f);
+            return true;
+        };
+        if (!reduction("Air",result.traits.air,airCost) || !reduction("CellG",result.traits.gravity,gravityCost))
+            return {};
         const auto& when = options.at("when");
         if (!when.is_null()) {
             if (!when.is_array() || when.size() != 5 || !Integer(when[0], 1, 14) ||

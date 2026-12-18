@@ -204,10 +204,12 @@ namespace ARC::Air
 		const auto tuning = SpellForms::TuningFor(a_spell, 'V');
 		g_hold.cell = cell->GetFormID();
 		g_hold.saved = ReadDensity(world);
-		const float density = tuning.extent == 1.f ? EffectMagnitude(a_spell) :
+		const auto reduction = SpellForms::TraitsFor(a_spell).air;
+		const float density = reduction.seconds ? reduction.Apply(g_hold.saved) :
+			tuning.extent == 1.f ? EffectMagnitude(a_spell) :
 			std::lerp(g_hold.saved, EffectMagnitude(a_spell), tuning.extent);
 		g_hold.applied = density;
-		g_hold.remaining = EffectDuration(a_spell) * tuning.secondary;
+		g_hold.remaining = reduction.seconds ? static_cast<float>(reduction.seconds) : EffectDuration(a_spell) * tuning.secondary;
 		g_live = true;
 
 		if (!ApplyDensity(cell, density)) {

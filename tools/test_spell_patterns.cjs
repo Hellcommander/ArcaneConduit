@@ -88,8 +88,18 @@ const exercise = new Function("rows","el","assert", `
   assert(customRecipeError(customRecipe()));
   assert(!selectPattern("missing"));
   const named = "Horology SteamCone Ratchet Cograil PilotSeal CryoCrust GravTether Umbra StarSpike Prism Stake Glyph WatchRune BreachMark TacticsDash TracerNet Lattice Lane SlowTime AngelSeraph AngelCherub AngelOphanim Frenzy Calm Liquid Imbue Dash Host Extract Regrow Amalgam Spirally HostOfChains CatchProjectile DimRift BurgeoningGrowth".split(" ");
-  assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named].sort());
+  const water = "WaterSplash WaterBolt WaterJet SplashStep GeyserBurst Undertow WaterVortex WhirlpoolBlast TidalWave Deluge Mistform BrineSkin Riptide FlashFreeze IceLance FogBank SteamBurst".split(" ");
+  const portals = "ChaoticRift VoidMaw TemporalFracture PlasmaBreach NaniteGate".split(" ");
+  const fields = "Lift Crush Throw Slam Gyre Plate Scatter Restrain".split(" ");
+  assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named,...water,...portals,...fields].sort());
   const expected = {B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
+  for (const key of [...water,...portals]) {
+    expected[key] = water.includes(key) ? "Hydro" : "Portal";
+    const rune = "form:" + key;
+    assert(selectPattern(rune));
+    assert.equal(detachedShape(),key);
+    assert.equal(shapeCosts[key],records.get(rune).cost);
+  }
   el("spellName").value = "Standalone";
   for (const id of Object.keys(shapeCosts)) {
     const mode = shapeMode(id);
@@ -110,6 +120,15 @@ const exercise = new Function("rows","el","assert", `
       assert.equal(customRecipeError(text),"");
       const price = (custom.effects.reduce((sum,e) => sum+effectCost(e),0)+behaviorCost())*tuningFactor(custom.tune);
       recipes.push([text,"",price,["Arc_Rune","Arc_Behavior_"+(expected[id] || id)],[...custom.tune],id]);
+      if (fields.includes(id)) {
+        assert.equal(mode,"Q");
+        applySwitches(["EnergyLeach"]);
+        assert.deepEqual(enabledSwitches(),["EnergyLeach"]);
+        assert.equal(customRecipeError(customRecipe()),"");
+        recipes.push([customRecipe(),"",price+switchCost*tuningFactor(custom.tune),
+          ["Arc_Rune","Arc_Behavior_"+id,"Arc_Behavior_EnergyLeach"],[...custom.tune],id]);
+        delete custom.shapeFlags;
+      }
     }
   }
   assert(!selectShape("unknown"));

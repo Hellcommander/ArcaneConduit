@@ -98,15 +98,63 @@ int main(int argc, char** argv)
         for (const auto& entry : recipes) {
             const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
             assert(decoded && decoded->spec.spellEditorID.empty());
+            auto input = json::parse(entry.at(0).get<std::string>());
+            auto checkCell = [&](const char* key,const SpellCraft::CellReduction& cell) {
+                if (!input[2].contains(key)) {
+                    assert(!cell.seconds && !cell.percent);
+                    return;
+                }
+                assert(input[2][key] == json::array({cell.percent,cell.seconds}));
+                assert(std::abs(cell.Apply(2.f) - (2.f - .02f*cell.percent)) < .00001f);
+                for (auto bad : {json::array({0,8}),json::array({101,8}),json::array({20,0}),
+                                json::array({20,61}),json::array({50.5,8}),json::array({20})}) {
+                    auto broken = input;
+                    broken[2][key] = bad;
+                    assert(!SpellCraft::Decode(broken.dump(),0));
+                }
+            };
+            checkCell("Air",decoded->traits.air);
+            checkCell("CellG",decoded->traits.gravity);
+            if (input[2].contains("behavior")) {
+                auto& behavior = input[2]["behavior"];
+                if (behavior[0] == "Mortar") {
+                    assert(decoded->spec.behaviorRune.empty());
+                    assert(json(decoded->spec.keywords) == json::array({"Arc_Rune","Arc_Behavior_Mortar"}));
+                    behavior.push_back("Hydro");
+                    assert(!SpellCraft::Decode(input.dump(),0));
+                } else if (behavior[0] == "Saw" && std::ranges::find(behavior,"Embed") != behavior.end()) {
+                    assert(std::ranges::find(decoded->spec.keywords,"Arc_Behavior_Embed") != decoded->spec.keywords.end());
+                    for (const auto* conflict : {"Pierce","Bounce"}) {
+                        behavior.push_back(conflict);
+                        assert(!SpellCraft::Decode(input.dump(),0));
+                        behavior.erase(behavior.size()-1);
+                    }
+                }
+            }
             assert(decoded->spec.behaviorRune == entry.at(1).get<std::string>());
             if (entry.size() == 6) {
                 assert(decoded->spec.behaviorRune.empty() && json(decoded->spec.keywords) == entry[3]);
                 assert(std::string(1,decoded->traits.tuning.mode) == entry[4][0]);
                 assert(json::parse(decoded->encoded)[2]["shape"] == entry[5]);
                 const auto m = decoded->traits.tuning.mode;
+                if (m == 'Y' || m == 'P') {
+                    assert(decoded->traits.tuning.variant == entry[5].get<std::string>());
+                    auto renamed = json::parse(decoded->encoded);
+                    renamed[0] = "Icefall Mistform Void Deluge";
+                    const auto variant = SpellCraft::Decode(renamed.dump(),0);
+                    assert(variant && variant->traits.tuning.variant == decoded->traits.tuning.variant);
+                }
                 if (m == 'B' || m == 'E' || m == 'H')
                     assert(decoded->traits.shapeMaterial == decoded->material && !decoded->material.empty());
                 auto bad = json::parse(decoded->encoded);
+                for (const auto& flags : {json::array(),json::array({"EnergyLeach","EnergyLeach"}),
+                                          json::array({"Stun"}),json::array({"Lift"})}) {
+                    bad[2]["shapeFlags"] = flags;
+                    assert(!SpellCraft::Decode(bad.dump(),0));
+                }
+                bad[2]["shapeFlags"] = {"EnergyLeach"};
+                assert(bool(SpellCraft::Decode(bad.dump(),0)) == (m == 'Q'));
+                bad[2].erase("shapeFlags");
                 bad[2]["pattern"] = {"unknown", {"Elin"}};
                 assert(!SpellCraft::Decode(bad.dump(), 0));
                 bad[2].erase("pattern");
@@ -175,6 +223,11 @@ int main(int argc, char** argv)
                     restored->traits.recordRadius == decoded->traits.recordRadius);
             }
             assert(restored && restored->traits.tuning.mode == decoded->traits.tuning.mode &&
+                restored->traits.air.percent == decoded->traits.air.percent &&
+                restored->traits.air.seconds == decoded->traits.air.seconds &&
+                restored->traits.gravity.percent == decoded->traits.gravity.percent &&
+                restored->traits.gravity.seconds == decoded->traits.gravity.seconds &&
+                restored->traits.tuning.variant == decoded->traits.tuning.variant &&
                 restored->traits.shapeMaterial == decoded->traits.shapeMaterial &&
                 restored->spec.keywords == decoded->spec.keywords &&
                 restored->spec.behaviorRune == decoded->spec.behaviorRune);

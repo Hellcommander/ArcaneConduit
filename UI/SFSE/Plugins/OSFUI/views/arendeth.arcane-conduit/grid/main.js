@@ -1015,6 +1015,12 @@ const designer = (() => {
 
   let custom = null;
   let shapeCosts = {}, shapeModes = {};
+  let cellCosts = {};
+  const cellLabels = {Air:"Air density", CellG:"Gravity"};
+  const cellPrice = key => {
+    const [amount,seconds] = custom[key];
+    return cellCosts[key] * (.5 + amount / 200) * (.5 + seconds / 16);
+  };
   let library = null;
   let cores = {}, coreCost = 0, switchCost = 0, patternVersion = 0, profileFlags = {};
   const patterns = new Map();
@@ -1034,7 +1040,7 @@ const designer = (() => {
     const row = records.get(id);
     if (!row || !patterns.get(JSON.stringify(row.parts))?.includes(id)) return false;
     // Preserve switches across variants of the same pattern.
-    delete custom.shape;
+    delete custom.shape; delete custom.shapeFlags;
     const prior = custom.pattern;
     if (custom.tune && custom.tune[0] !== row.mode) delete custom.tune;
     custom.pattern = [id, [...row.parts]];
@@ -1069,7 +1075,8 @@ const designer = (() => {
     J:["Liquid","Speed","Impact radius"], N:["Colony","Contact radius","Pursuit"],
     M:["Amalgam","Gather radius","Forge strength"], V:["Environment","Effect strength","Duration"],
     G:["Spiral","Speed","Lifetime"], D:["Turret","Range","Hull"],
-    O:["Construct order","Selection radius","Duration"], X:["Detonation","Radius","Damage"]
+    O:["Construct order","Selection radius","Duration"], X:["Detonation","Radius","Damage"],
+    Q:["Telekinesis","Grab range","Duration"]
   };
   const defaultTuning = mode => mode === "B" ? [mode,100,100,0,0,0] : [mode,100,100];
   // Editor-session clipboard. Recipes store actual values, never a link to
@@ -1102,6 +1109,9 @@ const designer = (() => {
     const mode = shapeMode(id);
     if (!Object.hasOwn(shapeCosts, id) || !deliveryControls[mode]) return false;
     const tuned = transferTuning(custom.tune, mode);
+    const leach = mode === "Q" && enabledSwitches().includes("EnergyLeach");
+    delete custom.shapeFlags;
+    if (leach) custom.shapeFlags = ["EnergyLeach"];
     delete custom.pattern;
     delete custom.behavior;
     delete custom.traits;
@@ -1110,7 +1120,12 @@ const designer = (() => {
     custom.tune = tuned?.values || defaultTuning(mode);
     return true;
   }
-  function shapeForPart(key, mode) {
+  function shapeForPart(key, mode, rune = "") {
+    if (key === "Hydro" || key === "Portal") {
+      const id = rune.replace(/^form:/,"");
+      const expected = key === "Hydro" ? "Y" : "P";
+      return mode === expected && shapeModes[id] === expected ? id : "";
+    }
     return key === "Elin" ? (["B","E","H"].includes(mode) ? mode : "") :
       ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
   }
@@ -1121,10 +1136,11 @@ const designer = (() => {
         custom.traits || custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) return "";
     const [id, parts, changes] = custom.pattern;
     const record = records.get(id);
-    if (!record || parts.length !== 1 || changes?.length ||
+    if (!record || parts.length !== 1 || (changes?.length &&
+        !(record.mode === "Q" && changes.length === 1 && changes[0] === "EnergyLeach")) ||
         JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
     const key = parts[0];
-    const shape = shapeForPart(key,record.mode);
+    const shape = shapeForPart(key,record.mode,id);
     return Object.hasOwn(shapeCosts, shape) && shapeMode(shape) === record.mode &&
       (!custom.tune || custom.tune[0] === record.mode) ? shape : "";
   }
@@ -1133,25 +1149,41 @@ const designer = (() => {
   // and serialize in the order advertised by the native decoder.
   let copiedSwitches = [];
   function switchParts() {
+    if (custom.shape) return shapeMode(custom.shape) === "Q" ? ["EnergyLeach"] : [];
     if (custom.pattern) return availableFlags(custom.pattern[1]);
     return cores[custom.behavior?.[0]] || [];
   }
   function enabledSwitches() {
+    if (custom.shape) return custom.shapeFlags || [];
     return switchParts().filter(k => custom.pattern ? flagOn(custom.pattern,k) : custom.behavior.includes(k));
   }
   function missingSwitches() {
     const active = enabledSwitches();
     return switchParts().filter(k => copiedSwitches.includes(k) && !active.includes(k));
   }
+  function mergeSwitches(core, active, add) {
+    const flags = new Set([...active, ...add]);
+    if (core === "Saw") {
+      if (add.includes("Embed")) {
+        flags.delete("Bounce");
+        flags.delete("Pierce");
+      } else if (add.includes("Bounce") || add.includes("Pierce")) flags.delete("Embed");
+    }
+    return [core,...cores[core].filter(k => flags.has(k))];
+  }
   function applySwitches(add = missingSwitches()) {
     if (!add.length) return;
+    if (custom.shape) {
+      if (switchParts().includes("EnergyLeach") && add.includes("EnergyLeach")) custom.shapeFlags = ["EnergyLeach"];
+      return;
+    }
     if (custom.pattern) {
       for (const key of add) setFlag(custom.pattern, key, true);
     } else {
-      custom.behavior = [custom.behavior[0], ...switchParts().filter(k => custom.behavior.includes(k) || add.includes(k))];
+      custom.behavior = mergeSwitches(custom.behavior[0],custom.behavior.slice(1),add);
     }
   }
-  const behaviorCost = () => custom.shape ? (shapeCosts[custom.shape] || 0) : custom.pattern ?
+  const behaviorCost = () => custom.shape ? (shapeCosts[custom.shape] || 0) + (custom.shapeFlags?.length || 0) * switchCost : custom.pattern ?
     Math.max(records.get(custom.pattern[0])?.cost || 0, coreCost + (custom.pattern[1].length - 1) * switchCost) +
       (custom.pattern[2] || []).filter(k => !custom.pattern[1].includes(k)).length * switchCost :
     custom.behavior ? coreCost + (custom.behavior.length - 1) * switchCost : 0;
@@ -1234,6 +1266,8 @@ const designer = (() => {
         choices.push([partName(key), coreCost, {behavior:[key]}]);
       else if (cores.Flight?.includes(key))
         choices.push([partName(key), coreCost + switchCost, {behavior:["Flight",key]}]);
+      else if (key === "Embed" && cores.Saw?.includes(key))
+        choices.push(["Embed on Saw", coreCost + switchCost, {behavior:["Saw",key]}]);
     }
     return choices;
   }
@@ -1245,6 +1279,7 @@ const designer = (() => {
     for (const key of new Set(donor.parts)) {
       if (Object.hasOwn(shapeCosts,shapeForPart(key)) || Object.hasOwn(cores,key) ||
           cores.Flight?.includes(key)) continue;
+      if (key === "Embed" && cores.Saw?.includes(key)) continue;
       const parts = key === "Embed" ? ["Saw","Embed"] : [key];
       if (JSON.stringify(parts) === JSON.stringify(donor.parts)) continue;
       for (const id of patterns.get(JSON.stringify(parts)) || []) {
@@ -1270,9 +1305,33 @@ const designer = (() => {
       status("Reset custom projectile settings before borrowing a delivery.");
       return;
     }
-    for (const key of ["shape","tune","behavior","pattern","traits"]) delete custom[key];
+    for (const key of ["shape","shapeFlags","tune","behavior","pattern","traits"]) delete custom[key];
     Object.assign(custom, {delivery:"touch"}, delivery);
     status("Using " + name + " delivery with your effects.");
+  }
+  function cellControls(host) {
+    if (!Object.keys(cellCosts).length && !custom.Air && !custom.CellG) return;
+    const actions = line(host);
+    for (const [key,label] of Object.entries(cellLabels)) {
+      if (!custom[key]) {
+        if (cellCosts[key] && !custom.pattern?.[1].includes(key))
+          componentAction(actions,"Reduce " + label.toLowerCase() + " (+" + cellCosts[key] + ")",
+            () => { custom[key] = [100,8]; });
+        continue;
+      }
+      const row = line(host), price = document.createElement("span");
+      const update = () => { price.textContent = cellCosts[key] ? "+" + pretty(cellPrice(key)) + " essence" : "Unavailable"; };
+      number(row,label + " reduction %",custom[key],0,1,100,false,update);
+      number(row,"Duration (s)",custom[key],1,1,60,false,update);
+      update();
+      row.appendChild(price);
+      componentAction(row,"Remove " + label.toLowerCase(),() => { delete custom[key]; });
+    }
+    if (custom.Air || custom.CellG) {
+      const note = document.createElement("span");
+      note.textContent = "Affects the whole cell on cast. Gravity changes apply indoors. Recasting resets the timer.";
+      actions.appendChild(note);
+    }
   }
   function donorActions(host, id) {
     const donor = records.get(id);
@@ -1294,10 +1353,14 @@ const designer = (() => {
     if (donor.school && donor.school !== custom.school)
       componentAction(row, "Use school: " + donor.school, () => { custom.school = donor.school; });
     const pieces = individualDeliveries(donor);
+    const key = donor.parts[0];
+    if (donor.parts.length === 1 && cellCosts[key] && !custom[key] && !custom.pattern?.[1].includes(key))
+      componentAction(line(host),"Add " + donor.name + " on cast (+" + cellCosts[key] + ")",
+        () => { custom[key] = [100,8]; });
     if (pieces.length) {
       const separate = line(host);
       for (const [name,cost,part] of pieces)
-        componentAction(separate, "Use " + name + " alone (+" + cost + ")", () => borrowDelivery(part,name));
+          componentAction(separate, "Use " + name + " (+" + cost + ")", () => borrowDelivery(part,name));
     }
     const variants = profileComponents(donor);
     if (variants.length) {
@@ -1310,7 +1373,8 @@ const designer = (() => {
       });
       if (donor.parts.includes("Mortar")) {
         const note = document.createElement("span");
-        note.textContent = "Use the full delivery for Mortar + Hydro. Hydro alone removes the mortar.";
+        note.textContent = cores.Mortar ? "Mortar drops your effects at the landing point. Use the full delivery for a water column." :
+          "Use the full delivery for Mortar + Hydro. Hydro alone removes the mortar.";
         separate.appendChild(note);
       }
     }
@@ -1535,6 +1599,13 @@ const designer = (() => {
   }
 
   function customRecipeError(recipe) {
+    if (custom.shapeFlags && (!custom.shape || shapeMode(custom.shape) !== "Q" ||
+        JSON.stringify(custom.shapeFlags) !== '["EnergyLeach"]')) return "Reset the incompatible delivery switch.";
+    for (const [key,label] of Object.entries(cellLabels)) {
+      if (!custom[key]) continue;
+      if (!cellCosts[key]) return label + " requires an updated MadScience runtime.";
+      if (custom.pattern?.[1].includes(key)) return label + " is already the primary delivery. Remove the duplicate reduction.";
+    }
     if (custom.pattern && !patterns.get(JSON.stringify(custom.pattern[1]))?.includes(custom.pattern[0]))
       return "The saved behavior profile has changed or is unavailable. Choose a new behavior.";
     if (custom.shape && (!Object.hasOwn(shapeCosts,custom.shape) || !custom.tune || custom.pattern || custom.behavior))
@@ -1593,6 +1664,7 @@ const designer = (() => {
         " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
     }
     let cost = (effects + blast + delivery + behaviorCost()) * tuningFactor(custom.tune);
+    for (const key of Object.keys(cellLabels)) if (custom[key] && cellCosts[key]) cost += cellPrice(key);
     let capacity = 0;
     let heat = 1 + load * .3;
     if (custom.when) {
@@ -1633,7 +1705,7 @@ const designer = (() => {
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
       else delete custom.record;
       custom.delivery = v === "hitscan" ? "actor" : v;
-      if (v !== "touch") { delete custom.shape; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
+      if (v !== "touch") { delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
       if (v === "hitscan") {
         custom.traits ||= defaultTraits();
         custom.traits.hitscan = custom.traits.hitscan || 25;
@@ -1692,7 +1764,7 @@ const designer = (() => {
       control(base, "Behavior", custom.shape ? "shape:" + custom.shape : active || core,
         [["", "Standard projectile"], ...shapes, ...Object.keys(cores).map(k =>
         [k, partName(k) + " (+" + coreCost + ")"]), ...choices], key => {
-        if (!key) { delete custom.shape; delete custom.tune; delete custom.pattern; delete custom.behavior; return; }
+        if (!key) { delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern; delete custom.behavior; return; }
         const t = custom.traits;
         if (custom.flight || t && (t.blast || t.range !== 100 || t.containment || t.volley > 1)) {
           status("Reset flight, range, material charge, explosion and Volleyfire before changing behavior.");
@@ -1713,7 +1785,7 @@ const designer = (() => {
           selectPattern(ids.find(id => records.get(id).school === custom.school) || ids[0]);
           return;
         }
-        delete custom.shape; delete custom.tune; delete custom.pattern;
+        delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern;
         custom.behavior = [key, ...(custom.behavior || []).slice(1).filter(k => cores[key].includes(k))];
         if (key === "Flight" && custom.behavior.length === 1) custom.behavior.push("Spiral");
         status("Choose how the spell moves and reacts. Each switch adds " + switchCost + " points.");
@@ -1765,14 +1837,18 @@ const designer = (() => {
             }
           }
         }
-        const flags = custom.shape ? [] : availableFlags(custom.pattern[1]);
+        const flags = switchParts();
         if (flags.length) {
           const switches = line(host);
           for (const flag of flags) {
-            const included = custom.pattern[1].includes(flag);
-            control(switches, partName(flag), flagOn(custom.pattern, flag) ? "1" : "0",
+            const included = custom.pattern?.[1].includes(flag);
+            control(switches, partName(flag), enabledSwitches().includes(flag) ? "1" : "0",
               [["0","Off"], ["1", included ? "On (included)" : "On (+" + switchCost + ")"]],
-              value => setFlag(custom.pattern, flag, value === "1"));
+              value => {
+                if (custom.pattern) setFlag(custom.pattern, flag, value === "1");
+                else if (value === "1") applySwitches([flag]);
+                else delete custom.shapeFlags;
+              });
           }
         }
       }
@@ -1791,12 +1867,12 @@ const designer = (() => {
               if (core === "Flight" && !enabled.size) {
                 delete custom.behavior;
                 status("All motion and contact options are off. Using standard projectile.");
-              } else custom.behavior = [core, ...cores[core].filter(k => enabled.has(k))];
+              } else custom.behavior = mergeSwitches(core, enabled, v === "1" ? [part] : []);
             });
         }
       }
     }
-    if (route === "touch" && (custom.pattern || custom.behavior)) {
+    if (route === "touch" && (custom.pattern || custom.behavior || custom.shape)) {
       const shape = detachedShape();
       const enabled = enabledSwitches(), add = missingSwitches();
       if (shape || enabled.length || add.length) {
@@ -1813,6 +1889,7 @@ const designer = (() => {
       }
     }
     effectPicker(host);
+    cellControls(host);
     custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
     if (!custom.shape && custom.delivery === "touch") {
       const mods = line(host);
@@ -2123,6 +2200,7 @@ const designer = (() => {
       library = rows[0][8] || null;
       [cores, coreCost, switchCost, patternVersion = 0, profileFlags = {}] = rows[0][7] || [{},0,0];
       shapeCosts = rows[0][7]?.[6] || {};
+      cellCosts = rows[0][7]?.[8] || {};
       shapeModes = rows[0][7]?.[7] || {};
       const modeCodes = rows[0][7]?.[5] || "";
       let modeIndex = 0;

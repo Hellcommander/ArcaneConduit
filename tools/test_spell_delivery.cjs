@@ -21,7 +21,7 @@ new Function("assert","shapes", `
   ${section("  function customRecipe()", "  function priceCustom()")}
   function actions() {
     const route = "touch", host = [], line = () => ({appendChild: b => host.push(b)});
-    ${section('    if (route === "touch" && (custom.pattern || custom.behavior))','    effectPicker(host);')}
+    ${section('    if (route === "touch" && (custom.pattern || custom.behavior || custom.shape))','    effectPicker(host);')}
     return host;
   }
   const base = {delivery:"touch", school:"Pyrolysis", material:"ember",
@@ -69,5 +69,14 @@ new Function("assert","shapes", `
   assert.deepEqual(custom.pattern,["field",["Field","Forking"],["Groundburst"]]);
   assert.deepEqual(enabledSwitches(),["Groundburst","Forking"]);
   assert.deepEqual(missingSwitches(),[]);
+  profileFlags.Lift = ["EnergyLeach"];
+  custom = {...base,pattern:["Lift",["Lift"],["EnergyLeach"]],tune:["Q",85,130]};
+  actions().find(b => b.textContent.startsWith("Use standalone")).onclick();
+  assert.deepEqual(custom.shapeFlags,["EnergyLeach"]);
+  assert.deepEqual(custom.tune,["Q",85,130]);
+  assert(selectShape("Throw"));
+  assert.deepEqual(custom.shapeFlags,["EnergyLeach"]);
+  assert(selectShape("WaterBolt"));
+  assert(!custom.shapeFlags);
   console.log(shapes.length, "standalone shape mappings and switch transfers passed");
 `)(assert,shapes);

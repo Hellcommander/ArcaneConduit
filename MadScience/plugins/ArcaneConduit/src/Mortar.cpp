@@ -464,6 +464,19 @@ namespace ARC::Mortar
 			auto* payloadPtr = payloads.empty() ? nullptr : &payloads;
 			Column(caster, spell, payloadPtr, overhead, a_round.emitters, hint, share);
 
+			// DumpPayloads skips the carrier. Apply its own effects once at
+			// ground level, outside the satellite loop. Hydro resolves its
+			// own hits in the column and must not receive a second cast.
+			if (spell && !Targeting::IsHydroSpell(spell)) {
+				const auto victims = Targeting::ActorsNearPoint(
+					caster, a_round.landing, Config::Get().MortarSplashRadius() * share, caster);
+				for (auto* victim : victims) {
+					if (victim && victim != caster) {
+						(void)VmBridge::CastSpell(caster, spell, victim);
+					}
+				}
+			}
+
 			if (a_round.fractured && share > 0.4f) {
 				const float ring = Config::Get().MortarSplashRadius() * 0.55f;
 				const int   n = 3;

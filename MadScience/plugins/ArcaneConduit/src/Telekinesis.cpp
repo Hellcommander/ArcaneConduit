@@ -9,6 +9,8 @@
 #include "Kinetics.h"
 #include "Motion.h"
 #include "NonLethal.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
 #include "Targeting.h"
 #include "Triggers.h"
 #include "VmBridge.h"
@@ -21,7 +23,6 @@
 #include "RE/T/TESForm.h"
 #include "RE/T/TESObjectREFR.h"
 
-#include "Util/FormLookup.h"
 #include "Util/Ini.h"
 
 #include "REX/LOG.h"
@@ -29,7 +30,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-#include <unordered_map>
 #include <vector>
 
 namespace ARC::Telekinesis
@@ -200,35 +200,6 @@ namespace ARC::Telekinesis
 				dir = { 0.0f, 1.0f, 0.0f };
 			}
 			return dir;
-		}
-
-		[[nodiscard]] RE::TESFormID HazardFor(RE::SpellItem* a_spell)
-		{
-			static std::unordered_map<RE::TESFormID, RE::TESFormID> cache;
-			if (!a_spell) {
-				return 0;
-			}
-			const auto key = a_spell->GetFormID();
-			if (const auto it = cache.find(key); it != cache.end()) {
-				return it->second;
-			}
-
-			RE::TESFormID resolved = 0;
-			for (const auto& form : Config::Get().Forms()) {
-				if (form.hazardEditorID.empty()) {
-					continue;
-				}
-				auto* candidate = SFCF::Forms::ByEditorID(form.spellEditorID);
-				if (!candidate || candidate->GetFormID() != key) {
-					continue;
-				}
-				if (auto* hazard = SFCF::Forms::ByEditorID(form.hazardEditorID)) {
-					resolved = hazard->GetFormID();
-				}
-				break;
-			}
-			cache.emplace(key, resolved);
-			return resolved;
 		}
 
 		void ApplyPayloads(RE::Actor* a_caster, const Field& a_field, RE::Actor* a_victim)
@@ -485,7 +456,7 @@ namespace ARC::Telekinesis
 
 		// The loose props nearest the point the caster is aiming at, within TK
 		// range of the caster. Nearest first, at most a_count.
-		[[nodiscard]] std::vector<RE::TESObjectREFR*> FindProps(RE::Actor* a_caster, std::uint32_t a_count)
+		[[nodiscard]] std::vector<RE::TESObjectREFR*> FindProps(RE::Actor* a_caster, std::uint32_t a_count, float a_range)
 		{
 			std::vector<RE::TESObjectREFR*> out;
 			const auto& props = Props();
@@ -496,10 +467,10 @@ namespace ARC::Telekinesis
 			const auto& cfg = Config::Get();
 			auto        origin = a_caster->GetPosition();
 			origin.z += Metres(cfg.TkLiftHeight());
-			const float range = Metres(cfg.TkRange());
+			const float range = Metres(a_range);
 			RE::NiPoint3 center;
 			if (!WorldRay::AimPoint(a_caster, range, center)) {
-				center = origin + AimFrom(a_caster, origin) * (Metres(cfg.TkHoldDistance()) * 2.0f);
+				center = origin + AimFrom(a_caster, origin) * std::min(range, Metres(cfg.TkHoldDistance()) * 2.0f);
 			}
 			std::vector<std::pair<float, RE::TESObjectREFR*>> found;
 			cell->ForEachReferenceInRange(
@@ -720,7 +691,10 @@ namespace ARC::Telekinesis
 			return false;
 		}
 
-		const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.TkRange());
+		const auto tuning = SpellForms::TuningFor(a_spell, 'Q');
+		const float range = cfg.TkRange() * tuning.extent;
+		const float duration = cfg.TkDuration() * tuning.secondary;
+		const auto hostiles = Targeting::HostilesInRange(a_caster, range);
 		const auto grab = GrabCount(kind, std::max(1u, a_projectiles));
 		const auto want = std::min<std::uint32_t>(grab, static_cast<std::uint32_t>(hostiles.size()));
 		// Hands not full of bodies pick up the world instead: crates, tools,
@@ -728,7 +702,7 @@ namespace ARC::Telekinesis
 		// only (a pinned crate is not a spell).
 		std::vector<RE::TESObjectREFR*> loose;
 		if (want < grab && kind != Kind::kRestrain && kind != Kind::kCrush) {
-			loose = FindProps(a_caster, std::min(grab - want, Props().maxProps));
+			loose = FindProps(a_caster, std::min(grab - want, Props().maxProps), range);
 		}
 		if (want == 0 && loose.empty()) {
 			return false;
@@ -750,7 +724,7 @@ namespace ARC::Telekinesis
 		field.caster = a_caster->GetFormID();
 		field.spell = a_spell->GetFormID();
 		field.stack = std::max<std::uint32_t>(1, a_projectiles);
-		field.remaining = cfg.TkDuration();
+		field.remaining = duration;
 		field.energy = 180.0f * static_cast<float>(field.stack);
 		field.pos = a_caster->GetPosition();
 		field.pos.z += cfg.TkLiftHeight();
@@ -801,7 +775,7 @@ namespace ARC::Telekinesis
 				want ? std::format(" and {} body(ies)", want) : std::string{});
 		}
 
-		if (const auto hazard = HazardFor(a_spell)) {
+		if (const auto hazard = SpellForms::ProfileHazard(a_spell)) {
 			auto* anchor = Targeting::CombatTarget(a_caster);
 			(void)VmBridge::PlaceHazard(
 				hazard,
@@ -819,7 +793,7 @@ namespace ARC::Telekinesis
 		}
 
 		g_live.push_back(std::move(field));
-		Construct::Spawn(a_caster, cfg.TkDuration());
+		Construct::Spawn(a_caster, duration);
 		return true;
 	}
 

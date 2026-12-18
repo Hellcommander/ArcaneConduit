@@ -2,6 +2,7 @@
 #include "SpellDB.h"
 #include "Config.h"
 #include <optional>
+#include <string_view>
 
 namespace ARC::SpellCraft
 {
@@ -10,9 +11,15 @@ namespace ARC::SpellCraft
         char mode{};
         float extent{1.f}, secondary{1.f};
         int homing{}, burst{}, pierce{}; // 0 inherits flags, 1 disables, 2 enables
+        std::string_view variant{}; // Key in the immutable standalone shape registry.
     };
     void ClearElinModes();
     void SetElinMode(std::string_view editorID, std::string_view mode);
+
+    struct CellReduction {
+        int percent{}, seconds{};
+        [[nodiscard]] float Apply(float saved) const { return saved * ((100 - percent) * .01f); }
+    };
 
     struct Traits
     {
@@ -28,6 +35,7 @@ namespace ARC::SpellCraft
         std::string substance, spillSchool;
         int volley{1};
         int spread{100}, spiral{}, ricochets{};
+        CellReduction air, gravity;
     };
 
     // Kinetic energy follows squared speed. Round down to runtime form steps.

@@ -133,6 +133,25 @@ const run = new Function("rows","assert", `
   host.children[1].children[0].children[0].onclick();
   assert.deepEqual(custom.pattern,presetDelivery(donorId).pattern);
   assert(split>0 && names.has("Ward") && names.has("Catch Projectile"));
+  if (cores.Mortar) {
+    assert(names.has("Mortar"));
+    assert.equal(rows.filter(r=>r[6]?.includes("Mortar")).length,2);
+    for (const [id,r] of records) if (r.parts.includes("Mortar")) {
+      assert.deepEqual(presetDelivery(id).pattern,[id,["Mortar","Hydro"]]);
+      assert(individualDeliveries(r).some(p=>p[2].behavior?.[0]==="Mortar"));
+    }
+  }
+  if (cores.Saw?.includes("Embed")) {
+    assert(names.has("Embed on Saw"));
+    custom=make(records.values().next().value);
+    custom.behavior=["Saw","Homing","Bounce","Pierce"];
+    const donor=rows.find(r=>r[6]?.join("+")==="Magitech+Embed");
+    buttons(donor[0]).find(b=>b.text==="Add Embed").onclick();
+    assert.deepEqual(custom.behavior,["Saw","Homing","Embed"]);
+    save();
+    applySwitches(["Bounce"]);
+    assert.deepEqual(custom.behavior,["Saw","Homing","Bounce"]);
+  }
   // Drive the field selector on both stages. Never silently turn a
   // duration-only effect into an invalid instant zero.
   function copyField(source,dest,field) {
@@ -170,6 +189,40 @@ const run = new Function("rows","assert", `
   copyField(0,3,0);
   assert.deepEqual(custom.effects,custom.payload);
   save();
+  if (cellCosts.Air && cellCosts.CellG) {
+    custom=make(positive ? records.get(positive[0]) : records.values().next().value);
+    assert(selectShape("WaterJet"));
+    custom.tune[1]=125;
+    const base=customRecipe();
+    for (const [rune,key] of [["form:Stillair","Air"],["form:Wellflip","CellG"]]) {
+      const panel=document.createElement();
+      donorActions(panel,rune);
+      panel.children[1].children[0].onclick();
+      assert.deepEqual(custom[key],[100,8]);
+      assert.equal(cellPrice(key),records.get(rune).cost);
+      save();
+    }
+    const controls=document.createElement();
+    cellControls(controls);
+    for (const [index,values] of [[1,[1,60]],[2,[65,1]]]) {
+      values.forEach((value,i)=>{
+        const input=controls.children[index].children[i].children[0];
+        input.value=String(value);
+        input.onchange();
+      });
+      save();
+    }
+    assert.deepEqual(custom.Air,[1,60]);
+    assert.deepEqual(custom.CellG,[65,1]);
+    for (const i of [1,2]) controls.children[i].children.at(-1).onclick();
+    assert.equal(customRecipe(),base);
+    for (const key of ["Air","CellG"]) {
+      const rune=key==="Air" ? "form:Stillair" : "form:Wellflip";
+      custom={...make(records.get(positive[0])),...presetDelivery(rune),[key]:[100,8]};
+      assert.match(customRecipeError(customRecipe()),/duplicate/);
+    }
+    console.log("Independent air and gravity, duration limits, duplicate guards and removal passed");
+  }
   console.log(records.size,"deliveries,",switches,"compatible switches,",recipes.length,"recipes");
   console.log(split,"mixed spells,",pieces,"individual deliveries,",names.size,"distinct parts");
   assert.equal(mixed.size,[...records.values()].filter(r=>r.parts.length>1).length);

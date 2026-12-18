@@ -457,12 +457,20 @@ namespace ARC::Spells
 			}
 
 			auto* primary = branch.spells.empty() ? nullptr : branch.spells.front();
+			const auto applyCellEffects = [&]() {
+				if (!primary) return;
+				const auto traits = SpellForms::TraitsFor(primary);
+				if (traits.air.seconds) (void)Air::Fire(player, primary);
+				if (traits.gravity.seconds) (void)Gravity::Fire(player, primary);
+			};
 
 			// Arcane Anchor Swing: the first pull manifests the anchor, later
 			// pulls swing it. Not a normal cast of its carrier spell.
 			if (branch.anchorSwing && primary) {
 				std::vector<RE::SpellItem*> rest(branch.spells.begin() + 1, branch.spells.end());
-				return AnchorSwing::Fire(player, primary, std::max(1u, branch.projectiles), &rest);
+				const bool fired = AnchorSwing::Fire(player, primary, std::max(1u, branch.projectiles), &rest);
+				if (fired) applyCellEffects();
+				return fired;
 			}
 
 			// Surface Ride: the cast grounds where it is aimed and travels along
@@ -478,6 +486,7 @@ namespace ARC::Spells
 				std::vector<RE::SpellItem*> rest(branch.spells.begin() + 1, branch.spells.end());
 				if (SurfaceRide::Fire(player, primary, std::max(1u, branch.projectiles), &rest, branch.material, castPower,
 						branch.spikeWave && !branch.livingVines, branch.livingVines)) {
+					applyCellEffects();
 					return true;
 				}
 			}
@@ -1474,6 +1483,7 @@ namespace ARC::Spells
 			}
 
 			if (primaryOK) {
+				applyCellEffects();
 				// Only the root cast plays an actor cue. Triggered children and
 				// payloads can fire in large groups on the same frame.
 				if (a_branch == 0) {

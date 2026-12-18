@@ -72,7 +72,8 @@ namespace ARC::Portal
 
 		[[nodiscard]] std::string FoldEdid(RE::SpellItem* a_spell)
 		{
-			const char* raw = SpellForms::ProfileEditorID(a_spell);
+			const auto variant = SpellForms::TuningFor(a_spell, 'P').variant;
+			const char* raw = variant.empty() ? SpellForms::ProfileEditorID(a_spell) : variant.data();
 			std::string s = raw ? raw : "";
 			constexpr std::string_view kPrefix = "Arc_Spell_";
 			if (s.size() > kPrefix.size() && s.compare(0, kPrefix.size(), kPrefix) == 0) {
