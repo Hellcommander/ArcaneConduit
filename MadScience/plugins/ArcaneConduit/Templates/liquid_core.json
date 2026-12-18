@@ -1,0 +1,24 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "liquid_core",
+  "name": "Liquid Core",
+  "description": "Starter GPU-liquid kit: Arcane Sludge (thick glob), Void Gel (entropy slime), Plasma Stream (voltaic jet).",
+  "author": "ArcaneConduit",
+  "tags": ["starter", "liquid", "osmotics", "entropy", "voltaics"],
+  "autoload": { "schools": ["Osmotics", "Entropy", "Voltaics"] },
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 1, "y": 0, "type": 1, "key": "Arcane Sludge" },
+        { "x": 2, "y": 0, "type": 1, "key": "Void Gel" },
+        { "x": 3, "y": 0, "type": 1, "key": "Plasma Stream" },
+        { "x": 2, "y": 1, "type": 1, "key": "Living Colony" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_fireelemental",
+  "name": "Rune of Flames",
+  "description": "Fire elemental: rune of flames. Caster kit for a caught or summoned Elin FireElemental (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "fireelemental"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinRuneOfFlames",
+          "key": "Rune of Flames"
+        }
+      ]
+    }
+  ]
+}

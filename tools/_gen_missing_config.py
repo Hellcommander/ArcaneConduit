@@ -16,7 +16,7 @@ root = (sfpaths.GAME_ROOT / r"ArcaneConduit\MadScience\plugins\ArcaneConduit\src
 hdr_path = root / "Config.h"
 cpp_path = root / "Config.cpp"
 ini_path = Path(
-    str((sfpaths.GAME_ROOT / r"SFCoreFixes\plugins\ArcaneConduit\ArcaneConduit.ini"))
+    str((sfpaths.GAME_ROOT / r"ArcaneConduit\MadScience\plugins\ArcaneConduit\ArcaneConduit.ini"))
 )
 
 hdr = hdr_path.read_text(encoding="utf-8", errors="replace")

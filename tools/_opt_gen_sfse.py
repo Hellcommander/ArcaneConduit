@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = sfpaths.GAME_ROOT
 SRC = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
-INI = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini"
+INI = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini"
 BUILD = ROOT / "ArcaneConduit" / "tools" / "build.py"
 
 # (CppNamespace, keyword_suffix, catalog_key, audio_prefix, kind)

@@ -1,0 +1,16 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_rift_pair",
+  "name": "Rift Pair",
+  "author": "Arendeth",
+  "description": "Open a black hole at your target and a white hole at your muzzle. Enemies and shots crossing the pair expand its pull and extend its life.",
+  "tags": ["Arendeth", "WarlockRiftcaller"],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [{"index": 0, "cells": [
+    {"x": 2, "y": 0, "type": 1, "key": "Dimensional Rift"},
+    {"x": 2, "y": 1, "type": 3, "key": "Singularity Chain"}
+  ]}]
+}

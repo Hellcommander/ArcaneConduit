@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_dreamguardian",
+  "name": "Dream Sleep",
+  "description": "Dream guardian: dream sleep. Caster kit for a caught or summoned Elin DreamGuardian (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "dreamguardian"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinDreamSleep",
+          "key": "Dream Sleep"
+        }
+      ]
+    }
+  ]
+}

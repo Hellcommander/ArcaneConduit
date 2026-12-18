@@ -1,0 +1,24 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "challenge",
+  "name": "Challenge: Echoing Maw",
+  "description": "Void Maw with a periodic Chaotic Rift child. Echoing is expensive; Unstable buys the budget back and will misfire. Needs a ranked Conduit.",
+  "author": "ArcaneConduit",
+  "tags": ["theme", "challenge", "phasics", "gravitics"],
+  "autoload": { "zones": ["dungeon"] },
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Void Maw" },
+        { "x": 2, "y": 1, "type": 4, "key": "Echoing" },
+        { "x": 2, "y": 2, "type": 1, "key": "Chaotic Rift" },
+        { "x": 1, "y": 1, "type": 3, "key": "Unstable" }
+      ]
+    }
+  ]
+}

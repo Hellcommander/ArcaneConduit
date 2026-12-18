@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_firewisp",
+  "name": "Fireball",
+  "description": "Fire wisp: hurls fireballs. Caster kit for a caught or summoned Elin FireWisp (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "firewisp"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinFireball",
+          "key": "Fireball"
+        }
+      ]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = sfpaths.GAME_ROOT
 CATALOG = ROOT / "ArcaneConduit" / "spells" / "catalog.json"
-INI = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini"
+INI = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini"
 DEPLOY_INI = ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit.ini"
 
 BEGIN = "; --- BEGIN CATALOG SPELLS ---"

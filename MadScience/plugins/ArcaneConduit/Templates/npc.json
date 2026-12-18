@@ -1,0 +1,33 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "npc",
+  "name": "NPC Caster",
+  "description": "Cheap hired-gun kit: a wind shear, a needle swarm, and an ember lance. No triggers. What a spacer actually sockets.",
+  "author": "ArcaneConduit",
+  "tags": ["theme", "npc", "starter"],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Shearwind" },
+        { "x": 2, "y": 1, "type": 3, "key": "Efficient" }
+      ]
+    },
+    {
+      "index": 1,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Needleswarm" }
+      ]
+    },
+    {
+      "index": 2,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Emberlance" }
+      ]
+    }
+  ]
+}

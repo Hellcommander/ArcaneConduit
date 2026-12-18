@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_prismaticwisp",
+  "name": "Prismatic Breath",
+  "description": "Prismatic wisp: prismatic breath. Caster kit for a caught or summoned Elin PrismaticWisp (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "prismaticwisp"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinPrismaticBreath",
+          "key": "Prismatic Breath"
+        }
+      ]
+    }
+  ]
+}

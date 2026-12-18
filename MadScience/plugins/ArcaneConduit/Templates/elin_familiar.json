@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_familiar",
+  "name": "Spirit Rend",
+  "description": "Familiar: spirit rend. Caster kit for a caught or summoned Elin Familiar (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "familiar"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinSpiritRend",
+          "key": "Spirit Rend"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # MadScience native runtime
 
-ArcaneConduit owns the gameplay code compiled into MadScience.dll. Edit the original files here.
+ArcaneConduit owns the gameplay code compiled into MadScience.dll. Edit MadScience.ini and plugins/ArcaneConduit configuration and templates here too.
 
 | Location | Purpose |
 | --- | --- |
@@ -11,7 +11,7 @@ ArcaneConduit owns the gameplay code compiled into MadScience.dll. Edit the orig
 | test and plugins/*/tests | Offline regression tests |
 | xmake.lua | MadScience target included by the SFCoreFixes build host |
 
-Keep ArcaneConduit, SFCoreFixes and SFMAG as sibling checkouts in the Starfield folder. SFCoreFixes supplies engine fixes, shared utilities, CommonLibSF, zlib, existing INIs and module data. SFMAG supplies the JSON headers.
+Keep ArcaneConduit, SFCoreFixes and SFMAG as sibling checkouts in the Starfield folder. SFCoreFixes supplies engine fixes, shared utilities, CommonLibSF, zlib, other module INIs and data. SFMAG supplies the JSON headers.
 
 Run `./MadScience/build.ps1` in PowerShell from ArcaneConduit. The equivalent command from SFCoreFixes is `xmake build MadScience`. The build writes `Build/Data/SFSE/Plugins/MadScience.dll` under the game folder. Installation is a separate step through `tools/install_build.py` in the game folder.
 

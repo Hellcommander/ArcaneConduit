@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "ArcaneConduit" / "tools"
 PLUGIN_SRC = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "src"
 INI_CANDIDATES = [
-    ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini",
+    ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini",
     ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit.ini",
 ]
 MOUNT_CANDIDATES = [

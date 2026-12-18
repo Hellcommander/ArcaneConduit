@@ -1,0 +1,20 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "xeno_grazer",
+  "name": "Iron Razors",
+  "description": "IronShell Grazer combat kit: Razorstorm disks. Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": ["xeno", "ironshell", "npc"],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Razorstorm" }
+      ]
+    }
+  ]
+}

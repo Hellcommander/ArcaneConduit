@@ -1,0 +1,40 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_spatial_compression",
+  "name": "Spatial Compression",
+  "description": "Mass Driver Pellet releases Gravity Well on impact. Adapted from WarlockRiftcaller.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "WarlockRiftcaller"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "Mass Driver Pellet"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": 4,
+          "key": "OnImpact"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": 1,
+          "key": "Gravity Well"
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ if want - eds:
 miss_h = sorted(h for h in haz if h not in eds)
 print(f"hazards missing={miss_h or 'none'}")
 
-ini = (ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini").read_text(encoding="utf-8")
+ini = (ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini").read_text(encoding="utf-8")
 print(f"ini Opt rows={sum(1 for ln in ini.splitlines() if 'Arc_Spell_Opt' in ln)}")
 
 sch_path = ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit" / "schools.json"

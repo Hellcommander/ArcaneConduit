@@ -1,0 +1,20 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "xeno_predatrix",
+  "name": "Predatrix Maw",
+  "description": "Myconidra Predatrix combat kit: a flytrap snap. Root branch only — NPC casters do not queue triggers.",
+  "author": "ArcaneConduit",
+  "tags": ["xeno", "myconidra", "npc"],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Flytrap" }
+      ]
+    }
+  ]
+}

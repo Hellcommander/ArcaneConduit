@@ -30,7 +30,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = sfpaths.GAME_ROOT
 CATALOG = ROOT / "ArcaneConduit" / "spells" / "catalog.json"
-SCHOOLS_JSON = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "schools.json"
+SCHOOLS_JSON = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "schools.json"
 SCHOOLS_DEPLOY = ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit" / "schools.json"
 OSFUI_CATALOG = (
     ROOT / "Data" / "SFSE" / "Plugins" / "OSFUI" / "views"

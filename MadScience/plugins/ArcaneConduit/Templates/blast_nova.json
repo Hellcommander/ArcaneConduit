@@ -1,0 +1,22 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "blast_nova",
+  "name": "Blast Nova",
+  "description": "Emberlance, then Blast Nova on impact. Leftover energy detonates as a radial shell at the strike — not a second projectile from the caster.",
+  "author": "ArcaneConduit",
+  "tags": ["theme", "pyromancy", "nova", "trigger"],
+  "autoload": { "schools": ["Pyrolysis"] },
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Emberlance" },
+        { "x": 2, "y": 1, "type": 4, "key": "Blast Nova" }
+      ]
+    }
+  ]
+}

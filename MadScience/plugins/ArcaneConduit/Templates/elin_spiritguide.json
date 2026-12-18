@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_spiritguide",
+  "name": "Spirit Strike",
+  "description": "Spirit guide: spirit strike. Caster kit for a caught or summoned Elin SpiritGuide (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "spiritguide"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinSpiritStrike",
+          "key": "Spirit Strike"
+        }
+      ]
+    }
+  ]
+}

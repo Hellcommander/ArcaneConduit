@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "elin_elitescoutwisp",
+  "name": "Wisp Storm",
+  "description": "Elite scout wisp: wisp storm. Caster kit for a caught or summoned Elin EliteScoutWisp (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "elin",
+    "xeno",
+    "npc",
+    "elitescoutwisp"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:ElinWispStorm",
+          "key": "Wisp Storm"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "first_twelve",
+  "name": "First Twelve",
+  "description": "Unique-asset base runes: Neutrino Burst, Chromatic Pulse Shot, Fusion Ember Shot, Ion Lance Pellet. Mutations are grid modifiers and OnImpact triggers, not extra SPELs.",
+  "author": "ArcaneConduit",
+  "tags": ["starter", "phasics", "photonics", "pyrolysis", "voltaics"],
+  "autoload": { "schools": ["Phasics", "Photonics", "Pyrolysis", "Voltaics"] },
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 1, "y": 0, "type": 1, "key": "Neutrino Burst" },
+        { "x": 2, "y": 0, "type": 1, "key": "Chromatic Pulse Shot" },
+        { "x": 3, "y": 0, "type": 1, "key": "Fusion Ember Shot" },
+        { "x": 1, "y": 1, "type": 1, "key": "Ion Lance Pellet" },
+        { "x": 2, "y": 1, "type": 3, "key": "Chromatic Chain" }
+      ]
+    }
+  ]
+}

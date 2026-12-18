@@ -19,6 +19,7 @@ local function stage_shared()
         os.mkdir(dest)
         os.cp(t:targetfile(), dest)
 
+        local runtime = path.join(game, "ArcaneConduit", "MadScience")
         local inis = {
             "MadScience.ini",
             "plugins/ArcaneConduit/ArcaneConduit.ini",
@@ -32,7 +33,8 @@ local function stage_shared()
             "plugins/FluidProbe/TheUnifyingForcePapyrusExtender.ini",
         }
         for _, rel in ipairs(inis) do
-            local src = path.join(os.projectdir(), rel)
+            local owned = rel == "MadScience.ini" or rel:find("^plugins/ArcaneConduit/")
+            local src = path.join(owned and runtime or os.projectdir(), rel)
             if os.isfile(src) then
                 os.cp(src, dest)
             end
@@ -114,18 +116,18 @@ local function stage_shared()
             end
         end
 
-        local templateSrc = path.join(os.projectdir(), "plugins", "ArcaneConduit", "Templates")
+        local templateSrc = path.join(runtime, "plugins", "ArcaneConduit", "Templates")
         local templateDest = path.join(dest, "ArcaneConduit", "Templates")
         if os.isdir(templateSrc) then
             os.mkdir(templateDest)
             os.cp(path.join(templateSrc, "*.json"), templateDest)
         end
-        local schools = path.join(os.projectdir(), "plugins", "ArcaneConduit", "schools.json")
+        local schools = path.join(runtime, "plugins", "ArcaneConduit", "schools.json")
         if os.isfile(schools) then
             os.mkdir(path.join(dest, "ArcaneConduit"))
             os.cp(schools, path.join(dest, "ArcaneConduit", "schools.json"))
         end
-        local behaviours = path.join(os.projectdir(), "plugins", "ArcaneConduit", "behaviours.json")
+        local behaviours = path.join(runtime, "plugins", "ArcaneConduit", "behaviours.json")
         if os.isfile(behaviours) then
             os.mkdir(path.join(dest, "ArcaneConduit"))
             os.cp(behaviours, path.join(dest, "ArcaneConduit", "behaviours.json"))

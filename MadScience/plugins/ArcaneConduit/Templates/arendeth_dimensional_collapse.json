@@ -1,0 +1,40 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_dimensional_collapse",
+  "name": "Dimensional Collapse",
+  "description": "Micro-Singularity Pellet releases Vacuum Collapse on impact. Adapted from WarlockRiftcaller.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "WarlockRiftcaller"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "Micro-Singularity Pellet"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": 4,
+          "key": "OnImpact"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": 1,
+          "key": "Vacuum Collapse"
+        }
+      ]
+    }
+  ]
+}

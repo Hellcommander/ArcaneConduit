@@ -26,7 +26,7 @@ ROOT = sfpaths.GAME_ROOT
 PARTS = Path(__file__).resolve().parent / "conduit_parts.json"
 INI_PATHS = (
     ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit.ini",
-    ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini",
+    ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "ArcaneConduit.ini",
 )
 
 BEGIN = "; --- BEGIN conduit_parts.json (export_partmods.py) ---"

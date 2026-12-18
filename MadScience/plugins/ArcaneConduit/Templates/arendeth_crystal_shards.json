@@ -1,0 +1,34 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_crystal_shards",
+  "name": "Crystal Shards",
+  "description": "Rimeshard releases Shard Burst on impact. Adapted from DruidEarthMagic.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidEarthMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "Rimeshard"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": 4,
+          "key": "Shard Burst"
+        }
+      ]
+    }
+  ]
+}

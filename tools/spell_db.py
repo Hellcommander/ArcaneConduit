@@ -6,7 +6,7 @@ writes staged files. Nothing it reads is changed:
   * spells/catalog.json        form runes, archetypes (MGEF), behaviours (KYWD)
   * ArcaneConduit.ini          [Spells] (only for the legacy rune order),
                                [Elements] [Modifiers] [Triggers] [ShotPatch]
-  * schools.json, behaviours.json (SFCoreFixes/plugins/ArcaneConduit)
+  * schools.json, behaviours.json (ArcaneConduit/MadScience/plugins/ArcaneConduit)
   * spells/MagiTechModifiers.json, spells/ElinTames.json, spells/balance.json
 
 Outputs (Build/Data/SFSE/Plugins/ArcaneConduit/SpellDB/):
@@ -74,7 +74,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = sfpaths.GAME_ROOT
 SPELLS_DIR = ROOT / "ArcaneConduit" / "spells"
-PLUGIN_DIR = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit"
+PLUGIN_DIR = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit"
 SRC_INI = PLUGIN_DIR / "ArcaneConduit.ini"
 DATA_INI = sfpaths.SFSE_PLUGINS / "ArcaneConduit.ini"
 OUT_DIR = sfpaths.STAGE_SFSE_PLUGINS / "ArcaneConduit" / "SpellDB"
@@ -433,7 +433,7 @@ def build_db(legacy_ini: Path) -> dict:
         "version": VERSION,
         "generatedFrom": {
             "catalog": "ArcaneConduit/spells/catalog.json",
-            "ini": "SFCoreFixes/plugins/ArcaneConduit/ArcaneConduit.ini",
+            "ini": "ArcaneConduit/MadScience/plugins/ArcaneConduit/ArcaneConduit.ini",
             "legacyIni": str(legacy_ini.relative_to(ROOT)).replace("\\", "/"),
         },
         "materialDefaults": mat_defaults,

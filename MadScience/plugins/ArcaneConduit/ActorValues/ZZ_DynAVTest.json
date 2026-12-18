@@ -1,0 +1,13 @@
+// Test values for the ModBot scenario dynav.json. Harmless, but leave this file out of releases.
+{
+  "lists": [
+    { "name": "Arc_DAV_TestList", "forms": [] }
+  ],
+  "values": [
+    { "name": "Arc_DAV_Test", "type": "stored", "default": 10, "min": 0, "max": 100,
+      "regen": { "rate": 5.0, "delay": 1.0 } },
+    { "name": "Arc_DAV_TestDouble", "type": "function", "formula": "av(Arc_DAV_Test) * 2" },
+    { "name": "Arc_DAV_TestListed", "type": "stored", "default": 1,
+      "scope": { "list": "Arc_DAV_TestList" } }
+  ]
+}

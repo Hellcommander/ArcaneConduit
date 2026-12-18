@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = sfpaths.GAME_ROOT
 CATALOG = ROOT / "ArcaneConduit" / "spells" / "catalog.json"
-SCHOOLS = ROOT / "SFCoreFixes" / "plugins" / "ArcaneConduit" / "schools.json"
+SCHOOLS = ROOT / "ArcaneConduit" / "MadScience" / "plugins" / "ArcaneConduit" / "schools.json"
 SCHOOLS_DEPLOY = ROOT / "Data" / "SFSE" / "Plugins" / "ArcaneConduit" / "schools.json"
 
 # Soulash aquamancy abilities + draft phase/weather identities that Hydro.cpp

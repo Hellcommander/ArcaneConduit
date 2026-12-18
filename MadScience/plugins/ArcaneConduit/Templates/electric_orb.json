@@ -1,0 +1,23 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "electric_orb",
+  "name": "Electric Orb",
+  "description": "Magma delivery with an OnImpact Electric Orb trigger. The hanging capacitor has its own mesh and crackle; a root tap of Electric Orb does nothing.",
+  "author": "ArcaneConduit",
+  "tags": ["theme", "voltaics", "trigger"],
+  "autoload": { "schools": ["Voltaics", "Pyrolysis"] },
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        { "x": 2, "y": 0, "type": 1, "key": "Magma Orb" },
+        { "x": 2, "y": 1, "type": 4, "key": "OnImpact" },
+        { "x": 2, "y": 2, "type": 1, "key": "Electric Orb" }
+      ]
+    }
+  ]
+}

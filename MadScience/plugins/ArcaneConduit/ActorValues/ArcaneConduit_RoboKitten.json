@@ -1,0 +1,121 @@
+// Dynamic actor values for the Robo-Kitten (MadScience SFCF::DynamicAV).
+// Installed to Data/SFSE/Plugins/MadScience/ActorValues/. See ArcaneConduit/docs/DYNAMIC_ACTOR_VALUES.md.
+// The tail values are used by the brain (RoboKitten.cpp tail weapons, 2026-12-09) and arc_robokitten.FitTail.
+{
+  "values": [
+    {
+      // Power for the ranged tail weapons (ROBO_KITTEN.md "Tail weapon armor"): each laser burst or flamer
+      // spray Damage()s it; it recharges on its own after a pause. The blade tail costs nothing.
+      "name": "Arc_DAV_KittenTailReserve",
+      "type": "stored",
+      "default": 100, "min": 0, "max": 100,
+      "regen": { "rate": 2.0, "delay": 8.0 },
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // Debuff after spending reserve, 0 (none) to 1 (drained): deeper the more it spent. The brain can
+      // scale speed, claw damage and resistances by it. Read-only; follows the reserve as it recharges.
+      "name": "Arc_DAV_KittenDrain",
+      "type": "function",
+      "formula": "clamp((100 - av(Arc_DAV_KittenTailReserve)) / 100, 0, 1)",
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // The tail piece fitted now: 0 bare, 1 blade, 2 laser, 3 flamer, 4 siphon (arc_robokitten.FitTail; the brain reads it).
+      "name": "Arc_DAV_KittenTailKind",
+      "type": "stored",
+      "default": 0, "min": 0, "max": 4,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // Tail pieces this kitten owns, bit mask (1 blade, 2 laser, 4 flamer, 8 siphon): paid once, swapped freely after.
+      "name": "Arc_DAV_KittenTailOwned",
+      "type": "stored",
+      "default": 0, "min": 0, "max": 15,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // Stored charge from the energy leech / siphon (power drained past a full reserve, or all of it with Hold
+      // power on). Keeps until the player orders Supercharge; then it burns down (5/s) for faster, charged claws.
+      // The brain caps it at 50, more with the Field Charger kit module (max 100 here so that cap can rise).
+      "name": "Arc_DAV_KittenSupercharge",
+      "type": "stored",
+      "default": 0, "min": 0, "max": 100,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // Distance to the player in metres, for the UI and scripts.
+      "name": "Arc_DAV_KittenDistToPlayer",
+      "type": "function",
+      "formula": "dist(player)",
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // Kitten equipment (arc_kittengear.psc, 2026-12-11), stored ON THE PLAYER so packing or losing a kitten loses
+      // nothing. Per item (slot 0 Claws, 1 Collar, 2 Barding, 3 Paw Guards, 4 Pack): S<slot>Own 1 = made;
+      // S<slot>F<family> = fitted option + 1 (0 none; options = KittenGear/mods.txt "@opt" order); S<slot>Tune = tune
+      // steps past the top quality tier.
+      "name": "Arc_DAV_KittenGear_S0Own",
+      "type": "stored", "default": 0, "min": 0, "max": 1,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    { "name": "Arc_DAV_KittenGear_S0F0", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0F1", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0F2", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0F3", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0F4", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0F5", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S0Tune", "type": "stored", "default": 0, "min": 0, "max": 50, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1Own", "type": "stored", "default": 0, "min": 0, "max": 1, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F0", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F1", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F2", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F3", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F4", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1F5", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S1Tune", "type": "stored", "default": 0, "min": 0, "max": 50, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2Own", "type": "stored", "default": 0, "min": 0, "max": 1, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F0", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F1", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F2", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F3", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F4", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2F5", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S2Tune", "type": "stored", "default": 0, "min": 0, "max": 50, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3Own", "type": "stored", "default": 0, "min": 0, "max": 1, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F0", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F1", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F2", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F3", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F4", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3F5", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S3Tune", "type": "stored", "default": 0, "min": 0, "max": 50, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4Own", "type": "stored", "default": 0, "min": 0, "max": 1, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F0", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F1", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F2", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F3", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F4", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4F5", "type": "stored", "default": 0, "min": 0, "max": 255, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGear_S4Tune", "type": "stored", "default": 0, "min": 0, "max": 50, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    {
+      // Test switch (arc_kittengear.SetEngineEquip): 1 = also engine-equip the made armor items on the kitten.
+      "name": "Arc_DAV_KittenGear_EngineEquip",
+      "type": "stored", "default": 0, "min": 0, "max": 1,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    {
+      // ON THE KITTEN: what arc_kittengear.ApplyGear has added to each actor value, so a load or a second call never
+      // adds twice (it moves the value by the difference only).
+      "name": "Arc_DAV_KittenGearApplied_Health",
+      "type": "stored", "default": 0, "min": -10000, "max": 10000,
+      "scope": { "requires": "ArcaneConduit_RoboKitten.esm" }
+    },
+    { "name": "Arc_DAV_KittenGearApplied_Armor", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGearApplied_Energy", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGearApplied_EM", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGearApplied_Speed", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGearApplied_Carry", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } },
+    { "name": "Arc_DAV_KittenGearApplied_HealRate", "type": "stored", "default": 0, "min": -10000, "max": 10000, "scope": { "requires": "ArcaneConduit_RoboKitten.esm" } }
+  ]
+}
