@@ -403,7 +403,7 @@ function renderPicker(focus) {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "picker-close";
-  close.textContent = "Ã—";
+  close.textContent = "×";
   close.title = "Close (Esc)";
   close.addEventListener("click", (ev) => { ev.stopPropagation(); closePicker(); });
   head.append(title, close);
@@ -1900,7 +1900,7 @@ const designer = (() => {
     };
     if (effect[1] === 0) {
       const toggle = document.createElement("button");
-      toggle.textContent = "Duration only â€¢ Add magnitude";
+      toggle.textContent = "Duration only • Add magnitude";
       toggle.onclick = () => { effect[1] = 1; drawCustom(); };
       row.appendChild(toggle);
     } else number(row, "Magnitude", effect, 1, 0.01, 200, true, updateCost);
@@ -2043,7 +2043,7 @@ const designer = (() => {
       capacity = 40 + 20 * repeats + Math.ceil(follow * .5);
       heat += repeats * .1;
     }
-    el("balance").textContent = pretty(cost) + " essence   Â·   " + capacity + " capacity   Â·   Ã—" + pretty(heat) + " heat";
+    el("balance").textContent = pretty(cost) + " essence   ·   " + capacity + " capacity   ·   ×" + pretty(heat) + " heat";
     if (custom.traits) el("traitPoints").textContent =
       "Effect points " + pretty(effects) + " | Delivery " + pretty(delivery) +
       " | Explosion " + pretty(blast) + (custom.when ? " | Trigger " + pretty(cost - effects - delivery - blast) : "");
@@ -2300,7 +2300,7 @@ const designer = (() => {
         number(traitRow, "Range %", values, 0, 25, 175, false, () => { traits.range = values[0]; });
         number(traitRow, "Material charge %", values, 1, 0, 100, false, () => { traits.containment = values[1]; });
         control(traitRow, "Volleyfire", traits.volley || 1,
-          [[1, "Off"], [2, "Ã—2 shards"], [3, "Ã—3 shards"], [4, "Ã—4 shards"]],
+          [[1, "Off"], [2, "×2 shards"], [3, "×3 shards"], [4, "×4 shards"]],
           v => { traits.volley = Number(v); });
         const flight = custom.flight || [100, 0, 0];
         const updateFlight = () => {
@@ -2353,7 +2353,7 @@ const designer = (() => {
     });
     triggerPicker(host);
     if (kind) {
-      if ([4,5].includes(kind)) number(trigger,"Delay Ã— 0.1s",custom.when,1,1,300);
+      if ([4,5].includes(kind)) number(trigger,"Delay × 0.1s",custom.when,1,1,300);
       if ([5,8].includes(kind)) number(trigger,"Repeats",custom.when,2,1,8);
       if ([6,8,9,10,12,13,14].includes(kind)) {
         const fraction = [6,14].includes(kind);
@@ -2463,7 +2463,7 @@ const designer = (() => {
       const label = document.createElement("strong");
       label.textContent = record.name;
       const info = document.createElement("small");
-      info.textContent = record.school + " Â· " + record.effects.map(e => effectName(e[0])).join(" + ");
+      info.textContent = record.school + " · " + record.effects.map(e => effectName(e[0])).join(" + ");
       const price = document.createElement("span");
       price.textContent = pretty(record.cost);
       b.append(label, info, price);
@@ -2487,7 +2487,7 @@ const designer = (() => {
       el("effect" + i).textContent = record.effects.map(([effect, magnitude, seconds]) => {
         const duration = seconds > 0 ? Math.max(1, Math.round(seconds * time / 100)) : 0;
         if (seconds > 0) durationCost = Math.max(durationCost, duration / seconds);
-        return effectName(effect) + "  " + pretty(magnitude * power / 100) + (duration ? " Â· " + duration + " s" : " Â· instant");
+        return effectName(effect) + "  " + pretty(magnitude * power / 100) + (duration ? " · " + duration + " s" : " · instant");
       }).join("  +  ");
       total += record.cost * Math.max(1, power / 100) * durationCost;
     });
@@ -2585,7 +2585,7 @@ const designer = (() => {
     }
     if (!draft.length || !osfui.available()) return;
     const recipe = JSON.stringify([el("spellName").value.trim(), draft]);
-    status("Applying recipeâ€¦");
+    status("Applying recipe…");
     osfui.action("craftApply", draft[0][0], recipe);
   };
   osfui.data.on("craftStatus", message => status(String(message || "")));
@@ -2764,7 +2764,7 @@ document.addEventListener("DOMContentLoaded", () => {
     button.textContent = chosen ? "Refit weapon" : "Craft gun";
     source.disabled = pending;
     hint.textContent = stale ? "That weapon is no longer available. Select another weapon or choose Craft new." :
-      chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weaponâ€™s current mods." :
+      chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weapon’s current mods." :
       available.length ? "Choose an unequipped Conduit to replace it instead of making another." :
       sourceRow.hidden ? "" : "Carry one unequipped Conduit to refit. Remove favorites first. Compatible mods transfer.";
     button.disabled = blocked || locked || stale;
