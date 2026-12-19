@@ -1,0 +1,33 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spike_fiend_missle/vfx_spikefiend_missile.particles",
+ "output": "data/hd/vfx/particles/rat/rat_splinter_vfx_spikefiend_missile.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_splinter.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rat/rat_splinter_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 2,
+   "value": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

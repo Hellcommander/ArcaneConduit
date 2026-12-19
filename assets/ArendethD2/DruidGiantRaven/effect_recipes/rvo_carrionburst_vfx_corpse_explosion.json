@@ -1,0 +1,476 @@
+{
+ "source": "data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_corpse_explosion.particles",
+ "output": "data/hd/vfx/particles/rvo/rvo_carrionburst_vfx_corpse_explosion.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rvo_bloodnoise.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_bloodnoise.texture"
+  },
+  {
+   "png": "../effect_art/rvo_bloodspray.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_bloodspray.texture"
+  },
+  {
+   "png": "../effect_art/rvo_carrionsplat.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_carrionsplat.texture"
+  },
+  {
+   "png": "../effect_art/rvo_softdisc.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_softdisc.texture"
+  },
+  {
+   "png": "../effect_art/rvo_warp.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_carrionsplat.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Decal.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Decal.OrmMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_carrionsplat.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Decal.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Decal.OrmMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_carrionsplat.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Decal.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Decal.OrmMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile.model"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_blood_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/rvo/rvo_bloodspray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_bloodnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Liquid.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_blood_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_carrionsplat.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Decal.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Decal.OrmMap",
+   "value": "data/hd/vfx/meshes/rv/rv_featherpile_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/rvo/rvo_bloodnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/rvo/rvo_softdisc.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Liquid.NormalMap",
+   "value": "data/hd/vfx/textures/default/default_NRM.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small.model"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_small_orm.texture"
+  }
+ ]
+}

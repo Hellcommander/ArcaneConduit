@@ -1,0 +1,287 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frog_poison_missile/frog_poison_missile.particles",
+ "output": "data/hd/vfx/particles/dmv/dmv_bile_frog_poison_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/dmv_bile.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_bile.texture"
+  },
+  {
+   "png": "../effect_art/dmv_droplet.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_droplet.texture"
+  },
+  {
+   "png": "../effect_art/dmv_tendrils.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_tendrils.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/dmv/dmv_droplet.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 21,
+   "value": [
+    0.1,
+    0.18,
+    0.03,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.02,
+    0.04,
+    0.01,
+    0.157258
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/dmv/dm_bileglob.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_bile.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 12,
+   "value": [
+    0.3,
+    0.6,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 15,
+   "value": [
+    0.02,
+    0.04,
+    0.01,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 16,
+   "value": [
+    0.1,
+    0.18,
+    0.03,
+    0.430843
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_bile.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.04,
+    0.07,
+    0.02,
+    0.206552
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.04,
+    0.07,
+    0.02,
+    0.206552
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.1,
+    0.18,
+    0.04,
+    0.393208
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/dmv/dmv_droplet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/dmv/dmv_bile.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 18,
+   "value": [
+    0.02,
+    0.04,
+    0.01,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 19,
+   "value": [
+    0.1,
+    0.18,
+    0.03,
+    0.430843
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_tendrils.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.2,
+    0.35,
+    0.06
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.2,
+    0.35,
+    0.06
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_tendrils.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.04,
+    0.07,
+    0.02,
+    0.202257
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.04,
+    0.07,
+    0.02,
+    0.202257
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 0,
+   "index": 23,
+   "value": [
+    0.1,
+    0.18,
+    0.04,
+    0.393208
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.25,
+    0.5,
+    0.08
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.25,
+    0.5,
+    0.08
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 3,
+   "index": 11,
+   "value": [
+    0.25,
+    0.5,
+    0.08
+   ]
+  }
+ ]
+}

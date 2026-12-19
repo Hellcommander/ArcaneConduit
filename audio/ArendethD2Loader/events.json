@@ -1,0 +1,1628 @@
+{
+  "sampleRate": 44100,
+  "format": "PCM16",
+  "events": {
+    "d2_wak_archfiend_form_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_archfiend_form.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "70dcb150ce5e5946199991d2b478f1b30790d2cf7b663f72923e69816773ffe9",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_avatar_of_ruin_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_avatar_of_ruin.flac",
+      "channels": 1,
+      "frames": 79380,
+      "sha256": "fb4483c3aa017f7c503c7b00a985c6d07523cc0842fafdfc73a01824abd67fbe",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_attack_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_bloat_attack.flac",
+      "channels": 1,
+      "frames": 39690,
+      "sha256": "fe4dc7a2d9d13ace74430f5ace4fbf7df2db6921dd82ba45ea6a22d566f1aadb",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_death_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_bloat_death.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "e66e5460fdfd09bde2225d9caa182c04cde242212c1a0fac9f53775babf02c33",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_hit_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_bloat_hit.flac",
+      "channels": 1,
+      "frames": 26460,
+      "sha256": "db23322bf3cc1e04b63258940e1ebe4e63c3a36a1df6b6fd34034c3abcb2749a",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_neutral_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_bloat_neutral.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "e8f45fc075415c58dc5fc05b602a0837d32204e5fced01ccf07698b18be158bf",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloated_thrall_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_bloated_thrall.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "4223ee6b3f5d153871dc20d0ee53e02759f60476081a2f720881c058f0d14bed",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_pillar_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_brimstone_pillar.flac",
+      "channels": 1,
+      "frames": 66150,
+      "sha256": "1a40240a6c99789a1392c74c9f9e7fec1510c6ad02af9b65debe25815532d156",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_roar_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_brimstone_roar.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "67ac02f391dee93068d35ccc910ae1106defdc23771a38abf373f2b3a28591d5",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_shard_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_brimstone_shard.flac",
+      "channels": 1,
+      "frames": 39690,
+      "sha256": "e1fa0d91facacadb9ab010238054fffc819938cd9cd9ca9b3035731950caf6d1",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brood_sac_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_brood_sac.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "349c5808a5a186aae8db76c672354614ec5d6a3a76715f2493a1878cfb00dbca",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_cataclysm_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_cataclysm.flac",
+      "channels": 1,
+      "frames": 79380,
+      "sha256": "16d1762eb543d2dbd4e143f2736432d5363761068ded34a419449c279b32dc1b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_demonic_bulwark_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_demonic_bulwark.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "37da3047d8f5d88c1e282e6a54e36fec39ed85644be6bae8a22562bd6a9dd9d0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_detonation_brand_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_detonation_brand.flac",
+      "channels": 1,
+      "frames": 48510,
+      "sha256": "f9c87b25c644259ff02d5a1b6b4316f3dce350487392641ee1472cb22517607b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_dominion_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_dominion.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "a5207b5925c9ec9dec40a63f09280860aa4cb2764a63f2ee2f6a113d30b81a0b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_gloom_snare_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_gloom_snare.flac",
+      "channels": 1,
+      "frames": 57330,
+      "sha256": "dc2e2cdc273e1ae556ba74f53a2b322da54f47b1cc27fa1bd4d2f26f642f7601",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_glyph_bolt_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_glyph_bolt.flac",
+      "channels": 1,
+      "frames": 39690,
+      "sha256": "db9892a9eaddb6d62460a67b394ba7075bc8896e922041d55d9ad656d0f4e8cc",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_grand_conjunction_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_grand_conjunction.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "71801549e43dad1e7c3cb6003320ed8861351b690dd575aa23d86f3a8771002b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellbound_pounce_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellbound_pounce.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "9585e249efe3c6324b7ad52613bafbaa606b74ad04033c6948cd319e21fe2b8a",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellclaw_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellclaw.flac",
+      "channels": 1,
+      "frames": 35280,
+      "sha256": "b815720309173eb2e9792ff4f89880c202dcad261cee122fe3d0305b8483f9f7",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellfall_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellfall.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "5da3807f08a5546b9750b33b8a62e7e469a197da83bc31e06032c533745afd94",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellforge_souls_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellforge_souls.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "d440288e5b5f4de1278f6c8a0439af7e690e9074cfaaaeb96c0cf1f8de41353a",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellgate_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellgate.flac",
+      "channels": 1,
+      "frames": 79380,
+      "sha256": "e94f65cca095bc3991b2880c85bd4f3ef1e0e7a7e9cc221bb64a33510a58ec02",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellspawn_swarm_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellspawn_swarm.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "908dc794c07b12c41fc11e709b02f763db19e44974c695f7105acca530454150",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellstomp_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hellstomp.flac",
+      "channels": 1,
+      "frames": 57330,
+      "sha256": "3d3382ee498666ac8274370b1c3acfc802d8019a80884dc750ed5bc40b337ec6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_attack_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_attack.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "0e4841ec0c2f0f463e0d70b84b72edb81b11e1e18af18238feb1529c07d4e5ec",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_breath_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_breath.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "0b3c94610bbc7fcbe230b4c97d4ecd854204b552a141559832d2881a33d7bf41",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_death_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_death.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "cb87f8f17ea28c58ec0d69c8e21d8b843ff548a31d5a174710daf8ec236a85ea",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_hit_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_hit.flac",
+      "channels": 1,
+      "frames": 30869,
+      "sha256": "e8144b29446403f5fa366a67a79dbb11d117cbd0f548674e6f3bffec19aacdb9",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_neutral_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_neutral.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "ee73df3d2ab10f7f345b06d10876ae2bfae42fd7c1ca0ab0af27846e2b846dfe",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_of_the_pit_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_of_the_pit.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "46d58fba8e18d5a239313e57f826133dd2f82f6ff373bca1388fcfc1706f9eb6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_step_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_herald_step.flac",
+      "channels": 1,
+      "frames": 22050,
+      "sha256": "202213f89e4f78cdc722b77201401342eeaa700bb64d843d712b07b1bc7a2b00",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_attack_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hound_attack.flac",
+      "channels": 1,
+      "frames": 30869,
+      "sha256": "2de978cefebe6f9d06a17f368d91cf64ce20ca1b14651647bdcf6ac349755009",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_death_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hound_death.flac",
+      "channels": 1,
+      "frames": 48510,
+      "sha256": "a438c7f65faa1f566cd0d0dc96e6a02af8e33aeaf5056922f4bde3f023a79b11",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_hit_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hound_hit.flac",
+      "channels": 1,
+      "frames": 22050,
+      "sha256": "96c997763153e88f2f0d6e4d4219b83ed25660e867c88007ca3949261214c8ea",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_neutral_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_hound_neutral.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "cd3debd73decf603b8b12d049beadd9ac481b9448cca9c3de2ec55a11e90b64f",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_attack_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_imp_attack.flac",
+      "channels": 1,
+      "frames": 30869,
+      "sha256": "bcfd16413a49d36ec5d5b6875b33b7a08dd693233b03dcd82bedc8f0daa004b3",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_death_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_imp_death.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "5333676533d54f3069022aa24d2439d5e51d5d0a6e75bed6099d0065e696fc2c",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_hit_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_imp_hit.flac",
+      "channels": 1,
+      "frames": 22050,
+      "sha256": "56f5fe2b0050eddc23de08f7ce1ee911ded7fc6fff125c4ecf5f30395b786db0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_neutral_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_imp_neutral.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "db85613504572f3350ca8dee1e49dc90d303cc89664b450d4ea9683c679bd717",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_infernal_ward_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_infernal_ward.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "5d20b41a3c6218630b4db4b9678ddf6c1bd719b183d758771be339e5a866d17f",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_mark_of_the_unseen_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_mark_of_the_unseen.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "6c237208727c605003d0ab941109ed060c8f90214355f326e689e25c860439fc",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_pact_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_pact.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "1695f06d80014b7468f9a143872df51d7a2036c092baa3de6860eb5fcf4042bc",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_possess_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_possess.flac",
+      "channels": 1,
+      "frames": 66150,
+      "sha256": "4f13108447ff04d7b6c7b4a844c92786ff14c204b15caa793c26e3400cbffe92",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_ritual_circle_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_ritual_circle.flac",
+      "channels": 1,
+      "frames": 66150,
+      "sha256": "e7bfdad69e478f1d6b8e8076beedcc16e732f409383c83124462559a0ac82c1b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_rune_stone_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_rune_stone.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "b8d8e5b05e542a4a3db0f0dd60f99d4c0823fd614e8ea095591bf284b60d774e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_searing_brand_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_searing_brand.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "9f175bc64023c885bf95b7b7fd0d6175a348c8155e1873854ec55f72f93a6bfe",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shade_bolt_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_shade_bolt.flac",
+      "channels": 1,
+      "frames": 35280,
+      "sha256": "4cc32699355c20ba4342626808f5fc76daed8b7521c1a578ea8e9fb1e5852f0d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shadow_exchange_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_shadow_exchange.flac",
+      "channels": 1,
+      "frames": 48510,
+      "sha256": "6a8bcc68f61538c43a877d455290f96713dce35dafbc67ffc7c5d80e9c197601",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shadow_step_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_shadow_step.flac",
+      "channels": 1,
+      "frames": 39690,
+      "sha256": "b9843c55e039eec31224ae1fa47fe9b3a47ff877867487e4b14e1a7f92692b90",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_sigil_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_sigil.flac",
+      "channels": 1,
+      "frames": 57330,
+      "sha256": "9dadc42767cfd6f5571cc5b2cd3d1809daae0bdaba912432665bf9c58c968a6e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_soul_rend_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_soul_rend.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "0a858ce594ae57a2fe17c088b0167c51cda2d2b32f4630d67c769036955cf875",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_umbral_eclipse_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_umbral_eclipse.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "4236be8cb70f11caf85598b379ee2a286b3008f26662122884479b190554400b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_veilwalk_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_veilwalk.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "3ac4a952924fea89e564eb03d0775331efc130312112c46534dfb6761fd27774",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_warband_frenzy_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_warband_frenzy.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "d075c10031ece32c850520528e39ef234a9da29ec389948e60dfcdcd37103be9",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_warding_glyph_mono": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/global/sfx/wak/wak_warding_glyph.flac",
+      "channels": 1,
+      "frames": 48510,
+      "sha256": "588456e3b90bd45f04fdf5fb0bbb1a0e14cbbb6c0fd4339e5a88727f8efc9057",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_archfiend_form": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_archfiend_form_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "5feb7deccd9913c665d6f6c4af8ad308013ab1800d9e79119814c92e235c3abb",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_avatar_of_ruin": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_avatar_of_ruin_hd.flac",
+      "channels": 2,
+      "frames": 79380,
+      "sha256": "279de11949562b8c34dd3b0038e63d51ed69df2b43e752057599a1f3c37a4a96",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_attack": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_bloat_attack_hd.flac",
+      "channels": 2,
+      "frames": 39690,
+      "sha256": "b3026c75a5c1111fed4144c64b09061e7bf75a3948b0e56f5321db40dc2607af",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_death": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_bloat_death_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "ee9ebdc91b4e9e68a49c7e1bbd7aa0421bd42f1893b04706b8d1c9e0be8332eb",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_hit": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_bloat_hit_hd.flac",
+      "channels": 2,
+      "frames": 26460,
+      "sha256": "4036e3b9d8f6e9c8daba51725da3294acc242b607491dc5620a55660c5b30d22",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloat_neutral": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_bloat_neutral_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "ee1d1b59051b9534d0b3eb8f105935002ce5eaa52632678300b6859bb35e4fef",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_bloated_thrall": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_bloated_thrall_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "57d8bc409611d7c644c4ade439d7addc51bd77bc972732d590152f41898afdbe",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_pillar": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_brimstone_pillar_hd.flac",
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "5fcfbf923ce842d38e7855f3167fc50b8b992e5acedcf620cef01f0635e499ee",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_roar": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_brimstone_roar_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "0b3901aad12b9f99137021d622288c3b5ee7eadd2821ff233c0468022d53fa23",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brimstone_shard": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_brimstone_shard_hd.flac",
+      "channels": 2,
+      "frames": 39690,
+      "sha256": "87289216e6c197e0be00ca6ceb5cbe5a4ad8536da5df5eebdc2dca6c9ec3079d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_brood_sac": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_brood_sac_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "7e7b5f693d1832222a41c1456edcc2c689ad49f3f3d4d49406b21b7e86aa74f6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_cataclysm": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_cataclysm_hd.flac",
+      "channels": 2,
+      "frames": 79380,
+      "sha256": "03a0002b81ad5929f49f920ffc64232bc8f16caaa6553064e7543a1b535b5f21",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_demonic_bulwark": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_demonic_bulwark_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "23dea1e749052266bf60b3239cd61d19ec69cf85dc7fcf1f8a4a51093e145ede",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_detonation_brand": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_detonation_brand_hd.flac",
+      "channels": 2,
+      "frames": 48510,
+      "sha256": "61753d676c28eae7dd3dbb4dbfba8af50c2ce74b0d192e358d77843a75cbbf0d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_dominion": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_dominion_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "232a758cbcb13e7ebedae58eb11e3d69a6d9e8753407f3ec80b77e690508d6ae",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_gloom_snare": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_gloom_snare_hd.flac",
+      "channels": 2,
+      "frames": 57330,
+      "sha256": "210bb04631217c559e8623d05cccce1a54278c855f93149b164b112979493886",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_glyph_bolt": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_glyph_bolt_hd.flac",
+      "channels": 2,
+      "frames": 39690,
+      "sha256": "63b806f3234da35384b0af02b789166e3d209d0ef96d743ae2b690dec5cb52e1",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_grand_conjunction": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_grand_conjunction_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "baa941c7283078230fb9edd2207894e705eb7a8c29dd5ea5ec63970b1d253061",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellbound_pounce": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellbound_pounce_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "7ad136d088717da91913258d2b2608f3fbb9f7ebb019a264d53327d6537d7be5",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellclaw": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellclaw_hd.flac",
+      "channels": 2,
+      "frames": 35280,
+      "sha256": "63b789fb073bc725a47e2e576e60eac6ddbffc5165b8097cb17885317c51a51e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellfall": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellfall_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "47fb7142b5bff68e17134cbc3f3e8942e82e3bd03a4201b28202b1f58e2a756d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellforge_souls": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellforge_souls_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "0f20c56169b0e0f86eddbe964e22126a6c78ca243f4435359caa6f9dabe4cbd0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellgate": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellgate_hd.flac",
+      "channels": 2,
+      "frames": 79380,
+      "sha256": "8e08da9b7419fcc1fcfe1970ad2d4c95b13a458011b8ed35027a50e1cc84b6b0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellspawn_swarm": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellspawn_swarm_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "daa905527d33a96910ed7d63102be8281060746e9f8a5b018a97bc8a019dda4c",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hellstomp": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hellstomp_hd.flac",
+      "channels": 2,
+      "frames": 57330,
+      "sha256": "5488c8ebbe5319ceddbc36a43663a884cea3f3ca15239cf4ba7cc311155ce774",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_attack": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_attack_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "8ca445c2a9c2b13019884a895e591ac6b9dbbe12079a9388ba11fadd0da3d0c8",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_breath": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_breath_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "8cad26d6b1273da452d758a28c96a6782aa09794180da0d4c7f3cb6104bc9f76",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_death": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_death_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "8da0f62615d980ee582f251d7dfbde3ac9bc557981df784f789f9099e444265e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_hit": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_hit_hd.flac",
+      "channels": 2,
+      "frames": 30869,
+      "sha256": "dc87cb1e0aaf6e66cf0ebd87df223edad6c96e1a1375491b657975eed80a3985",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_neutral": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_neutral_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "b643e78fbecb7f1be07a07db9e3fc2e564eda34c786b654f6d3a2cc100f18084",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_of_the_pit": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_of_the_pit_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "4b83a1bb7b355c63b614d15c8faad1aa828291a8407fab3067b332e5a88bd271",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_herald_step": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_herald_step_hd.flac",
+      "channels": 2,
+      "frames": 22050,
+      "sha256": "bff5e93c9fda3178cf44bfaea17c01ca9cf768eb4142d3e9668fb212ccbb2782",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_attack": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hound_attack_hd.flac",
+      "channels": 2,
+      "frames": 30869,
+      "sha256": "e9716c46c079b9af27fb9afd9c8508d124c741ed1c5634efa517f250312cab1e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_death": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hound_death_hd.flac",
+      "channels": 2,
+      "frames": 48510,
+      "sha256": "fa16460430985cad03027c4c5ab9afd238c3c240219775071a78a67090569410",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_hit": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hound_hit_hd.flac",
+      "channels": 2,
+      "frames": 22050,
+      "sha256": "d0aaab189c1486da75a3d152e7fef9d65312cc5ef883e5c6e7e6f309e0e973f7",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_hound_neutral": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_hound_neutral_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "48c07937c1bd4c02df62e7c7d4b82f07956fbbbd5268e43a702d731d5925f032",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_attack": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_imp_attack_hd.flac",
+      "channels": 2,
+      "frames": 30869,
+      "sha256": "51a894bc6f29add8b9a4d60cc86bba996aa34da4e28b8a53e085296b681a8991",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_death": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_imp_death_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "acc867d28a7d0cff38bbc54f497b87c0683f988136635a6446c741b1b204cbd9",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_hit": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_imp_hit_hd.flac",
+      "channels": 2,
+      "frames": 22050,
+      "sha256": "c7448b95688b527ce06d5054903eb0ebb826b75647d116e37439ed30f0430084",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_imp_neutral": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_imp_neutral_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "9d65f94b2f10e119ea2165e094de9e8e597f3e3565ec12ca0ab5d29bf8b24ccd",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_infernal_ward": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_infernal_ward_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "7808405379fb54f4f64d1f9a46886bf04a6344064f729c692331909a10703c82",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_mark_of_the_unseen": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_mark_of_the_unseen_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "12c49240b2f72932ee0f3298e7fd4c8c6e7bf7b0d32e6c68e64c68228c57696f",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_pact": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_pact_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "1fa3255ec5a864c555d29619080953490a4d47d265ce9df5458c06149bb37e52",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_possess": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_possess_hd.flac",
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "b26e879b087e9e1d672aca9eeb6f1e4e3c3447ee1267d42621ff261152a79908",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_ritual_circle": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_ritual_circle_hd.flac",
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "7bc3e53e935e69156efb11dbd830d86cd84d2f81a49ab02d95e3f87a6a85e771",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_rune_stone": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_rune_stone_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "01675e2e720f7f4202ca83f9e574ea1ebf67d2278d97b9621f45a14f5f2c38d2",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_searing_brand": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_searing_brand_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "eb13842fbb4e5cf788340c24dfcbec53ff79cfbe747c5e5be7c3dd4bae8e8d3c",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shade_bolt": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_shade_bolt_hd.flac",
+      "channels": 2,
+      "frames": 35280,
+      "sha256": "dc18624a4da10db833f0427f527efecb9e080439cb579a9aa7cc64c8298e627e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shadow_exchange": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_shadow_exchange_hd.flac",
+      "channels": 2,
+      "frames": 48510,
+      "sha256": "2dc8fc4fa77a7b80edb0cc767aced59ce6eca43eeb32918ef8a019fba7fae3c0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_shadow_step": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_shadow_step_hd.flac",
+      "channels": 2,
+      "frames": 39690,
+      "sha256": "c6426699df04ecacf6d96242af86ee0ce97fb894bf7c0740e8a3065d680b3c22",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_sigil": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_sigil_hd.flac",
+      "channels": 2,
+      "frames": 57330,
+      "sha256": "43abe8d5f94d538b56fdf40090e6fea870a4c1bbfaf51d936324693c93f2f56d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_soul_rend": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_soul_rend_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "1e2a1c26b2dfdc0807d7ee4c3a6f47efbbfab41f2a2cc4023a9ef651ac35da18",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_umbral_eclipse": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_umbral_eclipse_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "c4ff14ed6d97b4a57083b6d8e66dc5a83764ba8c9e30bf5b271215dbca6c9a5b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_veilwalk": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_veilwalk_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "ccf9604eb69d2e184610903bd75ac923a2341a7bcfeabf971202f77c8a2d5203",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_warband_frenzy": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_warband_frenzy_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "a9b64e2e90aaea146c3ebf513fb7f986f0c0e08ada62a1a696181cf13a3aa21b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_wak_warding_glyph": {
+      "mod": "WarlockArchetypes",
+      "archive": "source/d2rloader/plugins/SealedAudio/warlockarchetypes.mtsa",
+      "source": "/hd/global/sfx/wak/wak_warding_glyph_hd.flac",
+      "channels": 2,
+      "frames": 48510,
+      "sha256": "78e05e94faa231655c547df691af65d815f9547a9f0b7a748308fb7c07b23479",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_annihilation_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_annihilation.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "f3587bbcb51619eb7391f328acba0120d220d3528f42d6d54d450885ffd8a587",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_arcane_torrent_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_arcane_torrent.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "1f5bafa5c18e0f1503e8b885acb28ba8acafb1fea80b4e89f5018fcbba1c6b5b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_bound_caster_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_bound_caster.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "36d7fe38c86907d12d6d06b9606d672fac5da93059c6412758ccb73b9c07a4dc",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_brood_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_brood.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "19c0f7d063ac0a44471ac18ff8e2e157e1f42b77211d3ca09338dd76027ce2e6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_creeping_sigils_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_creeping_sigils.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "7ca52a8fef88b698fd8ee844270f07550b6be5683a891c656ffafe86119bd265",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_creeping_vines_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_creeping_vines.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "b211ec66e4c1eec949dc319bf1ad4d65044b9ad164c7f20b86bb391a3c840a50",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_dervishes_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_dervishes.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "5f0a70b61dc6305921a0cb7e7cf7a2ddbdf97c0e5be0900bd3f48226ca39a734",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_festering_ground_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_festering_ground.flac",
+      "channels": 1,
+      "frames": 79380,
+      "sha256": "4f1a679f6061d730b09f5460b837f06d28256d5232fc72ecc40d864533e9f8fa",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gale_burst_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_gale_burst.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "8b6c527414ff057ec14cdd90c46a58f10d733e55dd3c882c817a3af184cb5956",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gale_stream_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_gale_stream.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "d87791a83338cd8efb7518207efa87cbe12853420a757464fbe1ffd751bc746d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_grinding_skull_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_grinding_skull.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "bc803dba3d85e39092d9fc15572d6aeb2ac0c0d06c8d37d49ecc5963eef7c77c",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gust_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_gust.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "f03af070c1534a339dee57649a774be3af65420f6d0d45b58ebb18e7fad0dcc4",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_maelstrom_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_maelstrom.flac",
+      "channels": 1,
+      "frames": 88200,
+      "sha256": "a9b5931edb50e189cdcba7bfdbcf489c9635a07d465c95115105b9458d3ac5f6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_plague_bomb_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_plague_bomb.flac",
+      "channels": 1,
+      "frames": 61739,
+      "sha256": "4cd24206b3f803c0b183286f264510a08417d97ddc383cd7fabd3e5fb3d0caf6",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rift_wave_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_rift_wave.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "3a0a2d3aabe2338ab6dfe9acfc319c72ce8d9b8439cc7a52403743050cbe1f46",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rolling_miasma_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_rolling_miasma.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "c2ed3860a85da56e043626ed4ab46391c33bc3f98363b700e894e68b7d2417c0",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rotting_breath_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_rotting_breath.flac",
+      "channels": 1,
+      "frames": 52920,
+      "sha256": "c012ba2dfa002f62ace77c5e2dec16c221cb29a0dd538d41762ab082ce51caa1",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_seeker_motes_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_seeker_motes.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "5d3158dbfa73a282d55720c9b232cdd640fd789ec305ec944ff30f132fe8107d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_starfall_orb_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_starfall_orb.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "c6de789134f0490b4a1cce260bebbfc1a412bd081882f7becefabdbf91f4a399",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_toad_spit_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_toad_spit.flac",
+      "channels": 1,
+      "frames": 30869,
+      "sha256": "2ae891ce558c73cd49e812e2f0a17ea2a92d9c67b6846f3360b5625d488b8991",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_updraft_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_updraft.flac",
+      "channels": 1,
+      "frames": 79380,
+      "sha256": "50f21a416d6cd0d547aa007aafd90616d2c5ac8eba758c58033c26d957e0a3a9",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_venom_spray_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_venom_spray.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "5ca436fc14896b996229e67f4909b4783320bccad7f172697688b44b10f488d3",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_web_trail_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_web_trail.flac",
+      "channels": 1,
+      "frames": 44100,
+      "sha256": "e89ff9efcc3d6165a01339ff5b53f4d7565158da23e71bdcd22fe973193d7650",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_wind_shear_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_wind_shear.flac",
+      "channels": 1,
+      "frames": 48510,
+      "sha256": "5a61e19892628b556951d09bcd1af3da20703517ec0dac59cca10b9916afbc68",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_wind_wall_mono": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/global/sfx/swa/swa_wind_wall.flac",
+      "channels": 1,
+      "frames": 70560,
+      "sha256": "a9a69f85dbf5106356921afaf42b117f77a36284fbac835faa658186c34b200e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_annihilation": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_annihilation_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "b34a74e108e6b2876589e0760c1e3fd48af4f66aef6fecc2fb0ffd5ab818582c",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_arcane_torrent": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_arcane_torrent_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "009faf4c88ab88c93d6258ef5ae662f8d9cb04086bdac16af9912b29ab79d231",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_bound_caster": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_bound_caster_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "d0adda41fefbd4948c6f5f0c49f4ad92a6aec27980703bca47f75a5d370ef920",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_brood": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_brood_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "184b1884b30841e028f7ac49a92e1587360a639960da173b752bf08d46f195c1",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_creeping_sigils": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_creeping_sigils_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "8c80709ffa520dd6df2604f4ce5abfe184b6624daf5580f49259a039432e54ae",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_creeping_vines": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_creeping_vines_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "e0aebaec9755e9686340d8178ea723f323b5f918ad6e8511fc89c214f0d4fed7",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_dervishes": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_dervishes_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "cec79eac43343869331ae2b443f1fbc311ae4f699bc0618ce0c1f7d70b4c98af",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_festering_ground": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_festering_ground_hd.flac",
+      "channels": 2,
+      "frames": 79380,
+      "sha256": "873767c051efd8f663b6dd701ae02c3a4e15bcb933866def1a99684664053fc7",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gale_burst": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_gale_burst_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "fbc983f73d70d3839b12abad125b159098311d82bc6eb404b65abaa951a513bd",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gale_stream": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_gale_stream_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "2dd9f8067f638f7d19d03fd88e99f75fb0101eab00f86848c4f4938a6e20c98d",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_grinding_skull": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_grinding_skull_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "fb907ed6e62847271e6a92fb79dbed84061f0f63aa769349b422c646453cc8de",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_gust": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_gust_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "14fc75cda0eab0fa3ca8644d2b1b242e5778148e8f74288269aadb898cbed093",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_maelstrom": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_maelstrom_hd.flac",
+      "channels": 2,
+      "frames": 88200,
+      "sha256": "1c670c238b2c76a38ab3ffe0b766b04302826b365cb99422117bd5f46e4c676b",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_plague_bomb": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_plague_bomb_hd.flac",
+      "channels": 2,
+      "frames": 61739,
+      "sha256": "71ac4031fcc7bb5efc00df00890c760cf40453a5b00c87aa921c6950950c7d69",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rift_wave": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_rift_wave_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "20169ced607842322deca1ce91767653a443da06ed9c8ff6f3cb2430a685a811",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rolling_miasma": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_rolling_miasma_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "34ac264b06bd4b73a970411785d0d390d62aec7e0fdcf623c9083900ee1cc8cc",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_rotting_breath": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_rotting_breath_hd.flac",
+      "channels": 2,
+      "frames": 52920,
+      "sha256": "52c4ba5243199dfa73ef59bcf151c5a41d917984ff8d1092bc9cc142699559c7",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_seeker_motes": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_seeker_motes_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "2f2e8835ada69b4c664e320ad694ed9419d39f55585d73526f78005b13b4b2ca",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_starfall_orb": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_starfall_orb_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "34d290a01b22ed7c04b556318df3344fd9db13a45ed25817fd9f0fcbcd1ca0d2",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_toad_spit": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_toad_spit_hd.flac",
+      "channels": 2,
+      "frames": 30869,
+      "sha256": "ed215dbc506572866291920ac2b9f74d18c971fe4bb644d4bbbd1f5e8cb82c5e",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_updraft": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_updraft_hd.flac",
+      "channels": 2,
+      "frames": 79380,
+      "sha256": "e78bc574ae53278462e77b1f0f7b9817d83942382d7bd12d5b5fd4f1cc633310",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_venom_spray": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_venom_spray_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "e5fb1ef38f4c9c937ecfbba187054a489a33f4cc29ea97f700713c3190d57587",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_web_trail": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_web_trail_hd.flac",
+      "channels": 2,
+      "frames": 44100,
+      "sha256": "f0e9c6ec3f649f1137cbff05b51ebfa5be0a06d109229f3867d1866f87c09fe8",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_wind_shear": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_wind_shear_hd.flac",
+      "channels": 2,
+      "frames": 48510,
+      "sha256": "24fa96fd0c39fedfd7d01f368f42c34df1c251210599969ca2f17a44c3b8af1f",
+      "prompt": null,
+      "credit": null
+    },
+    "d2_swa_wind_wall": {
+      "mod": "SorceressSecondPages",
+      "archive": "source/d2rloader/plugins/SealedAudio/sorceresssecondpages.mtsa",
+      "source": "/hd/global/sfx/swa/swa_wind_wall_hd.flac",
+      "channels": 2,
+      "frames": 70560,
+      "sha256": "11688a943c08117c94d9130138cb7cf6c55e580817c0daf7aad8522460c51953",
+      "prompt": null,
+      "credit": null
+    }
+  },
+  "credits": {},
+  "attribution": "Sound effects created with NOISE ALCHEMY - NOISEALCHEMY.COM"
+}

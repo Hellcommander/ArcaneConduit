@@ -1,0 +1,65 @@
+{
+ "source": "data/hd/vfx/particles/overlays/warlock/warlock_shadow_cast_1/ShadowCastOverlay.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_voidcast_shadowcastoverlay.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_grad_sporevoid.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "png": "../effect_art/vdm_spores.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_sporevoid.texture"
+  }
+ ]
+}

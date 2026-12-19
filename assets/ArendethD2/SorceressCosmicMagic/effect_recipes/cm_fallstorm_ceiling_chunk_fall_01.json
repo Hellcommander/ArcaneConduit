@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ceiling_chunk_fall_01/ceiling_chunk_fall_01.particles",
+ "output": "data/hd/vfx/particles/cm/cm_fallstorm_ceiling_chunk_fall_01.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_meteor_storm.model"
+  }
+ ]
+}

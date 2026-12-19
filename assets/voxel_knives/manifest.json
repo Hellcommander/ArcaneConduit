@@ -1,0 +1,92 @@
+[
+  {
+    "weapon": "arborondagger",
+    "wall": 1993,
+    "cavity": 2208,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "4758a40332715321f68b23900000f9d2c0b913ec5d6092dea95ab0589ca1a1b0"
+  },
+  {
+    "weapon": "barrowknife",
+    "wall": 2266,
+    "cavity": 2953,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "d467ceb454309aa4f39e1efc2dac563e356955e4930742b44e096eb1f6bbac9a"
+  },
+  {
+    "weapon": "combatknife",
+    "wall": 2608,
+    "cavity": 4267,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "807d18dcda95399d8a5b956810d9e1bfaf09f9fe2df2ec068fbcaa005aa116ba"
+  },
+  {
+    "weapon": "painblade",
+    "wall": 3824,
+    "cavity": 6706,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "c2fbf039e347240f3788a6adf97b85ed14a5064317b794c8dfcf439f95d61aec"
+  },
+  {
+    "weapon": "tanto",
+    "wall": 1897,
+    "cavity": 2260,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "35a2b67ddce8d67cdfa67b883381e670e63d3454cb91262d23ea0d811adbed13"
+  },
+  {
+    "weapon": "skewer",
+    "wall": 1239,
+    "cavity": 494,
+    "nodes": [
+      "Shell_00",
+      "Core",
+      "Swell_Ring",
+      "Shell_01",
+      "Shell_02",
+      "Shell_03",
+      "Internal_Plasma"
+    ],
+    "sha256": "390225c15b065d56a2e6dac665f920911ecb128e4736fd039314fcdcafbab5c0"
+  }
+]

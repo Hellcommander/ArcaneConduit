@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "payloads": {
+    "chill": [["contact", 24, 0, 0], ["slow", 35, 0, 2]],
+    "stone": [["contact", 32, 0, 0]],
+    "crush": [["contact", 46, 0, 0], ["slow", 65, 0, 1]],
+    "embers": [["contact", 18, 0, 0]],
+    "hail": [["contact", 12, 0, 0], ["slow", 30, 0, 2]],
+    "lightning": [["arc", 16, 0, 0]]
+  },
+  "patterns": {
+    "front": {"shape": "TidalWave", "tune": ["Y", 100, 100]},
+    "ring": {"shape": "Deluge", "tune": ["Y", 100, 100]},
+    "storm": {"field": "Storm", "tune": ["v", 100, 100]},
+    "fan": {"behavior": ["Flight", "Pierce"], "mod": [3, 0, 0, 90, 100]},
+    "pulse": {"shape": "Pulse", "tune": ["p", 100, 100]},
+    "ground": {"shape": "F", "tune": ["F", 100, 100]},
+    "boulder": {"delivery": "aimed", "record": ["Arc_Proj_Imported_d2_fx_drd_boulder_fx", 32, 40, 25, "Arc_Expl_Imported_d2_fx_drd_gravel_a", 0, 0, "", 3, 20]}
+  },
+  "presets": {
+    "Flash Flood": ["Hydromancy", "water", "chill", "front", "Send a wave of cold water forward to slow enemies."],
+    "Deluge": ["Hydromancy", "water", "chill", "ring", "Send a chilling wave out around you."],
+    "Hailstorm": ["Cryonics", "slush", "hail", "storm", "Call down a storm that damages and slows enemies."],
+    "Thunderhead": ["Voltaics", "plasma", "lightning", "storm", "Call down an electrical storm."],
+    "Wildfire": ["Pyrolysis", "ember", "embers", "fan", "Launch three piercing shots of burning plasma."],
+    "Landslide": ["Kinetics", "iron", "stone", "fan", "Launch three piercing kinetic shots."],
+    "Earthquake": ["Kinetics", "iron", "crush", "pulse", "Release a heavy pulse that briefly slows enemies."],
+    "Tremor": ["Kinetics", "iron", "stone", "ground", "Create a field of erupting stone."],
+    "Rockfall": ["Kinetics", "iron", "crush", "boulder", "Hurl a boulder that bursts into gravel and slows its target."]
+  }
+}

@@ -1,0 +1,218 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frog_poison_missile/frog_poison_missile.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_glob_frog_poison_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_clot.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 21,
+   "value": [
+    0.34,
+    0.01,
+    0.04,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.16,
+    0.0,
+    0.025,
+    0.157258
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 12,
+   "value": [
+    0.6,
+    0.05,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 15,
+   "value": [
+    0.16,
+    0.0,
+    0.025,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 16,
+   "value": [
+    0.34,
+    0.01,
+    0.04,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 17,
+   "value": [
+    0.7,
+    0.2,
+    0.22,
+    0.75
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.15,
+    0.0,
+    0.02,
+    0.206552
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.38,
+    0.03,
+    0.05,
+    0.393208
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 18,
+   "value": [
+    0.16,
+    0.0,
+    0.025,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 19,
+   "value": [
+    0.34,
+    0.01,
+    0.04,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.4,
+    0.04,
+    0.06
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.4,
+    0.04,
+    0.06
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.15,
+    0.0,
+    0.02,
+    0.202257
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 0,
+   "index": 23,
+   "value": [
+    0.38,
+    0.03,
+    0.05,
+    0.393208
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.5,
+    0.04,
+    0.07
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.5,
+    0.04,
+    0.07
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 3,
+   "index": 11,
+   "value": [
+    0.5,
+    0.04,
+    0.07
+   ]
+  }
+ ]
+}

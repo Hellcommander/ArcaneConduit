@@ -23,7 +23,7 @@ namespace ARC::Arendeth
 			{ "Rimeshard", "OnImpact", "Cryostorm", "d2_sel_frost_gale" },
 			{ "Emberlance", "OnImpact", "Emberbloom", "d2_ban_fireburst" },
 			{ "Water Bolt", "OnImpact", "Water Vortex", "d2_hyd_whirlpool" },
-			{ "Shearwind", "OnImpact", "Gustbloom", "d2_brm_gust_push" },
+			{ "Shearwind", "OnImpact", "Gustbloom", "d2_swa_gale_burst" },
 			{ "Acid Grenade", "Cluster Seed", "Acid Grenade (echo)", "d2_aat_burst" },
 		};
 		for (const auto& cue : cues) {

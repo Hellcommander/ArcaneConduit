@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_wildfire",
   "name": "Wildfire",
-  "description": "Emberlance releases Emberbloom on impact. Adapted from DruidPoisonDisaster.",
+  "description": "Launch three piercing shots of burning plasma.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,38 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Emberlance"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Emberbloom"
+          "key": "craft:new",
+          "preset": "d2:arendeth_wildfire",
+          "recipe": [
+            "Wildfire",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                3,
+                0,
+                0,
+                90,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "Flight",
+                "Pierce"
+              ]
+            }
+          ]
         }
       ]
     }

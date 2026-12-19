@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/explosion_spark_small/vfx_explosion_spark_small.particles",
+ "output": "data/hd/vfx/particles/wak/wak_gobbets_vfx_explosion_spark_small.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_gobbet.model"
+  }
+ ]
+}

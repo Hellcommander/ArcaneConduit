@@ -74,7 +74,16 @@ const test = new Function("assert","row", `
     bad[index] = value;
     assert(recordError(bad));
   }
-  for (const body of bodies) for (const blast of blasts) for (const child of bodies) {
+  // Keep exhaustive coverage for the original donors. Exercise every imported
+  // ID in every slot without generating hundreds of millions of recipes.
+  const baseBodies = bodies.filter(x=>!x.includes("_Imported_"));
+  const baseBlasts = blasts.filter(x=>!x.includes("_Imported_"));
+  const mixes = [];
+  for (const body of baseBodies) for (const blast of baseBlasts) for (const child of baseBodies)
+    mixes.push([body,blast,child]);
+  for (let i=0;i<Math.max(bodies.length,blasts.length);i++)
+    mixes.push([bodies[i%bodies.length],blasts[(i+19)%blasts.length],bodies[(i+47)%bodies.length]]);
+  for (const [body,blast,child] of mixes) {
     custom.record = [body,35,40,100,blast,2,15,child,3,20];
     drawCustom();
     capture();

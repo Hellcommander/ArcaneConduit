@@ -1,0 +1,152 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bladedance/vfx_bladeDance_missile.particles",
+ "output": "data/hd/vfx/particles/wak/wak_eclipse_vfx_bladedance_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_umbra.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 1,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 1,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse.model"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_eclipse_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  }
+ ]
+}

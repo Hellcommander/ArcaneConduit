@@ -1,0 +1,38 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_capseal_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_capseal.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_capseal.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_capseal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_capseal.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.62,
+    0.3,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

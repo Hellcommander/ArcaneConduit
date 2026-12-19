@@ -1,0 +1,71 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bighead_lightning_missile/bighead_lightning_missile.particles",
+ "output": "data/hd/vfx/particles/wm/wm_stormcell_bighead_lightning_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_cloudglow.png",
+   "texture": "data/hd/vfx/textures/wm/wm_cloudglow.texture"
+  },
+  {
+   "png": "../effect_art/wm_forks.png",
+   "texture": "data/hd/vfx/textures/wm/wm_forks.texture"
+  },
+  {
+   "png": "../effect_art/wm_grad_storm.png",
+   "texture": "data/hd/vfx/textures/wm/wm_grad_storm.texture"
+  },
+  {
+   "png": "../effect_art/wm_stormcloud.png",
+   "texture": "data/hd/vfx/textures/wm/wm_stormcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_stormcloud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.55,
+    0.78,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_cloudglow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wm/wm_forks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_forks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_storm.texture"
+  }
+ ]
+}

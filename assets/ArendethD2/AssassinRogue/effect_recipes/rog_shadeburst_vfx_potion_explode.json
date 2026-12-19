@@ -1,0 +1,154 @@
+{
+ "source": "data/hd/vfx/particles/missiles/potion_explode/vfx_potion_explode.particles",
+ "output": "data/hd/vfx/particles/rog/rog_shadeburst_vfx_potion_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_aether.png",
+   "texture": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "png": "../effect_art/rog_grad_shadow.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 5,
+   "value": [
+    0.6,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.5,
+    0.2,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.8,
+    0.7,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.8,
+    0.7,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.65,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.65,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  }
+ ]
+}

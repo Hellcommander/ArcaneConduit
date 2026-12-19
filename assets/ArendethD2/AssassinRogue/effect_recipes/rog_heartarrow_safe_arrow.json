@@ -1,0 +1,44 @@
+{
+ "source": "data/hd/vfx/particles/missiles/safe_arrow/Safe_arrow.particles",
+ "output": "data/hd/vfx/particles/rog/rog_heartarrow_safe_arrow.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_heartglow.png",
+   "texture": "data/hd/vfx/textures/rog/rog_heartglow.texture"
+  },
+  {
+   "png": "../effect_art/rog_heartstreak.png",
+   "texture": "data/hd/vfx/textures/rog/rog_heartstreak.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_heartglow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_arrow_heart.model"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_heartstreak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_heartstreak.texture"
+  }
+ ]
+}

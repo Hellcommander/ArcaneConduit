@@ -72,6 +72,8 @@ namespace ARC::Field
 	// rather than the Papyrus timer, since the pull is a per-frame impulse.
 	void Update(float a_seconds);
 
+	bool Compress(RE::Actor* a_caster, RE::SpellItem* a_spell, const RE::NiPoint3& a_point);
+
 	[[nodiscard]] std::size_t Count();
 
 	// Devouring Chaos (Monstrous+): eat zones inside a_radius. Returns

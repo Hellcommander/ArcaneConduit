@@ -1,0 +1,103 @@
+{
+ "source": "data/hd/vfx/particles/missiles/electric_nova/electric_nova_missile.particles",
+ "output": "data/hd/vfx/particles/ban/ban_stormtotem_electric_nova_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_thunder.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_thunder.texture"
+  },
+  {
+   "png": "../effect_art/ban_stormcloud.png",
+   "texture": "data/hd/vfx/textures/ban/ban_stormcloud.texture"
+  },
+  {
+   "png": "../effect_art/ban_thundershard.png",
+   "texture": "data/hd/vfx/textures/ban/ban_thundershard.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.75,
+    0.45,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.82,
+    0.72,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.75,
+    0.45,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.82,
+    0.72,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_stormcloud.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_thunder.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_thundershard.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_thundershard.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_thunder.texture"
+  }
+ ]
+}

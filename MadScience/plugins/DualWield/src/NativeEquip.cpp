@@ -134,6 +134,8 @@ namespace DW
 					kids += std::format("{}{}", n++ ? "," : "", (cn && *cn) ? cn : "<unnamed>");
 				}
 				out += std::format(" {}=[{}]", name, kids);
+                if (node->GetObjectByName(RE::BSFixedString{"CS770_Body"}))
+                    out += " CS770_Body";
 			}
 			// Where the weapon nodes really are: world positions, their parent bones and
 			// the distances to each wrist (a gun graph may park WeaponLeft on the right).
@@ -186,7 +188,7 @@ namespace DW
 			player->ForEachInventoryItem([&](const RE::BGSInventoryItem& a_item) {
 				auto* weap = a_item.object ? a_item.object->As<RE::TESObjectWEAP>() : nullptr;
 				auto* type = EquipTypeOf(weap);
-				if (!type || type->equipSlot != both || !weap->HasKeywordString("WeaponTypeMelee1H")) {
+				if (!type || type->equipSlot != both || weap->HasKeywordString("MS_CombatShield") || !weap->HasKeywordString("WeaponTypeMelee1H")) {
 					return RE::BSContainer::ForEachResult::kContinue;
 				}
 				g_retagged.try_emplace(weap->GetFormID(), type->equipSlot);
@@ -202,7 +204,8 @@ namespace DW
 		// engine refused or something is missing.
 		bool EquipCall(RE::Actor* a_actor, RE::TESObjectWEAP* a_weap, RE::TESFormID a_slot, bool a_equip)
 		{
-			auto* slot = Slot(a_slot);
+			if (a_equip && a_slot!=kLeftHand && a_weap && a_weap->HasKeywordString("MS_CombatShield")) return false;
+            auto* slot = Slot(a_slot);
 			auto* mgr = RE::ActorEquipManager::GetSingleton();
 			if (!a_actor || !a_weap || !slot || !mgr) {
 				return false;
@@ -225,7 +228,8 @@ namespace DW
 			auto* player = RE::PlayerCharacter::GetSingleton();
 			auto* form = RE::TESForm::LookupByID(a_id);
 			auto* weap = form ? form->As<RE::TESObjectWEAP>() : nullptr;
-			auto* left = Slot(a_slot);
+			if (a_equip && a_slot!=kLeftHand && weap && weap->HasKeywordString("MS_CombatShield")) return;
+            auto* left = Slot(a_slot);
 			auto* mgr = RE::ActorEquipManager::GetSingleton();
 			std::string result;
 			if (!player || !weap || !left || !mgr) {
@@ -446,7 +450,13 @@ namespace DW
 			}
 		}
 
-		int HandOf(std::uint32_t a_flags)
+		bool LeftSlot(RE::TESObjectWEAP* weapon)
+        {
+            auto* type=EquipTypeOf(weapon);
+            return type && type->equipSlot && type->equipSlot==Slot(kLeftHand);
+        }
+
+        int HandOf(std::uint32_t a_flags)
 		{
 			switch (a_flags & 0x7) {
 			case 1:

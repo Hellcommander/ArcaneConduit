@@ -1,0 +1,88 @@
+{
+ "source": "data/hd/vfx/particles/missiles/chaos_abyss/vfx_chaos_abyss_explosion.particles",
+ "output": "data/hd/vfx/particles/rfc/rfc_eject_vfx_chaos_abyss_explosion.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rfc_arms.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_arms.texture"
+  },
+  {
+   "png": "../effect_art/rfc_grad_white.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_grad_white.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_white.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rfc/rfc_arms.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_white.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 13,
+   "value": [
+    0.6,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 14,
+   "value": [
+    1.0,
+    0.97,
+    0.9
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 13,
+   "value": [
+    0.6,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 14,
+   "value": [
+    1.0,
+    0.97,
+    0.9
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_white.texture"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/missile_hand_axe/vfx_misslehandaxe.particles",
+ "output": "data/hd/vfx/particles/ban/ban_spiritaxe_vfx_misslehandaxe.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_ghostmetal.png",
+   "texture": "data/hd/vfx/textures/ban/ban_ghostmetal.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/textures/ban/ban_ghostmetal.texture"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 #include "Flight.h"
+#include "Spells.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "Air.h"
@@ -92,6 +93,7 @@ namespace ARC::Flight
 
 		struct Round
 		{
+			std::uint64_t impactTicket{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -775,8 +777,12 @@ namespace ARC::Flight
 			if (a_round.twineId) {
 				Twining::OnHit(a_round.twineId, a_victim->GetPosition());
 			}
-			Triggers::ReportImpact();
 			Triggers::RememberHit(a_victim->GetPosition());
+			if (a_round.impactTicket) {
+				(void)Spells::NotifyPellet(a_round.impactTicket, a_caster);
+				a_round.impactTicket = 0;
+			}
+			Triggers::ReportImpact();
 			if (a_round.hollowBurstFrac >= 0.0f && !a_round.hollowBurstDone &&
 			    a_caster && a_victim->IsHostileToActor(a_caster)) {
 				a_round.hollowBurstDone = true;
@@ -1161,7 +1167,8 @@ namespace ARC::Flight
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		ImpactTicket* ticket)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -1203,6 +1210,11 @@ namespace ARC::Flight
 		}
 		base.remaining = (cfg.FormLifeSeconds(a_spell) + Spirally::ExtraLife()) * SpellForms::TuningFor(a_spell, 'G').secondary;
 		base.lifeSpan = base.remaining;
+		if (ticket) {
+			static std::uint64_t nextTicket = 1;
+			base.impactTicket = nextTicket++;
+			*ticket = { base.impactTicket, base.remaining };
+		}
 		base.lifeScale = LiveProjectile::TuneLifeScale();
 		if (base.lifeScale < 1.0f) {
 			base.lifeScale = 1.0f;
@@ -2193,6 +2205,17 @@ namespace ARC::Flight
 				Travel::Step(round.pos, round.dir, round.speed, dt);
 			}
 			if (!round.motionOrbit) {
+				RE::NiPoint3 contact{};
+				if (round.impactTicket && DimRift::IntakeContact(caster, from, round.pos, contact)) {
+					Triggers::RememberHit(contact);
+					const bool fired = Spells::NotifyPellet(round.impactTicket, caster);
+					round.impactTicket = 0;
+					if (fired) {
+						DropRoundAttachments(round);
+						it = g_rounds.erase(it);
+						continue;
+					}
+				}
 				(void)DimRift::Warp(round.pos, round.dir, round.speed, round.mass, dt);
 			}
 			if (round.charge.gravityMatrix) {
@@ -2449,8 +2472,8 @@ namespace ARC::Flight
 							ApplyPayloads(caster, round, struck);
 						}
 						MakeImmune(round, struck->GetFormID(), cfg.FlightHitCooldown());
-						Triggers::ReportImpact();
 						Triggers::RememberHit(round.pos);
+						Triggers::ReportImpact();
 						Audio::Play("shardball_shatter", round.pos, false);
 						Audio::Play("shardball_shard", round.pos, false);
 						if (spell) {

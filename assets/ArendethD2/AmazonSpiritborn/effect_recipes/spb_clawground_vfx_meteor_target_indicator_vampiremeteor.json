@@ -1,0 +1,48 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor_target_indicator/vfx_meteor_target_indicator_vampireMeteor.particles",
+ "output": "data/hd/vfx/particles/spb/spb_clawground_vfx_meteor_target_indicator_vampiremeteor.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spb_clawground.png",
+   "texture": "data/hd/vfx/textures/spb/spb_clawground.texture"
+  },
+  {
+   "png": "../effect_art/spb_grad_jaguar.png",
+   "texture": "data/hd/vfx/textures/spb/spb_grad_jaguar.texture"
+  },
+  {
+   "png": "../effect_art/spb_venom.png",
+   "texture": "data/hd/vfx/textures/spb/spb_venom.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/spb/spb_clawground.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/spb/spb_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/spb/spb_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spb/spb_grad_jaguar.texture"
+  }
+ ]
+}

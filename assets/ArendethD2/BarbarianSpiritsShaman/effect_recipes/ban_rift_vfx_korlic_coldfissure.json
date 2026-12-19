@@ -1,0 +1,150 @@
+{
+ "source": "data/hd/vfx/particles/missiles/Korlic_coldFissure/vfx_Korlic_coldFissure.particles",
+ "output": "data/hd/vfx/particles/ban/ban_rift_vfx_korlic_coldfissure.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_ancestor.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_ancestor.texture"
+  },
+  {
+   "png": "../effect_art/ban_runecircle.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runecircle.texture"
+  },
+  {
+   "png": "../effect_art/ban_runecircle_alb.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runecircle_alb.texture"
+  },
+  {
+   "png": "../effect_art/ban_runeswirl.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runeswirl.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.35,
+    0.75,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.15,
+    0.45,
+    0.75,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_runeswirl.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ancestor.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#13",
+   "script": 1,
+   "index": 5,
+   "value": [
+    0.8,
+    0.95,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#13",
+   "script": 2,
+   "index": 5,
+   "value": [
+    0.8,
+    0.95,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/ban/ban_runecircle_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Decal.EmissiveMap",
+   "value": "data/hd/vfx/textures/ban/ban_runecircle.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.2,
+    0.6,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_runeswirl.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ancestor.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#18",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.75,
+    0.9,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#18",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.75,
+    0.9,
+    0.8,
+    1.0
+   ]
+  }
+ ]
+}

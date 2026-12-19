@@ -1,0 +1,52 @@
+{
+ "source": "data/hd/vfx/particles/missiles/diabwallmaker/vfx_diabwallmaker.particles",
+ "output": "data/hd/vfx/particles/swa/swa_sigil_maker.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_spark.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_rune_ground.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/swa/swa_grad_rune.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.45,
+    0.55,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.45,
+    0.55,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

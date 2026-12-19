@@ -1,0 +1,163 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/cursedecrepify/vfx_curse_decrepify.particles",
+ "output": "data/hd/vfx/particles/ws/ws_witherfx_vfx_curse_decrepify.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ws_grad_wither.png",
+   "texture": "data/hd/vfx/textures/ws/ws_grad_wither.texture"
+  },
+  {
+   "png": "../effect_art/ws_witherfill.png",
+   "texture": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_wither.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.4,
+    0.33,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_wither.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ws/ws_witherfill.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_wither.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.5,
+    0.45,
+    0.36,
+    1.0
+   ]
+  }
+ ]
+}

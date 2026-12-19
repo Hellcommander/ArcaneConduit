@@ -1,0 +1,69 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrbExplode/fx_ice_FrozenOrbExplode.particles",
+ "output": "data/hd/vfx/particles/asm/asm_cageburst_fx_ice_frozenorbexplode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_grad_crystal.png",
+   "texture": "data/hd/vfx/textures/asm/asm_grad_crystal.texture"
+  },
+  {
+   "png": "../effect_art/asm_ring.png",
+   "texture": "data/hd/vfx/textures/asm/asm_ring.texture"
+  },
+  {
+   "png": "../effect_art/asm_shard_s_val.png",
+   "texture": "data/hd/vfx/textures/asm/asm_shard_s_val.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_crystal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_crystal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_shard_s.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/asm/asm_shard_s_val.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_shard_s_val.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_crystal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/asm/asm_ring.texture"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_fire_spikes_ground/vfx_expansion_fire_spikes_ground.particles",
+ "output": "data/hd/vfx/particles/dmv/dmv_claw_vfx_expansion_fire_spikes_ground.particles",
+ "textures": [
+  {
+   "png": "../effect_art/dmv_grad_void.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_grad_void.texture"
+  },
+  {
+   "png": "../effect_art/dmv_wisps.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_wisps.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/dmv/dm_claw.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/dmv/dm_claw.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_wisps.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/dmv/dmv_wisps.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/dmv/dmv_grad_void.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 5,
+   "value": [
+    0.55,
+    0.3,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.33,
+    0.18,
+    0.57,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 5,
+   "value": [
+    0.55,
+    0.3,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.33,
+    0.18,
+    0.57,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "source": "data/hd/vfx/particles/missiles/blood_boil/vfx_blood_boil.particles",
+ "output": "data/hd/vfx/particles/acd/acd_hemoburst_vfx_blood_boil.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_grad_hemo.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 0,
+   "value": [
+    1.6,
+    0.2,
+    0.12,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 0,
+   "value": [
+    1.6,
+    0.2,
+    0.12,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  }
+ ]
+}

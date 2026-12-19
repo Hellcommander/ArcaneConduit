@@ -49,6 +49,7 @@ namespace ARC::Spells
 	// The SFSE tick raises impact/kill/damaged itself; Papyrus NotifyTrigger
 	// is ignored while that tick is live so trigger-mod casts are not doubled.
 	void Notify(TriggerKind a_kind);
+	bool NotifyPellet(std::uint64_t ticket, RE::Actor* caster);
 
 	// Drops every queued branch, e.g. on load or when the grid is edited.
 	void ClearPending();

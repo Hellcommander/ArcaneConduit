@@ -1,0 +1,40 @@
+{
+ "source": "data/hd/vfx/particles/overlays/paladin/aura_might_back/FX_Might_Overlay.particles",
+ "output": "data/hd/vfx/particles/wak/wak_frenzy_fx_might_overlay.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_warglow.png",
+   "texture": "data/hd/vfx/textures/wak/wak_warglow.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_warglow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_warglow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_warglow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_warglow.texture"
+  }
+ ]
+}

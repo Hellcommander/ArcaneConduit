@@ -1,0 +1,87 @@
+{
+ "source": "data/hd/vfx/particles/missiles/teeth_missile/vfx_teeth.particles",
+ "output": "data/hd/vfx/particles/chm/chm_shard_vfx_teeth.particles",
+ "textures": [
+  {
+   "png": "../effect_art/chm_grad_spectral.png",
+   "texture": "data/hd/vfx/textures/chm/chm_grad_spectral.texture"
+  },
+  {
+   "png": "../effect_art/chm_shard.png",
+   "texture": "data/hd/vfx/textures/chm/chm_shard.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.7,
+    0.82,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/chm/chm_shard.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/chm/chm_shard.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/chm/chm_grad_spectral.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/chm/chm_grad_spectral.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 16,
+   "value": [
+    0.75,
+    0.85,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 16,
+   "value": [
+    0.75,
+    0.85,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/chm/chm_shard.texture"
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "source": "data/hd/vfx/particles/missiles/safe_arrow/Safe_arrow.particles",
+ "output": "data/hd/vfx/particles/akn/akn_stagger_safe_arrow.particles",
+ "textures": [
+  {
+   "png": "../effect_art/akn_grit.png",
+   "texture": "data/hd/vfx/textures/akn/akn_grit.texture"
+  },
+  {
+   "png": "../effect_art/akn_scratch_noise.png",
+   "texture": "data/hd/vfx/textures/akn/akn_scratch_noise.texture"
+  },
+  {
+   "png": "../effect_art/akn_soft_streak.png",
+   "texture": "data/hd/vfx/textures/akn/akn_soft_streak.texture"
+  },
+  {
+   "png": "../effect_art/akn_streak.png",
+   "texture": "data/hd/vfx/textures/akn/akn_streak.texture"
+  },
+  {
+   "png": "../effect_art/akn_wake_mask.png",
+   "texture": "data/hd/vfx/textures/akn/akn_wake_mask.texture"
+  },
+  {
+   "png": "../effect_art/akn_wake_noise.png",
+   "texture": "data/hd/vfx/textures/akn/akn_wake_noise.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/akn/akn_wake_heavy.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_wake_noise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/akn/akn_scratch_noise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_wake_mask.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "VertexDisplacement.DisplacementMap",
+   "value": "data/hd/vfx/textures/akn/akn_wake_noise.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.55,
+    2.4,
+    0.55,
+    0.3
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/akn/akn_knife_heavy.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/akn/akn_knife_heavy_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/akn/akn_cone_star.model"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 7,
+   "value": [
+    1.1,
+    2.2,
+    1.1,
+    0.75
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 1,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 2,
+   "value": [
+    2.6
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_streak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_streak.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 5,
+   "value": [
+    0.5
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_soft_streak.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 2,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 2,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 2,
+   "value": [
+    2.6
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_grit.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 0,
+   "index": 21,
+   "value": [
+    8.0
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 0,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.0,
+    -4.0,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 1,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 5,
+   "value": [
+    0.0,
+    -4.0,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 3,
+   "index": 1,
+   "value": [
+    1.0,
+    0.6,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 3,
+   "index": 5,
+   "value": [
+    0.0,
+    -4.0,
+    0.0
+   ]
+  }
+ ]
+}

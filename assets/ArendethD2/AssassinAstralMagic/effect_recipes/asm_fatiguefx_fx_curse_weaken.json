@@ -1,0 +1,43 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/curseweaken/fx_curse_weaken.particles",
+ "output": "data/hd/vfx/particles/asm/asm_fatiguefx_fx_curse_weaken.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_grad_rift.png",
+   "texture": "data/hd/vfx/textures/asm/asm_grad_rift.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.69,
+    0.53,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_rift.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 16,
+   "value": [
+    0.5,
+    0.35,
+    0.8,
+    0.175
+   ]
+  }
+ ]
+}

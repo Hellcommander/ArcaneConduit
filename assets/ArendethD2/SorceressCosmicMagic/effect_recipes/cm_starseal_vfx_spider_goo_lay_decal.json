@@ -1,0 +1,38 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/cm/cm_starseal_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_constellation.png",
+   "texture": "data/hd/vfx/textures/cm/cm_constellation.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/cm/cm_constellation.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/cm/cm_constellation.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    1.0,
+    0.9,
+    0.6,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,4 +1,14 @@
 #include "Saw.h"
+#include "Caltrops.h"
+#include "DynamicForms.h"
+#include "DynamicFormsRefs.h"
+#include "SaveSidecar.h"
+#include "RE/T/TESObjectSTAT.h"
+#include "RE/T/TESObjectCELL.h"
+#include "SpellCraft.h"
+#include "SpellForms.h"
+#include "VisualFx.h"
+#include "WorldRay.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -65,6 +75,8 @@ namespace ARC::Saw
 
 		struct Blade
 		{
+			CaltropTrail trail;
+			RE::TESFormID trailCell{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			RE::TESFormID              host{ 0 };
@@ -115,6 +127,128 @@ namespace ARC::Saw
 			bool                       motionSpirally{ false };
 			std::vector<Immune>        immune;
 		};
+
+		namespace Forms = SFCF::DynamicForms;
+		namespace Refs = SFCF::DynamicForms::Refs;
+		constexpr auto kMarkerOwner = "ArcaneConduit.Saw.Caltrops";
+		constexpr auto kMarkerKey = "d2_fx_akn_razors";
+		std::uint64_t g_markerSerial{};
+
+		bool ApplyMarker(RE::TESForm* form, const nlohmann::json& data)
+		{
+			if (!form || form->GetFormType() != RE::FormType::kSTAT || data != kMarkerKey)
+				return false;
+			auto* base = static_cast<RE::TESObjectSTAT*>(form);
+			base->model = RE::BSFixedString{"ArcaneConduit\\ArendethD2\\d2_fx_akn_razors.nif"};
+			return true;
+		}
+
+		struct Caltrop {
+			RE::TESFormID owner, cell;
+			RE::NiPoint3 pos;
+			CaltropLife timer;
+			MarkerLease marker;
+			std::uint32_t material;
+		};
+		std::vector<Caltrop> g_caltrops;
+
+		RE::TESFormID CellOf(RE::Actor* actor)
+		{
+			return actor && actor->parentCell ? actor->parentCell->GetFormID() : 0;
+		}
+
+		void ParkMarker(const MarkerLease& marker)
+		{
+			if (!marker.ref) return;
+			auto* ref = RE::TESForm::LookupByID<RE::TESObjectREFR>(marker.ref);
+			if (ref && Refs::Data(ref) == marker.serial &&
+				ref->GetBaseObject().get() == Forms::Find(kMarkerOwner, kMarkerKey))
+				(void)Refs::Remove(ref);
+		}
+
+		bool PlaceMarker(RE::Actor* caster, const Caltrop& trap, const RE::NiPoint3& normal)
+		{
+			if (!Forms::Available()) return false;
+			auto* base = Forms::Find(kMarkerOwner, kMarkerKey);
+			if (!base) {
+				base = Forms::CreateNew(kMarkerOwner, RE::FormType::kSTAT, kMarkerKey, kMarkerKey);
+				if (!ApplyMarker(base, kMarkerKey)) return false;
+			}
+			if (base->GetFormType() != RE::FormType::kSTAT) return false;
+			Forms::Touch(base);
+			Refs::Spot at;
+			at.at = caster;
+			at.usePosition = true;
+			at.persistent = true;  // allow parking after the caster leaves the cell
+			at.scale = .65f;
+			// The converted NIF is centered, with its bottom 0.3605 m below zero.
+			auto origin = trap.pos + normal * (.3605f * at.scale - .04f);
+			at.x = origin.x;
+			at.y = origin.y;
+			at.z = origin.z;
+			const auto serial = trap.marker.serial;
+			return Refs::Place(kMarkerOwner, base, at, serial, [serial](RE::TESObjectREFR* ref) {
+				for (auto& candidate : g_caltrops) {
+					if (candidate.marker.serial != serial) continue;
+					if (!ref) {
+						VisualFx::Overlay(candidate.pos, {0.f,0.f,1.f}, candidate.material,
+							5, .15f, candidate.timer.life);
+						return;
+					}
+					if (candidate.marker.Accept(serial, ref->GetFormID())) return;
+				}
+				if (!ref) return;
+				// Already hit, expired, cleared or displaced while the VM was busy.
+				if (Refs::Data(ref) == serial) (void)Refs::Remove(ref);
+			});
+		}
+
+		void DropCaltrops(Blade& blade, RE::Actor* caster, const RE::NiPoint3& from,
+			const RE::NiPoint3& to, float seconds)
+		{
+			if (!blade.trail.left) return;
+			if (!caster || caster->IsDead() || !blade.trailCell || CellOf(caster) != blade.trailCell) {
+				blade.trail.left = 0;
+				return;
+			}
+			blade.trail.Advance(seconds, [&](float t) {
+				if (g_caltrops.size() >= 48) return;
+				auto pos = from + (to - from) * t;
+				auto below = pos;
+				below.z -= 3.f;
+				const auto hit = WorldRay::CastFor(caster, pos, below);
+				if (!hit.hit || !(hit.normal.z >= .5f)) return;
+				pos = hit.point;
+				pos = pos + hit.normal * .04f;
+				g_caltrops.push_back({blade.caster, blade.trailCell, pos, {}, {++g_markerSerial}, blade.charge.material});
+				const bool placed = PlaceMarker(caster, g_caltrops.back(), hit.normal);
+				Audio::Play("d2_akn_caltrop", pos, false);
+				if (!placed) VisualFx::Overlay(pos, {0.f,0.f,1.f}, blade.charge.material, 5, .15f, 4.2f);
+			});
+		}
+
+		void UpdateCaltrops(float seconds)
+		{
+			std::erase_if(g_caltrops, [seconds](Caltrop& trap) {
+				const bool expired = !trap.timer.Keep(seconds, [&]() {
+					auto* owner = RE::TESForm::LookupByID<RE::Actor>(trap.owner);
+					if (!owner || owner->IsDead() || CellOf(owner) != trap.cell) return true;
+					const auto targets = Targeting::HostilesNearPoint(owner, trap.pos, .85f);
+					if (targets.empty()) return false;
+					const auto victimIt = std::ranges::find_if(targets, [&](RE::Actor* actor) {
+						return CellOf(actor) == trap.cell;
+					});
+					if (victimIt == targets.end()) return false;
+					auto* victim = *victimIt;
+					Kinetics::ApplyDamage(victim, 9.f);
+					Kinetics::Track(victim, owner);
+					Audio::Play("d2_akn_impact", trap.pos, false);
+					return true;
+				});
+				if (expired) ParkMarker(trap.marker);
+				return expired;
+			});
+		}
 
 		std::vector<Blade> g_blades;
 		std::vector<Blade> g_pending;
@@ -273,6 +407,7 @@ namespace ARC::Saw
 					break;
 				}
 				Blade child = a_blade;
+				child.trail = {};
 				child.loopSound = 0;
 				child.host = 0;
 				child.hydraGen = a_blade.hydraGen + 1;
@@ -347,6 +482,7 @@ namespace ARC::Saw
 					break;
 				}
 				Blade child = a_blade;
+				child.trail = {};
 				child.loopSound = 0;
 				child.host = 0;
 				child.clusterBombGen = a_blade.clusterBombGen + 1;
@@ -415,6 +551,7 @@ namespace ARC::Saw
 					break;
 				}
 				Blade child = a_blade;
+				child.trail = {};
 				child.loopSound = 0;
 				child.host = 0;
 				child.forkingGen = a_blade.forkingGen + 1;
@@ -619,6 +756,7 @@ namespace ARC::Saw
 				return;
 			}
 			Blade echo = a_src;
+			echo.trail = {};
 			echo.isEcho = true;
 			echo.host = 0;
 			echo.overspinFired = false;
@@ -895,6 +1033,7 @@ namespace ARC::Saw
 
 			for (std::uint32_t i = 0; i < count; ++i) {
 				Blade child = a_parent;
+				child.trail = {};
 				child.contact = Contact::kHit;
 				child.path = Path::kScatter;
 				child.host = 0;
@@ -1005,6 +1144,21 @@ namespace ARC::Saw
 		}
 	}
 
+	void InitMarkers()
+	{
+		Forms::RegisterOwner(kMarkerOwner, ApplyMarker);
+		Refs::RegisterTransientOwner(kMarkerOwner);
+		// DynamicForms parks the loaded references. Forget the former game's
+		// leases without looking up old IDs in the new save.
+		SFCF::SaveSidecar::Register(kMarkerOwner, [] { return nlohmann::json{}; },
+			[](const nlohmann::json*) {
+				g_caltrops.clear();
+				for (auto& blade : g_blades) blade.trail = {};
+				for (auto& blade : g_pending) blade.trail = {};
+				for (auto& echo : g_echoes) echo.blade.trail = {};
+			});
+	}
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
@@ -1070,13 +1224,15 @@ namespace ARC::Saw
 			base.piercing = true;
 		}
 		base.mass = mass;
-		base.speed = cfg.SawSpeed();
+		const bool scatter = SpellForms::TraitsFor(a_spell).caltrops;
+        // Legacy Saw settings are in centimetres. WorldRay expects metres.
+        base.speed = scatter ? cfg.SawSpeed() * .01f : cfg.SawSpeed();
 		base.omega = cfg.SawOmega();
-		base.radius = cfg.SawRadius();
+		base.radius = cfg.SawRadius() * (scatter ? .01f : 1.f);
 		base.remaining = life;
 		base.lifespan = life;
 		base.pos = a_caster->GetPosition();
-		base.pos.z += cfg.SawLaunchHeight();
+		base.pos.z += cfg.SawLaunchHeight() * (scatter ? .01f : 1.f);
 		base.pos = Muzzle::From(a_caster, base.pos);
 		base.spawnZ = base.pos.z;
 		base.dir = AimFrom(a_caster, base.pos);
@@ -1115,6 +1271,10 @@ namespace ARC::Saw
 
 		for (std::uint32_t i = 0; i < count; ++i) {
 			Blade blade = base;
+			if (scatter && i == 0) {
+				blade.trail.left = 4;
+				blade.trailCell = CellOf(a_caster);
+			}
 			if (!twine && count > 1 && !blade.motionOrbit) {
 				const float angle = (6.2831853f * static_cast<float>(i)) / emitters;
 				auto        dir = base.dir + ((u * std::cos(angle)) + (v * std::sin(angle))) * spread;
@@ -1205,6 +1365,7 @@ namespace ARC::Saw
 
 		const auto& cfg = Config::Get();
 		const auto  cap = cfg.SawMaxLive();
+		UpdateCaltrops(a_seconds);
 		for (auto& child : g_pending) {
 			if (g_blades.size() >= cap) {
 				break;
@@ -1440,6 +1601,7 @@ namespace ARC::Saw
 				cfg.SawHurtsCaster() ? nullptr : caster);
 
 			if (blade.motionOrbit && blade.contact != Contact::kEmbed) {
+				DropCaltrops(blade, caster, from, blade.pos, a_seconds);
 				for (auto* victim : nearby) {
 					if (!victim || IsImmune(blade, victim->GetFormID())) {
 						continue;
@@ -1471,8 +1633,9 @@ namespace ARC::Saw
 				}
 			}
 
-			if (struck) {
-				blade.pos = from + ((blade.pos - from) * first);
+			if (struck) blade.pos = from + ((blade.pos - from) * first);
+            DropCaltrops(blade, caster, from, blade.pos, a_seconds * std::min(first,1.f));
+            if (struck) {
 				const bool allyGhost = blade.piercing && caster &&
 					!Piercing::MayHitAlly(caster, struck);
 				if (!allyGhost) {
@@ -1668,6 +1831,8 @@ namespace ARC::Saw
 			Audio::Release(echo.blade.loopSound);
 		}
 		g_blades.clear();
+		for (const auto& trap : g_caltrops) ParkMarker(trap.marker);
+		g_caltrops.clear();
 		g_echoes.clear();
 		g_pending.clear();
 		g_tickTravel = 0.0f;

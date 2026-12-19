@@ -1,0 +1,133 @@
+{
+ "source": "data/hd/vfx/particles/missiles/potion_explode/vfx_potion_explode.particles",
+ "output": "data/hd/vfx/particles/aat/aat_shellburst_vfx_potion_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/aat_bubbles_b.png",
+   "texture": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "png": "../effect_art/aat_fume_b.png",
+   "texture": "data/hd/vfx/textures/aat/aat_fume_b.texture"
+  },
+  {
+   "png": "../effect_art/aat_grad_mortar.png",
+   "texture": "data/hd/vfx/textures/aat/aat_grad_mortar.texture"
+  },
+  {
+   "png": "../effect_art/aat_ring_drops.png",
+   "texture": "data/hd/vfx/textures/aat/aat_ring_drops.texture"
+  },
+  {
+   "png": "../effect_art/aat_splash_b.png",
+   "texture": "data/hd/vfx/textures/aat/aat_splash_b.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_fume_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_mortar.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_splash_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_ring_drops.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_fume_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_mortar.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_mortar.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_mortar.texture"
+  }
+ ]
+}

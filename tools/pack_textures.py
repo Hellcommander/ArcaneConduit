@@ -31,7 +31,7 @@ import sfpaths  # noqa: E402
 ARCHIVE = "ArcaneConduit - Textures.ba2"
 # Folders under Data\Textures that belong to ArcaneConduit.esm. Actors holds the
 # mod's creature bodies only (the base game ships no loose textures).
-ROOTS = ("ArcaneConduit", "Actors")
+ROOTS = ("ArcaneConduit", "Actors", "CombatShields")
 
 
 def main(argv: list[str] | None = None) -> int:

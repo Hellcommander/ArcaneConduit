@@ -1,0 +1,294 @@
+{
+ "source": "data/hd/vfx/particles/missiles/safe_arrow/Safe_arrow.particles",
+ "output": "data/hd/vfx/particles/wb/wb_phantomboar_safe_arrow.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wb_clods_2x2.png",
+   "texture": "data/hd/vfx/textures/wb/wb_clods_2x2.texture"
+  },
+  {
+   "png": "../effect_art/wb_ghost_streak_green.png",
+   "texture": "data/hd/vfx/textures/wb/wb_ghost_streak_green.texture"
+  },
+  {
+   "png": "../effect_art/wb_ghostalpha.png",
+   "texture": "data/hd/vfx/textures/wb/wb_ghostalpha.texture"
+  },
+  {
+   "png": "../effect_art/wb_mist.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mist.texture"
+  },
+  {
+   "png": "../effect_art/wb_soft_streak.png",
+   "texture": "data/hd/vfx/textures/wb/wb_soft_streak.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wb/wb_dustcolumn.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_mist.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wb/wb_phantom_boar.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Transparency.Type",
+   "value": [
+    2
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wbr/wb_ghost_boar_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_ghostalpha.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 1,
+   "value": [
+    0.64
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 4,
+   "value": [
+    -0.64
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.64
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 4,
+   "value": [
+    -0.64
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wb/wb_bowwave.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_mist.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_ghost_streak_green.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.85
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 9,
+   "value": [
+    0.62
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_ghost_streak_green.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_soft_streak.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    0.05
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_clods_2x2.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 3,
+   "index": 1,
+   "value": [
+    0.55,
+    0.85,
+    0.62,
+    1.0
+   ]
+  }
+ ]
+}

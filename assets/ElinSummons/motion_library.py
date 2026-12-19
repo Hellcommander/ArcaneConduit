@@ -3,6 +3,7 @@ from pathlib import Path
 import sys,bpy,numpy as np
 from mathutils import Matrix
 out=Path(__file__).resolve().parents[3]/'Build/ElinMotion'
+if '--digits' in sys.argv:out=out/'Digits'
 name=sys.argv[-1] if '--model' in sys.argv else 'ElinStoneGolem'
 bpy.ops.wm.open_mainfile(filepath=str(out/(name+'.blend')))
 bpy.context.preferences.filepaths.save_version=0

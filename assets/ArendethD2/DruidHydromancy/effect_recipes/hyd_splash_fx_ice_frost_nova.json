@@ -1,0 +1,183 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frost_nova/fx_ice_frost_nova.particles",
+ "output": "data/hd/vfx/particles/hyd/hyd_splash_fx_ice_frost_nova.particles",
+ "textures": [
+  {
+   "png": "../effect_art/hyd_burst.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_burst.texture"
+  },
+  {
+   "png": "../effect_art/hyd_grad_water.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_grad_water.texture"
+  },
+  {
+   "png": "../effect_art/hyd_mist.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "png": "../effect_art/hyd_spray.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_spray.texture"
+  },
+  {
+   "png": "../effect_art/hyd_spray_atlas.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_spray_atlas.texture"
+  },
+  {
+   "png": "../effect_art/hyd_watertile.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_burst.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/hyd/hyd_grad_water.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_spray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_spray.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 3,
+   "index": 12,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_spray_atlas.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 17,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_spray_atlas.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 1,
+   "index": 9,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 2,
+   "index": 9,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 3,
+   "index": 9,
+   "value": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  }
+ ]
+}

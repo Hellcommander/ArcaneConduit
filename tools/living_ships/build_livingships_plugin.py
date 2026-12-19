@@ -158,6 +158,43 @@ def main(argv: list[str] | None = None) -> int:
 					sub.data = target
 					existing.sync()
 		assert doc.by_edid()[station.editor_id].form_id & 0xfff == station.form_id & 0xfff
+	# Visual-only grafts. The original interior props carry solid physics.
+	for local, stem in enumerate(("ceiling_vein", "wall_rib", "gill_pad"), 0x809):
+		edid = "Arc_Growth_" + stem
+		current = doc.by_edid()
+		if edid not in current:
+			assert all((v.form_id & 0xfff) != local for v in current.values())
+			model = rf"ArcaneConduit\LivingShips\Growth_{stem}.nif"
+			inject_factory_records(doc, [stat(edid, 0x01000000 + local, model=model)])
+		assert doc.by_edid()[edid].form_id & 0xfff == local
+	from build import build_vmad
+	from sfform import acti
+	link = kywd("Arc_GrowthOwner", 0x0100080C, type=KYWD_NONE)
+	manager = acti("Arc_GrowthController", 0x0100080D)
+	manager.subs.insert(1, Sub(b"VMAD", build_vmad("arc_shipgrowth", [])))
+	manager.sync()
+	organs = [
+		acti("Arc_Growth_RegenHeart", 0x0100080E, full="Regenerative Heart",
+		     model=r"ArcaneConduit\Interiors\int_scSpaceShark_heart_organ.nif"),
+		acti("Arc_Growth_FluxLung", 0x0100080F, full="Flux Lung",
+		     model=r"ArcaneConduit\Interiors\int_scSpaceManta_flux_lung.nif"),
+		acti("Arc_Growth_BroodNest", 0x01000810, full="Membrane Nest",
+		     model=r"ArcaneConduit\Interiors\int_scBiometalDragon_egg_cluster.nif"),
+	]
+	from ship_usables import mesh_bounds
+	for organ in organs:
+		model_path = sfpaths.STAGE / "Meshes" / organ.sub(b"MODL").rstrip(b"\0").decode()
+		organ.set_sub(b"OBND", struct.pack("<6f", *mesh_bounds(model_path)))
+	for record in (link, manager, *organs):
+		current = doc.by_edid()
+		if record.editor_id not in current:
+			assert all((v.form_id & 0xfff) != (record.form_id & 0xfff) for v in current.values())
+			inject_factory_records(doc, [record])
+		elif record in organs:
+			existing = current[record.editor_id]
+			assert existing.sub(b"MODL") == record.sub(b"MODL")
+			existing.set_sub(b"OBND", record.sub(b"OBND"))
+		assert doc.by_edid()[record.editor_id].form_id & 0xfff == record.form_id & 0xfff
 	dest = doc.save(args.out)
 	errs = validate_plugin(dest)
 	print(f"staged {dest} ({dest.stat().st_size} bytes), added {added}; validate: {errs or 'ok'}")

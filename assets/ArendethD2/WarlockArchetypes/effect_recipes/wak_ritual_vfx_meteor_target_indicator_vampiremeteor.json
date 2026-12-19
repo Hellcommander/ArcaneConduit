@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor_target_indicator/vfx_meteor_target_indicator_vampireMeteor.particles",
+ "output": "data/hd/vfx/particles/wak/wak_ritual_vfx_meteor_target_indicator_vampiremeteor.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_rite.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "png": "../effect_art/wak_rune_ring.png",
+   "texture": "data/hd/vfx/textures/wak/wak_rune_ring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.55,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wak/wak_rune_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wak/wak_rune_ring.texture"
+  }
+ ]
+}

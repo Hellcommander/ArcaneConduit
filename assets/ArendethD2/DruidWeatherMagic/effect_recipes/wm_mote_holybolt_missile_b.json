@@ -1,0 +1,102 @@
+{
+ "source": "data/hd/vfx/particles/missiles/holy_bolt_missile/HolyBolt_missile_b.particles",
+ "output": "data/hd/vfx/particles/wm/wm_mote_holybolt_missile_b.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_grad_sun.png",
+   "texture": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "png": "../effect_art/wm_sunburst.png",
+   "texture": "data/hd/vfx/textures/wm/wm_sunburst.texture"
+  },
+  {
+   "png": "../effect_art/wm_sunmote.png",
+   "texture": "data/hd/vfx/textures/wm/wm_sunmote.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_sunmote.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_sunburst.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 1,
+   "value": [
+    1.0,
+    0.8,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_sunmote.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_sun.texture"
+  }
+ ]
+}

@@ -14,7 +14,7 @@ namespace ARC::Portal
 {
 	// Weaponized spatial rupture. Not a teleport.
 	//
-	// One keyword, five catalog flavors (school + Editor ID). The instance is
+	// One keyword, five recipe flavors with legacy Editor ID fallback. The instance is
 	// a point, a clock, stored tension, a durability budget, and a DEST
 	// construct -- the same triple-resource seam as field and horror:
 	//
@@ -48,6 +48,7 @@ namespace ARC::Portal
 	void Update(float a_seconds);
 
 	[[nodiscard]] std::size_t Count();
+	[[nodiscard]] bool UsesSpell(std::uint32_t id);
 
 	void Collapse();
 

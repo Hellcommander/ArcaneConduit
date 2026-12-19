@@ -26,28 +26,11 @@ struct Pose {
         return V{d.dot(right),d.dot(front),d.dot(up)}*(1.f/scale);
     }
 };
-// Meters in CS770_Body space. Keep the exposed grip and energy surface out.
-struct Box { V center,half; };
-inline constexpr Box boxes[]{
-    {{0,.18f,.035f},{.247f,.047f,.185f}},    // face
-    {{0,.218f,0},{.102f,.027f,.102f}},       // reactor boss
-    {{0,.17f,.263f},{.222f,.043f,.043f}},    // brow
-    {{0,.17f,.343f},{.141f,.04f,.037f}},
-    {{-.264f,.17f,.076f},{.030f,.046f,.158f}}, // left lip
-    {{.264f,.17f,.076f},{.030f,.046f,.158f}},  // right lip
-    {{0,.17f,-.243f},{.207f,.045f,.093f}},    // skirt and pointed toe
-    {{0,.17f,-.384f},{.158f,.045f,.048f}},
-    {{0,.17f,-.481f},{.099f,.038f,.049f}},
-    {{0,.17f,-.565f},{.048f,.03f,.035f}}
-};
-inline float excess(float a,float half){return (std::max)(0.f,std::abs(a)-half);}
+}
+#include "Plate.h"
+namespace CombatShields::Bash {
 inline bool touches(V p,float radius) {
-    for (auto box:boxes) {
-        V d=p-box.center;
-        V gap{excess(d.x,box.half.x),excess(d.y,box.half.y),excess(d.z,box.half.z)};
-        if(gap.norm2()<=radius*radius)return true;
-    }
-    return false;
+    return radius>=0 && Plate::contactTime(p,{},radius)<=1;
 }
 // Interpolate in the moving shield's local frame. Never bridge camera or cell jumps.
 inline float contact(const Pose& from,const Pose& to,V center,float radius) {
@@ -57,10 +40,13 @@ inline float contact(const Pose& from,const Pose& to,V center,float radius) {
        from.front.dot(to.front)<.5f || from.up.dot(to.up)<.5f)
         return touches(end,radius/to.scale)?1.f:2.f;
     V start=from.local(center);
-    int steps=std::clamp(int(std::ceil(std::sqrt((end-start).norm2())/.035f)),1,48);
-    for(int i=0;i<=steps;++i) {
-        const float t=float(i)/steps;
-        if(touches(start+(end-start)*t,radius/(from.scale+t*(to.scale-from.scale))))return t;
+    // Continuous local sweep. Subdivide only scale changes, never skip thin edges.
+    const int steps=1+int(std::abs(to.scale-from.scale)*100);
+    for(int i=0;i<steps;++i){
+        float t=float(i)/steps;
+        V delta=(end-start)*(1.f/steps);
+        float hit=Plate::contactTime(start+delta*float(i),delta,radius/(from.scale+t*(to.scale-from.scale)));
+        if(hit<=1)return (i+hit)/steps;
     }
     return 2;
 }

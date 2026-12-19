@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_spatial_compression",
   "name": "Spatial Compression",
-  "description": "Mass Driver Pellet releases Gravity Well on impact. Adapted from WarlockRiftcaller.",
+  "description": "Mass Driver Pellet opens a four-second gravity well on impact. It shrinks to half its radius, pulling enemies inward and crushing tightly packed groups.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",

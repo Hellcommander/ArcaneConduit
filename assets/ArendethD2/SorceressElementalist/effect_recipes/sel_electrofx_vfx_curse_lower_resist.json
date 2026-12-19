@@ -1,0 +1,43 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/curselowerresist/vfx_curse_lower_resist.particles",
+ "output": "data/hd/vfx/particles/sel/sel_electrofx_vfx_curse_lower_resist.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_stormsigil.png",
+   "texture": "data/hd/vfx/textures/sel/sel_stormsigil.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_stormsigil.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.72,
+    0.52,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.72,
+    0.52,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

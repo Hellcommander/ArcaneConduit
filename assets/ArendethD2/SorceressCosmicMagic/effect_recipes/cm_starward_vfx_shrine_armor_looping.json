@@ -1,0 +1,103 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/cm/cm_starward_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_starfield.png",
+   "texture": "data/hd/vfx/textures/cm/cm_starfield.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.55,
+    0.6,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.9,
+    0.92,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.9,
+    0.92,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/cm/cm_starfield.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.45,
+    0.5,
+    0.95,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 13,
+   "value": [
+    1.0,
+    0.85,
+    0.45,
+    0.221121
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.45,
+    0.5,
+    0.95,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 13,
+   "value": [
+    1.0,
+    0.85,
+    0.45,
+    0.221121
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_armageddon_rock/fx_armageddon_rock.particles",
+ "output": "data/hd/vfx/particles/wak/wak_hellrock_fx_armageddon_rock.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_sulphur.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_hellmeteor.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_hellmeteor.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 2,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_hellmeteor.model"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 5,
+   "value": [
+    1.0,
+    0.45,
+    0.08,
+    1.0
+   ]
+  }
+ ]
+}

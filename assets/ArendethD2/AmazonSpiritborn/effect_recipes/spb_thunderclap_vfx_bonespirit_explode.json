@@ -1,0 +1,43 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spirit_explode/vfx_bonespirit_explode.particles",
+ "output": "data/hd/vfx/particles/spb/spb_thunderclap_vfx_bonespirit_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spb_stone_ring.png",
+   "texture": "data/hd/vfx/textures/spb/spb_stone_ring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.55,
+    0.75,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 0,
+   "value": [
+    0.55,
+    0.75,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/spb/spb_stone_ring.texture"
+  }
+ ]
+}

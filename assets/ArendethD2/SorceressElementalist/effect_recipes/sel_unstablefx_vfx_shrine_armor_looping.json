@@ -1,0 +1,83 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/sel/sel_unstablefx_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_clear.png",
+   "texture": "data/hd/vfx/textures/sel/sel_clear.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.55,
+    0.5,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.7,
+    0.68,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.7,
+    0.68,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/sel/sel_stormshard.model"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/sel/sel_stormshard_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 3,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/sel/sel_stormshard.model"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ground_fire_big/vfx_ground_fire_firewall_vampire.particles",
+ "output": "data/hd/vfx/particles/aat/aat_charge_vfx_ground_fire_firewall_vampire.particles",
+ "textures": [
+  {
+   "png": "../effect_art/aat_brew.png",
+   "texture": "data/hd/vfx/textures/aat/aat_brew.texture"
+  },
+  {
+   "png": "../effect_art/aat_grad_carpet.png",
+   "texture": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_brew.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_brew.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_brew.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_brew.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_carpet.texture"
+  }
+ ]
+}

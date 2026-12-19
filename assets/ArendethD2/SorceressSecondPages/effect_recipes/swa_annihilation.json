@@ -1,0 +1,75 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_baalmissile/BaalMissile.particles",
+ "output": "data/hd/vfx/particles/swa/swa_annihilation.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_star_six.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/swa/swa_grad_arcane_hot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_arc_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/swa/swa_grad_arcane_hot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/swa/swa_annihil_arcs.model"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/swa/swa_annihil_arcs_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/swa/swa_annihil_arcs_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/swa/swa_annihil_arcs_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 0,
+   "value": [
+    1.0,
+    0.4,
+    0.85,
+    1.0
+   ]
+  }
+ ]
+}

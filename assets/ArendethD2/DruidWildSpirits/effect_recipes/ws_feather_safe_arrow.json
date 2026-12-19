@@ -1,0 +1,141 @@
+{
+ "source": "data/hd/vfx/particles/missiles/safe_arrow/Safe_arrow.particles",
+ "output": "data/hd/vfx/particles/ws/ws_feather_safe_arrow.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/ws/ws_feather.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/ws/ws_feather_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 3,
+   "index": 1,
+   "value": [
+    0.72,
+    0.76,
+    0.84,
+    1.0
+   ]
+  }
+ ]
+}

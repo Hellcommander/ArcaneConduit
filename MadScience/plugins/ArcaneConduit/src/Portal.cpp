@@ -1,5 +1,7 @@
 #include "Portal.h"
+#include "PortalDelivery.h"
 #include "SpellForms.h"
+#include "DeliveryReferences.h"
 #include "SpellCraft.h"
 
 #include "Audio.h"
@@ -35,14 +37,7 @@ namespace ARC::Portal
 {
 	namespace
 	{
-		enum class Flavor : std::uint8_t
-		{
-			kRift,
-			kVoid,
-			kTemporal,
-			kPlasma,
-			kNanite
-		};
+		using Delivery::Flavor;
 
 		struct Instance
 		{
@@ -69,39 +64,6 @@ namespace ARC::Portal
 		};
 
 		std::vector<Instance> g_live;
-
-		[[nodiscard]] std::string FoldEdid(RE::SpellItem* a_spell)
-		{
-			const auto variant = SpellForms::TuningFor(a_spell, 'P').variant;
-			const char* raw = variant.empty() ? SpellForms::ProfileEditorID(a_spell) : variant.data();
-			std::string s = raw ? raw : "";
-			constexpr std::string_view kPrefix = "Arc_Spell_";
-			if (s.size() > kPrefix.size() && s.compare(0, kPrefix.size(), kPrefix) == 0) {
-				s.erase(0, kPrefix.size());
-			}
-			for (char& c : s) {
-				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-			}
-			return s;
-		}
-
-		[[nodiscard]] Flavor FlavorOf(RE::SpellItem* a_spell)
-		{
-			const auto key = FoldEdid(a_spell);
-			if (key == "voidmaw" || key.find("void") != std::string::npos) {
-				return Flavor::kVoid;
-			}
-			if (key == "temporalfraction" || key.find("temporal") != std::string::npos) {
-				return Flavor::kTemporal;
-			}
-			if (key == "plasmabreach" || key.find("plasma") != std::string::npos) {
-				return Flavor::kPlasma;
-			}
-			if (key == "nanitegate" || key.find("nanite") != std::string::npos) {
-				return Flavor::kNanite;
-			}
-			return Flavor::kRift;
-		}
 
 		[[nodiscard]] float PullScale(Flavor a_flavor)
 		{
@@ -446,7 +408,8 @@ namespace ARC::Portal
 			return a_inst.durability > 0.0f;
 		}
 
-		bool OpenOne(
+		void OpenOne(
+			Flavor flavor, float duration, float radius,
 			RE::Actor*                         a_caster,
 			RE::SpellItem*                     a_spell,
 			const RE::NiPoint3&                a_pos,
@@ -455,25 +418,21 @@ namespace ARC::Portal
 		{
 			const auto& cfg = Config::Get();
 			Instance    inst;
-			inst.flavor = FlavorOf(a_spell);
+			inst.flavor = flavor;
 			inst.caster = a_caster->GetFormID();
 			inst.spell = a_spell->GetFormID();
 			inst.stack = 1;
 			inst.pos = a_pos;
-			const auto tuning = SpellForms::TuningFor(a_spell, 'P');
-			inst.radius = cfg.PortalRadius() * tuning.extent;
+			inst.radius = radius;
 			inst.energy = 260.0f * std::max(0.25f, a_share);
 			inst.durability = cfg.PortalDurability();
-			inst.remaining = cfg.PortalDuration() * tuning.secondary;
+			inst.remaining = duration;
 			if (inst.flavor == Flavor::kVoid) {
-				inst.remaining *= 0.65f;
 				inst.energy *= 1.15f;
 				inst.durability *= 0.65f;
 			} else if (inst.flavor == Flavor::kTemporal) {
-				inst.remaining *= 1.35f;
 				inst.durability *= 1.35f;
 			} else if (inst.flavor == Flavor::kNanite) {
-				inst.remaining *= 1.25f;
 				inst.durability *= 1.25f;
 			}
 
@@ -506,7 +465,6 @@ namespace ARC::Portal
 				break;
 			}
 			live.loopSound = Audio::Play("portal_loop", live.pos, true);
-			return true;
 		}
 	}
 
@@ -532,7 +490,12 @@ namespace ARC::Portal
 		auto        origin = Placement(a_caster, air);
 		const auto  dir = AimFlat(a_caster, origin);
 		const auto tuning = SpellForms::TuningFor(a_spell, 'P');
-		const float spacing = cfg.PortalRadius() * tuning.extent * 0.85f;
+		const auto* profile = tuning.variant.empty() ? SpellForms::ProfileEditorID(a_spell) : nullptr;
+		const auto flavor = Delivery::Resolve(tuning.variant, profile ? profile : "");
+		if (!flavor) return false;
+		const float duration = Delivery::Lifetime(*flavor, cfg.PortalDuration(), tuning.secondary);
+		const float radius = cfg.PortalRadius() * tuning.extent;
+		const float spacing = radius * 0.85f;
 
 		for (std::uint32_t i = 0; i < chain; ++i) {
 			if (g_live.size() >= cfg.PortalMaxLive()) {
@@ -542,7 +505,7 @@ namespace ARC::Portal
 				g_live.erase(g_live.begin());
 			}
 			auto pos = origin + (dir * (spacing * static_cast<float>(i)));
-			OpenOne(a_caster, a_spell, pos, share, a_payloads);
+			OpenOne(*flavor, duration, radius, a_caster, a_spell, pos, share, a_payloads);
 		}
 
 		if (const auto hazard = HazardFor(a_spell)) {
@@ -554,14 +517,14 @@ namespace ARC::Portal
 			}
 		}
 
-		Construct::SpawnAt(a_caster, origin, cfg.PortalDuration() * tuning.secondary);
+		Construct::SpawnAt(a_caster, origin, duration);
 		if (cfg.Verbose()) {
 			REX::DEBUG(
 				"[Portal] '{}' x{} chain {} for {:.1f}s.",
 				a_spell->GetFullName(),
 				stack,
 				chain,
-				cfg.PortalDuration());
+				duration);
 		}
 		return !g_live.empty();
 	}
@@ -607,6 +570,11 @@ namespace ARC::Portal
 			Audio::Move(inst.loopSound, inst.pos);
 			++it;
 		}
+	}
+
+	bool UsesSpell(std::uint32_t id)
+	{
+		return DeliveryReferences::UsesSpell(g_live, id);
 	}
 
 	std::size_t Count()

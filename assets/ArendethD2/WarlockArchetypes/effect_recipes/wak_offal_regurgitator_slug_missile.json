@@ -1,0 +1,91 @@
+{
+ "source": "data/hd/vfx/particles/missiles/slug_missile/regurgitator_slug_missile.particles",
+ "output": "data/hd/vfx/particles/wak/wak_offal_regurgitator_slug_missile.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offalbig.model"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offalbig_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offal.model"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offal_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offal.model"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offal_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offal.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offal_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offal.model"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offal_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_offal.model"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_offal_alb.texture"
+  }
+ ]
+}

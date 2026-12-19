@@ -43,4 +43,5 @@ namespace ARC::Mortar
 	void Clear();
 
 	[[nodiscard]] std::size_t Count();
+	[[nodiscard]] bool UsesSpell(std::uint32_t id);
 }

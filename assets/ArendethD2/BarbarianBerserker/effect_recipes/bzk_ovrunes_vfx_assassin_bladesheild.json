@@ -1,0 +1,428 @@
+{
+ "source": "data/hd/vfx/particles/overlays/assassin/bladeshield/vfx_assassin_bladesheild.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_ovrunes_vfx_assassin_bladesheild.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_runes.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_runes.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Lit.Roughness",
+   "value": [
+    0.6
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Lit.Metalness",
+   "value": [
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 14,
+   "value": [
+    0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.0
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 15,
+   "value": [
+    0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 17,
+   "value": [
+    0.4
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.0
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 15,
+   "value": [
+    0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.4
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Lit.Roughness",
+   "value": [
+    0.6
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Lit.Metalness",
+   "value": [
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/bzk/bzk_ov_rune_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 15,
+   "value": [
+    -0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.0
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 15,
+   "value": [
+    -0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 17,
+   "value": [
+    0.4
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 0,
+   "value": [
+    0.0,
+    4.4,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 1,
+   "value": [
+    2.8
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.0
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 15,
+   "value": [
+    -0.25
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.4
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/bzk/bzk_runes.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.8,
+    0.35
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.8,
+    0.35
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/bzk/bzk_runes.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.8,
+    0.35
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.8,
+    0.35
+   ]
+  }
+ ]
+}

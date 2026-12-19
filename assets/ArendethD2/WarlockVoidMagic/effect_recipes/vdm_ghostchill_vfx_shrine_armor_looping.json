@@ -1,0 +1,103 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_ghostchill_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_voidcloud.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.5,
+    0.62,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.7,
+    0.85,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.7,
+    0.85,
+    1.0,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.5,
+    0.62,
+    1.0,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 13,
+   "value": [
+    0.7,
+    0.85,
+    1.0,
+    0.221121
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.5,
+    0.62,
+    1.0,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 13,
+   "value": [
+    0.7,
+    0.85,
+    1.0,
+    0.221121
+   ]
+  }
+ ]
+}

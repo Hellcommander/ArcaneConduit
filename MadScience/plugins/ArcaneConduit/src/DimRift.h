@@ -51,6 +51,8 @@ namespace ARC::DimRift
 		float         a_seconds);
 
 	[[nodiscard]] bool PrimaryPos(RE::NiPoint3& a_out);
+	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike);
+	bool IntakeContact(RE::Actor* caster, const RE::NiPoint3& from, const RE::NiPoint3& to, RE::NiPoint3& contact);
 	[[nodiscard]] bool LastImpact(RE::NiPoint3& a_out);
 
 	void Update(float a_seconds);

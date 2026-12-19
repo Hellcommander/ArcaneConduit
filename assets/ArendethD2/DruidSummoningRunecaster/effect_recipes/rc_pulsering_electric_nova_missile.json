@@ -1,0 +1,85 @@
+{
+ "source": "data/hd/vfx/particles/missiles/electric_nova/electric_nova_missile.particles",
+ "output": "data/hd/vfx/particles/rc/rc_pulsering_electric_nova_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_grad_arcane.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_arcane.texture"
+  },
+  {
+   "png": "../effect_art/rc_runestrip.png",
+   "texture": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.4,
+    0.2,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.72,
+    0.6,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.4,
+    0.2,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.72,
+    0.6,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_arcane.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_arcane.texture"
+  }
+ ]
+}

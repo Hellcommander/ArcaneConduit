@@ -1,0 +1,89 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_imp_fireball/fx_imp_fireball.particles",
+ "output": "data/hd/vfx/particles/wak/wak_brimfire_fx_imp_fireball.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_fire.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "png": "../effect_art/wak_grad_sulphur.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchip.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchip_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 1,
+   "value": [
+    1.0,
+    0.45,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchip.model"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchip_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 2,
+   "value": [
+    1.0,
+    0.85,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  }
+ ]
+}

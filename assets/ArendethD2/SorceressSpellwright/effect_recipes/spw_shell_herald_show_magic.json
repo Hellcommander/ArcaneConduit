@@ -1,0 +1,68 @@
+{
+ "source": "data/hd/vfx/particles/missiles/herald_show/herald_show_magic.particles",
+ "output": "data/hd/vfx/particles/spw/spw_shell_herald_show_magic.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_shell.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_shell.texture"
+  }
+ ]
+}

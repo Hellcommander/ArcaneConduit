@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor_target_indicator/vfx_meteor_target_indicator.particles",
+ "output": "data/hd/vfx/particles/wak/wak_brandmark_vfx_meteor_target_indicator.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_brand_ring.png",
+   "texture": "data/hd/vfx/textures/wak/wak_brand_ring.texture"
+  },
+  {
+   "png": "../effect_art/wak_grad_sulphur.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 2,
+   "value": [
+    1.0,
+    0.55,
+    0.05,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wak/wak_brand_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wak/wak_brand_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ]
+}

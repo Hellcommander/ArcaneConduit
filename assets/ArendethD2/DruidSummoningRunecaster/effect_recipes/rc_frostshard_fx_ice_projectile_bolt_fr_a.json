@@ -1,0 +1,61 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_bolt/fx_ice_projectile_bolt_fr_a.particles",
+ "output": "data/hd/vfx/particles/rc/rc_frostshard_fx_ice_projectile_bolt_fr_a.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_grad_frost.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_frost.texture"
+  },
+  {
+   "png": "../effect_art/rc_iceface.png",
+   "texture": "data/hd/vfx/textures/rc/rc_iceface.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rc/rc_shard_ice.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_iceface.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_frost.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.45,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 0,
+   "value": [
+    0.45,
+    0.8,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

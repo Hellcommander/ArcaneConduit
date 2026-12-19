@@ -1,0 +1,72 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceStormFallVar01/fx_ice_icestormfallvar01.particles",
+ "output": "data/hd/vfx/particles/rog/rog_arrowrain_fx_ice_icestormfallvar01.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_rainsteel.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_rainsteel.texture"
+  },
+  {
+   "png": "../effect_art/rog_grad_steel.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_steel.texture"
+  },
+  {
+   "png": "../effect_art/rog_rain_steel_code.png",
+   "texture": "data/hd/vfx/textures/rog/rog_rain_steel_code.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.75,
+    0.82,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_steel.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.7,
+    0.72,
+    0.78,
+    0.5
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_rain_steel.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_rain_steel_code.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_rainsteel.texture"
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "source": "data/hd/vfx/particles/sel/written/sel_ballorb.particles",
+ "output": "data/hd/vfx/particles/sel/sel_pball_sel_ballorb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_clear.png",
+   "texture": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "png": "../effect_art/sel_grad_pball.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_pball.texture"
+  },
+  {
+   "png": "../effect_art/sel_parc1.png",
+   "texture": "data/hd/vfx/textures/sel/sel_parc1.texture"
+  },
+  {
+   "png": "../effect_art/sel_parcs.png",
+   "texture": "data/hd/vfx/textures/sel/sel_parcs.texture"
+  },
+  {
+   "png": "../effect_art/sel_pburst.png",
+   "texture": "data/hd/vfx/textures/sel/sel_pburst.texture"
+  },
+  {
+   "png": "../effect_art/sel_pcorona.png",
+   "texture": "data/hd/vfx/textures/sel/sel_pcorona.texture"
+  },
+  {
+   "png": "../effect_art/sel_pplasma.png",
+   "texture": "data/hd/vfx/textures/sel/sel_pplasma.texture"
+  },
+  {
+   "png": "../effect_art/sel_prim.png",
+   "texture": "data/hd/vfx/textures/sel/sel_prim.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_prim.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_pcorona.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.62,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_pplasma.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_pplasma.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_pball.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_parcs.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.7,
+    0.86,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 2,
+   "value": [
+    0.7,
+    0.86,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_pburst.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_parc1.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 14,
+   "value": [
+    0.7,
+    0.86,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 2,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/sel/sel_stormnode.model"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 2,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/sel/sel_stormnode_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 3,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/sel/sel_stormnode.model"
+  }
+ ]
+}

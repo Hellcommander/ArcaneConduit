@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/overlays/assassin/fade/vfx_assassin_fade.particles",
+ "output": "data/hd/vfx/particles/wak/wak_veil_vfx_assassin_fade.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_veil.png",
+   "texture": "data/hd/vfx/textures/wak/wak_veil.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_veil.texture"
+  }
+ ]
+}

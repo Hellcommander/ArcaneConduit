@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/dmv/dmv_stain_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/dmv_stain.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_stain.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/dmv/dm_grounddish.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_stain.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/dmv/dmv_stain.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.1,
+    0.16,
+    0.03,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_sparks/fx_poison_sparks.particles",
+ "output": "data/hd/vfx/particles/swa/swa_plague_cloud.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_spores.texture"
+  }
+ ]
+}

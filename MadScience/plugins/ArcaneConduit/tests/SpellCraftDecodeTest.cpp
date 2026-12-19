@@ -2,6 +2,8 @@
 // loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
 #include "../src/SpellCraft.h"
 #include "../src/FieldContact.h"
+#include "../src/HydroDelivery.h"
+#include "../src/PortalDelivery.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -217,6 +219,18 @@ int main(int argc, char** argv)
                     renamed[0] = "Icefall Mistform Void Deluge";
                     const auto variant = SpellCraft::Decode(renamed.dump(),0);
                     assert(variant && variant->traits.tuning.variant == decoded->traits.tuning.variant);
+                    if (m == 'Y') {
+                        const auto key = variant->traits.tuning.variant;
+                        const auto direct = ARC::Hydro::Delivery::Resolve(key, "", renamed[0].get<std::string>(), false);
+                        const auto fused = ARC::Hydro::Delivery::Resolve(key, "", "Mortar", true);
+                        assert(direct && direct->mode != ARC::Hydro::Delivery::Mode::Fall);
+                        assert(fused && fused->mode == ARC::Hydro::Delivery::Mode::Fall);
+                        assert(fused->freezeGround == (key == "IceLance"));
+                    } else {
+                        const auto key = variant->traits.tuning.variant;
+                        const auto direct = ARC::Portal::Delivery::Resolve(key, renamed[0].get<std::string>());
+                        assert(direct && direct == ARC::Portal::Delivery::Resolve("", key));
+                    }
                 }
                 if (m == 'B' || m == 'E' || m == 'H')
                     assert(decoded->traits.shapeMaterial == decoded->material && !decoded->material.empty());

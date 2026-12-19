@@ -1,0 +1,162 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frog_poison_missile/vfx_frog_poison_missile_tentaclegoo.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_channeltrail_vfx_frog_poison_missile_tentaclegoo.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_pulsebands.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_pulsebands.texture"
+  },
+  {
+   "png": "../effect_art/sgm_veintrail.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_veintrail.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 22,
+   "value": [
+    0.28,
+    0.0,
+    0.03,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 23,
+   "value": [
+    0.78,
+    0.04,
+    0.09,
+    0.430843
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/default/Black.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/default/Black.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_veintrail.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 12,
+   "value": [
+    1.0,
+    0.28,
+    0.34,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 15,
+   "value": [
+    0.28,
+    0.0,
+    0.03,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 16,
+   "value": [
+    0.78,
+    0.04,
+    0.09,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 17,
+   "value": [
+    1.25,
+    0.5,
+    0.55,
+    0.75
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_pulsebands.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.28,
+    0.0,
+    0.03,
+    0.157258
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.78,
+    0.04,
+    0.09,
+    0.430843
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.9,
+    0.12,
+    0.17
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.9,
+    0.12,
+    0.17
+   ]
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "source": "data/hd/vfx/particles/missiles/electric_nova/electric_nova_missile_SM.particles",
+ "output": "data/hd/vfx/particles/rc/rc_worldnova_electric_nova_missile_sm.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_glyphspark.png",
+   "texture": "data/hd/vfx/textures/rc/rc_glyphspark.texture"
+  },
+  {
+   "png": "../effect_art/rc_grad_world.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_world.texture"
+  },
+  {
+   "png": "../effect_art/rc_ritualcircle.png",
+   "texture": "data/hd/vfx/textures/rc/rc_ritualcircle.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 3,
+   "value": [
+    1.0,
+    0.95,
+    0.7,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_ritualcircle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_world.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_glyphspark.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_world.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_glyphspark.texture"
+  }
+ ]
+}

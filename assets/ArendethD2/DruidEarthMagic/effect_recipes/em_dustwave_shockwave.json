@@ -1,0 +1,50 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_shockwave/shockwave.particles",
+ "output": "data/hd/vfx/particles/em/em_dustwave_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/em_dust.png",
+   "texture": "data/hd/vfx/textures/em/em_dust.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.62,
+    0.55,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.62,
+    0.55,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/em/em_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/em/em_dust.texture"
+  }
+ ]
+}

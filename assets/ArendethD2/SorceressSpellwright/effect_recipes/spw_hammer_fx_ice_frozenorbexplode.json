@@ -1,0 +1,33 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrbExplode/fx_ice_FrozenOrbExplode.particles",
+ "output": "data/hd/vfx/particles/spw/spw_hammer_fx_ice_frozenorbexplode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_rune.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  }
+ ]
+}

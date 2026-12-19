@@ -69,6 +69,10 @@ namespace SFCF::DynamicForms::Refs
 
 	void RegisterOwner(std::string_view a_owner, ApplyFn a_apply);
 
+	// For pooled visuals whose gameplay state ends on load. Park both live
+	// and partially placed references instead of finishing a stale enable.
+	void RegisterTransientOwner(std::string_view owner);
+
 	// Places a_base at a_spot. False when the request could not be queued.
 	bool Place(std::string_view a_owner, RE::TESForm* a_base, const Spot& a_spot, nlohmann::json a_data = {},
 		PlacedFn a_done = {});

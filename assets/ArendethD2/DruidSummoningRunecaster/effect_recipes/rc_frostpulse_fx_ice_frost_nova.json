@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frost_nova/fx_ice_frost_nova.particles",
+ "output": "data/hd/vfx/particles/rc/rc_frostpulse_fx_ice_frost_nova.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_frostsigil.png",
+   "texture": "data/hd/vfx/textures/rc/rc_frostsigil.texture"
+  },
+  {
+   "png": "../effect_art/rc_grad_frost.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_frost.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_frostsigil.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_frost.texture"
+  }
+ ]
+}

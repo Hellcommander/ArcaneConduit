@@ -122,6 +122,18 @@ namespace ARC::Grid
 		bool emberTorrent{ false };
 		// "Living Vines" rune: seeking vines that latch, root, tether, bloom.
 		bool livingVines{ false };
+		// Only attached modifiers, never a crafted donor's intrinsic shot count.
+		bool splitQuills{}, barbedHide{}, stampede{};
+		std::uint32_t extraMissiles{};
+		ShotPatchDef missileModifiers;
+		void AttachThornModifier(const ModifierDef& mod, std::uint32_t extra)
+		{
+			if (const auto* patch = Config::Get().FindShotPatch(mod.displayName)) missileModifiers.Merge(*patch);
+			extraMissiles += extra;
+			splitQuills |= mod.displayName == "Thornbear Split Quills";
+			barbedHide |= mod.displayName == "Thornbear Barbed Hide";
+			stampede |= mod.displayName == "Thornbear Stampede";
+		}
 		// Arcane Anchor Swing form (built-in): FireBranch hands the branch to
 		// AnchorSwing (manifest / swing) instead of the normal cast.
 		bool anchorSwing{ false };
@@ -352,7 +364,8 @@ namespace ARC::Grid
 	// current grid or a bank vector is the wrong size.
 	bool ImportLayout(const LayoutSnapshot& a_layout, bool a_allBanks = true);
 
-	bool SetRecipe(std::size_t bank, std::size_t form, const std::string& recipe);
+	std::int32_t RecipeColumn(std::size_t bank);
+    bool SetRecipe(std::size_t bank, std::size_t form, const std::string& recipe);
 
     bool SetCellBank(
 		std::size_t  a_bank,

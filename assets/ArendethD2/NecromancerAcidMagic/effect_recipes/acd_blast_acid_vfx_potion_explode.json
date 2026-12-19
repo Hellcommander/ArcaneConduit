@@ -1,0 +1,119 @@
+{
+ "source": "data/hd/vfx/particles/missiles/potion_explode/vfx_potion_explode.particles",
+ "output": "data/hd/vfx/particles/acd/acd_blast_acid_vfx_potion_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_fumes.png",
+   "texture": "data/hd/vfx/textures/acd/acd_fumes.texture"
+  },
+  {
+   "png": "../effect_art/acd_grad_acid.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 5,
+   "value": [
+    0.55,
+    1.0,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.55,
+    1.0,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.8,
+    1.0,
+    0.35
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.8,
+    1.0,
+    0.35
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.55,
+    1.0,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.55,
+    1.0,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/acd/acd_fumes.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  }
+ ]
+}

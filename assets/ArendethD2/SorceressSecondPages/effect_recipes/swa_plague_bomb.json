@@ -1,0 +1,42 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_catapultpoisonbomb/vfx_catapult_poisonBomb.particles",
+ "output": "data/hd/vfx/particles/swa/swa_plague_bomb.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_miasma.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/swa/swa_grad_plague.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/swa/swa_grad_plague.texture"
+  }
+ ]
+}

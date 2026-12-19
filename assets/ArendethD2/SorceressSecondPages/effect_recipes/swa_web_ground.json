@@ -1,0 +1,21 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/swa/swa_web_ground.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_web.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/swa/swa_web_sheet.model"
+  }
+ ]
+}

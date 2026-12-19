@@ -1,0 +1,118 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_shockwave/shockwave.particles",
+ "output": "data/hd/vfx/particles/brm/brm_ring_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_ring.png",
+   "texture": "data/hd/vfx/textures/brm/brm_ring.texture"
+  },
+  {
+   "png": "../effect_art/brm_streaks.png",
+   "texture": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_ring.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.85,
+    0.9,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.85,
+    0.9,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.6,
+    0.72,
+    0.85,
+    0.66
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.6,
+    0.72,
+    0.85,
+    0.66
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.52,
+    0.66,
+    0.82
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 2,
+   "value": [
+    0.52,
+    0.66,
+    0.82
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  }
+ ]
+}

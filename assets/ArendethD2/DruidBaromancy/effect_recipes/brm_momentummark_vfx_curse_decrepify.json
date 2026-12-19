@@ -1,0 +1,184 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/cursedecrepify/vfx_curse_decrepify.particles",
+ "output": "data/hd/vfx/particles/brm/brm_momentummark_vfx_curse_decrepify.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_momentumsigil.png",
+   "texture": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 8,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 8,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.75,
+    0.38,
+    0.05,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 8,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_momentumsigil.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 10,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 10,
+   "value": [
+    1.0,
+    0.78,
+    0.4,
+    1.0
+   ]
+  }
+ ]
+}

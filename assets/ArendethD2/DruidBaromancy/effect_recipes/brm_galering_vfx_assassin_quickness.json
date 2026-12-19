@@ -1,0 +1,41 @@
+{
+ "source": "data/hd/vfx/particles/overlays/assassin/quickness/vfx_assassin_quickness.particles",
+ "output": "data/hd/vfx/particles/brm/brm_galering_vfx_assassin_quickness.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_galering.png",
+   "texture": "data/hd/vfx/textures/brm/brm_galering.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_galering.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.8,
+    0.95,
+    1.15
+   ]
+  }
+ ]
+}

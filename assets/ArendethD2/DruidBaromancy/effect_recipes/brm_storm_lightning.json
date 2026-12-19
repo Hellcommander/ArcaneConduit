@@ -1,0 +1,112 @@
+{
+ "source": "data/hd/vfx/particles/missiles/lightning_strike/Lightning.particles",
+ "output": "data/hd/vfx/particles/brm/brm_storm_lightning.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_grad_storm.png",
+   "texture": "data/hd/vfx/textures/brm/brm_grad_storm.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.78,
+    0.66,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.9,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.9,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/brm/brm_grad_storm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.86,
+    0.7,
+    1.2,
+    0.2
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.86,
+    0.7,
+    1.2,
+    0.2
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#15",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.8,
+    0.64,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#15",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.8,
+    0.64,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

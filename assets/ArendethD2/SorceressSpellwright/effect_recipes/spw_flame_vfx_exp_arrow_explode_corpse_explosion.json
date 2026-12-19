@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/exp_arrow_explode/vfx_exp_arrow_explode_corpse_explosion.particles",
+ "output": "data/hd/vfx/particles/spw/spw_flame_vfx_exp_arrow_explode_corpse_explosion.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_flame.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_flame.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_flame.texture"
+  }
+ ]
+}

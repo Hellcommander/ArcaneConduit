@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor/vfx_meteor.particles",
+ "output": "data/hd/vfx/particles/wak/wak_boulder_vfx_meteor.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_sulphur.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 3,
+   "value": [
+    1.0,
+    0.45,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimboulder.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimboulder.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ]
+}

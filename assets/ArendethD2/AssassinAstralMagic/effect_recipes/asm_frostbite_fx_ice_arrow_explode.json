@@ -1,0 +1,153 @@
+{
+ "source": "data/hd/vfx/particles/missiles/Ice_IceArrowExplode/fx_ice_arrow_explode.particles",
+ "output": "data/hd/vfx/particles/asm/asm_frostbite_fx_ice_arrow_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_grad_frost.png",
+   "texture": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  },
+  {
+   "png": "../effect_art/asm_ring.png",
+   "texture": "data/hd/vfx/textures/asm/asm_ring.texture"
+  },
+  {
+   "png": "../effect_art/asm_star.png",
+   "texture": "data/hd/vfx/textures/asm/asm_star.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_star.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 2,
+   "index": 9,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 3,
+   "index": 9,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#19",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.73,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#19",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.73,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#25",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.73,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#25",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.73,
+    0.9,
+    1.0
+   ]
+  }
+ ]
+}

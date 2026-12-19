@@ -1,0 +1,90 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_bolt/fx_ice_projectile_bolt_fr_a.particles",
+ "output": "data/hd/vfx/particles/wm/wm_needle_fx_ice_projectile_bolt_fr_a.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_clear.png",
+   "texture": "data/hd/vfx/textures/wm/wm_clear.texture"
+  },
+  {
+   "png": "../effect_art/wm_fogbank.png",
+   "texture": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "png": "../effect_art/wm_glitter.png",
+   "texture": "data/hd/vfx/textures/wm/wm_glitter.texture"
+  },
+  {
+   "png": "../effect_art/wm_grad_frost.png",
+   "texture": "data/hd/vfx/textures/wm/wm_grad_frost.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.72,
+    0.86,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_glitter.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 0,
+   "value": [
+    0.72,
+    0.86,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

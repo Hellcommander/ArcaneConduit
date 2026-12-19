@@ -1,0 +1,21 @@
+{
+ "source": "data/hd/vfx/particles/missiles/goo_hit/vfx_goo_hit.particles",
+ "output": "data/hd/vfx/particles/swa/swa_toad_hit.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/swa/swa_droplet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_droplet.texture"
+  }
+ ]
+}

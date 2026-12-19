@@ -1,0 +1,216 @@
+{
+ "source": "data/hd/vfx/particles/missiles/potion_explode/vfx_potion_explode.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_hyperburst_vfx_potion_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_clot.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "png": "../effect_art/sgm_grad_artery.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_grad_artery.texture"
+  },
+  {
+   "png": "../effect_art/sgm_pulse.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_pulse.texture"
+  },
+  {
+   "png": "../effect_art/sgm_ring.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_ring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 5,
+   "value": [
+    1.0,
+    0.08,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.9,
+    0.04,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 10,
+   "value": [
+    1.0,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 10,
+   "value": [
+    1.0,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/textures/default/Black.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_grad_artery.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/default/Black.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.05
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.12
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.05
+   ],
+   "both": false
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 0,
+   "value": [
+    0.12
+   ],
+   "both": false
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_ring.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 7,
+   "value": [
+    1.0,
+    0.14,
+    0.22
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 7,
+   "value": [
+    1.0,
+    0.14,
+    0.22
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_grad_artery.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sgm/sgm_pulse.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_grad_artery.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sgm/sgm_pulse.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_grad_artery.texture"
+  }
+ ]
+}

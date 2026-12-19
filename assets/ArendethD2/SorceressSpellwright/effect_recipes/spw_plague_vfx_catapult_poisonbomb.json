@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_catapultpoisonbomb/vfx_catapult_poisonBomb.particles",
+ "output": "data/hd/vfx/particles/spw/spw_plague_vfx_catapult_poisonbomb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_plague.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_plague.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_plague.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_plague.texture"
+  }
+ ]
+}

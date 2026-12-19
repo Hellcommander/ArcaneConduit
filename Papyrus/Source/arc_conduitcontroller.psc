@@ -168,6 +168,7 @@ EndEvent
 ; OSF UI registrations are session-scoped and do not survive a save load.
 ; Restore the per-save layout before rebinding so the overlay reads live banks.
 Event Actor.OnPlayerLoadGame(Actor akSender)
+	StartTimer(4.0, 4805)
 	useNative = arc_conduitbridge.IsPluginActive()
 	If useNative
 		arc_conduitbridge.RestoreSession()
@@ -178,6 +179,7 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 EndEvent
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
+	StartTimer(4.0, 4805)
 	SamplePlanetClimate()
 	SampleOverlayLanding()
 EndEvent
@@ -245,6 +247,10 @@ EndFunction
 ;======================================================================
 
 Event OnTimer(Int aiTimerID)
+	If aiTimerID == 4805
+		arc_shellguard.Sweep(Game.GetPlayer())
+		Return
+	EndIf
 	If aiTimerID == TIMER_TETHER
 		arc_conduitbridge.UpdateTether(TetherTickInterval)
 		; One timer drives every physics system on the fallback path, so it has
@@ -655,6 +661,18 @@ Function OnOSFUIViewAction(String actionName, String[] args)
 	If actionName == "ma"
 		sfcf_modassembly.UiSetResult(sfcf_modassembly.UiAction(ArgAt(args, 0), ArgAt(args, 1), ArgAt(args, 2), ArgAt(args, 3)))
 		PublishEnchanting()
+		Return
+	EndIf
+
+	; ---- Dual Wield (Dual Wield tab of the Spell Grid view, dualwield.js) ----
+	If actionName == "dwRefresh"
+		PublishDualWield()
+		Return
+	EndIf
+
+	If actionName == "dw"
+		sfcf_dualwield.UiAction(ArgAt(args, 0), ArgAt(args, 1))
+		PublishDualWield()
 		Return
 	EndIf
 
@@ -1148,6 +1166,32 @@ Function PublishEnchanting()
 	EndWhile
 	OSFUI.SetViewString(OSF_MOD, "maAvailable", "1")
 	OSFUI.SetViewStrings(OSF_MOD, "maState", rows)
+EndFunction
+
+; Off-hand weapon state for the Dual Wield tab (MadScience.dll DualWield, sfcf_dualwield).
+Function PublishDualWield()
+	Int n
+	Int i
+	String[] rows
+	If OSFUI.GetVersion() == 0
+		Return
+	EndIf
+	n = sfcf_dualwield.UiRefresh()
+	If n > 128
+		n = 128
+	EndIf
+	If n <= 0
+		OSFUI.SetViewString(OSF_MOD, "dwAvailable", "0")
+		Return
+	EndIf
+	rows = new String[n]
+	i = 0
+	While i < n
+		rows[i] = sfcf_dualwield.UiChunk(i)
+		i += 1
+	EndWhile
+	OSFUI.SetViewString(OSF_MOD, "dwAvailable", "1")
+	OSFUI.SetViewStrings(OSF_MOD, "dwState", rows)
 EndFunction
 
 String Function ArgAt(String[] args, Int aiIndex)

@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/bloodlust_state/vfx_bloodlust_state.particles",
+ "output": "data/hd/vfx/particles/ws/ws_moonfx_vfx_bloodlust_state.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ws_grad_moon.png",
+   "texture": "data/hd/vfx/textures/ws/ws_grad_moon.texture"
+  },
+  {
+   "png": "../effect_art/ws_moonring.png",
+   "texture": "data/hd/vfx/textures/ws/ws_moonring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_moonring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_moon.texture"
+  }
+ ]
+}

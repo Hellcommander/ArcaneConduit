@@ -1,0 +1,53 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/rabiesplague/vfx_rabiesplague.particles",
+ "output": "data/hd/vfx/particles/ws/ws_rotfx_vfx_rabiesplague.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ws_blight.png",
+   "texture": "data/hd/vfx/textures/ws/ws_blight.texture"
+  },
+  {
+   "png": "../effect_art/ws_grad_rot.png",
+   "texture": "data/hd/vfx/textures/ws/ws_grad_rot.texture"
+  },
+  {
+   "png": "../effect_art/ws_rotbubbles.png",
+   "texture": "data/hd/vfx/textures/ws/ws_rotbubbles.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_blight.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ws/ws_rotbubbles.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_rot.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.6,
+    0.75,
+    0.25,
+    0.665
+   ]
+  }
+ ]
+}

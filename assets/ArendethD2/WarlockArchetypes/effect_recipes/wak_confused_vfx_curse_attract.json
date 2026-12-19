@@ -1,0 +1,79 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/curseattract/vfx_curse_attract.particles",
+ "output": "data/hd/vfx/particles/wak/wak_confused_vfx_curse_attract.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_eyeglyph.png",
+   "texture": "data/hd/vfx/textures/wak/wak_eyeglyph.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.5,
+    0.2,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_eyeglyph.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.45,
+    0.32,
+    1.0,
+    0.075
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 5,
+   "value": [
+    0.75,
+    0.68,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.75,
+    0.68,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 3,
+   "index": 6,
+   "value": [
+    0.75,
+    0.68,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

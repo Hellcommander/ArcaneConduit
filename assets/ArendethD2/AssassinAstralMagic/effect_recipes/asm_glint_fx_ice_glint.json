@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_iceglint/fx_ice_glint.particles",
+ "output": "data/hd/vfx/particles/asm/asm_glint_fx_ice_glint.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_star.png",
+   "texture": "data/hd/vfx/textures/asm/asm_star.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/asm/asm_star.texture"
+  }
+ ]
+}

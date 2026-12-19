@@ -16,6 +16,7 @@
           <button type="button" class="osf-segment is-on" data-mode="grid" role="tab" aria-selected="true">Spell Grid</button>
           <button type="button" class="osf-segment" data-mode="brew" role="tab" aria-selected="false">Brewing</button>
           <button type="button" class="osf-segment" data-mode="enchant" role="tab" aria-selected="false">Enchanting</button>
+          <button type="button" class="osf-segment" data-mode="dual" role="tab" aria-selected="false">Dual Wield</button>
         </div>
       </div>
       <div class="key-conflicts" id="keyConflicts" hidden>
@@ -152,11 +153,31 @@
         <p class="osf-note osf-note--info">Object mods are the material. Extract uses up one mod of an item and teaches you its effects; the item stays. Click a learned effect to add it to the selected enchantment. Apply puts the enchantment on its own slot; Replace puts it where one of the item's mods sits, and that mod is lost. Every item carrying the same enchantment changes when you edit it.</p>
       </aside>
     </div>
+    <div class="layout brew" id="dualMode" hidden>
+      <div class="brew-stage">
+        <div class="osf-card brew-result">
+          <div class="osf-eyebrow">Off hand</div>
+          <div class="brew-title" id="dwTitle">No off-hand weapon</div>
+          <div class="brew-meta" id="dwMain"></div>
+          <p class="osf-note" id="dwState"></p>
+          <div class="brew-actions">
+            <button type="button" class="osf-btn osf-btn--ghost" id="dwClear">Empty the off hand</button>
+          </div>
+        </div>
+        <p class="osf-note" id="dwProblem" hidden></p>
+      </div>
+      <aside class="palette">
+        <div class="osf-eyebrow">Carried one-handed melee weapons</div>
+        <div class="palette-list brew-list" id="dwList"></div>
+        <p class="osf-note osf-note--info" id="dwHelp">Pick the weapon for your left hand. It stays in your inventory. With a one-handed melee weapon in your right hand, tap the power key to swing the off-hand weapon; hold it to cast your power as usual. The same weapon in both hands takes two of it.</p>
+      </aside>
+    </div>
   </div>
   <script src="../../shared/osfui.js"></script>
   <script src="../padnav.js"></script>
   <script src="main.js"></script>
   <script src="brew.js"></script>
   <script src="enchant.js"></script>
+  <script src="dualwield.js"></script>
 </body>
 </html>

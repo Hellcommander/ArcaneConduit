@@ -1,0 +1,83 @@
+{
+ "source": "data/hd/vfx/particles/missiles/blood_boil/vfx_blood_boil.particles",
+ "output": "data/hd/vfx/particles/wak/wak_swarmpyre_vfx_blood_boil.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_bile.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_bile.texture"
+  },
+  {
+   "png": "../effect_art/wak_grad_swarm.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_swarm.texture"
+  },
+  {
+   "png": "../effect_art/wak_scorch.png",
+   "texture": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_swarm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_bile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_swarm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_swarm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_bile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_bile.texture"
+  }
+ ]
+}

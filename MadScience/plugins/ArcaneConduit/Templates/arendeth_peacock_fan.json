@@ -1,0 +1,59 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_peacock_fan",
+  "name": "Peacock Fan",
+  "description": "Five piercing shots spread across the firing line.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinKnifeArts"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_peacock_fan",
+          "recipe": [
+            "Peacock Fan",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                5,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "Flight",
+                "Pierce"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

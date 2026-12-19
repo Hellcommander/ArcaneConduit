@@ -1,0 +1,43 @@
+{
+ "source": "data/hd/vfx/particles/overlays/paladin/aura_holyfire_front/FX_Holyfire_Overlay.particles",
+ "output": "data/hd/vfx/particles/wak/wak_ascension_fx_holyfire_overlay.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_rune_ring.png",
+   "texture": "data/hd/vfx/textures/wak/wak_rune_ring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.62,
+    0.32,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_rune_ring.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 7,
+   "value": [
+    1.0,
+    0.82,
+    0.42,
+    0.3
+   ]
+  }
+ ]
+}

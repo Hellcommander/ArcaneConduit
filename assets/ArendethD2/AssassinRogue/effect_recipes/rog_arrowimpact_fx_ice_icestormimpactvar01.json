@@ -1,0 +1,149 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceStormImpactVar01/fx_ice_icestormimpactvar01.particles",
+ "output": "data/hd/vfx/particles/rog/rog_arrowimpact_fx_ice_icestormimpactvar01.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_dust.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_dust.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.7,
+    0.62,
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.75,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.75,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_dust.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.75,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.75,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 3,
+   "index": 8,
+   "value": [
+    0.75,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel.model"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_splinter_steel_orm.texture"
+  }
+ ]
+}

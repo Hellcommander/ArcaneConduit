@@ -1,0 +1,158 @@
+{
+ "source": "data/hd/vfx/particles/missiles/Ice_IceArrowExplode/fx_ice_arrow_explode.particles",
+ "output": "data/hd/vfx/particles/rog/rog_shadowimpact_fx_ice_arrow_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_shadow.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.5,
+    0.25,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.7,
+    0.55,
+    0.95
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.7,
+    0.55,
+    0.95
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.6,
+    0.48,
+    0.82
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 2,
+   "index": 9,
+   "value": [
+    0.6,
+    0.48,
+    0.82
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 3,
+   "index": 9,
+   "value": [
+    0.6,
+    0.48,
+    0.82
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_shard_shadow.model"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rog/rog_shard_shadow_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_shard_shadow_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rog/rog_shard_shadow_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#19",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.62,
+    0.45,
+    0.9
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#19",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.62,
+    0.45,
+    0.9
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_shadow.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#25",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.62,
+    0.45,
+    0.9
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#25",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.62,
+    0.45,
+    0.9
+   ]
+  }
+ ]
+}

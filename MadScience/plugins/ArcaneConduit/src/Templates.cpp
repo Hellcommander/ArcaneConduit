@@ -847,6 +847,11 @@ namespace ARC::Templates
                     if (hasRecipe) {
                         const auto& value = cellNode["recipe"];
                         auto raw = value.is_string() ? value.get<std::string>() : value.dump();
+                        // Only distributed presets opt in. User exports contain the resolved recipe.
+                        if (auto id = cellNode.find("preset"); id != cellNode.end() && id->is_string()) {
+                            auto packed = SpellDB::DynamicPreset(id->get<std::string>());
+                            if (!packed.empty()) raw = std::move(packed);
+                        }
                         if (raw.empty()) raw = "[]";
                         const auto rune = SpellCraft::RecipeRune(raw);
                         const auto index = rune == "craft:new" ? 0 : (rune.empty() ? -1 : FindByRune(type, rune));

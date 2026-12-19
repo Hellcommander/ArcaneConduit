@@ -490,7 +490,8 @@ namespace SFCF::DynamicForms
 
 		bool FactoryType(RE::FormType t)
 		{
-			return t == RE::FormType::kSPEL || t == RE::FormType::kOMOD || t == RE::FormType::kKYWD;
+			return t == RE::FormType::kSPEL || t == RE::FormType::kOMOD || t == RE::FormType::kKYWD ||
+			       t == RE::FormType::kSTAT;
 		}
 
 		[[nodiscard]] std::optional<Record> FromJson(const json& a_node)

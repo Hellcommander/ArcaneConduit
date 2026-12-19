@@ -1,0 +1,184 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/cursedecrepify/vfx_curse_decrepify.particles",
+ "output": "data/hd/vfx/particles/hyd/hyd_soakmark_vfx_curse_decrepify.particles",
+ "textures": [
+  {
+   "png": "../effect_art/hyd_ripple.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "png": "../effect_art/hyd_watertile.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.05,
+    0.3,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_watertile.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_ripple.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.55,
+    0.8,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 #include "Spells.h"
 #include "ArendethImpact.h"
+#include "RiftDetonation.h"
 #include "Audio.h"
 #include "WeaponRunes.h"
 #include "ConduitClone.h"
@@ -165,6 +166,7 @@ namespace ARC::Spells
 		// A branch waiting on its trigger condition.
 		struct Pending
 		{
+			Flight::ImpactTicket pellet{};
 			Grid::CompiledSpell spell;       // snapshot, so grid edits mid-flight are safe
 			std::size_t         branch{ 0 };
 			TriggerKind         kind{ TriggerKind::kNone };
@@ -578,6 +580,7 @@ namespace ARC::Spells
 			// The branch counts as fired if its primary landed; a failed
 			// secondary should degrade the effect, not void the whole cast.
 			bool primaryOK = false;
+			Flight::ImpactTicket pellet{};
 
 			bool nova = false;
 			if (a_branch != 0) {
@@ -1295,7 +1298,23 @@ namespace ARC::Spells
 				} else if (Targeting::IsLatticeSpell(primary)) {
 					primaryOK = Lattice::Fire(player, primary, branch.projectiles, &payloads);
 				} else if (Targeting::IsFieldSpell(primary)) {
-					primaryOK = Field::Fire(player, primary, branch.projectiles, &payloads);
+					const auto& triggers = Config::Get().Triggers();
+					const bool directImpact = a_branch == 1 && a_spell.branches.size() == 2 &&
+						branch.triggerIndex >= 0 &&
+						static_cast<std::size_t>(branch.triggerIndex) < triggers.size() &&
+						triggers[static_cast<std::size_t>(branch.triggerIndex)].displayName == "OnImpact" &&
+						a_spell.branches.front().crafted.empty() && branch.crafted.empty() &&
+						Targeting::IsWellSpell(primary);
+					RE::NiPoint3 strike{};
+					const auto& root = a_spell.branches.front().label;
+					if (directImpact && RiftDetonation::Recipe(root, "OnImpact", branch.label)) {
+						primaryOK = Triggers::LastHit(strike) && DimRift::DetonateOrOpen(player, strike);
+					} else if (directImpact && root == "Mass Driver Pellet" &&
+					           branch.label == "Gravity Well" && Triggers::LastHit(strike)) {
+						primaryOK = Field::Compress(player, primary, strike);
+					} else {
+						primaryOK = Field::Fire(player, primary, branch.projectiles, &payloads);
+					}
 				} else if (Targeting::IsStormSpell(primary)) {
 					std::string hint = branch.label;
 					const RE::NiPoint3* origin = nullptr;
@@ -1357,7 +1376,16 @@ namespace ARC::Spells
 				} else if (Targeting::IsWardSpell(primary)) {
 					primaryOK = Ward::Fire(player, primary, branch.projectiles, &payloads);
 				} else if (Targeting::IsFlightSpell(primary)) {
-					primaryOK = Flight::Fire(player, primary, branch.projectiles, &payloads);
+					bool bindPellet = false;
+					if (a_queueTriggers && a_branch == 0 && a_spell.branches.size() == 2) {
+						const auto& follow = a_spell.branches[1];
+						const auto& defs = Config::Get().Triggers();
+						bindPellet = branch.crafted.empty() && follow.crafted.empty() &&
+						    follow.triggerIndex >= 0 && static_cast<std::size_t>(follow.triggerIndex) < defs.size() &&
+						    RiftDetonation::Recipe(branch.label, defs[follow.triggerIndex].displayName, follow.label);
+					}
+					primaryOK = Flight::Fire(player, primary, branch.projectiles, &payloads,
+					    bindPellet ? &pellet : nullptr);
 				} else if (Targeting::IsConductorStreamSpell(primary)) {
 					primaryOK = ConductorStream::Fire(
 						player, primary, branch.projectiles, &payloads);
@@ -1544,6 +1572,7 @@ namespace ARC::Spells
 				pending.spell = a_spell;
 				pending.branch = child;
 				pending.kind = trig.kind;
+				if (trig.kind == TriggerKind::kImpact && child == 1) pending.pellet = pellet;
 				pending.remaining = trig.delaySeconds;
 				pending.interval = trig.delaySeconds;
 				pending.threshold = trig.threshold;
@@ -1657,6 +1686,14 @@ namespace ARC::Spells
 	void Init()
 	{
 		Discovery::Scan();
+		// Append after discovered modifiers to preserve saved indices.
+		for (const auto* name : {"Thornbear Split Quills","Thornbear Barbed Hide","Thornbear Stampede"}) {
+			ModifierDef rune;
+			rune.displayName = name;
+			rune.capacity = 55.f;
+			rune.rank = RuneRank::kRare;
+			Config::Get().AppendModifier(std::move(rune));
+		}
 		Grid::ResolveRunes();
 		// 5x5 gives room for a root plus a few trigger branches without the
 		// flow walk ever getting expensive. Both loadouts get one; what limits
@@ -2138,6 +2175,7 @@ namespace ARC::Spells
 		const float tickTravel = airborne ? flew : (kVirtualSpeed * a_seconds);
 
 		for (auto& pending : due) {
+			if (pending.pellet.id && (pending.pellet.lifetime -= a_seconds) <= 0.0f) continue;
 			switch (pending.kind) {
 			case TriggerKind::kDelay:
 				pending.remaining -= a_seconds;
@@ -2237,6 +2275,19 @@ namespace ARC::Spells
 		}
 	}
 
+	// A crossing, a damage tick or an unrelated impact cannot detonate a pair.
+	// Erase before dispatch so a piercing pellet can only pay and fire once.
+	bool NotifyPellet(std::uint64_t ticket, RE::Actor* caster)
+	{
+		if (!ticket || !caster) return false;
+		auto it = std::find_if(g_pending.begin(), g_pending.end(),
+		    [ticket](const Pending& p) { return p.pellet.id == ticket; });
+		if (it == g_pending.end()) return false;
+		auto pending = std::move(*it);
+		g_pending.erase(it);
+		return FireBranch(pending.spell, pending.branch, caster, true);
+	}
+
 	void Notify(TriggerKind a_kind)
 	{
 		if (g_pending.empty() || !IsEventTrigger(a_kind)) {
@@ -2250,7 +2301,7 @@ namespace ARC::Spells
 		const bool haveHit = a_kind == TriggerKind::kImpact && Triggers::LastHit(hit);
 		bool played = false;
 		for (auto& pending : queued) {
-			if (pending.kind != a_kind) {
+			if (pending.pellet.id || pending.kind != a_kind) {
 				g_pending.push_back(std::move(pending));
 				continue;
 			}

@@ -17,6 +17,7 @@
   const PICKS = 4;
   const GRID_LEAD = document.getElementById("viewLead").textContent;
   const BREW_LEAD = "Two to four reagents. Traits two of them share become the brew; rarer reagents and a trait's place on them set its strength, and your Alchemy or Medicine skill (whichever is better) scales it.";
+  const DUAL_LEAD = "Carry a second one-handed melee weapon in your left hand. It takes the Starborn power's slot: Alt+Z switches the slot between the weapon and your power, and Mouse 4 attacks with the weapon.";
   const ENCHANT_LEAD = "Take the effects out of modded weapons and armor, combine them into an enchantment of your own, and put it on any item with a free place for it.";
 
   let mode = "grid";
@@ -248,11 +249,13 @@
     mode = next;
     const brew = mode === "brew";
     const enchant = mode === "enchant";   // enchant.js draws it and hears "arcmode"
+    const dual = mode === "dual";         // dualwield.js likewise
     $("gridMode").hidden = mode !== "grid";
     $("brewMode").hidden = !brew;
     $("enchantMode").hidden = !enchant;
-    $("viewTitle").textContent = brew ? "Brewing" : enchant ? "Enchanting" : "Spell Grid";
-    $("viewLead").textContent = brew ? BREW_LEAD : enchant ? ENCHANT_LEAD : GRID_LEAD;
+    $("dualMode").hidden = !dual;
+    $("viewTitle").textContent = brew ? "Brewing" : enchant ? "Enchanting" : dual ? "Dual Wield" : "Spell Grid";
+    $("viewLead").textContent = brew ? BREW_LEAD : enchant ? ENCHANT_LEAD : dual ? DUAL_LEAD : GRID_LEAD;
     document.dispatchEvent(new CustomEvent("arcmode", { detail: mode }));
     document.querySelectorAll("#mode .osf-segment").forEach((b) => {
       const on = b.dataset.mode === mode;

@@ -1,0 +1,167 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_shockwave/shockwave.particles",
+ "output": "data/hd/vfx/particles/rv/rv_talon_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rv_dust_feathers.png",
+   "texture": "data/hd/vfx/textures/rv/rv_dust_feathers.texture"
+  },
+  {
+   "png": "../effect_art/rv_dust_streak.png",
+   "texture": "data/hd/vfx/textures/rv/rv_dust_streak.texture"
+  },
+  {
+   "png": "../effect_art/rv_gouges.png",
+   "texture": "data/hd/vfx/textures/rv/rv_gouges.texture"
+  },
+  {
+   "png": "../effect_art/rv_groundsoft.png",
+   "texture": "data/hd/vfx/textures/rv/rv_groundsoft.texture"
+  },
+  {
+   "png": "../effect_art/rv_talon_streak.png",
+   "texture": "data/hd/vfx/textures/rv/rv_talon_streak.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_glowcard.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_glowcard.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_hogm.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_hogm.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_remapcurve.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_remapcurve.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_ribbon.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_ribbon.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_warp_vert.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_warp_vert.texture"
+  },
+  {
+   "png": "../effect_art/rv_windnoise.png",
+   "texture": "data/hd/vfx/textures/rv/rv_windnoise.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rv/rv_groundsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_gouges.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rv/rv_u_warp_vert.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.08,
+    0.14,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.08,
+    0.14,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_dust_streak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rv/rv_u_ribbon.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_windnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_u_hogm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rv/rv_u_warp_vert.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_talon_streak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "UVDistortion.BlendDistort",
+   "value": "data/hd/vfx/textures/rv/rv_u_warp_vert.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_dust_feathers.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_u_glowcard.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "AlphaRemap.AlphaMap",
+   "value": "data/hd/vfx/textures/rv/rv_u_remapcurve.texture"
+  }
+ ]
+}

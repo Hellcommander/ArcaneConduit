@@ -1,0 +1,66 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/acd/acd_alembic_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_glints.png",
+   "texture": "data/hd/vfx/textures/acd/acd_glints.texture"
+  },
+  {
+   "png": "../effect_art/acd_wardglass.png",
+   "texture": "data/hd/vfx/textures/acd/acd_wardglass.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.6,
+    1.0,
+    0.65,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.75,
+    1.0,
+    0.75,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.75,
+    1.0,
+    0.75,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/acd/acd_glints.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/textures/acd/acd_wardglass.texture"
+  }
+ ]
+}

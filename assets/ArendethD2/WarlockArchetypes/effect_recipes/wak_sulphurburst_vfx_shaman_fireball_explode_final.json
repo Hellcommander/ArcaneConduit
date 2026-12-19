@@ -1,0 +1,55 @@
+{
+ "source": "data/hd/vfx/particles/missiles/shaman_fireball_explode_final/vfx_shaman_fireball_explode_final.particles",
+ "output": "data/hd/vfx/particles/wak/wak_sulphurburst_vfx_shaman_fireball_explode_final.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 14,
+   "value": [
+    1.0,
+    0.85,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 14,
+   "value": [
+    1.0,
+    0.85,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 13,
+   "value": [
+    1.0,
+    0.95,
+    0.55,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 13,
+   "value": [
+    1.0,
+    0.95,
+    0.55,
+    1.0
+   ]
+  }
+ ]
+}

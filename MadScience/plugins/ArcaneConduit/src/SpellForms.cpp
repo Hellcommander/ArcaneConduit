@@ -1,4 +1,7 @@
 #include "SpellForms.h"
+#include "Mortar.h"
+#include "Portal.h"
+#include "D2Art.h"
 #include "FieldContact.h"
 #include "VmBridge.h"
 #include "RE/A/Actor.h"
@@ -358,6 +361,12 @@ namespace ARC::SpellForms
 		{
 			if (!v.contains("art")) return true;
 			const auto id = v.at("art").get<std::string>();
+			const auto stem = D2Art::Stem(id, form->GetFormType() == RE::FormType::kEXPL);
+			if (!stem.empty()) {
+				const auto model = std::format("ArcaneConduit\\ArendethD2\\{}.nif", stem);
+				Field<RE::TESModel>(form, 0xF8).model = RE::BSFixedString{model.c_str()};
+				return true;
+			}
 			static const std::unordered_map<std::string, const char*> models{
 				{"Arc_Proj_Fireburst","proj_elin_element_fireball"},
 				{"Arc_Proj_MagitechShell","proj_magitech_shell"},
@@ -531,15 +540,23 @@ namespace ARC::SpellForms
 		bool PrepareRecords(json& data)
 		{
 			auto body = data.at("projectile");
-			auto* base = RefForm(body.at("base"), {RE::FormType::kPROJ});
+			// Imported art borrows the physical record only. Preserve its own ID
+			// in the variant key and restore payload, including fragment copies.
+			auto projectile = [](const json& id) {
+				return RefForm(D2Art::Stem(id.get_ref<const std::string&>(), false).empty() ?
+					id : json("Arc_Proj_Fireburst"), {RE::FormType::kPROJ});
+			};
+			auto* base = projectile(body.at("base"));
 			if (!base) return false;
 			body["art"] = body.at("base");
 			body.erase("base");
 			if (data.contains("explosion")) {
 				auto blast = data.at("explosion");
 				blast["art"] = blast.at("base");
+				if (!D2Art::Stem(blast.at("art").get_ref<const std::string&>(), true).empty())
+					blast["base"] = "Arc_Expl_Bloom_Sm";
 				if (blast.contains("fragment")) {
-					auto* child = RefForm(blast.at("fragment"), {RE::FormType::kPROJ});
+					auto* child = projectile(blast.at("fragment"));
 					auto fragment = body;
 					fragment["art"] = blast.at("fragment");
 					auto key = Variant(child, "proj", fragment);
@@ -939,12 +956,19 @@ namespace ARC::SpellForms
             }
         }
 
+		[[nodiscard]] bool InFlight(const RE::SpellItem* spell)
+		{
+			const auto id = spell->GetFormID();
+			return Mortar::UsesSpell(id) || Portal::UsesSpell(id);
+		}
+
 		// Least recently used slot whose hold has run out.
 		[[nodiscard]] Slot* Evictable()
 		{
 			Slot* best = nullptr;
 			for (auto& s : g_slots) {
-				if (s.form && !s.key.starts_with("craft:v2:") && g_clock >= s.holdUntil && (!best || s.lastUse < best->lastUse)) {
+				if (s.form && !s.key.starts_with("craft:v2:") && g_clock >= s.holdUntil &&
+				    (!best || s.lastUse < best->lastUse) && !InFlight(s.form)) {
 					best = &s;
 				}
 			}
@@ -1409,7 +1433,7 @@ namespace ARC::SpellForms
 			auto* spell = form->As<RE::SpellItem>();
 			if (!spell) return false;
 			const auto it = g_byForm.find(spell);
-			return it != g_byForm.end() && g_slots[it->second].holdUntil > g_clock;
+			return (it != g_byForm.end() && g_slots[it->second].holdUntil > g_clock) || InFlight(spell);
 		});
 		SFCF::DynamicForms::RegisterOwner(kOwner, [](RE::TESForm* a_form, const json& a_data) {
 			if (!a_data.value("test", std::string{}).empty()) {

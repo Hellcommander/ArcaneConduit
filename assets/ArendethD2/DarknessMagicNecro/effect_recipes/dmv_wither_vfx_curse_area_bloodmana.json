@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/curse_area/vfx_curse_area_bloodMana.particles",
+ "output": "data/hd/vfx/particles/dmv/dmv_wither_vfx_curse_area_bloodmana.particles",
+ "textures": [
+  {
+   "png": "../effect_art/dmv_withertear.png",
+   "texture": "data/hd/vfx/textures/dmv/dmv_withertear.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/dmv/dmv_withertear.texture"
+  }
+ ]
+}

@@ -18,6 +18,25 @@ let pendingDelete = false;
 let renaming = false;
 let status = "";
 let warnings = "";
+let bloomCount = 0;
+let constructCount = 0;
+
+// Keep the swap notice independent of import errors and template validation.
+const swapNote = document.createElement("div");
+swapNote.className = "osf-note hidden";
+swapNote.setAttribute("role", "status");
+const actionRow = document.getElementById("sel-actions");
+actionRow.parentNode.insertBefore(swapNote, actionRow);
+
+function updateSwapNotice() {
+  const risks = [];
+  if (bloomCount > 0) risks.push("detonate " + bloomCount + " Bloom bolt" + (bloomCount === 1 ? "" : "s"));
+  if (constructCount > 0) risks.push("collapse " + constructCount + " active construct" + (constructCount === 1 ? "" : "s"));
+  swapNote.className = !selected ? "osf-note hidden" : risks.length ? "osf-note osf-note--warn" : "osf-note";
+  swapNote.textContent = !selected ? "" : risks.length
+    ? "Applying can " + risks.join(" and ") + ". Queued triggers will clear."
+    : "Applying clears queued triggers and can release stored spell energy.";
+}
 let importFolder = "";
 let exportFolder = "";
 let sharePath = "";
@@ -177,6 +196,17 @@ function renderTabs() {
   }
 }
 
+function addTemplateArt(parent, entry, large) {
+  if (entry.source !== "mod" || !/^arendeth_[a-z0-9_]+$/.test(entry.id)) return;
+  const img = document.createElement("img");
+  img.alt = "";
+  img.width = img.height = large ? 66 : 36;
+  img.style.cssText = "float:left;object-fit:contain;pointer-events:none;border-radius:5px;margin-right:10px";
+  img.onerror = () => img.remove();
+  img.src = "art/" + entry.id + (large ? "_detail" : "") + ".png";
+  parent.prepend(img);
+}
+
 function renderList() {
   const box = document.getElementById("list");
   const empty = document.getElementById("empty");
@@ -191,6 +221,7 @@ function renderList() {
     b.type = "button";
     if (selected && selected.id === t.id && selected.source === t.source) b.classList.add("is-on");
     b.appendChild(document.createTextNode(t.name || t.id));
+    addTemplateArt(b, t, false);
     if (t.fusion) {
       const badge = document.createElement("span");
       badge.className = "fuse-badge";
@@ -206,6 +237,7 @@ function renderList() {
 }
 
 function renderDetail() {
+  updateSwapNotice();
   const name = document.getElementById("sel-name");
   const meta = document.getElementById("sel-meta");
   const desc = document.getElementById("sel-desc");
@@ -235,6 +267,7 @@ function renderDetail() {
     }
   } else {
     name.textContent = selected.name || selected.id;
+    addTemplateArt(name, selected, true);
     meta.textContent = [selected.source, selected.author, selected.id, selected.fusion ? "fuse pair" : "", selected.caps].filter(Boolean).join(" · ");
     desc.textContent = selected.description || "No description.";
     if (fusion) {
@@ -405,6 +438,14 @@ document.getElementById("open-export").addEventListener("click", () => osfui.act
 
 osfui.applyAccent(document.documentElement, "#7B5CFF");
 osfui.data.on("templates", ingestTemplates);
+osfui.data.on("bloomCount", (value) => {
+  bloomCount = Math.max(0, Math.trunc(Number(value) || 0));
+  updateSwapNotice();
+});
+osfui.data.on("constructCount", (value) => {
+  constructCount = Math.max(0, Math.trunc(Number(value) || 0));
+  updateSwapNotice();
+});
 osfui.data.on("banks", (value) => {
   if (Array.isArray(value) && value.length) banks = value.map((v) => String(v));
   render();

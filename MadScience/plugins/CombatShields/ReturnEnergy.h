@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include "Bash.h"
 
 namespace CombatShields {
 struct ReturnEnergy {
@@ -14,10 +15,8 @@ struct ReturnEnergy {
         return std::isfinite(hit) && hit>0 ? (hit-hit*retained)*efficiency : 0.f;
     }
     static ReturnEnergy afterImpact(float incoming,float hit,float limit,float traveled) {
-        // The engine compares accumulated distance against the total range.
-        // Leave unset limits and exhausted shots alone. Never reset the odometer.
-        if (std::isfinite(limit) && traveled>=0 && limit>traveled)
-            limit=traveled+(limit-traveled)*retained;
+        // Preserve both the original range limit and the live odometer.
+        (void)traveled;
         const float recovered=capture(hit);
         if (std::isfinite(hit) && hit>0) hit*=retained;
         return {incoming*std::sqrt(retained),hit,limit,recovered};
@@ -31,9 +30,23 @@ class MissileScope {
     const MissileScope* previous;
     std::uint32_t shooter;
     float damage;
+    Bash::V position{},velocity{};
+    float traveled{};
 public:
-    explicit MissileScope(std::uint32_t owner=0,float hit=0)
-        : previous(current),shooter(owner),damage(hit) { current=this; }
+    explicit MissileScope(std::uint32_t owner=0,float hit=0,Bash::V p={},Bash::V v={},float distance=0)
+        : previous(current),shooter(owner),damage(hit),position(p),velocity(v),traveled(distance) { current=this; }
+    // Only called after matching the shooter on this synchronous update.
+    static bool path(Bash::V chest,Bash::V& from,Bash::V& to) {
+        if(!current)return false;
+        const float speed=std::sqrt(current->velocity.norm2());
+        if(!(speed>.001f && std::isfinite(speed) && std::isfinite(current->position.norm2())))return false;
+        const auto dir=current->velocity*(1.f/speed);
+        const float along=(chest-current->position).dot(dir);
+        to=current->position+dir*along;
+        // At low speeds the previous tick can already have crossed the plate.
+        from=current->position-dir*std::clamp(current->traveled,0.f,1.5f);
+        return true;
+    }
     ~MissileScope() { current=previous; }
     MissileScope(const MissileScope&)=delete;
     MissileScope& operator=(const MissileScope&)=delete;

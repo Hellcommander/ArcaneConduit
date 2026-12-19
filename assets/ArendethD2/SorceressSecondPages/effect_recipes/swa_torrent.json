@@ -1,0 +1,36 @@
+{
+ "source": "data/hd/vfx/particles/missiles/diablo_lightning/DiabloLightning_missile.particles",
+ "output": "data/hd/vfx/particles/swa/swa_torrent.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_rune_beam.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.62,
+    0.35,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#13",
+   "script": 0,
+   "index": 15,
+   "value": [
+    0.8
+   ],
+   "both": false
+  }
+ ]
+}

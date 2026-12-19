@@ -1,0 +1,69 @@
+{
+ "source": "data/hd/vfx/particles/overlays/druid/cyclonearmor_1back/vfx_druid_cycloneArmor.particles",
+ "output": "data/hd/vfx/particles/brm/brm_calm_vfx_druid_cyclonearmor.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_calmband.png",
+   "texture": "data/hd/vfx/textures/brm/brm_calmband.texture"
+  },
+  {
+   "png": "../effect_art/brm_streaks.png",
+   "texture": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_calmband.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 1,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_calmband.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 2,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_calmband.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/brm/brm_calmband.texture"
+  }
+ ]
+}

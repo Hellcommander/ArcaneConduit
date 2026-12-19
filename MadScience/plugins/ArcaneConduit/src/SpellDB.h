@@ -57,6 +57,10 @@ namespace ARC::SpellDB
 	// available even when a section fell back to the INI rows.
 	[[nodiscard]] const FormSpec* Form(std::string_view a_rune);
 
+	// Packed craft:new recipes are resolved when importing a template. Saved grids
+	// retain their decoded component values across subsequent pack changes.
+	[[nodiscard]] std::string DynamicPreset(std::string_view id);
+
 	// Reads the pack (or its JSON). Returns true when the DB is in use.
 	// Safe to call again: each call reloads.
 	bool Load(bool a_enabled, int a_threads);

@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mslops/vfx_mslops.particles",
+ "output": "data/hd/vfx/particles/rc/rc_thrown_zrp_vfx_mslops.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rc/rc_stone_zrp.model"
+  }
+ ]
+}

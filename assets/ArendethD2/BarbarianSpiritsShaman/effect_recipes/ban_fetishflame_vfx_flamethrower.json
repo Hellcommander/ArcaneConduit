@@ -1,0 +1,76 @@
+{
+ "source": "data/hd/vfx/particles/missiles/flamethrower/vfx_flamethrower.particles",
+ "output": "data/hd/vfx/particles/ban/ban_fetishflame_vfx_flamethrower.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_flametongue.png",
+   "texture": "data/hd/vfx/textures/ban/ban_flametongue.texture"
+  },
+  {
+   "png": "../effect_art/ban_grad_shamanfire.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "png": "../effect_art/ban_voodooflame.png",
+   "texture": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/ban/ban_flametongue.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/ban/ban_flametongue.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  }
+ ]
+}

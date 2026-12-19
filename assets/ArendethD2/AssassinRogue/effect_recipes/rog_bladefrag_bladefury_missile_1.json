@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_bladefury/bladefury_missile_1.particles",
+ "output": "data/hd/vfx/particles/rog/rog_bladefrag_bladefury_missile_1.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_streak.png",
+   "texture": "data/hd/vfx/textures/rog/rog_streak.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_knife.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_streak.texture"
+  }
+ ]
+}

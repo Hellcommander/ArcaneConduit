@@ -89,6 +89,9 @@ namespace ARC::Input
 	// the Conduit is actually in hand.
 	void Steal(std::uint32_t a_code, bool a_on);
 	void ClearSteals();
+	void FormKey(std::uint32_t code, bool active);
+	bool FormHeld(std::uint32_t code);
+	std::uint32_t PressSerial(std::uint32_t code);
 
 	// Holds a_code back from the game while a_on, like Steal, but the press
 	// that is being held can still be handed over with ReleaseAsPress. For

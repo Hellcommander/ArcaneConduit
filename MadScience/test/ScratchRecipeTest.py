@@ -8,7 +8,7 @@ src = root / "plugins/ArcaneConduit/src"
 includes = root.parents[1] / "SFMAG/tools/vendor/deps/json/single_include"
 with tempfile.TemporaryDirectory(dir=root.parents[1] / "Build") as folder:
     work = Path(folder)
-    for name in ("SpellCraft.cpp", "SpellCraft.h"):
+    for name in ("SpellCraft.cpp", "SpellCraft.h", "KnifeCarrier.h"):
         (work / name).write_bytes((src / name).read_bytes())
     (work / "Config.h").write_text(r"""
 #pragma once
@@ -16,7 +16,12 @@ with tempfile.TemporaryDirectory(dir=root.parents[1] / "Build") as folder:
 #include <vector>
 namespace ARC {
 struct FormDef { std::string spellEditorID, displayName, school, material; float essenceCost; };
+struct ModifierDef { std::string displayName; };
 struct Config {
+    const std::vector<ModifierDef>& Modifiers() const {
+        static const std::vector<ModifierDef> empty;
+        return empty;
+    }
     static const Config& Get() { static Config c; return c; }
     const std::vector<FormDef>& Forms() const {
         static std::vector<FormDef> forms{{"Other", "Other", "Ice", "Frost", 10}};
@@ -59,6 +64,16 @@ int main() {
     auto one = Decode(recipe.dump(),0);
     assert(one && one->spec.spellEditorID.empty() && one->spec.castType=="ff");
     assert(one->spec.effects.size()==1 && one->spec.effects.front().magnitude==20);
+    auto portal = recipe;
+    portal[2]["delivery"]="touch";
+    portal[2]["shape"]="TemporalFracture";
+    portal[2]["tune"]={"P",100,125};
+    auto crafted = Decode(portal.dump(),0);
+    assert(crafted && crafted->spec.spellEditorID.empty());
+    assert(crafted->traits.tuning.variant=="TemporalFracture");
+    assert(crafted->traits.tuning.secondary==1.25f);
+    portal[2]["shape"]="FakeTemporalFracture";
+    assert(!Decode(portal.dump(),0));
     auto& opt = recipe[2];
     opt["when"]={1,1,1,1,1}; opt["payload"]={"IceFX",5,2}; opt["target"]="self";
     auto two = Decode(recipe.dump(),0);

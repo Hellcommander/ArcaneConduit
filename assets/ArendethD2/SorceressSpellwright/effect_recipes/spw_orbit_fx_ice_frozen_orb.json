@@ -1,0 +1,33 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrb/fx_ice_frozen_orb.particles",
+ "output": "data/hd/vfx/particles/spw/spw_orbit_fx_ice_frozen_orb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_orbit.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_orbit.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_orbit.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_orbit.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_orbit.texture"
+  }
+ ]
+}

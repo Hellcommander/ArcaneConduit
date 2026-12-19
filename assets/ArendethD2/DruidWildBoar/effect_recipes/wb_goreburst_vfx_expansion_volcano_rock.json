@@ -1,0 +1,96 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_volcano_rock/vfx_expansion_volcano_rock.particles",
+ "output": "data/hd/vfx/particles/wb/wb_goreburst_vfx_expansion_volcano_rock.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wb_dirt_trail.png",
+   "texture": "data/hd/vfx/textures/wb/wb_dirt_trail.texture"
+  },
+  {
+   "png": "../effect_art/wb_earthnoise.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "png": "../effect_art/wb_earthsoft.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "png": "../effect_art/wb_grad_earth.png",
+   "texture": "data/hd/vfx/textures/wb/wb_grad_earth.texture"
+  },
+  {
+   "png": "../effect_art/wb_grit.png",
+   "texture": "data/hd/vfx/textures/wb/wb_grit.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wb/wb_earthclod.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_earth.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wb/wb_earthclod.model"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.3,
+    0.22,
+    0.14,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_dirt_trail.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_earth.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_grit.texture"
+  }
+ ]
+}

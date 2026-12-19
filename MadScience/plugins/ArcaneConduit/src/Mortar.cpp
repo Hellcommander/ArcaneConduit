@@ -1,4 +1,6 @@
 #include "Mortar.h"
+#include "SpellForms.h"
+#include "DeliveryReferences.h"
 
 #include "Audio.h"
 #include "ClusterBomb.h"
@@ -425,7 +427,7 @@ namespace ARC::Mortar
 				}
 				const auto n = std::max(1u, static_cast<std::uint32_t>(
 					std::round(static_cast<float>(a_emitters) * a_share)));
-				(void)Hydro::Fire(a_caster, hydroSpell, n, a_payloads, a_hint, &a_overhead);
+				(void)Hydro::Fire(a_caster, hydroSpell, n, a_payloads, a_hint, &a_overhead, true);
 				return;
 			}
 			const auto mat = Construct::LastMaterial();
@@ -453,13 +455,8 @@ namespace ARC::Mortar
 			a_round.charge.potential = 0.0f;
 
 			const auto payloads = SpellList(a_round.payloads);
-			std::string hint = "waterfall";
-			if (spell) {
-				if (const char* id = spell->GetFormEditorID()) {
-					hint = id;
-				}
-			}
-			hint += " waterfall";
+			const auto* profile = SpellForms::ProfileEditorID(spell);
+			const std::string_view hint = profile ? profile : "";
 
 			auto* payloadPtr = payloads.empty() ? nullptr : &payloads;
 			Column(caster, spell, payloadPtr, overhead, a_round.emitters, hint, share);
@@ -585,11 +582,11 @@ namespace ARC::Mortar
 		r.reduced = shot.fallback ? cfg.MortarFallbackShare() : 1.0f;
 		r.charge = Construct::Make(Construct::LastCost(), 12.0f);
 
-		const char* edid = a_spell ? a_spell->GetFormEditorID() : "";
+		const char* edid = SpellForms::ProfileEditorID(a_spell);
 		std::string tag;
 		tag.append(edid ? edid : "");
 		tag.push_back(' ');
-		tag.append(a_hint);
+		if (!a_spell || (a_spell->GetFormID() >> 24) != 0xff) tag.append(a_hint);
 
 		r.fractured = (a_spell && a_spell->HasKeywordString(Targeting::kClusterKeyword)) ||
 			ClusterBomb::Active() || ContainsI(tag, "fractur");
@@ -742,6 +739,11 @@ namespace ARC::Mortar
 		g_haveLast = false;
 		g_previewMortar = false;
 		g_apexBias = 0.0f;
+	}
+
+	bool UsesSpell(std::uint32_t id)
+	{
+		return DeliveryReferences::UsesSpell(g_rounds, id);
 	}
 
 	std::size_t Count()

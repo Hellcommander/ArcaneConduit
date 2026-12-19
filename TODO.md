@@ -1,8 +1,49 @@
 # Arcane Conduit — todos
 
-Last updated: 2026-08-29.
+Last updated: 2026-12-19.
 
-Plugin lives in `SFCoreFixes/plugins/ArcaneConduit/` and ships inside `MadScience.dll`.
+## Spellcrafting verification and next steps
+
+- [x] Verify the catalog and installed inputs. All 936 spells passed SpellCoverage.py --installed. SpellDB contains 540 reusable payloads and 246 patterns. Both staged and installed databases passed spell_db.py check and all four files matched byte for byte.
+- [x] Check Grid editing offline. Of 936 entries, 308 support profile switches, 521 support tuning only and 107 use direct or switch recipes. All entries are accounted for. The 521 still need review for independent component selection.
+- [x] Compile SpellCraftDecodeTest against the working tree. The native decoder restored 6,632 Grid recipes with the catalog reversed. A separate donor suite passed 5,165 recipes. Grid storage, motion, trigger, effect and import checks passed offline.
+- [ ] Review the 521 tuning-only profiles by delivery family. Test swapping one component at a time on a fresh spell without inheriting the donor's identity. Track the 15 D2R template conversions separately below.
+- [ ] Verify portal delivery on a scratch spell and a modified preset. Compare destination, lifetime and cleanup before and after save/reload.
+- [ ] Keep the shared DLL staged while shield work holds the live file. Confirm the winning MO2 build before testing. On December 19 the MadScience.dll SHA-256 prefixes differed between Data (`57ca7357577e35d7`) and Build/Data (`a54e521a3480b84a`). Recheck both and record the loaded revision for AC-01. The December 17 integration supplement describes an older source layout.
+- [ ] In a modded test profile, craft, equip, cast and reload a scratch spell and an edited preset. Check dynamic IDs, effect values and isolation across saves. Review Agent Hub #11 and #12 with the results.
+- [ ] Check the shield at the left grip and forearm through guard, parry, bash and recoil with both melee and firearm loadouts. Track living ship room specialization under Agent Hub #4 and shark collision and facing under #3.
+
+## Open - Elin summons
+
+- [ ] Follow the [summon improvements and unique skeleton checklist](docs/TODO_ElinSummons.md). Verify Spectre animation routing and the active species rigs before porting more hand changes.
+
+## D2R conversions
+
+- [x] [HD references and skeletons](docs/TODO_D2R_Conversions.md#hd-source-assets) cover 119 characters and 595 skinned GLBs. Use the source skeletons, weights and animations for actor conversions.
+- [x] Rebuilt 22 HD effects and verified all 599 staged models, their materials and their SpellDB component entries.
+- [ ] Deploy the matching component catalog and build. Check effects, native skeletons, animation graphs and hit events in Starfield.
+
+- [x] Install nine [Natural Disasters](docs/TODO_D2R_Conversions.md#natural-disasters) component presets in SpellDB. Offline recipe and pack checks passed.
+- [ ] Test packed preset loading, portable fallbacks, save migration and dynamic FormID reuse in Starfield. Check the nine spells against the source behavior table.
+- [x] Install nine [Knife Arts](docs/TODO_D2R_Conversions.md#knife-arts-test-plan) SpellDB component presets and 20 hollow voxel patterns. Verified the 18 packed D2R recipes against their installed portable templates.
+- [ ] Test knife selection, first-impact spills, missing weapon fallback, save/reload and transient cleanup in Starfield.
+- [ ] Migrate the 15 remaining older templates to SpellDB dynamicPresets using reusable spell components. Verify cross-school editing and replay after reload.
+- [ ] Map [Venom Calling](docs/TODO_D2R_Conversions.md#venom-calling) sentries, pets and passives. Preserve original-only restrictions for Giant Raven, druidic boar, Thornbear and Spikecoat.
+- [ ] Track all [34 gameplay sources and seven references](docs/TODO_D2R_Conversions.md#conversion-queue). Keep resistance-cap and save-format research separate.
+
+## Open - Thornblight native creatures
+
+- [ ] Follow the [Thornblight implementation checklist](docs/TODO_Thornblight.md). Start with native animation bindings and a standalone actor test, then connect the player transformation, Spikecoat pack and spell grid.
+
+## Open - Conduit release and desktop ModBot access
+
+- [ ] At the PC, reconnect the updated Starfield ModBot plugin to the desktop client. Verify remote one-time approval prompts reach the phone. The GPU queue and runs folder passed, but the host denied writes to C:\Users\Arend\Documents\My Games\Starfield\SFSE\ModBot before MO2 started. Grant scoped access through the host and rerun modbot_check_permissions. A prompt alone cannot grant folder access.
+- [x] Install the seven spell-art records and arc_spellart.pex for the runtime already in MadScience.dll. The seven models and both installed files passed static verification. In-game playback remains open.
+- [x] Build and install the weapon model and muzzle changes. The normal MadScience build recompiled ConduitVisuals.cpp (including WeaponForms.inl) and Muzzle.cpp, and the live DLL matched that build at installation. See the newer comparison above.
+- [ ] Verify first- and third-person weapon models, late attachment and workbench refits, including hand poses and drum position.
+- [ ] Once access and build are ready, run conduit_visible through MO2's SFSE shortcut in fresh QASmoke without loading a player save. Review archived results and screenshots. Separately verify dropped weapon settling and pickup, then check projectile origins during recoil on the original, launcher, forearm, SMG and bow in both views.
+
+Plugin lives in `MadScience/plugins/ArcaneConduit/` in this repository and ships inside `MadScience.dll`.
 Spell source of truth: `spells/catalog.json`. Personal templates: `%LOCALAPPDATA%/ArcaneConduit/Templates/`.
 
 ---
@@ -28,7 +69,7 @@ Spell source of truth: `spells/catalog.json`. Personal templates: `%LOCALAPPDATA
 - [x] Saw config getters + INI read in `Config.cpp` (`fPullRange`, `fOverspin*`, …)
 - [x] Template UI / OSF — `arendeth.arcane-conduit/templates` lists mod vs personal, 8-bank preview, apply / save / rename / delete, missing-rune warnings, fuse-pair line, autoload line; F8 opens templates, F7 opens the hex grid
 - [x] Compile template Papyrus natives into the deployed PEX
-- [x] Hotkey apply — F2/F3/F4/F6 (stolen while Conduit equipped) apply bound templates; bind/unbind from the template UI; persists in `%LOCALAPPDATA%/ArcaneConduit/hotkeys.json`
+- [x] Saved-layout combat hotkeys intentionally disabled in Config.h and Config.cpp. Old Favorites and TemplateHotkeys INI switches are ignored. Apply layouts through the OSF list or a file.
 - [x] Favorites mapping — keys 1–8 load Grid A + Grid B (element + delivery; triggers ride the banks); bind from the template UI; persists in `%LOCALAPPDATA%/ArcaneConduit/favorites.json`
 - [x] Export / import — Export copies a personal JSON to `%LOCALAPPDATA%/ArcaneConduit/Export/`; Import adopts files dropped in `Import/` (unique id on collision) and rescans `Templates/`
 - [x] **Per-save persistence** — sidecar JSON under `%LOCALAPPDATA%/ArcaneConduit/Saves/{playerID hex}/` (SFSE has no cosave API). Live `current_layout.json` + `{saveName}.json` on save; restore on load. One-time migrate from the old global `current_layout.json`. Personal templates / hotkeys / favorites stay machine-wide.
@@ -53,6 +94,183 @@ Spell source of truth: `spells/catalog.json`. Personal templates: `%LOCALAPPDATA
 The v1 template spec is complete. New optional fields stay on schema v1 (same pattern as `fusion`).
 
 ---
+
+## Open — spell system gaps (audit 2026-12-15)
+
+Found while checking the Copilot dual-cast / grid / trigger / delivery drafts against the code. Most of those drafts are built; these are the parts that are missing or that keep the built parts from showing in play. Full notes: the spell-db design doc §36–37 and `copilot-draft-vs-code-audit.md` in the session notes.
+
+### Progression and rules
+- [ ] **Give the Conduit rank a source.** Check how hardware progression updates `Arc_AV_ConduitRank`. The current weapon cast path checks weapon capacity against `CapacityForRank(MinFusionRank())`. Test actor rank and equipped weapon capacity independently. Options: Mk I–V OMODs or recipes that set the rank, tie it to the craftable Conduit (weapon-type work), or an INI override for testing. Console stopgap: `player.setav Arc_AV_ConduitRank 3`.
+  - Implemented a test override in [Conduit]: uPlayerRankOverride=0 uses the actor value. A positive rank applies to the player without changing the save and clamps to the last configured capacity tier. Hardware progression remains open.
+  - Custom Conduits now craft a new DynamicForms gun from the Spell Grid panel with adjustable damage, fire rate, reload time, and capacity. Recipes live in the per-save sidecar. The DynamicForms census can reclaim these guns when unreferenced. In-game crafting, reload, and cleanup still need verification.
+- [x] **Elements cost no capacity.** SpellGrid skips element capacity and retains each element's essence multiplier.
+- [x] **Fusion adds no capacity gate.** Mutation and player casting accept the combined load of both grids. Capacity still scales fusion costs.
+- [x] **Show why fusion was refused.** The cast path shows the required Conduit rank on the HUD, throttled to once every two seconds.
+- [ ] **Test the capacity and rank changes in game.** SFCoreFixes issue #8 compiled all three changed translation units. Verify cast costs, over-budget fusion, and the low-rank notification after building and installing MadScience.
+
+### Making spells look and feel different
+- [ ] **FusionLook in game** (built 12-15, untested): a fused bolt wears the element spell's mesh, and each body hit gets the element's shader. Check a real fused cast; `[FusionLook] expl.<material>` rows are optional.
+- [ ] **Draw the chain.** Anchorchain / Tether only shade the hooked bodies; there are no visible links between caster and targets (link mesh, ribbon, or segmented bodies).
+- [ ] **ConduitVisuals is off** (`[ConduitVisuals] bEnabled=0`): find out why before turning the weapon tint back on.
+- [ ] **Effect variety.** The catalog has 934 spells but only 15 magic effects, so most spells differ in numbers and keywords, not effect. Use runtime MGEF/EXPL/HAZD variants per school or spell (SpellForms already makes them).
+- [ ] **Staged models.** Only a handful of spells drive their staged break-apart models (see the stage-wiring audit); the rest have a single `*` sidecar row.
+- [ ] **GPU particles are not drawn.** They simulate, but the splat pass picks the wrong colour target (DepthHook).
+
+### Triggers
+- [ ] **TriggerPower in game** (built 12-15, untested): a trigger's energy share now scales the payload it casts, and an energy-spending trigger with nothing after it echoes its parent spell.
+- [x] **School effects for triggers**. Both INIs include a default EXPL for each of the 20 catalog schools. A trigger-specific row takes priority.
+- [ ] **Verify trigger visuals in game**. Run the ModBot scenario `trigger_school_fx` in a loaded world. Then cast an energy-consuming trigger and check the target effect against the school ID in the TriggerPower log.
+- [ ] **Categories by trait distance** (user, 12-15): crafted spells are not limited to catalog rows, so a spell's school is its nearest cluster in trait space (delivery, element, damage type, behaviours, strength bands), or a blend. Code that keys on a fixed school name should read the blend instead.
+
+### Crafted spells and powers
+- [ ] **Crafted tag recipes** (design §33.4): spells built from tags, plus a RowFor(spell) lookup so life, hazard, bolt look and cast cue follow the recipe instead of a catalog row.
+- [ ] **Starborn powers as pool entries** that draw on the StarPower pool (SFCF::StarPower), rebalanced for the Conduit.
+- [ ] **Verify staff power behavior.** ConduitClone.cpp registers `SpellForms::SetPowerRule` for the Forearm form. Check power consumption and balance when equipped and confirm switching away restores normal casting.
+- [ ] **Cluster delivery check:** verify the explosion's spawn count (EXPL +0x1C4) with `sTestDelivery=aimed:Arc_Proj_Fireburst:Arc_Expl_Fireburst:Arc_Proj_Fireburst:3`.
+
+### Delivery methods
+- [ ] **Environmental interaction — built 12-15, untested in game.** Telekinesis picks up loose world objects (MISC, WEAP, AMMO, ARMO, movable statics with a physics body) near the aim point when it has no bodies to fill its hands. Lift/Gyre/Plate carry them, Throw/Slam/Scatter launch them, and a thrown object deals ½mv² (`[Telekinesis] fPropHitPerJoule`) plus the field's spells. Mass comes from the object type, because Havok body mass is not mapped. INI: `bProps`, `uMaxProps`, `fPropGrabRadius`, `fPropGain`, `fPropMaxSpeed`, `fPropThrowSpeed`, `fPropMinHitSpeed`, `fPropHitRadius`. To check: cast a Throw spell with no hostiles near, aiming at a crate or tools.
+- [ ] **HUD readouts (local 12-17):** Modifier presses cycle DEST bodies, Flight rounds (kinetic separate from PE), Bloom bolts (remaining energy), and TK fields (held count and lifetime). A parallel trigger readout cycles event conditions, reset crossings, timers, distance and repeats. Swap warnings cover DEST blast thresholds, Bloom detonation and possible energy release. MadScience linked and staged in Build/Data. MadScience/plugins/ArcaneConduit/tests/SwapPreview.py passed with simulated queues. Verify HUD length and timing in game on quick swaps, held fusion, menus and mixed deliveries. Template list refresh snapshots the swap warning into each capacity line. The menu also uses published Bloom and field/horror/portal counts. Verify in-game OSFUI refresh and remaining delivery types. Favorite and template key polling is disabled by design.
+
+### Overheal corruption (Repair)
+Built: overflow fills a CorruptionPool at 2× (`[Repair] fConversion`). Past `fActivationThreshold` it spends as a linear, pulsed or ramp DOT (`uDotMode`). Also built: decay, a pool cap, diminishing returns on repeats, and an essence and heat cost per overflow point. Allies get a safe heal by default; risky ally mode, weaponising hostiles and essential immunity are INI toggles.
+
+Built 12-15, untested in game (`Repair.cpp`):
+- [ ] **Stages** (severity = undelivered DOT + the pool still building):
+  - Corrupted: the DOT runs, and heals received drop by `fCorruptHealPenalty` (30 %).
+  - Mutated (≥ `fMutateThreshold` 120): the DOT is ×`fMutateDotMul` (1.5).
+  - Rupturing (≥ `fRuptureThreshold` 250): every `fRuptureInterval` s it hurts bodies near for `fRupturePulse` of its severity and places the corruption hazard. On death it releases what is left as a blast (`fRuptureBlast`).
+  - Overhealing a target that is already burning now feeds its running DOT instead of being ignored.
+- [ ] **Contagion:** at Mutated and ≥ `fContagionThreshold` (150), each `fContagionInterval` s seeds `fContagionShare` of the severity into bodies within `fContagionRadius` × the repair radius. By default it spares the player's side (`bContagionSparesPlayerSide`), essential NPCs and the player.
+- [ ] **Cure by safe heal:** healing a corrupted ally spends the charge it cannot put into HP on purging corruption (`fPurgePerCharge`).
+- API: `Repair::Purge`, `Repair::Stabilize` (no new corruption, faster decay) and `Repair::CorruptionOf` (severity and stage, for a HUD).
+- Left out on purpose: lower max HP, slow and armour loss. Actor-value modifiers are saved with the game and could stick after a reload without the corruption record. Add them only with a persistent record.
+
+Still missing:
+- [x] **Stabiliser brew (12-17, source compiled and ESM staged):** `StabilizeCorruption` calls `Repair::Stabilize` and `Repair::Purge` for the drinker's remaining buff duration and purge charge. Base 100 corruption over 20 s; brew from Cryo Core Stabilizer, Focus Crystal and Resonance Tuner. The builder now uses an explicit append-only MGEF registry: new 0x80A, all prior ESM record IDs unchanged.
+- [ ] **Verify stabiliser brew in game:** after a linked MadScience build and the staged Brewing ESM/JSON are installed together, mix two carriers, drink while corrupted, compare severity before/after, confirm new corruption is blocked only while active; test repeat dosing, overdose and saving/loading with time remaining.
+- [ ] **Feedback:** a corruption meter on the target (`CorruptionOf`), a heal preview showing the overflow, and a warning before an ally crosses the threshold.
+
+### New payload tags (from the 12-15 drafts)
+- [ ] **Explode on death — built 12-15, untested in game.** A built-in Rare modifier rune, "Volatile Corpse" (`VolatileCorpse.cpp`). Config appends it after the INI modifiers when the INI has no row of that name, so saved layout indices never shift. Hostiles hit by its branch are primed for `fPrimeSeconds` (8); a primed body that dies detonates after `fFuse` (0.6 s) for (`fBaseDamage` 25 + 50 % of the spell's magnitude) × a size band from `Kinetics::MassOf` (0.4 / 1 / 2 / 3), over `fBaseRadius` × √size metres. It places `sExplosion` (Arc_Expl_Fireburst, or `expl.<material>`) for the look, spares the caster's side, and chains up to `uMaxChain` (2) generations. Still to do: add the row to the source INI's [Modifiers] once claude-elin-intake releases it.
+
+### Tamed and summoned casters (built 12-15, untested in game)
+- Familiar Relay falls back to the nearest tamed caster on the player's side within 40 m when no Robo-Kitten is in range (`Spells.cpp TamedRelay`).
+- Magical Elin species cast their own kit (Templates/elin_<species>.json, rooted in one of their Elin spells): Fire, Lightning (record Arc_NPC_ElinStormWisp), Shadow, Prismatic, Scout and Elite Scout wisps, the Lightning-Charged Dragonfly (the old storm wisp; summon only, as it has no Xeno Master species), Spirit Guide, Echo Spirit, Familiar, Fire Elemental, Ember Drake, Shadow Wraith, Dream Guardian and Lesser Demon.
+  - They are keyed by NPC EditorID (summons) and by the Xeno Master species keyword (catches), from the Elin bind file.
+  - Golems, beasts and undead warriors stay ordinary companions.
+  - The bind file can override a kit per species with `"casterTemplate"`.
+- [ ] Check in game that a Xeno Master slot actor gets the species keyword, and that a caught wisp casts.
+- [ ] Familiar Pounce still needs the kitten (it uses the kitten's sprint AI).
+
+### Creature flight height (user design 12-15; step 1 built, untested)
+- Step 1 built: `tools/fly_offset.py` inserts the node (FogWisp staged), and `CreatureFlight.cpp` scans every 0.5 s within 150 m and writes each flyer's FlyOffset height once per model and on change. FogWisp is lifted 3 m by default; `[CreatureFlight] <race EditorID>=<m>` adds races. The install and repack are queued; check by hand: `player.placeatme` a FogWisp Sporeling and look whether the body floats while it walks.
+- User additions: the height reference is the last known non-object ground (held while the creature stands on objects); navmeshless ground uses Robo-Kitten-style steering; keep it cheap, it only simulates flight.
+- Flying creatures path on the ground below (normal navmesh AI and character controller, unchanged). Only the visible body is lifted, through a non-animated `FlyOffset` node in the creature NIF between the root and the skeleton. That costs one transform write per loaded flyer per frame, and needs no flight pathing.
+- Height = base height (per creature) × lift factor, eased, with bob. The planet factor is cached per cell change from `PlanetContext` (gravity, pressure, atmosphere):
+  - winged (dragonfly, drakes, SporeFlier): scales with air density; lands in vacuum or very thin air;
+  - levitating (wisps, spirits, wraiths, Fire Elemental): ignores air, scales with gravity only;
+  - buoyant (spore and gas creatures): rises in dense air, sinks in thin air;
+  - lower gravity means higher flight; clamp per creature.
+- Trade-off: the hit capsule stays on the ground. Fine for 1–3 m hovers; tall flight would need the controller height raised.
+- Steps:
+  1. A tool inserts `FlyOffset` into one wisp NIF (nif_collision.NifFile), repacked into the Main BA2 (loose NIFs don't load); prove the node lift renders.
+  2. A `CreatureFlight` module with the creature table and planet scaling.
+  3. Roll it out to the other flyers.
+- Coordinate with the creature-mesh owners before repacking.
+
+### Arcane Anchor Swing (built 12-15, untested in game)
+- Built as `AnchorSwing.cpp`, a built-in form rune "Arcane Anchor Swing" (Config appends it; carrier Arc_Spell_ImpactRam).
+  - The first trigger pull manifests the anchor at the hand; later pulls swing a 200° arc, or slam when aiming down past 25°.
+  - The charge-weapon hold makes swings heavier. Hits deal ½mv² plus the carrier and fused payloads, once per body per swing, with knockback; the slam adds a radial shock.
+  - Dual or extra emitters give two mirrored anchors. Swings add overheat, and the anchor fades after 20 s idle or on a swap. `[AnchorSwing]` keys are in AnchorSwing.h.
+  - Meshless for now; see docs/MISSING_ASSETS.md.
+- Original draft notes:
+- A spectral anchor on a short arcane chain, held and swung like a melee weapon with attack input (arcs, overhead slam, whip around the body). It returns to the caster after each swing. Distinct from Flail (a graviton ball wound by iron sights) and Anchorchain (tether round).
+- Mass, size, swing radius, damage and chain length scale with magnitude; hold to charge a heavier swing. Hits deal blunt + school damage, knockback and stagger, and fire OnHit / impact triggers.
+- Dual-cast splits it into two smaller anchors. Instability scales with mass and swing speed; a heavy anchor can drag the caster.
+- Optional creature anchor: a living construct that bites and latches, with some damage passed back to the caster.
+- Likely route: the melee swing events DualWield already reads, plus Imbue's hit hook for the payload.
+
+### Material catalog load warnings (fixed 12-15, untested in game)
+- [x] Composite parser kept a string_view of a temporary (MaterialCatalog.cpp ParseCompositeList): parents printed blank, and composites 52 (iron/ember) and 53 (lava/iron/ember) were rejected.
+- [x] Records::NamedByPrefix used GetFormEditorID(), which is "" for HAZD and others on 1.16.244, so every [HazardTuning] Arc_Hazd_* row was refused; now falls back to the EditorID index.
+- [x] Follow-up (same day): with those rows now applying, Records wrote radius / lifetime / imageSpaceRadius as integers. The HAZD record stores them as floats (DNAM: Waterfall 10.0 m / 10.0 s, BioSpore 5.0 / 8.0; CommonLibSF declares uint32), so radius 280 became a near-zero float. Records now writes floats, converts legacy-unit distances above 40 to metres (280 → 4.0 m), and skips any field whose current value is not a plausible float. The DLL installed at 10:57 has the bad write; the fix is queued. Not verified in game: check that the nine hydro hazards look right.
+- [ ] Name clashes for the liquids owner to decide: `polymer` (ids 12 and 446) and `solvent` (ids 41 and 449). The metal symbols (al, ti, w, pb…) are first-wins overlaps between built-in metals 258–264 and the later table 292–361; harmless.
+
+### Heat, fragmentation and wind (12-15 drafts; not built)
+Already there: material density, conductivity and ignite/melt/vaporize/freeze points, plus split and merge (FLP catalog); per-node staged breakdown in the segment sidecars (`Segments/<nif>.flp.json`: hp, crack, break=detach, impulse, leak, drip, swell, reveal); flight wear on bolt stages (`[BoltStages] fFlightWear`).
+- [x] **Friction heat from speed (runtime wear):** measured velocity cubed, approximate density from PlanetContext pressure/temperature, per-bolt heat capacity and exponential cooling. Vacuum produces no new drag heat or wear; split-payload flight protection remains. Optional FLP segment speed (m/s) and heatC (Celsius) thresholds gate flight wear at the 4 Hz wear pass; direct damage and end-of-reach burst unchanged. Electric Orb core/shell and alias plus example sidecar authored and staged. [BoltStages] bFrictionHeat=0 restores legacy wear. Core regression assertions and all four C++ units compiled; DLL not yet linked/installed.
+- [ ] **Friction heat visual/phase follow-up and verification:** add material-specific visible glow and actual melt/phase changes (current heat only gates authored crack/reveal/detach); test vacuum vs cabin, slow vs fast, and Electric Orb thresholded stages in game after full rebuild/install.
+- [x] **Hardness (12-17, source compiled):** optional per-segment `hardness` (0..1) in the FLP sidecar or runtime overlay. Neutral 0.5 exactly preserves legacy HP loss/debris; softer 0 takes 1.5x stage HP loss and requests 1.5x solid debris, harder 1 takes 0.5x of each. Explicit null resets to neutral. Existing liquid/leak/hazard emission is unchanged. Authored Shardball shards at 0.65 (low HP still makes them fragile); grenade core at 0.8, links 0.35, shell 0.4. Example sidecar and diagnostic segment dump updated. Pre-authored mesh parts still detach as before; no runtime fracture or particle-mass conservation added. Core assertions and both changed C++ translation units passed.
+- [ ] **Verify hardness in game:** use an identical-damage pulse on equal-HP soft/hard test segments; compare crack/break thresholds and solid debris counts, unchanged leak/hazard output, and runtime overlay/reset. Verify the authored Shardball and grenade stages. Full MadScience rebuild and sidecar install required.
+- [x] **Mass/volume/heat/momentum conservation, material bodies:** Amalgam fractures and splits retain parent velocity/temperature and divide mass across actual available slots; swarm startup partitions donors rather than duplicating material, full swarms absorb overflow into the leader. Coalescence combines volume, mass-weighted velocity, position and sensible temperature; Liquid globs grow by cubic volume and only merge compatible payloads. Radius uses relative catalog mass/density and a unit-mass reference size; phase sibling density selected when an initial hot material reaches melt temperature. Worker node storage reserved before splits. Both C++ units compiled and standalone conservation tests passed.
+- [x] **Plugin-flight consuming projectile splits:** Cluster/Shatter Fracture, ClusterBomb, Forking and Splitter now divide physical mass over actual births and use cubic volume radii. Correct the fan mean velocity to parent momentum; configured velocity retention now controls relative fan scatter rather than net motion. Magical charge budget and rune inheritance remain separate; Fracture respects capacity and transfers the sole glyph if only one slot. Temperature carried across in-flight splits and catch/relaunch; Twining radius follows its mass share. Relative area/mass scales existing atmospheric drag (bounded; orbit exempt). Core tests and affected Flight/caller units compiled.
+- [x] **Native split thermal handoff and plugin-flight phase simulation:** native Forking/Splitter/ClusterBomb consume measured last-positive velocity (70 legacy units/m calibration), relative mass/radius estimated from scale and configured launch values, and tracked temperature when the native form is discoverable. Bounded thermal registry resets on load/identity replacement; split-protected plain bolts accumulate heat independent of FLP wear. Flight integrates drag heating and ambient exchange, tracks sensible/latent heat and liquid fraction for reversible Catalog phase pairs (ice/water), scales volume with mixed phase density and updates material ID on complete melt/freeze. Phase state inherited by splits and catch/relaunch. Effective heat coefficients are approximate (relative mass, common heat capacity/latent heat); no native Havok mass measurement. Six affected C++ units compiled; thermal regression asserts passed.
+- [x] **Native consuming split exclusivity:** shared bounded per-projectile reservation ledger across Forking/Splitter timers and ClusterBomb/Forking/Splitter impacts. Success commits once, failure releases; duplicate and concurrent callbacks cannot spend the same native body. Identity/initialization and load reset protect reused FormIDs. Consumed native bodies retire without ricochet/piercing continuation. Regression tests (concurrency, failure fallback, recycled identity, capacity, stale token and load reset) passed; four changed units compiled.
+- [x] **Hydra Flight material sourcing:** each conjured head m = parent reference mass * HeadStrength, compact radius from mass and catalog density; Fat mutation retains a porous magical collision envelope. Growth cost = existing arcane bill plus configurable [Hydra] fMassEssencePerBaseBody (default 2 Essence per configured Flight mass of new material, generation multiplier applies). Payment at accepted Flight birth instead of at queue time; no charge for capacity-rejected or unspawned cascades. Native references use estimated scale mass and observed speed; new material starts at authored initial temperature. Non-Flight Hydra growth paths retain their existing payment scheme. Parent momentum is not consumed; magical conjuration supplies mass and launch impulse. Standalone growth test and Flight/Hydra units compiled.
+- [x] **Flight thermal coefficients and ice/water phase fix (12-17).** Water ID 0 is valid and granular ice is a solid for thermal purposes. Separate liquid and solid capacities, ice fusion energy, and material-specific heat for water, ice, snow, ethanol, iron, copper, gold, aluminum, lead and silicon. Relative mass is treated as gram equivalents for heat calculations. Native launches share ice initialization and retain INI capacity. Thermal, native split and Hydra tests passed 10 runs each. Linked and installed MadScience with all three changes. Backup in Build/ThermalFlight17/Backup.
+- [ ] **Remaining thermal/fragmentation work.** In-game verification of splits, Hydra payment and melt/refreeze. Extend heat coefficients beyond the covered materials, implement one-way solidification/vaporization, calibrate native mass and add phase-specific native mesh/FLP glow.
+- [ ] **Thermal wind:** hot bodies make updrafts and cold bodies downdrafts (∝ ΔT × V^⅔); fragmentation gives a radial burst, coalescence an inward pull. Feeds Air / Storm / debris.
+
+### New content ideas (12-15 drafts; not built)
+- [ ] **Stellar Hermit set:** Stellar Shards (magnetic shards that drift up and coalesce into an Iron Conflux meteor that discharges arcs), Magnetic Ascension (lift field), Celestial Lattice (tether grid with damage marks), Pulsar Snare, Comet's Maw (molten dash), Gravity Bloom, Nebula Wisp, Starforge Pulse (charge node), Void Lantern (transformation), Celestial Communion (meteor ring). These overlap Meteorite, Magnetic Twister, Gravity Matrix and Electric Charge; build them as new forms or grid recipes.
+- [ ] **Dragon Breath environments:** a vacuum plasma mode, an underwater pressure-pulse mode, and ignition that spreads to nearby flammables.
+- [ ] **Explosion-on-shield-break / rift-pass / Aether-surge triggers:** ship-scale events, so they belong in ShipWeaponPowers, not the grid.
+- [ ] **Dungeon content:** vortex storms and gas storms on Bloom Floors, capacitor nodes, the Vortex Leviathan and its loot (Shadow Seed, Vortex Core, Capacitor Core…).
+- [ ] **Kernel grafting:** a trained creature's spell kernel unlocks a weapon or passive in a biometal ship's Synaptic Mantle (no graft code in ShipWeaponPowers yet).
+- [ ] **Ice wall as real collision:** Frostwall soft-blocks, because Havok's kinematic box is unmapped. Place a static with box collision (`nif_collision.py` can generate it) at runtime instead.
+- [ ] **Per-body-part chill / freeze / fracture** for Needle Shower (today the whole target), and ship subsystems through ShipWeaponPowers.
+- [ ] **Magnetic Twister:** rip armour plates off actors and spin turrets; a trigger that fires on magnetized targets.
+
+### More 12-15 drafts (not built)
+- [ ] **Dual-cast priming residue — built 12-15, untested in game** (`PrimingResidue.cpp`). When the stored (secondary) loadout is fused in, the fused shot leaves a weaker copy of that secondary form's own hazard ([Spells] hazard column) where it ends: at the first body the shot's spells land on (×0.45×0.75), or where it was aimed once the delivery's life runs out without a hit (×0.45). Not when the secondary is itself the fused delivery. Cap 3 per caster per 8 s. The weaker hazard is a cached runtime HAZD copy with radius and lifetime × scale (`SpellForms::HazardVariant`, 5 % steps). `[PrimingResidue]` keys: bEnabled, fScale, fHitFactor, fWindow, uMaxPerCaster, fResidueLife. Secondary forms without a hazard leave nothing.
+- [ ] **Dark Anchor Orb** (Tree of Savior inspired): flies and drifts upward while its dark aura grows, anchors after a set distance or time, then shrinks as it spends its energy in pulses until it fizzles or bursts. Its aura feeds Corruption marks. Its primed (secondary) form is a short weak aura at the end point.
+- [ ] **Spiraling Void Vortex** (Tree of Savior inspired): a spinning column that pierces (stacking "rotational wound"), slows over time, then seeks the nearest surface and becomes a dark hazard pool, or a fading nebulous field when no ground is near.
+- [ ] **Mesh deformation with collision:** MorphDrive swell and morphs plus segment detach exist; collision never follows the shape. Options: swap prebuilt convex proxies per stage (cheap), or move compound primitives per socket. A runtime convex rebuild is not mapped in the engine.
+
+### Engine stability at 120+ FPS (in progress in its own session)
+- [ ] The game itself becomes unstable with the frame cap raised past 60 (physics/Havok step, ragdolls, character controller, UI and Papyrus timing). Being investigated and patched from SFSE in the "Engine stability at 120+ FPS" session (local_1bde43a4). `FrameBudget` only covers the mod's own tick.
+
+### Friendly safety
+- [ ] **One shared friendly-fire rule.** Every Copilot draft asks for the same scale: hostile 1.0, ally 0.2–0.3, caster 0.05, with impulse scaled the same way, and high-energy triggers firing only on hostile or world hits. Today each module handles allies its own way (`TkHurtsCaster`, Repair's safe heal, arcs that prefer hostiles, Seeking and Hydra never locking allies). A shared `Targeting::FriendlyScale(caster, victim)` used by `Kinetics::ApplyDamage` and the blast helpers would cover most modules at once.
+
+### Repair-gap audit (12-15, 43 spell modules, read-only)
+The reconstruction mostly held: no stub bodies; every Update/Fire/Collapse is wired; every trigger kind has a source; Blast Nova is wired. The Device ship family (ally, brood, sphere, turret, recall) looked unreachable but is called from ShipWeaponPowers `PowersBridge.cpp`. Real gaps:
+- [x] (fixed 12-15) `MiniTwister::TrailAlong` written: a Spirally Flight round carrying a Mini Twister drops a small column every `fTrailSpacing` m along the helix (radius × `fTrailRadiusMul`, life × `fTrailLifeMul`, cap `uTrailMax`, oldest trail evicted first; trails do not count against `uMaxLive` and cannot drop further trails). Called from Flight.cpp's Spirally branch. Untested in game.
+- [x] (fixed 12-15) `MagmaOrb::ConsumeTravel` was not in the travel sum (Spells.cpp ~1934), so kOnDistance on a magma orb uses virtual speed.
+- [x] (fixed 12-15: Saw and MagmaOrb added; the others report no travel and must stay out, or distance triggers stall) The airborne check left out Saw, MagmaOrb, VineOrb, DragonBreath, Portal, Amalgam, Repair and Imbue (their `Count()` is unused).
+- [x] (fixed 12-15) Portal had no `TotalPotential`/`DrainPotential`, so Construct's potential sums skip it, although the header promises the arcane/potential/durability seam.
+- [x] (fixed 12-15) `Repair::Collapse` was missing from Construct's world collapse (Construct.cpp ~1066–1117); only DualCast and SpellPages call it.
+- [x] (fixed 12-15: sampled when the chain goes taut) Flail never called `Triggers::SampleTension`, although Config.h says a flail yank raises kOnTension.
+- [x] (fixed 12-15) Wildmagic: each second of a live wild cast rolls `fElementalDriftRate` to slide the cast material to another base spell's (Construct::RememberMaterial), and leaks `fPulseDamageScale × fChaosBurstScale × 0.25` per second to everyone within `fEnergyLeakRadius` (legacy 500 u → 7.1 m; friendlies × `fFriendlyDamage` unless `bRiskMode`). The INI comment still says "stubbed" (the INI is claimed by claude-elin-intake). Untested in game.
+- [x] (fixed 12-15) Orphaned INI keys: ChaosBalls `fLifetime` is now the life for forms without their own [Spells] life; VineOrb `fConstrictDuration` holds the constricted body in place with crush ticks (half the yank's damage spread over the duration); ShipWeaponPowers PowersBridge did pass its own literals for ship companions and brood, so it now reads `[Device] fAlly*` / `fBrood*` (defaults equal the old literals; radius keeps the weapon-stat formula with the INI value as the floor). Imbue `fMinDrop` is documented in the INI as intentionally unused (kept for old inis). Untested in game.
+- [x] (fixed 12-15) ChargedRunes `sDischargeType`: Shunt = the whole glyph ×1.6 into the nearest hostile within 2× radius, then hops; Anchor = the glyph stays planted and pulses ¼ of its charge 4 times, 0.75 s apart; Imprint = every body in the radius carries ×1.4 of the share and is struck from above 1.5 s later wherever it ran. Remote detonate: `[ChargedRunes] uDetonateKey` (0 = off, no default key) bursts every live, unplanted rune. Also fixed the bolt chest height (80 → 1.1 m, a legacy-unit leftover). Untested in game.
+- [x] (12-17, compile verified) ChargedRunes micro-runes: Flight cluster/shatter fracture now retires the parent glyph and attaches unique child IDs, each with 1/N charge, recharge, upkeep and capacity; partial allocation respects uMaxLive without evicting other casts. Micro-runes have smaller discharge radii and do not duplicate full-size hazards. Retired Flight rounds discard unplanted glyphs, planted anchors no longer move, recharge or reset on repeated hits.
+- [ ] **Verify micro-runes in game**: enable verbose logging, cast a Charged Runes + Shardball or cluster Flight spell, check the split log for distinct bounded children and their impact effects. Test piercing Anchor discharge stays at its first position until all pulses finish. The consuming Forking/Splitter/ClusterBomb paths now transfer runes (12-17, compiled), including Flight midair/impact/shatter and engine-projectile split hooks that emit Flight children. A refused split preserves the original glyph and normal impact discharge. No duplicate rune on scheduled ClusterBomb chain waves or non-consuming Hydra growth.
+- [x] **Flight split iteration safety**: queue new rounds separately during Update (including launch/relaunch); count queued births against capacity and admit them after the live iteration. Consume a parent only once; stop processing an impact after a successful consuming split instead of decrementing a zero contact count. All five affected C++ translation units compiled.
+- [ ] **Verify all split paths** with verbose logs: Forking timer/proximity/impact, Splitter distance/release/impact, ClusterBomb impact and Shardball break. Compare children and their charge shares, saturate flight/rune caps, verify failed split fallback, one consuming split on overlapping tags, and no crash while iterating full capacity. Repeat using actual engine projectile hooks (not just simulated Flight). Special bolt missile path bypasses the ordinary ClaimImpacts hook and still needs a separate audit.
+- [ ] The units problem (70 units per metre) also covers `[Orbit] fRadius` 260, `[Telekinesis]` and `[Repair]`. It is not in ConvertLegacyUnits; the arcane-conduit-fix-70-un session owns it.
+
+### Assets
+- [ ] See `docs/MISSING_ASSETS.md`: 207 sound keys without installed audio, meshless base spells, missing hazards, undrawn chains, stage sidecars.
+- [x] **Author the missing spell mesh sources.** Issues #5-7 delivered 19 original GLBs and two standalone effects with textures and conversion notes.
+- [ ] **Integrate the original spell meshes.** Convert and bind NIFs, preserve child nodes, and verify tethers, Surface Ride, Volatile Corpse, and Repair stage transitions in game.
+
+### Discoverability
+- [x] **First-equip controls hint** (`DualCast.cpp`): one HUD notification per game process, delayed past blocking menus, with F7/F8 defaults, the configured swap/fusion modifier and minimum fusion rank. No save changes. Compiled the changed translation unit.
+- [ ] **Verify discoverability in game**: from a fresh launch run ModBot `conduit_controls_hint`; check the screenshot for readable HUD text and confirm no duplicate on re-equip. Requires a linked and installed MadScience build.
+
+---
+
+- [ ] **Surface Ride — built 12-15, untested in game** (`SurfaceRide.cpp`, built-in modifier rune "Surface Ride", cost ×1.2, capacity 70, rare). The cast grounds where it is aimed and travels along floors, ramps and walls: steps along the heading projected on the surface, re-finds the surface with short rays (forward = climb a wall up to fClimbDeg 95°, down = stay on, wrap = roll over a convex edge such as a wall top or ledge), leaps a gap it cannot wrap (fLeapCost 4 m of budget). Budget = fRange 25 m × cast charge ÷ √projectiles; climbing costs ×1.5 per metre, each hit 2 m. Steers toward a hostile within 6 m. Each hostile it reaches gets the base spell plus the branch payloads (once per 1 s per rider). Non-hostiles in the path get a weaker runtime copy (×0.25, `fFriendlyScale`), or nothing if no copy can be made. Placed hazards (this trail, priming residue, wells) still deal full engine damage to friendlies: needs one shared rule. Extra projectiles fan out as separate riders. No surface near the aim point → normal cast. Visible trail: every 2 m a weak copy (×0.3 radius/life) of the base spell's own hazard, max 10 per rider (`fTrailEvery`, `fTrailScale`, `uTrailMax`, `sTrailHazard` for the ~1/3 of forms without a hazard, default none); plus the material particles. No rider mesh (see MISSING_ASSETS). Untested: whether WorldRay hit normals are right (the collector reading was never verified), wall climb, ledge roll.
+- [ ] **Spike Wave — built 12-15, untested in game** (`SurfaceRide.cpp`, built-in rune "Spike Wave", cost ×1.3, capacity 85, rare). A Surface Ride rider with no contact hits: a hostile within 3.5 m ahead (35° cone, or standing on the wave) gets a spike under its feet — `Arc_Hazd_ElinDruidStoneSpikes` at ×0.6 (`sSpikeHazard`, `fSpikeScale`), the base spell + payloads, and a 4 m/s upward shove. One spike per rider per 0.6 s, same body again after 1.2 s; friendlies never spiked. Untested: what the StoneSpikes HAZD looks like at that scale.
+- [ ] **Living Vines — built 12-15, untested in game** (`SurfaceRide.cpp`, built-in rune "Living Vines", cost ×1.25, capacity 80, rare). 3 vines (or one per projectile) sprout at the aim point and grow along the ground at 3 m/s for 12 m × charge, seeking hostiles within 12 m, leaving `Arc_Hazd_ElinDruidGraspingVines` ×0.35 every 1 m. Touching a hostile latches: base spell once, `EntanglingVines` ×0.5 at its feet, held 2.5 s × charge (pulled back to the anchor up to 6 m/s) with a 0.3× spell copy every 1 s. Two vines of one cast holding two bodies drag them together (3 m/s). Hold over / vine spent / edge → briar `ThornWall` ×0.6. Not built from the draft: growth speed by surface (soil/rock/water; WorldRay does not return the surface material), fire/acid destroying vines, the healing-grove variant.
+- [ ] **Ember Torrent — built 12-15, untested in game** (`SurfaceRide.cpp`, built-in rune "Ember Torrent", cost ×1.4, capacity 100, rare). The base spell flies as itself (own projectile and look); where it lands on a body (VmBridge::CastSpell hook), or where it was aimed after distance ÷ 30 m/s, it splits into 4 Surface Ride fire walls fanned over 120° that share one pool (40 m × cast charge) for travel, climbs, hits and leaps. A wall leaps to reach a hostile 1.5 m+ above it. Pool spent → every wall bursts (base spell on hostiles within 2.5 m). Keys `uTorrentWalls`, `fTorrentPool`, `fTorrentSpread`, `fTorrentFlight`, `fTorrentBurst`, `fTorrentJump`. Not built from the draft: the chaotic flight and the split-on-slowdown (the shot is an engine projectile, so its speed is not ours). Untested: whether the CastSpell hook sees the projectile's hit (PrimingResidue relies on the same), the flight-time estimate.
+- [ ] **Per-mesh liquid properties** (user draft 12-15): a `liquid` block in `Segments/<nif>.flp.json` (repellent, hydrophobicity, resistance, absorption, slip, buoyancy, corrosion, drip sockets, wet-look weights) with per-instance overrides; wetness per liquid instead of one material per actor (Wetness.cpp); wetness on props and projectiles; liquid–liquid reaction table (oil + acid → smoke, corrosivity). Skip collider swaps by wetness (runtime shape rebuilds).
+- [x] **Electric: sap + bioelectric destabilize (12-17, source compiled):** Arcing Bolt now drains real character Essence from nearby hostiles on direct/arc hits and once per overload, converts 25% of the measured debit into charge, and shares per-target cooldowns across bolts. Default radius 3 m, 6 Essence per target, 12 per discharge (also capped at twice discharged Q), 2 s cooldown. Independent biological destabilization roll P = 0.05 + 0.45*clamp(Q/Qcap,0,1) uses pre-discharge charge, adds a half-strength EM wound through NonLethal, and rolls at most once per target per 3 s; robots/turrets/NonBio/insulated targets and player immune. New [ArcingBolt] bSapEssence and bNerveEffects switches, tunable caps; base arc damage remains 6. Offline Core assertions passed.
+- [ ] **Verify Arcing Bolt sap/nerve effects in game:** enable verbose logging, compare actual target Essence before and after, check nearby hostiles vs allies, multiple bolts/cooldowns, and one sap pulse per overload. Confirm insulated and biological immunity keywords, EM wound and nerve-effects toggle. Requires linked/installed MadScience.
+- [ ] **Sparkstorm cluster** (user draft 12-15): many small sparks that each harvest charge from conductors and ambient fields, chain at Q ≥ 12, overload at Qcap 40. Not built (ArcingBolt is one bolt; ElectricOrb is one capacitor).
 
 ## Blocked
 
@@ -84,3 +302,5 @@ Do not bump the template schema to v2 just to add a field. Optional v1 objects (
   - Builds on: [Biometal ships are organic modules], Astra's creature skeleton work (own bones, mount points,
     armor slots), creature_scaffold.py, CreatureMount seats.
 - **Robo-Kitten modular armor and equipment** (ChatGPT chat advice, 2026-12-10; user: add to plans; not built): pieces by body area, proposed attachment nodes, five armor families, utility modules, seven material tiers, build order. Full text and the points to check against the installed rig and the Mk marks: docs/ROBO_KITTEN.md, "Modular armor and equipment".
+
+- [x] **Installed 12-17 02:01 local:** complete MadScience build linked and staged; normal installer replaced MadScience.dll, ArcaneConduit_Brewing.esm and Brewing.json, six authored segment sidecars; appended only missing ArcingBolt/BoltStages INI settings (existing values preserved). All 10 deployed files verified against staged SHA256/bytes; Brewing plugin already enabled. Backups: Backup/install-20261217-020131 and Backup/install-20261217-020153. No game launch; all in-game checks below still pending.

@@ -1,0 +1,44 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mist/vfx_mist_towerMistTrail.particles",
+ "output": "data/hd/vfx/particles/wm/wm_blackice_vfx_mist_towermisttrail.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_blackice.png",
+   "texture": "data/hd/vfx/textures/wm/wm_blackice.texture"
+  },
+  {
+   "png": "../effect_art/wm_glitter.png",
+   "texture": "data/hd/vfx/textures/wm/wm_glitter.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_blackice.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wm/wm_blackice.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_glitter.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wm/wm_blackice.texture"
+  }
+ ]
+}

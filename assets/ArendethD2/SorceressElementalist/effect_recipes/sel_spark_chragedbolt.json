@@ -1,0 +1,61 @@
+{
+ "source": "data/hd/vfx/particles/missiles/charged_bolt/ChragedBolt.particles",
+ "output": "data/hd/vfx/particles/sel/sel_spark_chragedbolt.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_grad_stormcore.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_stormcore.texture"
+  },
+  {
+   "png": "../effect_art/sel_sparkribbon.png",
+   "texture": "data/hd/vfx/textures/sel/sel_sparkribbon.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_stormcore.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_sparkribbon.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.5,
+    0.62,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_sparkribbon.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#13",
+   "script": 0,
+   "index": 8,
+   "value": [
+    0.5,
+    0.62,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

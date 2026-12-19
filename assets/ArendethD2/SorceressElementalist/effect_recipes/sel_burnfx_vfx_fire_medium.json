@@ -1,0 +1,65 @@
+{
+ "source": "data/hd/vfx/particles/objects/vfx_only/fire_medium/vfx_fire_medium.particles",
+ "output": "data/hd/vfx/particles/sel/sel_burnfx_vfx_fire_medium.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_grad_hellfire.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_hellfire.texture"
+  },
+  {
+   "png": "../effect_art/sel_tongues.png",
+   "texture": "data/hd/vfx/textures/sel/sel_tongues.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sel/sel_tongues.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_hellfire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sel/sel_tongues.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_hellfire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_tongues.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sel/sel_tongues.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_hellfire.texture"
+  }
+ ]
+}

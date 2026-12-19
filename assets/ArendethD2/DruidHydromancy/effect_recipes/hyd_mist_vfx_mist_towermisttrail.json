@@ -1,0 +1,44 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mist/vfx_mist_towerMistTrail.particles",
+ "output": "data/hd/vfx/particles/hyd/hyd_mist_vfx_mist_towermisttrail.particles",
+ "textures": [
+  {
+   "png": "../effect_art/hyd_mist.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "png": "../effect_art/hyd_speckle.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_speckle.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_speckle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  }
+ ]
+}

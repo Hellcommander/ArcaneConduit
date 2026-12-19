@@ -1,0 +1,38 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/acd/acd_puddle_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_bubblepool.png",
+   "texture": "data/hd/vfx/textures/acd/acd_bubblepool.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/acd/acd_bubblepool.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/acd/acd_bubblepool.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.45,
+    0.95,
+    0.12,
+    1.0
+   ]
+  }
+ ]
+}

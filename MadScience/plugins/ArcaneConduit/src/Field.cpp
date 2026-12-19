@@ -1,4 +1,7 @@
 #include "Field.h"
+#include "RiftCompression.h"
+#include "Kinetics.h"
+#include "Motion.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 
@@ -52,6 +55,7 @@ namespace ARC::Field
 			std::vector<RE::TESFormID> payloads;
 			RE::NiPoint3               pos;
 			float                      radius{ 0.0f };
+			float                      compressionStart{ 0.0f };
 			float                      remaining{ 0.0f };
 			// Time since the payload last ticked. Kept per zone rather than
 			// globally so two fields placed a moment apart do not sync up.
@@ -223,9 +227,25 @@ namespace ARC::Field
 		void FlushPending()
 		{
 			const auto cap = Config::Get().FieldMaxZones();
-			for (auto& child : g_pending) {
+			if (g_pending.empty()) return;
+			// A tick can synchronously fire a hanging spell and enqueue a new zone.
+			std::vector<Zone> ready;
+			ready.swap(g_pending);
+			for (auto& child : ready) {
 				if (g_zones.size() >= cap) {
 					break;
+				}
+				if (child.compressionStart > 0.0f) {
+					if (auto* caster = RE::TESForm::LookupByID<RE::Actor>(child.caster)) {
+						auto* form = RE::TESForm::LookupByID<RE::SpellItem>(child.spell);
+						if (!form) continue;
+						if (const auto hazard = SpellForms::ProfileHazard(form)) {
+							(void)VmBridge::PlaceHazardAt(hazard, caster, child.pos);
+						}
+						child.loopSound = Audio::Play("field_loop", child.pos, true);
+						g_zones.push_back(std::move(child));
+					}
+					continue;
 				}
 				Audio::Play("field_open", child.pos, false);
 				child.loopSound = Audio::Play("field_loop", child.pos, true);
@@ -237,6 +257,30 @@ namespace ARC::Field
 				g_zones.push_back(std::move(child));
 			}
 			g_pending.clear();
+		}
+
+		void Crush(Zone& zone, RE::Actor* caster)
+		{
+			const auto start = zone.compressionStart;
+			zone.radius = RiftCompression::Radius(start, zone.remaining);
+			auto victims = Targeting::ActorsNearPoint(caster, zone.pos, zone.radius, caster);
+			std::erase_if(victims, [&](RE::Actor* actor) {
+				return !actor || actor == caster || actor->IsDead() ||
+					actor->boolFlags.all(RE::Actor::BOOL_FLAGS::kIsCommandedActor) ||
+					!(actor->IsHostileToActor(caster) || caster->IsHostileToActor(actor));
+			});
+			const float pressure = RiftCompression::Pressure(static_cast<unsigned>(victims.size()), start, zone.radius);
+			for (auto* actor : victims) {
+				auto dir = zone.pos - actor->GetPosition();
+				const float speed = RiftCompression::Pull(dir.Unitize(), zone.radius);
+				bool resisted = false;
+				if (speed > 0.0f) {
+					resisted = !Motion::Push(actor, dir * std::min(speed, Config::Get().VortexMaxImpulse()));
+					if (!resisted) Kinetics::Track(actor, caster);
+				}
+				// Divide the well's 20-point base budget over ten pulses.
+				Kinetics::ApplyDamage(actor, 2.0f * (pressure + (resisted ? 1.0f : 0.0f)));
+			}
 		}
 
 		// Applies the zone's spell and its mutation payloads to everyone caught.
@@ -434,6 +478,20 @@ namespace ARC::Field
 		return PlaceZone(a_caster, a_spell, a_point, a_projectiles, a_payloads, a_duration);
 	}
 
+	bool Compress(RE::Actor* caster, RE::SpellItem* spell, const RE::NiPoint3& point)
+	{
+		const auto& cfg = Config::Get();
+		if (!caster || !spell || g_zones.size() + g_pending.size() >= cfg.FieldMaxZones()) return false;
+		Zone zone;
+		zone.caster = caster->GetFormID();
+		zone.spell = spell->GetFormID();
+		zone.pos = point;
+		zone.radius = zone.compressionStart = PlanetContext::Radius(cfg.FieldRadius());
+		zone.life0 = zone.remaining = RiftCompression::duration;
+		g_pending.push_back(std::move(zone));
+		return true;
+	}
+
 	void Update(float a_seconds)
 	{
 		if (a_seconds <= 0.0f) {
@@ -452,6 +510,19 @@ namespace ARC::Field
 			auto& zone = *it;
 
 			zone.remaining -= a_seconds;
+			if (zone.compressionStart > 0.0f) {
+				auto* caster = RE::TESForm::LookupByID<RE::Actor>(zone.caster);
+				zone.sinceTick += a_seconds;
+				if (caster && zone.sinceTick + 0.00001f >= RiftCompression::interval) {
+					zone.sinceTick = std::fmod(zone.sinceTick + 0.00001f, RiftCompression::interval);
+					if (!GravityMatrix::Nullifying(zone.pos)) Crush(zone, caster);
+				}
+				if (!caster || zone.remaining <= 0.0f) {
+					Audio::Release(zone.loopSound);
+					it = g_zones.erase(it);
+				} else ++it;
+				continue;
+			}
 			if (zone.remaining <= 0.0f) {
 				auto* caster = zone.caster ? RE::TESForm::LookupByID<RE::Actor>(zone.caster) : nullptr;
 				EnqueueHydraZones(zone, caster);

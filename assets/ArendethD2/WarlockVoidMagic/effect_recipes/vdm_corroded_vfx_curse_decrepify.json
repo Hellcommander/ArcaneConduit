@@ -1,0 +1,184 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/cursedecrepify/vfx_curse_decrepify.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_corroded_vfx_curse_decrepify.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_pits.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "png": "../effect_art/vdm_spores.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.62,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_spores.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/vdm/vdm_pits.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.45,
+    0.95,
+    0.35,
+    1.0
+   ]
+  }
+ ]
+}

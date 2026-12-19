@@ -77,5 +77,6 @@ namespace ARC::Saw
 		std::uint32_t       a_skipVolley = 0);
 
 	void Collapse();
+	void InitMarkers();
 	void Clear();
 }

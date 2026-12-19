@@ -1,0 +1,125 @@
+{
+ "source": "data/hd/vfx/particles/missiles/frost_nova/fx_ice_frost_nova.particles",
+ "output": "data/hd/vfx/particles/cm/cm_voidburst_fx_ice_frost_nova.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_grad_void.png",
+   "texture": "data/hd/vfx/textures/cm/cm_grad_void.texture"
+  },
+  {
+   "png": "../effect_art/cm_voidcloud.png",
+   "texture": "data/hd/vfx/textures/cm/cm_voidcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/cm/cm_voidcloud.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_void.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 3,
+   "index": 12,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/cm/cm_voidcloud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 17,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 1,
+   "index": 9,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 2,
+   "index": 9,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 3,
+   "index": 9,
+   "value": [
+    0.5,
+    0.45,
+    1.0
+   ]
+  }
+ ]
+}

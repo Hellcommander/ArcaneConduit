@@ -2,6 +2,7 @@
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "RiftAccretion.h"
+#include "RiftDetonation.h"
 #include "Muzzle.h"
 
 #include "Anchorage.h"
@@ -61,6 +62,8 @@ namespace ARC::DimRift
 		struct Mouth
 		{
 			bool intake{};
+			float lifetime{};
+			float age{};
 			bool outlet{};
 			RiftAccretion accretion{};
 			RE::TESFormID              caster{ 0 };
@@ -175,7 +178,7 @@ namespace ARC::DimRift
 			Mouth* best = nullptr;
 			float  bestD = 1.0e12f;
 			for (auto& m : g_mouths) {
-				if (!Inside(m, a_pos)) {
+				if (m.outlet || !Inside(m, a_pos)) {
 					continue;
 				}
 				const float d = m.pos.GetDistance(a_pos);
@@ -506,6 +509,7 @@ namespace ARC::DimRift
 				a_m.bandwidthLeft + (cfg.DimRiftBandwidth() * a_seconds));
 			a_m.sinceTick += a_seconds;
 			a_m.remaining -= a_seconds;
+			a_m.age += a_seconds;
 			auto* partner = (a_m.mode == Mode::kLinked) ? PairOf(a_m) : nullptr;
 			if (a_m.intake && partner) {
 				a_m.accretion.Tick(a_seconds);
@@ -806,6 +810,7 @@ namespace ARC::DimRift
 			m.radius = cfg.DimRiftRadius() * SpellForms::TuningFor(a_spell, 'Z').extent;
 			m.depth = cfg.DimRiftDepth();
 			m.remaining = duration;
+			m.lifetime = duration;
 			m.bandwidthLeft = cfg.DimRiftBandwidth();
 			m.gravity = cfg.DimRiftGravityScale();
 			m.timeScale = cfg.DimRiftTimeScale();
@@ -826,7 +831,9 @@ namespace ARC::DimRift
 		}
 
 		if (const auto hazard = HazardFor(a_spell)) {
-			if (auto* target = Targeting::CombatTarget(a_caster)) {
+			if (accrete) {
+				(void)VmBridge::PlaceHazardAt(hazard, a_caster, origin);
+			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				(void)VmBridge::PlaceHazard(hazard, target);
 			} else {
 				(void)VmBridge::PlaceHazardAt(hazard, a_caster, g_mouths.empty() ? a_caster->GetPosition() : g_mouths.back().pos);
@@ -844,6 +851,60 @@ namespace ARC::DimRift
 				a_spell->GetFullName(),
 				static_cast<int>(mode),
 				duration);
+		}
+		return true;
+	}
+
+	bool IntakeContact(RE::Actor* caster, const RE::NiPoint3& from, const RE::NiPoint3& to, RE::NiPoint3& contact)
+	{
+		if (!caster) return false;
+		for (const auto& m : g_mouths) {
+			if (!RiftDetonation::Owned(m.caster, caster->GetFormID(), m.intake, m.remaining) || !m.pair) continue;
+			const auto axial = [&](const RE::NiPoint3& point) {
+				auto d = point - m.pos;
+				return d.x * m.axis.x + d.y * m.axis.y + d.z * m.axis.z;
+			};
+			const float t = RiftDetonation::PlaneFraction(axial(from), axial(to));
+			if (!Inside(m, to) && (t < 0 || !Inside(m, from + (to - from) * t))) return false;
+			contact = m.pos;
+			return true;
+		}
+		return false;
+	}
+
+	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike)
+	{
+		if (!caster || !Config::Get().DimRiftEnabled()) return false;
+		const auto owner = caster->GetFormID();
+		const auto it = std::find_if(g_mouths.begin(), g_mouths.end(), [&](const Mouth& m) {
+			return RiftDetonation::Owned(m.caster, owner, m.intake, m.remaining) && m.pair != 0;
+		});
+		if (it == g_mouths.end()) {
+			auto* form = SFCF::Forms::ByEditorID<RE::SpellItem>("Arc_Spell_DimensionalRift");
+			return form && Fire(caster, form, 2, nullptr, "Dimensional Rift +Singularity Chain", &strike);
+		}
+
+		// Consume exactly one owned pair. Neither the outlet nor other rifts
+		// get a second explosion through the normal expiration path.
+		const auto pair = it->pair;
+		const auto center = it->pos;
+		const float radius = it->radius;
+		const auto material = it->charge.material;
+		const float power = RiftDetonation::Power(it->age, it->lifetime);
+		std::erase_if(g_mouths, [&](Mouth& m) {
+			if (m.caster != owner || m.pair != pair) return false;
+			Audio::Release(m.loopSound);
+			return true;
+		});
+		Remember(center);
+		VisualFx::OverlayBurst(center, material, 0.8f + power);
+		Audio::Play("d2_vdm_void_collapse", center, false);
+		// One Vacuum Collapse magnitude budget per hostile at the intake.
+		for (auto* victim : Targeting::ActorsNearPoint(caster, center, radius, caster)) {
+			if (!victim || victim == caster || victim->IsDead() ||
+			    victim->boolFlags.all(RE::Actor::BOOL_FLAGS::kIsCommandedActor) ||
+			    !(caster->IsHostileToActor(victim) || victim->IsHostileToActor(caster))) continue;
+			Kinetics::ApplyDamage(victim, std::min(28.0f * power, Config::Get().DimRiftMaxDamage()));
 		}
 		return true;
 	}

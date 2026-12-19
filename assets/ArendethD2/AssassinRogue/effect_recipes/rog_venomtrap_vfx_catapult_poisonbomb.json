@@ -1,0 +1,38 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_catapultpoisonbomb/vfx_catapult_poisonBomb.particles",
+ "output": "data/hd/vfx/particles/rog/rog_venomtrap_vfx_catapult_poisonbomb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_venom.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.4,
+    0.95,
+    0.25,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  }
+ ]
+}

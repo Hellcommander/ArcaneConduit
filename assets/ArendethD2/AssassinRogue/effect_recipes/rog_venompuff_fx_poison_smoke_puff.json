@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_smoke_puff/fx_poison_smoke_puff.particles",
+ "output": "data/hd/vfx/particles/rog/rog_venompuff_fx_poison_smoke_puff.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_venom.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_venom.texture"
+  }
+ ]
+}

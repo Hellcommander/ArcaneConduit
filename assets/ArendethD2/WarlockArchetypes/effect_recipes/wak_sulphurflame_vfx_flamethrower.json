@@ -1,0 +1,37 @@
+{
+ "source": "data/hd/vfx/particles/missiles/flamethrower/vfx_flamethrower.particles",
+ "output": "data/hd/vfx/particles/wak/wak_sulphurflame_vfx_flamethrower.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_fire.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "png": "../effect_art/wak_grad_sulphur.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_sulphur.texture"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ground_fire_big/vfx_ground_fire_big.particles",
+ "output": "data/hd/vfx/particles/pdo/pdo_valorfire_vfx_ground_fire_big.particles",
+ "textures": [
+  {
+   "png": "../effect_art/pdo_grad_flamegold.png",
+   "texture": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 6,
+   "value": [
+    1.0,
+    0.8,
+    0.35,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  }
+ ]
+}

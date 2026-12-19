@@ -1,0 +1,882 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_break_small/fx_ice_break_sml.particles",
+ "output": "data/hd/vfx/particles/asm/asm_strike_fx_ice_break_sml.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_grad_frost.png",
+   "texture": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/asm/asm_grad_frost.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 3,
+   "index": 7,
+   "value": [
+    0.92,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#13",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#15",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#16",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#17",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#18",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#21",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#22",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#23",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#24",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#25",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#26",
+   "script": 0,
+   "index": 10,
+   "value": [
+    0.59,
+    0.88,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#31",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#31",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#31",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#31",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#39",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#39",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#39",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#39",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#40",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#40",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#40",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#40",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#41",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#41",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#41",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#41",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/asm/asm_chip_b_orm.texture"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_thunderhead",
+  "name": "Thunderhead",
+  "description": "Call down an electrical storm.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidPoisonDisaster"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_thunderhead",
+          "recipe": [
+            "Thunderhead",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  16,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "Storm",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

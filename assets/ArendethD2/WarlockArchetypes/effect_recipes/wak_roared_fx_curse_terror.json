@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/curseterror/fx_curse_terror.particles",
+ "output": "data/hd/vfx/particles/wak/wak_roared_fx_curse_terror.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_soot.png",
+   "texture": "data/hd/vfx/textures/wak/wak_soot.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_soot.texture"
+  }
+ ]
+}

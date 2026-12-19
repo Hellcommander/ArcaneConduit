@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/smithholeneutral/vfx_smithholeneutral.particles",
+ "output": "data/hd/vfx/particles/wak/wak_hellgate_vfx_smithholeneutral.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_hellgate.model"
+  }
+ ]
+}

@@ -1,9 +1,13 @@
 #include "DualWield.h"
+#include "../../ArcaneConduit/src/Parts.h"
 #include "../../CombatShields/Field.h"
 #include "../../CombatShields/Bash.h"
-namespace DW::Akimbo { CombatShields::Bash::Pose ShieldPose(); CombatShields::Bash::V TargetChest(RE::Actor*); void ShieldPulse(const float (&)[4]); }
+#include "../../CombatShields/Rush.h"
+namespace DW::Native { bool LeftSlot(RE::TESObjectWEAP*); }
+namespace DW::Akimbo { void PlateRequest(bool,bool,bool); void PlateBash(); CombatShields::Bash::Pose ShieldPose(); CombatShields::Bash::V TargetChest(RE::Actor*); void ShieldPulse(const float (&)[4]); }
 #include "WeaponRunes.h"
 #include "WorldRay.h"
+#include "VmBridge.h"
 #include "RE/N/NiNode.h"
 #include "RE/E/ExtraDataList.h"
 namespace EI::Hook { bool InstallShield(); }
@@ -30,6 +34,7 @@ namespace EI::Hook { bool InstallShield(); }
 #include "RE/P/PlayerCamera.h"
 #include "RE/P/PlayerCharacter.h"
 #include "../../CombatShields/Gate.h"
+#include <SFSE/InputMap.h>
 #include "../../FriendlyFire/src/Game.h"
 #include "RE/T/TESForm.h"
 #include "RE/T/TESObjectWEAP.h"
@@ -57,8 +62,10 @@ namespace DW
 	{
 		using Clock = std::chrono::steady_clock;
 		CombatShields::Field g_field;
+        CombatShields::Rush g_rush;
 		CombatShields::InventorySlots g_shieldSlots;
 		RE::TESFormID g_bashWeapon{};
+		std::string g_bashItem;
 		CombatShields::Bash::Pose g_previousPlate{};
 
 		constexpr auto kNatives = "sfcf_dualwield";
@@ -309,6 +316,7 @@ namespace DW
 		enum class Family
 		{
 			kNone,
+			kShield,
 			kMelee,
 			kPistol
 		};
@@ -318,6 +326,7 @@ namespace DW
 			if (!a_weap) {
 				return Family::kNone;
 			}
+			if (IsShield(a_weap)) return Family::kShield;
 			if (a_weap->HasKeywordString("WeaponTypeMelee1H")) {
 				return Family::kMelee;
 			}
@@ -387,6 +396,7 @@ namespace DW
 		struct Hands
 		{
 			std::string shieldKey;
+			CombatShields::Modules shieldMods{};
 			RE::TESObjectWEAP* main{ nullptr };     // the weapon in the right hand (or the only one)
 			RE::TESObjectWEAP* left{ nullptr };     // the weapon the engine holds in the left hand
 			RE::TESObjectWEAP* offhand{ nullptr };  // the chosen one, when carried
@@ -405,15 +415,23 @@ namespace DW
 				if (!weap) {
 					return RE::BSContainer::ForEachResult::kContinue;
 				}
-				if (a_item.IsEquipped()) {
-					(Native::HandOf(a_item.flags.underlying()) == 1 ? h.left : h.main) = weap;
+				// Flag 1 selects the record's own slot. A LeftHand shield and a
+                // RightHand weapon can both have this flag in the same frame.
+                const bool equipped=a_item.IsEquipped();
+                const int hand=equipped ? Native::HandOf(a_item.flags.underlying()) : -1;
+                const bool left=IsShield(weap) && equipped && Native::LeftSlot(weap) ? hand==0 : hand==1;
+                if (equipped) {
+                    (left ? h.left : h.main) = weap;
 				}
 				if (weap == a_offhand) {
 					for (const auto& stack : a_item.stacks) {
-						if (a_item.IsEquipped() && Native::HandOf(a_item.flags.underlying())==1 &&
+						if (equipped && left &&
 							h.shieldKey.empty() && IsShield(weap)) {
 							// ExtraUniqueID equality compares these two payload fields on 1.16.244.
 							if (stack.extra && FFR::Game::Base()) {
+								ARC::Parts::ForEachAttachment(stack.extra.get(),&h.shieldMods,[](void* result,const char* edid) {
+									static_cast<CombatShields::Modules*>(result)->apply(edid);
+								});
 								auto* id=stack.extra->GetByType(RE::ExtraDataType::kUniqueID);
 								if (id) {
 									auto* bytes=reinterpret_cast<const unsigned char*>(id);
@@ -577,10 +595,19 @@ namespace DW
 			{
 				std::scoped_lock lock(g_lock);
 				const auto hands = ReadHands(a_player, WeaponOfKey(g_offhandKey));
-				family = IsShield(hands.offhand) ? Family::kNone : FamilyOf(hands.main);
+				family = IsShield(hands.offhand) ? Family::kShield : FamilyOf(hands.main);
 				g_previousPlate = {};
+				g_bashItem = hands.shieldKey;
 				g_bashWeapon = IsShield(hands.offhand) ? hands.offhand->GetFormID() : 0;
 			}
+            if (g_bashWeapon) {
+                if (!g_leftReal || !Akimbo::ShieldPose().valid()) return false;
+                Akimbo::PlateBash();
+                g_lastSwing=now;
+                g_hitPending=true;
+                g_hitAt=now+std::chrono::milliseconds(217);
+                return true;
+            }
 			if (family == Family::kPistol) {
 				if (!g_leftReal || !Native::FireHookInstalled()) {
 					REX::INFO("[DualWield] no off-hand shot: the left pistol is not in the left hand (or the fire hook is missing).");
@@ -605,7 +632,7 @@ namespace DW
 				REX::INFO("[DualWield] shot (mirrored right-hand fire, {} person).", FirstPerson() ? "1st" : "3rd");
 				return true;
 			}
-			if (family != Family::kNone && MirroredSwing(a_player, now, family)) {
+			if (family == Family::kMelee && MirroredSwing(a_player, now, family)) {
 				g_lastSwing = now;
 				if (g_leftReal && Native::HitHookInstalled()) {
 					// The mirrored clip's own HitFrame becomes the left hand's engine hit.
@@ -682,21 +709,10 @@ namespace DW
 			return best;
 		}
 
-		// Sample the physical plate through the contact interval, never the energy FX.
-		void SweepBash(RE::Actor* player, const Hands& hands, bool ready)
-		{
-			using namespace CombatShields::Bash;
-			const auto now=Clock::now();
-			if (!ready || !player || player->IsDead() || !hands.offhand || hands.left!=hands.offhand ||
-				hands.left->GetFormID()!=g_bashWeapon || now>g_hitAt+std::chrono::milliseconds(100) ||
-				(*reinterpret_cast<const std::uint8_t*>(reinterpret_cast<const std::byte*>(player)+0xFC)&7)<3) {
-				g_hitPending=false;
-				return;
-			}
-			if (now+std::chrono::milliseconds(95)<g_hitAt) return;
-			const Pose current=Akimbo::ShieldPose();
-			const Pose prior=std::exchange(g_previousPlate,current);
-			if (!current.valid()) return;
+        RE::Actor* PlateTarget(RE::Actor* player,const CombatShields::Bash::Pose& prior,
+                               const CombatShields::Bash::Pose& current,bool rush)
+        {
+            using namespace CombatShields::Bash;
 			const auto feet=player->GetPosition();
 			const float yaw=player->GetAngleZ();
 			RE::Actor* victim=nullptr;
@@ -707,7 +723,8 @@ namespace DW
 				const auto p=actor->GetPosition();
 				const float dist=p.GetDistance(feet);
 				if (!(dist<=std::min(2.5f,g_cfg.reach) && (p.x-feet.x)*std::sin(yaw)+(p.y-feet.y)*std::cos(yaw)>0)) return;
-				const V chest=Akimbo::TargetChest(actor);
+				if (rush && (actor->boolBits.all(RE::Actor::BOOL_BITS::kPlayerTeammate) || !FFR::Game::IsHostile(actor,player))) return;
+                const V chest=Akimbo::TargetChest(actor);
 				const V base{p.x,p.y,p.z};
 				// Overlapping torso samples plus a smaller head sphere. Keep the
 				// target approximation independent of the moving shield geometry.
@@ -720,12 +737,139 @@ namespace DW
 					victim=actor; earliest=hit; nearest=dist;
 				}
 			});
-			if (!victim) return;
+            return victim;
+        }
+
+        constexpr std::uint32_t chargeButton=SFSE::InputMap::kMacro_MouseButtonOffset+4;
+        struct Charge {
+            bool down{},pending{},moving{},masked{};
+            Clock::time_point until{},ready{};
+            std::string item;
+            RE::NiPoint3 origin{};
+        } charge;
+
+        bool ChargeKey(RE::Actor* player,const Hands& hands,bool active)
+        {
+            const auto now=Clock::now();
+            const bool alt=ARC::Input::Held(0x38) || ARC::Input::Held(0xB8);
+            const bool held=ARC::Input::Held(chargeButton);
+            const bool tap=chargeButton!=g_cfg.attackKey && ARC::Input::ConsumeTap(chargeButton,1.f);
+            const bool pressed=!charge.down && (held || tap);
+            charge.down=held;
+            const bool mask=active && (alt || (held && charge.masked));
+            if(mask!=charge.masked && chargeButton!=g_cfg.attackKey){
+                ARC::Input::Steal(chargeButton,mask);
+                charge.masked=mask;
+            }
+            if(!active || g_field.lockout>0 || g_field.recharge>0 || g_hitPending ||
+               hands.shieldKey.empty() || charge.item!=hands.shieldKey || now>=charge.until){
+                if(charge.moving && player){
+                    const float traveled=player->GetPosition().GetDistance(charge.origin);
+                    if(!active || now<charge.until)(void)ARC::VmBridge::StopDash(player);
+                    REX::INFO("[DualWield] charge finished, traveled {:.2f} m",traveled);
+                }
+                charge.pending=charge.moving=false;
+            }
+            if(active && alt && pressed && !hands.shieldKey.empty() && !g_hitPending &&
+               now>=charge.ready && g_field.lockout<=0 && g_field.recharge<=0 && Akimbo::ShieldPose().valid()){
+                charge.item=hands.shieldKey;
+                charge.until=now+std::chrono::milliseconds(950);
+                charge.ready=now+std::chrono::milliseconds(1800);
+                charge.pending=true;
+                REX::INFO("[DualWield] Alt+Mouse 5 charge requested");
+            }
+            if(charge.pending && g_field.braced && player){
+                charge.pending=false;
+                const auto pos=player->GetPosition();
+                const auto yaw=player->GetAngleZ();
+                const RE::NiPoint3 forward{std::sin(yaw),std::cos(yaw),0};
+                const RE::NiPoint3 side{forward.y,-forward.x,0};
+                float distance=3.6f;
+                if(!ARC::WorldRay::Ready())(void)ARC::WorldRay::Init();
+                for(float offset:{-.22f,0.f,.22f})for(float height:{.32f,1.f,1.65f}){
+                    auto start=pos+side*offset;
+                    start.z+=height;
+                    const auto hit=ARC::WorldRay::CastFor(player,start,start+forward*4.2f);
+                    if(hit.hit)distance=std::min(distance,hit.distance-.55f);
+                }
+                if(ARC::WorldRay::Ready() && distance>.35f){
+                    charge.origin=pos;
+                    charge.moving=ARC::VmBridge::DashCaster(player,pos+forward*distance,7.5f);
+                    charge.until=now+std::chrono::milliseconds(180+int(distance*1000/7.5f));
+                    if(charge.moving)g_field.addHeat(10.f);
+                }
+                REX::INFO("[DualWield] charge launched={} clearance={:.2f} m",charge.moving,distance);
+            }
+            return charge.pending || charge.moving;
+        }
+
+        void TickRush(RE::Actor* player,const Hands& hands,bool guarding)
+        {
+            using namespace CombatShields;
+            static auto last=Clock::now();
+            const auto now=Clock::now();
+            const float dt=std::chrono::duration<float>(now-last).count();
+            last=now;
+            if (!guarding || !player || !hands.left || g_field.lockout>0 ||
+                g_field.recharge>0 || !FFR::Game::Base()) {
+                g_rush.step(dt,false,false,{}, {}, {}, {});
+                return;
+            }
+            const auto pose=Akimbo::ShieldPose();
+            const auto feet=player->GetPosition();
+            const auto yaw=player->GetAngleZ();
+            const bool sprint=charge.moving || ARC::Input::Held(0x2A) || ARC::Input::Held(SFSE::InputMap::kGamepadButtonOffset_LEFT_THUMB);
+            const auto t=g_rush.step(dt,true,sprint,hands.shieldKey,{feet.x,feet.y,feet.z},
+                                     {std::sin(yaw),std::cos(yaw),0},pose);
+            if (!(t.seconds>0) || !g_field.braced) return;
+            auto* victim=PlateTarget(player,t.previous,pose,true);
+            if (!victim) return;
+            const float base=std::max(g_cfg.minDamage,BaseDamage(hands.left)*g_cfg.damageMult)*hands.shieldMods.bash;
+            const float damage=Rush::damage(base,t);
+            const bool shove=g_rush.pushDelay<=0;
+            // The existing damage-only action rechecks hostility and WeaponLeft line of sight.
+            const bool sent=shove ?
+                DispatchScript("MS_CS770A_Actions","Bash",player,victim,damage,false,std::clamp(t.speed*.55f,2.f,5.f)) :
+                DispatchScript("MS_CS770A_Actions","Resonance",player,victim,damage,0.f);
+            if (sent) {
+                g_field.addHeat(22.f*t.seconds);
+                if (shove) {
+                    g_rush.pushDelay=.45f;
+                    Akimbo::PlateRequest(true,true,true);
+                    REX::INFO("[DualWield] shield charge contact {:08X}, {:.2f} m/s",victim->GetFormID(),t.speed);
+                }
+            }
+        }
+
+		// Sample the physical plate through the contact interval, never the energy FX.
+		void SweepBash(RE::Actor* player, const Hands& hands, bool ready)
+		{
+			using namespace CombatShields::Bash;
+			const auto now=Clock::now();
+			if (!ready || !player || player->IsDead() || !hands.offhand || hands.left!=hands.offhand ||
+				hands.shieldKey!=g_bashItem || hands.left->GetFormID()!=g_bashWeapon || now>g_hitAt+std::chrono::milliseconds(100) ||
+				(*reinterpret_cast<const std::uint8_t*>(reinterpret_cast<const std::byte*>(player)+0xFC)&7)<3) {
+				g_hitPending=false;
+				return;
+			}
+			if (now+std::chrono::milliseconds(95)<g_hitAt) return;
+			const Pose current=Akimbo::ShieldPose();
+			const Pose prior=std::exchange(g_previousPlate,current);
+			if (!current.valid()) return;
+            auto* victim=PlateTarget(player,prior,current,false);
+            if (!victim) return;
+            const float nearest=victim->GetPosition().GetDistance(player->GetPosition());
 			g_hitPending=false;
-			const float power=g_field.charge;
-			const float damage=std::max(g_cfg.minDamage,BaseDamage(hands.offhand)*g_cfg.damageMult)+power;
-			if (DispatchScript("MS_CS770A_Actions","Bash",player,victim,damage,g_cfg.assaultAlarm,2.f+power*.05f)) {
-				g_field.charge=0;
+			const float power=CombatShields::guard.chargeOf(hands.shieldKey);
+			const float damage=std::max(g_cfg.minDamage,BaseDamage(hands.offhand)*g_cfg.damageMult)*hands.shieldMods.bash+power;
+			const int spell=hands.shieldMods.reactiveSpell;
+			const float force=2.f+power*.05f;
+			const bool reactive=spell && power>=12.f;
+			const bool sent=reactive ?
+				DispatchScript("MS_CS770A_Reactive","Bash",player,victim,damage,g_cfg.assaultAlarm,force,spell) :
+				DispatchScript("MS_CS770A_Actions","Bash",player,victim,damage,g_cfg.assaultAlarm,force);
+			if (sent) {
+				CombatShields::guard.spendCharge(hands.shieldKey,power);
 				REX::INFO("[DualWield] shield contact {:08X}, {:.2f} m, {:.1f} damage requested.",victim->GetFormID(),nearest,damage);
 			}
 		}
@@ -785,7 +929,12 @@ namespace DW
 				}
 				g_selfEquip.erase(self);
 			}
-			const bool left = g_cfg.enabled && ARC::Input::Held(g_cfg.leftKey) && HasAny(weap, g_cfg.offhandKeywords);
+			if (g_cfg.enabled && IsShield(weap)) {
+                // LeftHand EQUP is authoritative, including equip notifications during a raise.
+                (void)SetOffhand(KeyOf(weap));
+                return;
+            }
+            const bool left = g_cfg.enabled && ARC::Input::Held(g_cfg.leftKey) && (IsShield(weap) || HasAny(weap, g_cfg.offhandKeywords));
 			if (!left) {
 				g_rightHand = a_id;
 				return;
@@ -894,8 +1043,9 @@ namespace DW
 			                  HasAny(a_hands.main, g_cfg.mainKeywords);
 			const auto until = Clock::now() + std::chrono::seconds(2);
 			if (!want) {
-				if (a_hands.left) {
-					g_selfEquip[a_hands.left->GetFormID()] = until;
+				if (g_cfg.enabled && a_weaponMode && !a_hands.main && g_leftReal && IsShield(a_hands.left)) return;
+                if (a_hands.left) {
+                    g_selfEquip[a_hands.left->GetFormID()] = until;
 					(void)Native::Unequip(a_player, a_hands.left, true);
 					REX::INFO("[DualWield] left hand emptied ({}).", Name(a_hands.left));
 				}
@@ -1059,14 +1209,16 @@ namespace DW
 			}
 		} g_shieldSink;
 
-		void Discharge(RE::Actor* player)
+		void Discharge(RE::Actor* player,const std::string& key)
 		{
 			if (!player || !FFR::Game::Base()) return;
+			g_field.charge=CombatShields::guard.chargeOf(key);
 			const float power = g_field.discharge();
 			if (power <= 0) {
 				Notify(g_field.lockout > 0 ? "Shield cooling" : "Shield needs 12 charge");
 				return;
 			}
+			CombatShields::guard.spendCharge(key,power);
 			CombatShields::guard.publish({});
 			const auto origin = player->GetPosition();
 			const float yaw = player->GetAngleZ();
@@ -1078,7 +1230,7 @@ namespace DW
 				const float x = p.x-origin.x, y = p.y-origin.y, z = p.z-origin.z;
 				const float distance = std::sqrt(x*x+y*y+z*z);
 				const float facing = (x*std::sin(yaw)+y*std::cos(yaw))/std::max(distance,.01f);
-				const float damage = CombatShields::Field::pulseDamage(power,distance,facing);
+				const float damage = g_field.mods.pulse*CombatShields::Field::pulseDamage(power,distance,facing);
 				if (damage <= 0 || !FFR::Game::IsHostile(target,player)) return;
 				if (DispatchScript("MS_CS770A_Actions","Resonance",player,target,damage,distance/20.f)) ++sent;
 			});
@@ -1103,42 +1255,48 @@ namespace DW
 			return std::isfinite(out.norm2());
 		}
 
-		void UpdateField(bool active, bool held, bool release,const std::string& key,bool paused)
+		void UpdateField(bool active, bool held, bool release,const std::string& key,bool paused,const CombatShields::Modules& mods)
 		{
 			static auto last = Clock::now();
 			const auto now = Clock::now();
 			const float dt = std::chrono::duration<float>(now-last).count();
 			last = now;
-			const int previous = g_guard.exchange(active ? (held ? 2 : 1) : 0);
+			static CombatShields::RaiseMotion motion;
+            auto* player=active ? RE::PlayerCharacter::GetSingleton() : nullptr;
+            const auto pose=player ? Akimbo::ShieldPose() : CombatShields::Bash::Pose{};
+            const auto chest=player ? Akimbo::TargetChest(player) : CombatShields::Bash::V{};
+            const bool raised=motion.update(key,active && held,pose,chest);
+            const int previous = g_guard.exchange(active && pose.valid() ? (raised ? 2 : 1) : 0);
 			const float damage = g_impact.exchange(0.f);
 			const bool visible = g_field.age < .53f;
-			g_field.advance(dt,active && held);
-			if (!paused) CombatShields::guard.recover(dt);
+			g_field.mods=mods;
+			g_field.advance(dt,raised);
+			if (!paused) CombatShields::guard.recover(dt,key,mods.reserveRate);
 			std::optional<float> recovered;
 			float remaining{};
-			bool returned=false;
-			const auto blocked = CombatShields::guard.consume(&recovered,&remaining,&returned);
+			bool returned=false,melee=false;
+			const auto blocked = CombatShields::guard.consume(&recovered,&remaining,&returned,&melee);
+            Akimbo::PlateRequest(active,held,CombatShields::spent(blocked) || damage>0);
 			if (active && previous && CombatShields::spent(blocked)) {
-				g_field.block(blocked,recovered);
+				g_field.blockEffects(blocked,melee);
+				g_field.charge=CombatShields::guard.chargeOf(key);
 				if (returned) Notify(std::format("Redirect | {:.0f}/100 energy | {:.1f}/60 charge",remaining,g_field.charge));
 				else Notify(std::format("{} | {:.1f}/60 charge", blocked == CombatShields::Mode::spentParry ?
 					"Parry" : "Shield",g_field.charge));
 			}
-			if (!active) g_field.charge = 0.f;
 			if (active && previous && damage > 0) g_field.impact(1.f,damage);
-			if (active && held && release) Discharge(RE::PlayerCharacter::GetSingleton());
+			if (raised && release) Discharge(player,key);
 			if (active) {
-				auto* player=RE::PlayerCharacter::GetSingleton();
-				const auto pose=Akimbo::ShieldPose();
 				if (player && pose.valid()) {
-					CombatShields::GuardFrame frame{pose,Akimbo::TargetChest(player),
+					CombatShields::GuardFrame frame{pose,chest,
 						g_field.defensiveMode(true),g_field.lockout<=0,g_field.braced};
+					frame.item=key;
+					frame.mods=mods;
 					if (frame.mode==CombatShields::Mode::parry) {
-						frame.item=key;
 						frame.parryLeft=g_field.parry;
 						frame.aimed=SightPoint(player,frame.chest,frame.marker);
 					}
-					CombatShields::guard.publish(std::move(frame));
+					CombatShields::guard.publish(std::move(frame),now);
 				} else {
 					CombatShields::guard.reset();
 				}
@@ -1152,7 +1310,18 @@ namespace DW
 			}
 		}
 
-		void Tick()
+		constexpr std::uint32_t blockButtons[]{SFSE::InputMap::kMacro_MouseButtonOffset+1, SFSE::InputMap::kGamepadButtonOffset_LT};
+        bool shieldOwnsBlock{};
+        void RouteMeleeBlock(bool on)
+        {
+            if (on==shieldOwnsBlock) return;
+            for (auto code : blockButtons)
+                if (code!=g_cfg.attackKey) ARC::Input::Defer(code,on);
+            shieldOwnsBlock=on;
+            REX::INFO("[DualWield] melee block routed to {}",on ? "left shield" : "game");
+        }
+
+        void Tick()
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
 			Hands hands;
@@ -1164,7 +1333,7 @@ namespace DW
 				weaponMode = g_weaponMode;
 			}
 
-			if (!g_rightHand && hands.main) {
+			if (!g_rightHand && hands.main && !IsShield(hands.main)) {
 				g_rightHand = hands.main->GetFormID();
 			}
 			Ensure(player, hands, weaponMode);
@@ -1283,14 +1452,27 @@ namespace DW
 			const bool drawn = shield && g_leftReal && player && !player->IsDead() &&
 				(*(reinterpret_cast<const std::uint8_t*>(player) + 0xFC) & 7) >= 3;
 			const bool paused=!player || MenuOpen();
-			UpdateField(drawn && !switching && !paused, attackHeld && !altHeld && !g_hitPending, discharge,hands.shieldKey,paused);
+			const bool active=drawn && !switching && !paused && hands.left==hands.offhand;
+            // Keep sights available with firearms. A missing plate must never swallow vanilla block.
+            RouteMeleeBlock(active && FamilyOf(hands.main)==Family::kMelee && Akimbo::ShieldPose().valid());
+            const bool blocking=shieldOwnsBlock && (ARC::Input::Held(blockButtons[0]) || ARC::Input::Held(blockButtons[1]));
+            static bool lastBlock{};
+            if (lastBlock!=blocking) {
+                lastBlock=blocking;
+                REX::INFO("[DualWield] shield block={} left={} right={} plate={}", blocking, hands.left ? Name(hands.left) : "", hands.main ? Name(hands.main) : "", active && Akimbo::ShieldPose().valid());
+            }
+            const bool charging=ChargeKey(player,hands,active && !discharge);
+            const bool guarding=(charging || blocking || (attackHeld && !altHeld)) && !g_hitPending;
+            UpdateField(active,guarding,discharge,hands.shieldKey,paused,hands.shieldMods);
+            TickRush(player,hands,active && guarding && !discharge);
 			if (shield) {
 				const auto now = Clock::now();
 				if (attackHeld && !g_attackDown) {
 					g_press = now;
 					g_attackSwung = false;
 				}
-				if (discharge && attackHeld) g_attackSwung = true;
+				if ((charging && g_cfg.attackKey==chargeButton) || (discharge && attackHeld) || (shieldOwnsBlock &&
+                    (g_cfg.attackKey==blockButtons[0] || g_cfg.attackKey==blockButtons[1]))) g_attackSwung = true;
 				if (!attackHeld) {
 					const bool tap = ARC::Input::ConsumeTap(g_cfg.attackKey, .18f);
 					if (!switching && !g_attackSwung && (g_attackDown ? now-g_press < std::chrono::milliseconds(180) : tap))
@@ -1324,6 +1506,15 @@ namespace DW
 
 		void RegisterSave()
 		{
+			SFCF::SaveSidecar::Register("CS770A_Charge",
+				[]() -> nlohmann::json { return CombatShields::guard.chargeSnapshot(); },
+				[](const nlohmann::json* data) {
+					CombatShields::Guard::Reserves saved;
+					if (data && data->is_object())
+						for (const auto& [key,value]:data->items())
+							if (value.is_number()) saved.emplace(key,value.get<float>());
+					CombatShields::guard.loadCharge(saved);
+				});
 			SFCF::SaveSidecar::Register("CS770A_Reserve",
 				[]() -> nlohmann::json { return CombatShields::guard.snapshot(); },
 				[](const nlohmann::json* data) {
@@ -1354,9 +1545,13 @@ namespace DW
 					CombatShields::guard.reset();
 					g_attackDown = g_attackSwung = false;
 					g_bashWeapon = 0;
+					g_bashItem.clear();
 					g_field = {};
 					g_shieldSlots = {};
+                    g_rush = {};
 					g_guard.store(0);
+                    RouteMeleeBlock(false);
+                    Akimbo::PlateRequest(false,false,false);
 					g_impact.store(0);
 					REX::INFO("[DualWield] load: off-hand {}.", g_offhandKey.empty() ? "none"s : g_offhandKey);
 				});
@@ -1504,7 +1699,7 @@ namespace DW
 		if (!weap) {
 			return std::format("'{}' is not a weapon.", a_key);
 		}
-		if (!HasAny(weap, g_cfg.offhandKeywords)) {
+		if (!(IsShield(weap) || HasAny(weap, g_cfg.offhandKeywords))) {
 			return std::format("{} is not a one-handed melee weapon or a pistol.", Name(weap));
 		}
 		std::scoped_lock lock(g_lock);
@@ -1541,7 +1736,7 @@ namespace DW
 		if (player) {
 			player->ForEachInventoryItem([&](const RE::BGSInventoryItem& a_item) {
 				auto* weap = a_item.object ? a_item.object->As<RE::TESObjectWEAP>() : nullptr;
-				if (!weap || !HasAny(weap, g_cfg.offhandKeywords)) {
+				if (!weap || !(IsShield(weap) || HasAny(weap, g_cfg.offhandKeywords))) {
 					return RE::BSContainer::ForEachResult::kContinue;
 				}
 				std::uint32_t count = 0;
@@ -1647,6 +1842,12 @@ namespace DW
 		ARC::Input::Watch(g_cfg.key);
 		ARC::Input::Watch(g_cfg.leftKey);
 		ARC::Input::Watch(g_cfg.attackKey);
+        ARC::Input::Watch(0x2A);
+        ARC::Input::Watch(SFSE::InputMap::kGamepadButtonOffset_LEFT_THUMB);
+        ARC::Input::Watch(chargeButton);
+        ARC::Input::Watch(0x38);
+        ARC::Input::Watch(0xB8);
+        for (auto code : blockButtons) ARC::Input::Watch(code);
 		ARC::Input::Watch(g_cfg.reloadKey);
 		ARC::Input::Watch(ARC::Input::kMouseLeft);
 		ARC::Input::Watch(ARC::Input::kGamepadRT);

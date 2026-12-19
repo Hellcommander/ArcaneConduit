@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/character/enemy/diablo/vfx_DiabloFire_Skill3.particles",
+ "output": "data/hd/vfx/particles/pdo/pdo_valorfire_vfx_diablofire_skill3.particles",
+ "textures": [
+  {
+   "png": "../effect_art/pdo_grad_flamegold.png",
+   "texture": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/pdo/pdo_grad_flamegold.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 4,
+   "value": [
+    1.0,
+    0.8,
+    0.35,
+    1.0
+   ]
+  }
+ ]
+}

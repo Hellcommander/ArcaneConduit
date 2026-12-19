@@ -1,0 +1,152 @@
+[
+  {
+    "stem": "fx_anchor_swing",
+    "catalog_id": null,
+    "header": "AnchorSwing.h",
+    "source": "Arcane Anchor Swing: a spectral anchor on a short arcane chain, held and swung like a melee weapon. Not the Flail (a graviton ball wound up with iron sights) and not Anchorchain (a tether round). Trigger pulls drive it. The first pull manifests the anchor at the hand; every later pull while it is held is a swing: - level or raised aim: a horizontal arc in front of the caster; - aim pitched down past fSlamPitch: an overhead slam onto the ground in",
+    "axis": "eye up",
+    "mode": "solid",
+    "seed": 78000,
+    "reference": "A single spectral anchor hanging vertically, seen almost straight on. Open round suspension eye above a long central shank and a short crossbar, two broad curved upward flukes below. Solid pale sea-glass with a fine luminous-looking seam carved into its edges. The chain attaches separately."
+  },
+  {
+    "stem": "fx_flail_core",
+    "catalog_id": "Ballandchain",
+    "header": "Flail.h",
+    "source": "A graviton core on a quantum tether. Mass, inertia and centripetal force do the work; aiming winds it, releasing throws it. Bodies it wraps get dragged with it. Heavy on the reservoir: the hardware can hold the pattern for free, but throwing that much mass still costs.",
+    "axis": "socket up",
+    "mode": "solid",
+    "seed": 78001,
+    "reference": "A single massive spherical graviton core, the dense weight at the end of a quantum tether. Nearly round dark heavy mass, recessed curved compression bands converging at one small tether socket at the top. Smooth strained surface as if bent inward by its own gravity. Isolate the ball without the tether."
+  },
+  {
+    "stem": "proj_spectral_needle",
+    "catalog_id": "NeedleShower",
+    "header": "NeedleShower.h",
+    "source": "A channeled volley of thin spectral ice. Root tap holds a stream of needles that intermittently phase into drifting cold gas and reform. Solid hits stack Chill on body parts until they freeze and turn brittle; a heavy follow-up can fracture. Gas chills and slows without shard damage. Dual-cast hangs a burst on another loadout and dumps it on impact. Socket on OnImpact, OnBreak, or OnTimer. Flavors on one SPEL: shower, lingering field, or seeded gas node. Extra emitters fatten rate and reach, not count. Meshless — spiral_* / shardball_* clips, no unique HAZD. Distinct from Spiral of Cold (frost helix), Frostwall, and Void Needle. Interrupt detonates live gas into a radial needle burst.",
+    "axis": "tip up",
+    "mode": "solid",
+    "seed": 78002,
+    "reference": "One thin spectral ice needle in its solid phase. A single elongated sharply tapered hexagonal ice splinter pointing up, extremely narrow point, faint pale blue internal frost striations running lengthwise, slightly wider fractured ice base. No shaft fittings."
+  },
+  {
+    "stem": "fx_chain_link",
+    "catalog_id": "Anchorchain",
+    "header": "ChainTether.h",
+    "source": "A gravitic tether-round: hooks a target, jumps to the next, and yanks every link toward the last. The drag is the damage.",
+    "axis": "long axis up",
+    "mode": "solid",
+    "seed": 78003,
+    "reference": "One separate closed elongated oval iron link from an arcane gravitic tether. Large completely open center, consistent solid forged cross section with one narrow inlaid seam. Broad face toward camera. Only one link."
+  },
+  {
+    "stem": "fx_electric_charge",
+    "catalog_id": "ElectricCharge",
+    "header": "ElectricCharge.h",
+    "source": "A focused packet of arcane electricity you hold and dump. Root tap starts a charge; holding concentrates ChargeLevel (damage, hop reach, instability). Release fires one ArcPath-solved lightning strike that hops leftover current to nearby conductors. Dual-cast hangs the packet on another loadout and dumps it on impact. Socket on OnImpact, OnBreak, or OnTimer. Flavors on one SPEL: bolt, charged field, or capacitor seed. Extra emitters fatten intensity and hops, not count. Meshless — lightning_* clips, no unique HAZD. Distinct from Conductor Stream (hold cascade), Voltspike (instant bolt), Electric Orb (hanging capacitor trigger), and Lightning Orb (drifting sphere).",
+    "axis": "discharge up",
+    "mode": "solid",
+    "seed": 78004,
+    "reference": "A single tightly compressed seed of stored lightning, a compact packet of thick braided blue-white electric filaments twisted together and terminating at one discharge point. Solid sculpture of the concentrated capacitor seed phase."
+  },
+  {
+    "stem": "fx_groundburst",
+    "catalog_id": "Groundburst",
+    "header": "Groundburst.h",
+    "source": "Payload tag: when the hanging shot hits terrain or static world geometry, it stops travelling and dumps leftover as an AOE burst at that point. Actor hits stay a normal strike. Extra emitters fatten radius, not burst count. MaterialID, Energy Leach, Wildmagic, Hydra / Cluster Bomb, and Overheat searing ride the dump. Dual-cast onto any projectile or lance. Filter tints OverlayBurst / field_burst, no groundburst_* bank. Distinct from Cluster Bomb, Nova, Hollow Burst, Storm, and Bloom.",
+    "axis": "ground Z",
+    "mode": "fx",
+    "seed": 78005,
+    "reference": "A very low circular terrain impact splash of gel, one continuous thin expanding shock front wrapped around a sunken impact center. Sparse outward radial creases, ground contact flat underneath, seen obliquely from above."
+  },
+  {
+    "stem": "proj_arcing_bolt",
+    "catalog_id": null,
+    "header": "ArcingBolt.h",
+    "source": "Forward Arcing Bolt — directional Voltaics delivery. A plugin-flown filament that carries a conserved charge Q (capacitance C, capacity Qcap) and projects a forward arc cone. Each tick it rolls one seeded arc into the cone (P = P0 * e^(-beta r) * min(1, gamma V/Vth)), hands f_arc * Q to the struck node, and keeps flying with the rest. Struck nodes leave residual charge at their feet; residue decays and is harvested back by any bolt that passes th",
+    "axis": "forward tip up",
+    "mode": "fx",
+    "seed": 78006,
+    "reference": "One narrow forward electric filament with short branching forks that open toward the forward tip in a cone. A single continuous jagged line of solidified electricity."
+  },
+  {
+    "stem": "fx_magnetic_twister",
+    "catalog_id": "MagneticTwister",
+    "header": "MagneticTwister.h",
+    "source": "A compact rotating magnetic vortex you cast or hang. Root tap opens a dust-devil sweep now. Dual-cast hangs it on another loadout and blooms it on impact. Socket on OnImpact, OnBreak, or OnTimer. The core yanks and spins metallic bodies; the envelope tags them Magnetized and applies eddy torque. Nonmetal targets take only a kinetic gust unless compiled universal. Harvesting kinetic or electrical residue refunds Essence and spikes instability. Collapse dumps a radial magnetic pulse. Flavors on one SPEL: sweep, anchored field, or orbit. Extra emitters fatten radius and pull, not count. Meshless — field_* clips, no unique HAZD. Distinct from Mini Twister (wind trigger), Shadow Vortex (void well), and Gravity Matrix (payload overlay).",
+    "axis": "column up",
+    "mode": "fx",
+    "seed": 78007,
+    "reference": "A compact dust devil of iron filings. Two connected helical ridges of compressed iron fragments spiral around a tight dark core inside a wider circulating envelope."
+  },
+  {
+    "stem": "fx_mini_twister",
+    "catalog_id": "MiniTwister",
+    "header": "MiniTwister.h",
+    "source": "A hanging micro-vortex of nearly invisible wind. Socket on OnImpact, OnBreak, OnTimer, or OnProximity; a root tap does nothing. The trigger opens a short cylinder that spins (stronger at the core), lifts, and pulls, then scatters on collapse. No solid swirl mesh — you see debris, fluids, and a faint heat-haze. It drinks gases and liquids already in the world — plugin fluids and vanilla hazard clouds — and dumps the concentrate as a lethal splash. Extra emitters fatten radius and shear, not count. Distinct from Spiral of Cold (frost helix) and Gravity Matrix (payload field).",
+    "axis": "column up",
+    "mode": "fx",
+    "seed": 78008,
+    "reference": "A short cylindrical wind column, two delicate pale ridges curving upward and curling away at the top, minimal connecting ribs and open air between."
+  },
+  {
+    "stem": "fx_reflect_energy",
+    "catalog_id": "ReflectEnergy",
+    "header": "ReflectEnergy.h",
+    "source": "A hanging reaction membrane. Socket on OnImpact, OnBreak, OnTimer, OnCast, or OnDistance; a root tap does nothing. Incoming Flight rounds and hostile TES projectiles that clear the momentum floor are halted for a split second, converted, and fired back — reverse trajectory, aim, or combat target. Absorb-then-reflect banks PotentialEnergy for a hotter return; chaos mods jitter angle and may multi-shot. Extra emitters fatten radius, not count. Distinct from Catch Projectile (stasis hold), Energy Leach, Gravity Matrix, and Dimensional Rift. Filter tints field_* / rift_collapse, no reflect_* bank.",
+    "axis": "front normal",
+    "mode": "fx",
+    "seed": 78009,
+    "reference": "A single thin reaction membrane with a shallow inward dimple at the center and a concentric wave returning outward. Tilted to show its wafer-thin edge."
+  },
+  {
+    "stem": "fx_shadow_vortex",
+    "catalog_id": "ShadowVortex",
+    "header": "ShadowVortex.h",
+    "source": "A rotating shadow singularity you cast or hang. Root tap opens it now. Dual-cast onto another loadout hangs the vortex on that shot and blooms it on impact. Socket on OnImpact, OnBreak, or OnTimer for a delayed well. Pulls bodies inward, shears with void, shrouds sneak inside, and amps Overheat when you stand in it. Grows while it lives. Anchor flavors on one SPEL: field, moving orb, or orbit. Extra emitters fatten radius and shear, not count. Meshless — field_* / rift_collapse, no shadow_* bank. Distinct from Mini Twister (wind), Gravity Matrix (payload overlay), Dimensional Rift (teleport), Cloak (caster shroud), and Devouring Chaos (shot consumption).",
+    "axis": "opening up",
+    "mode": "fx",
+    "seed": 78010,
+    "reference": "A dark rotating singularity, wide flat curling ribbons of near-black mist sinking into one deep circular central well. View from slightly above."
+  },
+  {
+    "stem": "fx_shrinkwarp",
+    "catalog_id": "Shrinkwarp",
+    "header": "Shrinkwarp.h",
+    "source": "A channeled shrink that opens a short warp tunnel and pulls you along it. Root tap holds the shrink and corridor; release or ChannelMax restores your scale and may pop an exit burst. Dual-cast hangs a dash on another loadout and dumps it on impact. Socket on OnImpact, OnBreak, or OnTimer. While shrunk, your shots are smaller and carry less momentum. Dual-cast mutation raises tunnel speed and cost. Flavors on one SPEL: tunnel, in-place shrink, or dash. Extra emitters fatten length and speed, not count. Meshless — portal_* clips, no unique HAZD. Distinct from Boost (Boostpack dash), Shadowphase (payload flicker), Dimensional Rift (teleport hole), Cloak, and Portal.",
+    "axis": "travel axis",
+    "mode": "fx",
+    "seed": 78011,
+    "reference": "A short hollow directional warp tunnel whose continuous rippled walls squeeze down toward one narrow exit. Both ends open. Oblique view through the passage."
+  },
+  {
+    "stem": "fx_storm",
+    "catalog_id": "Storm",
+    "header": "Storm.h",
+    "source": "A hanging weather trigger. Socket on OnImpact, OnBreak, or OnTimer; a root tap does nothing. Dual-cast hangs it on another loadout. The trigger opens a localized storm at the hanging origin: lashes, slow, and light wind. Extra emitters fatten radius and strike count, not storm count. Flavors on one SPEL: field, seed, or channel. Filter tints field_* / lightning_arc, no storm_* bank. Distinct from Mini Twister (wind-column trigger), Magnetic Twister (magnetic delivery), Gravity Matrix (force overlay), Shadow Vortex, and Groundburst (terrain dump).",
+    "axis": "cloud up",
+    "mode": "fx",
+    "seed": 78012,
+    "reference": "A small localized thunderhead, one compact suspended bank of dense billowing cloud, a flattened dark underside with a swollen anvil crown."
+  },
+  {
+    "stem": "fx_catch_projectile",
+    "catalog_id": "CatchProjectile",
+    "header": "CatchProjectile.h",
+    "source": "A hanging catch field. Socket on OnImpact, OnBreak, OnTimer, OnCast, or OnDistance; a root tap does nothing. Incoming Flight rounds and hostile TES projectiles that fit mass and momentum freeze in a stasis bubble, then absorb into PotentialEnergy, reflect, store, or detonate. Extra emitters fatten radius, not count. Distinct from Energy Leach (harvest on hit), Gravity Matrix (force overlay), and Dimensional Rift (teleport hole). Filter tints field_* / rift_collapse, no catch_* bank.",
+    "axis": "mouth toward viewer",
+    "mode": "fx",
+    "seed": 78013,
+    "reference": "A single smooth hollow spherical stasis bubble wrapped around a small slit-like micro-rift, a recessed circular mouth where an incoming round is held. Thin mist shell with radial taut folds."
+  },
+  {
+    "stem": "fx_surface_ride",
+    "catalog_id": null,
+    "header": "SurfaceRide.h",
+    "source": "\"Surface Ride\" modifier rune (user design, 2026-12-15): the cast energy drops to the surface where it is aimed and travels *along* surfaces -- floor, ramps, walls -- instead of flying. Any base spell can ride: its own spell (and the branch's other payloads) lands on each hostile the rider reaches, so element, look and audio stay the base spell's. The rider is a point on the surface with a normal and a heading. Each tick it steps along the heading",
+    "axis": "normal up",
+    "mode": "fx",
+    "seed": 78014,
+    "reference": "An extremely thin contact ripple hugging a flat surface, swept back into a low directional wake with a raised leading edge. A neutral layer beneath the moving spell."
+  }
+]

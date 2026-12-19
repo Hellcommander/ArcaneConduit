@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/electric_nova/electric_nova_missile_SM.particles",
+ "output": "data/hd/vfx/particles/ab/ab_burst_void_electric_nova_missile_sm.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ab_grad_void.png",
+   "texture": "data/hd/vfx/textures/ab/ab_grad_void.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ab/ab_grad_void.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ab/ab_grad_void.texture"
+  }
+ ]
+}

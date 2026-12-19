@@ -464,6 +464,16 @@ def build_db(legacy_ini: Path) -> dict:
             for a in r.get("aliases", [r["name"]]):
                 key = f"{table}/{a}"
                 index[key] = r["rune"] if index.get(key, r["rune"]) == r["rune"] else ""
+    from d2_disasters import dynamic_presets as disaster_presets
+    from d2_knife_arts import dynamic_presets as knife_presets
+    packed = {}
+    for collect in (disaster_presets, knife_presets):
+        batch = collect()
+        duplicate = packed.keys() & batch.keys()
+        if duplicate:
+            raise ValueError(f"Duplicate dynamic preset IDs: {sorted(duplicate)}")
+        packed.update(batch)
+    db["dynamicPresets"] = packed
     db["index"] = index
     return db
 
@@ -473,7 +483,7 @@ def build_db(legacy_ini: Path) -> dict:
 # --------------------------------------------------------------------------
 
 TABLES = ("archetypes", "behaviors", "elements", "modifiers", "triggers", "shotpatch")
-DOCS = ("schools", "input", "magitech", "elinTames", "balance", "index", "materialDefaults", "legacyForms")
+DOCS = ("schools", "input", "magitech", "elinTames", "balance", "index", "materialDefaults", "legacyForms", "dynamicPresets")
 
 
 def chunks_of(db: dict) -> list[tuple[str, object, int]]:

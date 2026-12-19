@@ -140,6 +140,40 @@ def flight(spell: dict) -> tuple[float, float, float, float, int, int, float]:
     return speed, scale, reach, homing, pierce, bounce, wobble
 
 
+# The complete rune archive has single-piece models. Route the six staged
+# spells to their named, multipart models when the matching sidecar exists.
+STAGED = {
+    "NeutrinoBurst": "neutrino", "Tracerflare": "neutrino",
+    "ExoticCapsule": "exotic_capsule", "Vortex": "exotic_capsule",
+    "TemporalEcho": "temporal_echo", "Stutterstep": "temporal_echo",
+}
+# The two later summons use the same VFX donors as their authored hazard rows.
+VISUAL_DONORS = {"ElinSummonGraniteGolem": "ElinSummonStoneWarrior",
+                  "ElinSummonLightningChargedDragonfly": "ElinSummonStormWisp"}
+
+
+D2_ROUTES = json.loads((ROOT / "ArcaneConduit/assets/ArendethD2Native/routes.json").read_bytes())
+
+def staged_model(spell_id: str, fallback: str) -> str:
+    if spell_id in D2_ROUTES:
+        stem = "d2_fx_" + D2_ROUTES[spell_id]
+        model = MESH_DIR + "ArendethD2\\" + stem + ".nif"
+    elif spell_id in STAGED:
+        stem = "proj_" + STAGED[spell_id]
+        model = MESH_DIR + stem + ".nif"
+    else:
+        return fallback
+    sidecar = sfpaths.DATA / "SFSE/Plugins/MadScience/Segments" / (stem + ".flp.json")
+    nif = sfpaths.DATA / "Meshes" / model
+    if not nif.is_file() or not sidecar.is_file():
+        return fallback
+    nodes = [row.get("node", "") for row in json.loads(sidecar.read_text(encoding="utf-8-sig"))["segments"]]
+    blob = nif.read_bytes()
+    if len(set(nodes)) < 2 or not all(n and n != "*" and n.encode() in blob for n in nodes):
+        return fallback
+    return model
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--report", action="store_true", help="list spells without a mesh of their own")
@@ -155,6 +189,10 @@ def main() -> int:
     visuals, installed = {}, {}
     if args.visuals:
         visuals = {j["id"]: j["tag"] for j in json.loads(args.visuals.read_text()) if not j.get("hazard")}
+        for spell in spells:
+            key = spell["id"]
+            if key not in visuals and key in VISUAL_DONORS:
+                visuals[key] = visuals[VISUAL_DONORS[key]]
         current = SPELLS_INI.with_name(OUT.name)
         if current.exists():
             for line in current.read_text(encoding="utf-8-sig").splitlines():
@@ -177,6 +215,7 @@ def main() -> int:
         path = f"{MESH_DIR}proj_{mesh}.nif" if mesh else ""
         if args.visuals:
             path = fr"ArcaneConduit\Runes\{mesh}.nif"
+        path = staged_model(sp["id"], path)
         values = installed.get(edid, f"{speed:.2f}|{scale:.2f}|{reach:.2f}|{homing:.2f}|{pierce}|{bounce}|{wobble:.2f}")
         rows.append(f"{edid}={path}|{values}")
 

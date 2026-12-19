@@ -1,0 +1,176 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spear/vfx_bone_spear.particles",
+ "output": "data/hd/vfx/particles/rat/rat_pike_vfx_bone_spear.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rat_clot.png",
+   "texture": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "png": "../effect_art/rat_grad_blood.png",
+   "texture": "data/hd/vfx/textures/rat/rat_grad_blood.texture"
+  },
+  {
+   "png": "../effect_art/rat_pike.png",
+   "texture": "data/hd/vfx/textures/rat/rat_pike.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_pike.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/rat/rat_pike_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.7,
+    0.08,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.92,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.7,
+    0.08,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.92,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rat/rat_pike.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_clot.model"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rat/rat_clot_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_clot.model"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rat/rat_clot_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_ring.model"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_blood.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.18,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.18,
+    0.15,
+    1.0
+   ]
+  }
+ ]
+}

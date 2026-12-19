@@ -1,0 +1,52 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_sparks/fx_poison_sparks.particles",
+ "output": "data/hd/vfx/particles/rat/rat_blight_fx_poison_sparks.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rat_blight.png",
+   "texture": "data/hd/vfx/textures/rat/rat_blight.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/rat/rat_blight.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.5,
+    0.3,
+    0.95
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.5,
+    0.3,
+    0.95
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 3,
+   "index": 7,
+   "value": [
+    0.5,
+    0.3,
+    0.95
+   ]
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "source": "data/hd/vfx/particles/missiles/lightningbolt_big/lightning_Bolt_Big.particles",
+ "output": "data/hd/vfx/particles/wm/wm_thunderclap_lightning_bolt_big.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_boltheavy.png",
+   "texture": "data/hd/vfx/textures/wm/wm_boltheavy.texture"
+  },
+  {
+   "png": "../effect_art/wm_grad_thunder.png",
+   "texture": "data/hd/vfx/textures/wm/wm_grad_thunder.texture"
+  },
+  {
+   "png": "../effect_art/wm_stormcloud.png",
+   "texture": "data/hd/vfx/textures/wm/wm_stormcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_boltheavy.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wm/wm_boltheavy.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 0,
+   "value": [
+    1.0,
+    0.96,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 0,
+   "value": [
+    1.0,
+    0.96,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_thunder.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_stormcloud.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_thunder.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.9,
+    0.86,
+    0.7,
+    1.0
+   ]
+  }
+ ]
+}

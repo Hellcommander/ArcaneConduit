@@ -42,6 +42,7 @@ assets/MagiTechExport/
 *.wav
 *.mp3
 *.wem
+*.mtsa
 *.idx
 *.prefab
 

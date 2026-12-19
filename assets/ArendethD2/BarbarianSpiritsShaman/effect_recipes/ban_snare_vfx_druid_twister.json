@@ -1,0 +1,238 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_twister/vfx_druid_twister.particles",
+ "output": "data/hd/vfx/particles/ban/ban_snare_vfx_druid_twister.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_storm.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "png": "../effect_art/ban_runedust.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runedust.texture"
+  },
+  {
+   "png": "../effect_art/ban_spiritfunnel.png",
+   "texture": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "png": "../effect_art/ban_stormstreaks.png",
+   "texture": "data/hd/vfx/textures/ban/ban_stormstreaks.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_stormstreaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_stormstreaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 2,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_spiritfunnel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 2,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_stormstreaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 21,
+   "value": [
+    0.12,
+    0.06,
+    0.2
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 21,
+   "value": [
+    0.12,
+    0.06,
+    0.2
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_runedust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_runedust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/ban/ban_thunderstone.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/ban/ban_thunderstone_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/ban/ban_thunderstone_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/ban/ban_thunderstone_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_runedust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_runedust.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#16",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.82,
+    0.72,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#16",
+   "script": 2,
+   "index": 18,
+   "value": [
+    0.12,
+    0.06,
+    0.2,
+    1.0
+   ]
+  }
+ ]
+}

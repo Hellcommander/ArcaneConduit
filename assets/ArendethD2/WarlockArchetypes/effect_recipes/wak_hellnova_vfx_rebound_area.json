@@ -1,0 +1,62 @@
+{
+ "source": "data/hd/vfx/particles/missiles/rebound/vfx_rebound_area.particles",
+ "output": "data/hd/vfx/particles/wak/wak_hellnova_vfx_rebound_area.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_fire.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 8,
+   "value": [
+    1.0,
+    0.45,
+    0.1
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 9,
+   "value": [
+    1.0,
+    0.2,
+    0.05
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_fire.texture"
+  }
+ ]
+}

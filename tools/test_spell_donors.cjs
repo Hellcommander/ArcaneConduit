@@ -71,7 +71,7 @@ const run = new Function("rows","assert", `
     const variants = profileComponents(r);
     if (variants.length) {
       const [label,button] = holder.children.at(-1).children;
-      const menu = label.children[0];
+      const menu = label.children.find(child => child.options.length > 0);
       assert.equal(menu.options.length,variants.length);
       for (const [i,[rune,caption,cost]] of variants.entries()) {
         const keys = records.get(rune).parts;
@@ -223,7 +223,7 @@ const run = new Function("rows","assert", `
     }
     console.log("Independent air and gravity, duration limits, duplicate guards and removal passed");
   }
-  assert.deepEqual(Object.keys(fieldCosts).sort(),["MagneticTwister","MiniTwister","ShadowVortex","Storm"]);
+  assert.deepEqual(Object.keys(fieldCosts).sort(),["MagneticTwister","MiniTwister","ShadowVortex","SteelRain","Storm"]);
   custom=make(records.get(positive[0]));
   custom.when=[5,10,2,25,0];
   const original=customRecipe();

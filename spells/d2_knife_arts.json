@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "payloads": {
+    "piercing": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "sliver": [
+      [
+        "contact",
+        9,
+        0,
+        0
+      ]
+    ],
+    "hunter": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ]
+    ],
+    "fracture": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "crescent": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ]
+    ],
+    "rain": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "stagger": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ],
+      [
+        "slow",
+        45,
+        0,
+        1
+      ]
+    ]
+  },
+  "patterns": {
+    "skewer": {
+      "mod": [
+        1,
+        0,
+        0,
+        150,
+        100
+      ],
+      "behavior": [
+        "Flight",
+        "Pierce"
+      ]
+    },
+    "skittering_blades": {
+      "mod": [
+        2,
+        0,
+        0,
+        85,
+        100
+      ],
+      "flight": [
+        140,
+        30,
+        2
+      ]
+    },
+    "hunting_blade": {
+      "mod": [
+        1,
+        0,
+        85,
+        100,
+        100
+      ],
+      "behavior": [
+        "Flight",
+        "Homing"
+      ]
+    },
+    "splinter_blade": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_akn_splinter",
+        48,
+        40,
+        5,
+        "Arc_Expl_Imported_d2_fx_akn_slivers",
+        4,
+        90,
+        "Arc_Proj_Imported_d2_fx_akn_shard",
+        2,
+        9
+      ]
+    },
+    "circle_of_steel": {
+      "behavior": [
+        "NeedleShower",
+        "Orbit",
+        "Pierce"
+      ]
+    },
+    "steel_rain": {
+      "delivery": "aimed",
+      "when": [
+        1,
+        1,
+        1,
+        25,
+        0
+      ],
+      "target": "SteelRain",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_akn_rain_knife",
+        42,
+        45,
+        10,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "fieldTune": [
+        "v",
+        90,
+        100
+      ]
+    },
+    "razor_wake": {
+      "behavior": [
+        "Saw",
+        "Pierce",
+        "Caltrops"
+      ]
+    },
+    "staggering_throw": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_akn_knife_heavy",
+        34,
+        30,
+        18,
+        "Arc_Expl_Imported_d2_fx_akn_broken_knife",
+        0,
+        0,
+        "",
+        1,
+        0
+      ]
+    },
+    "peacock_fan": {
+      "mod": [
+        5,
+        0,
+        0,
+        100,
+        100
+      ],
+      "behavior": [
+        "Flight",
+        "Pierce"
+      ]
+    }
+  },
+  "presets": {
+    "arendeth_skewer": {
+      "name": "Skewer",
+      "description": "A fast, straight throw that pierces enemies in its path.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "skewer",
+      "payload": "piercing"
+    },
+    "arendeth_skittering_blades": {
+      "name": "Skittering Blades",
+      "description": "Two low-power shots curl apart and ricochet twice.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "skittering_blades",
+      "payload": "sliver"
+    },
+    "arendeth_hunting_blade": {
+      "name": "Hunting Blade",
+      "description": "A single heavy hit that steers toward its target.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "hunting_blade",
+      "payload": "hunter"
+    },
+    "arendeth_splinter_blade": {
+      "name": "Splinter Blade",
+      "description": "A cracked knife bursts into four steel fragments on impact.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "splinter_blade",
+      "payload": "fracture"
+    },
+    "arendeth_circle_of_steel": {
+      "name": "Circle of Steel",
+      "description": "Orbiting needles pierce enemies around you.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "circle_of_steel",
+      "payload": "crescent"
+    },
+    "arendeth_steel_rain": {
+      "name": "Steel Rain",
+      "description": "Mark the impact point with a dagger. Eight knives fall over 2.56 seconds, striking hostiles near each landing.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "steel_rain",
+      "payload": "rain",
+      "followPayload": "rain"
+    },
+    "arendeth_razor_wake": {
+      "name": "Razor Wake",
+      "description": "A piercing disc drops up to four caltrops. Each lasts 4.2 seconds and cuts the first hostile for 9 damage.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "razor_wake",
+      "payload": "piercing"
+    },
+    "arendeth_staggering_throw": {
+      "name": "Staggering Throw",
+      "description": "A heavy blade slows its target for a second and splinters on impact.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "staggering_throw",
+      "payload": "stagger"
+    },
+    "arendeth_peacock_fan": {
+      "name": "Peacock Fan",
+      "description": "Five piercing shots spread across the firing line.",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "peacock_fan",
+      "payload": "piercing"
+    }
+  }
+}

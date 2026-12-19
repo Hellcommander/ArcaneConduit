@@ -5,7 +5,8 @@ using namespace CombatShields::Bash;
 int main(){
     Pose a{{0,0,1},{1,0,0},{0,1,0},{0,0,1}},b=a;
     assert(a.valid() && !Pose{}.valid());
-    assert(touches({.27f,.17f,.1f},.01f));
+    assert(!touches({.27f,.17f,.1f},.01f));
+    assert(touches({.22f,.17f,.1f},.01f));
     assert(touches({0,.17f,-.58f},.01f));
     assert(!touches({0,0,0},.03f));
     assert(!touches({.25f,.17f,-.55f},.03f));

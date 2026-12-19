@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor/vfx_meteor_catapult_ball.particles",
+ "output": "data/hd/vfx/particles/spw/spw_lob_vfx_meteor_catapult_ball.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_rune.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_rune.texture"
+  }
+ ]
+}

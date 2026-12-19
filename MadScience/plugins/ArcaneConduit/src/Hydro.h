@@ -33,7 +33,8 @@ namespace ARC::Hydro
 		std::uint32_t                      a_projectiles = 1,
 		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
 		std::string_view                   a_hint = {},
-		const RE::NiPoint3*                a_origin = nullptr);
+		const RE::NiPoint3*                a_origin = nullptr,
+		bool                               a_mortarColumn = false);
 
 	// Dual-cast water into another delivery: emit SPH water along the shot
 	// and soak nearby. Not a second Hydro::Fire (that would steal the shape).

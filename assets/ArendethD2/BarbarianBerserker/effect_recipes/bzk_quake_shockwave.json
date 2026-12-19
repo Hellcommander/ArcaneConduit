@@ -1,0 +1,54 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_shockwave/shockwave.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_quake_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_earth.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_earth.texture"
+  },
+  {
+   "png": "../effect_art/bzk_quake.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_quake.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.72,
+    0.55,
+    0.32,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.72,
+    0.55,
+    0.32,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/bzk/bzk_earth.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/bzk/bzk_quake.texture"
+  }
+ ]
+}

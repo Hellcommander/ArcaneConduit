@@ -1,0 +1,67 @@
+{
+ "source": "data/hd/vfx/particles/missiles/shaman_fireball/vfx_shaman_fireball_trail.particles",
+ "output": "data/hd/vfx/particles/ban/ban_shamanfire_vfx_shaman_fireball_trail.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_fetishskull.png",
+   "texture": "data/hd/vfx/textures/ban/ban_fetishskull.texture"
+  },
+  {
+   "png": "../effect_art/ban_grad_shamanfire.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "png": "../effect_art/ban_voodooflame.png",
+   "texture": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_fetishskull.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.95,
+    0.6,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  }
+ ]
+}

@@ -6021,6 +6021,12 @@ namespace ARC
 
 	void Config::AppendModifier(ModifierDef a_def)
 	{
+		if (a_def.displayName == "Thornbear Split Quills" || a_def.displayName == "Thornbear Barbed Hide" ||
+			a_def.displayName == "Thornbear Stampede") {
+			if (std::ranges::none_of(_modifiers,[&](const auto& m){return m.displayName == a_def.displayName;}))
+				_modifiers.push_back(std::move(a_def));
+			return;
+		}
 		if (a_def.addSpellEditorID.empty() && a_def.overrideSpellEditorID.empty()) {
 			return;
 		}

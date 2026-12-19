@@ -1,4 +1,5 @@
 #include "Hydro.h"
+#include "HydroDelivery.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 #include "Muzzle.h"
@@ -44,24 +45,7 @@ namespace ARC::Hydro
 {
 	namespace
 	{
-		enum class Mode : std::uint8_t
-		{
-			Jet = 0,
-			Splash,
-			Geyser,
-			Undertow,
-			Vortex,
-			Whirlpool,
-			Wave,
-			Fog,
-			Freeze,
-			Boil,
-			Riptide,
-			Step,
-			Brine,
-			IceLance,
-			Fall
-		};
+		using Delivery::Mode;
 
 		struct Force
 		{
@@ -101,81 +85,6 @@ namespace ARC::Hydro
 		Hit                g_hit;
 		RE::NiPoint3       g_last{};
 		bool               g_haveLast{ false };
-
-		[[nodiscard]] bool ContainsI(std::string_view a_hay, std::string_view a_needle)
-		{
-			if (a_needle.empty() || a_hay.size() < a_needle.size()) {
-				return false;
-			}
-			for (std::size_t i = 0; i + a_needle.size() <= a_hay.size(); ++i) {
-				bool ok = true;
-				for (std::size_t j = 0; j < a_needle.size(); ++j) {
-					const auto a = static_cast<unsigned char>(a_hay[i + j]);
-					const auto b = static_cast<unsigned char>(a_needle[j]);
-					if (std::tolower(a) != std::tolower(b)) {
-						ok = false;
-						break;
-					}
-				}
-				if (ok) {
-					return true;
-				}
-			}
-			return false;
-		}
-
-		[[nodiscard]] Mode ModeOf(std::string_view a_edid, std::string_view a_hint)
-		{
-			std::string s;
-			s.reserve(a_edid.size() + a_hint.size() + 1);
-			s.append(a_edid);
-			s.push_back(' ');
-			s.append(a_hint);
-			if (ContainsI(s, "waterfall") || ContainsI(s, "icefall") ||
-			    ContainsI(s, "voidfall") || ContainsI(s, "cascade")) {
-				return Mode::Fall;
-			}
-			if (ContainsI(s, "riptide")) {
-				return Mode::Riptide;
-			}
-			if (ContainsI(s, "splashstep") || ContainsI(s, "splash_step")) {
-				return Mode::Step;
-			}
-			if (ContainsI(s, "brine") || ContainsI(s, "watershield") || ContainsI(s, "water_shield")) {
-				return Mode::Brine;
-			}
-			if (ContainsI(s, "icelance") || ContainsI(s, "ice_lance")) {
-				return Mode::IceLance;
-			}
-			if (ContainsI(s, "geyser")) {
-				return Mode::Geyser;
-			}
-			if (ContainsI(s, "undertow")) {
-				return Mode::Undertow;
-			}
-			if (ContainsI(s, "whirlpool")) {
-				return Mode::Whirlpool;
-			}
-			if (ContainsI(s, "whirl") || ContainsI(s, "vortex") || ContainsI(s, "maelstrom")) {
-				return Mode::Vortex;
-			}
-			if (ContainsI(s, "deluge") || ContainsI(s, "tidal") || ContainsI(s, "wave")) {
-				return Mode::Wave;
-			}
-			if (ContainsI(s, "freeze") || ContainsI(s, "flashfreeze")) {
-				return Mode::Freeze;
-			}
-			if (ContainsI(s, "steam") || ContainsI(s, "boil")) {
-				return Mode::Boil;
-			}
-			if (ContainsI(s, "fog") || ContainsI(s, "mist")) {
-				return Mode::Fog;
-			}
-			if (ContainsI(s, "splash")) {
-				return Mode::Splash;
-			}
-			return Mode::Jet;
-		}
 
 		[[nodiscard]] std::uint32_t WaterFamily(std::uint32_t a_mat) noexcept
 		{
@@ -678,7 +587,8 @@ namespace ARC::Hydro
 		std::uint32_t                      a_projectiles,
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
-		const RE::NiPoint3*                a_origin)
+		const RE::NiPoint3*                a_origin,
+		bool                               a_mortarColumn)
 	{
 	FLP::Emit::MagicScope magicBorn;  // spell liquid: magic-born
 		if (!a_caster || !Config::Get().HydroEnabled()) {
@@ -689,11 +599,11 @@ namespace ARC::Hydro
 		const auto  emitters = std::max(1u, a_projectiles);
 		const float fat = std::sqrt(static_cast<float>(emitters));
 		auto        mat = WaterFamily(Construct::LastMaterial());
-		const auto variant = SpellForms::TuningFor(a_spell, 'Y').variant;
-		// An explicit recipe variant wins over text in the player's spell name.
-		const char* edid = variant.empty() ? SpellForms::ProfileEditorID(a_spell) : variant.data();
-		if (!variant.empty()) a_hint = {};
-		const auto  mode = ModeOf(edid ? edid : "", a_hint);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'Y');
+		const auto* profile = tuning.variant.empty() ? SpellForms::ProfileEditorID(a_spell) : nullptr;
+		const auto plan = Delivery::Resolve(tuning.variant, profile ? profile : "", a_hint, a_mortarColumn);
+		if (!plan) return false;
+		const auto mode = plan->mode;
 
 		std::vector<RE::TESFormID> payloadIDs;
 		if (a_payloads) {
@@ -720,9 +630,8 @@ namespace ARC::Hydro
 		auto       count = static_cast<std::uint32_t>(cfg.HydroJetCount() * fat);
 		float      damage = cfg.HydroMaxDamage() * 0.22f * fat;
 		float      shove = 8.0f * fat;
-		float      radius = cfg.HydroHitRadius() * SpellForms::TuningFor(a_spell, 'Y').extent;
+		float      radius = cfg.HydroHitRadius() * tuning.extent;
 		float      fallHeight = 0.0f;
-		const char* id = edid ? edid : "";
 
 		switch (mode) {
 		case Mode::Splash:
@@ -775,7 +684,7 @@ namespace ARC::Hydro
 		case Mode::Wave:
 		{
 			auto n = static_cast<std::uint32_t>(cfg.HydroWaveCount() * fat);
-			if (ContainsI(id, "deluge") || ContainsI(a_hint, "deluge")) {
+			if (plan->deluge) {
 				n = static_cast<std::uint32_t>(n * 1.35f);
 				radius *= 2.7f;
 				damage *= 1.95f;
@@ -791,7 +700,7 @@ namespace ARC::Hydro
 		}
 		case Mode::Fog:
 		{
-			const bool self = ContainsI(id, "mistform") || ContainsI(a_hint, "mistform");
+			const bool self = plan->self;
 			const auto at = self ? origin : focus;
 			(void)Fog(at, count);
 			SoakActors(a_caster, a_spell, at, radius, MistOf(mat), damage * 0.20f, 0.0f, payloadIDs, HitKind::Soak);
@@ -887,7 +796,7 @@ namespace ARC::Hydro
 			shove = 10.0f * fat;
 			const auto n = static_cast<std::uint32_t>(count * 1.15f);
 			(void)Fall(origin, ground, mat, n, radius);
-			if (ContainsI(id, "ice") || ContainsI(a_hint, "ice")) {
+			if (plan->freezeGround) {
 				Freeze(ground, radius * 1.1f);
 			}
 			SoakActors(
@@ -904,7 +813,7 @@ namespace ARC::Hydro
 		case Mode::Jet:
 		default:
 		{
-			if (ContainsI(id, "bolt") && !ContainsI(id, "jet")) {
+			if (plan->bolt) {
 				count = std::max(8u, count * 2u / 3u);
 				shove *= 0.70f;
 			}

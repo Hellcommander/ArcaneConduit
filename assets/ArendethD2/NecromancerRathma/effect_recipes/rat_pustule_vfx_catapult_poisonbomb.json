@@ -1,0 +1,41 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_catapultpoisonbomb/vfx_catapult_poisonBomb.particles",
+ "output": "data/hd/vfx/particles/rat/rat_pustule_vfx_catapult_poisonbomb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rat_grad_flesh.png",
+   "texture": "data/hd/vfx/textures/rat/rat_grad_flesh.texture"
+  },
+  {
+   "png": "../effect_art/rat_grad_rot.png",
+   "texture": "data/hd/vfx/textures/rat/rat_grad_rot.texture"
+  },
+  {
+   "png": "../effect_art/rat_pustule.png",
+   "texture": "data/hd/vfx/textures/rat/rat_pustule.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_rot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rat/rat_pustule.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_flesh.texture"
+  }
+ ]
+}

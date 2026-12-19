@@ -1,5 +1,6 @@
 #pragma once
 #include "SpellDB.h"
+#include "KnifeCarrier.h"
 #include "Config.h"
 #include <optional>
 #include <string_view>
@@ -24,6 +25,7 @@ namespace ARC::SpellCraft
     struct Traits
     {
         DeliveryTuning tuning;
+        bool caltrops{};
         std::string shapeMaterial; // Only standalone Elin deliveries set this.
         int rangePercent{100};
         int hitscanRange{};
@@ -31,7 +33,7 @@ namespace ARC::SpellCraft
         int recordRadius{}, recordDamage{};
         int blastTargets{};
         int containment{};
-        int fill{}, spillRadius{}, carrierArt{};
+        int fill{}, spillRadius{}, carrierArt{}, knife{};
         std::string substance, spillSchool;
         int volley{1};
         int spread{100}, spiral{}, ricochets{};
@@ -90,5 +92,5 @@ namespace ARC::SpellCraft
     bool IsScratchRecipe(std::string_view text);
     std::optional<Recipe> Decode(std::string_view text, std::size_t index);
     bool LoadComponents(std::string_view document);
-    std::string Catalog();
+    std::string Catalog(const KnifeCarrier::Inventory& knives = {});
 }

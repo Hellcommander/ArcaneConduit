@@ -1,0 +1,123 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_overseer_missile/Healing_Votex.particles",
+ "output": "data/hd/vfx/particles/rat/rat_rift_healing_votex.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rat_grad_shadow.png",
+   "texture": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_rift.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/rat/rat_rift_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.5,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.5,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.5,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.5,
+    0.3,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_riftcore.model"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/rat/rat_riftcore_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_shadow.texture"
+  }
+ ]
+}

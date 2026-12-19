@@ -1,0 +1,98 @@
+{
+ "source": "data/hd/vfx/particles/missiles/teeth_missile/vfx_teeth.particles",
+ "output": "data/hd/vfx/particles/rc/rc_thornshard_vfx_teeth.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_grad_stone.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_stone.texture"
+  },
+  {
+   "png": "../effect_art/rc_stonedust.png",
+   "texture": "data/hd/vfx/textures/rc/rc_stonedust.texture"
+  },
+  {
+   "png": "../effect_art/rc_thorn.png",
+   "texture": "data/hd/vfx/textures/rc/rc_thorn.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 9,
+   "value": [
+    0.8,
+    0.62,
+    0.38,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_thorn.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rc/rc_stonedust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rc/rc_stonedust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_stone.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_stone.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 16,
+   "value": [
+    0.85,
+    0.68,
+    0.42,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 16,
+   "value": [
+    0.85,
+    0.68,
+    0.42,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_stonedust.texture"
+  }
+ ]
+}

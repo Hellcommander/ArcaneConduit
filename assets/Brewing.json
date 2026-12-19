@@ -184,6 +184,16 @@
       "dur": 30,
       "value": 30,
       "requires": "poisons.esm"
+    },
+    "StabilizeCorruption": {
+      "kind": "potion",
+      "arcane": true,
+      "name": "Corruption Stabiliser",
+      "mag": 100,
+      "dur": 20,
+      "over_time": true,
+      "desc": "Purges up to <mag> corruption over <dur> s. Prevents new corruption and accelerates pool decay while active.",
+      "value": 40
     }
   },
   "settings": {
@@ -833,6 +843,21 @@
       "addiction": {
         "sedative": 0.15
       }
+    },
+    {
+      "edid": "Arc_Misc_CryoCoreStabilizer",
+      "rarity": "Rare",
+      "traits": ["StabilizeCorruption", "VentHeat", "ResistEnergy", "RestoreOxygen"]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatFocusCrystal",
+      "rarity": "Uncommon",
+      "traits": ["StabilizeCorruption", "QuickenEssence", "FortifyEssence", "RestoreEssence"]
+    },
+    {
+      "edid": "Arc_Misc_MagitechMatResonanceTuner",
+      "rarity": "Rare",
+      "traits": ["StabilizeCorruption", "RegenEssence", "VentHeat", "QuickenEssence"]
     }
   ],
   "perks": {

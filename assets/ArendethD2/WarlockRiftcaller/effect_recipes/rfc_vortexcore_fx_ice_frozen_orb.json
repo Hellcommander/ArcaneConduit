@@ -1,0 +1,111 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrb/fx_ice_frozen_orb.particles",
+ "output": "data/hd/vfx/particles/rfc/rfc_vortexcore_fx_ice_frozen_orb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rfc_core.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_core.texture"
+  },
+  {
+   "png": "../effect_art/rfc_grad_void.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_grad_void.texture"
+  },
+  {
+   "png": "../effect_art/rfc_motes.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_motes.texture"
+  },
+  {
+   "png": "../effect_art/rfc_twinarms.png",
+   "texture": "data/hd/vfx/textures/rfc/rfc_twinarms.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rfc/rfc_twinarms.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_void.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rfc/rfc_singularity.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rfc/rfc_core.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_void.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.5,
+    0.22,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 0,
+   "value": [
+    0.5,
+    0.22,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rfc/rfc_motes.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rfc/rfc_twinarms.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rfc/rfc_grad_void.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rfc/rfc_motes.texture"
+  }
+ ]
+}

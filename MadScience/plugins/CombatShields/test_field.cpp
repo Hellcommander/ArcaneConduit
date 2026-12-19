@@ -27,7 +27,7 @@ int main() {
     assert(!Field::pulseDamage(60,4,-1) && !Field::pulseDamage(12,6,1));
     Field timed;
     timed.advance(.1f,true);
-    timed.advance(.181f,true);
+    timed.advance(.301f,true);
     assert(timed.mode(true)==Mode::guard && !timed.discharge());
     CombatShields::Field f,guard;
     assert(!guard.ready());

@@ -1,0 +1,185 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_tornado/vfx_druid_tornado.particles",
+ "output": "data/hd/vfx/particles/brm/brm_vortex_vfx_druid_tornado.particles",
+ "textures": [
+  {
+   "png": "../effect_art/brm_billow.png",
+   "texture": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "png": "../effect_art/brm_grad_air.png",
+   "texture": "data/hd/vfx/textures/brm/brm_grad_air.texture"
+  },
+  {
+   "png": "../effect_art/brm_streaks.png",
+   "texture": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/brm/brm_vortex_front.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/brm/brm_grad_air.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/brm/brm_vortex_back.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/brm/brm_grad_air.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 2,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/brm/brm_cell_base.model"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 2,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/brm/brm_billow.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 2,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/brm/brm_streaks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/brm/brm_grad_air.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 22,
+   "value": [
+    0.09,
+    0.11,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 22,
+   "value": [
+    0.09,
+    0.11,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/brm/brm_grad_air.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 15,
+   "value": [
+    0.82,
+    0.9,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 16,
+   "value": [
+    0.09,
+    0.11,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/brm/brm_leaf_amber.model"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/brm/brm_leaf_amber_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/brm/brm_leaf_amber_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/brm/brm_leaf_amber_orm.texture"
+  }
+ ]
+}

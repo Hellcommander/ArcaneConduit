@@ -1,0 +1,127 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_overseer_missile/Healing_Votex.particles",
+ "output": "data/hd/vfx/particles/wak/wak_glyph_healing_votex.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_rite.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "png": "../effect_art/wak_rune_card.png",
+   "texture": "data/hd/vfx/textures/wak/wak_rune_card.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_runearmillary.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/wak/wak_runearmillary_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/default/White.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.65,
+    0.4,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 7,
+   "value": [
+    0.65,
+    0.4,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_rune_card.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.65,
+    0.4,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.65,
+    0.4,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_rite.texture"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_sparks/fx_poison_sparks.particles",
+ "output": "data/hd/vfx/particles/swa/swa_fester_cloud.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/swa/swa_thorn_ring.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.95,
+    0.88,
+    0.45
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.95,
+    0.88,
+    0.45
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 3,
+   "index": 7,
+   "value": [
+    0.95,
+    0.88,
+    0.45
+   ]
+  }
+ ]
+}

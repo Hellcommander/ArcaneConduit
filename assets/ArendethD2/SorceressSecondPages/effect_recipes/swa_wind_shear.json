@@ -1,0 +1,40 @@
+{
+ "source": "data/hd/vfx/particles/missiles/blue_nova_b/swBeNovaB.particles",
+ "output": "data/hd/vfx/particles/swa/swa_wind_shear.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_gust_lines.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/swa/swa_wisp_band.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/swa/swa_gust_lines_b.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.32,
+    0.18,
+    0.45,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_hunting_blade",
+  "name": "Hunting Blade",
+  "description": "A single heavy hit that steers toward its target.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinKnifeArts"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_hunting_blade",
+          "recipe": [
+            "Hunting Blade",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  30,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                85,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "Flight",
+                "Homing"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

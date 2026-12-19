@@ -1,0 +1,90 @@
+{
+ "source": "data/hd/vfx/particles/missiles/shaman_fireball_explode_final/vfx_shaman_fireball_explode_final.particles",
+ "output": "data/hd/vfx/particles/ban/ban_shamanburst_vfx_shaman_fireball_explode_final.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_shamanfire.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "png": "../effect_art/ban_voodooflame.png",
+   "texture": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.95,
+    0.6,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ban/ban_voodooflame.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_shamanfire.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 14,
+   "value": [
+    0.75,
+    0.95,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 14,
+   "value": [
+    0.75,
+    0.95,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 13,
+   "value": [
+    0.9,
+    1.0,
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 13,
+   "value": [
+    0.9,
+    1.0,
+    0.5,
+    1.0
+   ]
+  }
+ ]
+}

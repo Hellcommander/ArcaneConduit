@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_throwing_star_missile/throwing_star_missile.particles",
+ "output": "data/hd/vfx/particles/rog/rog_bomblet_throwing_star_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_aether.png",
+   "texture": "data/hd/vfx/textures/rog/rog_aether.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rog/rog_bomblet.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rog/rog_aether.texture"
+  }
+ ]
+}

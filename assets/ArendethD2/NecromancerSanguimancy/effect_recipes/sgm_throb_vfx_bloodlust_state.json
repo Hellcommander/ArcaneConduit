@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/bloodlust_state/vfx_bloodlust_state.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_throb_vfx_bloodlust_state.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_grad_pressure.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_grad_pressure.texture"
+  },
+  {
+   "png": "../effect_art/sgm_throb.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_throb.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_throb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_grad_pressure.texture"
+  }
+ ]
+}

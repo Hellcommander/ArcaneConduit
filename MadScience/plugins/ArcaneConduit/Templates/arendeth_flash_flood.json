@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_flash_flood",
   "name": "Flash Flood",
-  "description": "Water Bolt releases Water Vortex on impact. Adapted from DruidPoisonDisaster.",
+  "description": "Send a wave of cold water forward to slow enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,45 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Water Bolt"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Water Vortex"
+          "key": "craft:new",
+          "preset": "d2:arendeth_flash_flood",
+          "recipe": [
+            "Flash Flood",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  24,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  35,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "shape": "TidalWave",
+              "tune": [
+                "Y",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

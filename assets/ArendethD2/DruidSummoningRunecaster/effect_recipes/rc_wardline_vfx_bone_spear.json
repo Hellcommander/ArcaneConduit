@@ -1,0 +1,108 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spear/vfx_bone_spear.particles",
+ "output": "data/hd/vfx/particles/rc/rc_wardline_vfx_bone_spear.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_grad_ley.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_ley.texture"
+  },
+  {
+   "png": "../effect_art/rc_runeglyph.png",
+   "texture": "data/hd/vfx/textures/rc/rc_runeglyph.texture"
+  },
+  {
+   "png": "../effect_art/rc_runestrip.png",
+   "texture": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.8,
+    0.9,
+    0.55,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.8,
+    0.9,
+    0.55,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_runeglyph.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 8,
+   "value": [
+    0.3,
+    0.75,
+    0.25,
+    0.1125
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_ley.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.45,
+    1.0,
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#14",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.45,
+    1.0,
+    0.45,
+    1.0
+   ]
+  }
+ ]
+}

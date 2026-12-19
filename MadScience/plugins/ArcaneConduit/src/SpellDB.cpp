@@ -35,6 +35,7 @@ namespace ARC::SpellDB
 
 		struct State
 		{
+			std::unordered_map<std::string, std::string> dynamicPresets;
 			bool                                   active{ false };
 			std::unordered_map<std::string, Pairs>    rows;  // by INI section name
 			std::vector<std::string>                  legacyForms;
@@ -313,6 +314,12 @@ namespace ARC::SpellDB
 		[[nodiscard]] State Build(const json& a_db)
 		{
 			State s;
+			if (auto presets = a_db.find("dynamicPresets"); presets != a_db.end() && presets->is_object()) {
+				for (const auto& [id, recipe] : presets->items()) {
+					if (recipe.is_array() && recipe.size() == 3 && recipe[1] == json::array() && recipe[2].is_object())
+						s.dynamicPresets.emplace(id, recipe.dump());
+				}
+			}
 			AddRows(s, a_db, "forms", "Spells", { "spellEditorID", "cost", "hazard", "material", "school", "life" });
 			AddRows(s, a_db, "elements", "Elements", { "payloadSpell", "costMult", "capacity" });
 			AddRows(s, a_db, "modifiers", "Modifiers",
@@ -520,6 +527,12 @@ namespace ARC::SpellDB
 			REX::INFO("[SpellDB] [{}]: {} row(s), same as the INI.", a_section, n);
 		}
 		return diffs;
+	}
+
+	std::string DynamicPreset(std::string_view id)
+	{
+		const auto it = g_state.dynamicPresets.find(std::string(id));
+		return it == g_state.dynamicPresets.end() ? std::string{} : it->second;
 	}
 
 	const FormSpec* Form(std::string_view a_rune)

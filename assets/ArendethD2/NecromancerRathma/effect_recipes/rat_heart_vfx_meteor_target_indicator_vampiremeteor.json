@@ -1,0 +1,76 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor_target_indicator/vfx_meteor_target_indicator_vampireMeteor.particles",
+ "output": "data/hd/vfx/particles/rat/rat_heart_vfx_meteor_target_indicator_vampiremeteor.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rat_clot.png",
+   "texture": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "png": "../effect_art/rat_grad_blood.png",
+   "texture": "data/hd/vfx/textures/rat/rat_grad_blood.texture"
+  },
+  {
+   "png": "../effect_art/rat_vein_ring.png",
+   "texture": "data/hd/vfx/textures/rat/rat_vein_ring.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/rat/rat_vein_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rat/rat_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rat/rat_grad_blood.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rat/rat_clot.model"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/rat/rat_clot_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/rat/rat_clot_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#29",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/rat/rat_clot_orm.texture"
+  }
+ ]
+}

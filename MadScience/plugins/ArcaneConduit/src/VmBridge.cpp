@@ -35,6 +35,7 @@
 #include "HostOfChains.h"
 #include "LobbingGrenade.h"
 #include "Essence.h"
+#include "KnifeInventory.h"
 #include "Field.h"
 #include "Flail.h"
 #include "Flight.h"
@@ -879,11 +880,15 @@ namespace ARC::VmBridge
 		}
 
 		std::string craftRows;
-        constexpr std::size_t craftChunkSize = 1024;
+        // Papyrus accepts 128 strings. Scale the ASCII chunks with the catalog.
+        std::size_t craftChunkSize = 1024;
 
         std::int32_t NativeCraftRefresh(std::monostate)
         {
-            craftRows = SpellCraft::Catalog();
+            craftRows = SpellCraft::Catalog(KnifeCarrier::Carried(Essence::PlayerActor()));
+            craftChunkSize = 1024;
+            while (craftChunkSize < 32768 && craftRows.size() > 128 * craftChunkSize)
+                craftChunkSize *= 2;
             return static_cast<std::int32_t>((craftRows.size() + craftChunkSize - 1) / craftChunkSize);
         }
 
@@ -896,7 +901,7 @@ namespace ARC::VmBridge
 
         RE::BSFixedString NativeCraftCurrent(std::monostate)
         {
-            const auto cell = Grid::GetCellBank(EditBank(), 1, 0);
+            const auto cell = Grid::GetCellBank(EditBank(), Grid::RecipeColumn(EditBank()), 0);
             if (!cell.recipe.empty()) return RE::BSFixedString{ cell.recipe.c_str() };
             if (cell.type != Grid::RuneType::kForm || cell.index < 0 ||
                 static_cast<std::size_t>(cell.index) >= Config::Get().Forms().size()) return {};

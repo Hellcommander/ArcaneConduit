@@ -1,0 +1,31 @@
+{
+ "source": "data/hd/vfx/particles/missiles/Warcry/WarCryShockwave.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_screamring_warcryshockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_grad_hate.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_grad_hate.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_hate.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 5,
+   "value": [
+    0.7,
+    0.04,
+    0.08,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/cursedecrepify/vfx_curse_decrepify.particles",
+ "output": "data/hd/vfx/particles/wb/wb_mired_vfx_curse_decrepify.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wb_earthnoise.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "png": "../effect_art/wb_grad_mud.png",
+   "texture": "data/hd/vfx/textures/wb/wb_grad_mud.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudring.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudspeckle.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_mud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.26,
+    0.18,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_mud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_mudring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_mud.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.42,
+    0.31,
+    0.18,
+    1.0
+   ]
+  }
+ ]
+}

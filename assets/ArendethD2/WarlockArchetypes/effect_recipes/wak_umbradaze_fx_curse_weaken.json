@@ -1,0 +1,43 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/curseweaken/fx_curse_weaken.particles",
+ "output": "data/hd/vfx/particles/wak/wak_umbradaze_fx_curse_weaken.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_umbramotes.png",
+   "texture": "data/hd/vfx/textures/wak/wak_umbramotes.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.75,
+    0.68,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wak/wak_umbramotes.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 16,
+   "value": [
+    0.45,
+    0.32,
+    1.0,
+    0.175
+   ]
+  }
+ ]
+}

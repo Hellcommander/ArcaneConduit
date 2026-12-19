@@ -47,6 +47,7 @@ namespace ARC::Input
 		bool g_blockAttack = false;
 		struct KeyState
 		{
+			std::uint32_t presses{};
 			bool  held{ false };
 			float heldSecs{ 0.0f };
 			// A completed short press waiting to be consumed, and how long it
@@ -61,6 +62,7 @@ namespace ARC::Input
 		std::unordered_map<std::uint32_t, KeyState>   g_state;
 		std::unordered_map<std::uint32_t, std::uint32_t> g_chords;  // key -> modifier
 		std::unordered_set<std::uint32_t>                g_steal;
+		std::unordered_set<std::uint32_t> g_formKeys;
 
 		// Defer / ReleaseAsPress. A code in g_passing has been handed back to
 		// the game for the rest of its press: `fresh` is the event rewritten
@@ -146,6 +148,7 @@ namespace ARC::Input
 					// heldDownSecs is the engine's own accumulator, so holding
 					// is measured against the same clock the game uses rather
 					// than a timer of ours that a loading screen would skew.
+					if (!state.held) ++state.presses;
 					state.held = true;
 					state.heldSecs = button->heldDownSecs;
 					continue;
@@ -189,7 +192,7 @@ namespace ARC::Input
 					continue;
 				}
 
-				if (g_steal.contains(code) || g_defer.contains(code)) {
+				if (g_formKeys.contains(code) || g_steal.contains(code) || g_defer.contains(code)) {
 					const_cast<RE::ButtonEvent*>(button)->disabled = true;
 					continue;
 				}
@@ -419,9 +422,31 @@ namespace ARC::Input
 		return g_blockAttack;
 	}
 
+	void FormKey(std::uint32_t code, bool active)
+	{
+		std::scoped_lock lock(g_mutex);
+		if (active) g_formKeys.insert(code);
+		else g_formKeys.erase(code);
+		g_state[code].tap = false;
+	}
+
+	std::uint32_t PressSerial(std::uint32_t code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it = g_state.find(code);
+		return it == g_state.end() ? 0 : it->second.presses;
+	}
+
+	bool FormHeld(std::uint32_t code)
+	{
+		std::scoped_lock lock(g_mutex);
+		return g_formKeys.contains(code) && g_state[code].held;
+	}
+
 	bool Held(std::uint32_t a_code)
 	{
 		std::scoped_lock lock(g_mutex);
+		if (g_formKeys.contains(a_code)) return false;
 		const auto it = g_state.find(a_code);
 		if (g_blockAttack && (a_code == kMouseLeft || a_code == kGamepadRT)) return false;
 		return it != g_state.end() && it->second.held;
@@ -430,6 +455,7 @@ namespace ARC::Input
 	float HeldSeconds(std::uint32_t a_code)
 	{
 		std::scoped_lock lock(g_mutex);
+		if (g_formKeys.contains(a_code)) return 0.f;
 		const auto it = g_state.find(a_code);
 		if (g_blockAttack && (a_code == kMouseLeft || a_code == kGamepadRT)) return 0.f;
 		return (it != g_state.end() && it->second.held) ? it->second.heldSecs : 0.0f;
@@ -438,6 +464,7 @@ namespace ARC::Input
 	bool ConsumeTap(std::uint32_t a_code, float a_maxSeconds)
 	{
 		std::scoped_lock lock(g_mutex);
+		if (g_formKeys.contains(a_code)) return false;
 		const auto it = g_state.find(a_code);
 		if (it == g_state.end() || !it->second.tap) {
 			return false;
@@ -461,8 +488,11 @@ namespace ARC::Input
 	{
 		std::scoped_lock lock(g_mutex);
 		g_reload = g_frameReload = g_blockAttack = false;
+		g_formKeys.clear();
 		for (auto& [code, state] : g_state) {
+			auto serial = state.presses;
 			state = KeyState{};
+			state.presses = serial;
 		}
 	}
 }

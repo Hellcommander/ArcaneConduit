@@ -1,0 +1,62 @@
+{
+ "source": "data/hd/vfx/particles/missiles/curse_area/vfx_curse_area_bloodMana.particles",
+ "output": "data/hd/vfx/particles/rv/rv_omen_vfx_curse_area_bloodmana.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rv_omen.png",
+   "texture": "data/hd/vfx/textures/rv/rv_omen.texture"
+  },
+  {
+   "png": "../effect_art/rv_omen_soft.png",
+   "texture": "data/hd/vfx/textures/rv/rv_omen_soft.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_warp_vert2.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_warp_vert2.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_omen.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rv/rv_omen_soft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_omen_soft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_omen_soft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "UVDistortion.BlendDistort",
+   "value": "data/hd/vfx/textures/rv/rv_u_warp_vert2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rv/rv_u_warp_vert2.texture"
+  }
+ ]
+}

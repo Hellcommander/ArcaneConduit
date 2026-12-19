@@ -85,7 +85,7 @@ Alchemical launcher = physical gun (`Arc_Weap_MagitechLauncher`) whose shells co
 | B | `uFuseKey=0x30` | Cycle impact / timer / proximity |
 | 1 / 2 / 3 | | Cycle sockets |
 
-- Runtime: `SFCoreFixes/plugins/ArcaneConduit/src/MagiTechRuntime.{h,cpp}`
+- Runtime: `MadScience/plugins/ArcaneConduit/src/MagiTechRuntime.{h,cpp}`
 - Data: `ArcaneConduit/spells/MagiTechModifiers.json` → `Data/SFSE/Plugins/MadScience/` (xmake copies)
 - Notes: `ArcaneConduit/assets/MagiTechExport/weapons/`
 - Plugin tools: `ArcaneConduit/tools/edit_plugin.py` (`clone-casters`, `set-tes4`)

@@ -1,0 +1,8 @@
+Stranded | Reconstructed zombie character
+
+This is an editable 3D character asset. The source scene is in metres, Z up, facing negative Y in Blender. Open Stranded.blend in Blender 5.2 and use Material Preview or Rendered view. The embedded mesh has one custom 48-joint armature. The reach moves the upper body and fingers with a slight pelvis sway and a fixed stance. The four-second loop runs at 24 frames per second from 0 to 96 with the closing pose repeated. For looping playback use frames 0 through 95.
+
+The GLB contains vertex color in COLOR_0 for skin, grime and cloth color. The four embedded tangent-space normal maps add surface grain. Keep vertex colors enabled when importing. The separate material regions share UV space and use tiling detail maps. A unique unwrap is needed for painting a single atlas. This is a high-detail preview mesh with overlapping parts, including the eyes, lips, cloth and hands. It has no game collision, lower-detail meshes or Starfield plugin records. The Blender rig is independent of the existing Elin ghoul and still needs game conversion.
+
+To regenerate in a fresh copy, run Blender in background mode with --factory-startup -P build.py and then run python validate.py using NumPy. Run Blender with --factory-startup -b -P motion.py to render a fresh GLB import. Run python package.py with Pillow to encode the preview and create the archive. build.py and package.py replace generated files in the working folder.
+Run poses.py in background Blender for the reimport test. All 97 sampled poses had finite coordinates. The closing pose matched the first pose within 0.0001 m. The exported mesh contains 128,518 triangles and 42 moving joints. The preview samples every second frame and moves the camera slightly.

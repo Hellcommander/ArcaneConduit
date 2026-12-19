@@ -1,4 +1,5 @@
 #include "LiveProjectile.h"
+#include "KnifeInventory.h"
 #include "BoltThermalCore.h"
 #include "BoltGravity.h"
 #include "MaterialHeat.h"
@@ -1625,7 +1626,7 @@ namespace ARC::LiveProjectile
 				shard.remaining -= step;
 				if (shard.remaining <= 0.0f) return finish();
 				SpellArt::Show(shard.visual, p.art, p.caster, shard.position,
-					{0,1,0}, shard.direction, p.size);
+					{0,1,0}, shard.direction, p.size, shard.cargoUnits / 10000.0f);
 				shard.trailCooldown -= seconds;
 				if (shard.trailCooldown <= 0.0f && p.material) {
 					VisualFx::Overlay(shard.position, shard.direction, p.material, 2u, 0.6f, 0.10f);
@@ -2498,7 +2499,7 @@ namespace ARC::LiveProjectile
     std::optional<bool> CastWithTraits(RE::Actor* caster, RE::SpellItem* spell)
     {
         const auto traits = SpellForms::TraitsFor(spell);
-        if (traits.fill) return false;  // never cast a material-only shell through the VM
+        if (traits.fill || traits.knife) return false;  // never cast a material-only shell through the VM
         if (!traits.hitscanRange) {
             // These projectile traits need an actual round, including on a missed shot.
             if (traits.blastRadius || traits.containment || traits.rangePercent != 100) return false;
@@ -2520,7 +2521,7 @@ namespace ARC::LiveProjectile
 	{
 		if (spells.empty()) return std::nullopt;
 		const auto traits = SpellForms::TraitsFor(spells.front());
-		if (!traits.fill && traits.volley <= 1 && !traits.spiral && !traits.ricochets && traits.spread == 100) return std::nullopt;
+		if (!traits.knife && !traits.fill && traits.volley <= 1 && !traits.spiral && !traits.ricochets && traits.spread == 100) return std::nullopt;
 		if (!caster || !caster->parentCell || !WorldRay::Ready()) return false;
 		const auto profile = SpellCraft::Volley(static_cast<int>(std::min(emitters, 6u)), traits.volley);
 		if (g_volleyShards.size() + profile.count > kVolleyBudget) return false;
@@ -2537,7 +2538,11 @@ namespace ARC::LiveProjectile
 			payload->school = traits.spillSchool;
 			payload->spillRadius = traits.spillRadius * profile.blastRadius;
 		}
-		payload->blastScale = profile.blastRadius;
+		if (traits.knife) {
+            const int model = KnifeCarrier::Resolve(traits.knife, KnifeCarrier::Carried(caster));
+            payload->art = static_cast<SpellArt::Kind>(static_cast<int>(SpellArt::Kind::KnifeFirst) + model - 1);
+        }
+        payload->blastScale = profile.blastRadius;
 		payload->spiral = traits.spiral * 0.004f;
 		payload->power = profile.magnitude;
 		payload->ricochets = traits.ricochets;
@@ -2584,7 +2589,7 @@ namespace ARC::LiveProjectile
 			shard.redirects = payload->ricochets;
 			shard.cargoUnits = SpellCraft::PayloadShare(traits.fill * 100, profile.count, i);
 			SpellArt::Show(shard.visual, payload->art, payload->caster, muzzle,
-				{0,1,0}, direction, payload->size);
+				{0,1,0}, direction, payload->size, shard.cargoUnits / 10000.0f);
 		}
 		return true;
 	}

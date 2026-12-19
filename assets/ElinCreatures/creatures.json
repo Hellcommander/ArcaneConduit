@@ -1,0 +1,188 @@
+{
+ "_about": "Elin creature builds from the ChatGPT source handoff (2026-12-14). User decisions: Granite Golem is a new summon; Frost Ent replaces the Treant mesh (Summon Treant) and Fire Ent is Awaken Tree's own new creature; Fire Elemental and Storm Wisp (as Lightning Wisp) are replaced in place; the old Storm Wisp dragonfly becomes the new Lightning-Charged Dragonfly. FormIDs from the hub block FE000E00-FE000EFF in ElinSummons.esm. Speeds in m/s (ents and golem from ChatGPT's checks; the two floaters have no root motion in the source, so glide/surge speeds are chosen here).",
+ "template": {
+  "race": "Arc_Race_ElinStoneGolem",
+  "arma": "Arc_ARMA_ElinStoneGolem",
+  "armo": "Arc_ARMO_ElinStoneGolem",
+  "npc": "Arc_NPC_ElinStoneGolem",
+  "actor": "ElinStoneGolem"
+ },
+ "creatures": {
+  "ElinGraniteGolem": {
+   "glb": "StoneGolem.glb",
+   "title": "Granite Golem",
+   "walk": 0.4929,
+   "run": 1.1912,
+   "mode": "new",
+   "ids": {
+    "race": "FE000E00",
+    "arma": "FE000E01",
+    "armo": "FE000E02",
+    "npc": "FE000E03"
+   }
+  },
+  "ElinFireElemental": {
+   "glb": "FireElemental.glb",
+   "title": "Fire Elemental",
+   "walk": 0.9,
+   "run": 2.2,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E0C"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_ElinFireElemental",
+    "armo": "Arc_ARMO_ElinFireElemental",
+    "npc": "Arc_NPC_ElinFireElemental"
+   }
+  },
+  "ElinLightningWisp": {
+   "glb": "LightningWisp.glb",
+   "title": "Lightning Wisp",
+   "walk": 1.2,
+   "run": 3.0,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E10"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_ElinStormWisp",
+    "armo": "Arc_ARMO_ElinStormWisp",
+    "npc": "Arc_NPC_ElinStormWisp"
+   },
+   "keep_old_as": {
+    "edid": "ElinLightningChargedDragonfly",
+    "title": "Lightning-Charged Dragonfly",
+    "ids": {
+     "arma": "FE000E15",
+     "armo": "FE000E16",
+     "npc": "FE000E14"
+    }
+   }
+  },
+  "ElinFrostEnt": {
+   "glb": "FrostEnt.glb",
+   "title": "Frost Ent",
+   "walk": 0.92,
+   "run": 2.2,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E04"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_ElinTreant",
+    "armo": "Arc_ARMO_ElinTreant",
+    "npc": "Arc_NPC_ElinTreant"
+   },
+   "_note": "User 2026-12-14: the uploaded ents are better meshes for the existing Treant. Summon Treant keeps Arc_NPC_ElinTreant, now the Frost Ent on its own rig."
+  },
+  "ElinFireEnt": {
+   "glb": "FireEnt.glb",
+   "title": "Fire Ent",
+   "walk": 0.8,
+   "run": 2.0,
+   "mode": "new",
+   "ids": {
+    "race": "FE000E08",
+    "arma": "FE000E09",
+    "armo": "FE000E0A",
+    "npc": "FE000E0B"
+   },
+   "_note": "Awaken Tree's own creature (the Treant's second spell), no new spell."
+  }
+ },
+ "rigs": {
+  "_about": "Collision pass over every Elin rig in the merged archive (user: all summons get mesh-accurate hitboxes; 2026-12-14 rule: ghost/wisp-like summons are hittable but have no movement collision). hulls = build per-bone hit bodies from the listed bodies and refit the movement capsules; ghost = hit bodies and COM on L_CRITTER, controller/bumpers shrunk to 5 cm. Rigs already built by 'assemble' (Granite Golem, Fire Elemental, Lightning Wisp) only take the ghost flag.",
+  "ElinWolf01": {
+   "bodies": [
+    "Burrowback\\Mesh\\ElinSilverWolf_Body\\ElinSilverWolf_Body.nif"
+   ],
+   "hulls": true
+  },
+  "ElinBear01": {
+   "bodies": [
+    "Burrowback\\Mesh\\ElinGrizzlyBear_Body\\ElinGrizzlyBear_Body.nif"
+   ],
+   "hulls": true
+  },
+  "ElinDrake1": {
+   "bodies": [
+    "Burrowback\\Mesh\\ElinEmberDrake_Body\\ElinEmberDrake_Body.nif"
+   ],
+   "hulls": true
+  },
+  "ElinUAV": {
+   "bodies": [
+    "ElinUAV\\Mesh\\ElinScannerDrone_Body\\ElinScannerDrone_Body.nif"
+   ],
+   "hulls": true
+  },
+  "ElinCat": {
+   "bodies": [
+    "ElinCat\\Mesh\\ElinFamiliar_Body\\ElinFamiliar_Body.nif"
+   ],
+   "hulls": true
+  },
+  "ElinArc": {
+   "bodies": [
+    "ElinArc\\Mesh\\ElinStormWisp_Body\\ElinStormWisp_Body.nif"
+   ],
+   "hulls": true,
+   "_note": "Lightning-Charged Dragonfly: a solid insect, kept solid"
+  },
+  "ElinPyr": {
+   "bodies": [
+    "ElinPyr\\Mesh\\ElinFireWisp_Body\\ElinFireWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "ElinPrm": {
+   "bodies": [
+    "ElinPrm\\Mesh\\ElinPrismaticWisp_Body\\ElinPrismaticWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "ElinNox": {
+   "bodies": [
+    "ElinNox\\Mesh\\ElinShadowWisp_Body\\ElinShadowWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "ElinVee": {
+   "bodies": [
+    "ElinVee\\Mesh\\ElinScoutWisp_Body\\ElinScoutWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "ElinReg": {
+   "bodies": [
+    "ElinReg\\Mesh\\ElinEliteScoutWisp_Body\\ElinEliteScoutWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "ElinLightningWisp": {
+   "ghost": true
+  }
+ },
+ "spectre": {
+  "_about": "Ghost-like summons that shared the stone golem race and skeleton with solid golems move to their own race on a copy of that skeleton (same graph and clips), so the golems stay solid.",
+  "from_race": "Arc_Race_ElinStoneGolem",
+  "from_rig": "ElinStoneGolem",
+  "race_edid": "Arc_Race_ElinSpectre",
+  "race_id": "FE000E20",
+  "rig": "ElinSpectre",
+  "title": "Elin Spectre",
+  "npcs": [
+   "ElinShadowWraith",
+   "ElinStoneWraith",
+   "ElinSpiritGuide",
+   "ElinEchoSpirit",
+   "ElinHolographicDecoy"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFreezeExplodeCenter/fx_ice_freeze_explode_center.particles",
+ "output": "data/hd/vfx/particles/spw/spw_frost_fx_ice_freeze_explode_center.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_frost.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_frost.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_frost.texture"
+  }
+ ]
+}

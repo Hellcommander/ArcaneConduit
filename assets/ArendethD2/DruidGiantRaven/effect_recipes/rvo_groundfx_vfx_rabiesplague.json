@@ -1,0 +1,89 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/rabiesplague/vfx_rabiesplague.particles",
+ "output": "data/hd/vfx/particles/rvo/rvo_groundfx_vfx_rabiesplague.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rvo_downwind.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_downwind.texture"
+  },
+  {
+   "png": "../effect_art/rvo_grad_dust.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_grad_dust.texture"
+  },
+  {
+   "png": "../effect_art/rvo_pinnedfeathers.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_pinnedfeathers.texture"
+  },
+  {
+   "png": "../effect_art/rvo_polarmask.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_polarmask.texture"
+  },
+  {
+   "png": "../effect_art/rvo_warp.png",
+   "texture": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_disc.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rvo/rvo_downwind.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rvo/rvo_pinnedfeathers.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rvo/rvo_polarmask.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "UVDistortion.BlendDistort",
+   "value": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "UVDistortion.MaskDistort",
+   "value": "data/hd/vfx/textures/rvo/rvo_warp.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rvo/rvo_grad_dust.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.5,
+    0.48,
+    0.44,
+    0.665
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mslopm/vfx_mslopm.particles",
+ "output": "data/hd/vfx/particles/aat/aat_flaskvial_vfx_mslopm.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/aat/aat_vial.model"
+  }
+ ]
+}

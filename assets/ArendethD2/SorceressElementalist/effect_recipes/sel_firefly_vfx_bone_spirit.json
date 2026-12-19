@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spirit/vfx_bone_spirit.particles",
+ "output": "data/hd/vfx/particles/sel/sel_firefly_vfx_bone_spirit.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_clear.png",
+   "texture": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "png": "../effect_art/sel_grad_ember.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_ember.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_ember.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 8,
+   "value": [
+    1.0,
+    0.6,
+    0.15,
+    0.1125
+   ]
+  }
+ ]
+}

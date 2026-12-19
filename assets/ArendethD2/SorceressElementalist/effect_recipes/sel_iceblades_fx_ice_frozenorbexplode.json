@@ -1,0 +1,69 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrbExplode/fx_ice_FrozenOrbExplode.particles",
+ "output": "data/hd/vfx/particles/sel/sel_iceblades_fx_ice_frozenorbexplode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_bladesatlas.png",
+   "texture": "data/hd/vfx/textures/sel/sel_bladesatlas.texture"
+  },
+  {
+   "png": "../effect_art/sel_grad_frost.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_frost.texture"
+  },
+  {
+   "png": "../effect_art/sel_iceskin.png",
+   "texture": "data/hd/vfx/textures/sel/sel_iceskin.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_bladesatlas.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_frost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/sel/sel_frostchip.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_iceskin.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_bladesatlas.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_frost.texture"
+  }
+ ]
+}

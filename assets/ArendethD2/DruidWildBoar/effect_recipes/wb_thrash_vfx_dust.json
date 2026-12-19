@@ -1,0 +1,151 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/dust/vfx_dust.particles",
+ "output": "data/hd/vfx/particles/wb/wb_thrash_vfx_dust.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wb_clods_2x2.png",
+   "texture": "data/hd/vfx/textures/wb/wb_clods_2x2.texture"
+  },
+  {
+   "png": "../effect_art/wb_dust_2x2.png",
+   "texture": "data/hd/vfx/textures/wb/wb_dust_2x2.texture"
+  },
+  {
+   "png": "../effect_art/wb_earthnoise.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "png": "../effect_art/wb_earthsoft.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "png": "../effect_art/wb_grad_dust.png",
+   "texture": "data/hd/vfx/textures/wb/wb_grad_dust.texture"
+  },
+  {
+   "png": "../effect_art/wb_tuskarc.png",
+   "texture": "data/hd/vfx/textures/wb/wb_tuskarc.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_dust_2x2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_tuskarc.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_clods_2x2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_clods_2x2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_dust_2x2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/wb/wb_earthsoft.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_dust_2x2.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wb/wb_grad_dust.texture"
+  }
+ ]
+}

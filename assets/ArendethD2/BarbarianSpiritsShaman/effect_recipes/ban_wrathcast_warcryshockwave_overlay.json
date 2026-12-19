@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/overlays/WarcryShockwave/WarCryShockwave_Overlay.particles",
+ "output": "data/hd/vfx/particles/ban/ban_wrathcast_warcryshockwave_overlay.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_drumring.png",
+   "texture": "data/hd/vfx/textures/ban/ban_drumring.texture"
+  },
+  {
+   "png": "../effect_art/ban_grad_wrath.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_wrath.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ban/ban_drumring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_wrath.texture"
+  }
+ ]
+}

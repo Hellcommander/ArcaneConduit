@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/rabiesplague/vfx_rabiesplague.particles",
+ "output": "data/hd/vfx/particles/acd/acd_corrosion_vfx_rabiesplague.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_grad_acid.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  },
+  {
+   "png": "../effect_art/acd_pits.png",
+   "texture": "data/hd/vfx/textures/acd/acd_pits.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/acd/acd_pits.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_crust_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_crust.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_crust.texture"
+  },
+  {
+   "png": "../effect_art/sgm_crustskin.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_crustskin.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.7,
+    0.05,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.9,
+    0.15,
+    0.18,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.9,
+    0.15,
+    0.18,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sgm/sgm_crust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/textures/sgm/sgm_crustskin.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.55,
+    0.03,
+    0.06,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 13,
+   "value": [
+    0.95,
+    0.35,
+    0.4,
+    0.221121
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.55,
+    0.03,
+    0.06,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 13,
+   "value": [
+    0.95,
+    0.35,
+    0.4,
+    0.221121
+   ]
+  }
+ ]
+}

@@ -1014,6 +1014,34 @@ const designer = (() => {
   const pretty = value => String(Math.round(value * 100) / 100);
 
   let custom = null;
+  let knifeMask = 0, modKnives = [];
+  const knifeModels = [
+    ["skewer","Energy skewer"], ["arborondagger","Osmium Knife"],
+    ["barrowknife","Barrow Knife"], ["combatknife","Combat Knife"],
+    ["painblade","Painblade"], ["tanto","Tanto"]
+  ];
+  function knifeChoices(mask, selected, extra = []) {
+    const options = knifeModels.flatMap(([key,label],i) => mask & (2 << i) ? [[key,label]] :
+      key === selected ? [[key,label + " (missing, using skewer)"]] : []);
+    options.push(...extra);
+    if (/^mod_[a-f0-9]{24}$/.test(selected) && !extra.some(([key]) => key === selected))
+      options.push([selected,"Mod knife unavailable (using skewer)"]);
+    return options;
+  }
+  function useKnife(recipe) {
+    for (const k of ["record","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
+      delete recipe[k];
+    recipe.delivery = "touch";
+    recipe.knife = "skewer";
+    if (recipe.cargo) recipe.cargo[2] = 0;
+  }
+  function fillKnife(recipe, percent) {
+    if (percent) recipe.cargo = [percent, recipe.cargo?.[1] || 2, 0];
+    else delete recipe.cargo;
+  }
+  function cargoCost([fill,radius], [count,bounce,seek,speed]) {
+    return 5 + fill * (.10 + .12 * (speed / 100) ** 2) + radius * 2 + (count-1)*2 + bounce + seek*.04;
+  }
   let shapeCosts = {}, shapeModes = {};
   let cellCosts = {};
   let fieldCosts = {};
@@ -1225,7 +1253,21 @@ const designer = (() => {
     const label = document.createElement("label");
     label.textContent = title;
     const select = document.createElement("select");
-    for (const [key, name] of options) select.add(new Option(name, key));
+    const fill = term => {
+      select.options.length = 0;
+      for (const [key, name] of options)
+        if (key === String(value) || !term || (name + " " + key).toLowerCase().includes(term))
+          select.add(new Option(name, key));
+      select.value = String(value);
+    };
+    fill("");
+    if (options.length > 32) {
+      const search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Filter " + title.toLowerCase();
+      search.oninput = () => fill(search.value.trim().toLowerCase());
+      label.appendChild(search);
+    }
     select.value = String(value);
     select.onchange = () => { change(select.value); if (redraw) drawCustom(); };
     label.appendChild(select);
@@ -1319,6 +1361,7 @@ const designer = (() => {
       return;
     }
     for (const key of ["shape","shapeFlags","tune","behavior","pattern","traits"]) delete custom[key];
+    delete custom.knife;
     Object.assign(custom, {delivery:"touch"}, delivery);
     status("Using " + name + " delivery with your effects.");
   }
@@ -1961,6 +2004,9 @@ const designer = (() => {
     if (custom.behavior && (!Object.hasOwn(cores,custom.behavior[0]) ||
         custom.behavior.slice(1).some(k => !cores[custom.behavior[0]].includes(k))))
       return "This behavior requires an updated runtime.";
+    if (custom.knife && (!knifeMask || !knifeChoices(knifeMask,custom.knife,modKnives).some(([k]) => k === custom.knife) ||
+        custom.delivery !== "touch" || custom.record || custom.shape || custom.pattern || custom.behavior || custom.field || custom.tune))
+      return "Choose a supported knife delivery.";
     if (custom.cargo && (!custom.material || custom.flight?.[2] || custom.traits?.blast || custom.traits?.containment))
       return "Filled carriers need a material and direct impact.";
     if (custom.when && !["actor","self"].includes(custom.target) &&
@@ -2031,6 +2077,7 @@ const designer = (() => {
       el("nativePoints").textContent = "Effects " + pretty(effects) + " | Projectile " + pretty(projectile) +
         " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
     }
+    if (custom.cargo) delivery += cargoCost(custom.cargo, custom.mod);
     let cost = (effects + blast + delivery + behaviorCost()) * tuningFactor(custom.tune);
     for (const key of Object.keys(cellLabels)) if (custom[key] && cellCosts[key]) cost += cellPrice(key);
     let capacity = 0;
@@ -2067,9 +2114,10 @@ const designer = (() => {
     if (!custom) return;
     host.textContent = "";
     const base = line(host);
-    const route = custom.field ? "field" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
+    const route = custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
     if (library) routeChoices.push(["aimed","Custom projectile record"]);
+    if (knifeMask || custom.knife) routeChoices.push(["knife","Hollow voxel knife"]);
     if (Object.keys(fieldCosts).length) routeChoices.push(["field","Placed field"]);
     control(base, "Delivery", route, routeChoices, v => {
       if (v === "field") {
@@ -2083,6 +2131,8 @@ const designer = (() => {
         return;
       }
       if (custom.field) { delete custom.field; delete custom.tune; }
+      if (v === "knife") return useKnife(custom);
+      if (custom.knife) { delete custom.knife; delete custom.cargo; }
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
       else delete custom.record;
       custom.delivery = v === "hitscan" ? "actor" : v;
@@ -2101,6 +2151,16 @@ const designer = (() => {
     for (const key of ["school", "material"]) {
       control(base, key === "school" ? "School" : "Material", custom[key],
         distinct(key).map(v => [v,v]), v => { custom[key] = v; });
+    }
+    if (route === "knife") {
+      const row = line(host);
+      control(row, "Knife pattern (reusable)", custom.knife, knifeChoices(knifeMask,custom.knife,modKnives),
+        key => { custom.knife = key; });
+      const levels = [...new Set([0,10,25,50,75,100,custom.cargo?.[0] || 0])].sort((a,b) => a-b);
+      control(row, "Material fill", custom.cargo?.[0] || 0,
+        levels.map(n => [String(n), n ? n + "%" : "Empty"]), v => fillKnife(custom,+v));
+      if (custom.cargo) number(row,"Spill radius (m)",custom.cargo,1,1,6);
+      row.title = "Replaces the previous delivery. Uses the knife shape only. Filled blades release material on impact.";
     }
     if (route === "aimed" && custom.record) {
       if (!library) {
@@ -2599,9 +2659,17 @@ const designer = (() => {
     try {
       const rows = JSON.parse(chunks.slice().sort().map(s => s.slice(4)).join(""));
       if (!rows.length) throw Error("empty");
+      const liveMods = rows[0][9];
+      if (Array.isArray(liveMods) && liveMods.length && liveMods.every(x => typeof x === "string")) {
+        catalog.modifier = liveMods;
+        if (picker) renderPickerList();
+        render();
+      }
       records.clear();
       timedOnly.clear();
       library = rows[0][8] || null;
+      knifeMask = rows[0][10] || 0;
+      modKnives = rows[0][11] || [];
       [cores, coreCost, switchCost, patternVersion = 0, profileFlags = {}] = rows[0][7] || [{},0,0];
       shapeCosts = rows[0][7]?.[6] || {};
       cellCosts = rows[0][7]?.[8] || {};

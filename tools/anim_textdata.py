@@ -57,7 +57,7 @@ import patch_record as pr  # noqa: E402
 
 PLUGIN = "ArcaneConduit.esm"
 ARCHIVE = "ArcaneConduit - Main.ba2"
-MODEL_ROOTS = ("ArcaneConduit",)   # folders under Data\Meshes whose NIFs are packed with the creatures
+MODEL_ROOTS = ("ArcaneConduit", "CombatShields")   # folders under Data\Meshes whose NIFs are packed with the creatures
 # Actors\<X> folders that are Starfield's own (a race pointing its ANAM there uses a vanilla skeleton).
 VANILLA_ACTOR_DIRS = {"hexapoda", "flyera", "quadrupeda", "quadrupedb", "quadrupedc", "swimmera", "critter", "octopedea"}
 VANILLA = "Starfield - Animations.ba2"
@@ -495,6 +495,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {j['race']['EDID']}: data set {new_key} ({own_graph})"
               + (f", {len(rows)} furniture subgraph row(s)" if rows else ""))
 
+    # The Conduit's own grip archetype (AnimArcConduit, conduit_grip_archetype.py): its row table and
+    # re-keyed index files. Its offsets tables are deliberately NOT added to the persistent registry: that
+    # file is a whole-file override that the RoboKitten archive, "drones - main.ba2" and Dogs N Cats also
+    # ship (last loaded wins), and vanilla leaves ~800 of its own offsets tables unlisted (12-14).
+    if args.archive == ARCHIVE:
+        import conduit_grip_archetype
+        print("  grip archetype: " + "; ".join(conduit_grip_archetype.stage_into(src_tree, van)))
+
     if "Arc_Race_RoboKitten" in edits:
         registry = src_tree / OFFSET_REGISTRY
         own = [p.name for p in registry.parent.glob("*.txt") if p.stem.isdigit()]
@@ -524,6 +532,12 @@ def main(argv: list[str] | None = None) -> int:
             # drawn over the model ("crumpled foil"); see nif_proxy.py.
             data, hidden = nif_proxy.hide_proxy(data)
             unproxied += bool(hidden)
+            if root == "CombatShields":
+                import re
+                for ref in re.findall(rb"[a-f0-9]{20}\\[a-f0-9]{20}",data):
+                    mesh=Path("geometries")/(ref.decode("ascii")+".mesh")
+                    (src_tree/mesh).parent.mkdir(parents=True,exist_ok=True)
+                    (src_tree/mesh).write_bytes((args.asset_data/mesh).read_bytes())
             dest.write_bytes(data)
             repointed += own is not None
             models += 1

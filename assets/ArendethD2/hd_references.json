@@ -1,0 +1,4252 @@
+{
+  "AmazonArcaneBallistics": [
+    {
+      "name": "ab_ballista",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_ballista/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_ballista/skeleton/ab_ballista.skeleton",
+      "animations": "hd/character/enemy/ab_ballista/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_ballista/torso_lod0.model",
+        "hd/character/enemy/ab_ballista/torso_lod1.model",
+        "hd/character/enemy/ab_ballista/torso_lod2.model",
+        "hd/character/enemy/ab_ballista/torso_lod3.model",
+        "hd/character/enemy/ab_ballista/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_ballista/ab_ballista_state_machine.json"
+    },
+    {
+      "name": "ab_battery",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_battery/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_battery/skeleton/ab_battery.skeleton",
+      "animations": "hd/character/enemy/ab_battery/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_battery/torso_lod0.model",
+        "hd/character/enemy/ab_battery/torso_lod1.model",
+        "hd/character/enemy/ab_battery/torso_lod2.model",
+        "hd/character/enemy/ab_battery/torso_lod3.model",
+        "hd/character/enemy/ab_battery/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_battery/ab_battery_state_machine.json"
+    },
+    {
+      "name": "ab_cannon",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_cannon/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_cannon/skeleton/ab_cannon.skeleton",
+      "animations": "hd/character/enemy/ab_cannon/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_cannon/torso_lod0.model",
+        "hd/character/enemy/ab_cannon/torso_lod1.model",
+        "hd/character/enemy/ab_cannon/torso_lod2.model",
+        "hd/character/enemy/ab_cannon/torso_lod3.model",
+        "hd/character/enemy/ab_cannon/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_cannon/ab_cannon_state_machine.json"
+    },
+    {
+      "name": "ab_coil",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_coil/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_coil/skeleton/ab_coil.skeleton",
+      "animations": "hd/character/enemy/ab_coil/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_coil/torso_lod0.model",
+        "hd/character/enemy/ab_coil/torso_lod1.model",
+        "hd/character/enemy/ab_coil/torso_lod2.model",
+        "hd/character/enemy/ab_coil/torso_lod3.model",
+        "hd/character/enemy/ab_coil/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_coil/ab_coil_state_machine.json"
+    },
+    {
+      "name": "ab_flare",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_flare/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_flare/skeleton/ab_flare.skeleton",
+      "animations": "hd/character/enemy/ab_flare/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_flare/torso_lod0.model",
+        "hd/character/enemy/ab_flare/torso_lod1.model",
+        "hd/character/enemy/ab_flare/torso_lod2.model",
+        "hd/character/enemy/ab_flare/torso_lod3.model",
+        "hd/character/enemy/ab_flare/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_flare/ab_flare_state_machine.json"
+    },
+    {
+      "name": "ab_mine",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_mine/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_mine/skeleton/ab_mine.skeleton",
+      "animations": "hd/character/enemy/ab_mine/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_mine/torso_lod0.model",
+        "hd/character/enemy/ab_mine/torso_lod1.model",
+        "hd/character/enemy/ab_mine/torso_lod2.model",
+        "hd/character/enemy/ab_mine/torso_lod3.model",
+        "hd/character/enemy/ab_mine/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_mine/ab_mine_state_machine.json"
+    },
+    {
+      "name": "ab_mortar",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_mortar/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_mortar/skeleton/ab_mortar.skeleton",
+      "animations": "hd/character/enemy/ab_mortar/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_mortar/torso_lod0.model",
+        "hd/character/enemy/ab_mortar/torso_lod1.model",
+        "hd/character/enemy/ab_mortar/torso_lod2.model",
+        "hd/character/enemy/ab_mortar/torso_lod3.model",
+        "hd/character/enemy/ab_mortar/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_mortar/ab_mortar_state_machine.json"
+    },
+    {
+      "name": "ab_pulsecoil",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_pulsecoil/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_pulsecoil/skeleton/ab_pulsecoil.skeleton",
+      "animations": "hd/character/enemy/ab_pulsecoil/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_pulsecoil/torso_lod0.model",
+        "hd/character/enemy/ab_pulsecoil/torso_lod1.model",
+        "hd/character/enemy/ab_pulsecoil/torso_lod2.model",
+        "hd/character/enemy/ab_pulsecoil/torso_lod3.model",
+        "hd/character/enemy/ab_pulsecoil/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_pulsecoil/ab_pulsecoil_state_machine.json"
+    },
+    {
+      "name": "ab_singularity",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_singularity/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_singularity/skeleton/ab_singularity.skeleton",
+      "animations": "hd/character/enemy/ab_singularity/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_singularity/torso_lod0.model",
+        "hd/character/enemy/ab_singularity/torso_lod1.model",
+        "hd/character/enemy/ab_singularity/torso_lod2.model",
+        "hd/character/enemy/ab_singularity/torso_lod3.model",
+        "hd/character/enemy/ab_singularity/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_singularity/ab_singularity_state_machine.json"
+    },
+    {
+      "name": "ab_snare",
+      "kind": "character",
+      "model": "hd/character/enemy/ab_snare/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ab_snare/skeleton/ab_snare.skeleton",
+      "animations": "hd/character/enemy/ab_snare/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ab_snare/torso_lod0.model",
+        "hd/character/enemy/ab_snare/torso_lod1.model",
+        "hd/character/enemy/ab_snare/torso_lod2.model",
+        "hd/character/enemy/ab_snare/torso_lod3.model",
+        "hd/character/enemy/ab_snare/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ab_snare/ab_snare_state_machine.json"
+    },
+    {
+      "name": "ab_arrow",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_arrow_lod0.model"
+    },
+    {
+      "name": "ab_ballista",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_ballista_lod0.model"
+    },
+    {
+      "name": "ab_battery",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_battery_lod0.model"
+    },
+    {
+      "name": "ab_cannon",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_cannon_lod0.model"
+    },
+    {
+      "name": "ab_coil",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_coil_lod0.model"
+    },
+    {
+      "name": "ab_flare",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_flare_lod0.model"
+    },
+    {
+      "name": "ab_mine",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_mine_lod0.model"
+    },
+    {
+      "name": "ab_mortar",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_mortar_lod0.model"
+    },
+    {
+      "name": "ab_pulsecoil",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_pulsecoil_lod0.model"
+    },
+    {
+      "name": "ab_shell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_shell_lod0.model"
+    },
+    {
+      "name": "ab_singularity",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_singularity_lod0.model"
+    },
+    {
+      "name": "ab_snare",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ab/ab_snare_lod0.model"
+    }
+  ],
+  "AmazonBloodMagic": [],
+  "AmazonSpiritborn": [
+    {
+      "name": "spb_centipede",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_centipede_lod0.model"
+    },
+    {
+      "name": "spb_claw",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_claw_lod0.model"
+    },
+    {
+      "name": "spb_eagle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_eagle_lod0.model"
+    },
+    {
+      "name": "spb_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_feather_lod0.model"
+    },
+    {
+      "name": "spb_fist",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_fist_lod0.model"
+    },
+    {
+      "name": "spb_ov_claw",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_ov_claw_lod0.model"
+    },
+    {
+      "name": "spb_ov_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_ov_feather_lod0.model"
+    },
+    {
+      "name": "spb_ov_leaf",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_ov_leaf_lod0.model"
+    },
+    {
+      "name": "spb_ov_plate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_ov_plate_lod0.model"
+    },
+    {
+      "name": "spb_ov_sting",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_ov_sting_lod0.model"
+    },
+    {
+      "name": "spb_quake",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_quake_lod0.model"
+    },
+    {
+      "name": "spb_spires",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_spires_lod0.model"
+    },
+    {
+      "name": "spb_sting",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_sting_lod0.model"
+    },
+    {
+      "name": "spb_vortex",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_vortex_lod0.model"
+    },
+    {
+      "name": "spb_wings",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/spb/spb_wings_lod0.model"
+    }
+  ],
+  "AssassinAlchemyTools": [
+    {
+      "name": "aat_bomb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_bomb_lod0.model"
+    },
+    {
+      "name": "aat_bomblet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_bomblet_lod0.model"
+    },
+    {
+      "name": "aat_carboy",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_carboy_lod0.model"
+    },
+    {
+      "name": "aat_casing",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_casing_lod0.model"
+    },
+    {
+      "name": "aat_charge",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_charge_lod0.model"
+    },
+    {
+      "name": "aat_mine_lens",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_mine_lens_lod0.model"
+    },
+    {
+      "name": "aat_mine",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_mine_lod0.model"
+    },
+    {
+      "name": "aat_roller",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_roller_lod0.model"
+    },
+    {
+      "name": "aat_shell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_shell_lod0.model"
+    },
+    {
+      "name": "aat_vial",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/aat/aat_vial_lod0.model"
+    }
+  ],
+  "AssassinAstralMagic": [
+    {
+      "name": "asm_crystal",
+      "kind": "character",
+      "model": "hd/character/enemy/asm_crystal/torso_lod0.model",
+      "skeleton": "hd/character/enemy/asm_crystal/skeleton/asm_crystal.skeleton",
+      "animations": "hd/character/enemy/asm_crystal/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/asm_crystal/torso_lod0.model",
+        "hd/character/enemy/asm_crystal/torso_lod1.model",
+        "hd/character/enemy/asm_crystal/torso_lod2.model",
+        "hd/character/enemy/asm_crystal/torso_lod3.model",
+        "hd/character/enemy/asm_crystal/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/asm_crystal/asm_crystal_state_machine.json"
+    },
+    {
+      "name": "asm_omega",
+      "kind": "character",
+      "model": "hd/character/enemy/asm_omega/torso_lod0.model",
+      "skeleton": "hd/character/enemy/asm_omega/skeleton/asm_omega.skeleton",
+      "animations": "hd/character/enemy/asm_omega/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/asm_omega/torso_lod0.model",
+        "hd/character/enemy/asm_omega/torso_lod1.model",
+        "hd/character/enemy/asm_omega/torso_lod2.model",
+        "hd/character/enemy/asm_omega/torso_lod3.model",
+        "hd/character/enemy/asm_omega/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/asm_omega/asm_omega_state_machine.json"
+    },
+    {
+      "name": "asm_wisp",
+      "kind": "character",
+      "model": "hd/character/enemy/asm_wisp/torso_lod0.model",
+      "skeleton": "hd/character/enemy/asm_wisp/skeleton/asm_wisp.skeleton",
+      "animations": "hd/character/enemy/asm_wisp/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/asm_wisp/torso_lod0.model",
+        "hd/character/enemy/asm_wisp/torso_lod1.model",
+        "hd/character/enemy/asm_wisp/torso_lod2.model",
+        "hd/character/enemy/asm_wisp/torso_lod3.model",
+        "hd/character/enemy/asm_wisp/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/asm_wisp/asm_wisp_state_machine.json"
+    },
+    {
+      "name": "asm_cagebar",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_cagebar_lod0.model"
+    },
+    {
+      "name": "asm_chip_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_chip_a_lod0.model"
+    },
+    {
+      "name": "asm_chip_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_chip_b_lod0.model"
+    },
+    {
+      "name": "asm_lance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_lance_lod0.model"
+    },
+    {
+      "name": "asm_mantleplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_mantleplate_lod0.model"
+    },
+    {
+      "name": "asm_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_shard_lod0.model"
+    },
+    {
+      "name": "asm_shard_s",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_shard_s_lod0.model"
+    },
+    {
+      "name": "asm_soulgem",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/asm/asm_soulgem_lod0.model"
+    }
+  ],
+  "AssassinKnifeArts": [
+    {
+      "name": "akn_broken_knife",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_broken_knife_lod0.model"
+    },
+    {
+      "name": "akn_cone_star",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_cone_star_lod0.model"
+    },
+    {
+      "name": "akn_crescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_crescent_lod0.model"
+    },
+    {
+      "name": "akn_knife_heavy",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_knife_heavy_lod0.model"
+    },
+    {
+      "name": "akn_knife_hunt",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_knife_hunt_lod0.model"
+    },
+    {
+      "name": "akn_knife_peacock",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_knife_peacock_lod0.model"
+    },
+    {
+      "name": "akn_knife_skewer",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_knife_skewer_lod0.model"
+    },
+    {
+      "name": "akn_kunai",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_kunai_lod0.model"
+    },
+    {
+      "name": "akn_rain_knife",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_rain_knife_lod0.model"
+    },
+    {
+      "name": "akn_rain_wake",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_rain_wake_lod0.model"
+    },
+    {
+      "name": "akn_razor_disc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_razor_disc_lod0.model"
+    },
+    {
+      "name": "akn_razors_edge",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_razors_edge_lod0.model"
+    },
+    {
+      "name": "akn_razors",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_razors_lod0.model"
+    },
+    {
+      "name": "akn_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_shard_lod0.model"
+    },
+    {
+      "name": "akn_slivers",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_slivers_lod0.model"
+    },
+    {
+      "name": "akn_splinter",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_splinter_lod0.model"
+    },
+    {
+      "name": "akn_wake_heavy",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_wake_heavy_lod0.model"
+    },
+    {
+      "name": "akn_wake_petal",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_wake_petal_lod0.model"
+    },
+    {
+      "name": "akn_wake_rifled",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/akn/akn_wake_rifled_lod0.model"
+    }
+  ],
+  "AssassinRogue": [
+    {
+      "name": "rog_seneschal",
+      "kind": "character",
+      "model": "hd/character/enemy/rog_seneschal/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rog_seneschal/skeleton/rog_seneschal.skeleton",
+      "animations": "hd/character/enemy/rog_seneschal/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rog_seneschal/torso_lod0.model",
+        "hd/character/enemy/rog_seneschal/torso_lod1.model",
+        "hd/character/enemy/rog_seneschal/torso_lod2.model",
+        "hd/character/enemy/rog_seneschal/torso_lod3.model",
+        "hd/character/enemy/rog_seneschal/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rog_seneschal/rog_seneschal_state_machine.json"
+    },
+    {
+      "name": "rog_arrow_aether",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_arrow_aether_lod0.model"
+    },
+    {
+      "name": "rog_arrow_heart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_arrow_heart_lod0.model"
+    },
+    {
+      "name": "rog_arrow_shadow",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_arrow_shadow_lod0.model"
+    },
+    {
+      "name": "rog_arrow_steel",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_arrow_steel_lod0.model"
+    },
+    {
+      "name": "rog_bolt",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_bolt_lod0.model"
+    },
+    {
+      "name": "rog_bomblet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_bomblet_lod0.model"
+    },
+    {
+      "name": "rog_caltrop",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_caltrop_lod0.model"
+    },
+    {
+      "name": "rog_caltrops",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_caltrops_lod0.model"
+    },
+    {
+      "name": "rog_flask_smoke",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_flask_smoke_lod0.model"
+    },
+    {
+      "name": "rog_grenade_shade",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_grenade_shade_lod0.model"
+    },
+    {
+      "name": "rog_knife",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_knife_lod0.model"
+    },
+    {
+      "name": "rog_rain_hell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_rain_hell_lod0.model"
+    },
+    {
+      "name": "rog_rain_steel",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_rain_steel_lod0.model"
+    },
+    {
+      "name": "rog_shard_shadow",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_shard_shadow_lod0.model"
+    },
+    {
+      "name": "rog_splinter_hell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_splinter_hell_lod0.model"
+    },
+    {
+      "name": "rog_splinter_steel",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_splinter_steel_lod0.model"
+    },
+    {
+      "name": "rog_trap_death",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_trap_death_lod0.model"
+    },
+    {
+      "name": "rog_trap_frost",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_trap_frost_lod0.model"
+    },
+    {
+      "name": "rog_trap_hell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_trap_hell_lod0.model"
+    },
+    {
+      "name": "rog_trap_venom",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rog/rog_trap_venom_lod0.model"
+    }
+  ],
+  "BarbarianBerserker": [
+    {
+      "name": "bzk_bladering",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_bladering_lod0.model"
+    },
+    {
+      "name": "bzk_bloodcrescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_bloodcrescent_lod0.model"
+    },
+    {
+      "name": "bzk_boulder",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_boulder_lod0.model"
+    },
+    {
+      "name": "bzk_breach",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_breach_lod0.model"
+    },
+    {
+      "name": "bzk_chain",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_chain_lod0.model"
+    },
+    {
+      "name": "bzk_core",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_core_lod0.model"
+    },
+    {
+      "name": "bzk_crater",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_crater_lod0.model"
+    },
+    {
+      "name": "bzk_crescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_crescent_lod0.model"
+    },
+    {
+      "name": "bzk_debris",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_debris_lod0.model"
+    },
+    {
+      "name": "bzk_flail",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_flail_lod0.model"
+    },
+    {
+      "name": "bzk_glob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_glob_lod0.model"
+    },
+    {
+      "name": "bzk_greataxe",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_greataxe_lod0.model"
+    },
+    {
+      "name": "bzk_ov_axe",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_axe_lod0.model"
+    },
+    {
+      "name": "bzk_ov_drop",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_drop_lod0.model"
+    },
+    {
+      "name": "bzk_ov_fragment",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_fragment_lod0.model"
+    },
+    {
+      "name": "bzk_ov_plate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_plate_lod0.model"
+    },
+    {
+      "name": "bzk_ov_rune",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_rune_lod0.model"
+    },
+    {
+      "name": "bzk_ov_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ov_shard_lod0.model"
+    },
+    {
+      "name": "bzk_pool",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_pool_lod0.model"
+    },
+    {
+      "name": "bzk_quake",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_quake_lod0.model"
+    },
+    {
+      "name": "bzk_ram",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_ram_lod0.model"
+    },
+    {
+      "name": "bzk_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_shard_lod0.model"
+    },
+    {
+      "name": "bzk_throwaxe",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/bzk/bzk_throwaxe_lod0.model"
+    }
+  ],
+  "BarbarianChainMagic": [
+    {
+      "name": "chm_anchor",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_anchor_lod0.model"
+    },
+    {
+      "name": "chm_cage",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_cage_lod0.model"
+    },
+    {
+      "name": "chm_coil",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_coil_lod0.model"
+    },
+    {
+      "name": "chm_cuffs",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_cuffs_lod0.model"
+    },
+    {
+      "name": "chm_ghostarc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_ghostarc_lod0.model"
+    },
+    {
+      "name": "chm_ghostlash",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_ghostlash_lod0.model"
+    },
+    {
+      "name": "chm_hook",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_hook_lod0.model"
+    },
+    {
+      "name": "chm_lash",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_lash_lod0.model"
+    },
+    {
+      "name": "chm_pin",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_pin_lod0.model"
+    },
+    {
+      "name": "chm_shackle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_shackle_lod0.model"
+    },
+    {
+      "name": "chm_shards",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_shards_lod0.model"
+    },
+    {
+      "name": "chm_sickle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_sickle_lod0.model"
+    },
+    {
+      "name": "chm_whirlarc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/chm/chm_whirlarc_lod0.model"
+    }
+  ],
+  "BarbarianSpiritsShaman": [
+    {
+      "name": "ban_flametotem",
+      "kind": "character",
+      "model": "hd/character/enemy/ban_flametotem/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ban_flametotem/skeleton/ban_flametotem.skeleton",
+      "animations": "hd/character/enemy/ban_flametotem/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ban_flametotem/torso_lod0.model",
+        "hd/character/enemy/ban_flametotem/torso_lod1.model",
+        "hd/character/enemy/ban_flametotem/torso_lod2.model",
+        "hd/character/enemy/ban_flametotem/torso_lod3.model",
+        "hd/character/enemy/ban_flametotem/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ban_flametotem/ban_flametotem_state_machine.json"
+    },
+    {
+      "name": "ban_stormtotem",
+      "kind": "character",
+      "model": "hd/character/enemy/ban_stormtotem/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ban_stormtotem/skeleton/ban_stormtotem.skeleton",
+      "animations": "hd/character/enemy/ban_stormtotem/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ban_stormtotem/torso_lod0.model",
+        "hd/character/enemy/ban_stormtotem/torso_lod1.model",
+        "hd/character/enemy/ban_stormtotem/torso_lod2.model",
+        "hd/character/enemy/ban_stormtotem/torso_lod3.model",
+        "hd/character/enemy/ban_stormtotem/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ban_stormtotem/ban_stormtotem_state_machine.json"
+    },
+    {
+      "name": "ban_hauntmask",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_hauntmask_lod0.model"
+    },
+    {
+      "name": "ban_hauntmask_s",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_hauntmask_s_lod0.model"
+    },
+    {
+      "name": "ban_mammoth",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_mammoth_lod0.model"
+    },
+    {
+      "name": "ban_thunderstone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_thunderstone_lod0.model"
+    },
+    {
+      "name": "ban_totemcoal_l",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_totemcoal_l_lod0.model"
+    },
+    {
+      "name": "ban_totemcoal",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_totemcoal_lod0.model"
+    },
+    {
+      "name": "ban_wardshade",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ban/ban_wardshade_lod0.model"
+    }
+  ],
+  "DarknessMagicNecro": [
+    {
+      "name": "dm_bileglob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_bileglob_lod0.model"
+    },
+    {
+      "name": "dm_bilepuddle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_bilepuddle_lod0.model"
+    },
+    {
+      "name": "dm_blade",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_blade_lod0.model"
+    },
+    {
+      "name": "dm_claw",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_claw_lod0.model"
+    },
+    {
+      "name": "dm_eclipsesun",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_eclipsesun_lod0.model"
+    },
+    {
+      "name": "dm_grounddish",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_grounddish_lod0.model"
+    },
+    {
+      "name": "dm_mote",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_mote_lod0.model"
+    },
+    {
+      "name": "dm_pustules",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_pustules_lod0.model"
+    },
+    {
+      "name": "dm_rotcrest",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_rotcrest_lod0.model"
+    },
+    {
+      "name": "dm_shadeskull",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_shadeskull_lod0.model"
+    },
+    {
+      "name": "dm_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_shard_lod0.model"
+    },
+    {
+      "name": "dm_spike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_spike_lod0.model"
+    },
+    {
+      "name": "dm_stainblot",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_stainblot_lod0.model"
+    },
+    {
+      "name": "dm_voidshell",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_voidshell_lod0.model"
+    },
+    {
+      "name": "dm_voidtail",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/dmv/dm_voidtail_lod0.model"
+    }
+  ],
+  "DruidBaromancy": [
+    {
+      "name": "brm_cell_back",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_cell_back_lod0.model"
+    },
+    {
+      "name": "brm_cell_base",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_cell_base_lod0.model"
+    },
+    {
+      "name": "brm_cell_front",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_cell_front_lod0.model"
+    },
+    {
+      "name": "brm_jet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_jet_lod0.model"
+    },
+    {
+      "name": "brm_lance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_lance_lod0.model"
+    },
+    {
+      "name": "brm_leaf_amber",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_leaf_amber_lod0.model"
+    },
+    {
+      "name": "brm_leaf_green",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_leaf_green_lod0.model"
+    },
+    {
+      "name": "brm_needle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_needle_lod0.model"
+    },
+    {
+      "name": "brm_skybolt",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_skybolt_lod0.model"
+    },
+    {
+      "name": "brm_swoosh",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_swoosh_lod0.model"
+    },
+    {
+      "name": "brm_vortex_back",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_vortex_back_lod0.model"
+    },
+    {
+      "name": "brm_vortex_front",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/brm/brm_vortex_front_lod0.model"
+    }
+  ],
+  "DruidCindertusk": [
+    {
+      "name": "ctk_cinder_sow",
+      "kind": "character",
+      "model": "hd/character/enemy/ctk_cinder_sow/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ctk_cinder_sow/skeleton/ctk_cinder_sow.skeleton",
+      "animations": "hd/character/enemy/ctk_cinder_sow/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ctk_cinder_sow/torso_lod0.model",
+        "hd/character/enemy/ctk_cinder_sow/torso_lod1.model",
+        "hd/character/enemy/ctk_cinder_sow/torso_lod2.model",
+        "hd/character/enemy/ctk_cinder_sow/torso_lod3.model",
+        "hd/character/enemy/ctk_cinder_sow/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ctk_cinder_sow/ctk_cinder_sow_state_machine.json"
+    },
+    {
+      "name": "ctk_dire_boar",
+      "kind": "character",
+      "model": "hd/character/enemy/ctk_dire_boar/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ctk_dire_boar/skeleton/ctk_dire_boar.skeleton",
+      "animations": "hd/character/enemy/ctk_dire_boar/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ctk_dire_boar/torso_lod0.model",
+        "hd/character/enemy/ctk_dire_boar/torso_lod1.model",
+        "hd/character/enemy/ctk_dire_boar/torso_lod2.model",
+        "hd/character/enemy/ctk_dire_boar/torso_lod3.model",
+        "hd/character/enemy/ctk_dire_boar/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ctk_dire_boar/ctk_dire_boar_state_machine.json"
+    },
+    {
+      "name": "ctk_ember_runt",
+      "kind": "character",
+      "model": "hd/character/enemy/ctk_ember_runt/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ctk_ember_runt/skeleton/ctk_ember_runt.skeleton",
+      "animations": "hd/character/enemy/ctk_ember_runt/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ctk_ember_runt/torso_lod0.model",
+        "hd/character/enemy/ctk_ember_runt/torso_lod1.model",
+        "hd/character/enemy/ctk_ember_runt/torso_lod2.model",
+        "hd/character/enemy/ctk_ember_runt/torso_lod3.model",
+        "hd/character/enemy/ctk_ember_runt/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ctk_ember_runt/ctk_ember_runt_state_machine.json"
+    },
+    {
+      "name": "ctk_spirit_boar",
+      "kind": "character",
+      "model": "hd/character/enemy/ctk_spirit_boar/torso_lod0.model",
+      "skeleton": "hd/character/enemy/ctk_spirit_boar/skeleton/ctk_spirit_boar.skeleton",
+      "animations": "hd/character/enemy/ctk_spirit_boar/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/ctk_spirit_boar/torso_lod0.model",
+        "hd/character/enemy/ctk_spirit_boar/torso_lod1.model",
+        "hd/character/enemy/ctk_spirit_boar/torso_lod2.model",
+        "hd/character/enemy/ctk_spirit_boar/torso_lod3.model",
+        "hd/character/enemy/ctk_spirit_boar/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/ctk_spirit_boar/ctk_spirit_boar_state_machine.json"
+    },
+    {
+      "name": "ctk_ember_chunk",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ctk/ctk_ember_chunk_lod0.model"
+    },
+    {
+      "name": "ctk_ember_crescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ctk/ctk_ember_crescent_lod0.model"
+    },
+    {
+      "name": "ctk_hoof_crater",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ctk/ctk_hoof_crater_lod0.model"
+    },
+    {
+      "name": "ctk_quake_rim",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ctk/ctk_quake_rim_lod0.model"
+    },
+    {
+      "name": "ctk_tusk_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ctk/ctk_tusk_shard_lod0.model"
+    }
+  ],
+  "DruidEarthMagic": [
+    {
+      "name": "em_living_stone",
+      "kind": "character",
+      "model": "hd/character/enemy/em_living_stone/torso_lod0.model",
+      "skeleton": "hd/character/enemy/em_living_stone/skeleton/em_living_stone.skeleton",
+      "animations": "hd/character/enemy/em_living_stone/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/em_living_stone/torso_lod0.model",
+        "hd/character/enemy/em_living_stone/torso_lod1.model",
+        "hd/character/enemy/em_living_stone/torso_lod2.model",
+        "hd/character/enemy/em_living_stone/torso_lod3.model",
+        "hd/character/enemy/em_living_stone/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/em_living_stone/em_living_stone_state_machine.json"
+    },
+    {
+      "name": "em_stone_warden",
+      "kind": "character",
+      "model": "hd/character/enemy/em_stone_warden/torso_lod0.model",
+      "skeleton": "hd/character/enemy/em_stone_warden/skeleton/em_stone_warden.skeleton",
+      "animations": "hd/character/enemy/em_stone_warden/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/em_stone_warden/torso_lod0.model",
+        "hd/character/enemy/em_stone_warden/torso_lod1.model",
+        "hd/character/enemy/em_stone_warden/torso_lod2.model",
+        "hd/character/enemy/em_stone_warden/torso_lod3.model",
+        "hd/character/enemy/em_stone_warden/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/em_stone_warden/em_stone_warden_state_machine.json"
+    },
+    {
+      "name": "em_armor",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_armor_lod0.model"
+    },
+    {
+      "name": "em_boulder",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_boulder_lod0.model"
+    },
+    {
+      "name": "em_chunk1",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_chunk1_lod0.model"
+    },
+    {
+      "name": "em_chunk2",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_chunk2_lod0.model"
+    },
+    {
+      "name": "em_chunk3",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_chunk3_lod0.model"
+    },
+    {
+      "name": "em_crystal",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_crystal_lod0.model"
+    },
+    {
+      "name": "em_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_shard_lod0.model"
+    },
+    {
+      "name": "em_spike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/em/em_spike_lod0.model"
+    }
+  ],
+  "DruidGiantRaven": [
+    {
+      "name": "rv_raven_ai",
+      "kind": "character",
+      "model": "hd/character/enemy/rv_raven_ai/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rv_raven_ai/skeleton/rv_raven_ai.skeleton",
+      "animations": "hd/character/enemy/rv_raven_ai/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rv_raven_ai/torso_lod0.model",
+        "hd/character/enemy/rv_raven_ai/torso_lod1.model",
+        "hd/character/enemy/rv_raven_ai/torso_lod2.model",
+        "hd/character/enemy/rv_raven_ai/torso_lod3.model",
+        "hd/character/enemy/rv_raven_ai/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rv_raven_ai/rv_raven_ai_state_machine.json"
+    },
+    {
+      "name": "rv_cone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_cone_lod0.model"
+    },
+    {
+      "name": "rv_disc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_disc_lod0.model"
+    },
+    {
+      "name": "rv_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_feather_lod0.model"
+    },
+    {
+      "name": "rv_feather_small",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_feather_small_lod0.model"
+    },
+    {
+      "name": "rv_feather_spin",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_feather_spin_lod0.model"
+    },
+    {
+      "name": "rv_featherpile",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_featherpile_lod0.model"
+    },
+    {
+      "name": "rv_mound",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_mound_lod0.model"
+    },
+    {
+      "name": "rv_raven_glide",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_raven_glide_lod0.model"
+    },
+    {
+      "name": "rv_trail_tube",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rv/rv_trail_tube_lod0.model"
+    }
+  ],
+  "DruidHydromancy": [
+    {
+      "name": "hyd_greaterelemental",
+      "kind": "character",
+      "model": "hd/character/enemy/hyd_greaterelemental/torso_lod0.model",
+      "skeleton": "hd/character/enemy/hyd_greaterelemental/skeleton/hyd_greaterelemental.skeleton",
+      "animations": "hd/character/enemy/hyd_greaterelemental/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/hyd_greaterelemental/torso_lod0.model",
+        "hd/character/enemy/hyd_greaterelemental/torso_lod1.model",
+        "hd/character/enemy/hyd_greaterelemental/torso_lod2.model",
+        "hd/character/enemy/hyd_greaterelemental/torso_lod3.model",
+        "hd/character/enemy/hyd_greaterelemental/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/hyd_greaterelemental/hyd_greaterelemental_state_machine.json"
+    },
+    {
+      "name": "hyd_waterelemental",
+      "kind": "character",
+      "model": "hd/character/enemy/hyd_waterelemental/torso_lod0.model",
+      "skeleton": "hd/character/enemy/hyd_waterelemental/skeleton/hyd_waterelemental.skeleton",
+      "animations": "hd/character/enemy/hyd_waterelemental/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/hyd_waterelemental/torso_lod0.model",
+        "hd/character/enemy/hyd_waterelemental/torso_lod1.model",
+        "hd/character/enemy/hyd_waterelemental/torso_lod2.model",
+        "hd/character/enemy/hyd_waterelemental/torso_lod3.model",
+        "hd/character/enemy/hyd_waterelemental/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/hyd_waterelemental/hyd_waterelemental_state_machine.json"
+    },
+    {
+      "name": "hyd_crown",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_crown_lod0.model"
+    },
+    {
+      "name": "hyd_drop_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_drop_a_lod0.model"
+    },
+    {
+      "name": "hyd_drop_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_drop_b_lod0.model"
+    },
+    {
+      "name": "hyd_drop_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_drop_c_lod0.model"
+    },
+    {
+      "name": "hyd_droplets",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_droplets_lod0.model"
+    },
+    {
+      "name": "hyd_geyser",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_geyser_lod0.model"
+    },
+    {
+      "name": "hyd_jetlance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_jetlance_lod0.model"
+    },
+    {
+      "name": "hyd_puddle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_puddle_lod0.model"
+    },
+    {
+      "name": "hyd_waterfall",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_waterfall_lod0.model"
+    },
+    {
+      "name": "hyd_waterorb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_waterorb_lod0.model"
+    },
+    {
+      "name": "hyd_wavecrest",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_wavecrest_lod0.model"
+    },
+    {
+      "name": "hyd_whirlpool",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/hyd/hyd_whirlpool_lod0.model"
+    }
+  ],
+  "DruidPoisonDisaster": [
+    {
+      "name": "drd_gasspore",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_gasspore/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_gasspore/skeleton/drd_gasspore.skeleton",
+      "animations": "hd/character/enemy/drd_gasspore/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_gasspore/torso_lod0.model",
+        "hd/character/enemy/drd_gasspore/torso_lod1.model",
+        "hd/character/enemy/drd_gasspore/torso_lod2.model",
+        "hd/character/enemy/drd_gasspore/torso_lod3.model",
+        "hd/character/enemy/drd_gasspore/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_gasspore/drd_gasspore_state_machine.json"
+    },
+    {
+      "name": "drd_hulk",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_hulk/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_hulk/skeleton/drd_hulk.skeleton",
+      "animations": "hd/character/enemy/drd_hulk/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_hulk/torso_lod0.model",
+        "hd/character/enemy/drd_hulk/torso_lod1.model",
+        "hd/character/enemy/drd_hulk/torso_lod2.model",
+        "hd/character/enemy/drd_hulk/torso_lod3.model",
+        "hd/character/enemy/drd_hulk/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_hulk/drd_hulk_state_machine.json"
+    },
+    {
+      "name": "drd_larva",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_larva/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_larva/skeleton/drd_larva.skeleton",
+      "animations": "hd/character/enemy/drd_larva/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_larva/torso_lod0.model",
+        "hd/character/enemy/drd_larva/torso_lod1.model",
+        "hd/character/enemy/drd_larva/torso_lod2.model",
+        "hd/character/enemy/drd_larva/torso_lod3.model",
+        "hd/character/enemy/drd_larva/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_larva/drd_larva_state_machine.json"
+    },
+    {
+      "name": "drd_serpent",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_serpent/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_serpent/skeleton/drd_serpent.skeleton",
+      "animations": "hd/character/enemy/drd_serpent/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_serpent/torso_lod0.model",
+        "hd/character/enemy/drd_serpent/torso_lod1.model",
+        "hd/character/enemy/drd_serpent/torso_lod2.model",
+        "hd/character/enemy/drd_serpent/torso_lod3.model",
+        "hd/character/enemy/drd_serpent/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_serpent/drd_serpent_state_machine.json"
+    },
+    {
+      "name": "drd_swarm",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_swarm/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_swarm/skeleton/drd_swarm.skeleton",
+      "animations": "hd/character/enemy/drd_swarm/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_swarm/torso_lod0.model",
+        "hd/character/enemy/drd_swarm/torso_lod1.model",
+        "hd/character/enemy/drd_swarm/torso_lod2.model",
+        "hd/character/enemy/drd_swarm/torso_lod3.model",
+        "hd/character/enemy/drd_swarm/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_swarm/drd_swarm_state_machine.json"
+    },
+    {
+      "name": "drd_thornbloom",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_thornbloom/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_thornbloom/skeleton/drd_thornbloom.skeleton",
+      "animations": "hd/character/enemy/drd_thornbloom/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_thornbloom/torso_lod0.model",
+        "hd/character/enemy/drd_thornbloom/torso_lod1.model",
+        "hd/character/enemy/drd_thornbloom/torso_lod2.model",
+        "hd/character/enemy/drd_thornbloom/torso_lod3.model",
+        "hd/character/enemy/drd_thornbloom/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_thornbloom/drd_thornbloom_state_machine.json"
+    },
+    {
+      "name": "drd_toad",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_toad/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_toad/skeleton/drd_toad.skeleton",
+      "animations": "hd/character/enemy/drd_toad/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_toad/torso_lod0.model",
+        "hd/character/enemy/drd_toad/torso_lod1.model",
+        "hd/character/enemy/drd_toad/torso_lod2.model",
+        "hd/character/enemy/drd_toad/torso_lod3.model",
+        "hd/character/enemy/drd_toad/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_toad/drd_toad_state_machine.json"
+    },
+    {
+      "name": "drd_witherbloom",
+      "kind": "character",
+      "model": "hd/character/enemy/drd_witherbloom/torso_lod0.model",
+      "skeleton": "hd/character/enemy/drd_witherbloom/skeleton/drd_witherbloom.skeleton",
+      "animations": "hd/character/enemy/drd_witherbloom/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/drd_witherbloom/torso_lod0.model",
+        "hd/character/enemy/drd_witherbloom/torso_lod1.model",
+        "hd/character/enemy/drd_witherbloom/torso_lod2.model",
+        "hd/character/enemy/drd_witherbloom/torso_lod3.model",
+        "hd/character/enemy/drd_witherbloom/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/drd_witherbloom/drd_witherbloom_state_machine.json"
+    },
+    {
+      "name": "drd_boulder_fx",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_boulder_fx_lod0.model"
+    },
+    {
+      "name": "drd_floodslug",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_floodslug_lod0.model"
+    },
+    {
+      "name": "drd_floodwave",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_floodwave_lod0.model"
+    },
+    {
+      "name": "drd_gravel_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_gravel_a_lod0.model"
+    },
+    {
+      "name": "drd_gravel_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_gravel_b_lod0.model"
+    },
+    {
+      "name": "drd_gravel_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_gravel_c_lod0.model"
+    },
+    {
+      "name": "drd_gravel_d",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_gravel_d_lod0.model"
+    },
+    {
+      "name": "drd_hail_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_hail_a_lod0.model"
+    },
+    {
+      "name": "drd_hail_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_hail_b_lod0.model"
+    },
+    {
+      "name": "drd_hail_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_hail_c_lod0.model"
+    },
+    {
+      "name": "drd_quakeridge",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_quakeridge_lod0.model"
+    },
+    {
+      "name": "drd_scorch",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_scorch_lod0.model"
+    },
+    {
+      "name": "drd_slideboulder",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_slideboulder_lod0.model"
+    },
+    {
+      "name": "drd_stonespike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_stonespike_lod0.model"
+    },
+    {
+      "name": "drd_thorn",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_thorn_lod0.model"
+    },
+    {
+      "name": "drd_venomglob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_venomglob_lod0.model"
+    },
+    {
+      "name": "drd_venomjav",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_venomjav_lod0.model"
+    },
+    {
+      "name": "drd_wavecrest",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_wavecrest_lod0.model"
+    },
+    {
+      "name": "drd_witherseed",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/drd/drd_witherseed_lod0.model"
+    }
+  ],
+  "DruidSummoningRunecaster": [
+    {
+      "name": "rc_armed",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed/torso_lod0.model",
+        "hd/character/enemy/rc_armed/torso_lod1.model",
+        "hd/character/enemy/rc_armed/torso_lod2.model",
+        "hd/character/enemy/rc_armed/torso_lod3.model",
+        "hd/character/enemy/rc_armed/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr1",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr1/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr1/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr1/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr1/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr1/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr1/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr2",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr2/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr2/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr2/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr2/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr2/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr2/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr3",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr3/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr3/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr3/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr3/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr3/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr3/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr4",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr4/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr4/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr4/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr4/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr4/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr4/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr5",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr5/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr5/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr5/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr5/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr5/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr5/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr6",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr6/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr6/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr6/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr6/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr6/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr6/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr7",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr7/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr7/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr7/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr7/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr7/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr7/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr8",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr8/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr8/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr8/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr8/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr8/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr8/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zr9",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zr9/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zr9/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zr9/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zr9/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zr9/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zr9/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zra",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zra/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zra/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zra/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zra/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zra/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zra/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrb",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrb/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrb/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrb/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrb/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrb/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrb/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrc",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrc/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrc/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrc/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrc/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrc/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrc/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrd",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrd/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrd/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrd/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrd/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrd/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrd/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zre",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zre/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zre/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zre/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zre/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zre/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zre/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrf",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrf/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrf/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrf/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrf/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrf/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrf/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrg",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrg/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrg/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrg/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrg/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrg/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrg/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrh",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrh/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrh/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrh/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrh/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrh/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrh/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zri",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zri/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zri/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zri/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zri/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zri/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zri/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrj",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrj/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrj/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrj/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrj/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrj/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrj/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrk",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrk/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrk/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrk/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrk/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrk/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrk/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrl",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrl/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrl/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrl/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrl/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrl/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrl/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrm",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrm/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrm/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrm/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrm/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrm/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrm/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrn",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrn/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrn/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrn/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrn/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrn/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrn/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zro",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zro/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zro/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zro/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zro/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zro/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zro/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrp",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrp/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrp/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrp/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrp/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrp/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrp/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrq",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrq/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrq/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrq/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrq/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrq/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrq/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrr",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrr/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrr/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrr/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrr/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrr/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrr/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrs",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrs/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrs/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrs/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrs/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrs/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrs/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrt",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrt/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrt/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrt/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrt/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrt/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrt/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zru",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zru/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zru/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zru/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zru/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zru/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zru/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrv",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrv/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrv/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrv/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrv/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrv/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrv/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_armed_zrw",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_armed_zrw/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_armed/skeleton/rc_armed.skeleton",
+      "animations": "hd/character/enemy/rc_armed/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_armed_zrw/torso_lod0.model",
+        "hd/character/enemy/rc_armed_zrw/torso_lod1.model",
+        "hd/character/enemy/rc_armed_zrw/torso_lod2.model",
+        "hd/character/enemy/rc_armed_zrw/torso_lod3.model",
+        "hd/character/enemy/rc_armed_zrw/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_armed/rc_armed_state_machine.json"
+    },
+    {
+      "name": "rc_dormant",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant/torso_lod0.model",
+        "hd/character/enemy/rc_dormant/torso_lod1.model",
+        "hd/character/enemy/rc_dormant/torso_lod2.model",
+        "hd/character/enemy/rc_dormant/torso_lod3.model",
+        "hd/character/enemy/rc_dormant/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr1",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr1/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr1/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr1/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr1/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr1/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr1/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr2",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr2/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr2/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr2/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr2/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr2/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr2/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr3",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr3/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr3/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr3/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr3/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr3/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr3/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr4",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr4/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr4/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr4/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr4/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr4/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr4/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr5",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr5/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr5/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr5/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr5/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr5/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr5/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr6",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr6/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr6/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr6/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr6/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr6/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr6/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr7",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr7/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr7/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr7/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr7/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr7/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr7/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr8",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr8/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr8/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr8/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr8/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr8/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr8/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zr9",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zr9/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zr9/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zr9/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zr9/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zr9/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zr9/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zra",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zra/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zra/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zra/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zra/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zra/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zra/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrb",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrb/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrb/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrb/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrb/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrb/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrb/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrc",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrc/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrc/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrc/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrc/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrc/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrc/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrd",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrd/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrd/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrd/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrd/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrd/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrd/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zre",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zre/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zre/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zre/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zre/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zre/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zre/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrf",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrf/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrf/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrf/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrf/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrf/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrf/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrg",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrg/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrg/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrg/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrg/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrg/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrg/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrh",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrh/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrh/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrh/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrh/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrh/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrh/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zri",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zri/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zri/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zri/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zri/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zri/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zri/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrj",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrj/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrj/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrj/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrj/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrj/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrj/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrk",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrk/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrk/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrk/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrk/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrk/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrk/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrl",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrl/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrl/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrl/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrl/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrl/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrl/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrm",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrm/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrm/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrm/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrm/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrm/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrm/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrn",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrn/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrn/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrn/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrn/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrn/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrn/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zro",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zro/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zro/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zro/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zro/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zro/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zro/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrp",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrp/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrp/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrp/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrp/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrp/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrp/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrq",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrq/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrq/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrq/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrq/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrq/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrq/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrr",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrr/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrr/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrr/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrr/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrr/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrr/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrs",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrs/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrs/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrs/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrs/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrs/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrs/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrt",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrt/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrt/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrt/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrt/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrt/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrt/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zru",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zru/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zru/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zru/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zru/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zru/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zru/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrv",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrv/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrv/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrv/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrv/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrv/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrv/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_dormant_zrw",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_dormant_zrw/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_dormant/skeleton/rc_dormant.skeleton",
+      "animations": "hd/character/enemy/rc_dormant/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_dormant_zrw/torso_lod0.model",
+        "hd/character/enemy/rc_dormant_zrw/torso_lod1.model",
+        "hd/character/enemy/rc_dormant_zrw/torso_lod2.model",
+        "hd/character/enemy/rc_dormant_zrw/torso_lod3.model",
+        "hd/character/enemy/rc_dormant_zrw/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_dormant/rc_dormant_state_machine.json"
+    },
+    {
+      "name": "rc_runespirit",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_runespirit/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_runespirit/skeleton/rc_runespirit.skeleton",
+      "animations": "hd/character/enemy/rc_runespirit/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_runespirit/torso_lod0.model",
+        "hd/character/enemy/rc_runespirit/torso_lod1.model",
+        "hd/character/enemy/rc_runespirit/torso_lod2.model",
+        "hd/character/enemy/rc_runespirit/torso_lod3.model",
+        "hd/character/enemy/rc_runespirit/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_runespirit/rc_runespirit_state_machine.json"
+    },
+    {
+      "name": "rc_runewolf",
+      "kind": "character",
+      "model": "hd/character/enemy/rc_runewolf/torso_lod0.model",
+      "skeleton": "hd/character/enemy/rc_runewolf/skeleton/rc_runewolf.skeleton",
+      "animations": "hd/character/enemy/rc_runewolf/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/rc_runewolf/torso_lod0.model",
+        "hd/character/enemy/rc_runewolf/torso_lod1.model",
+        "hd/character/enemy/rc_runewolf/torso_lod2.model",
+        "hd/character/enemy/rc_runewolf/torso_lod3.model",
+        "hd/character/enemy/rc_runewolf/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/rc_runewolf/rc_runewolf_state_machine.json"
+    },
+    {
+      "name": "zr1",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr1/zr1_lod0.model"
+    },
+    {
+      "name": "zr2",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr2/zr2_lod0.model"
+    },
+    {
+      "name": "zr3",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr3/zr3_lod0.model"
+    },
+    {
+      "name": "zr4",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr4/zr4_lod0.model"
+    },
+    {
+      "name": "zr5",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr5/zr5_lod0.model"
+    },
+    {
+      "name": "zr6",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr6/zr6_lod0.model"
+    },
+    {
+      "name": "zr7",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr7/zr7_lod0.model"
+    },
+    {
+      "name": "zr8",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr8/zr8_lod0.model"
+    },
+    {
+      "name": "zr9",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zr9/zr9_lod0.model"
+    },
+    {
+      "name": "zra",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zra/zra_lod0.model"
+    },
+    {
+      "name": "zrb",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrb/zrb_lod0.model"
+    },
+    {
+      "name": "zrc",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrc/zrc_lod0.model"
+    },
+    {
+      "name": "zrd",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrd/zrd_lod0.model"
+    },
+    {
+      "name": "zre",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zre/zre_lod0.model"
+    },
+    {
+      "name": "zrf",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrf/zrf_lod0.model"
+    },
+    {
+      "name": "zrg",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrg/zrg_lod0.model"
+    },
+    {
+      "name": "zrh",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrh/zrh_lod0.model"
+    },
+    {
+      "name": "zri",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zri/zri_lod0.model"
+    },
+    {
+      "name": "zrj",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrj/zrj_lod0.model"
+    },
+    {
+      "name": "zrk",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrk/zrk_lod0.model"
+    },
+    {
+      "name": "zrl",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrl/zrl_lod0.model"
+    },
+    {
+      "name": "zrm",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrm/zrm_lod0.model"
+    },
+    {
+      "name": "zrn",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrn/zrn_lod0.model"
+    },
+    {
+      "name": "zro",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zro/zro_lod0.model"
+    },
+    {
+      "name": "zrp",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrp/zrp_lod0.model"
+    },
+    {
+      "name": "zrq",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrq/zrq_lod0.model"
+    },
+    {
+      "name": "zrr",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrr/zrr_lod0.model"
+    },
+    {
+      "name": "zrs",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrs/zrs_lod0.model"
+    },
+    {
+      "name": "zrt",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrt/zrt_lod0.model"
+    },
+    {
+      "name": "zru",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zru/zru_lod0.model"
+    },
+    {
+      "name": "zrv",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrv/zrv_lod0.model"
+    },
+    {
+      "name": "zrw",
+      "kind": "items",
+      "model": "hd/items/weapon/rc/zrw/zrw_lod0.model"
+    },
+    {
+      "name": "rc_shard_ember",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_shard_ember_lod0.model"
+    },
+    {
+      "name": "rc_shard_ice",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_shard_ice_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr1",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr1_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr2",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr2_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr3",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr3_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr4",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr4_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr5",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr5_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr6",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr6_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr7",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr7_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr8",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr8_lod0.model"
+    },
+    {
+      "name": "rc_stone_zr9",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zr9_lod0.model"
+    },
+    {
+      "name": "rc_stone_zra",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zra_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrb_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrc_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrd",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrd_lod0.model"
+    },
+    {
+      "name": "rc_stone_zre",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zre_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrf",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrf_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrg",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrg_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrh",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrh_lod0.model"
+    },
+    {
+      "name": "rc_stone_zri",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zri_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrj",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrj_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrk",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrk_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrl",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrl_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrm",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrm_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrn",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrn_lod0.model"
+    },
+    {
+      "name": "rc_stone_zro",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zro_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrp",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrp_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrq",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrq_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrr",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrr_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrs",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrs_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrt",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrt_lod0.model"
+    },
+    {
+      "name": "rc_stone_zru",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zru_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrv",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrv_lod0.model"
+    },
+    {
+      "name": "rc_stone_zrw",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rc/rc_stone_zrw_lod0.model"
+    }
+  ],
+  "DruidWeatherMagic": [
+    {
+      "name": "wm_frostspikes",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_frostspikes_lod0.model"
+    },
+    {
+      "name": "wm_fulgurite",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_fulgurite_lod0.model"
+    },
+    {
+      "name": "wm_hailbed",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_hailbed_lod0.model"
+    },
+    {
+      "name": "wm_iceslab",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_iceslab_lod0.model"
+    },
+    {
+      "name": "wm_icicle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_icicle_lod0.model"
+    },
+    {
+      "name": "wm_lightningrod",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_lightningrod_lod0.model"
+    },
+    {
+      "name": "wm_rimebloom",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_rimebloom_lod0.model"
+    },
+    {
+      "name": "wm_sleetball",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_sleetball_lod0.model"
+    },
+    {
+      "name": "wm_sundog",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wm/wm_sundog_lod0.model"
+    }
+  ],
+  "DruidWildBoar": [
+    {
+      "name": "wb_wild_boar",
+      "kind": "character",
+      "model": "hd/character/enemy/wb_wild_boar/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wb_wild_boar/skeleton/wb_wild_boar.skeleton",
+      "animations": "hd/character/enemy/wb_wild_boar/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wb_wild_boar/torso_lod0.model",
+        "hd/character/enemy/wb_wild_boar/torso_lod1.model",
+        "hd/character/enemy/wb_wild_boar/torso_lod2.model",
+        "hd/character/enemy/wb_wild_boar/torso_lod3.model",
+        "hd/character/enemy/wb_wild_boar/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wb_wild_boar/wb_wild_boar_state_machine.json"
+    },
+    {
+      "name": "wb_bowwave",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_bowwave_lod0.model"
+    },
+    {
+      "name": "wb_dustcolumn",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_dustcolumn_lod0.model"
+    },
+    {
+      "name": "wb_earthclod",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_earthclod_lod0.model"
+    },
+    {
+      "name": "wb_earthspire_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_earthspire_a_lod0.model"
+    },
+    {
+      "name": "wb_earthspire_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_earthspire_b_lod0.model"
+    },
+    {
+      "name": "wb_earthspire_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_earthspire_c_lod0.model"
+    },
+    {
+      "name": "wb_mistcolumn",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_mistcolumn_lod0.model"
+    },
+    {
+      "name": "wb_mudpool_disc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_mudpool_disc_lod0.model"
+    },
+    {
+      "name": "wb_pebble",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_pebble_lod0.model"
+    },
+    {
+      "name": "wb_phantom_boar",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_phantom_boar_lod0.model"
+    },
+    {
+      "name": "wb_spurshroud",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_spurshroud_lod0.model"
+    },
+    {
+      "name": "wb_spurstone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_spurstone_lod0.model"
+    },
+    {
+      "name": "wb_stonetusks",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_stonetusks_lod0.model"
+    },
+    {
+      "name": "wb_stonetusks_tips",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wb/wb_stonetusks_tips_lod0.model"
+    }
+  ],
+  "DruidWildSpirits": [
+    {
+      "name": "ws_adderspirit",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_adderspirit_lod0.model"
+    },
+    {
+      "name": "ws_barkplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_barkplate_lod0.model"
+    },
+    {
+      "name": "ws_blightball",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_blightball_lod0.model"
+    },
+    {
+      "name": "ws_claws",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_claws_lod0.model"
+    },
+    {
+      "name": "ws_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_feather_lod0.model"
+    },
+    {
+      "name": "ws_hawkspirit",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_hawkspirit_lod0.model"
+    },
+    {
+      "name": "ws_rootheart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_rootheart_lod0.model"
+    },
+    {
+      "name": "ws_rootheart_s",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_rootheart_s_lod0.model"
+    },
+    {
+      "name": "ws_seed",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_seed_lod0.model"
+    },
+    {
+      "name": "ws_seedpod",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_seedpod_lod0.model"
+    },
+    {
+      "name": "ws_spike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_spike_lod0.model"
+    },
+    {
+      "name": "ws_spiritwolf",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_spiritwolf_lod0.model"
+    },
+    {
+      "name": "ws_sprouts",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_sprouts_lod0.model"
+    },
+    {
+      "name": "ws_stagspirit",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_stagspirit_lod0.model"
+    },
+    {
+      "name": "ws_stoneplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_stoneplate_lod0.model"
+    },
+    {
+      "name": "ws_thornlash",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_thornlash_lod0.model"
+    },
+    {
+      "name": "ws_thornlash_s",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_thornlash_s_lod0.model"
+    },
+    {
+      "name": "ws_wolfspirit",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/ws/ws_wolfspirit_lod0.model"
+    }
+  ],
+  "NecromancerAcidMagic": [
+    {
+      "name": "acd_bubbles",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_bubbles_lod0.model"
+    },
+    {
+      "name": "acd_crown",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_crown_lod0.model"
+    },
+    {
+      "name": "acd_dart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_dart_lod0.model"
+    },
+    {
+      "name": "acd_etch",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_etch_lod0.model"
+    },
+    {
+      "name": "acd_flask",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_flask_lod0.model"
+    },
+    {
+      "name": "acd_glass_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_glass_a_lod0.model"
+    },
+    {
+      "name": "acd_glass_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_glass_b_lod0.model"
+    },
+    {
+      "name": "acd_glass_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_glass_c_lod0.model"
+    },
+    {
+      "name": "acd_gob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_gob_lod0.model"
+    },
+    {
+      "name": "acd_hemoglob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_hemoglob_lod0.model"
+    },
+    {
+      "name": "acd_meltglob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_meltglob_lod0.model"
+    },
+    {
+      "name": "acd_salt_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_salt_a_lod0.model"
+    },
+    {
+      "name": "acd_salt_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_salt_b_lod0.model"
+    },
+    {
+      "name": "acd_salt_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_salt_c_lod0.model"
+    },
+    {
+      "name": "acd_sludge",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_sludge_lod0.model"
+    },
+    {
+      "name": "acd_spraydrop",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/acd/acd_spraydrop_lod0.model"
+    }
+  ],
+  "NecromancerRathma": [
+    {
+      "name": "rat_bonering",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_bonering_lod0.model"
+    },
+    {
+      "name": "rat_bonespikes",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_bonespikes_lod0.model"
+    },
+    {
+      "name": "rat_clot",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_clot_lod0.model"
+    },
+    {
+      "name": "rat_crescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_crescent_lod0.model"
+    },
+    {
+      "name": "rat_dart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_dart_lod0.model"
+    },
+    {
+      "name": "rat_heart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_heart_lod0.model"
+    },
+    {
+      "name": "rat_orb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_orb_lod0.model"
+    },
+    {
+      "name": "rat_ov_bone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ov_bone_lod0.model"
+    },
+    {
+      "name": "rat_ov_clot",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ov_clot_lod0.model"
+    },
+    {
+      "name": "rat_ov_drop",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ov_drop_lod0.model"
+    },
+    {
+      "name": "rat_ov_sinew",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ov_sinew_lod0.model"
+    },
+    {
+      "name": "rat_ov_skull",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ov_skull_lod0.model"
+    },
+    {
+      "name": "rat_pike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_pike_lod0.model"
+    },
+    {
+      "name": "rat_pustule",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_pustule_lod0.model"
+    },
+    {
+      "name": "rat_rift",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_rift_lod0.model"
+    },
+    {
+      "name": "rat_riftcore",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_riftcore_lod0.model"
+    },
+    {
+      "name": "rat_ring",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_ring_lod0.model"
+    },
+    {
+      "name": "rat_scythe",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_scythe_lod0.model"
+    },
+    {
+      "name": "rat_skull",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_skull_lod0.model"
+    },
+    {
+      "name": "rat_soul",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_soul_lod0.model"
+    },
+    {
+      "name": "rat_splinter",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_splinter_lod0.model"
+    },
+    {
+      "name": "rat_tendrils",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_tendrils_lod0.model"
+    },
+    {
+      "name": "rat_tide",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_tide_lod0.model"
+    },
+    {
+      "name": "rat_vein",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rat/rat_vein_lod0.model"
+    }
+  ],
+  "NecromancerSanguimancy": [
+    {
+      "name": "sgm_bloodslime",
+      "kind": "character",
+      "model": "hd/character/enemy/sgm_bloodslime/torso_lod0.model",
+      "skeleton": "hd/character/enemy/sgm_bloodslime/skeleton/sgm_bloodslime.skeleton",
+      "animations": "hd/character/enemy/sgm_bloodslime/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/sgm_bloodslime/torso_lod0.model",
+        "hd/character/enemy/sgm_bloodslime/torso_lod1.model",
+        "hd/character/enemy/sgm_bloodslime/torso_lod2.model",
+        "hd/character/enemy/sgm_bloodslime/torso_lod3.model",
+        "hd/character/enemy/sgm_bloodslime/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/sgm_bloodslime/sgm_bloodslime_state_machine.json"
+    },
+    {
+      "name": "sgm_channel",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_channel_lod0.model"
+    },
+    {
+      "name": "sgm_coleap",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_coleap_lod0.model"
+    },
+    {
+      "name": "sgm_droplet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_droplet_lod0.model"
+    },
+    {
+      "name": "sgm_glob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_glob_lod0.model"
+    },
+    {
+      "name": "sgm_leap",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_leap_lod0.model"
+    },
+    {
+      "name": "sgm_needle",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_needle_lod0.model"
+    },
+    {
+      "name": "sgm_tendril",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sgm/sgm_tendril_lod0.model"
+    }
+  ],
+  "PaladinOaths": [
+    {
+      "name": "pdo_brokencage",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_brokencage_lod0.model"
+    },
+    {
+      "name": "pdo_cagedheart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_cagedheart_lod0.model"
+    },
+    {
+      "name": "pdo_crescent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_crescent_lod0.model"
+    },
+    {
+      "name": "pdo_crossarc",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_crossarc_lod0.model"
+    },
+    {
+      "name": "pdo_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_feather_lod0.model"
+    },
+    {
+      "name": "pdo_greatblade",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_greatblade_lod0.model"
+    },
+    {
+      "name": "pdo_hallow",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_hallow_lod0.model"
+    },
+    {
+      "name": "pdo_lance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_lance_lod0.model"
+    },
+    {
+      "name": "pdo_ov_bar",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_ov_bar_lod0.model"
+    },
+    {
+      "name": "pdo_ov_feather",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_ov_feather_lod0.model"
+    },
+    {
+      "name": "pdo_ov_shield",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_ov_shield_lod0.model"
+    },
+    {
+      "name": "pdo_ov_sigil",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_ov_sigil_lod0.model"
+    },
+    {
+      "name": "pdo_ritering",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_ritering_lod0.model"
+    },
+    {
+      "name": "pdo_shield",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_shield_lod0.model"
+    },
+    {
+      "name": "pdo_sigil",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_sigil_lod0.model"
+    },
+    {
+      "name": "pdo_spear",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_spear_lod0.model"
+    },
+    {
+      "name": "pdo_spearrow",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_spearrow_lod0.model"
+    },
+    {
+      "name": "pdo_starshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_starshard_lod0.model"
+    },
+    {
+      "name": "pdo_stompring",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_stompring_lod0.model"
+    },
+    {
+      "name": "pdo_sword",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_sword_lod0.model"
+    },
+    {
+      "name": "pdo_tendril",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_tendril_lod0.model"
+    },
+    {
+      "name": "pdo_thornring",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_thornring_lod0.model"
+    },
+    {
+      "name": "pdo_tower",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_tower_lod0.model"
+    },
+    {
+      "name": "pdo_valor",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/pdo/pdo_valor_lod0.model"
+    }
+  ],
+  "QuillRatDruid": [
+    {
+      "name": "qr_quill_nest",
+      "kind": "character",
+      "model": "hd/character/enemy/qr_quill_nest/torso_lod0.model",
+      "skeleton": "hd/character/enemy/qr_quill_nest/skeleton/qr_quill_nest.skeleton",
+      "animations": "hd/character/enemy/qr_quill_nest/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/qr_quill_nest/torso_lod0.model",
+        "hd/character/enemy/qr_quill_nest/torso_lod1.model",
+        "hd/character/enemy/qr_quill_nest/torso_lod2.model",
+        "hd/character/enemy/qr_quill_nest/torso_lod3.model",
+        "hd/character/enemy/qr_quill_nest/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/qr_quill_nest/qr_quill_nest_state_machine.json"
+    },
+    {
+      "name": "qr_spikecoat",
+      "kind": "character",
+      "model": "hd/character/enemy/qr_spikecoat/torso_lod0.model",
+      "skeleton": "hd/character/enemy/qr_spikecoat/skeleton/qr_spikecoat.skeleton",
+      "animations": "hd/character/enemy/qr_spikecoat/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/qr_spikecoat/torso_lod0.model",
+        "hd/character/enemy/qr_spikecoat/torso_lod1.model",
+        "hd/character/enemy/qr_spikecoat/torso_lod2.model",
+        "hd/character/enemy/qr_spikecoat/torso_lod3.model",
+        "hd/character/enemy/qr_spikecoat/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/qr_spikecoat/qr_spikecoat_state_machine.json"
+    },
+    {
+      "name": "qr_spine_wall",
+      "kind": "character",
+      "model": "hd/character/enemy/qr_spine_wall/torso_lod0.model",
+      "skeleton": "hd/character/enemy/qr_spine_wall/skeleton/qr_spine_wall.skeleton",
+      "animations": "hd/character/enemy/qr_spine_wall/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/qr_spine_wall/torso_lod0.model",
+        "hd/character/enemy/qr_spine_wall/torso_lod1.model",
+        "hd/character/enemy/qr_spine_wall/torso_lod2.model",
+        "hd/character/enemy/qr_spine_wall/torso_lod3.model",
+        "hd/character/enemy/qr_spine_wall/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/qr_spine_wall/qr_spine_wall_state_machine.json"
+    },
+    {
+      "name": "qr_thornbear",
+      "kind": "character",
+      "model": "hd/character/enemy/qr_thornbear/torso_lod0.model",
+      "skeleton": "hd/character/enemy/qr_thornbear/skeleton/qr_thornbear.skeleton",
+      "animations": "hd/character/enemy/qr_thornbear/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/qr_thornbear/torso_lod0.model",
+        "hd/character/enemy/qr_thornbear/torso_lod1.model",
+        "hd/character/enemy/qr_thornbear/torso_lod2.model",
+        "hd/character/enemy/qr_thornbear/torso_lod3.model",
+        "hd/character/enemy/qr_thornbear/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/qr_thornbear/qr_thornbear_state_machine.json"
+    },
+    {
+      "name": "qr_bear_spike",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/qr/qr_bear_spike_lod0.model"
+    },
+    {
+      "name": "qr_bramble",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/qr/qr_bramble_lod0.model"
+    },
+    {
+      "name": "qr_quill_shard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/qr/qr_quill_shard_lod0.model"
+    },
+    {
+      "name": "qr_spikecoat_dart",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/qr/qr_spikecoat_dart_lod0.model"
+    }
+  ],
+  "SorceressCosmicMagic": [
+    {
+      "name": "cm_chunk_molten",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_chunk_molten_lod0.model"
+    },
+    {
+      "name": "cm_chunk_stone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_chunk_stone_lod0.model"
+    },
+    {
+      "name": "cm_chunk_storm",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_chunk_storm_lod0.model"
+    },
+    {
+      "name": "cm_chunk_void",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_chunk_void_lod0.model"
+    },
+    {
+      "name": "cm_crater_rim_molten",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_crater_rim_molten_lod0.model"
+    },
+    {
+      "name": "cm_crater_rim_stone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_crater_rim_stone_lod0.model"
+    },
+    {
+      "name": "cm_crater_rim_storm",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_crater_rim_storm_lod0.model"
+    },
+    {
+      "name": "cm_crater_rim_void",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_crater_rim_void_lod0.model"
+    },
+    {
+      "name": "cm_meteor_molten",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_meteor_molten_lod0.model"
+    },
+    {
+      "name": "cm_meteor_stone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_meteor_stone_lod0.model"
+    },
+    {
+      "name": "cm_meteor_storm",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_meteor_storm_lod0.model"
+    },
+    {
+      "name": "cm_meteor_void",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_meteor_void_lod0.model"
+    },
+    {
+      "name": "cm_starlance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_starlance_lod0.model"
+    },
+    {
+      "name": "cm_starshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_starshard_lod0.model"
+    },
+    {
+      "name": "cm_voidchip",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_voidchip_lod0.model"
+    },
+    {
+      "name": "cm_voidshard_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_voidshard_a_lod0.model"
+    },
+    {
+      "name": "cm_voidshard_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_voidshard_b_lod0.model"
+    },
+    {
+      "name": "cm_voidshard_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/cm/cm_voidshard_c_lod0.model"
+    }
+  ],
+  "SorceressElementalist": [
+    {
+      "name": "sel_comet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_comet_lod0.model"
+    },
+    {
+      "name": "sel_firefly",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_firefly_lod0.model"
+    },
+    {
+      "name": "sel_flameplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_flameplate_lod0.model"
+    },
+    {
+      "name": "sel_frostchip",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_frostchip_lod0.model"
+    },
+    {
+      "name": "sel_fuse",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_fuse_lod0.model"
+    },
+    {
+      "name": "sel_glacier",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_glacier_lod0.model"
+    },
+    {
+      "name": "sel_glacierspike_a",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_glacierspike_a_lod0.model"
+    },
+    {
+      "name": "sel_glacierspike_b",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_glacierspike_b_lod0.model"
+    },
+    {
+      "name": "sel_glacierspike_c",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_glacierspike_c_lod0.model"
+    },
+    {
+      "name": "sel_hailstone",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_hailstone_lod0.model"
+    },
+    {
+      "name": "sel_iceblade",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_iceblade_lod0.model"
+    },
+    {
+      "name": "sel_iceplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_iceplate_lod0.model"
+    },
+    {
+      "name": "sel_iceshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_iceshard_lod0.model"
+    },
+    {
+      "name": "sel_icetomb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_icetomb_lod0.model"
+    },
+    {
+      "name": "sel_omnibolt",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_omnibolt_lod0.model"
+    },
+    {
+      "name": "sel_serpent",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_serpent_lod0.model"
+    },
+    {
+      "name": "sel_spear",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_spear_lod0.model"
+    },
+    {
+      "name": "sel_stormnode",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_stormnode_lod0.model"
+    },
+    {
+      "name": "sel_stormorb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_stormorb_lod0.model"
+    },
+    {
+      "name": "sel_stormshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/sel/sel_stormshard_lod0.model"
+    }
+  ],
+  "SorceressSecondPages": [
+    {
+      "name": "swa_brood",
+      "kind": "character",
+      "model": "hd/character/enemy/swa_brood/torso_lod0.model",
+      "skeleton": "hd/character/enemy/swa_brood/skeleton/swa_brood.skeleton",
+      "animations": "hd/character/enemy/swa_brood/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/swa_brood/torso_lod0.model",
+        "hd/character/enemy/swa_brood/torso_lod1.model",
+        "hd/character/enemy/swa_brood/torso_lod2.model",
+        "hd/character/enemy/swa_brood/torso_lod3.model",
+        "hd/character/enemy/swa_brood/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/swa_brood/swa_brood_state_machine.json"
+    },
+    {
+      "name": "swa_caster",
+      "kind": "character",
+      "model": "hd/character/enemy/swa_caster/torso_lod0.model",
+      "skeleton": "hd/character/enemy/swa_caster/skeleton/swa_caster.skeleton",
+      "animations": "hd/character/enemy/swa_caster/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/swa_caster/torso_lod0.model",
+        "hd/character/enemy/swa_caster/torso_lod1.model",
+        "hd/character/enemy/swa_caster/torso_lod2.model",
+        "hd/character/enemy/swa_caster/torso_lod3.model",
+        "hd/character/enemy/swa_caster/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/swa_caster/swa_caster_state_machine.json"
+    },
+    {
+      "name": "swa_annihil_arcs",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_annihil_arcs_lod0.model"
+    },
+    {
+      "name": "swa_arcane_spider",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_arcane_spider_lod0.model"
+    },
+    {
+      "name": "swa_bramble_dead",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_bramble_dead_lod0.model"
+    },
+    {
+      "name": "swa_bramble",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_bramble_lod0.model"
+    },
+    {
+      "name": "swa_grind_skull",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_grind_skull_lod0.model"
+    },
+    {
+      "name": "swa_mote_core",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_mote_core_lod0.model"
+    },
+    {
+      "name": "swa_plague_pod",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_plague_pod_lod0.model"
+    },
+    {
+      "name": "swa_rift_blades",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_rift_blades_lod0.model"
+    },
+    {
+      "name": "swa_silk_ball",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_silk_ball_lod0.model"
+    },
+    {
+      "name": "swa_star_orb",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_star_orb_lod0.model"
+    },
+    {
+      "name": "swa_venom_fang",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_venom_fang_lod0.model"
+    },
+    {
+      "name": "swa_venom_gob",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_venom_gob_lod0.model"
+    },
+    {
+      "name": "swa_web_sheet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_web_sheet_lod0.model"
+    },
+    {
+      "name": "swa_wind_cup",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_wind_cup_lod0.model"
+    },
+    {
+      "name": "swa_wind_debris",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_wind_debris_lod0.model"
+    },
+    {
+      "name": "swa_wind_knot",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_wind_knot_lod0.model"
+    },
+    {
+      "name": "swa_wind_lance",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/swa/swa_wind_lance_lod0.model"
+    }
+  ],
+  "SorceressSpellwright": [],
+  "WarlockArchetypes": [
+    {
+      "name": "wak_blazer",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_blazer/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_blazer/skeleton/wak_blazer.skeleton",
+      "animations": "hd/character/enemy/wak_blazer/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_blazer/torso_lod0.model",
+        "hd/character/enemy/wak_blazer/torso_lod1.model",
+        "hd/character/enemy/wak_blazer/torso_lod2.model",
+        "hd/character/enemy/wak_blazer/torso_lod3.model",
+        "hd/character/enemy/wak_blazer/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_blazer/wak_blazer_state_machine.json"
+    },
+    {
+      "name": "wak_bloat",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_bloat/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_bloat/skeleton/wak_bloat.skeleton",
+      "animations": "hd/character/enemy/wak_bloat/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_bloat/torso_lod0.model",
+        "hd/character/enemy/wak_bloat/torso_lod1.model",
+        "hd/character/enemy/wak_bloat/torso_lod2.model",
+        "hd/character/enemy/wak_bloat/torso_lod3.model",
+        "hd/character/enemy/wak_bloat/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_bloat/wak_bloat_state_machine.json"
+    },
+    {
+      "name": "wak_brand",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_brand/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_brand/skeleton/wak_brand.skeleton",
+      "animations": "hd/character/enemy/wak_brand/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_brand/torso_lod0.model",
+        "hd/character/enemy/wak_brand/torso_lod1.model",
+        "hd/character/enemy/wak_brand/torso_lod2.model",
+        "hd/character/enemy/wak_brand/torso_lod3.model",
+        "hd/character/enemy/wak_brand/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_brand/wak_brand_state_machine.json"
+    },
+    {
+      "name": "wak_broodimp",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_broodimp/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_broodimp/skeleton/wak_broodimp.skeleton",
+      "animations": "hd/character/enemy/wak_broodimp/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_broodimp/torso_lod0.model",
+        "hd/character/enemy/wak_broodimp/torso_lod1.model",
+        "hd/character/enemy/wak_broodimp/torso_lod2.model",
+        "hd/character/enemy/wak_broodimp/torso_lod3.model",
+        "hd/character/enemy/wak_broodimp/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_broodimp/wak_broodimp_state_machine.json"
+    },
+    {
+      "name": "wak_broodsac",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_broodsac/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_broodsac/skeleton/wak_broodsac.skeleton",
+      "animations": "hd/character/enemy/wak_broodsac/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_broodsac/torso_lod0.model",
+        "hd/character/enemy/wak_broodsac/torso_lod1.model",
+        "hd/character/enemy/wak_broodsac/torso_lod2.model",
+        "hd/character/enemy/wak_broodsac/torso_lod3.model",
+        "hd/character/enemy/wak_broodsac/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_broodsac/wak_broodsac_state_machine.json"
+    },
+    {
+      "name": "wak_hellspawn",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_hellspawn/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_hellspawn/skeleton/wak_hellspawn.skeleton",
+      "animations": "hd/character/enemy/wak_hellspawn/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_hellspawn/torso_lod0.model",
+        "hd/character/enemy/wak_hellspawn/torso_lod1.model",
+        "hd/character/enemy/wak_hellspawn/torso_lod2.model",
+        "hd/character/enemy/wak_hellspawn/torso_lod3.model",
+        "hd/character/enemy/wak_hellspawn/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_hellspawn/wak_hellspawn_state_machine.json"
+    },
+    {
+      "name": "wak_herald",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_herald/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_herald/skeleton/wak_herald.skeleton",
+      "animations": "hd/character/enemy/wak_herald/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_herald/torso_lod0.model",
+        "hd/character/enemy/wak_herald/torso_lod1.model",
+        "hd/character/enemy/wak_herald/torso_lod2.model",
+        "hd/character/enemy/wak_herald/torso_lod3.model",
+        "hd/character/enemy/wak_herald/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_herald/wak_herald_state_machine.json"
+    },
+    {
+      "name": "wak_runestone",
+      "kind": "character",
+      "model": "hd/character/enemy/wak_runestone/torso_lod0.model",
+      "skeleton": "hd/character/enemy/wak_runestone/skeleton/wak_runestone.skeleton",
+      "animations": "hd/character/enemy/wak_runestone/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/wak_runestone/torso_lod0.model",
+        "hd/character/enemy/wak_runestone/torso_lod1.model",
+        "hd/character/enemy/wak_runestone/torso_lod2.model",
+        "hd/character/enemy/wak_runestone/torso_lod3.model",
+        "hd/character/enemy/wak_runestone/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/wak_runestone/wak_runestone_state_machine.json"
+    },
+    {
+      "name": "wak_brimboulder",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_brimboulder_lod0.model"
+    },
+    {
+      "name": "wak_brimchip",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_brimchip_lod0.model"
+    },
+    {
+      "name": "wak_brimchunk",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_brimchunk_lod0.model"
+    },
+    {
+      "name": "wak_brimshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_brimshard_lod0.model"
+    },
+    {
+      "name": "wak_clawrake",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_clawrake_lod0.model"
+    },
+    {
+      "name": "wak_eclipse",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_eclipse_lod0.model"
+    },
+    {
+      "name": "wak_forgesoul",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_forgesoul_lod0.model"
+    },
+    {
+      "name": "wak_glyphplate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_glyphplate_lod0.model"
+    },
+    {
+      "name": "wak_gobbet",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_gobbet_lod0.model"
+    },
+    {
+      "name": "wak_hellgate",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_hellgate_lod0.model"
+    },
+    {
+      "name": "wak_hellmeteor",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_hellmeteor_lod0.model"
+    },
+    {
+      "name": "wak_horncrown",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_horncrown_lod0.model"
+    },
+    {
+      "name": "wak_obsidian",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_obsidian_lod0.model"
+    },
+    {
+      "name": "wak_obsidianscale",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_obsidianscale_lod0.model"
+    },
+    {
+      "name": "wak_offal",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_offal_lod0.model"
+    },
+    {
+      "name": "wak_offalbig",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_offalbig_lod0.model"
+    },
+    {
+      "name": "wak_pactseal_hf",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_pactseal_hf_lod0.model"
+    },
+    {
+      "name": "wak_pactseal_lg",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_pactseal_lg_lod0.model"
+    },
+    {
+      "name": "wak_pactseal_mm",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_pactseal_mm_lod0.model"
+    },
+    {
+      "name": "wak_pactseal_ri",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_pactseal_ri_lod0.model"
+    },
+    {
+      "name": "wak_runearmillary",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_runearmillary_lod0.model"
+    },
+    {
+      "name": "wak_runesplinter",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_runesplinter_lod0.model"
+    },
+    {
+      "name": "wak_shadehead",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_shadehead_lod0.model"
+    },
+    {
+      "name": "wak_wardchip",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/wak/wak_wardchip_lod0.model"
+    }
+  ],
+  "WarlockEldritchHorror": [],
+  "WarlockRiftcaller": [
+    {
+      "name": "rfc_seed",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rfc/rfc_seed_lod0.model"
+    },
+    {
+      "name": "rfc_singularity",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rfc/rfc_singularity_lod0.model"
+    },
+    {
+      "name": "rfc_whitering",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/rfc/rfc_whitering_lod0.model"
+    }
+  ],
+  "WarlockVoidMagic": [
+    {
+      "name": "vdm_deathcap",
+      "kind": "character",
+      "model": "hd/character/enemy/vdm_deathcap/torso_lod0.model",
+      "skeleton": "hd/character/enemy/vdm_deathcap/skeleton/vdm_deathcap.skeleton",
+      "animations": "hd/character/enemy/vdm_deathcap/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/vdm_deathcap/torso_lod0.model",
+        "hd/character/enemy/vdm_deathcap/torso_lod1.model",
+        "hd/character/enemy/vdm_deathcap/torso_lod2.model",
+        "hd/character/enemy/vdm_deathcap/torso_lod3.model",
+        "hd/character/enemy/vdm_deathcap/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/vdm_deathcap/vdm_deathcap_state_machine.json"
+    },
+    {
+      "name": "vdm_eternalcap",
+      "kind": "character",
+      "model": "hd/character/enemy/vdm_eternalcap/torso_lod0.model",
+      "skeleton": "hd/character/enemy/vdm_eternalcap/skeleton/vdm_eternalcap.skeleton",
+      "animations": "hd/character/enemy/vdm_eternalcap/animation/combined.animations",
+      "lods": [
+        "hd/character/enemy/vdm_eternalcap/torso_lod0.model",
+        "hd/character/enemy/vdm_eternalcap/torso_lod1.model",
+        "hd/character/enemy/vdm_eternalcap/torso_lod2.model",
+        "hd/character/enemy/vdm_eternalcap/torso_lod3.model",
+        "hd/character/enemy/vdm_eternalcap/torso_lod4.model"
+      ],
+      "stateMachine": "hd/character/enemy/vdm_eternalcap/vdm_eternalcap_state_machine.json"
+    },
+    {
+      "name": "vdm_bloombud",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_bloombud_lod0.model"
+    },
+    {
+      "name": "vdm_capring",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_capring_lod0.model"
+    },
+    {
+      "name": "vdm_chillshard",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_chillshard_lod0.model"
+    },
+    {
+      "name": "vdm_collapse",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_collapse_lod0.model"
+    },
+    {
+      "name": "vdm_hollowmask",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_hollowmask_lod0.model"
+    },
+    {
+      "name": "vdm_hollowring",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_hollowring_lod0.model"
+    },
+    {
+      "name": "vdm_sporepod",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_sporepod_lod0.model"
+    },
+    {
+      "name": "vdm_unmake",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_unmake_lod0.model"
+    },
+    {
+      "name": "vdm_voidspore",
+      "kind": "vfx",
+      "model": "hd/vfx/meshes/vdm/vdm_voidspore_lod0.model"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+ "source": "data/hd/vfx/particles/missiles/exp_arrow_explode/vfx_exp_arrow_explode_armageddon.particles",
+ "output": "data/hd/vfx/particles/aat/aat_burst_vfx_exp_arrow_explode_armageddon.particles",
+ "textures": [
+  {
+   "png": "../effect_art/aat_bubbles.png",
+   "texture": "data/hd/vfx/textures/aat/aat_bubbles.texture"
+  },
+  {
+   "png": "../effect_art/aat_grad_reagent.png",
+   "texture": "data/hd/vfx/textures/aat/aat_grad_reagent.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_bubbles.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_reagent.texture"
+  }
+ ]
+}

@@ -40,6 +40,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "SteelRain.inl"
+
 namespace ARC::Storm
 {
 	namespace
@@ -489,6 +491,7 @@ namespace ARC::Storm
 
 	void Init()
 	{
+		SteelRain::Init();
 		g_inited = true;
 		g_haveImpact = false;
 		g_fields.clear();
@@ -504,6 +507,7 @@ namespace ARC::Storm
 		if (a_seconds <= 0.0f) {
 			return;
 		}
+		SteelRain::Update(a_seconds);
 		for (auto it = g_fields.begin(); it != g_fields.end();) {
 			TickNode(*it, a_seconds);
 			if (it->remaining <= 0.0f) {
@@ -547,7 +551,7 @@ namespace ARC::Storm
 
 	std::size_t Count()
 	{
-		return g_fields.size();
+		return g_fields.size() + SteelRain::active.size();
 	}
 
 	bool Encloses(const RE::NiPoint3& a_pos)
@@ -587,7 +591,7 @@ namespace ARC::Storm
 		if (!node.contact.Bound() && !a_follow && RecentlyOpened(a_pos)) {
 			return true;
 		}
-		if (g_fields.size() >= MaxLive()) {
+		if (Count() >= MaxLive()) {
 			return false;
 		}
 
@@ -675,6 +679,11 @@ namespace ARC::Storm
 			return false;
 		}
 
+		if (SpellForms::TuningFor(a_spell, 'v').variant == "SteelRain") {
+			RE::NiPoint3 hit;
+			if (Count() >= MaxLive() || (!a_origin && !Triggers::LastHit(hit))) return false;
+			return SteelRain::Start(a_caster, a_spell, a_origin ? *a_origin : hit, Construct::LastMaterial());
+		}
 		auto origin = a_caster->GetPosition();
 		origin.z += 0.57f;  // metres
 		if (a_origin) {
@@ -734,6 +743,7 @@ namespace ARC::Storm
 
 	void Collapse()
 	{
+		SteelRain::Clear();
 		for (auto& node : g_fields) {
 			auto* caster = node.caster ?
 				RE::TESForm::LookupByID<RE::Actor>(node.caster) :
@@ -746,6 +756,7 @@ namespace ARC::Storm
 
 	void Clear()
 	{
+		SteelRain::Clear();
 		for (auto& node : g_fields) {
 			RestoreAll(node);
 		}

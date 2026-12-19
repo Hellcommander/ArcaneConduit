@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/smithholedeath/vfx_smithholedeath.particles",
+ "output": "data/hd/vfx/particles/wak/wak_hellgateclose_vfx_smithholedeath.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_hellgate.model"
+  }
+ ]
+}

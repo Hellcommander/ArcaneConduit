@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spear/vfx_bone_spear.particles",
+ "output": "data/hd/vfx/particles/chm/chm_blade_vfx_bone_spear.particles",
+ "textures": [
+  {
+   "png": "../effect_art/chm_grad_spectral.png",
+   "texture": "data/hd/vfx/textures/chm/chm_grad_spectral.texture"
+  },
+  {
+   "png": "../effect_art/chm_links.png",
+   "texture": "data/hd/vfx/textures/chm/chm_links.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.3,
+    0.6,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/chm/chm_links.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/chm/chm_links.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/chm/chm_grad_spectral.texture"
+  }
+ ]
+}

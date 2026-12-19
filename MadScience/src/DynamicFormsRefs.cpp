@@ -78,6 +78,7 @@ namespace SFCF::DynamicForms::Refs
 		std::recursive_mutex                       g_lock;
 		std::unordered_map<std::uint32_t, Record>  g_records;
 		std::unordered_map<std::string, ApplyFn>   g_owners;
+		std::unordered_set<std::string>           g_transient;
 		std::uint32_t                              g_epoch{ 0 };    // bumped on every load
 		std::uint32_t                              g_pending{ 0 };  // PlaceAtMe calls not answered yet
 		std::string                                g_testBase;      // MadScience.ini TestPlaceRef
@@ -309,6 +310,8 @@ namespace SFCF::DynamicForms::Refs
 		}
 
 		// Moves/enables a reference that exists, then marks it live.
+		bool Park(Record& a_rec);
+
 		void Finish(std::uint32_t a_id, Steps a_steps, PlacedFn a_done)
 		{
 			const auto epoch = g_epoch;
@@ -329,6 +332,9 @@ namespace SFCF::DynamicForms::Refs
 				} else {
 					REX::WARN("[DynamicForms] refs: {:08X} {} '{}' could not be moved/enabled; it stays as it is.",
 						a_id, it->second.owner, it->second.baseEdid);
+				}
+				if (!a_ok && ref && g_transient.contains(it->second.owner)) {
+					(void)Park(it->second);
 				}
 				if (a_done) {
 					a_done(a_ok ? ref : nullptr);
@@ -493,7 +499,15 @@ namespace SFCF::DynamicForms::Refs
 	void RegisterOwner(std::string_view a_owner, ApplyFn a_apply)
 	{
 		std::scoped_lock lock(g_lock);
+		g_transient.erase(std::string{ a_owner });
 		g_owners[std::string{ a_owner }] = std::move(a_apply);
+	}
+
+	void RegisterTransientOwner(std::string_view owner)
+	{
+		std::scoped_lock lock(g_lock);
+		g_owners.erase(std::string{owner});
+		g_transient.emplace(owner);
 	}
 
 	bool Place(std::string_view a_owner, RE::TESForm* a_base, const Spot& a_spot, json a_data, PlacedFn a_done)
@@ -740,7 +754,10 @@ namespace SFCF::DynamicForms::Refs
 			const auto id = rec.id;
 			const auto state = rec.state;
 			auto&      kept = g_records.emplace(id, std::move(rec)).first->second;
-			if (state == State::kPlacing) {
+			if (g_transient.contains(kept.owner)) {
+				(void)Park(kept);
+				++parked;
+			} else if (state == State::kPlacing) {
 				// Saved between PlaceAtMe and the move/enable: finish it.
 				auto steps = std::make_shared<std::vector<Step>>();
 				AddTransform(*steps, kept);

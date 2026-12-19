@@ -1,0 +1,42 @@
+{
+ "source": "data/hd/vfx/particles/missiles/b_a_yell_shock_wave_01/vfx_ba_yell_battle_orders.particles",
+ "output": "data/hd/vfx/particles/pdo/pdo_rite_vfx_ba_yell_battle_orders.particles",
+ "textures": [
+  {
+   "png": "../effect_art/pdo_purify.png",
+   "texture": "data/hd/vfx/textures/pdo/pdo_purify.texture"
+  },
+  {
+   "png": "../effect_art/pdo_runes.png",
+   "texture": "data/hd/vfx/textures/pdo/pdo_runes.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/pdo/pdo_runes.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/pdo/pdo_purify.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 1,
+   "value": [
+    1.0,
+    0.82,
+    0.42,
+    1.0
+   ]
+  }
+ ]
+}

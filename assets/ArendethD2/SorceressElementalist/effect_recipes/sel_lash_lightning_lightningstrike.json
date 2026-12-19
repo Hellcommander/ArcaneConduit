@@ -1,0 +1,51 @@
+{
+ "source": "data/hd/vfx/particles/missiles/lightning_strike/Lightning_lightningStrike.particles",
+ "output": "data/hd/vfx/particles/sel/sel_lash_lightning_lightningstrike.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_grad_stormcore.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_stormcore.texture"
+  },
+  {
+   "png": "../effect_art/sel_lashribbon.png",
+   "texture": "data/hd/vfx/textures/sel/sel_lashribbon.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_lashribbon.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_lashribbon.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_lashribbon.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_lashribbon.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_stormcore.texture"
+  }
+ ]
+}

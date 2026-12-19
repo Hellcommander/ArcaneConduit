@@ -1,0 +1,1367 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceBreakLarge/fx_ice_break_large.particles",
+ "output": "data/hd/vfx/particles/cm/cm_blastshards_fx_ice_break_large.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_grad_star.png",
+   "texture": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  },
+  {
+   "png": "../effect_art/cm_grad_void.png",
+   "texture": "data/hd/vfx/textures/cm/cm_grad_void.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_void.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 1,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_void.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#32",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#33",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#34",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#35",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#36",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#36",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#36",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#36",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#37",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#37",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#37",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#37",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#42",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#43",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#44",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#45",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#45",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#45",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#45",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#46",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#46",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#46",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#46",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#47",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#47",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#47",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#47",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#48",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#48",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#48",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#48",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#49",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#49",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#49",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#49",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#50",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#50",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#50",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#50",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#51",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#51",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#51",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#51",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#52",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#52",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#52",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#52",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#53",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#53",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#53",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#53",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#54",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#54",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#54",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#54",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#56",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#56",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#56",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#56",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#57",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#57",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#57",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#57",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#58",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#58",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#58",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#58",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#59",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#59",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#59",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#59",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#62",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#62",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#62",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#62",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#63",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#63",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#63",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#63",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#64",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#64",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#64",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#64",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#65",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#65",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#65",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#65",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#66",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#66",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#66",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#66",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#67",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#67",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#67",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#67",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#68",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#68",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#68",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#68",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#72",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#72",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#72",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#72",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#73",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#73",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#73",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#73",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#74",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#74",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#74",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#74",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#75",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#75",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#75",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#75",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#76",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#76",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#76",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#76",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#77",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#77",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#77",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#77",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#79",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#79",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#79",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#79",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#80",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#80",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#80",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#80",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#81",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a.model"
+  },
+  {
+   "op": "property",
+   "layer": "#81",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#81",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#81",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_a_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#82",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b.model"
+  },
+  {
+   "op": "property",
+   "layer": "#82",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#82",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#82",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_b_orm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#83",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c.model"
+  },
+  {
+   "op": "property",
+   "layer": "#83",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#83",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#83",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/cm/cm_voidshard_c_orm.texture"
+  }
+ ]
+}

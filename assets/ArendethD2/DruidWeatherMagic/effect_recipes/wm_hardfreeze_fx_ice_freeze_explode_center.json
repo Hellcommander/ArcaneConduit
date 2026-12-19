@@ -1,0 +1,172 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFreezeExplodeCenter/fx_ice_freeze_explode_center.particles",
+ "output": "data/hd/vfx/particles/wm/wm_hardfreeze_fx_ice_freeze_explode_center.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wm_fogbank.png",
+   "texture": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "png": "../effect_art/wm_glacier.png",
+   "texture": "data/hd/vfx/textures/wm/wm_glacier.texture"
+  },
+  {
+   "png": "../effect_art/wm_grad_deepfrost.png",
+   "texture": "data/hd/vfx/textures/wm/wm_grad_deepfrost.texture"
+  },
+  {
+   "png": "../effect_art/wm_rimecrystal.png",
+   "texture": "data/hd/vfx/textures/wm/wm_rimecrystal.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 3,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_fogbank.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 10,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/wm/wm_glacier.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/wm/wm_rimecrystal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wm/wm_rimecrystal.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#15",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wm/wm_grad_deepfrost.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wm/wm_glacier.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#18",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#18",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.4,
+    0.62,
+    1.0
+   ]
+  }
+ ]
+}

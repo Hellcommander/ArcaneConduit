@@ -1,0 +1,58 @@
+{
+ "source": "data/hd/vfx/particles/missiles/unholy_bolt/unholy_bolt.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_drainbolt_unholy_bolt.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_grad_pale.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  },
+  {
+   "png": "../effect_art/vdm_voidcloud.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/vdm/vdm_grad_pale.texture"
+  }
+ ]
+}

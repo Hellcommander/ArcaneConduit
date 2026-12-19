@@ -4,6 +4,48 @@
 #include <thread>
 using namespace CombatShields;
 int main() {
+    {
+        Field timer;
+        timer.advance(.01f,true);
+        assert(timer.parry==.30f);
+        timer.advance(.299f,true);
+        assert(timer.mode(true)==Mode::parry);
+        timer.advance(.002f,true);
+        assert(timer.mode(true)==Mode::guard);
+        GuardFrame frame{{{0,0,0},{1,0,0},{0,1,0},{0,0,1}}, {}, Mode::parry,true,true,{6,10,0},true,"grenade"};
+        auto check=[&](V pos,V velocity,bool grenade,int elapsed) {
+            Guard guard;
+            const auto now=Guard::Clock::now();
+            frame.parryLeft=.10f; // refreshed 200 ms into the window
+            guard.publish(frame,now);
+            V aim{};
+            auto energy=ReturnEnergy::afterImpact(10,40,100,10);
+            bool caught=guard.redirect(pos,velocity,.01f,aim,energy,now+std::chrono::milliseconds(elapsed),grenade);
+            if (caught) assert(aim.x>0 && aim.y>0 && guard.chargeOf("grenade")==3.f);
+            return caught;
+        };
+        assert(check({0,1.8f,0},{0,-10,0},true,99));
+        assert(check({0,2.05f,0},{0,-10,0},true,99));
+        assert(!check({0,1.8f,0},{0,-10,0},true,101));
+        assert(!check({0,1.8f,0},{0,-10,0},false,99));
+        assert(!check({0,2.2f,0},{0,-10,0},true,99));
+        assert(!check({0,-1,0},{0,-10,0},true,99));
+        assert(!check({0,1,0},{0,10,0},true,99));
+        assert(!check({0,1,0},{0,0,0},true,99));
+    }
+    {
+        RaiseMotion motion;
+        Pose pose{{0,.1f,-.25f},{1,0,0},{0,1,0},{0,0,1}};
+        assert(!motion.update("A",false,pose,{}));
+        assert(!motion.update("A",true,pose,{}));
+        pose.origin.z+=1;
+        assert(!motion.update("A",true,pose,{0,0,1}));
+        pose.origin.z+=.06f;
+        assert(motion.update("A",true,pose,{0,0,1}));
+        assert(motion.update("A",true,pose,{0,0,1}));
+        assert(!motion.update("B",true,pose,{0,0,1}));
+        assert(!motion.update("B",true,{},{}));
+    }
     auto match=[](std::uint32_t id){return id==42;};
     assert(!MissileScope::sample(match));
     {
@@ -22,20 +64,20 @@ int main() {
     assert(ReturnEnergy::afterImpact(100,-1,100,80).recovered==0);
     assert(ReturnEnergy::afterImpact(100,NAN,100,80).recovered==0);
     assert(ReturnEnergy::afterImpact(100,INFINITY,100,80).recovered==0);
-    assert(out.range==97 && out.damage==34);
+    assert(out.range==100 && out.damage==34);
     assert(std::abs(out.speed*out.speed/10000.f-.85f)<1e-6f);
     const auto repeat=ReturnEnergy::afterImpact(out.speed,out.damage,out.range,90);
     assert(repeat.recovered<out.recovered && repeat.recovered>0);
-    assert(std::abs(repeat.range-95.95f)<1e-5f && repeat.damage<out.damage);
+    assert(std::abs(repeat.range-100.f)<1e-5f && repeat.damage<out.damage);
     assert(ReturnEnergy::afterImpact(5,0,0,10).range==0);
     assert(ReturnEnergy::afterImpact(5,0,50,50).range==50);
     assert(ReturnEnergy::afterImpact(5,0,50,60).range==50);
-    assert(ReturnEnergy::afterImpact(5,0,100,0).range==85);
+    assert(ReturnEnergy::afterImpact(5,0,100,0).range==100);
     for (int i=0;i<=1000;++i) {
         const float moved=i*.1f;
         const auto r=ReturnEnergy::afterImpact(10,20,100,moved);
         assert(r.range>=moved && r.range<=100);
-        assert(std::abs((r.range-moved)-.85f*(100-moved))<1e-5f);
+        assert(std::abs((r.range-moved)-(100-moved))<1e-5f);
     }
     InventorySlots slots;
     auto one=slots.identify("CS",101,0);
@@ -75,7 +117,7 @@ int main() {
     f.parryLeft=.01f;
     g.publish(f,t);
     assert(!g.redirect(start,v,.016f,dir,out,t+std::chrono::milliseconds(12)));
-    f.parryLeft=.18f;
+    f.parryLeft=Modules::baseParrySeconds;
     g.publish(f);
     assert(!g.redirect(start,v,.001f,dir,out));
     assert(!g.redirect(start,v*(-1),.016f,dir,out));
@@ -122,7 +164,27 @@ int main() {
     assert(wins==1);
     assert(g.consume(&recovered)==Mode::spentParry && recovered==3.f);
     assert(g.consume(&recovered)==Mode::idle && !recovered);
+    // Four 3-point redirects plus an unmatched timed block on A. Only one
+    // concurrent round on B can contribute, even if consumed more than once.
+    assert(g.chargeOf("A")==32 && g.chargeOf("B")==3);
     auto saved=g.snapshot();
+    auto stored=g.chargeSnapshot();
+    g.reset();
+    assert(g.chargeSnapshot()==stored);
+    g.loadCharge({});
+    assert(g.chargeOf("A")==0 && g.chargeOf("B")==0);
+    g.loadCharge({{"bad",NAN},{"over",61.f},{"negative",-2.f},{"",20.f},{"ok",12.5f}});
+    assert(g.chargeSnapshot().size()==1 && g.chargeOf("ok")==12.5f);
+    g.loadCharge(stored);
+    g.spendCharge("A",32);
+    assert(g.chargeOf("A")==0 && g.chargeOf("B")==3);
+    g.publish(f);
+    assert(fire());
+    assert(g.chargeOf("B")==6);
+    g.spendCharge("B",3);
+    assert(g.chargeOf("B")==3);
+    g.reset();
+    assert(g.snapshot().at("B")==50);
     assert(saved.at("A")==0 && saved.at("B")==75);
     g.restore({});
     assert(!g.ready() && g.snapshot().empty());
@@ -138,4 +200,18 @@ int main() {
     f.aimed=true;
     g.publish(f);
     assert(fire() && g.snapshot().at("A")==3);
+    g.reset();
+    assert(g.chargeOf("A")==3);
+    f.mode=Mode::guard;
+    for(int i=0;i<8;++i) {
+        g.publish(f);
+        assert(g.block({0,2,0},Strike::melee));
+        g.reset();
+    }
+    assert(g.chargeOf("A")==60);
+    g.spendCharge("A",60);
+    f.powered=false;
+    g.publish(f);
+    assert(g.block({0,2,0},Strike::melee));
+    assert(g.chargeOf("A")==0);
 }

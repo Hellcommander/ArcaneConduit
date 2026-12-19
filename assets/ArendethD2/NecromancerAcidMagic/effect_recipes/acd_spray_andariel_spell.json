@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/andariel_spell/andariel_spell.particles",
+ "output": "data/hd/vfx/particles/acd/acd_spray_andariel_spell.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_grad_thermo.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_thermo.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_thermo.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_thermo.texture"
+  }
+ ]
+}

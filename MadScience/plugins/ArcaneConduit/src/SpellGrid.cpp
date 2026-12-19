@@ -344,6 +344,7 @@ namespace ARC::Grid
 					a_branch.shot.Merge(*patch);
 				}
 				a_branch.label += " ~";
+				a_branch.AttachThornModifier(mod, std::min(mod.extraProjectiles, cap));
 				a_branch.label += mod.displayName;
 				return;
 			}
@@ -1333,6 +1334,7 @@ namespace ARC::Grid
 				// Projectile counts add across modifiers, so stacking two that
 				// each grant one extra gives three in total.
 				branch.projectiles += mod.extraProjectiles;
+				branch.AttachThornModifier(mod, mod.extraProjectiles);
 				if (const auto* patch = Config::Get().FindShotPatch(mod.displayName)) {
 					branch.shot.Merge(*patch);
 				}
@@ -1730,12 +1732,19 @@ namespace ARC::Grid
 		return true;
 	}
 
-	bool SetRecipe(std::size_t bank, std::size_t form, const std::string& recipe)
+	std::int32_t RecipeColumn(std::size_t bank)
+    {
+        if (InBounds(2,0) && GetCellBank(bank,1,0).type == RuneType::kEmpty &&
+            !GetCellBank(bank,2,0).recipe.empty()) return 2;
+        return 1;
+    }
+
+    bool SetRecipe(std::size_t bank, std::size_t form, const std::string& recipe)
     {
         if (bank >= kBankCount || !InBounds(1, 0) || form >= Config::Get().Forms().size()) return false;
         const auto decoded = SpellCraft::Decode(recipe, form);
         if (!decoded) return false;
-        const auto at = Idx(1, 0);
+        const auto at = Idx(RecipeColumn(bank), 0);
         auto trial = g_banks[bank];
         if (at >= trial.size()) return false;
         trial[at] = Cell{ RuneType::kForm, static_cast<std::int32_t>(form), decoded->encoded };

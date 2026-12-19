@@ -1,0 +1,37 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/heart_of_wolverine/vfx_heartofwolverine_overlay.particles",
+ "output": "data/hd/vfx/particles/ws/ws_bloodfx_vfx_heartofwolverine_overlay.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ws_bloodbands.png",
+   "texture": "data/hd/vfx/textures/ws/ws_bloodbands.texture"
+  },
+  {
+   "png": "../effect_art/ws_grad_blood.png",
+   "texture": "data/hd/vfx/textures/ws/ws_grad_blood.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/ws/ws_bloodbands.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/ws/ws_bloodbands.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ws/ws_grad_blood.texture"
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceStormImpactVar01/fx_ice_icestormimpactvar01.particles",
+ "output": "data/hd/vfx/particles/akn/akn_rainhit_fx_ice_icestormimpactvar01.particles",
+ "textures": [
+  {
+   "png": "../effect_art/akn_dust.png",
+   "texture": "data/hd/vfx/textures/akn/akn_dust.texture"
+  },
+  {
+   "png": "../effect_art/akn_dust_noise.png",
+   "texture": "data/hd/vfx/textures/akn/akn_dust_noise.texture"
+  },
+  {
+   "png": "../effect_art/akn_fleck.png",
+   "texture": "data/hd/vfx/textures/akn/akn_fleck.texture"
+  },
+  {
+   "png": "../effect_art/akn_glint.png",
+   "texture": "data/hd/vfx/textures/akn/akn_glint.texture"
+  },
+  {
+   "png": "../effect_art/akn_grad_dust.png",
+   "texture": "data/hd/vfx/textures/akn/akn_grad_dust.texture"
+  },
+  {
+   "png": "../effect_art/akn_grad_steel.png",
+   "texture": "data/hd/vfx/textures/akn/akn_grad_steel.texture"
+  },
+  {
+   "png": "../effect_art/akn_grit.png",
+   "texture": "data/hd/vfx/textures/akn/akn_grit.texture"
+  },
+  {
+   "png": "../effect_art/akn_puff_atlas.png",
+   "texture": "data/hd/vfx/textures/akn/akn_puff_atlas.texture"
+  },
+  {
+   "png": "../effect_art/akn_ring_wave.png",
+   "texture": "data/hd/vfx/textures/akn/akn_ring_wave.texture"
+  },
+  {
+   "png": "../effect_art/akn_shards.png",
+   "texture": "data/hd/vfx/textures/akn/akn_shards.texture"
+  },
+  {
+   "png": "../effect_art/akn_soft_puff.png",
+   "texture": "data/hd/vfx/textures/akn/akn_soft_puff.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.78,
+    0.84,
+    0.95,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_ring_wave.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.8,
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.8,
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_glint.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/akn/akn_grad_steel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_fleck.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/akn/akn_dust_noise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_soft_puff.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_soft_puff.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/akn/akn_grad_dust.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.8,
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.8,
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 3,
+   "index": 8,
+   "value": [
+    0.8,
+    0.82,
+    0.86
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_grit.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#17",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/textures/akn/akn_shards.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/akn/akn_dust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/akn/akn_puff_atlas.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "AlphaRemap.AlphaMap",
+   "value": "data/hd/vfx/textures/akn/akn_dust_noise.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/akn/akn_grad_steel.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife.model"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#21",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_orm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#21",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.12,
+    0.12,
+    0.12
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#21",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.26,
+    0.26,
+    0.26
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#21",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.0,
+    -42.0,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#21",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.0,
+    -42.0,
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_nrm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Lit.RoughMetalMap",
+   "value": "data/hd/vfx/meshes/akn/akn_broken_knife_orm.texture"
+  }
+ ]
+}

@@ -65,6 +65,20 @@ EFFECTS_PER_SLOT = 4
 
 # Object ID layout (small master, 0x800..0xFFF).
 MGEF_BASE = 0x800        # 0x800 null, 0x801.. arcane traits (max 0x7F)
+# Released object IDs, append only. Never sort the catalog to allocate them:
+# adding a name between existing names would silently reassign saved forms.
+ARCANE_TRAIT_IDS = {
+    "BurnOxygen": 0x801,
+    "FortifyEssence": 0x802,
+    "HeatSurge": 0x803,
+    "Overcast": 0x804,
+    "QuickenEssence": 0x805,
+    "RegenEssence": 0x806,
+    "RestoreEssence": 0x807,
+    "StallEssence": 0x808,
+    "VentHeat": 0x809,
+    "StabilizeCorruption": 0x80A,
+}
 POTION_BASE = 0x900      # 0x900..0x93F
 POISON_BASE = 0x980      # 0x980..0x9BF
 EXTRA_TES4 = ("ARCANE BREWING: runtime-rewritten brew slots. The DLL owns their names and effects.")
@@ -208,10 +222,14 @@ def build(stage: bool) -> int:
         flags=MGEF_HIDE_IN_UI | MGEF_NO_MAGNITUDE | MGEF_NO_DURATION | MGEF_NO_AREA,
         dual_cast_scale=1.0,
     ))
-    arcane = sorted(tid for tid, t in catalog["traits"].items() if t.get("arcane"))
-    if len(arcane) > 0x7F:
-        raise SystemExit("too many arcane traits for the MGEF block")
-    for i, tid in enumerate(arcane):
+    arcane = {tid for tid, t in catalog["traits"].items() if t.get("arcane")}
+    if arcane != ARCANE_TRAIT_IDS.keys():
+        raise SystemExit("arcane trait IDs must match the append-only ARCANE_TRAIT_IDS registry")
+    if (len(set(ARCANE_TRAIT_IDS.values())) != len(ARCANE_TRAIT_IDS)
+            or any(not MGEF_BASE < obj <= MGEF_BASE + 0x7F for obj in ARCANE_TRAIT_IDS.values())):
+        raise SystemExit("duplicate or out-of-range arcane trait object ID")
+    arcane = list(ARCANE_TRAIT_IDS)
+    for tid in arcane:
         t = catalog["traits"][tid]
         flags = MGEF_NO_AREA
         if t["kind"] == "poison":
@@ -220,7 +238,7 @@ def build(stage: bool) -> int:
             flags |= MGEF_NO_DURATION
         desc = t.get("desc") or (f"{t['name']} <mag>." if t.get("mag") else f"{t['name']}.")
         records.append(mgef(
-            f"Arc_MGEF_Brew_{tid}", _fid(MGEF_BASE + 1 + i), full=t["name"], desc=desc,
+            f"Arc_MGEF_Brew_{tid}", _fid(ARCANE_TRAIT_IDS[tid]), full=t["name"], desc=desc,
             archetype=ARCH_SCRIPT, cast_type=CAST_FIRE_FORGET, delivery=DELIVER_SELF,
             flags=flags, dual_cast_scale=1.0,
         ))

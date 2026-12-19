@@ -1,0 +1,75 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ice_IceFrozenOrb/fx_ice_frozen_orb.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_flail_fx_ice_frozen_orb.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_grad_iron.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_grad_iron.texture"
+  },
+  {
+   "png": "../effect_art/bzk_grad_steel.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_grad_steel.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_iron.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/bzk/bzk_flail.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/bzk/bzk_flail_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_steel.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 2,
+   "value": [
+    1.0,
+    0.55,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 0,
+   "value": [
+    1.0,
+    0.55,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_iron.texture"
+  }
+ ]
+}

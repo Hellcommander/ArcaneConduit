@@ -1,0 +1,60 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_circle_of_steel",
+  "name": "Circle of Steel",
+  "description": "Orbiting needles pierce enemies around you.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinKnifeArts"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_circle_of_steel",
+          "recipe": [
+            "Circle of Steel",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  15,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "NeedleShower",
+                "Orbit",
+                "Pierce"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

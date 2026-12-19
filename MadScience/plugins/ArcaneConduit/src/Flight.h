@@ -15,6 +15,11 @@ namespace RE
 
 namespace ARC::Flight
 {
+	struct ImpactTicket
+	{
+		std::uint64_t id{};
+		float lifetime{};
+	};
 	// Guided and reactive rounds: motion *forces* and contact *flags* on one
 	// point-mass, not exclusive preset paths. Dual-cast hangs a second Flight
 	// keyword so homing, spiral, spirally, and orbit stack the way Echoes of
@@ -89,7 +94,8 @@ namespace ARC::Flight
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		ImpactTicket* ticket = nullptr);
 
 	// Hydra Fork heads: reduced-strength clones from an impact point.
 	// a_parentGeneration is the head that just hit (1 = first live shot).

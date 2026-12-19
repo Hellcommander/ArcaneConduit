@@ -5,6 +5,31 @@ from crew_deck import HEIGHT,STATIONS,model,check
 from living_rig import _tris
 from scipy.spatial import ConvexHull
 from pathlib import Path
+import re
+
+def check_hatch():
+    script = Path(__file__).resolve().parents[2] / 'Papyrus/Source/arc_livingshell.psc'
+    values = dict(re.findall(r'float ((?:Deck|Ramp|Guest|Helm)[XYZ]) = ([-.0-9]+) Const', script.read_text()))
+    deck = np.array([float(values['Deck'+axis]) for axis in 'XYZ'])
+    ramp = np.array([float(values['Ramp'+axis]) for axis in 'XY'])
+    guest = np.array([float(values['Guest'+axis]) for axis in 'XY'])
+    helm = np.array([float(values['Helm'+axis]) for axis in 'XY'])
+    rig = shell.nc.sfpaths.STAGE / shell.SKELETON
+    world = shell.node_world(shell.nc.NifFile(rig.read_bytes()))
+    anchor = shell.ACTOR_FRAME @ world['Mount_LandingRamp'][1]
+    assert np.linalg.norm(anchor[:2]-ramp) < .01, (anchor, ramp)
+    assert .01 <= deck[2]-HEIGHT <= .10, deck
+    for heading in range(360):
+        c,s = np.cos(np.radians(heading)), np.sin(np.radians(heading))
+        turn = np.array([[c,s],[-s,c]])
+        outside = turn @ (ramp - [1.,0.])
+        dx,dy = outside
+        assert np.allclose([dx*c-dy*s, dx*s+dy*c],ramp-[1.,0.])
+        assert np.linalg.norm(outside-turn@deck[:2]) > .9
+        for point in (guest,helm):
+            assert np.allclose(turn.T @ (turn @ point),point)
+    print('Ramp aligned, 360 headings checked, deck arrival', deck)
+    return deck,guest,helm
 
 def run():
     check()
@@ -20,17 +45,26 @@ def run():
     box('aisle_rear',-2.05,-1.8,.43,1.05,2.1)
     box('aisle_front',-.8,1.25,.43,.75,2.1)
     box('cockpit',-1.45,3.1,.43,1.25,2.1)
+    deck,guest,helm = check_hatch()
+    box('hatch_arrival', *deck[:2], .40, .40, 2.1)
+    box('crew_passenger', *guest, .4, .4, 2.1)
+    box('helm', *helm, .4, .4, 2.1)
     bounds={k:(v.min(0),v.max(0)) for k,v in samples.items() if k.startswith(("crew_","research","industrial","pharma"))}
+    from crew_deck import PANELS
+    for u,v in samples['crew_passenger'][:,:2]:
+        assert any(l<=u<=r and p<=v<=q for l,r,p,q in PANELS),(u,v)
+        for key,(lo,hi) in bounds.items():
+            if key != 'crew_passenger':
+                assert not (lo[0]<=u<=hi[0] and lo[1]<=v<=hi[1]),(key,u,v)
     # Trace a continuous 80 cm wide route with all three workers present.
-    route=[(-2.05,-2.45),(-2.05,-1.4),(-1.95,-1.0),(-1.02,.0),
-           (-.79,.47),(-.79,1.85),(-1.25,2.38),(-1.45,4.0)]
+    route=[tuple(deck[:2]),(-2.05,-2.45),(-2.05,-1.31),(-1.66,-1.225),(-1.42,-1.16),(-1.02,.0),
+           (-.79,.47),(-.79,1.85),(-1.25,2.38),tuple(helm),(-1.45,4.0)]
     ring=np.linspace(0,2*np.pi,32,endpoint=False)
     path=[]
     for start,end in zip(route,route[1:]):
         for x,y in np.linspace(start,end,48):
             for a in ring:
                 u,v=x+.40*np.cos(a),y+.40*np.sin(a)
-                from crew_deck import PANELS
                 assert any(l<=u<=r and p<=v<=q for l,r,p,q in PANELS),(u,v)
                 for key,verts in bounds.items():
                     lo,hi=verts

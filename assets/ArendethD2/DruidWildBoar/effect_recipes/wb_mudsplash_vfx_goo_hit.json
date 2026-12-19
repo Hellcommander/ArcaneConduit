@@ -1,0 +1,163 @@
+{
+ "source": "data/hd/vfx/particles/missiles/goo_hit/vfx_goo_hit.particles",
+ "output": "data/hd/vfx/particles/wb/wb_mudsplash_vfx_goo_hit.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wb_clod.png",
+   "texture": "data/hd/vfx/textures/wb/wb_clod.texture"
+  },
+  {
+   "png": "../effect_art/wb_earthnoise.png",
+   "texture": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudgob.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudgob.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudropes.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudropes.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudsheet.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudsheet.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudspeckle.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudsplat.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudsplat.texture"
+  },
+  {
+   "png": "../effect_art/wb_mudspray.png",
+   "texture": "data/hd/vfx/textures/wb/wb_mudspray.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/wb/wb_mudropes.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/wb/wb_mudsheet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 23,
+   "value": [
+    0.2,
+    0.13,
+    0.06,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 24,
+   "value": [
+    0.27,
+    0.19,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/wb/wb_mudgob.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/wb/wb_earthnoise.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 0,
+   "index": 25,
+   "value": [
+    0.2,
+    0.13,
+    0.06,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/wb/wb_clod.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 0,
+   "index": 20,
+   "value": [
+    0.32,
+    0.24,
+    0.14,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wb/wb_mudsplat.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/wb/wb_mudspray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Liquid.SpeckleMap",
+   "value": "data/hd/vfx/textures/wb/wb_mudspeckle.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 18,
+   "value": [
+    0.27,
+    0.19,
+    0.1,
+    1.0
+   ]
+  }
+ ]
+}

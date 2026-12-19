@@ -1,0 +1,54 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_shockwave/shockwave.particles",
+ "output": "data/hd/vfx/particles/spb/spb_quake_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spb_stone.png",
+   "texture": "data/hd/vfx/textures/spb/spb_stone.texture"
+  },
+  {
+   "png": "../effect_art/spb_venom.png",
+   "texture": "data/hd/vfx/textures/spb/spb_venom.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 1,
+   "index": 11,
+   "value": [
+    0.6,
+    0.65,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 2,
+   "index": 11,
+   "value": [
+    0.6,
+    0.65,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/spb/spb_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/spb/spb_stone.texture"
+  }
+ ]
+}

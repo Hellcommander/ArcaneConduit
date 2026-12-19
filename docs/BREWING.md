@@ -117,6 +117,20 @@ Arcane traits (built in): `RestoreEssence`, `RegenEssence`, `FortifyEssence`,
 `QuickenEssence` (shorter refill pause), `Overcast` (cheaper O2 overcast),
 `VentHeat`, `School:<Name>`. Drawbacks: `BurnOxygen`, `HeatSurge`, `StallEssence`.
 
+**Corruption Stabiliser** (`StabilizeCorruption`): mix a Cryo Core Stabilizer,
+Focus Crystal or Resonance Tuner with either of the other two. The new trait
+has a base total of 100 corruption units over 20 seconds, adjusted by the
+normal brew potency, rank, skill and tolerance rules. While active it blocks
+new Repair corruption (including contagion) and accelerates decay of the
+building pool. Its ticks purge the pool first, then undelivered DOT; they
+do not heal HP or undo damage already taken. Repeat doses use the existing
+non-stacking buff rule; remaining duration is restored by Brewing after load.
+These are three previously unused MISC reagents, so existing discovery slots
+and ingredient recipes do not change. No Lost Art of Alchemy dependency.
+The display effect is allocated at object ID `0x80A` in
+`ArcaneConduit_Brewing.esm`; IDs `0x801–0x809` are unchanged. Future arcane
+traits must receive an explicit unused ID in the builder's append-only registry.
+
 ## Mixing
 
 1. Pick 2–4 different reagents (two required).

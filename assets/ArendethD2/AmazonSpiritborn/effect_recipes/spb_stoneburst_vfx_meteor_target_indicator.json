@@ -1,0 +1,48 @@
+{
+ "source": "data/hd/vfx/particles/missiles/meteor_target_indicator/vfx_meteor_target_indicator.particles",
+ "output": "data/hd/vfx/particles/spb/spb_stoneburst_vfx_meteor_target_indicator.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spb_grad_earth.png",
+   "texture": "data/hd/vfx/textures/spb/spb_grad_earth.texture"
+  },
+  {
+   "png": "../effect_art/spb_stone.png",
+   "texture": "data/hd/vfx/textures/spb/spb_stone.texture"
+  },
+  {
+   "png": "../effect_art/spb_venom.png",
+   "texture": "data/hd/vfx/textures/spb/spb_venom.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/spb/spb_stone.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/spb/spb_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/spb/spb_venom.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#20",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spb/spb_grad_earth.texture"
+  }
+ ]
+}

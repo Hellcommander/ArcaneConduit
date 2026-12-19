@@ -1,0 +1,31 @@
+{
+ "source": "data/hd/vfx/particles/missiles/b_a_yell_shock_wave_01/vfx_ba_yell_battle_orders.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_crimsonring_vfx_ba_yell_battle_orders.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_grad_crimson.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_grad_crimson.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_crimson.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.95,
+    0.12,
+    0.1,
+    1.0
+   ]
+  }
+ ]
+}

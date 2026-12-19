@@ -1,0 +1,88 @@
+{
+ "source": "data/hd/vfx/particles/missiles/lightning_strike/Lightning.particles",
+ "output": "data/hd/vfx/particles/rc/rc_stormline_lightning.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rc_grad_storm.png",
+   "texture": "data/hd/vfx/textures/rc/rc_grad_storm.texture"
+  },
+  {
+   "png": "../effect_art/rc_runestrip.png",
+   "texture": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#7",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.6,
+    0.95,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.7,
+    1.0,
+    0.92
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.7,
+    1.0,
+    0.92
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rc/rc_runestrip.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rc/rc_grad_storm.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#15",
+   "script": 1,
+   "index": 4,
+   "value": [
+    0.55,
+    1.0,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#15",
+   "script": 2,
+   "index": 4,
+   "value": [
+    0.55,
+    1.0,
+    0.9,
+    1.0
+   ]
+  }
+ ]
+}

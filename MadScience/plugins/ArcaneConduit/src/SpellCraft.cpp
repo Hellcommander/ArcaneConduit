@@ -1,4 +1,5 @@
 #include "SpellCraft.h"
+#include "KnifeCarrier.h"
 #include "Config.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -16,7 +17,7 @@ namespace ARC::SpellCraft
 
     static const std::unordered_map<std::string, std::vector<std::string>> handlers{
                 {"Flight", {"Spiral","Homing","Orbit","Pierce","Bounce","Cluster"}},
-                {"NeedleShower", {"Orbit","Twining","Pierce"}}, {"Saw", {"Homing","Bounce","Pierce","Pull","Embed"}},
+                {"NeedleShower", {"Orbit","Twining","Pierce"}}, {"Saw", {"Homing","Bounce","Pierce","Pull","Embed","Caltrops"}},
                 {"Mortar", {}},
                 {"Meteorite", {"Pull","Bounce","Homing"}}, {"ColdSpiral", {"Pull","Bounce","Homing"}},
                 {"LightningOrb", {"Pull","Homing","Bounce"}}, {"MagmaOrb", {"Bounce"}},
@@ -71,7 +72,7 @@ namespace ARC::SpellCraft
         if (!db.is_object() || db["version"] != 1) return false;
         for (const auto* section : {"projectiles", "explosions"}) {
             const auto& entries = db[section];
-            if (!entries.is_object() || entries.empty() || entries.size() > 32) return false;
+            if (!entries.is_object() || entries.empty() || entries.size() > 8192) return false;
             for (const auto& [id, label] : entries.items()) {
                 if (!id.starts_with(section[0] == 'p' ? "Arc_Proj_" : "Arc_Expl_") ||
                     id.size() > 64 || id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") != std::string::npos ||
@@ -211,8 +212,8 @@ namespace ARC::SpellCraft
 
     constexpr int airCost = 20, gravityCost = 22;
     static const std::unordered_map<std::string,int> fieldCosts{
-        {"Storm",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18}};
-    std::string Catalog()
+        {"Storm",18},{"SteelRain",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18}};
+    std::string Catalog(const KnifeCarrier::Inventory& knives)
     {
         json rows = json::array();
         std::string modes;
@@ -241,9 +242,20 @@ namespace ARC::SpellCraft
         }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
-            if (rows.dump(-1, ' ', true).size() > 128 * 1024) rows[0].erase(8);
+            // Runtime discovery appends runes beyond the static UI catalog.
+            json names = json::array();
+            for (const auto& m : Config::Get().Modifiers()) names.push_back(m.displayName);
+            rows[0].push_back(std::move(names));
+            rows[0].push_back(knives.mask);
+            json carried = json::array();
+            for (int index : knives.mods) {
+                const auto& pattern = KnifeCarrier::Registered().mods.at(index - KnifeCarrier::firstMod);
+                carried.push_back({pattern.key,pattern.label});
+            }
+            rows[0].push_back(std::move(carried));
         }
-        return rows.dump(-1, ' ', true);
+        auto encoded = rows.dump(-1, ' ', true);
+        return encoded.size() <= 128 * 32768 ? encoded : std::string{};
     }
 
     // Scratch schema: [name, [], {school, material, delivery, effects,
@@ -405,6 +417,17 @@ namespace ARC::SpellCraft
             result.cost += 5 + t.fill * (.10f + .12f * speed * speed) + t.spillRadius * 2.0f +
                 (result.count - 1) * 2.0f + result.bounces + result.seeking * .04f;
         }
+        if (options.contains("knife")) {
+            const auto& key = options.at("knife");
+            if (!key.is_string() || result.spec.delivery != "touch" || result.traits.carrierArt ||
+                options.contains("behavior") || options.contains("shape") || options.contains("pattern") ||
+                options.contains("field") || options.contains("record") || options.contains("tune")) return {};
+            const auto saved = key.get<std::string>();
+            result.traits.knife = KnifeCarrier::Index(saved);
+            // Preserve the saved path key if its optional pack was removed.
+            if (!result.traits.knife && KnifeCarrier::ModKey(saved)) result.traits.knife = 1;
+            if (!result.traits.knife) return {};
+        }
         // A profile selects only the authored dispatch pattern. Effects, material,
         // school and trigger still come from the scratch recipe. Reject stale
         // signatures instead of silently changing a saved spell on DB updates.
@@ -417,7 +440,11 @@ namespace ARC::SpellCraft
                 options.contains("Air") || options.contains("CellG") || !options.at("when").is_null() ||
                 options.at("mod") != json::array({1,0,0,100,100})) return {};
             tuningMode = 'v';
-            result.spec.keywords.emplace_back("Arc_Behavior_" + it->first);
+            // Route the variant through Storm's impact dispatch, without needing a new KYWD.
+            if (it->first == "SteelRain") {
+                result.traits.tuning.variant = it->first;
+                result.spec.keywords.emplace_back("Arc_Behavior_Storm");
+            } else result.spec.keywords.emplace_back("Arc_Behavior_" + it->first);
             result.cost += it->second;
         }
         if (options.contains("shape")) {
@@ -545,6 +572,13 @@ namespace ARC::SpellCraft
             for (std::size_t i = flight ? 1 : 0; i < parts.size(); ++i) {
                 const auto part = parts[i].get<std::string>();
                 if (i && std::ranges::find(handler->second, part) == handler->second.end()) return {};
+                // A disc-local accessory needs no fake SPEL keyword.
+                if (part == "Caltrops") {
+                    if (handler->first != "Saw" || result.traits.caltrops) return {};
+                    result.traits.caltrops = true;
+                    result.cost += switchCost;
+                    continue;
+                }
                 const auto key = "Arc_Behavior_" + part;
                 if (std::ranges::find(result.spec.keywords, key) != result.spec.keywords.end() ||
                     !std::ranges::any_of(forms, [&](const FormDef& form) {

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_hailstorm",
   "name": "Hailstorm",
-  "description": "Rimeshard releases Cryostorm on impact. Adapted from DruidPoisonDisaster.",
+  "description": "Call down a storm that damages and slows enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,45 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Rimeshard"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Cryostorm"
+          "key": "craft:new",
+          "preset": "d2:arendeth_hailstorm",
+          "recipe": [
+            "Hailstorm",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  12,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  30,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "Storm",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

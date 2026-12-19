@@ -1,0 +1,37 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bighead_lightning_missile/bighead_lightning_missile.particles",
+ "output": "data/hd/vfx/particles/sel/sel_ball_bighead_lightning_missile.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_crackle.png",
+   "texture": "data/hd/vfx/textures/sel/sel_crackle.texture"
+  },
+  {
+   "png": "../effect_art/sel_grad_storm.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sel/sel_crackle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_crackle.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  }
+ ]
+}

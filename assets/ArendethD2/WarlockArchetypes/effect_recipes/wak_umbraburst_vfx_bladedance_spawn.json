@@ -1,0 +1,47 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bladedance/vfx_bladeDance_spawn.particles",
+ "output": "data/hd/vfx/particles/wak/wak_umbraburst_vfx_bladedance_spawn.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_grad_umbra.png",
+   "texture": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/wak/wak_grad_umbra.texture"
+  }
+ ]
+}

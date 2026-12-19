@@ -1,0 +1,254 @@
+{
+ "source": "data/hd/vfx/particles/missiles/safe_arrow/Safe_arrow.particles",
+ "output": "data/hd/vfx/particles/rv/rv_gust_safe_arrow.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rv_gale_streak.png",
+   "texture": "data/hd/vfx/textures/rv/rv_gale_streak.texture"
+  },
+  {
+   "png": "../effect_art/rv_razors_2x2.png",
+   "texture": "data/hd/vfx/textures/rv/rv_razors_2x2.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_billowy.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_billowy.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_mirror_v.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_mirror_v.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_perlin.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_perlin.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_ramp_x_inv.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_ramp_x_inv.texture"
+  },
+  {
+   "png": "../effect_art/rv_u_tight.png",
+   "texture": "data/hd/vfx/textures/rv/rv_u_tight.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_trail_tube.model"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_u_billowy.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/rv/rv_u_perlin.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_u_mirror_v.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "VertexDisplacement.DisplacementMap",
+   "value": "data/hd/vfx/textures/rv/rv_u_billowy.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Fresnel.Gradient",
+   "value": "data/hd/vfx/textures/rv/rv_u_ramp_x_inv.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 8,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    0.15
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 8,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    0.15
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_feather.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/meshes/rv/rv_feather_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/rv/rv_cone.model"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Fresnel.Gradient",
+   "value": "data/hd/vfx/textures/rv/rv_u_tight.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 0,
+   "index": 1,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_gale_streak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_gale_streak.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/rv/rv_gale_streak.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 0,
+   "index": 2,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    0.05
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#9",
+   "script": 1,
+   "index": 2,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    0.05
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#10",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/rv/rv_razors_2x2.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 0,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 3,
+   "index": 1,
+   "value": [
+    0.86,
+    0.88,
+    0.92,
+    1.0
+   ]
+  }
+ ]
+}

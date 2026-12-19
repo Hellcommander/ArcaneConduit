@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/progressive_other_1/vfx_progressive_other_1.particles",
+ "output": "data/hd/vfx/particles/cm/cm_chargeorb_vfx_progressive_other_1.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_grad_star.png",
+   "texture": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 2,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 3,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_star.texture"
+  }
+ ]
+}

@@ -1,0 +1,519 @@
+{
+  "enabled": true,
+  "seconds": 60,
+  "shift": {
+    "name": "Thornbear",
+    "key": 82,
+    "sound": "d2_qr_thornbear_neutral_mono",
+    "essence": 12,
+    "cooldown": 2
+  },
+  "form": [
+    {
+      "name": "Harrying Volley",
+      "key": 2,
+      "sound": "d2_qr_quill_throw_mono",
+      "essence": 3,
+      "cooldown": 0.34,
+      "recipe": [
+        "Harrying Volley",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_bear_spike",
+            42,
+            40,
+            0,
+            "Arc_Expl_Imported_d2_fx_qr_bramble",
+            3,
+            45,
+            "Arc_Proj_Imported_d2_fx_qr_quill_shard",
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bristling Charge",
+      "key": 3,
+      "sound": "d2_qr_charge_mono",
+      "essence": 8,
+      "cooldown": 3,
+      "recipe": [
+        "Bristling Charge",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "actor",
+          "effects": [
+            [
+              "Arc_MGEF_Contact",
+              24,
+              0
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor"
+        }
+      ]
+    },
+    {
+      "name": "Goring Rush",
+      "key": 4,
+      "sound": "d2_qr_thornbear_attack_mono",
+      "essence": 12,
+      "cooldown": 5,
+      "recipe": [
+        "Goring Rush",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "actor",
+          "effects": [
+            [
+              "Arc_MGEF_Contact",
+              24,
+              0
+            ],
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor"
+        }
+      ]
+    },
+    {
+      "name": "Driving Spine",
+      "key": 75,
+      "sound": "d2_qr_wall_mono",
+      "essence": 12,
+      "cooldown": 8,
+      "recipe": [
+        "Driving Spine",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_Contact",
+              24,
+              0
+            ],
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_bear_spike",
+            42,
+            40,
+            0,
+            "Arc_Expl_Imported_d2_fx_qr_bramble",
+            2,
+            45,
+            "Arc_Proj_Imported_d2_fx_qr_quill_shard",
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bristle Burst",
+      "key": 5,
+      "sound": "d2_qr_burst_mono",
+      "essence": 10,
+      "cooldown": 4,
+      "recipe": [
+        "Bristle Burst",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_Contact",
+              24,
+              0
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_bear_spike",
+            42,
+            40,
+            0,
+            "",
+            0,
+            0,
+            "",
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quill Storm",
+      "key": 6,
+      "sound": "d2_qr_storm_mono",
+      "essence": 7,
+      "cooldown": 0.65,
+      "recipe": [
+        "Quill Storm",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_EM",
+              12,
+              1
+            ],
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_spikecoat_dart",
+            65,
+            40,
+            0,
+            "Arc_Expl_Imported_d2_fx_qr_quill_shard",
+            2,
+            45,
+            "Arc_Proj_Imported_d2_fx_qr_bear_spike",
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Festering Barbs",
+      "key": 71,
+      "sound": "d2_qr_fester_mono",
+      "essence": 9,
+      "cooldown": 5,
+      "recipe": [
+        "Festering Barbs",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "actor",
+          "effects": [
+            [
+              "Arc_MGEF_Decay",
+              8,
+              6
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor"
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "name": "Bramble Snare",
+      "key": 72,
+      "sound": "d2_qr_quill_hit_mono",
+      "essence": 7,
+      "cooldown": 3,
+      "recipe": [
+        "Bramble Snare",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_bramble",
+            42,
+            40,
+            0,
+            "Arc_Expl_Imported_d2_fx_qr_bramble",
+            4,
+            45,
+            "Arc_Proj_Imported_d2_fx_qr_quill_shard",
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cowing Roar",
+      "key": 73,
+      "sound": "d2_qr_roar_mono",
+      "essence": 8,
+      "cooldown": 6,
+      "recipe": [
+        "Cowing Roar",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "actor",
+          "effects": [
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ],
+            [
+              "Arc_MGEF_Dazzle",
+              10,
+              3
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor"
+        }
+      ]
+    },
+    {
+      "name": "Sporeburst Pod",
+      "key": 78,
+      "sound": "d2_qr_nest_mono",
+      "essence": 8,
+      "cooldown": 3,
+      "recipe": [
+        "Sporeburst Pod",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "actor",
+          "effects": [
+            [
+              "Arc_MGEF_Decay",
+              7,
+              5
+            ],
+            [
+              "Arc_MGEF_Slow",
+              30,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor"
+        }
+      ]
+    },
+    {
+      "name": "Quillbloom",
+      "key": 74,
+      "sound": "d2_qr_burst_mono",
+      "essence": 9,
+      "cooldown": 4,
+      "recipe": [
+        "Quillbloom",
+        [],
+        {
+          "school": "Vitalics",
+          "material": "gel",
+          "delivery": "aimed",
+          "effects": [
+            [
+              "Arc_MGEF_Contact",
+              24,
+              0
+            ],
+            [
+              "Arc_MGEF_Decay",
+              4,
+              4
+            ]
+          ],
+          "mod": [
+            1,
+            0,
+            0,
+            100,
+            100
+          ],
+          "when": null,
+          "payload": null,
+          "target": "actor",
+          "record": [
+            "Arc_Proj_Imported_d2_fx_qr_quill_shard",
+            42,
+            40,
+            0,
+            "Arc_Expl_Imported_d2_fx_qr_bramble",
+            4,
+            45,
+            "Arc_Proj_Imported_d2_fx_qr_spikecoat_dart",
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quill Pack",
+      "key": 55,
+      "sound": "d2_qr_spikecoat_neutral_mono",
+      "essence": 12,
+      "cooldown": 8
+    },
+    {
+      "name": "Spring the Ambush",
+      "key": 83,
+      "sound": "d2_qr_ambush_mono",
+      "essence": 10,
+      "cooldown": 15
+    }
+  ]
+}

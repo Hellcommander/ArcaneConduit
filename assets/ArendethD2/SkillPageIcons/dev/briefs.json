@@ -1,0 +1,3637 @@
+{
+ "_about": "One art brief per new skill. key = the skill's name in skills.txt (column `skill`). subject = what the icon shows, color = its glow/accent colours, scene = optional subject for the Dark Gothic painting (defaults to subject). Order inside a class = order of the frames appended to that class's icon atlas. byName: skill mods whose skilldesc key is not '<prefix> <skill name>' (Warlock Archetypes uses 'wak <letters>'): their skills are found by skills.txt name among the class's rows whose skilldesc starts with that prefix.",
+ "byName": {
+  "WarlockArchetypes": "wak"
+ },
+ "classes": {
+  "sor": [
+   {
+    "key": "Gust",
+    "mod": "SorceressSecondPages",
+    "subject": "a whirling arcane gust of wind streaking forward",
+    "color": "violet and white",
+    "scene": "a sorceress hurling a violet gust of wind that throws ghouls back"
+   },
+   {
+    "key": "Windborne",
+    "mod": "SorceressSecondPages",
+    "subject": "a winged boot wrapped in swirling wind",
+    "color": "pale violet",
+    "scene": "a sorceress gliding above a cathedral floor on violet winds",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Gale Burst",
+    "mod": "SorceressSecondPages",
+    "subject": "a ring of wind blasts bursting outward from a bright center",
+    "color": "violet",
+    "scene": "a sorceress at the center of an exploding ring of violet wind"
+   },
+   {
+    "key": "Wind Shear",
+    "mod": "SorceressSecondPages",
+    "subject": "three crescent blades of wind fanning outward",
+    "color": "violet and silver",
+    "scene": "crescent blades of violet wind slicing through a cathedral nave"
+   },
+   {
+    "key": "Updraft",
+    "mod": "SorceressSecondPages",
+    "subject": "a tornado erupting upward from cracked ground",
+    "color": "violet",
+    "scene": "a violet tornado bursting up through cathedral flagstones and lifting a ghoul"
+   },
+   {
+    "key": "Dervishes",
+    "mod": "SorceressSecondPages",
+    "subject": "several small whirling twisters dancing together",
+    "color": "violet",
+    "scene": "small violet twisters wandering through a crypt full of undead"
+   },
+   {
+    "key": "Maelstrom",
+    "mod": "SorceressSecondPages",
+    "subject": "a dark storm cloud spawning many small whirlwinds",
+    "color": "violet and grey",
+    "scene": "a storm over a graveyard with violet whirlwinds touching down"
+   },
+   {
+    "key": "Gale Stream",
+    "mod": "SorceressSecondPages",
+    "subject": "a long stream of wind pouring from an open hand",
+    "color": "violet",
+    "scene": "a sorceress blowing a stream of violet wind from her palm"
+   },
+   {
+    "key": "Wind Wall",
+    "mod": "SorceressSecondPages",
+    "subject": "a wall of spinning whirlwinds standing in a row",
+    "color": "violet",
+    "scene": "a wall of violet whirlwinds blocking a cathedral corridor"
+   },
+   {
+    "key": "Wind Mastery",
+    "mod": "SorceressSecondPages",
+    "subject": "a glowing rune circle wrapped in spiraling winds",
+    "color": "violet and gold",
+    "scene": "a sorceress reading a tome while violet winds spiral around her"
+   },
+   {
+    "key": "Toad Spit",
+    "mod": "SorceressSecondPages",
+    "subject": "a glob of green venom spat by a toad",
+    "color": "toxic green",
+    "scene": "a giant swamp toad spitting green venom in a ruined chapel"
+   },
+   {
+    "key": "Venom Spray",
+    "mod": "SorceressSecondPages",
+    "subject": "a fan of green venom sprays",
+    "color": "green",
+    "scene": "a sorceress spraying a fan of green venom from her hands"
+   },
+   {
+    "key": "Web Trail",
+    "mod": "SorceressSecondPages",
+    "subject": "a sticky spider web trail across the ground",
+    "color": "pale green and white",
+    "scene": "glistening spider webs across a cathedral floor"
+   },
+   {
+    "key": "Plague Bomb",
+    "mod": "SorceressSecondPages",
+    "subject": "a falling plague ball bursting into poison clouds",
+    "color": "green",
+    "scene": "a plague ball bursting into green poison clouds in a ruined courtyard"
+   },
+   {
+    "key": "Creeping Vines",
+    "mod": "SorceressSecondPages",
+    "subject": "thorny poisonous vines creeping forward",
+    "color": "green and purple",
+    "scene": "poisonous thorned vines creeping over tombstones"
+   },
+   {
+    "key": "Rolling Miasma",
+    "mod": "SorceressSecondPages",
+    "subject": "a ring of toxic fog rolling outward",
+    "color": "green",
+    "scene": "a ring of toxic green fog rolling across a crypt",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Rotting Breath",
+    "mod": "SorceressSecondPages",
+    "subject": "a skull exhaling a cloud of green rot",
+    "color": "sickly green",
+    "scene": "a sorceress breathing a cloud of green rot",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Festering Ground",
+    "mod": "SorceressSecondPages",
+    "subject": "cursed cracked ground erupting with poison clouds",
+    "color": "green",
+    "scene": "cursed graveyard soil erupting with green poison clouds"
+   },
+   {
+    "key": "Brood",
+    "mod": "SorceressSecondPages",
+    "subject": "a cluster of venomous spiders",
+    "color": "green and black",
+    "scene": "a brood of venomous spiders crawling over an altar"
+   },
+   {
+    "key": "Poison Mastery",
+    "mod": "SorceressSecondPages",
+    "subject": "a glowing poison drop inside a rune circle",
+    "color": "green",
+    "scene": "a sorceress holding a glowing green vial of poison"
+   },
+   {
+    "key": "Seeker Motes",
+    "mod": "SorceressSecondPages",
+    "subject": "several small homing motes of magic light",
+    "color": "blue and violet",
+    "scene": "glowing motes of magic hunting through a dark crypt"
+   },
+   {
+    "key": "Mana Well",
+    "mod": "SorceressSecondPages",
+    "subject": "a stone well brimming with glowing blue mana",
+    "color": "blue",
+    "scene": "an ancient stone well overflowing with glowing blue mana"
+   },
+   {
+    "key": "Grinding Skull",
+    "mod": "SorceressSecondPages",
+    "subject": "a giant spectral skull grinding forward",
+    "color": "purple",
+    "scene": "a giant spectral skull grinding through a cathedral nave"
+   },
+   {
+    "key": "Rift Wave",
+    "mod": "SorceressSecondPages",
+    "subject": "a glowing magical rift tearing the air",
+    "color": "magenta",
+    "scene": "a tear of magenta light ripping open the air of a cathedral"
+   },
+   {
+    "key": "Starfall Orb",
+    "mod": "SorceressSecondPages",
+    "subject": "an orb falling from the sky bursting into star bolts",
+    "color": "white and violet",
+    "scene": "a falling orb bursting into star bolts above ruins"
+   },
+   {
+    "key": "Creeping Sigils",
+    "mod": "SorceressSecondPages",
+    "subject": "a line of burning magic sigils on the ground",
+    "color": "violet and gold",
+    "scene": "burning violet sigils creeping across a cathedral floor"
+   },
+   {
+    "key": "Bound Caster",
+    "mod": "SorceressSecondPages",
+    "subject": "a hooded spectral caster bound in chains of light",
+    "color": "violet",
+    "scene": "a hooded spectral mage bound in chains of violet light",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Arcane Torrent",
+    "mod": "SorceressSecondPages",
+    "subject": "a torrent of arcane energy pouring from two hands",
+    "color": "violet and cyan",
+    "scene": "a sorceress pouring a torrent of violet magic from her hands"
+   },
+   {
+    "key": "Arcane Mastery",
+    "mod": "SorceressSecondPages",
+    "subject": "an arcane eye inside glowing runes",
+    "color": "violet and gold",
+    "scene": "a sorceress surrounded by floating arcane runes"
+   },
+   {
+    "key": "Ring of Annihilation",
+    "mod": "SorceressSecondPages",
+    "subject": "a ring of destructive force expanding outward",
+    "color": "white and violet",
+    "scene": "a ring of white force exploding outward from a sorceress"
+   },
+   {
+    "key": "Firefly",
+    "mod": "SorceressElementalist",
+    "subject": "a swarm of glowing fireflies with wings of flame",
+    "color": "amber and orange",
+    "scene": "a sorceress releasing a swarm of burning fireflies into the dark"
+   },
+   {
+    "key": "Inner Flames",
+    "mod": "SorceressElementalist",
+    "subject": "a heart wreathed in steady inner flame",
+    "color": "deep orange",
+    "scene": "a sorceress standing unburnt inside a column of fire"
+   },
+   {
+    "key": "Flame Shield",
+    "mod": "SorceressElementalist",
+    "subject": "a sphere of roaring fire shielding a figure",
+    "color": "orange and gold",
+    "scene": "a sorceress wrapped in a shield of roaring flame"
+   },
+   {
+    "key": "Searing Trails",
+    "mod": "SorceressElementalist",
+    "subject": "three lines of fire racing across the ground",
+    "color": "orange and red",
+    "scene": "three trails of fire racing out across a stone floor"
+   },
+   {
+    "key": "Living Bomb",
+    "mod": "SorceressElementalist",
+    "subject": "a glowing fuse sigil about to explode",
+    "color": "red and orange",
+    "scene": "a burning sigil on the ground a moment before it explodes"
+   },
+   {
+    "key": "Wreath of Fire",
+    "mod": "SorceressElementalist",
+    "subject": "a ring of fire spreading outward",
+    "color": "orange",
+    "scene": "a sorceress in the middle of a widening ring of fire"
+   },
+   {
+    "key": "Fiery Surge",
+    "mod": "SorceressElementalist",
+    "subject": "a surging blue mana flame rising from embers",
+    "color": "blue and orange",
+    "scene": "a sorceress drawing blue fire from the embers of a slain demon"
+   },
+   {
+    "key": "Comet",
+    "mod": "SorceressElementalist",
+    "subject": "a blazing comet with a long burning tail",
+    "color": "white and orange",
+    "scene": "a flaming comet streaking down through a night sky"
+   },
+   {
+    "key": "Soulfire",
+    "mod": "SorceressElementalist",
+    "subject": "a burning soul held in an open hand",
+    "color": "violet and orange",
+    "scene": "a sorceress with a burning soul glowing in her chest"
+   },
+   {
+    "key": "Fire Serpent",
+    "mod": "SorceressElementalist",
+    "subject": "a coiled serpent made of fire",
+    "color": "crimson and orange",
+    "scene": "a huge serpent of fire coiling and rearing"
+   },
+   {
+    "key": "Static Lash",
+    "mod": "SorceressElementalist",
+    "subject": "a whip of forked lightning",
+    "color": "electric blue",
+    "scene": "a sorceress lashing a whip of lightning"
+   },
+   {
+    "key": "Overflowing Energy",
+    "mod": "SorceressElementalist",
+    "subject": "a vessel overflowing with crackling lightning",
+    "color": "blue and white",
+    "scene": "lightning spilling out of a sorceress hands"
+   },
+   {
+    "key": "Lightning Spear",
+    "mod": "SorceressElementalist",
+    "subject": "a barbed spear of lightning",
+    "color": "bright blue",
+    "scene": "a spear of lightning hunting through a crypt"
+   },
+   {
+    "key": "Electrocution",
+    "mod": "SorceressElementalist",
+    "subject": "a demon skull crackling with lightning",
+    "color": "blue and violet",
+    "scene": "a demon convulsing in arcs of lightning"
+   },
+   {
+    "key": "Ball Lightning",
+    "mod": "SorceressElementalist",
+    "subject": "a slow ball of lightning with arcs reaching out",
+    "color": "blue and white",
+    "scene": "a floating ball of lightning drifting down a corridor"
+   },
+   {
+    "key": "Crackling Energy",
+    "mod": "SorceressElementalist",
+    "subject": "several crackling orbs drifting apart",
+    "color": "light blue",
+    "scene": "crackling orbs of energy drifting through the air"
+   },
+   {
+    "key": "Conduction",
+    "mod": "SorceressElementalist",
+    "subject": "a running figure trailing lightning",
+    "color": "blue",
+    "scene": "a sorceress dashing with lightning trailing behind her"
+   },
+   {
+    "key": "Thunderclap",
+    "mod": "SorceressElementalist",
+    "subject": "a thunderclap shockwave with sparks scattering",
+    "color": "white and blue",
+    "scene": "a clap of thunder bursting with sparks across the ground"
+   },
+   {
+    "key": "Coursing Currents",
+    "mod": "SorceressElementalist",
+    "subject": "lightning currents coursing through veins",
+    "color": "blue",
+    "scene": "lightning coursing through the veins of a raised arm"
+   },
+   {
+    "key": "Unstable Currents",
+    "mod": "SorceressElementalist",
+    "subject": "a sorceress engulfed in unstable lightning storm",
+    "color": "blue and violet",
+    "scene": "a sorceress floating in a raging lightning storm"
+   },
+   {
+    "key": "Ice Shards",
+    "mod": "SorceressElementalist",
+    "subject": "a spray of sharp ice shards",
+    "color": "icy blue",
+    "scene": "a spray of ice shards flying from a hand"
+   },
+   {
+    "key": "Ice Armor",
+    "mod": "SorceressElementalist",
+    "subject": "a figure encased in a shell of ice armor",
+    "color": "pale blue",
+    "scene": "a sorceress clad in armor of clear ice"
+   },
+   {
+    "key": "Ice Blades",
+    "mod": "SorceressElementalist",
+    "subject": "whirling curved blades of ice",
+    "color": "cyan",
+    "scene": "whirling blades of ice spinning above the ground"
+   },
+   {
+    "key": "Icy Veil",
+    "mod": "SorceressElementalist",
+    "subject": "a veil of frost and snow",
+    "color": "white and blue",
+    "scene": "a sorceress behind a veil of falling frost"
+   },
+   {
+    "key": "Cold Front",
+    "mod": "SorceressElementalist",
+    "subject": "a wide wave of frost sweeping forward",
+    "color": "pale blue",
+    "scene": "a wall of freezing wind sweeping over the ground"
+   },
+   {
+    "key": "Glacier",
+    "mod": "SorceressElementalist",
+    "subject": "a line of ice spikes erupting from the ground",
+    "color": "cyan and white",
+    "scene": "a line of ice spikes bursting up out of the ground"
+   },
+   {
+    "key": "Hail Squall",
+    "mod": "SorceressElementalist",
+    "subject": "hailstones falling from a dark cloud",
+    "color": "blue and grey",
+    "scene": "hailstones pelting down from a storm cloud"
+   },
+   {
+    "key": "Permafrost",
+    "mod": "SorceressElementalist",
+    "subject": "frozen ground with a crystal heart",
+    "color": "pale blue",
+    "scene": "a field of frozen ground under a pale moon"
+   },
+   {
+    "key": "Deep Freeze",
+    "mod": "SorceressElementalist",
+    "subject": "a figure frozen inside a block of ice",
+    "color": "icy blue and white",
+    "scene": "a sorceress encased in a giant block of ice"
+   },
+   {
+    "key": "Glacial Heart",
+    "mod": "SorceressElementalist",
+    "subject": "a heart made of glacial ice",
+    "color": "cyan",
+    "scene": "a glowing heart of ice in a frozen chest"
+   },
+   {
+    "key": "Spite",
+    "mod": "SorceressElementalist",
+    "subject": "a thorny malignant heart crackling with lightning",
+    "color": "purple and blue",
+    "scene": "a malignant black heart in a cage of thorns"
+   },
+   {
+    "key": "Spellbreaking",
+    "mod": "SorceressElementalist",
+    "subject": "a shattered spell circle",
+    "color": "purple and gold",
+    "scene": "a sorceress shattering a glowing spell circle"
+   },
+   {
+    "key": "Tal Rasha",
+    "mod": "SorceressElementalist",
+    "subject": "three elemental orbs of fire, ice and lightning in a triangle",
+    "color": "red, blue and gold",
+    "scene": "the Horadric mage Tal Rasha holding three elemental orbs"
+   },
+   {
+    "key": "Omnipower",
+    "mod": "SorceressElementalist",
+    "subject": "a burst of many fire bolts from one point",
+    "color": "violet and gold",
+    "scene": "a sorceress unleashing a volley of fire bolts"
+   },
+   {
+    "key": "Explosive Combinations",
+    "mod": "SorceressElementalist",
+    "subject": "two colliding sparks of power exploding",
+    "color": "orange and violet",
+    "scene": "two spells colliding in a burst of chaos"
+   },
+   {
+    "key": "Advanced Techniques",
+    "mod": "SorceressElementalist",
+    "subject": "an arcane tome with runes of chaos",
+    "color": "violet",
+    "scene": "a sorceress studying a glowing tome of chaos runes"
+   },
+   {
+    "key": "Mana Infused Conjurations",
+    "mod": "SorceressElementalist",
+    "subject": "a conjured hydra head filled with blue mana",
+    "color": "blue and orange",
+    "scene": "a conjured fire hydra glowing with blue mana"
+   },
+   {
+    "key": "Mana Shield",
+    "mod": "SorceressElementalist",
+    "subject": "a blue mana barrier around a heart",
+    "color": "deep blue",
+    "scene": "a sorceress inside a sphere of blue mana"
+   }
+  ],
+  "nec": [
+   {
+    "key": "Gloom Mote",
+    "mod": "DarknessMagicNecro",
+    "subject": "a slow mote of living darkness with bone motes",
+    "color": "violet and black",
+    "scene": "a mote of violet darkness drifting through a crypt, lashing at skeletons"
+   },
+   {
+    "key": "Dark Pact",
+    "mod": "DarknessMagicNecro",
+    "subject": "a bleeding heart bound by a dark rune",
+    "color": "crimson and violet",
+    "scene": "a necromancer signing a pact in his own blood before a dark altar"
+   },
+   {
+    "key": "Black Bile",
+    "mod": "DarknessMagicNecro",
+    "subject": "a glob of black bile splashing into pools",
+    "color": "black and sickly green",
+    "scene": "black bile splattering across a dungeon floor in sliding pools"
+   },
+   {
+    "key": "Gravecleft",
+    "mod": "DarknessMagicNecro",
+    "subject": "bone claws bursting from a crack in the ground",
+    "color": "bone white and violet",
+    "scene": "a crack splitting a graveyard path with bone claws bursting from it"
+   },
+   {
+    "key": "Withering Dark",
+    "mod": "DarknessMagicNecro",
+    "subject": "a wilted rune inside a broken circle",
+    "color": "violet and pale green",
+    "scene": "a crowd of demons withering under a dark curse mark"
+   },
+   {
+    "key": "Spreading Stain",
+    "mod": "DarknessMagicNecro",
+    "subject": "a black stain spiralling out creeping pools",
+    "color": "black and sickly green",
+    "scene": "a black stain spreading in a spiral across a marsh"
+   },
+   {
+    "key": "Eclipse",
+    "mod": "DarknessMagicNecro",
+    "subject": "a black sun with a violet corona collapsing into bone shards",
+    "color": "black and violet",
+    "scene": "a black sun hanging over a battlefield, shards of bone flying from it"
+   },
+   {
+    "key": "Restless Dead",
+    "mod": "DarknessMagicNecro",
+    "subject": "wailing crimson shades around bone skulls",
+    "color": "crimson and pale white",
+    "scene": "wailing shades bursting from a necromancer and drifting through enemies",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Rot Tide",
+    "mod": "DarknessMagicNecro",
+    "subject": "a ring of rot rolling outward over festering ground",
+    "color": "yellow green and black",
+    "scene": "a ring of rot rolling out from a necromancer, leaving festering ground"
+   },
+   {
+    "key": "Charnel Bloom",
+    "mod": "DarknessMagicNecro",
+    "subject": "a corpse bursting into spinning bone blades",
+    "color": "bone white",
+    "scene": "a corpse bursting open into a bloom of spinning bone blades"
+   },
+   {
+    "key": "Open Vein",
+    "mod": "NecromancerRathma",
+    "subject": "three crescent slashes of blood arcing outward",
+    "color": "crimson and dark red",
+    "scene": "three blood crescents slashing through a line of ghouls",
+    "seed_offset": {
+     "scene": 2000
+    }
+   },
+   {
+    "key": "Crimson Pike",
+    "mod": "NecromancerRathma",
+    "subject": "a long thorned pike of hardened blood",
+    "color": "deep crimson",
+    "scene": "a pike of hardened blood skewering a row of demons"
+   },
+   {
+    "key": "Sanguine Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a heart wrapped in thick veins inside a ritual circle",
+    "color": "crimson and gold",
+    "scene": "a necromancer kneeling inside a blood ritual circle"
+   },
+   {
+    "key": "Bloodmark",
+    "mod": "NecromancerRathma",
+    "subject": "a bleeding brand mark shaped like a rune",
+    "color": "crimson and black",
+    "scene": "a demon branded with a glowing bleeding rune",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Red Mist",
+    "mod": "NecromancerRathma",
+    "subject": "a hooded figure dissolving into red mist",
+    "color": "crimson mist and grey",
+    "scene": "a necromancer dissolving into swirling red mist"
+   },
+   {
+    "key": "Gore Geyser",
+    "mod": "NecromancerRathma",
+    "subject": "a geyser of gore erupting from a well in the ground",
+    "color": "crimson and brown",
+    "scene": "a column of gore erupting from the ground among demons"
+   },
+   {
+    "key": "Sanguine Undertow",
+    "mod": "NecromancerRathma",
+    "subject": "twelve veins of blood pulled toward a central heart",
+    "color": "crimson and dark red",
+    "scene": "veins of blood torn out of enemies and drawn into a necromancer"
+   },
+   {
+    "key": "Crimson Harvest",
+    "mod": "NecromancerRathma",
+    "subject": "a glossy blood orb rising from a fallen body",
+    "color": "crimson and gold",
+    "scene": "a glowing orb of blood rising from a slain demon"
+   },
+   {
+    "key": "Heartstopper",
+    "mod": "NecromancerRathma",
+    "subject": "a swollen heart of blood about to burst",
+    "color": "bright crimson",
+    "scene": "a heart of blood swelling over a demon, about to burst"
+   },
+   {
+    "key": "Crimson Tide",
+    "mod": "NecromancerRathma",
+    "subject": "a breaking wave of blood",
+    "color": "crimson and black",
+    "scene": "a tidal wave of blood crashing over a horde",
+    "seed_offset": {
+     "emblem": 2000
+    }
+   },
+   {
+    "key": "Splinter Volley",
+    "mod": "NecromancerRathma",
+    "subject": "a bone dart shattering into a ring of splinters",
+    "color": "bone white",
+    "scene": "a dart of bone shattering against a skeleton into splinters"
+   },
+   {
+    "key": "Reaping Arc",
+    "mod": "NecromancerRathma",
+    "subject": "a spectral scythe sweeping in an arc",
+    "color": "violet and pale white",
+    "scene": "a shadow scythe sweeping through a circle of ghouls"
+   },
+   {
+    "key": "Defile",
+    "mod": "NecromancerRathma",
+    "subject": "a rotting skull spilling poison on the ground",
+    "color": "sickly green and black",
+    "scene": "a rotting skull breaking on a grave and poisoning the ground"
+   },
+   {
+    "key": "Corpse Blight",
+    "mod": "NecromancerRathma",
+    "subject": "a corpse leaking crawling slicks of blight",
+    "color": "violet and black",
+    "scene": "slicks of violet blight crawling out of a corpse"
+   },
+   {
+    "key": "Corpse Tendrils",
+    "mod": "NecromancerRathma",
+    "subject": "sinew tendrils bursting from a corpse",
+    "color": "dark red and flesh",
+    "scene": "tendrils of sinew bursting from a corpse and seizing demons",
+    "seed_offset": {
+     "emblem": 2000
+    }
+   },
+   {
+    "key": "Pustule",
+    "mod": "NecromancerRathma",
+    "subject": "a swollen veined pustule on the ground",
+    "color": "sickly yellow green",
+    "scene": "a swollen pustule bursting in a cloud of poison"
+   },
+   {
+    "key": "Sever",
+    "mod": "NecromancerRathma",
+    "subject": "a ghostly scythe blade cutting through the air",
+    "color": "violet and white",
+    "scene": "a spectral scythe cutting through a line of skeletons"
+   },
+   {
+    "key": "Bone Ring",
+    "mod": "NecromancerRathma",
+    "subject": "a ring of bone spikes erupting from the ground",
+    "color": "bone white and grey",
+    "scene": "a ring of bone spikes impaling demons around a point"
+   },
+   {
+    "key": "Charnel Host",
+    "mod": "NecromancerRathma",
+    "subject": "skeletal hands clawing up out of the ground",
+    "color": "bone white and violet",
+    "scene": "the dead clawing up from the earth around a necromancer"
+   },
+   {
+    "key": "Soul Maelstrom",
+    "mod": "NecromancerRathma",
+    "subject": "a swirling rift releasing pale souls",
+    "color": "violet and pale blue",
+    "scene": "a rift of souls swirling around a necromancer"
+   },
+   {
+    "key": "Command the Dead",
+    "mod": "NecromancerRathma",
+    "subject": "a raised skeletal hand commanding with a glowing sigil",
+    "color": "pale green and bone",
+    "scene": "a necromancer pointing as skeletons and a golem charge"
+   },
+   {
+    "key": "Skirmisher Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeleton warrior with twin curved blades",
+    "color": "bone white and red",
+    "scene": "a lean skeleton warrior leaping with two blades"
+   },
+   {
+    "key": "Defender Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeleton warrior behind a large spiked shield",
+    "color": "bone white and steel blue",
+    "scene": "a skeleton warrior holding a spiked tower shield",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Reaper Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeleton warrior with a great scythe",
+    "color": "bone white and violet",
+    "scene": "a skeleton reaper swinging a huge scythe"
+   },
+   {
+    "key": "Tithe of Bone",
+    "mod": "NecromancerRathma",
+    "subject": "a broken skeleton offering its bones to a hand",
+    "color": "bone white and gold",
+    "scene": "a skeleton crumbling into dust before a necromancer"
+   },
+   {
+    "key": "Ossified Golem",
+    "mod": "NecromancerRathma",
+    "subject": "a golem armoured in bone plates",
+    "color": "bone white",
+    "scene": "a golem of bone plates standing among spikes",
+    "seed_offset": {
+     "scene": 2000
+    }
+   },
+   {
+    "key": "Sanguine Golem",
+    "mod": "NecromancerRathma",
+    "subject": "a golem made of blood",
+    "color": "crimson",
+    "scene": "a towering golem of blood drinking from its foes"
+   },
+   {
+    "key": "Iron-Bound Golem",
+    "mod": "NecromancerRathma",
+    "subject": "a golem bound in iron bands",
+    "color": "iron grey and orange",
+    "scene": "an iron-bound golem smashing the ground"
+   },
+   {
+    "key": "Tithe of Clay",
+    "mod": "NecromancerRathma",
+    "subject": "a crumbling clay golem heart given to a hand",
+    "color": "earth brown and gold",
+    "scene": "a golem crumbling into clay before its master"
+   },
+   {
+    "key": "Shadow Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeletal mage casting a bolt of shadow",
+    "color": "violet and black",
+    "scene": "a skeletal mage hurling shadow bolts"
+   },
+   {
+    "key": "Frost Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeletal mage casting a frost bolt",
+    "color": "icy blue and white",
+    "scene": "a skeletal mage freezing ghouls with frost"
+   },
+   {
+    "key": "Marrow Rite",
+    "mod": "NecromancerRathma",
+    "subject": "a skeletal mage tearing marrow from its own bones",
+    "color": "bone white and crimson",
+    "scene": "a skeletal mage hurling its own marrow"
+   },
+   {
+    "key": "Tithe of Ash",
+    "mod": "NecromancerRathma",
+    "subject": "a skeletal mage burning to ash in an open palm",
+    "color": "grey ash and blue",
+    "scene": "a skeletal mage burning away into ash and mana"
+   }
+  ],
+  "dru": [
+   {
+    "key": "Quill Rat",
+    "mod": "QuillRatDruid",
+    "subject": "a giant quill rat beast covered in spikes",
+    "color": "brown and venom green",
+    "scene": "a giant spiked quill beast rearing up in a forest ruin"
+   },
+   {
+    "key": "Quill Volley",
+    "mod": "QuillRatDruid",
+    "subject": "a stream of flying quills bursting into poisoned splinters",
+    "color": "venom green",
+    "scene": "a stream of venomous quills bursting into green splinters"
+   },
+   {
+    "key": "Quill Pack",
+    "mod": "QuillRatDruid",
+    "subject": "a nest of quills half buried in the ground with small quill rats bursting out",
+    "color": "brown",
+    "scene": "small spiny quill rats bursting out of a hidden quill nest in the forest floor"
+   },
+   {
+    "key": "Barbed Hide",
+    "mod": "QuillRatDruid",
+    "subject": "a beast hide covered in barbed spikes",
+    "color": "brown and silver",
+    "scene": "a druid's back covered in barbed quills"
+   },
+   {
+    "key": "Sporeburst Pod",
+    "mod": "QuillRatDruid",
+    "subject": "a hidden fungal pod bursting with spores",
+    "color": "green",
+    "scene": "a fungal pod bursting with spores in a forest clearing"
+   },
+   {
+    "key": "Bramble Snare",
+    "mod": "QuillRatDruid",
+    "subject": "a knot of barbed quills stuck in the ground",
+    "color": "brown and venom green",
+    "scene": "barbed quill clumps stuck in muddy ground, dripping green poison"
+   },
+   {
+    "key": "Impaling Spine",
+    "mod": "QuillRatDruid",
+    "subject": "a wall of tall spikes rising from the ground",
+    "color": "bone and venom green",
+    "scene": "a wall of tall bone spikes rising from the earth"
+   },
+   {
+    "key": "Quillbloom",
+    "mod": "QuillRatDruid",
+    "subject": "a flowering pod bursting into a ring of quills",
+    "color": "pink and brown",
+    "scene": "a flowering pod bursting into a ring of quills"
+   },
+   {
+    "key": "Quill Storm",
+    "mod": "QuillRatDruid",
+    "subject": "a storm of fast quills flying outward",
+    "color": "white",
+    "scene": "a storm of quills flying through a forest"
+   },
+   {
+    "key": "Ambush Tactics",
+    "mod": "QuillRatDruid",
+    "subject": "a glowing predator eye in darkness",
+    "color": "amber",
+    "scene": "a predator's glowing eyes in a dark thicket"
+   },
+   {
+    "key": "Quill Lash",
+    "mod": "QuillRatDruid",
+    "subject": "a spiky beast charging forward",
+    "color": "brown and orange",
+    "scene": "a spiked beast charging through enemies"
+   },
+   {
+    "key": "Bristle Burst",
+    "mod": "QuillRatDruid",
+    "subject": "a ring of quills exploding outward",
+    "color": "bone white",
+    "scene": "a ring of quills exploding from a spiked beast"
+   },
+   {
+    "key": "Cowing Roar",
+    "mod": "QuillRatDruid",
+    "subject": "a roaring beast mouth with red shockwaves",
+    "color": "red",
+    "scene": "a spiked beast roaring at cowering enemies"
+   },
+   {
+    "key": "Spring the Ambush",
+    "mod": "QuillRatDruid",
+    "subject": "a lunging spiky beast",
+    "color": "red and gold",
+    "scene": "a spiked beast leaping out of a thicket"
+   },
+   {
+    "key": "Alpha of the Pack",
+    "mod": "QuillRatDruid",
+    "subject": "a crowned leader rat howling",
+    "color": "gold",
+    "scene": "a large quill rat leading a pack"
+   },
+   {
+    "key": "Larva Brood",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a swarm of pale maggot larvae",
+    "color": "sickly yellow green",
+    "scene": "a swarm of pale maggot larvae crawling from rotten earth"
+   },
+   {
+    "key": "Thorn Bloom",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a poisonous flower shooting thorns",
+    "color": "green and purple",
+    "scene": "a poisonous flower shooting thorns"
+   },
+   {
+    "key": "Toxic Blood",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a heart dripping green toxic blood",
+    "color": "green",
+    "scene": "a druid with veins glowing green with toxin"
+   },
+   {
+    "key": "Serpent Guard",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a tomb viper serpent holding a javelin",
+    "color": "green",
+    "scene": "tomb viper serpent warriors holding javelins"
+   },
+   {
+    "key": "Gas Spore",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a swollen spore sac bursting with gas",
+    "color": "yellow green",
+    "scene": "a swollen spore sac bursting with yellow gas"
+   },
+   {
+    "key": "Itch Swarm",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a buzzing swarm of stinging insects",
+    "color": "amber",
+    "scene": "a buzzing swarm of stinging insects"
+   },
+   {
+    "key": "Bog Toads",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a warty swamp toad spitting venom",
+    "color": "green and brown",
+    "scene": "warty swamp toads in a misty bog"
+   },
+   {
+    "key": "Witherbloom",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a withered black flower spitting venom",
+    "color": "dark purple and green",
+    "scene": "a withered black flower spitting venom"
+   },
+   {
+    "key": "Blight Mastery",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a blighted leaf surrounded by poison runes",
+    "color": "green",
+    "scene": "a druid holding a blighted leaf"
+   },
+   {
+    "key": "Venom Hulk",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a hulking thorned plant beast",
+    "color": "green",
+    "scene": "a hulking thorned plant beast breathing poison gas",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Tremor",
+    "mod": "DruidPoisonDisaster",
+    "subject": "jagged stone spikes bursting from cracked earth",
+    "color": "brown and orange",
+    "scene": "jagged stone spikes bursting from cracked earth"
+   },
+   {
+    "key": "Landslide",
+    "mod": "DruidPoisonDisaster",
+    "subject": "rolling boulders tumbling forward",
+    "color": "brown",
+    "scene": "a landslide of boulders rolling down a hill"
+   },
+   {
+    "key": "Flash Flood",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a crashing wave of cold water",
+    "color": "blue",
+    "scene": "a crashing wave of cold water"
+   },
+   {
+    "key": "Rockfall",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a huge boulder falling from the sky",
+    "color": "brown and orange",
+    "scene": "a huge boulder crashing down",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Weathered",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a weathered stone shield touched by fire, frost and lightning",
+    "color": "orange, blue and yellow",
+    "scene": "a weathered druid standing in wind, snow and fire"
+   },
+   {
+    "key": "Thunderhead",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a thundercloud striking lightning",
+    "color": "yellow and blue",
+    "scene": "a black thundercloud striking lightning on ruins"
+   },
+   {
+    "key": "Wildfire",
+    "mod": "DruidPoisonDisaster",
+    "subject": "tongues of wildfire racing across grass",
+    "color": "orange",
+    "scene": "wildfire racing across a field"
+   },
+   {
+    "key": "Hailstorm",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a storm of falling hailstones",
+    "color": "icy blue",
+    "scene": "hailstones hammering a ruined village",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Earthquake",
+    "mod": "DruidPoisonDisaster",
+    "subject": "shock waves cracking the earth in a ring",
+    "color": "brown and orange",
+    "scene": "an earthquake splitting the ground in a ring"
+   },
+   {
+    "key": "Deluge",
+    "mod": "DruidPoisonDisaster",
+    "subject": "a ring wave of water rolling out in every direction",
+    "color": "blue",
+    "scene": "a wave of water rolling outward in every direction"
+   },
+   {
+    "key": "Quill Whirl",
+    "mod": "QuillRatDruid",
+    "subject": "a spiked beast spinning in a whirlwind of flared quills",
+    "color": "venom green and bone",
+    "scene": "a quill-covered beast spinning through enemies with its quills flared out"
+   },
+   {
+    "key": "Festering Barbs",
+    "mod": "QuillRatDruid",
+    "subject": "festering barbed thorns dripping green poison",
+    "color": "sickly green",
+    "scene": "barbed thorns oozing green venom over a cursed enemy"
+   },
+   {
+    "key": "Scything Talons",
+    "mod": "DruidWildSpirits",
+    "subject": "the spectral talons of a hawk spirit, raking",
+    "color": "silver and pale blue",
+    "scene": "a druid with the ghostly talons of a hawk spirit over his hands"
+   },
+   {
+    "key": "Fanged Coil",
+    "mod": "DruidWildSpirits",
+    "subject": "a spectral adder coiled and baring its fangs",
+    "color": "venom green and silver",
+    "scene": "a ghostly adder spirit coiled around a druid arm"
+   },
+   {
+    "key": "Gift of the Stag",
+    "mod": "DruidWildSpirits",
+    "subject": "the antlered head of a glowing stag spirit",
+    "color": "pale gold and green",
+    "scene": "a glowing stag spirit lowering its antlers to a kneeling druid"
+   },
+   {
+    "key": "Packleader",
+    "mod": "DruidWildSpirits",
+    "subject": "a spectral wolf head howling",
+    "color": "pale blue and silver",
+    "scene": "a ghostly wolf spirit running beside a druid in a moonlit forest"
+   },
+   {
+    "key": "Obsidian Coil",
+    "mod": "DruidWildSpirits",
+    "subject": "an adder of black obsidian coiled over glowing magma",
+    "color": "black and molten orange",
+    "scene": "an obsidian adder spirit coiled on cooling lava"
+   },
+   {
+    "key": "Bramble Antlers",
+    "mod": "DruidWildSpirits",
+    "subject": "stag antlers grown from thorned brambles",
+    "color": "green and brown",
+    "scene": "a druid crowned with spectral antlers of thorned bramble"
+   },
+   {
+    "key": "Bloodscent",
+    "mod": "DruidWildSpirits",
+    "subject": "a wolf spirit muzzle sniffing a trail of blood droplets",
+    "color": "crimson and pale blue",
+    "scene": "a spectral wolf tracking a trail of blood through ferns"
+   },
+   {
+    "key": "Iron Plumage",
+    "mod": "DruidWildSpirits",
+    "subject": "a single hawk feather of grey iron",
+    "color": "iron grey and silver",
+    "scene": "a druid cloaked in iron hawk feathers"
+   },
+   {
+    "key": "Fleetfoot",
+    "mod": "DruidWildSpirits",
+    "subject": "a leaping stag spirit in mid stride",
+    "color": "pale green and white",
+    "scene": "a stag spirit bounding over a forest stream"
+   },
+   {
+    "key": "Spirit Bond",
+    "mod": "DruidWildSpirits",
+    "subject": "four animal spirits, stag, hawk, wolf and adder, circling a glowing seed",
+    "color": "gold and green",
+    "scene": "four glowing animal spirits circling a druid at an oak shrine"
+   },
+   {
+    "key": "Blood Howl",
+    "mod": "DruidWildSpirits",
+    "subject": "a werewolf head howling at a blood red moon",
+    "color": "crimson and black",
+    "scene": "a werewolf howling on a hill under a blood red moon"
+   },
+   {
+    "key": "Moonblood",
+    "mod": "DruidWildSpirits",
+    "subject": "a red full moon reflected in a drop of blood",
+    "color": "crimson and silver",
+    "scene": "a blood red full moon over a dark Scosglen forest"
+   },
+   {
+    "key": "Earthen Hide",
+    "mod": "DruidWildSpirits",
+    "subject": "a bear paw armoured in plates of stone and earth",
+    "color": "brown and stone grey",
+    "scene": "a werebear whose hide is plated with stone and earth"
+   },
+   {
+    "key": "Lacerate",
+    "mod": "DruidWildSpirits",
+    "subject": "three claw slashes tearing the air",
+    "color": "blood red",
+    "scene": "a werewolf a blur of claws leaping between foes"
+   },
+   {
+    "key": "Debilitating Roar",
+    "mod": "DruidWildSpirits",
+    "subject": "a bear head roaring with a ring of flung earth",
+    "color": "brown and amber",
+    "scene": "a werebear roaring and blasting earth outward"
+   },
+   {
+    "key": "Pack Hunt",
+    "mod": "DruidWildSpirits",
+    "subject": "a wolf head and a hunting mark on prey",
+    "color": "crimson and pale blue",
+    "scene": "a druid and his wolves closing on marked prey"
+   },
+   {
+    "key": "Spirit Pack",
+    "mod": "DruidWildSpirits",
+    "subject": "a ghostly wolf leaping out of a druid spirit",
+    "color": "pale cyan and white",
+    "scene": "a spectral wolf leaping from foe to foe in a dark forest"
+   },
+   {
+    "key": "Dire Moon",
+    "mod": "DruidWildSpirits",
+    "subject": "a snarling dire bear head under a huge moon",
+    "color": "crimson and silver",
+    "scene": "a dire werebear raging beneath a giant moon"
+   },
+   {
+    "key": "Tectonic Slam",
+    "mod": "DruidWildSpirits",
+    "subject": "a bear fist slamming the ground, stone spikes bursting up",
+    "color": "brown and amber",
+    "scene": "a werebear slamming the earth as stone spikes erupt around him"
+   },
+   {
+    "key": "Moonfury",
+    "mod": "DruidWildSpirits",
+    "subject": "a crescent moon and a werewolf claw",
+    "color": "silver and crimson",
+    "scene": "a werewolf leaping across the face of the moon"
+   },
+   {
+    "key": "Rot Hex",
+    "mod": "DruidWildSpirits",
+    "subject": "a plague poppy wilting into a rotting rune",
+    "color": "sickly green and crimson",
+    "scene": "rotting plague poppies around a druid rune stone",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Grave Bloom",
+    "mod": "DruidWildSpirits",
+    "subject": "a corpse flower blooming with thorny seeds",
+    "color": "sickly green and bone white",
+    "scene": "a carrion flower bursting open over a grave mound"
+   },
+   {
+    "key": "Withering Ring",
+    "mod": "DruidWildSpirits",
+    "subject": "a ring of withering ash motes",
+    "color": "ash grey and brown",
+    "scene": "a ring of withering ash spreading over dead grass"
+   },
+   {
+    "key": "Poppy Mire",
+    "mod": "DruidWildSpirits",
+    "subject": "a bed of dark crimson poppies in a black mire",
+    "color": "crimson and black",
+    "scene": "a black bog full of blood red poppies"
+   },
+   {
+    "key": "Blight Tide",
+    "mod": "DruidWildSpirits",
+    "subject": "a rolling tide of olive blight",
+    "color": "olive green and black",
+    "scene": "a slow tide of blight rolling through a dead forest"
+   },
+   {
+    "key": "Barkskin",
+    "mod": "DruidWildSpirits",
+    "subject": "a forearm covered in thorned oak bark",
+    "color": "brown and green",
+    "scene": "a druid and his wolf both armoured in thorned oak bark"
+   },
+   {
+    "key": "Seedburst",
+    "mod": "DruidWildSpirits",
+    "subject": "a poppy seed sprouting thorny shoots",
+    "color": "green and red",
+    "scene": "thorny sprouts bursting up from the ground behind a rolling seed"
+   },
+   {
+    "key": "Leechroot",
+    "mod": "DruidWildSpirits",
+    "subject": "a writhing root with leech mouths",
+    "color": "dark green and crimson",
+    "scene": "a turning leechroot lashing out in a swamp"
+   },
+   {
+    "key": "Overgrowth",
+    "mod": "DruidWildSpirits",
+    "subject": "an oak sage spirit breathing green life over wolves",
+    "color": "bright green and gold",
+    "scene": "a druid and his pack bathed in green light from an oak spirit"
+   },
+   {
+    "key": "Witchery",
+    "mod": "DruidWildSpirits",
+    "subject": "a druid hag sigil woven of roots and bones",
+    "color": "green and bone",
+    "scene": "an old grove shrine of roots, bones and runes"
+   },
+   {
+    "key": "Rainfront",
+    "mod": "DruidWeatherMagic",
+    "subject": "a dark rain cloud pouring a heavy curtain of rain",
+    "color": "slate blue and silver",
+    "scene": "a druid with a raised staff calling a heavy downpour out of a black storm cloud"
+   },
+   {
+    "key": "High Sun",
+    "mod": "DruidWeatherMagic",
+    "subject": "a blazing noon sun with long rays over cracked parched earth",
+    "color": "white gold and amber",
+    "scene": "a blinding noon sun over sun-baked cracked ground and a withered tree"
+   },
+   {
+    "key": "Storm Cell",
+    "mod": "DruidWeatherMagic",
+    "subject": "a small roiling storm cloud with forked lightning crackling out of it",
+    "color": "cold white and electric blue",
+    "scene": "a ball of black storm cloud rolling over the ground, lightning striking out of it on all sides"
+   },
+   {
+    "key": "Wild Boar",
+    "mod": "DruidWildBoar",
+    "subject": "the head of a great bristled wild boar with curved ivory tusks",
+    "color": "dark brown and bone white",
+    "scene": "a huge wild boar with curved tusks charging out of a dark forest"
+   },
+   {
+    "key": "Bristleback",
+    "mod": "DruidWildBoar",
+    "subject": "a glowing ridge of spear-like bristles along a boar's back",
+    "color": "amber and steel grey",
+    "scene": "the bristled spine of a wild boar, hackles raised like spears",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Mud Wallow",
+    "mod": "DruidWildBoar",
+    "subject": "a churning pool of thick brown mud with bubbles and splashes",
+    "color": "mud brown and ochre",
+    "scene": "a wild boar wallowing in a deep pool of mud"
+   },
+   {
+    "key": "Gore",
+    "mod": "DruidWildBoar",
+    "subject": "two curved tusks thrusting upward through a spray of blood",
+    "color": "bone white and blood red",
+    "scene": "a wild boar goring upward with its tusks"
+   },
+   {
+    "key": "Root Furrow",
+    "mod": "DruidWildBoar",
+    "subject": "a furrow tearing through the earth with clods of soil flying",
+    "color": "earth brown and amber",
+    "scene": "a boar's snout ploughing a deep furrow through the soil"
+   },
+   {
+    "key": "Tusk Thrash",
+    "mod": "DruidWildBoar",
+    "subject": "a pair of tusks sweeping through a circle of slashes",
+    "color": "bone white and rust",
+    "scene": "a wild boar tossing its head, tusks slashing to both sides",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Earthen Tusks",
+    "mod": "DruidWildBoar",
+    "subject": "a ring of stone tusks bursting out of cracked ground",
+    "color": "stone grey and earth brown",
+    "scene": "stone spikes shaped like tusks erupting from cracked earth"
+   },
+   {
+    "key": "Old Tusker",
+    "mod": "DruidWildBoar",
+    "subject": "the scarred head of an ancient boar with one broken tusk",
+    "color": "grey and old ivory",
+    "scene": "an old scarred wild boar standing defiant"
+   },
+   {
+    "key": "Sinkhole",
+    "mod": "DruidWildBoar",
+    "subject": "a dark pit caving into the earth with crumbling edges",
+    "color": "black and dusty brown",
+    "scene": "the ground collapsing into a dark sinkhole"
+   },
+   {
+    "key": "Stampede",
+    "mod": "DruidWildBoar",
+    "subject": "ghostly boars charging out of a split in the earth",
+    "color": "ghostly green and grey",
+    "scene": "a herd of spectral boars stampeding through mist"
+   },
+   {
+    "key": "Giant Raven",
+    "mod": "DruidGiantRaven",
+    "subject": "a giant black raven with wings spread wide and glowing eyes",
+    "color": "blue-black and violet",
+    "scene": "a druid turning into a giant black raven, feathers bursting from his arms"
+   },
+   {
+    "key": "Hoarders Eye",
+    "mod": "DruidGiantRaven",
+    "subject": "a raven eye reflecting a glittering gold coin",
+    "color": "gold",
+    "scene": "a giant raven perched on a hoard of gold coins and jewels"
+   },
+   {
+    "key": "Dread Caw",
+    "mod": "DruidGiantRaven",
+    "subject": "a shrieking raven head with rings of sound",
+    "color": "violet",
+    "scene": "a giant raven shrieking while enemies flee in terror"
+   },
+   {
+    "key": "Raven Messenger",
+    "mod": "DruidGiantRaven",
+    "subject": "a raven diving toward a glowing red mark",
+    "color": "crimson",
+    "scene": "a raven swooping down on a fleeing man marked with a red glow"
+   },
+   {
+    "key": "Murder of Crows",
+    "mod": "DruidGiantRaven",
+    "subject": "a swirling flock of black crows",
+    "color": "blue-grey",
+    "scene": "a murder of crows wheeling around a cloaked druid"
+   },
+   {
+    "key": "Feather Gale",
+    "mod": "DruidGiantRaven",
+    "subject": "a gust of wind carrying sharp black feathers",
+    "color": "pale grey",
+    "scene": "huge black wings beating a gale of razor feathers"
+   },
+   {
+    "key": "Thieving Talons",
+    "mod": "DruidGiantRaven",
+    "subject": "raven talons clutching a stolen gold ring",
+    "color": "gold and red",
+    "scene": "raven talons snatching a glittering ring from a wounded hand"
+   },
+   {
+    "key": "Carrion Feast",
+    "mod": "DruidGiantRaven",
+    "subject": "crows bursting out of a torn corpse",
+    "color": "dark red",
+    "scene": "crows tearing at a corpse on a misty battlefield"
+   },
+   {
+    "key": "Molt",
+    "mod": "DruidGiantRaven",
+    "subject": "sharp black feathers shedding and falling",
+    "color": "steel grey",
+    "scene": "a giant raven shaking loose a storm of sharp black feathers"
+   },
+   {
+    "key": "Talon Dive",
+    "mod": "DruidGiantRaven",
+    "subject": "huge raven talons striking down from above",
+    "color": "steel and white",
+    "scene": "a giant raven plunging talons first onto its prey"
+   },
+   {
+    "key": "Downdraft",
+    "mod": "DruidGiantRaven",
+    "subject": "a downward blast of wind from beating black wings",
+    "color": "pale blue",
+    "scene": "a giant raven landing with a blast of wind that throws enemies back"
+   },
+   {
+    "key": "Plumage of Night",
+    "mod": "DruidGiantRaven",
+    "subject": "a black feather glowing with starlight",
+    "color": "midnight blue",
+    "scene": "a giant raven with night-black plumage under a starry sky"
+   },
+   {
+    "key": "Ill Omen",
+    "mod": "DruidGiantRaven",
+    "subject": "a raven skull sigil inside a broken ring",
+    "color": "bruised violet",
+    "scene": "a raven perched on a gravestone under a blood moon"
+   },
+   {
+    "key": "Night Descends",
+    "mod": "DruidGiantRaven",
+    "subject": "shadow crows spiralling out of a pool of darkness",
+    "color": "violet and black",
+    "scene": "shadow crows bursting out of a pool of night in a spiral"
+   },
+   {
+    "key": "Corvid Mastery",
+    "mod": "DruidGiantRaven",
+    "subject": "a crowned raven head",
+    "color": "gold and black",
+    "scene": "a crowned raven king on a throne of bones"
+   },
+   {
+    "key": "Apprentice Runes",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "five small carved rune stones in an open hand, fire, frost, spark, venom and stone glyphs",
+    "color": "warm gold and green",
+    "scene": "a druid hand holding five small glowing rune stones"
+   },
+   {
+    "key": "Empower Rune",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "a rune stone in the ground flaring awake as blue mana pours into it",
+    "color": "bright blue and gold",
+    "scene": "a druid pouring glowing blue mana into a rune stone stuck in the earth"
+   },
+   {
+    "key": "Runic Knowledge",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "an open leather pouch spilling many carved rune stones",
+    "color": "soft green",
+    "scene": "an old druid sorting many rune stones on a mossy rock"
+   },
+   {
+    "key": "Utility Runes",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "a rune stone carved with a binding knot and a warding eye",
+    "color": "pale violet and silver",
+    "scene": "a rune stone with a glowing warding eye glyph holding back shadows"
+   },
+   {
+    "key": "Natural Runes",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "a rune stone wrapped in thorny vines with an oak leaf glyph",
+    "color": "deep green and amber",
+    "scene": "a rune stone sprouting thorny vines with a spirit wolf behind it",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Runic Precision",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "a hand throwing a rune stone that leaves a straight streak of light",
+    "color": "gold and white",
+    "scene": "a druid throwing a glowing rune stone in a straight streak of light"
+   },
+   {
+    "key": "Geometric Runes",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "three rune stones joined by lines of light in a triangle",
+    "color": "teal and white",
+    "scene": "three glowing rune stones in a triangle joined by beams of light"
+   },
+   {
+    "key": "Mana Infusion",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "a rune stone brimming with swirling blue mana",
+    "color": "deep blue",
+    "scene": "a rune stone overflowing with swirling blue mana in a dark cave"
+   },
+   {
+    "key": "Runic Resonance",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "two rune stones humming with rings of light between them",
+    "color": "green and gold",
+    "scene": "two rune stones resonating with rings of green light between them"
+   },
+   {
+    "key": "Master Runes",
+    "mod": "DruidSummoningRunecaster",
+    "subject": "one great rune stone inside a blazing ritual circle",
+    "color": "gold and crimson",
+    "scene": "a great rune stone at the centre of a blazing ritual circle"
+   },
+   {
+    "key": "Freezing Fog",
+    "mod": "DruidWeatherMagic",
+    "subject": "a thick grey fog bank rolling low over frozen ground, no crystals",
+    "color": "pale grey and frost white",
+    "scene": "a wall of icy fog creeping over a frozen field, rime on dead grass"
+   },
+   {
+    "key": "Sun Dog",
+    "mod": "DruidWeatherMagic",
+    "subject": "a false sun ringed by a glowing halo beside the real sun",
+    "color": "gold and pale amber",
+    "scene": "two suns in a pale sky inside a shining ice halo above a desert ridge"
+   },
+   {
+    "key": "Black Ice",
+    "mod": "DruidWeatherMagic",
+    "subject": "a dark glossy patch of black ice on cracked cobblestones with one cold glint",
+    "color": "blue black and cold white",
+    "scene": "a stone road glazed with black ice, a cold glint running along its cracks"
+   },
+   {
+    "key": "Lightning Rod",
+    "mod": "DruidWeatherMagic",
+    "subject": "an iron rod planted in the ground drawing a lightning bolt from a storm cloud",
+    "color": "electric blue and white",
+    "scene": "a tall iron rod on a hilltop struck by a bolt from a black storm cloud"
+   },
+   {
+    "key": "Heatstroke",
+    "mod": "DruidWeatherMagic",
+    "subject": "a burning feverish face with heat shimmer and blazing eyes",
+    "color": "orange red and gold",
+    "scene": "a druid staggering in a blaze of heat haze, eyes glowing with fever fire"
+   },
+   {
+    "key": "Diamond Dust",
+    "mod": "DruidWeatherMagic",
+    "subject": "a glittering cloud of tiny ice crystals sparkling in the air",
+    "color": "silver white and ice blue",
+    "scene": "sparkling clouds of fine ice crystals drifting through frozen air"
+   },
+   {
+    "key": "Sheet Lightning",
+    "mod": "DruidWeatherMagic",
+    "subject": "the whole sky lit white by a wide flash of sheet lightning",
+    "color": "white and electric violet blue",
+    "scene": "a vast cloud bank lit from within by sheet lightning over a dark plain"
+   },
+   {
+    "key": "Solar Flare",
+    "mod": "DruidWeatherMagic",
+    "subject": "a huge solar flare arcing out from a blazing sun",
+    "color": "white gold and fiery orange",
+    "scene": "a burning sun throwing out a great looping flare of fire"
+   },
+   {
+    "key": "Flash Freeze",
+    "mod": "DruidWeatherMagic",
+    "subject": "a figure frozen solid in an instant inside jagged ice",
+    "color": "ice blue and white",
+    "scene": "a warrior frozen mid-stride inside a block of jagged clear ice"
+   },
+   {
+    "key": "Breaking Weather",
+    "mod": "DruidWeatherMagic",
+    "subject": "a sky splitting between storm, sun and frost at once",
+    "color": "storm blue, gold and ice white",
+    "scene": "a sky torn three ways between lightning, blazing sun and swirling snow"
+   },
+   {
+    "key": "Weatherwise",
+    "mod": "DruidWeatherMagic",
+    "subject": "an old weathervane on a stone tower under a changing sky",
+    "color": "bronze and sky blue",
+    "scene": "an old bronze weathervane spinning on a tower under racing clouds"
+   },
+   {
+    "key": "Eye of the Tempest",
+    "mod": "DruidWeatherMagic",
+    "subject": "a calm clear circle at the centre of a swirling tempest",
+    "color": "deep storm blue and silver",
+    "scene": "a lone druid standing calm in the clear eye of a giant swirling storm"
+   },
+   {
+    "key": "Rain Shadow",
+    "mod": "DruidWeatherMagic",
+    "subject": "a glowing dome of dry air sheltering a small figure while rain streams down around it",
+    "color": "teal and silver",
+    "scene": "a druid standing dry under a shimmering dome while a rainstorm pours all around"
+   },
+   {
+    "key": "Whiteout",
+    "mod": "DruidWeatherMagic",
+    "subject": "a wall of white snow and wind swallowing bare black trees",
+    "color": "white and pale grey",
+    "scene": "a blinding white blizzard wall rolling over bare black trees"
+   },
+   {
+    "key": "Heart of the Tempest",
+    "mod": "DruidWeatherMagic",
+    "subject": "a beating red heart wrapped in a spiral of storm cloud and lightning",
+    "color": "crimson and storm blue",
+    "scene": "a glowing red heart beating inside a spiral of black storm cloud and lightning"
+   }
+  ],
+  "ass": [
+   {
+    "key": "Hurl Bomb",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a round alchemical bomb flask with a lit fuse",
+    "color": "orange",
+    "scene": "an assassin throwing an alchemical bomb"
+   },
+   {
+    "key": "Scatter Vials",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a fan of small glass vials flying apart",
+    "color": "green and orange",
+    "scene": "small glass vials flying in a fan and bursting"
+   },
+   {
+    "key": "Rolling Bomb",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a heavy iron bomb rolling along the ground",
+    "color": "orange",
+    "scene": "a heavy iron bomb rolling down a dungeon corridor"
+   },
+   {
+    "key": "Proximity Mine",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a spiked mine half buried in the ground",
+    "color": "red",
+    "scene": "a spiked mine half buried in a dungeon floor"
+   },
+   {
+    "key": "Cluster Flask",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a flask breaking into many small bomblets",
+    "color": "orange and yellow",
+    "scene": "a flask breaking open into many bomblets"
+   },
+   {
+    "key": "Bandolier Burst",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a ring of flasks flying outward",
+    "color": "orange",
+    "scene": "an assassin throwing a ring of flasks around her"
+   },
+   {
+    "key": "Master Mixer",
+    "mod": "AssassinAlchemyTools",
+    "subject": "an alchemist's mortar and pestle with bubbling flasks",
+    "color": "green and gold",
+    "scene": "an alchemist's workbench with bubbling flasks"
+   },
+   {
+    "key": "Mortar Shell",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a bomb shell arcing through the sky",
+    "color": "orange",
+    "scene": "a bomb shell falling on a ruined fortress"
+   },
+   {
+    "key": "Carpet Bombing",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a rain of bombs exploding on the ground",
+    "color": "orange and red",
+    "scene": "a rain of bombs exploding across a battlefield"
+   },
+   {
+    "key": "Detonating Cord",
+    "mod": "AssassinAlchemyTools",
+    "subject": "a burning fuse cord running across the ground",
+    "color": "orange",
+    "scene": "a burning fuse running across a dungeon floor"
+   },
+   {
+    "key": "Skewer",
+    "mod": "AssassinKnifeArts",
+    "subject": "a throwing knife piercing straight through",
+    "color": "steel blue",
+    "scene": "a throwing knife flying straight through a line of ghouls"
+   },
+   {
+    "key": "Knife Juggler",
+    "mod": "AssassinKnifeArts",
+    "subject": "throwing knives juggled in an arc",
+    "color": "silver",
+    "scene": "an assassin juggling throwing knives"
+   },
+   {
+    "key": "Skittering Blades",
+    "mod": "AssassinKnifeArts",
+    "subject": "knives skittering along the ground",
+    "color": "silver",
+    "scene": "knives skittering across a stone floor"
+   },
+   {
+    "key": "Hunting Blade",
+    "mod": "AssassinKnifeArts",
+    "subject": "a curving knife with a red hunter's mark trail",
+    "color": "red",
+    "scene": "a curving knife with a red trail hunting its target"
+   },
+   {
+    "key": "Splinter Blade",
+    "mod": "AssassinKnifeArts",
+    "subject": "a knife shattering into steel shards",
+    "color": "silver",
+    "scene": "a knife shattering into flying steel shards"
+   },
+   {
+    "key": "Circle of Steel",
+    "mod": "AssassinKnifeArts",
+    "subject": "a ring of throwing knives",
+    "color": "silver",
+    "scene": "an assassin throwing a ring of knives around her"
+   },
+   {
+    "key": "Steel Rain",
+    "mod": "AssassinKnifeArts",
+    "subject": "knives falling point first like rain",
+    "color": "silver and blue",
+    "scene": "knives raining down point first on a courtyard"
+   },
+   {
+    "key": "Razor Wake",
+    "mod": "AssassinKnifeArts",
+    "subject": "a low knife scattering caltrops behind it",
+    "color": "silver",
+    "scene": "steel caltrops scattered across a road"
+   },
+   {
+    "key": "Staggering Throw",
+    "mod": "AssassinKnifeArts",
+    "subject": "a heavy knife striking with a cracked shockwave ring",
+    "color": "amber",
+    "scene": "a heavy knife striking a knight's shield"
+   },
+   {
+    "key": "Peacock Fan",
+    "mod": "AssassinKnifeArts",
+    "subject": "a wide fan of knives trailing teal feathers",
+    "color": "teal and gold",
+    "scene": "an assassin throwing a wide fan of knives"
+   }
+  ],
+  "ama": [
+   {
+    "key": "Blood Star",
+    "mod": "AmazonBloodMagic",
+    "subject": "spinning stars of blood",
+    "color": "crimson",
+    "scene": "an amazon hurling spinning stars of blood"
+   },
+   {
+    "key": "Blood Pact",
+    "mod": "AmazonBloodMagic",
+    "subject": "a bleeding hand sealing a pact",
+    "color": "crimson",
+    "scene": "a bleeding hand pressed on a glowing pact"
+   },
+   {
+    "key": "Leech Bolt",
+    "mod": "AmazonBloodMagic",
+    "subject": "a flying blood clot shaped like a leech",
+    "color": "dark red",
+    "scene": "a leech of blood flying at a ghoul",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Blood Rain",
+    "mod": "AmazonBloodMagic",
+    "subject": "blood raining into a pool",
+    "color": "red",
+    "scene": "blood raining into a pool in a ruined chapel"
+   },
+   {
+    "key": "Bloodthirst",
+    "mod": "AmazonBloodMagic",
+    "subject": "a fanged mouth dripping blood",
+    "color": "red",
+    "scene": "a warrior woman with blood on her lips"
+   },
+   {
+    "key": "Exsanguinate",
+    "mod": "AmazonBloodMagic",
+    "subject": "a ring of blood bolts bursting outward",
+    "color": "red",
+    "scene": "a ring of blood bolts bursting from an amazon"
+   },
+   {
+    "key": "Sanguine Orb",
+    "mod": "AmazonBloodMagic",
+    "subject": "a heavy orb of swirling blood",
+    "color": "crimson",
+    "scene": "a heavy orb of blood rolling through enemies"
+   },
+   {
+    "key": "Vein Lash",
+    "mod": "AmazonBloodMagic",
+    "subject": "a whip of blood veins with barbs",
+    "color": "red",
+    "scene": "a whip of blood veins lashing out"
+   },
+   {
+    "key": "Blood Thrall",
+    "mod": "AmazonBloodMagic",
+    "subject": "a pale vampire throwing blood bolts",
+    "color": "crimson",
+    "scene": "a pale vampire servant throwing blood bolts"
+   },
+   {
+    "key": "Sanguine Mastery",
+    "mod": "AmazonBloodMagic",
+    "subject": "a blood droplet crowned with runes",
+    "color": "crimson and gold",
+    "scene": "an amazon bathed in floating drops of blood",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Thrash",
+    "mod": "AmazonSpiritborn",
+    "subject": "three burning claw slashes in a flurry",
+    "color": "fiery orange and gold",
+    "scene": "a spiritborn amazon slashing with burning jaguar claws"
+   },
+   {
+    "key": "Rake",
+    "mod": "AmazonSpiritborn",
+    "subject": "glowing claw marks torn into scorched ground",
+    "color": "fiery orange and gold",
+    "scene": "burning claw marks torn across scorched earth"
+   },
+   {
+    "key": "Inner Ferocity",
+    "mod": "AmazonSpiritborn",
+    "subject": "a snarling jaguar head wreathed in flame",
+    "color": "fiery orange and gold",
+    "scene": "the burning eyes of a spirit jaguar in darkness"
+   },
+   {
+    "key": "Rushing Claw",
+    "mod": "AmazonSpiritborn",
+    "subject": "a jaguar claw lunging forward with speed streaks",
+    "color": "fiery orange and gold",
+    "scene": "a spirit jaguar lunging with claws out, fire trailing"
+   },
+   {
+    "key": "Claw Volley",
+    "mod": "AmazonSpiritborn",
+    "subject": "a fan of flying burning claws",
+    "color": "fiery orange and gold",
+    "scene": "a volley of flaming spirit claws flying at the viewer"
+   },
+   {
+    "key": "Ravager",
+    "mod": "AmazonSpiritborn",
+    "subject": "a roaring jaguar spirit around a spear",
+    "color": "fiery orange and gold",
+    "scene": "a spiritborn amazon engulfed in a roaring jaguar spirit of fire"
+   },
+   {
+    "key": "Fiery Soul",
+    "mod": "AmazonSpiritborn",
+    "subject": "a heart of flame inside a jaguar paw print",
+    "color": "fiery orange and gold",
+    "scene": "a glowing heart of fire inside a jaguar silhouette"
+   },
+   {
+    "key": "Push and Pounce",
+    "mod": "AmazonSpiritborn",
+    "subject": "a leaping jaguar with claws spread",
+    "color": "fiery orange and gold",
+    "scene": "a spirit jaguar pouncing down from above, claws spread"
+   },
+   {
+    "key": "The Hunter",
+    "mod": "AmazonSpiritborn",
+    "subject": "a great spirit jaguar mid stride",
+    "color": "fiery orange and gold",
+    "scene": "a giant fiery spirit jaguar stalking through the dark"
+   },
+   {
+    "key": "Jaguar Spirit",
+    "mod": "AmazonSpiritborn",
+    "subject": "a jaguar totem mask",
+    "color": "fiery orange and gold",
+    "scene": "a carved jaguar spirit mask glowing with ember light"
+   },
+   {
+    "key": "Thunderspike",
+    "mod": "AmazonSpiritborn",
+    "subject": "a spear point crackling with lightning",
+    "color": "electric blue and white",
+    "scene": "a spiritborn amazon driving a lightning spear point into a demon"
+   },
+   {
+    "key": "Storm Feathers",
+    "mod": "AmazonSpiritborn",
+    "subject": "a cloud of charged feathers",
+    "color": "electric blue and white",
+    "scene": "charged feathers drifting in a crackling storm"
+   },
+   {
+    "key": "Feather Volley",
+    "mod": "AmazonSpiritborn",
+    "subject": "a fan of razor feathers",
+    "color": "electric blue and white",
+    "scene": "razor sharp feathers flying in a fan, sparking"
+   },
+   {
+    "key": "Eye of the Storm",
+    "mod": "AmazonSpiritborn",
+    "subject": "an eagle eye inside a lightning ring",
+    "color": "electric blue and white",
+    "scene": "the piercing eye of a storm eagle, lightning in the iris"
+   },
+   {
+    "key": "Razor Wings",
+    "mod": "AmazonSpiritborn",
+    "subject": "a spread wing of blade feathers",
+    "color": "electric blue and white",
+    "scene": "a gliding spirit wing of steel feathers"
+   },
+   {
+    "key": "Soar",
+    "mod": "AmazonSpiritborn",
+    "subject": "a soaring eagle over a thunderclap",
+    "color": "electric blue and white",
+    "scene": "a spiritborn amazon leaping skyward on eagle wings above lightning"
+   },
+   {
+    "key": "Vortex",
+    "mod": "AmazonSpiritborn",
+    "subject": "a swirling storm vortex",
+    "color": "electric blue and white",
+    "scene": "a whirling vortex of wind and lightning"
+   },
+   {
+    "key": "The Seeker",
+    "mod": "AmazonSpiritborn",
+    "subject": "a diving spirit eagle with talons out",
+    "color": "electric blue and white",
+    "scene": "a diving storm eagle with talons out, lightning trailing"
+   },
+   {
+    "key": "Lightning Dancer",
+    "mod": "AmazonSpiritborn",
+    "subject": "a dancing figure made of lightning",
+    "color": "electric blue and white",
+    "scene": "a spiritborn amazon spinning wreathed in arcs of lightning"
+   },
+   {
+    "key": "Eagle Spirit",
+    "mod": "AmazonSpiritborn",
+    "subject": "an eagle totem mask",
+    "color": "electric blue and white",
+    "scene": "a carved eagle spirit mask crackling with blue light"
+   },
+   {
+    "key": "Rock Splitter",
+    "mod": "AmazonSpiritborn",
+    "seed_offset": {
+     "emblem": 1000
+    },
+    "subject": "a fist cracking a boulder",
+    "color": "moss green and stone grey",
+    "scene": "a spirit fist splitting a boulder in two"
+   },
+   {
+    "key": "Crushing Hand",
+    "mod": "AmazonSpiritborn",
+    "subject": "a giant spirit hand slamming down",
+    "color": "moss green and stone grey",
+    "scene": "a giant spectral gorilla hand crashing onto the ground"
+   },
+   {
+    "key": "Armored Hide",
+    "mod": "AmazonSpiritborn",
+    "subject": "a shield of thick bark-like hide",
+    "color": "moss green and stone grey",
+    "scene": "thick armored gorilla hide like plates of bark and stone"
+   },
+   {
+    "key": "Concussive Stomp",
+    "mod": "AmazonSpiritborn",
+    "subject": "shock rings from a stomping foot",
+    "color": "moss green and stone grey",
+    "scene": "a great foot stomping, rings of force rolling outward"
+   },
+   {
+    "key": "Resolve",
+    "mod": "AmazonSpiritborn",
+    "subject": "an unbroken stone shield",
+    "color": "moss green and stone grey",
+    "scene": "a stone shield standing firm against a storm of blows"
+   },
+   {
+    "key": "Payback",
+    "mod": "AmazonSpiritborn",
+    "subject": "a roaring gorilla face",
+    "color": "moss green and stone grey",
+    "scene": "a roaring spirit gorilla beating its chest"
+   },
+   {
+    "key": "Canopy Shelter",
+    "mod": "AmazonSpiritborn",
+    "subject": "a canopy of glowing leaves over a shield",
+    "color": "moss green and stone grey",
+    "scene": "a canopy of glowing jungle leaves sheltering warriors"
+   },
+   {
+    "key": "Gorilla Spirit",
+    "mod": "AmazonSpiritborn",
+    "subject": "a gorilla totem mask",
+    "color": "moss green and stone grey",
+    "scene": "a carved gorilla spirit mask glowing with green light"
+   },
+   {
+    "key": "The Protector",
+    "mod": "AmazonSpiritborn",
+    "seed_offset": {
+     "emblem": 1000
+    },
+    "subject": "a towering spirit gorilla guarding",
+    "color": "moss green and stone grey",
+    "scene": "a towering spirit gorilla shielding an amazon"
+   },
+   {
+    "key": "Force of Nature",
+    "mod": "AmazonSpiritborn",
+    "seed_offset": {
+     "emblem": 1000
+    },
+    "subject": "a line of stone spikes bursting from the ground",
+    "color": "moss green and stone grey",
+    "scene": "a line of stone bursting out of the earth"
+   },
+   {
+    "key": "Withering Fist",
+    "mod": "AmazonSpiritborn",
+    "subject": "a venom-dripping fist",
+    "color": "venom green",
+    "scene": "a fist dripping green venom, withering a demon"
+   },
+   {
+    "key": "Stinger",
+    "mod": "AmazonSpiritborn",
+    "subject": "a hooked centipede stinger",
+    "color": "venom green",
+    "scene": "a hooked centipede stinger striking, venom dripping"
+   },
+   {
+    "key": "Toxic Skin",
+    "mod": "AmazonSpiritborn",
+    "subject": "skin covered in glowing toxic markings",
+    "color": "venom green",
+    "scene": "a spiritborn amazon skin glowing with toxic green markings"
+   },
+   {
+    "key": "Scourge",
+    "mod": "AmazonSpiritborn",
+    "subject": "a ring of whipping centipede tails",
+    "color": "venom green",
+    "scene": "centipede tails whipping out in a ring"
+   },
+   {
+    "key": "Infected Ground",
+    "mod": "AmazonSpiritborn",
+    "subject": "a festering patch of poisoned ground",
+    "color": "venom green",
+    "scene": "festering green ground bubbling with venom"
+   },
+   {
+    "key": "Touch of Death",
+    "mod": "AmazonSpiritborn",
+    "subject": "a crawling spirit centipede",
+    "color": "venom green",
+    "scene": "a glowing spirit centipede crawling over a skull"
+   },
+   {
+    "key": "Hive Mind",
+    "mod": "AmazonSpiritborn",
+    "subject": "a swarm of insects in a spiral",
+    "color": "venom green",
+    "scene": "a spiral swarm of glowing insects"
+   },
+   {
+    "key": "Insect Swarm",
+    "mod": "AmazonSpiritborn",
+    "subject": "a buzzing cloud of insects",
+    "color": "venom green",
+    "scene": "a dense cloud of stinging spirit insects"
+   },
+   {
+    "key": "The Devourer",
+    "mod": "AmazonSpiritborn",
+    "subject": "a huge centipede coiled with open jaws",
+    "color": "venom green",
+    "scene": "a giant spirit centipede with open jaws rearing up"
+   },
+   {
+    "key": "Centipede Spirit",
+    "mod": "AmazonSpiritborn",
+    "subject": "a centipede totem mask",
+    "color": "venom green",
+    "scene": "a carved centipede spirit mask glowing with green light"
+   },
+   {
+    "key": "Beat Strike",
+    "mod": "AmazonSpiritborn",
+    "subject": "a spear strike with five pulse rings",
+    "color": "fiery orange and gold",
+    "scene": "a spiritborn amazon striking in rhythm, rings of fire pulsing"
+   },
+   {
+    "key": "Storm Quills",
+    "mod": "AmazonSpiritborn",
+    "subject": "four lightning quills flying",
+    "color": "electric blue and white",
+    "scene": "four glowing storm quills darting through the dark"
+   },
+   {
+    "key": "Gorilla Barrier",
+    "mod": "AmazonSpiritborn",
+    "subject": "a glowing barrier of spirit hide",
+    "color": "moss green and stone grey",
+    "scene": "a glowing green barrier wrapped around a warrior"
+   },
+   {
+    "key": "Hall of the Centipede",
+    "mod": "AmazonSpiritborn",
+    "subject": "a centipede coiled in a temple niche",
+    "color": "venom green",
+    "scene": "a spirit centipede in a carved jungle temple niche"
+   },
+   {
+    "key": "Jaguar Ascendant",
+    "mod": "AmazonSpiritborn",
+    "subject": "a jaguar head with a burning crown",
+    "color": "fiery orange and gold",
+    "scene": "an ascended spirit jaguar with a crown of flame"
+   },
+   {
+    "key": "Eagle Ascendant",
+    "mod": "AmazonSpiritborn",
+    "subject": "an eagle with a lightning crown",
+    "color": "electric blue and white",
+    "scene": "an ascended storm eagle with a crown of lightning"
+   },
+   {
+    "key": "Gorilla Ascendant",
+    "mod": "AmazonSpiritborn",
+    "subject": "a gorilla with a stone crown",
+    "color": "moss green and stone grey",
+    "scene": "an ascended spirit gorilla with a crown of stone"
+   },
+   {
+    "key": "Centipede Ascendant",
+    "mod": "AmazonSpiritborn",
+    "subject": "a centipede with a venom crown",
+    "color": "venom green",
+    "scene": "an ascended spirit centipede with a crown of venom"
+   },
+   {
+    "key": "Sacred Hunt",
+    "mod": "AmazonSpiritborn",
+    "subject": "four animal spirits around a spear",
+    "color": "gold, blue, green and orange",
+    "scene": "four animal spirits circling a spiritborn huntress"
+   },
+   {
+    "key": "Balanced Exertion",
+    "mod": "AmazonSpiritborn",
+    "subject": "four spirit symbols in a balanced circle",
+    "color": "gold",
+    "scene": "four spirit totems arranged in a balanced circle"
+   },
+   {
+    "key": "Storm Conjure",
+    "mod": "AmazonSpiritborn",
+    "subject": "a claw strike with lightning and fire",
+    "color": "orange and blue",
+    "scene": "a burning claw strike crackling with lightning"
+   },
+   {
+    "key": "Fist of the Forest",
+    "mod": "AmazonSpiritborn",
+    "subject": "a vine wrapped fist dripping venom",
+    "color": "venom green",
+    "scene": "a fist wrapped in jungle vines and venom"
+   },
+   {
+    "key": "Hundred Crushing Hands",
+    "mod": "AmazonSpiritborn",
+    "subject": "many spirit hands raining down",
+    "color": "moss green and stone grey",
+    "scene": "a rain of giant spirit hands crashing onto the ground"
+   },
+   {
+    "key": "Simian Swipe",
+    "mod": "AmazonSpiritborn",
+    "subject": "a sweeping clawed ape hand",
+    "color": "orange and green",
+    "scene": "a gorilla arm with jaguar claws sweeping"
+   },
+   {
+    "key": "Nimbostratal Strike",
+    "mod": "AmazonSpiritborn",
+    "subject": "a stinger made of storm cloud",
+    "color": "blue and green",
+    "scene": "a stinger of dark storm cloud piercing, raining sparks"
+   },
+   {
+    "key": "Jaguar Execution",
+    "mod": "AmazonSpiritborn",
+    "subject": "a jaguar fang over a skull",
+    "color": "fiery orange and gold",
+    "scene": "a jaguar fang about to strike a demon throat"
+   },
+   {
+    "key": "Strength of the Forest",
+    "mod": "AmazonSpiritborn",
+    "seed_offset": {
+     "emblem": 1000
+    },
+    "subject": "a mighty tree trunk arm",
+    "color": "moss green and stone grey",
+    "scene": "a mighty arm of living wood and stone"
+   },
+   {
+    "key": "Counterattack of the Swarm",
+    "mod": "AmazonSpiritborn",
+    "subject": "a shield bursting into insects",
+    "color": "venom green",
+    "scene": "a shield bursting into a swarm of stinging insects"
+   },
+   {
+    "key": "Tag Team",
+    "mod": "AmazonSpiritborn",
+    "subject": "an eagle and a jaguar attacking together",
+    "color": "blue and orange",
+    "scene": "a storm eagle and a fire jaguar hunting together"
+   },
+   {
+    "key": "Sky and Soil",
+    "mod": "AmazonSpiritborn",
+    "subject": "lightning striking poisoned earth",
+    "color": "blue and green",
+    "scene": "lightning crashing down onto venomous ground"
+   }
+  ],
+  "bar": [
+   {
+    "key": "Spirit Bolt",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a spectral bolt of spirit energy",
+    "color": "pale blue",
+    "scene": "a barbarian hurling a spectral blue bolt"
+   },
+   {
+    "key": "Ancestral Wisdom",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a glowing ancestral skull totem",
+    "color": "blue",
+    "scene": "an old barbarian elder's ghost whispering"
+   },
+   {
+    "key": "Ghost Warband",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a band of ghostly warriors",
+    "color": "pale blue",
+    "scene": "a band of ghostly barbarian warriors marching"
+   },
+   {
+    "key": "Spirit of Madawc",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a ghostly barbarian ancient throwing axes",
+    "color": "blue",
+    "scene": "the ghost of an ancient barbarian throwing axes",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Seeking Spirits",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "wisp spirits hunting forward",
+    "color": "blue",
+    "scene": "blue wisp spirits hunting through a dark forest"
+   },
+   {
+    "key": "Ancestral Fury",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a ring of spectral axes",
+    "color": "blue",
+    "scene": "a ring of spectral axes bursting from a barbarian"
+   },
+   {
+    "key": "Spirit Rift",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a glowing rift tearing open the ground",
+    "color": "blue",
+    "scene": "a glowing blue rift tearing open the ground"
+   },
+   {
+    "key": "Spirit Barrage",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a burst of darting spirit sparks",
+    "color": "cyan",
+    "scene": "darting spirit sparks scattering from a barbarian"
+   },
+   {
+    "key": "Spirit of Talic",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a ghostly barbarian ancient with an axe",
+    "color": "blue",
+    "scene": "the ghost of an ancient barbarian with a great axe"
+   },
+   {
+    "key": "Ancestral Might",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a spectral fist raised in glowing runes",
+    "color": "blue and gold",
+    "scene": "a barbarian surrounded by ancestral spirits"
+   },
+   {
+    "key": "Shaman Fire",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a fast bolt of shaman fire",
+    "color": "orange",
+    "scene": "a shaman hurling a bolt of fire"
+   },
+   {
+    "key": "Hex of Frailty",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a cursed hex sigil cracking armor",
+    "color": "purple and red",
+    "scene": "a cursed sigil cracking a knight's armor",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Fetish Flames",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a fan of short flames",
+    "color": "orange",
+    "scene": "a shaman breathing a fan of flames"
+   },
+   {
+    "key": "Flame Totem",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a carved wooden totem spitting fireballs",
+    "color": "orange",
+    "scene": "a carved totem spitting fireballs",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Storm Totem",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a carved totem crackling with lightning rings",
+    "color": "yellow and blue",
+    "scene": "a carved totem crackling with lightning"
+   },
+   {
+    "key": "Spirit Walker",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a shaman walking wreathed in spirit light",
+    "color": "teal",
+    "scene": "a shaman walking between worlds"
+   },
+   {
+    "key": "Fallen Thralls",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "small red demon imps with torches",
+    "color": "red and orange",
+    "scene": "small red demons with torches following a shaman"
+   },
+   {
+    "key": "Ash Fall",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "burning ash falling on scorched ground",
+    "color": "orange and grey",
+    "scene": "burning ash falling on scorched ground"
+   },
+   {
+    "key": "Fallen Chieftain",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a demon shaman with a flaming staff",
+    "color": "red",
+    "scene": "a demon shaman raising a flaming staff"
+   },
+   {
+    "key": "Shamanic Lore",
+    "mod": "BarbarianSpiritsShaman",
+    "subject": "a shaman skull mask with feathers and runes",
+    "color": "orange and gold",
+    "scene": "a shaman wearing a skull mask with feathers"
+   },
+   {
+    "key": "Flay",
+    "mod": "BarbarianBerserker",
+    "subject": "a jagged axe blade dripping with blood",
+    "color": "crimson",
+    "scene": "a barbarian slashing a demon open with a quick vicious axe cut"
+   },
+   {
+    "key": "Hamstring",
+    "mod": "BarbarianBerserker",
+    "subject": "a glowing red slash cutting across a steel shin guard",
+    "color": "dark red",
+    "scene": "a barbarian cutting at the legs of a staggering ghoul",
+    "seed_offset": {
+     "emblem": 3000
+    }
+   },
+   {
+    "key": "Rend",
+    "mod": "BarbarianBerserker",
+    "subject": "five steel arcs sweeping in a wide fan",
+    "color": "steel and crimson",
+    "scene": "a barbarian cleaving a wide arc of steel through a crowd of fallen"
+   },
+   {
+    "key": "Rupture",
+    "mod": "BarbarianBerserker",
+    "subject": "a body bursting into a ring of blood shards",
+    "color": "crimson",
+    "scene": "a demon torn open, blood shards bursting out around it"
+   },
+   {
+    "key": "Gushing Wounds",
+    "mod": "BarbarianBerserker",
+    "subject": "a deep wound gushing blood",
+    "color": "bright red",
+    "scene": "a monster staggering with deep gushing wounds"
+   },
+   {
+    "key": "Death Blow",
+    "mod": "BarbarianBerserker",
+    "subject": "a heavy axe falling on a skull",
+    "color": "dark red and steel",
+    "scene": "a barbarian bringing a huge axe down for the killing blow"
+   },
+   {
+    "key": "Blood Rage",
+    "mod": "BarbarianBerserker",
+    "subject": "a roaring barbarian face splashed with blood",
+    "color": "crimson",
+    "scene": "a barbarian roaring in a frenzy of blood rage"
+   },
+   {
+    "key": "Berserking",
+    "mod": "BarbarianBerserker",
+    "subject": "a fist clenched around an axe haft with red rage marks",
+    "color": "red and orange",
+    "scene": "a berserker charging with two axes, eyes burning red"
+   },
+   {
+    "key": "Carnage",
+    "mod": "BarbarianBerserker",
+    "subject": "a ring of glowing red blades whirling around a skull",
+    "color": "steel and red",
+    "scene": "blades bursting all around a barbarian in a storm of steel",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Wrath of the Berserker",
+    "mod": "BarbarianBerserker",
+    "subject": "a burning red berserker eye with a horned helm",
+    "color": "fiery red",
+    "scene": "a barbarian wreathed in red fury, horned helm, axes raised"
+   },
+   {
+    "key": "Sword Expertise",
+    "mod": "BarbarianBerserker",
+    "subject": "a crossed broadsword with a bleeding edge",
+    "color": "silver and red",
+    "scene": "a barbarian holding a great sword dripping blood"
+   },
+   {
+    "key": "Axe Expertise",
+    "mod": "BarbarianBerserker",
+    "subject": "a great double-bladed axe",
+    "color": "steel and gold",
+    "scene": "a barbarian gripping a huge double-bladed war axe"
+   },
+   {
+    "key": "Bludgeon Expertise",
+    "mod": "BarbarianBerserker",
+    "subject": "a heavy spiked mace crushing a shield",
+    "color": "iron grey and orange",
+    "scene": "a barbarian smashing a shield apart with a spiked mace"
+   },
+   {
+    "key": "Polearm Expertise",
+    "mod": "BarbarianBerserker",
+    "subject": "a long halberd with a crescent blade",
+    "color": "steel and green",
+    "scene": "a barbarian sweeping a long halberd through the air"
+   },
+   {
+    "key": "Mighty Throw",
+    "mod": "BarbarianBerserker",
+    "subject": "a spectral axe spinning through the air",
+    "color": "pale gold",
+    "scene": "a barbarian hurling a glowing spectral axe that sends out shockwaves"
+   },
+   {
+    "key": "Steel Grasp",
+    "mod": "BarbarianBerserker",
+    "subject": "three iron chains with hooked ends",
+    "color": "iron grey",
+    "scene": "a barbarian casting iron chains that bind a demon"
+   },
+   {
+    "key": "Upheaval",
+    "mod": "BarbarianBerserker",
+    "subject": "chunks of rock hurled up from torn ground",
+    "color": "earth brown and orange",
+    "scene": "a barbarian tearing up the ground and hurling rocks forward"
+   },
+   {
+    "key": "Hammer of the Ancients",
+    "mod": "BarbarianBerserker",
+    "subject": "a giant war hammer striking cracked earth",
+    "color": "gold and brown",
+    "scene": "a barbarian slamming an ancient war hammer into the ground"
+   },
+   {
+    "key": "Walking Arsenal",
+    "mod": "BarbarianBerserker",
+    "subject": "a rack of axes, swords and hammers",
+    "color": "steel and gold",
+    "scene": "a barbarian with many weapons strapped to his back"
+   },
+   {
+    "key": "Iron Maelstrom",
+    "mod": "BarbarianBerserker",
+    "subject": "a spiral of iron chains whirling",
+    "color": "iron grey and orange",
+    "scene": "a barbarian whipping iron chains in a whirling spiral",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Challenging Shout",
+    "mod": "BarbarianBerserker",
+    "subject": "a roaring mouth sending out a shield-shaped shockwave",
+    "color": "red and grey",
+    "scene": "a barbarian roaring a challenge at a horde of demons"
+   },
+   {
+    "key": "Thick Skin",
+    "mod": "BarbarianBerserker",
+    "subject": "a scarred muscular arm with hard skin",
+    "color": "bronze",
+    "scene": "a scarred barbarian shrugging off arrows"
+   },
+   {
+    "key": "Brutal Kick",
+    "mod": "BarbarianBerserker",
+    "subject": "an armored boot kicking forward with impact lines",
+    "color": "orange",
+    "scene": "a barbarian kicking a demon back through the air"
+   },
+   {
+    "key": "Rallying Cry",
+    "mod": "BarbarianBerserker",
+    "subject": "a war horn sounding with golden waves",
+    "color": "gold",
+    "scene": "a barbarian sounding a war horn to rally his tribe"
+   },
+   {
+    "key": "Ground Stomp",
+    "mod": "BarbarianBerserker",
+    "subject": "a boot stomping cracked ground with a dust ring",
+    "color": "earth brown",
+    "scene": "a barbarian stomping the ground, a ring of dust bursting outward"
+   },
+   {
+    "key": "Booming Voice",
+    "mod": "BarbarianBerserker",
+    "subject": "sound waves rolling out from an open mouth",
+    "color": "gold and white",
+    "scene": "a barbarian bellowing, rings of sound rolling over a battlefield"
+   },
+   {
+    "key": "Raid Leader",
+    "mod": "BarbarianBerserker",
+    "subject": "a horned helm above a raised banner",
+    "color": "red and gold",
+    "scene": "a barbarian chieftain leading a war band forward"
+   },
+   {
+    "key": "Aftershock",
+    "mod": "BarbarianBerserker",
+    "subject": "a ring of earth waves rolling outward",
+    "color": "brown and orange",
+    "scene": "earth waves rolling out from a barbarian's fist striking the ground"
+   },
+   {
+    "key": "Unyielding",
+    "mod": "BarbarianBerserker",
+    "subject": "a planted iron shield with a skull boss",
+    "color": "iron grey and gold",
+    "scene": "a barbarian standing unbroken in a storm of blows"
+   },
+   {
+    "key": "Battle Fervor",
+    "mod": "BarbarianBerserker",
+    "subject": "a fiery war cry with a raised axe",
+    "color": "crimson and gold",
+    "scene": "a barbarian raising his axe and firing up his allies"
+   },
+   {
+    "key": "Anemia",
+    "mod": "BarbarianBerserker",
+    "subject": "a pale drained heart",
+    "color": "pale red and grey",
+    "scene": "a demon growing pale and weak as its blood drains away"
+   },
+   {
+    "key": "Cut to the Bone",
+    "mod": "BarbarianBerserker",
+    "subject": "a blade cutting into a bone",
+    "color": "bone white and red",
+    "scene": "a barbarian's blade cutting deep to the bone of a ghoul"
+   },
+   {
+    "key": "Crimson",
+    "mod": "BarbarianBerserker",
+    "subject": "a skidding glob of blood leaving a red trail",
+    "color": "deep crimson",
+    "scene": "a glob of blood sliding across the ground leaving a red trail"
+   },
+   {
+    "key": "Blood Pool",
+    "mod": "BarbarianBerserker",
+    "subject": "a dark pool of blood on stone",
+    "color": "dark crimson",
+    "scene": "a barbarian standing in a wide pool of blood"
+   },
+   {
+    "key": "Invigorating Fury",
+    "mod": "BarbarianBerserker",
+    "subject": "a heart glowing with red fury energy",
+    "color": "red and orange",
+    "scene": "a barbarian healed by his own burning fury"
+   },
+   {
+    "key": "Gore Shards",
+    "mod": "BarbarianBerserker",
+    "subject": "shards of bloody bone flying outward",
+    "color": "crimson and bone white",
+    "scene": "bloody bone shards flying from a corpse"
+   },
+   {
+    "key": "Hemorrhaging",
+    "mod": "BarbarianBerserker",
+    "subject": "blood streaming from many cuts",
+    "color": "bright crimson",
+    "scene": "a demon hemorrhaging blood from many wounds"
+   },
+   {
+    "key": "Blood Sworn",
+    "mod": "BarbarianBerserker",
+    "subject": "a bloody hand print on a stone oath",
+    "color": "crimson and gold",
+    "scene": "a barbarian swearing a blood oath at a stone altar"
+   },
+   {
+    "key": "Violent Swings",
+    "mod": "BarbarianBerserker",
+    "subject": "crossed axes with crimson motion arcs",
+    "color": "red and steel",
+    "scene": "a barbarian swinging two axes violently in a spray of blood"
+   },
+   {
+    "key": "Maximum Carnage",
+    "mod": "BarbarianBerserker",
+    "subject": "a red skull wreathed in whirling blades",
+    "color": "crimson",
+    "scene": "a battlefield of carnage around a blood-soaked barbarian"
+   },
+   {
+    "key": "Battering Ram",
+    "mod": "BarbarianBerserker",
+    "subject": "a lowered shoulder pauldron with a force wave",
+    "color": "orange and brown",
+    "scene": "a barbarian ramming through a line of fallen with his shoulder"
+   },
+   {
+    "key": "Highlander",
+    "mod": "BarbarianBerserker",
+    "subject": "a lone sword planted on a mountain peak",
+    "color": "silver and blue",
+    "scene": "a lone barbarian standing on a snowy mountain peak"
+   },
+   {
+    "key": "Mosh",
+    "mod": "BarbarianBerserker",
+    "subject": "many fists and elbows clashing",
+    "color": "orange",
+    "scene": "a barbarian thrashing in a crowd of demons, knocking them away"
+   },
+   {
+    "key": "The Scream",
+    "mod": "BarbarianBerserker",
+    "subject": "a screaming face with jagged red sound waves",
+    "color": "red and black",
+    "scene": "a barbarian screaming in hatred, the air shaking around him"
+   },
+   {
+    "key": "Slice and Dice",
+    "mod": "BarbarianBerserker",
+    "subject": "many fast blade streaks crossing",
+    "color": "silver and red",
+    "scene": "a barbarian slicing a demon with a blur of fast cuts"
+   },
+   {
+    "key": "Whirling",
+    "mod": "BarbarianBerserker",
+    "subject": "a spinning saw-like blade",
+    "color": "steel",
+    "scene": "a whirling blade grinding through a crowd of skeletons"
+   },
+   {
+    "key": "Mastered Weapon",
+    "mod": "BarbarianBerserker",
+    "subject": "a perfect sword, axe and mace crossed",
+    "color": "gold",
+    "scene": "a barbarian weapon master surrounded by gleaming weapons"
+   },
+   {
+    "key": "Breach",
+    "mod": "BarbarianBerserker",
+    "subject": "a crack splitting the ground with eruptions",
+    "color": "brown and orange",
+    "scene": "the ground splitting open in a line of erupting rock"
+   },
+   {
+    "key": "Atomic Blast",
+    "mod": "BarbarianBerserker",
+    "subject": "a blast of golden force bursting from a fist",
+    "color": "white and gold",
+    "scene": "a barbarian releasing a huge blast of force that flattens demons"
+   },
+   {
+    "key": "All For One",
+    "mod": "BarbarianBerserker",
+    "subject": "one horned helm before a shadowy war band",
+    "color": "gold and red",
+    "scene": "one barbarian fighting like a whole war band"
+   }
+  ],
+  "war": [
+   {
+    "key": "Brimstone Shard",
+    "mod": "WarlockArchetypes",
+    "subject": "a single jagged shard of burning yellow brimstone flying point first",
+    "color": "orange and red",
+    "scene": "a warlock hurling a burning shard of brimstone that bursts into sliding flames"
+   },
+   {
+    "key": "Hellgate",
+    "mod": "WarlockArchetypes",
+    "subject": "a round stone gateway filled with a spiral of fire",
+    "color": "orange and red",
+    "scene": "a round gate to hell torn open in a cathedral floor, spitting a spiral of fire bolts"
+   },
+   {
+    "key": "Brimstone Pillar",
+    "mod": "WarlockArchetypes",
+    "subject": "a tall column of falling burning rocks striking the ground",
+    "color": "orange",
+    "scene": "a pillar of burning rocks falling from the sky onto ghouls"
+   },
+   {
+    "key": "Infernal Ward",
+    "mod": "WarlockArchetypes",
+    "subject": "a round shield made of flames with a horned crest",
+    "color": "orange and gold",
+    "scene": "a warlock wreathed in a shell of flames, unharmed by fire"
+   },
+   {
+    "key": "Searing Brand",
+    "mod": "WarlockArchetypes",
+    "subject": "a red-hot branding iron with a glowing brand mark",
+    "color": "red and orange",
+    "scene": "ghouls marked with glowing brands burning on their chests"
+   },
+   {
+    "key": "Infernal Pact",
+    "mod": "WarlockArchetypes",
+    "subject": "a horned demon skull above a burning contract scroll",
+    "color": "red and orange",
+    "scene": "a warlock feeding a demon to a great fire, flames entering his chest"
+   },
+   {
+    "key": "Sigil of Brimstone",
+    "mod": "WarlockArchetypes",
+    "subject": "a triangle sigil of molten cracks on the ground with flames rising from it",
+    "color": "orange and yellow",
+    "scene": "a molten triangular sigil on a cathedral floor, a ghoul erupting in fire on it"
+   },
+   {
+    "key": "Hellfire Mastery",
+    "mod": "WarlockArchetypes",
+    "subject": "an open hand holding a steady crowned flame",
+    "color": "orange and gold",
+    "scene": "a warlock holding a crowned flame in his open hand"
+   },
+   {
+    "key": "Hellfall",
+    "mod": "WarlockArchetypes",
+    "subject": "three flaming meteors falling from a split sky",
+    "color": "orange and red",
+    "scene": "a burning sky split open, meteors raining on cathedral ruins around a warlock"
+   },
+   {
+    "key": "Hellforge Souls",
+    "mod": "WarlockArchetypes",
+    "subject": "a blacksmith anvil with screaming fiery ghost faces rising from it",
+    "color": "orange and white",
+    "scene": "a ring of burning souls bursting out of a warlock through his enemies"
+   },
+   {
+    "key": "Glyph Bolt",
+    "mod": "WarlockArchetypes",
+    "subject": "a spinning angular glyph disc throwing off small shards",
+    "color": "violet and gold",
+    "scene": "a warlock casting a spinning golden glyph that sheds shards as it flies"
+   },
+   {
+    "key": "Ritual Circle",
+    "mod": "WarlockArchetypes",
+    "subject": "a ritual circle of two rings and candles seen from above",
+    "color": "violet and gold",
+    "scene": "a glowing ritual circle on a crypt floor searing the ghouls inside it"
+   },
+   {
+    "key": "Sigil of Unmaking",
+    "mod": "WarlockArchetypes",
+    "subject": "a broken shield cracked in two by a rune",
+    "color": "violet and gold",
+    "scene": "a violet sigil on the ground, the armor of ghouls on it crumbling to dust"
+   },
+   {
+    "key": "Warding Glyph",
+    "mod": "WarlockArchetypes",
+    "subject": "a forearm with a glowing glyph tattoo",
+    "color": "gold and violet",
+    "scene": "a warlock with a glowing golden glyph on his skin turning a spell aside"
+   },
+   {
+    "key": "Rune Stone",
+    "mod": "WarlockArchetypes",
+    "subject": "a standing carved stone monolith with glowing runes",
+    "color": "violet and gold",
+    "scene": "a carved rune stone in a crypt pulsing rings of violet shards"
+   },
+   {
+    "key": "Pact of the Circle",
+    "mod": "WarlockArchetypes",
+    "subject": "two hands clasped inside a ring of runes",
+    "color": "violet and gold",
+    "scene": "a warlock kneeling in a ring of golden runes, swearing an oath"
+   },
+   {
+    "key": "Sigil of Sacrifice",
+    "mod": "WarlockArchetypes",
+    "subject": "a ritual dagger over a stone altar with a small imp rising",
+    "color": "violet and red",
+    "scene": "a sacrificial sigil where a fallen ghoul rises again as a small imp"
+   },
+   {
+    "key": "Ritual Mastery",
+    "mod": "WarlockArchetypes",
+    "subject": "an open spellbook with a floating golden rune above it",
+    "color": "gold and violet",
+    "scene": "a warlock reading an old tome among floating golden runes"
+   },
+   {
+    "key": "Grand Conjunction",
+    "mod": "WarlockArchetypes",
+    "subject": "three planets aligned inside a great circle",
+    "color": "violet and gold",
+    "scene": "a great circle of power closing on ghouls with a ring of golden shards"
+   },
+   {
+    "key": "Ritual of Ascension",
+    "mod": "WarlockArchetypes",
+    "subject": "a robed figure floating upward inside a ring of turning runes",
+    "color": "gold and violet",
+    "scene": "a warlock floating in a turning circle of runes that sears the ghouls near him"
+   },
+   {
+    "key": "Archfiend Form",
+    "mod": "WarlockArchetypes",
+    "subject": "a huge horned demon head with burning eyes, front view",
+    "color": "crimson and black",
+    "scene": "a warlock transformed into a huge horned armored demon"
+   },
+   {
+    "key": "Possess",
+    "mod": "WarlockArchetypes",
+    "subject": "a pale ghostly spirit flowing into a horned demon silhouette",
+    "color": "crimson and pale white",
+    "scene": "the spirit of a warlock stepping into the body of his own demon",
+    "seed_offset": {
+     "emblem": 2
+    }
+   },
+   {
+    "key": "Hellclaw",
+    "mod": "WarlockArchetypes",
+    "subject": "a demon hand with three burning claws slashing",
+    "color": "crimson and orange",
+    "scene": "a demon raking a ghoul with burning claws, flames spraying from the wounds"
+   },
+   {
+    "key": "Hellstomp",
+    "mod": "WarlockArchetypes",
+    "subject": "a huge cloven hoof stamping the ground with a ring of fire",
+    "color": "crimson and orange",
+    "scene": "a demon stomping the ground, a ring of fire hurling ghouls back"
+   },
+   {
+    "key": "Demonic Bulwark",
+    "mod": "WarlockArchetypes",
+    "subject": "a breastplate of thick spiked demon hide",
+    "color": "crimson and black",
+    "scene": "a demon with a thick spiked hide, blades glancing off it"
+   },
+   {
+    "key": "Hellbound Pounce",
+    "mod": "WarlockArchetypes",
+    "subject": "a chained demon hound leaping with open jaws",
+    "color": "crimson and black",
+    "scene": "a chained demon pouncing on a marked ghoul"
+   },
+   {
+    "key": "Vanguard Ferocity",
+    "mod": "WarlockArchetypes",
+    "subject": "a clenched demon fist with pulsing red veins",
+    "color": "crimson",
+    "scene": "a raging demon with burning veins among fallen enemies"
+   },
+   {
+    "key": "Brimstone Roar",
+    "mod": "WarlockArchetypes",
+    "subject": "a roaring demon mouth with fangs and shock waves",
+    "color": "crimson and orange",
+    "scene": "a demon roaring, ghouls around it staggering"
+   },
+   {
+    "key": "Sigil of Carnage",
+    "mod": "WarlockArchetypes",
+    "subject": "a jagged sigil of crossed claw marks dripping blood",
+    "color": "crimson",
+    "scene": "a blood red sigil on the ground, ghouls on it laid open to blows"
+   },
+   {
+    "key": "Soul Rend",
+    "mod": "WarlockArchetypes",
+    "subject": "a clawed hand tearing a pale ghost out of a ribcage",
+    "color": "crimson and pale blue",
+    "scene": "a demon tearing the pale soul out of a ghoul"
+   },
+   {
+    "key": "Avatar of Ruin",
+    "mod": "WarlockArchetypes",
+    "subject": "a winged demon standing in a burst of fire, wings spread",
+    "color": "crimson and orange",
+    "scene": "a winged demon lord standing in an explosion of fire in a ruined cathedral"
+   },
+   {
+    "key": "Umbral Grace",
+    "mod": "WarlockArchetypes",
+    "subject": "a running cloaked figure trailing shadow",
+    "color": "deep indigo and purple",
+    "scene": "a hooded warlock gliding swiftly through shadows"
+   },
+   {
+    "key": "Shade Bolt",
+    "mod": "WarlockArchetypes",
+    "subject": "a dark wraith head with a long tail of shadow flying forward",
+    "color": "indigo and violet",
+    "scene": "a shade of shadow hunting a fleeing ghoul through a crypt"
+   },
+   {
+    "key": "Shadow Step",
+    "mod": "WarlockArchetypes",
+    "subject": "a cloaked figure stepping out of a swirling dark portal",
+    "color": "deep indigo and purple",
+    "scene": "a warlock stepping out of a burst of darkness among ghouls"
+   },
+   {
+    "key": "Veilwalk",
+    "mod": "WarlockArchetypes",
+    "subject": "a half faded hooded figure behind a torn curtain",
+    "color": "indigo and grey",
+    "scene": "a warlock fading behind a veil of mist while ghouls look around blindly"
+   },
+   {
+    "key": "Gloom Snare",
+    "mod": "WarlockArchetypes",
+    "subject": "a pool of darkness with tendrils reaching upward",
+    "color": "deep indigo and purple",
+    "scene": "a pool of gloom on a crypt floor with dark tendrils holding ghouls"
+   },
+   {
+    "key": "Shadow Exchange",
+    "mod": "WarlockArchetypes",
+    "subject": "two shadow figures swapping places with curved arrows",
+    "color": "indigo and violet",
+    "scene": "a warlock appearing among ghouls who turn on each other"
+   },
+   {
+    "key": "Umbral Pact",
+    "mod": "WarlockArchetypes",
+    "subject": "a hooded face with glowing eyes behind a black mask",
+    "color": "indigo and violet",
+    "scene": "a hooded warlock swearing a pact as living shadows gather around him"
+   },
+   {
+    "key": "Sigil of the Veil",
+    "mod": "WarlockArchetypes",
+    "subject": "a closed eye sigil crossed by a line",
+    "color": "deep indigo and purple",
+    "scene": "a dark sigil on the ground, ghouls on it groping blindly in darkness"
+   },
+   {
+    "key": "Mark of the Unseen",
+    "mod": "WarlockArchetypes",
+    "subject": "an open eye inside a dagger shaped mark",
+    "color": "deep indigo and purple",
+    "scene": "a ghoul marked with a glowing eye sign, daggers of shadow closing in"
+   },
+   {
+    "key": "Umbral Eclipse",
+    "mod": "WarlockArchetypes",
+    "subject": "a black sun eclipse with a ring of curved blades around it",
+    "color": "deep indigo and purple",
+    "scene": "an eclipse over cathedral ruins, a ring of shadow blades cutting outward from a warlock"
+   },
+   {
+    "key": "Legion Mastery",
+    "mod": "WarlockArchetypes",
+    "subject": "a tattered war banner with a horned skull on it",
+    "color": "sickly green and ember orange",
+    "scene": "a warlock raising a tattered banner before a horde of small demons"
+   },
+   {
+    "key": "Hellspawn Swarm",
+    "mod": "WarlockArchetypes",
+    "subject": "a pack of small fanged crawling demons",
+    "color": "sickly green and ember orange",
+    "scene": "a swarm of small fanged demons crawling out of a pit"
+   },
+   {
+    "key": "Warband Frenzy",
+    "mod": "WarlockArchetypes",
+    "subject": "two crossed bloody claws over a war drum",
+    "color": "green and red",
+    "scene": "small demons in a blood frenzy charging beside a warlock",
+    "seed_offset": {
+     "emblem": 1
+    }
+   },
+   {
+    "key": "Detonation Brand",
+    "mod": "WarlockArchetypes",
+    "subject": "a glowing brand mark on the ground with a lit fuse spark",
+    "color": "ember orange and green",
+    "scene": "a burning brand in the ground, a small demon bursting in fire beside it"
+   },
+   {
+    "key": "Bloated Thrall",
+    "mod": "WarlockArchetypes",
+    "subject": "a fat bloated demon with a swollen belly",
+    "color": "sickly green",
+    "scene": "a fat bloated demon lumbering forward, soaking up blows"
+   },
+   {
+    "key": "Legion Pact",
+    "mod": "WarlockArchetypes",
+    "subject": "fanged jaws devouring a small demon",
+    "color": "green and ember orange",
+    "scene": "a warlock devouring a small demon that bursts in fire"
+   },
+   {
+    "key": "Brood Sac",
+    "mod": "WarlockArchetypes",
+    "subject": "a pulsing egg sac with a small claw breaking out",
+    "color": "sickly green",
+    "scene": "slimy egg sacs on a crypt floor hatching small imps"
+   },
+   {
+    "key": "Sigil of the Swarm",
+    "mod": "WarlockArchetypes",
+    "subject": "a sigil shaped like an insect with many legs",
+    "color": "sickly green",
+    "scene": "a green sigil on the ground, ghouls on it pinned by small demons"
+   },
+   {
+    "key": "Cataclysm",
+    "mod": "WarlockArchetypes",
+    "subject": "many small explosions merging into one great blast",
+    "color": "ember orange and green",
+    "scene": "a horde of small demons exploding at once in a great blast of fire"
+   },
+   {
+    "key": "Herald of the Pit",
+    "mod": "WarlockArchetypes",
+    "subject": "a towering horned pit lord breathing fire",
+    "color": "ember orange and green",
+    "scene": "a towering pit lord breathing fire over a horde of small demons"
+   }
+  ],
+  "pal": [
+   {
+    "key": "Clash",
+    "mod": "PaladinOaths",
+    "subject": "a sword and shield crossed in a clash of sparks",
+    "color": "gold and white",
+    "scene": "a paladin slamming sword and shield into a demon at once"
+   },
+   {
+    "key": "Zealous Heart",
+    "mod": "PaladinOaths",
+    "subject": "a blazing heart wreathed in quick golden flames",
+    "color": "gold",
+    "scene": "a zealot paladin with a burning heart emblem on his chest"
+   },
+   {
+    "key": "Advance",
+    "mod": "PaladinOaths",
+    "subject": "a streak of light with crescents of steel around it",
+    "color": "gold and white",
+    "scene": "a paladin dashing forward in a streak of light, blade sweeping"
+   },
+   {
+    "key": "Brandish",
+    "mod": "PaladinOaths",
+    "subject": "three crescents of light fanning out from a sword",
+    "color": "gold",
+    "scene": "a paladin flourishing a sword that sheds three crescents of light"
+   },
+   {
+    "key": "Divine Lance",
+    "mod": "PaladinOaths",
+    "subject": "a lance of white light with a crossguard flying point first",
+    "color": "white and gold",
+    "scene": "a paladin hurling a lance of pure light"
+   },
+   {
+    "key": "Rite of Vengeance",
+    "mod": "PaladinOaths",
+    "subject": "a sword raised over an altar flame, sworn oath",
+    "color": "red and gold",
+    "scene": "a paladin swearing an oath of vengeance over his blade"
+   },
+   {
+    "key": "Cull the Wicked",
+    "mod": "PaladinOaths",
+    "subject": "a heavy blade cleaving a horned skull in two",
+    "color": "gold and crimson",
+    "scene": "a paladin executing a demon with one heavy stroke"
+   },
+   {
+    "key": "Cross Strike",
+    "mod": "PaladinOaths",
+    "subject": "a glowing cross of four blades of light",
+    "color": "gold and white",
+    "scene": "a paladin cutting the sign of the cross into a demon"
+   },
+   {
+    "key": "Oath of the Zealot",
+    "mod": "PaladinOaths",
+    "subject": "a winged sword emblem on a fiery seal",
+    "color": "gold and orange",
+    "scene": "a zealot paladin kneeling with a burning sword"
+   },
+   {
+    "key": "Zenith",
+    "mod": "PaladinOaths",
+    "subject": "a ring of great swords of light around a raised blade",
+    "color": "gold and white",
+    "scene": "a paladin raising his sword as a ring of light blades sweeps out"
+   },
+   {
+    "key": "Purify",
+    "mod": "PaladinOaths",
+    "subject": "a searing bolt of white light",
+    "color": "white and amber",
+    "scene": "a paladin firing a searing bolt of light from his palm"
+   },
+   {
+    "key": "Holy Light Aura",
+    "mod": "PaladinOaths",
+    "subject": "a radiant halo of light pouring outward",
+    "color": "white and gold",
+    "scene": "a paladin standing in a pillar of radiant light"
+   },
+   {
+    "key": "Righteousness",
+    "mod": "PaladinOaths",
+    "subject": "a balanced pair of golden scales glowing",
+    "color": "gold",
+    "scene": "golden scales of justice glowing above an altar"
+   },
+   {
+    "key": "Condemn",
+    "mod": "PaladinOaths",
+    "subject": "a gavel of light striking down, enemies bursting",
+    "color": "amber and white",
+    "scene": "a judicator paladin passing sentence as demons burst in light"
+   },
+   {
+    "key": "Spear of the Heavens",
+    "mod": "PaladinOaths",
+    "subject": "spears of light falling from the sky",
+    "color": "white and gold",
+    "scene": "spears of light plunging from clouds onto demons"
+   },
+   {
+    "key": "Consecration",
+    "mod": "PaladinOaths",
+    "subject": "a hallowed glowing circle with crosses on the ground",
+    "color": "gold",
+    "scene": "a paladin standing in a hallowed circle of light on the ground"
+   },
+   {
+    "key": "Fury of Heaven",
+    "mod": "PaladinOaths",
+    "subject": "a ring of holy bolts bursting from a radiant figure",
+    "color": "white and gold",
+    "scene": "a paladin unleashing a ring of holy bolts"
+   },
+   {
+    "key": "Oath of the Judicator",
+    "mod": "PaladinOaths",
+    "subject": "a sword and scales on a sealed tome",
+    "color": "amber and gold",
+    "scene": "a judicator paladin holding a sealed book of law"
+   },
+   {
+    "key": "Rite of Submission",
+    "mod": "PaladinOaths",
+    "subject": "a heavy chain loop around a lowered horned head",
+    "color": "gold and grey",
+    "scene": "demons bowing in submission before a paladin"
+   },
+   {
+    "key": "Final Justice",
+    "mod": "PaladinOaths",
+    "subject": "a giant sword of light falling point down",
+    "color": "white and amber",
+    "scene": "a colossal sword of light falling onto a demon horde"
+   },
+   {
+    "key": "Shield Bash",
+    "mod": "PaladinOaths",
+    "subject": "a tower shield slamming forward with impact lines",
+    "color": "steel and gold",
+    "scene": "a paladin bashing a demon with his tower shield"
+   },
+   {
+    "key": "Stay Resolute",
+    "mod": "PaladinOaths",
+    "subject": "a planted tower shield standing firm",
+    "color": "steel blue and gold",
+    "scene": "a paladin crouched behind his shield holding the line",
+    "seed_offset": {
+     "emblem": 1000
+    }
+   },
+   {
+    "key": "Blessed Shield",
+    "mod": "PaladinOaths",
+    "subject": "a spinning round shield of light with a cross",
+    "color": "gold and white",
+    "scene": "a paladin hurling a glowing shield that ricochets"
+   },
+   {
+    "key": "Aegis",
+    "mod": "PaladinOaths",
+    "subject": "a shield of light with a radiant dome",
+    "color": "white and gold",
+    "scene": "a paladin raising a dome-shaped aegis of light"
+   },
+   {
+    "key": "Shield Charge",
+    "mod": "PaladinOaths",
+    "subject": "a shield crashing forward in a burst of dust",
+    "color": "steel and gold",
+    "scene": "a paladin charging shield first into a line of demons"
+   },
+   {
+    "key": "Bastion",
+    "mod": "PaladinOaths",
+    "subject": "a fortified stone tower with a shield emblem",
+    "color": "steel and gold",
+    "scene": "a paladin standing like a stone bastion in a storm"
+   },
+   {
+    "key": "Rally",
+    "mod": "PaladinOaths",
+    "subject": "a raised banner with a golden cross",
+    "color": "gold and green",
+    "scene": "a paladin raising a banner to rally his allies"
+   },
+   {
+    "key": "Oath of the Juggernaut",
+    "mod": "PaladinOaths",
+    "subject": "a great helm and tower shield on a seal",
+    "color": "steel and gold",
+    "scene": "a juggernaut paladin in heavy plate with a tower shield"
+   },
+   {
+    "key": "Rampart of Thorns",
+    "mod": "PaladinOaths",
+    "subject": "a wall of shields with thorned vines",
+    "color": "gold and green",
+    "scene": "a rampart of shields bristling with thorns"
+   },
+   {
+    "key": "Fortress",
+    "mod": "PaladinOaths",
+    "subject": "a fortress of light walls around a knight",
+    "color": "white and gold",
+    "scene": "a paladin inside walls of light as demons are thrown back"
+   },
+   {
+    "key": "Seraphic Blade",
+    "mod": "PaladinOaths",
+    "subject": "a shining sword trailing white feathers",
+    "color": "white and gold",
+    "scene": "a disciple paladin swinging a sword trailing feathers"
+   },
+   {
+    "key": "Sacred Wings",
+    "mod": "PaladinOaths",
+    "subject": "a pair of spread angelic wings of light",
+    "color": "white and gold",
+    "scene": "a paladin with faint angelic wings of light"
+   },
+   {
+    "key": "Falling Star",
+    "mod": "PaladinOaths",
+    "subject": "a figure diving like a falling star",
+    "color": "white and pale blue",
+    "scene": "an angelic paladin diving from the sky like a falling star"
+   },
+   {
+    "key": "Reach of the Law",
+    "mod": "PaladinOaths",
+    "subject": "a fan of blazing feathers",
+    "color": "white and gold",
+    "scene": "an angelic paladin sweeping wings that shed blazing feathers"
+   },
+   {
+    "key": "Seraphic Flight",
+    "mod": "PaladinOaths",
+    "subject": "beating wings in a storm of feathers",
+    "color": "white and pale gold",
+    "scene": "an angelic paladin vanishing in a burst of feathers"
+   },
+   {
+    "key": "Seraphic Mercy",
+    "mod": "PaladinOaths",
+    "subject": "outstretched glowing hands with a soft halo",
+    "color": "white and green",
+    "scene": "an angelic paladin healing allies with outstretched hands"
+   },
+   {
+    "key": "Starfall",
+    "mod": "PaladinOaths",
+    "subject": "a star falling and shattering into shards",
+    "color": "white and pale blue",
+    "scene": "a star crashing down and shattering into shards of light"
+   },
+   {
+    "key": "Oath of the Disciple",
+    "mod": "PaladinOaths",
+    "subject": "a halo over a winged sword",
+    "color": "white and gold",
+    "scene": "a disciple paladin praying beneath a halo"
+   },
+   {
+    "key": "Wings of Judgement",
+    "mod": "PaladinOaths",
+    "subject": "blazing wings with beams of light striking down",
+    "color": "gold and white",
+    "scene": "an angelic paladin with blazing wings as beams strike down"
+   },
+   {
+    "key": "Arbiter of Justice",
+    "mod": "PaladinOaths",
+    "subject": "an armored angel with blazing wings and a sword",
+    "color": "white and gold",
+    "scene": "a paladin transformed into an armored winged arbiter"
+   },
+   {
+    "key": "Gift of Valor",
+    "mod": "PaladinOaths",
+    "subject": "a golden spear trailing fire",
+    "color": "gold and orange",
+    "scene": "the archangel Imperius hurling a golden flaming spear"
+   },
+   {
+    "key": "Gift of Hope",
+    "mod": "PaladinOaths",
+    "subject": "a gentle radiant light with a white feather",
+    "color": "pale gold and white",
+    "scene": "the archangel Auriel shedding hopeful light on warriors"
+   },
+   {
+    "key": "Gift of Fate",
+    "mod": "PaladinOaths",
+    "subject": "a golden thread spun on a spindle",
+    "color": "gold and violet",
+    "scene": "the archangel Itherael reading a scroll of fate"
+   },
+   {
+    "key": "Sanctified Arms",
+    "mod": "PaladinOaths",
+    "subject": "a sword glowing with a holy rune",
+    "color": "gold",
+    "scene": "a sanctified sword glowing with runes on an altar"
+   },
+   {
+    "key": "Gift of Justice",
+    "mod": "PaladinOaths",
+    "subject": "a great sword of light stabbing the ground",
+    "color": "gold and white",
+    "scene": "the archangel Tyrael driving his sword El'druin into the ground"
+   },
+   {
+    "key": "Corrupted Essence",
+    "mod": "PaladinOaths",
+    "subject": "a dark essence drawn into a glowing vial",
+    "color": "violet and gold",
+    "scene": "a paladin drawing dark essence from a slain demon"
+   },
+   {
+    "key": "Gift of Wisdom",
+    "mod": "PaladinOaths",
+    "subject": "a hooded angel with a glowing open book",
+    "color": "pale blue and white",
+    "scene": "the archangel of wisdom with a glowing book"
+   },
+   {
+    "key": "Divine Favor",
+    "mod": "PaladinOaths",
+    "subject": "a golden halo with five feathers",
+    "color": "gold",
+    "scene": "five archangels looking down from radiant clouds"
+   },
+   {
+    "key": "Wings of the Council",
+    "mod": "PaladinOaths",
+    "subject": "wide golden angel wings carrying a knight",
+    "color": "gold and white",
+    "scene": "a paladin carried aloft on golden angelic wings"
+   },
+   {
+    "key": "Divine Intervention",
+    "mod": "PaladinOaths",
+    "subject": "pillars of light striking down around a figure",
+    "color": "white and gold",
+    "scene": "pillars of heavenly light striking down around a paladin"
+   },
+   {
+    "key": "Malignant Strike",
+    "mod": "PaladinOaths",
+    "subject": "a blade dripping violet corruption",
+    "color": "violet and green",
+    "scene": "a paladin striking a demon whose wound rots violet"
+   },
+   {
+    "key": "Brutal Heart",
+    "mod": "PaladinOaths",
+    "subject": "a caged heart of red iron",
+    "color": "red and steel",
+    "scene": "a brutal malignant heart locked in an iron cage"
+   },
+   {
+    "key": "Cage of Malice",
+    "mod": "PaladinOaths",
+    "subject": "a cage of violet bars closing around a shadow",
+    "color": "violet",
+    "scene": "demons trapped in a cage of violet malice"
+   },
+   {
+    "key": "Devious Heart",
+    "mod": "PaladinOaths",
+    "subject": "a caged heart glowing purple with smoke",
+    "color": "purple",
+    "scene": "a devious malignant heart in a cage leaking purple smoke"
+   },
+   {
+    "key": "Malignant Tendrils",
+    "mod": "PaladinOaths",
+    "subject": "thorned violet tendrils lashing outward",
+    "color": "violet and black",
+    "scene": "thorned violet tendrils lashing from a paladin's hand"
+   },
+   {
+    "key": "Vicious Heart",
+    "mod": "PaladinOaths",
+    "subject": "a caged heart with spikes glowing orange",
+    "color": "orange and red",
+    "scene": "a vicious spiked malignant heart in a cage"
+   },
+   {
+    "key": "Purge the Malignant",
+    "mod": "PaladinOaths",
+    "subject": "a burst of pale purifying light through violet smoke",
+    "color": "white and violet",
+    "scene": "a paladin purging violet corruption in a burst of light"
+   },
+   {
+    "key": "Heart of the Malignant",
+    "mod": "PaladinOaths",
+    "subject": "a black heart held in an armored gauntlet",
+    "color": "violet and gold",
+    "scene": "a paladin holding a black malignant heart in his gauntlet"
+   },
+   {
+    "key": "Wrathful Heart",
+    "mod": "PaladinOaths",
+    "subject": "a black heart cracking with violet fury",
+    "color": "black and violet",
+    "scene": "a wrathful malignant heart bursting its cage"
+   },
+   {
+    "key": "Ensnaring Heart",
+    "mod": "PaladinOaths",
+    "subject": "pools of violet malignance welling from the ground",
+    "color": "violet and green",
+    "scene": "pools of violet malignance welling up around demons"
+   }
+  ]
+ }
+}

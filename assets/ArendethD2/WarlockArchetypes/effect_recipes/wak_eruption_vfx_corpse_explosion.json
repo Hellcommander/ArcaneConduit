@@ -1,0 +1,194 @@
+{
+ "source": "data/hd/vfx/particles/missiles/corpse_explode_guts/vfx_corpse_explosion.particles",
+ "output": "data/hd/vfx/particles/wak/wak_eruption_vfx_corpse_explosion.particles",
+ "textures": [
+  {
+   "png": "../effect_art/wak_scorch.png",
+   "texture": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#14",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#16",
+   "renderer": 0,
+   "name": "Decal.DiffuseMap",
+   "value": "data/hd/vfx/textures/wak/wak_scorch.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#18",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#19",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#22",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#23",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#24",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#25",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#26",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk.model"
+  },
+  {
+   "op": "property",
+   "layer": "#27",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/wak/wak_brimchunk_alb.texture"
+  }
+ ]
+}

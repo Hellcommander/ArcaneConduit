@@ -1,0 +1,55 @@
+{
+ "source": "data/hd/vfx/particles/missiles/fireball/vfx_fireball_trail.particles",
+ "output": "data/hd/vfx/particles/aat/aat_fuse_vfx_fireball_trail.particles",
+ "textures": [
+  {
+   "png": "../effect_art/aat_grad_fuse.png",
+   "texture": "data/hd/vfx/textures/aat/aat_grad_fuse.texture"
+  },
+  {
+   "png": "../effect_art/aat_sparks.png",
+   "texture": "data/hd/vfx/textures/aat/aat_sparks.texture"
+  },
+  {
+   "png": "../effect_art/aat_splash_b.png",
+   "texture": "data/hd/vfx/textures/aat/aat_splash_b.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/aat/aat_sparks.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_fuse.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_splash_b.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/aat/aat_grad_fuse.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/aat/aat_sparks.texture"
+  }
+ ]
+}

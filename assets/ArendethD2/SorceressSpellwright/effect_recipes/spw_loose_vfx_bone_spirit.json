@@ -1,0 +1,19 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spirit/vfx_bone_spirit.particles",
+ "output": "data/hd/vfx/particles/spw/spw_loose_vfx_bone_spirit.particles",
+ "textures": [
+  {
+   "png": "../effect_art/spw_grad_hex.png",
+   "texture": "data/hd/vfx/textures/spw/spw_grad_hex.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/spw/spw_grad_hex.texture"
+  }
+ ]
+}

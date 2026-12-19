@@ -1,0 +1,88 @@
+{
+ "source": "data/hd/vfx/particles/missiles/colossalchargedbolt/ColossalChragedBolt.particles",
+ "output": "data/hd/vfx/particles/ban/ban_barrage_colossalchragedbolt.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_ancestor.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_ancestor.texture"
+  },
+  {
+   "png": "../effect_art/ban_runespark.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runespark.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.35,
+    0.75,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/ban/ban_runespark.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ancestor.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#8",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.55,
+    0.95,
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.95,
+    0.78,
+    0.35
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.95,
+    0.78,
+    0.35
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#12",
+   "script": 0,
+   "index": 8,
+   "value": [
+    0.55,
+    0.95,
+    0.9,
+    1.0
+   ]
+  }
+ ]
+}

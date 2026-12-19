@@ -1,0 +1,33 @@
+{
+ "source": "data/hd/vfx/particles/missiles/rock_large/Duriel_rock_large.particles",
+ "output": "data/hd/vfx/particles/cm/cm_impactdust_duriel_rock_large.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_stardust.png",
+   "texture": "data/hd/vfx/textures/cm/cm_stardust.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#9",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/cm/cm_stardust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#11",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/cm/cm_stardust.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#13",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/cm/cm_stardust.texture"
+  }
+ ]
+}

@@ -1,5 +1,10 @@
-// Included once in Plugin.cpp. Papyrus owns placement/deletion. Only the main tick moves 3D.
+// Included once in Plugin.cpp. Dynamic knives use transient refs. Papyrus owns other art. Only the main tick moves 3D.
 #include "SpellArt.h"
+#include "KnifeCarrier.h"
+#include "MorphDrive.h"
+#include "DynamicForms.h"
+#include "DynamicFormsRefs.h"
+#include "RE/T/TESObjectSTAT.h"
 #include "RE/A/Actor.h"
 #include "RE/B/BSFixedString.h"
 #include "RE/B/BSScriptUtil.h"
@@ -21,6 +26,7 @@ namespace ARC::SpellArt
             std::uint32_t owner;
             std::uint32_t ref{};
             float idle{}, pending{};
+            bool segmentsBound{};
         };
         std::mutex gate;
         std::unordered_map<Ticket, Slot> slots;
@@ -33,6 +39,49 @@ namespace ARC::SpellArt
             if (it == slots.end()) return false;
             if (bind && !it->second.ref && ref) it->second.ref = static_cast<std::uint32_t>(ref);
             return it->second.ref == static_cast<std::uint32_t>(ref);
+        }
+
+        namespace Forms = SFCF::DynamicForms;
+        namespace Refs = SFCF::DynamicForms::Refs;
+        constexpr auto knifeOwner = "ArcaneConduit.VoxelKnife";
+        std::string KnifeKey(Kind kind) {
+            return KnifeCarrier::Key(static_cast<int>(kind)-static_cast<int>(Kind::KnifeFirst)+1);
+        }
+        bool RestoreKnife(RE::TESForm* form, const nlohmann::json& data) {
+            if (!form || form->GetFormType()!=RE::FormType::kSTAT || !data.is_string()) return false;
+            const auto key=data.get<std::string>();
+            if (!KnifeCarrier::Index(key)) return false;
+            const auto path="ArcaneConduit\\voxel_"+key+".nif";
+            static_cast<RE::TESObjectSTAT*>(form)->model=RE::BSFixedString{path.c_str()};
+            return true;
+        }
+        void Park(Ticket ticket, const Slot& slot) {
+            if (!slot.ref || slot.kind < Kind::KnifeFirst) return;
+            auto* ref = RE::TESForm::LookupByID<RE::TESObjectREFR>(slot.ref);
+            if (ref && Refs::Data(ref)==ticket && ref->GetBaseObject().get()==Forms::Find(knifeOwner,KnifeKey(slot.kind))) {
+                FLP::Morph::ForgetRef(ref);
+                (void)Refs::Remove(ref);
+            }
+        }
+        bool PlaceKnife(Ticket ticket, Kind kind, std::uint32_t actor, RE::NiPoint3 pos, float scale) {
+            const auto key=KnifeKey(kind);
+            Refs::Spot spot;
+            spot.at=RE::TESForm::LookupByID<RE::Actor>(actor);
+            if (!spot.at || key.empty() || !Forms::Available()) return false;
+            auto* base=Forms::Find(knifeOwner,key);
+            if (!base) {
+                base=Forms::CreateNew(knifeOwner,RE::FormType::kSTAT,key,key);
+                if (!RestoreKnife(base,key)) return false;
+            }
+            if (base->GetFormType()!=RE::FormType::kSTAT) return false;
+            Forms::Touch(base);
+            spot.usePosition=spot.persistent=true;
+            spot.x=pos.x; spot.y=pos.y; spot.z=pos.z; spot.scale=scale;
+            return Refs::Place(knifeOwner,base,spot,ticket,[ticket](RE::TESObjectREFR* ref) {
+                if (ref && Refs::Data(ref)==ticket &&
+                    !Check({},ticket,static_cast<std::int32_t>(ref->GetFormID()),true))
+                    (void)Refs::Remove(ref);
+            });
         }
 
         template<class... Args>
@@ -69,6 +118,12 @@ namespace ARC::SpellArt
 
     void Register()
     {
+        static const bool knives = [] {
+            Forms::RegisterOwner(knifeOwner, RestoreKnife);
+            Refs::RegisterTransientOwner(knifeOwner);
+            return true;
+        }();
+        (void)knives;
         static bool registered = false;
         auto* game = RE::GameVM::GetSingleton();
         auto* vm = game ? game->GetVM() : nullptr;
@@ -78,11 +133,16 @@ namespace ARC::SpellArt
         }
     }
 
-    void Clear() { std::lock_guard lock(gate); slots.clear(); }
+    void Clear() {
+        std::lock_guard lock(gate);
+        for (const auto& [ticket, slot] : slots) Park(ticket,slot);
+        slots.clear();
+    }
     void Hide(Ticket& ticket)
     {
         if (!ticket) return;
         std::lock_guard lock(gate);
+        if (auto it=slots.find(ticket); it!=slots.end()) Park(ticket,it->second);
         slots.erase(ticket);
         ticket = 0;
     }
@@ -94,21 +154,22 @@ namespace ARC::SpellArt
             auto& s = it->second;
             s.idle += seconds;
             if (!s.ref) s.pending += seconds;
-            if (s.idle > 0.20f || (!s.ref && s.pending > 3.0f)) it = slots.erase(it);
+            if (s.idle > 0.20f || (!s.ref && s.pending > 3.0f)) { Park(it->first,s); it = slots.erase(it); }
             else ++it;
         }
     }
 
     void Show(Ticket& ticket, Kind kind, std::uint32_t actor, RE::NiPoint3 pos,
-              RE::NiPoint3 forward, RE::NiPoint3 up, float scale)
+              RE::NiPoint3 forward, RE::NiPoint3 up, float scale, float fill)
     {
         if (!actor || !std::isfinite(pos.x+pos.y+pos.z+forward.x+forward.y+forward.z+up.x+up.y+up.z)) return;
         std::uint32_t id{};
-        bool start = false;
+        bool start = false, bindSegments = false;
         {
             std::lock_guard lock(gate);
             auto it = slots.find(ticket);
             if (it != slots.end() && (it->second.kind != kind || it->second.owner != actor)) {
+                Park(ticket,it->second);
                 slots.erase(it);
                 it = slots.end();
             }
@@ -120,10 +181,11 @@ namespace ARC::SpellArt
             } else {
                 it->second.idle = 0;
                 id = it->second.ref;
+                bindSegments = kind >= Kind::KnifeFirst && !it->second.segmentsBound;
             }
         }
         if (start) {
-            if (!Spawn(ticket, static_cast<int>(kind), static_cast<std::int32_t>(actor), pos.x,pos.y,pos.z))
+            if (!(kind >= Kind::KnifeFirst ? PlaceKnife(ticket,kind,actor,pos,scale) : Spawn(ticket, static_cast<int>(kind), static_cast<std::int32_t>(actor), pos.x,pos.y,pos.z)))
                 Hide(ticket);
             return;
         }
@@ -134,8 +196,10 @@ namespace ARC::SpellArt
             return;
         }
         const auto base = ref->GetBaseObject();
-        if (!base || (base->GetFormID() >> 24) != 0xfeu ||
-            (base->GetFormID() & 0xfff) != static_cast<std::uint32_t>(kind)) {
+        if (!base || (kind >= Kind::KnifeFirst ?
+            (base.get()!=Forms::Find(knifeOwner,KnifeKey(kind)) || Refs::Data(ref)!=ticket) :
+            (base->GetFormID() >> 24) != 0xfeu ||
+            (base->GetFormID() & 0xfff) != static_cast<std::uint32_t>(kind))) {
             Hide(ticket);
             return;
         }
@@ -146,6 +210,17 @@ namespace ARC::SpellArt
             if (const auto* data = *lock) root = data->data3D;
         }
         if (!root) return;
+        if (bindSegments && FLP::Morph::Ready()) {
+            // Spill is accounted for once by the volley, including split casts.
+            FLP::Morph::SetQuiet(ref,true);
+            if (!FLP::Morph::HasSegments(ref)) (void)FLP::Morph::Discover(ref);
+            if (FLP::Morph::HasSegments(ref)) {
+                FLP::Morph::SetFill(ref,fill);
+                std::lock_guard lock(gate);
+                auto it = slots.find(ticket);
+                if (it!=slots.end() && it->second.ref==id) it->second.segmentsBound=true;
+            }
+        }
         auto world = root->world;
         world.translate = pos;
         world.rotate = Pose(forward,up);

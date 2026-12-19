@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include "Modules.h"
 #include <cmath>
 #include <optional>
 
@@ -14,6 +15,7 @@ struct Field {
     float heat{}, lockout{}, age{1.f}, cooldown{}, recharge{}, charge{};
     float parry{}, retry{}, burst{};
     bool braced{};
+    Modules mods{};
     Mode mode(bool active) const {
         if (!active || recharge>0 || lockout>0) return Mode::idle;
         return braced ? (parry>0 ? Mode::parry : Mode::guard) : Mode::passive;
@@ -24,20 +26,25 @@ struct Field {
     }
     bool ready() const { return braced && mode(true)!=Mode::idle; }
     void addHeat(float value) {
-        heat=(std::min)(100.f,heat+value);
-        if (heat>=100) lockout=3.f;
+        heat=(std::min)(100.f,heat+value*mods.heat);
+        if (heat>=100) lockout=mods.shutdown;
+    }
+    static float charged(float current,Mode kind,std::optional<float> recovered) {
+        const float gain=recovered.value_or(kind==Mode::spentParry ? 20.f : kind==Mode::spentPassive ? 6.f : 12.f);
+        return std::isfinite(gain) && gain>0 ? (std::min)(60.f,current+gain) : current;
     }
     void block(Mode kind=Mode::spentGuard,std::optional<float> recovered=std::nullopt) {
+        if (lockout<=0) charge=charged(charge,kind,recovered);
+        blockEffects(kind);
+    }
+    void blockEffects(Mode kind,bool melee=false) {
         if (lockout>0) {
             // Only the physical melee guard is available during a thermal shutdown.
-            recharge=1.f;
+            recharge=mods.meleeRecovery*mods.recovery;
             return;
         }
         const bool timed=kind==Mode::spentParry, automatic=kind==Mode::spentPassive;
-        recharge=automatic ? 1.6f : (timed ? .38f : .65f);
-        // A matched missile has a measured yield, including zero for a harmless round.
-        const float gain=recovered.value_or(timed ? 20.f : automatic ? 6.f : 12.f);
-        charge=(std::min)(60.f,charge+gain);
+        recharge=(automatic ? 1.6f : (timed ? .38f : .65f))*mods.recovery*(melee ? mods.meleeRecovery : mods.projectileRecovery);
         age=0;
         cooldown=.065f;
         addHeat(automatic ? 38.f : timed ? 16.f : 28.8f);
@@ -46,13 +53,13 @@ struct Field {
         auto tick=[dt](float& t){t=(std::max)(0.f,t-dt);};
         tick(recharge); tick(cooldown); tick(lockout); tick(retry); tick(parry); tick(burst);
         if (brace && !braced && !retry && !recharge && !lockout) {
-            parry=.18f;
+            parry=mods.parrySeconds;
             retry=.85f;
         }
         if (!brace) parry=0;
         braced=brace;
         age+=dt;
-        heat=(std::max)(0.f,heat-dt*(lockout>0 ? 35.f : 14.f));
+        heat=(std::max)(0.f,heat-dt*(lockout>0 ? 35.f : 14.f*mods.cooling));
     }
     bool impact(float facing, float damage) {
         if (!(damage>0 && std::isfinite(damage) && facing >= (braced ? .342f : .707f)) ||

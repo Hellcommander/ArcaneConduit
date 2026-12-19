@@ -1,0 +1,31 @@
+{
+ "source": "data/hd/vfx/particles/missiles/b_a_yell_shock_wave_01/vfx_ba_yell_shockwave.particles",
+ "output": "data/hd/vfx/particles/bzk/bzk_earthring_vfx_ba_yell_shockwave.particles",
+ "textures": [
+  {
+   "png": "../effect_art/bzk_grad_earth.png",
+   "texture": "data/hd/vfx/textures/bzk/bzk_grad_earth.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/bzk/bzk_grad_earth.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 0,
+   "index": 6,
+   "value": [
+    0.6,
+    0.48,
+    0.32,
+    1.0
+   ]
+  }
+ ]
+}

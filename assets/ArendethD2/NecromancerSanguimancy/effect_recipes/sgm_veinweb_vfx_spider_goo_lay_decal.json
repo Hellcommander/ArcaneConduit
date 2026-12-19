@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_veinweb_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_pulse.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_pulse.texture"
+  },
+  {
+   "png": "../effect_art/sgm_veinweb.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_veinweb.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_veinweb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sgm/sgm_pulse.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/textures/default/Default_NRM.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.55,
+    0.03,
+    0.07,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_razor_wake",
+  "name": "Razor Wake",
+  "description": "A piercing disc drops up to four caltrops. Each lasts 4.2 seconds and cuts the first hostile for 9 damage.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinKnifeArts"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_razor_wake",
+          "recipe": [
+            "Razor Wake",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "Saw",
+                "Pierce",
+                "Caltrops"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

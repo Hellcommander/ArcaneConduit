@@ -30,6 +30,7 @@
 
 #include "DualWield.h"
 #include "../../CombatShields/Bash.h"
+#include "../../CombatShields/Motion.h"
 #include <mutex>
 #include "RE/P/PlayerCamera.h"
 #include "RE/P/Projectile.h"
@@ -613,6 +614,212 @@ namespace DW::Akimbo
         }
 
 
+        std::atomic<int> shieldRequest{};
+        std::atomic<bool> bashStart{}, recoilStart{};
+        CombatShields::Motion::Track shieldTrack;
+        bool shieldIk{};
+
+        // Only the local first-person skeleton gets a transmissive plate.
+        // Inventory, world drops and the exterior keep their solid titanium faces.
+        bool Visor(RE::NiAVObject* body,bool inside)
+        {
+            auto* a=Find(body,"CS770_Plate0");
+            auto* b=Find(body,"CS770_Plate1");
+            auto* va=Find(body,"CS770_Visor0");
+            auto* vb=Find(body,"CS770_Visor1");
+            if (!a || !b || !va || !vb) return false;
+            for (auto* mesh : {a,b,va,vb}) {
+                const bool visor=mesh==va || mesh==vb;
+                if (visor==inside) mesh->flags &= ~std::uint64_t{1};
+                else mesh->flags |= 1;
+            }
+            return true;
+        }
+
+        bool AnimatePlate(RE::PlayerCharacter* player,bool first,CombatShields::Motion::Key k)
+        {
+            using namespace CombatShields::Motion;
+            auto* root=Root(player,first);
+            auto* slot=Find(root,"WeaponLeft");
+            auto* body=Find(slot,"CS770_Body");
+            if (!body || (body->flags&1)) return false;
+            const bool inside=first && root!=Root(player,false);
+            const bool paired=Visor(body,inside);
+            static bool announced[2]{};
+            if (paired && !announced[first]) {
+                REX::INFO("[DualWield] CS770A first={} visor={} solid={}",first,inside,!inside);
+                announced[first]=true;
+            }
+            auto* chest=Find(root,"C_Chest");
+            auto* clav=Find(root,"L_Clavicle");
+            auto* upper=Find(root,"L_Biceps");
+            auto* fore=Find(root,"L_Forearm");
+            auto* wrist=Find(root,"L_Wrist");
+            if (!chest || !clav || !upper || !fore || !wrist ||
+                slot->parent!=chest || upper->parent!=clav || fore->parent!=upper || wrist->parent!=fore) return false;
+            const float a=fore->local.translate.x,b=wrist->local.translate.x;
+            if (!(a>.12f && a<.48f && b>.12f && b<.48f)) return false;
+            const float yaw=player->GetAngleZ();
+            const V x{std::cos(yaw),-std::sin(yaw),0}, y{std::sin(yaw),std::cos(yaw),0}, z{0,0,1};
+            auto world=[&](V v){return x*v.x+y*v.y+z*v.z;};
+            auto pt=[](RE::NiPoint3 p){return V{p.x,p.y,p.z};};
+            const V origin=pt(chest->world.translate);
+            const float scale=chest->world.scale;
+            if (!(scale>.5f && scale<1.6f)) return false;
+            const V p=(pt(upper->world.translate)-origin)*(1.f/scale);
+            if (!(p.norm2()<1.f)) return false;
+            const V shoulder{p.dot(x),p.dot(y),p.z};
+            // Place the inboard Caelumite pane on the sight line as the arm braces.
+            // Limit corrections on custom cameras and keep the authored thrust/recoil.
+            const float carry=std::clamp((.018f-k.z)/.242f,0.f,1.f);
+            if (first) {
+                float dx=.198f, dz=.177f;
+                auto* camera=RE::PlayerCamera::GetSingleton();
+                if (camera && camera->cameraRoot && camera->IsInFirstPerson()) {
+                    const auto& view=camera->cameraRoot->world;
+                    const V eye=(pt(view.translate)-origin)*(1.f/scale);
+                    const V aim=unit(worldAxis(view.rotate,1));
+                    const float forward=aim.dot(y);
+                    if (eye.norm2()<1.0f && forward>.55f) {
+                        const auto rest=raiseKeys[16];
+                        const float depth=rest.y+.169f*std::cos(rest.yaw)+.045f*std::sin(rest.yaw);
+                        const auto sight=eye+aim*((depth-eye.dot(y))/forward);
+                        dx=std::clamp(sight.dot(x)-.045f*std::cos(rest.yaw)+.169f*std::sin(rest.yaw)-rest.x,.058f,.226f);
+                        dz=guardLift(sight.z);
+                    }
+                }
+                k.x+=.012f*carry+dx*(1.f-carry);
+                k.y+=.102f*carry;
+                k.z+=.101f*carry+dz*(1.f-carry);
+                k.yaw-=.18f*carry;
+            } else {
+                k.x+=.034f*carry;
+                k.y+=.064f*carry;
+                k.z+=.051f*carry;
+            }
+            const auto arm=solve(k,shoulder,a,b);
+            auto orient=[&](RE::NiAVObject* bone,V forward,V side){
+                const V r=unit(world(forward)), u=unit(cross(r,world(side))), f=cross(u,r);
+                RE::NiMatrix3 mat{};
+                int i=0;
+                for(auto v:{r,f,u}){
+                    E(mat,i,0)=v.x; E(mat,i,1)=v.y; E(mat,i,2)=v.z; ++i;
+                }
+                bone->local.rotate=Mul(mat,Transpose(bone->parent->world.rotate));
+                GameUpdate(bone);
+            };
+            const V humerus=arm.elbow-shoulder, radius=arm.wrist-arm.elbow;
+            const V normal=unit(cross(humerus,radius));
+            if (!(normal.norm2()>.99f)) return false;
+            orient(upper,humerus,cross(normal,humerus));
+            orient(fore,radius,cross(normal,radius));
+            // Starfield hand space: +X along the metacarpals, +Y toward the little finger.
+            // Solve the wrist first. The handle follows the live knuckles, including
+            // animation offsets, instead of using the theoretical IK end point.
+            const V down{0,0,-1};
+            orient(wrist,arm.front,down);
+            const V palm=pt(wrist->world.translate);
+            auto* middle=Find(wrist,"L_Middle");
+            auto* index=Find(wrist,"L_Index");
+            auto* ring=Find(wrist,"L_Ring");
+            V grip=palm+world(arm.front*.078f+arm.right*.023f)*scale;
+            if (middle && index && ring) {
+                const auto line=(pt(index->world.translate)+pt(middle->world.translate)+pt(ring->world.translate))*(1.f/3.f);
+                const auto span=(line-palm).norm2()/(scale*scale);
+                if (span>.0025f && span<.0169f)
+                    grip=line+world(arm.right*.030f+down*.009f)*scale;
+            }
+            // Wrap the three segments around the 31 x 33 mm handle. Use the
+            // actual lengths and avoid moving bones away from their parents.
+            auto wrap=[&](const char* a,const char* b,const char* c,float curl) {
+                auto* base=Find(wrist,a);
+                auto* mid=Find(base,b);
+                auto* tip=Find(mid,c);
+                if (!base || !mid || !tip || mid->parent!=base || tip->parent!=mid) return;
+                const auto start=(pt(base->world.translate)-grip)*(1.f/scale);
+                const V across=world(arm.right), ahead=world(arm.front);
+                const float sx=start.dot(across),sy=start.dot(ahead);
+                if (!(std::abs(sx)<.065f && std::abs(sy)<.05f)) return;
+                orient(base,arm.right*(.005f-sx)+arm.front*(curl-sy),down);
+                const auto bend=(pt(mid->world.translate)-grip)*(1.f/scale);
+                orient(mid,arm.right*(.030f-bend.dot(across))+arm.front*(.010f-bend.dot(ahead)),down);
+                orient(tip,arm.right*(-.32f)-arm.front*.95f,down);
+            };
+            wrap("L_Index","L_Index1","L_Index2",.032f);
+            wrap("L_Middle","L_Middle1","L_Middle2",.034f);
+            wrap("L_Ring","L_Ring1","L_Ring2",.032f);
+            wrap("L_Pinky","L_Pinky1","L_Pinky2",.027f);
+            auto* thumb=Find(wrist,"L_Thumb");
+            auto* joint=Find(thumb,"L_Thumb1");
+            auto* end=Find(joint,"L_Thumb2");
+            if (thumb && joint && end && joint->parent==thumb && end->parent==joint) {
+                orient(thumb,arm.right*.76f+arm.front*.63f+z*.15f,arm.right);
+                orient(joint,arm.right*.34f+arm.front*.91f+z*.2f,arm.right);
+                orient(end,arm.front*.62f-arm.right*.76f-z*.15f,arm.right);
+            }
+            slot->local.translate=ToChest(chest,{grip.x,grip.y,grip.z});
+            orient(slot,arm.right,arm.front);
+            // CRS-7A. Both fittings are direct children of the weapon body.
+            // Keep the grip at the knuckles while the band tracks the actual arm.
+            auto* cuff=Find(body,"CS770_Cuff");
+            auto* link=Find(body,"CS770_Strut");
+            if (cuff && link && cuff->parent==body && link->parent==body) {
+                const V delta=pt(fore->world.translate)-palm;
+                const V axis=unit(delta);
+                const V center=palm+delta*.38f;
+                const V mount=pt(body->world.translate)+world(arm.front*.086f-arm.right*.086f)*body->world.scale;
+                const V toMount=mount-center;
+                const V radial=unit(toMount-axis*axis.dot(toMount));
+                const V cuffJoint=center+radial*(.064f*body->world.scale);
+                const V rod=mount-cuffJoint;
+                auto localDir=[&](V v){return V{v.dot(x),v.dot(y),v.z};};
+                if (axis.norm2()>.99f && radial.norm2()>.99f && rod.norm2()>.0001f) {
+                    cuff->local.translate=ToChest(body,{center.x,center.y,center.z});
+                    orient(cuff,localDir(axis),localDir(radial));
+                    link->local.translate=ToChest(body,{cuffJoint.x,cuffJoint.y,cuffJoint.z});
+                    link->local.scale=std::sqrt(rod.norm2())/(.18f*body->world.scale);
+                    orient(link,localDir(rod),localDir(axis));
+                }
+            }
+            static int lastGrip[2]{};
+            const int state=shieldRequest.load();
+            if (state!=lastGrip[first]) {
+                lastGrip[first]=state;
+                const auto actual=pt(body->world.translate);
+                  if(cuff && link){
+                      auto center=palm+(pt(fore->world.translate)-palm)*.38f;
+                      auto mount=actual+world(arm.front*.086f-arm.right*.086f)*body->world.scale;
+                      auto endPoint=pt(link->world.translate)+worldAxis(link->world.rotate,0)*(.18f*link->world.scale);
+                      REX::INFO("[DualWield] CRS7A first={} state={} cuff error {:.2f} mm strut error {:.2f} mm",
+                          first,state,1000.f*std::sqrt((pt(cuff->world.translate)-center).norm2()),1000.f*std::sqrt((mount-endPoint).norm2()));
+                  }
+                REX::INFO("[DualWield] shield grip first={} state={} anchor error {:.1f} mm, wrist {:.1f} mm, knuckles={}",
+                    first,state,1000.f*std::sqrt((actual-grip).norm2()),
+                    1000.f*std::sqrt((actual-palm).norm2()),middle && index && ring);
+            }
+            return true;
+        }
+
+        void UpdatePlate(RE::PlayerCharacter* player,float dt,Clock::time_point now)
+        {
+            const int mode=shieldRequest.load();
+            const bool strike=bashStart.exchange(false), recoil=recoilStart.exchange(false);
+            bool attached=false;
+            if (mode) {
+                const auto key=shieldTrack.step(dt,mode==2,strike,recoil);
+                const bool world=AnimatePlate(player,false,key);
+                const bool local=AnimatePlate(player,true,key);
+                attached=world || local;
+                if (attached!=shieldIk) REX::INFO("[DualWield] CS770A arms, first={} third={}",local,world);
+            } else shieldTrack={};
+            if (attached!=shieldIk || (attached && now>=g_ikResend)) {
+                SetIk(player,attached);
+                if (attached!=shieldIk) REX::INFO("[DualWield] WeaponLeft CS770_Body pose active={}",attached);
+                shieldIk=attached;
+                g_ikResend=now+std::chrono::milliseconds(500);
+            }
+        }
+
 		void AfterCameraPose(RE::PlayerCharacter* a_player)
 		{
 			// Two call sites can run in one frame: once per engine frame.
@@ -629,6 +836,11 @@ namespace DW::Akimbo
 			// two pistols are out and no loading screen is up. Taking the player's
 			// loadedData lock on every camera update, loading screens included, froze
 			// cell loads (2 of 3 runs, 2026-12-14).
+            if (shieldIk || shieldRequest.load()) {
+                if (g_poseOn) { ClearBarrels(); g_poseOn=false; SetIk(a_player,false); }
+                UpdatePlate(a_player,dt,now);
+                if (shieldRequest.load()) return;
+            }
 			bool on = g_set.enabled && g_wanted.load();
 			if (on) {
 				auto* r3 = Root(a_player, false);
@@ -730,6 +942,13 @@ namespace DW::Akimbo
 	{
 		g_set = a_s;
 	}
+
+    void PlateRequest(bool active,bool held,bool recoil)
+    {
+        shieldRequest.store(active ? (held ? 2 : 1) : 0);
+        if (recoil && active) recoilStart.store(true);
+    }
+    void PlateBash(){ bashStart.store(true); }
 
 	void SetWanted(bool a_on)
 	{

@@ -1,0 +1,52 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_sparks/fx_poison_sparks.particles",
+ "output": "data/hd/vfx/particles/ws/ws_mire_fx_poison_sparks.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ws_poppy.png",
+   "texture": "data/hd/vfx/textures/ws/ws_poppy.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/ws/ws_poppy.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.75,
+    0.08,
+    0.1
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.75,
+    0.08,
+    0.1
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 3,
+   "index": 7,
+   "value": [
+    0.75,
+    0.08,
+    0.1
+   ]
+  }
+ ]
+}

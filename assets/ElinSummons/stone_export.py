@@ -3,6 +3,8 @@ import bpy, sys, json
 D=Path(__file__).resolve().parent
 root=D.parents[2]
 out=root/'Build/ElinMotion'
+textures=out
+if '--digits' in sys.argv:out=out/'Digits'
 out.mkdir(exist_ok=True)
 sys.path[:0]=[str(root/'SFMAG/tools/blender'),str(root/'SFMAG/tools')]
 from _bootstrap import bootstrap,enable_sf_animation_io
@@ -26,24 +28,30 @@ _,addon=_addon()
 arm.name='ElinStoneGolem'
 addon.RegisterSkeleton('elinstonegolem',addon.CreateArmatureDict(arm,[]),overwrite=True)
 bpy.context.preferences.filepaths.save_version=0
+ossuary='--ossuary' in sys.argv
+if ossuary:
+    assert '--digits' in sys.argv
+    textures=root/'Build/ElinOssuary'
+    wisp_names=['ElinSkeletonWarrior','ElinCrystalSkeleton']
 for name in wisp_names:
     verts,faces,tiles,weights=json.loads((out/(name+'.json')).read_text())
     data=bpy.data.meshes.new(name+'_Body')
     data.from_pydata(verts,[],faces);data.update()
     uv=data.uv_layers.new()
     for poly,tile in zip(data.polygons,tiles):
-        poly.use_smooth=tile!=5
+        poly.use_smooth=tile not in (3,5,7,8) if ossuary else tile!=5
         axis=max(range(3),key=lambda i:abs(poly.normal[i]))
         for idx in poly.loop_indices:
             co=data.vertices[data.loops[idx].vertex_index].co
             u,v=[co[i] for i in range(3) if i!=axis]
-            uv.data[idx].uv=((tile%3+.5+.375*u)/3,(2-tile//3+.5+.375*(v-1.05 if axis!=2 else v))/3)
+            if ossuary:uv.data[idx].uv=((tile%3+.5+.308*u)/3,(2-tile//3+.5+.164*v)/3)
+            else:uv.data[idx].uv=((tile%3+.5+.375*u)/3,(2-tile//3+.5+.375*(v-1.05 if axis!=2 else v))/3)
     ob=bpy.data.objects.new(name+'_Body',data)
     bpy.context.collection.objects.link(ob)
     ob.parent=arm
     ob.modifiers.new('Skin','ARMATURE').object=arm
     keys=sorted({g for w in weights for g in w})
-    assert len(keys)==15 and set(keys)<=set(bones)
+    assert len(keys)==(35 if "--digits" in sys.argv else 15) and set(keys)<=set(bones)
     groups={g:ob.vertex_groups.new(name=g) for g in keys}
     for j,w in enumerate(weights):
         for g,value in w.items():
@@ -52,14 +60,14 @@ for name in wisp_names:
     mat=bpy.data.materials.new(name+'Surface')
     mat.use_nodes=True
     tex=mat.node_tree.nodes.new('ShaderNodeTexImage')
-    tex.image=bpy.data.images.load(str(out/(name+'_'+name+'Surface_color.png')))
+    tex.image=bpy.data.images.load(str(textures/(name+'_'+name+'Surface_color.png')))
     tex.image.pack()
     bs=mat.node_tree.nodes.get('Principled BSDF')
     bs.inputs['Roughness'].default_value=.62
     mat.node_tree.links.new(tex.outputs['Color'],bs.inputs['Base Color'])
     for tag in ('normal','rough'):
         img=mat.node_tree.nodes.new('ShaderNodeTexImage')
-        img.image=bpy.data.images.load(str(out/(name+'_'+name+'Surface_'+tag+'.png')))
+        img.image=bpy.data.images.load(str(textures/(name+'_'+name+'Surface_'+tag+'.png')))
         img.image.colorspace_settings.name='Non-Color'
         img.image.pack()
         if tag=='normal':

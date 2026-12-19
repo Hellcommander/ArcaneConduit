@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ground_fire_small/vfx_ground_fire_small_firestorm.particles",
+ "output": "data/hd/vfx/particles/cm/cm_moltenpool_vfx_ground_fire_small_firestorm.particles",
+ "textures": [
+  {
+   "png": "../effect_art/cm_grad_molten.png",
+   "texture": "data/hd/vfx/textures/cm/cm_grad_molten.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_molten.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/cm/cm_grad_molten.texture"
+  }
+ ]
+}

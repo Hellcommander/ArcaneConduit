@@ -1,0 +1,26 @@
+{
+ "source": "data/hd/vfx/particles/missiles/bone_spirit_explode/vfx_bonespirit_explode.particles",
+ "output": "data/hd/vfx/particles/ban/ban_spiritburst_vfx_bonespirit_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_runering.png",
+   "texture": "data/hd/vfx/textures/ban/ban_runering.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/ban/ban_runering.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/ban/ban_runering.texture"
+  }
+ ]
+}

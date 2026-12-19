@@ -1,0 +1,98 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/poisonhit/fx_poison_hit.particles",
+ "output": "data/hd/vfx/particles/acd/acd_hemorrhage_fx_poison_hit.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_grad_hemo.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 7,
+   "value": [
+    0.9,
+    0.2,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 7,
+   "value": [
+    0.9,
+    0.2,
+    0.15,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#8",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 1,
+   "index": 1,
+   "value": [
+    1.0,
+    0.12,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#10",
+   "script": 2,
+   "index": 1,
+   "value": [
+    1.0,
+    0.12,
+    0.08,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 1,
+   "index": 1,
+   "value": [
+    1.0,
+    0.25,
+    0.15,
+    0.75
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#11",
+   "script": 2,
+   "index": 1,
+   "value": [
+    1.0,
+    0.25,
+    0.15,
+    0.75
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#12",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_hemo.texture"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "source": "data/hd/vfx/particles/missiles/anyasteam_1/vfx_anyasteam_1.particles",
+ "output": "data/hd/vfx/particles/hyd/hyd_spray_vfx_anyasteam_1.particles",
+ "textures": [
+  {
+   "png": "../effect_art/hyd_grad_water.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_grad_water.texture"
+  },
+  {
+   "png": "../effect_art/hyd_mist.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "png": "../effect_art/hyd_spray_atlas.png",
+   "texture": "data/hd/vfx/textures/hyd/hyd_spray_atlas.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/hyd/hyd_mist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/hyd/hyd_spray_atlas.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/hyd/hyd_grad_water.texture"
+  }
+ ]
+}

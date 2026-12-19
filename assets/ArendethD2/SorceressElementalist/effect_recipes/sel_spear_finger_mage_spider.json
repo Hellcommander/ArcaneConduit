@@ -1,0 +1,55 @@
+{
+ "source": "data/hd/vfx/particles/missiles/finger_mage_spider/Finger_mage_spider.particles",
+ "output": "data/hd/vfx/particles/sel/sel_spear_finger_mage_spider.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sel_clear.png",
+   "texture": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "png": "../effect_art/sel_grad_storm.png",
+   "texture": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  },
+  {
+   "png": "../effect_art/sel_spear.png",
+   "texture": "data/hd/vfx/textures/sel/sel_spear.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_clear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sel/sel_spear.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#4",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/sel/sel_grad_storm.texture"
+  }
+ ]
+}

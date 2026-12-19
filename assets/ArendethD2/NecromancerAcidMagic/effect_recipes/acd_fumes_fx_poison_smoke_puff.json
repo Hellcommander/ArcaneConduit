@@ -1,0 +1,30 @@
+{
+ "source": "data/hd/vfx/particles/missiles/poison_smoke_puff/fx_poison_smoke_puff.particles",
+ "output": "data/hd/vfx/particles/acd/acd_fumes_fx_poison_smoke_puff.particles",
+ "textures": [
+  {
+   "png": "../effect_art/acd_fumes.png",
+   "texture": "data/hd/vfx/textures/acd/acd_fumes.texture"
+  },
+  {
+   "png": "../effect_art/acd_grad_acid.png",
+   "texture": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/acd/acd_fumes.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/acd/acd_grad_acid.texture"
+  }
+ ]
+}

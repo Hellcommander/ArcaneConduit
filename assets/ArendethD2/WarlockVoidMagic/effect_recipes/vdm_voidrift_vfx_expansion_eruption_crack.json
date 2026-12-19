@@ -1,0 +1,50 @@
+{
+ "source": "data/hd/vfx/particles/missiles/expansion_eruption_crack/vfx_expansion_eruption_crack.particles",
+ "output": "data/hd/vfx/particles/vdm/vdm_voidrift_vfx_expansion_eruption_crack.particles",
+ "textures": [
+  {
+   "png": "../effect_art/vdm_voidcloud.png",
+   "texture": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.7,
+    0.3,
+    1.3,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#4",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.2,
+    0.06,
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/vdm/vdm_voidcloud.texture"
+  }
+ ]
+}

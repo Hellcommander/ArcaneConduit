@@ -859,6 +859,63 @@ def cmd_grip(args) -> int:
     return _patch_conduit(args, edit)
 
 
+ARCHETYPE_ID = 0xFE000800
+ARCHETYPE_KEYWORD = "AnimArcConduit"   # folder gun\\gripheavy\\arcconduit (conduit_grip_archetype.py)
+
+
+def cmd_archetype(args) -> int:
+    """Give the Conduit its own animation archetype keyword next to AnimGripHeavy (user 12-14: "give it its own
+    unique grip setting"). The KYWD is new in ArcaneConduit.esm and keeps the vanilla anim-keyword shape (CNAM
+    white, TNAM 0); the game resolves it by EditorID from our GeneratedSubgraphData rows."""
+    from plugin_doc import PluginDocument
+    from sfform import kywd
+
+    if not (args.plan or args.stage):
+        raise SystemExit("pick --plan or --stage")
+    staged, installed = sfpaths.STAGE / PLUGIN, sfpaths.DATA / PLUGIN
+    src = staged if staged.is_file() and staged.read_bytes() != installed.read_bytes() else installed
+    doc = PluginDocument.load(src)
+    live = doc.by_edid()
+    if ARCHETYPE_KEYWORD in live:
+        fid = live[ARCHETYPE_KEYWORD].form_id
+        print(f"{ARCHETYPE_KEYWORD} already in {src.name}: {fid:08X}")
+    else:
+        # A gap below the test range's reserved block (A80-FFF); the allocator would hand out FD0 inside it.
+        # Claimed on the agent hub (formid block FE000800) 2026-12-14.
+        if ARCHETYPE_ID & 0xFFF in doc.object_ids():
+            raise SystemExit(f"{ARCHETYPE_ID:08X} is taken in {src.name}")
+        print(f"{ARCHETYPE_KEYWORD}: new KYWD {ARCHETYPE_ID:08X} in {src.name}")
+        if args.plan:
+            return 0
+        rec = kywd(ARCHETYPE_KEYWORD, ARCHETYPE_ID,
+                   notes="Arcane Conduit animation archetype: gun\\gripheavy\\arcconduit (conduit_grip_archetype.py).")
+        doc.inject_records([rec])
+        doc.sync_hedr()
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        doc.save(staged)
+        fid = PluginDocument.load(staged).by_edid()[ARCHETYPE_KEYWORD].form_id
+        print(f"  added {ARCHETYPE_KEYWORD} {fid:08X} to {staged}")
+
+    def edit(body: bytes, pr) -> tuple[bytes, list[str]]:
+        notes: list[str] = []
+        out = bytearray()
+        for tag, s, e in pr._subs(body):
+            data = body[s + 6:e]
+            if tag == b"KWDA":
+                ids = list(struct.unpack(f"<{len(data) // 4}I", data))
+                if fid not in ids:
+                    ids.append(fid)
+                    notes.append(f"+ keyword {ARCHETYPE_KEYWORD} {fid:08X}")
+                    data = struct.pack(f"<{len(ids)}I", *ids)
+                    ksiz = out.rfind(b"KSIZ")
+                    if ksiz >= 0:
+                        struct.pack_into("<I", out, ksiz + 6, len(ids))
+            out += tag + struct.pack("<H", len(data)) + data
+        return bytes(out), notes
+
+    return _patch_conduit(args, edit)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--job", default=DEFAULT_JOB, help=f"SFMAG job holding the whole-gun GLB (default {DEFAULT_JOB})")
@@ -888,6 +945,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--to", choices=sorted(GRIP_KEYWORDS), default="heavy")
     p.add_argument("--plan", action="store_true")
     p.add_argument("--stage", action="store_true")
+    p = sub.add_parser("archetype", help="add the Conduit's own animation archetype keyword (AnimArcConduit)")
+    p.add_argument("--plan", action="store_true")
+    p.add_argument("--stage", action="store_true")
     ap.add_argument("--legacy-art", action="store_true", help="use the original cut-up TRELLIS artwork")
     args = ap.parse_args(argv)
     if (args.job == DEFAULT_JOB and not args.legacy_art and
@@ -896,7 +956,7 @@ def main(argv: list[str] | None = None) -> int:
         return conduit_orrery.stage(args.command)
     return {"cut": cmd_cut, "export": cmd_export, "textures": cmd_textures, "check": cmd_check,
             "files": cmd_files, "record": cmd_record, "identity": cmd_identity,
-            "noreload": cmd_noreload, "grip": cmd_grip}[args.command](args)
+            "noreload": cmd_noreload, "grip": cmd_grip, "archetype": cmd_archetype}[args.command](args)
 
 
 if __name__ == "__main__":

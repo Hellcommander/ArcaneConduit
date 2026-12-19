@@ -1,0 +1,50 @@
+{
+ "source": "data/hd/vfx/particles/missiles/blood_large_01/vfx_BloodLarge_1.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_spray_vfx_bloodlarge_1.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_droplet.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_droplet.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.LiquidBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_droplet.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Liquid.LiquidMask",
+   "value": "data/hd/vfx/textures/sgm/sgm_droplet.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 18,
+   "value": [
+    0.42,
+    0.0,
+    0.04,
+    0.317647
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 19,
+   "value": [
+    0.78,
+    0.03,
+    0.09,
+    0.470588
+   ]
+  }
+ ]
+}

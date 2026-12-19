@@ -1,0 +1,137 @@
+{
+ "source": "data/hd/vfx/particles/missiles/teethexplode/vfx_teeth_explode.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_capillary_vfx_teeth_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_ring.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_ring.texture"
+  },
+  {
+   "png": "../effect_art/sgm_spray.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_spray.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/default/Black.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_spray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_spray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 1,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_spray.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 1,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_spray.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 1,
+   "value": [
+    0.85,
+    0.05,
+    0.1,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.85,
+    0.05,
+    0.1,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 3,
+   "value": [
+    2.2,
+    0.12,
+    0.25,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 3,
+   "value": [
+    2.2,
+    0.12,
+    0.25,
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_ring.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "AlphaMask.Mask",
+   "value": "data/hd/vfx/textures/sgm/sgm_ring.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 1,
+   "value": [
+    2.6,
+    0.5,
+    0.7,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 1,
+   "value": [
+    2.6,
+    0.5,
+    0.7,
+    0.0
+   ]
+  }
+ ]
+}

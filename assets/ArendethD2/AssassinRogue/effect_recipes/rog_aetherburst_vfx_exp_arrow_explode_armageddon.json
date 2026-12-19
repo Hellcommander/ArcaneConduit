@@ -1,0 +1,41 @@
+{
+ "source": "data/hd/vfx/particles/missiles/exp_arrow_explode/vfx_exp_arrow_explode_armageddon.particles",
+ "output": "data/hd/vfx/particles/rog/rog_aetherburst_vfx_exp_arrow_explode_armageddon.particles",
+ "textures": [
+  {
+   "png": "../effect_art/rog_grad_aether.png",
+   "texture": "data/hd/vfx/textures/rog/rog_grad_aether.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/rog/rog_grad_aether.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 3,
+   "value": [
+    1.0,
+    0.75,
+    0.95
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 3,
+   "value": [
+    1.0,
+    0.75,
+    0.95
+   ]
+  }
+ ]
+}

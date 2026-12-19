@@ -1,0 +1,14 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mslopl/vfx_mslopl.particles",
+ "output": "data/hd/vfx/particles/aat/aat_flaskroller_vfx_mslopl.particles",
+ "textures": [],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/aat/aat_roller.model"
+  }
+ ]
+}

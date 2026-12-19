@@ -1,0 +1,40 @@
+{
+ "source": "data/hd/vfx/particles/missiles/mist/vfx_mist_towerMistTrail.particles",
+ "output": "data/hd/vfx/particles/asm/asm_vapor_vfx_mist_towermisttrail.particles",
+ "textures": [
+  {
+   "png": "../effect_art/asm_frostmist.png",
+   "texture": "data/hd/vfx/textures/asm/asm_frostmist.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/asm/asm_frostmist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/asm/asm_frostmist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/asm/asm_frostmist.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/asm/asm_frostmist.texture"
+  }
+ ]
+}

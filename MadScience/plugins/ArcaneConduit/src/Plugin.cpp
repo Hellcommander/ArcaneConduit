@@ -139,6 +139,7 @@
 #include "Wetness.h"
 #include "LiveProjectile.h"
 #include "MagiTechMech.h"
+#include "Thornblight.inl"
 #include "Motion.h"
 #include "NonLethal.h"
 #include "Overheat.h"
@@ -361,6 +362,7 @@ namespace ARC
 				SFCF_TICK(SurfaceMesh::Update(seconds));
 				SFCF_TICK(RoboKitten::Update(seconds));
 				SFCF_TICK(MagiTechMech::Update(seconds));
+		SFCF_TICK(Thornblight::Update(seconds));
 				SFCF_TICK(Imbue::Update(seconds));
 				SFCF_TICK(Ward::Update(seconds));
 				SFCF_TICK(Cloak::Update(seconds));
@@ -414,6 +416,7 @@ namespace ARC
 		}
 
 		FrameBudget::Init();
+		Saw::InitMarkers();
 		Essence::Resolve();
 		Anchorage::Load();
 		RiftDungeon::Load();
@@ -485,12 +488,14 @@ namespace ARC
 		Input::Install();
 		KeyConflicts::Init();
 		MagiTechMech::Init();
+		Thornblight::Init();
 		Wave::Init();
 		ConductorStream::Init();
 		FlameLance::Init();
 		ElinRuntime::Init();
 		MagiTechRuntime::Init();
 		MagiTechMech::Init();
+		Thornblight::Init();
 		ElectricCharge::Init();
 		NeedleShower::Init();
 		Shrinkwarp::Init();
@@ -575,6 +580,7 @@ namespace ARC
 		ElinRuntime::Clear();
 		MagiTechRuntime::Clear();
 		MagiTechMech::Clear();
+		Thornblight::Clear();
 		Voltspike::Clear();
 		ArcingBolt::Clear();
 		Frostwall::Clear();
@@ -631,6 +637,7 @@ namespace ARC
 		Triggers::Clear();
 		Casters::Clear();
 		MagiTechMech::Clear();
+		Thornblight::Clear();
 		Kinetics::Clear();
 		PlanetContext::Init();
 		Boost::Init();

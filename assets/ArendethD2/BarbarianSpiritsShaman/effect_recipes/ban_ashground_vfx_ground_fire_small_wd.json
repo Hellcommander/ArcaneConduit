@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/missiles/ground_fire_small/vfx_ground_fire_small_WD.particles",
+ "output": "data/hd/vfx/particles/ban/ban_ashground_vfx_ground_fire_small_wd.particles",
+ "textures": [
+  {
+   "png": "../effect_art/ban_grad_ash.png",
+   "texture": "data/hd/vfx/textures/ban/ban_grad_ash.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 3,
+   "value": [
+    0.9,
+    0.35,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#2",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ash.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ash.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "GradientRemap.GradientMap",
+   "value": "data/hd/vfx/textures/ban/ban_grad_ash.texture"
+  }
+ ]
+}

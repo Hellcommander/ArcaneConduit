@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_dimensional_collapse",
   "name": "Dimensional Collapse",
-  "description": "Micro-Singularity Pellet releases Vacuum Collapse on impact. Adapted from WarlockRiftcaller.",
+  "description": "Hit an enemy to open a rift pair. Shoot the black hole or hit another enemy before it closes to detonate the entrance. Power rises from 50% to 100% with age.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",

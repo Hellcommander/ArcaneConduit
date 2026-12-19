@@ -55,6 +55,8 @@ from sfform import (
     refr,
 )
 from sfplugin import Record, Sub
+import myconidra_thorn as thorn_flight
+from sfform import ensure_prod_ck_trailer
 
 # Vanilla pointers (Starfield.esm). Not cloned.
 # Body plan v2: hematophytic xeno-serpent on SwimmerA eel spine
@@ -190,11 +192,11 @@ def emit(
         "Arc_Proj_MyconidraThorn",
         next_id(),
         full="Spore Thorn",
-        speed=2200.0,
-        range=1800.0,
+        model=thorn_flight.MODEL,
+        flags=0x820E,  # Preserve the CK thorn flags, including impact explosion.
+
+        data=thorn_flight.missile(ensure_prod_ck_trailer(None)),
         gravity=0.3,
-        collision_radius=4.0,
-        lifetime=2.0,
         impact_force=8.0,
         cone_spread=7.5,
         explosion=thorn_impact,

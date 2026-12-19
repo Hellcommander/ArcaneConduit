@@ -1,0 +1,67 @@
+{
+ "source": "data/hd/vfx/particles/missiles/teethexplode/vfx_teeth_explode.particles",
+ "output": "data/hd/vfx/particles/chm/chm_shackle_vfx_teeth_explode.particles",
+ "textures": [
+  {
+   "png": "../effect_art/chm_shackle.png",
+   "texture": "data/hd/vfx/textures/chm/chm_shackle.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 3,
+   "value": [
+    0.18,
+    0.55,
+    2.56,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 3,
+   "value": [
+    0.18,
+    0.55,
+    2.56,
+    0.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#6",
+   "renderer": 0,
+   "name": "BlendMask.Mask",
+   "value": "data/hd/vfx/textures/chm/chm_shackle.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 1,
+   "index": 1,
+   "value": [
+    0.2,
+    0.62,
+    2.56,
+    0.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#6",
+   "script": 2,
+   "index": 1,
+   "value": [
+    0.2,
+    0.62,
+    2.56,
+    0.0
+   ]
+  }
+ ]
+}

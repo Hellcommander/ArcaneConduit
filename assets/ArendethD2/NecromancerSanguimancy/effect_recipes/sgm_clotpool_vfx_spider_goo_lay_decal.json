@@ -1,0 +1,49 @@
+{
+ "source": "data/hd/vfx/particles/missiles/spider_goo_disappear/vfx_spider_goo_lay_decal.particles",
+ "output": "data/hd/vfx/particles/sgm/sgm_clotpool_vfx_spider_goo_lay_decal.particles",
+ "textures": [
+  {
+   "png": "../effect_art/sgm_clot.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "png": "../effect_art/sgm_clotpool.png",
+   "texture": "data/hd/vfx/textures/sgm/sgm_clotpool.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/sgm/sgm_clotpool.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/sgm/sgm_clot.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#1",
+   "renderer": 0,
+   "name": "Lit.NormalMap",
+   "value": "data/hd/vfx/textures/default/Default_NRM.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#1",
+   "script": 0,
+   "index": 11,
+   "value": [
+    0.22,
+    0.01,
+    0.03,
+    1.0
+   ]
+  }
+ ]
+}

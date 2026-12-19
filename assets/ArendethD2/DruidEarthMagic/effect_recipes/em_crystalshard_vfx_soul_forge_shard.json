@@ -1,0 +1,45 @@
+{
+ "source": "data/hd/vfx/particles/missiles/soul_forge_shard/vfx_soul_forge_shard.particles",
+ "output": "data/hd/vfx/particles/em/em_crystalshard_vfx_soul_forge_shard.particles",
+ "textures": [
+  {
+   "png": "../effect_art/em_facets.png",
+   "texture": "data/hd/vfx/textures/em/em_facets.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/em/em_shard.model"
+  },
+  {
+   "op": "property",
+   "layer": "#3",
+   "renderer": 0,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/em/em_shard_alb.texture"
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 17,
+   "value": [
+    0.3,
+    0.95,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#7",
+   "renderer": 0,
+   "name": "Blend.TextureBase",
+   "value": "data/hd/vfx/textures/em/em_facets.texture"
+  }
+ ]
+}

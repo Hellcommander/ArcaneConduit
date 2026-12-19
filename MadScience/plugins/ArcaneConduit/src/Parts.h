@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+namespace RE { class ExtraDataList; }
 namespace ARC::Grid
 {
 	struct CompiledSpell;
@@ -11,6 +12,9 @@ namespace ARC::Grid
 
 namespace ARC::Parts
 {
+    // Read only the selected inventory stack, including identical weapon copies.
+    void ForEachAttachment(RE::ExtraDataList* extra, void* context, void (*visit)(void*, const char*));
+
 	// Compatibility layer between workbench weapon OMODs and the Conduit.
 	//
 	// Spell composition stays on the hex grid. Attached parts are generic

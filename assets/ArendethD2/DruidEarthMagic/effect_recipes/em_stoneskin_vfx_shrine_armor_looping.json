@@ -1,0 +1,124 @@
+{
+ "source": "data/hd/vfx/particles/overlays/common/shrine_armor/vfx_shrine_armor_looping.particles",
+ "output": "data/hd/vfx/particles/em/em_stoneskin_vfx_shrine_armor_looping.particles",
+ "textures": [
+  {
+   "png": "../effect_art/em_strata.png",
+   "texture": "data/hd/vfx/textures/em/em_strata.texture"
+  }
+ ],
+ "edits": [
+  {
+   "op": "constant",
+   "layer": "#2",
+   "script": 0,
+   "index": 4,
+   "value": [
+    0.6,
+    0.52,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 1,
+   "index": 6,
+   "value": [
+    0.72,
+    0.64,
+    0.5,
+    0.249819
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#3",
+   "script": 2,
+   "index": 6,
+   "value": [
+    0.72,
+    0.64,
+    0.5,
+    0.249819
+   ]
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 0,
+   "name": "Blend.TextureBlend",
+   "value": "data/hd/vfx/textures/em/em_strata.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/em/em_armor.model"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 2,
+   "name": "Diffuse.DiffuseMap",
+   "value": "data/hd/vfx/meshes/em/em_armor_alb.texture"
+  },
+  {
+   "op": "property",
+   "layer": "#5",
+   "renderer": 3,
+   "name": "General.Mesh",
+   "value": "data/hd/vfx/meshes/em/em_armor.model"
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 12,
+   "value": [
+    0.6,
+    0.5,
+    0.36,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 1,
+   "index": 13,
+   "value": [
+    0.78,
+    0.72,
+    0.6,
+    0.221121
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 12,
+   "value": [
+    0.6,
+    0.5,
+    0.36,
+    0.548493
+   ]
+  },
+  {
+   "op": "constant",
+   "layer": "#5",
+   "script": 2,
+   "index": 13,
+   "value": [
+    0.78,
+    0.72,
+    0.6,
+    0.221121
+   ]
+  }
+ ]
+}

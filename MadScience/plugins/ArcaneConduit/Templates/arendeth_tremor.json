@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_tremor",
+  "name": "Tremor",
+  "description": "Create a field of erupting stone.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidPoisonDisaster"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_tremor",
+          "recipe": [
+            "Tremor",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  32,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "shape": "F",
+              "tune": [
+                "F",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
