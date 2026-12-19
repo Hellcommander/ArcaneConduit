@@ -104,7 +104,7 @@ const run = new Function("catalog","rows","assert",`
       }
     }
   }
-  assert.deepEqual([elin,scratch,grids],[394,18,15]);
+  assert.deepEqual([elin,scratch,grids],[394,33,0]);
   assert(bolts>0);
   function rowEffect(){return rows[0][4][0][0]}
   assert(transfers>531);

@@ -1,0 +1,660 @@
+{
+  "bombs": {
+    "CryoMine": [
+      "CryoMine_Explosion",
+      2
+    ],
+    "Cryogrenade": [
+      "CryoGrenade_Explosion",
+      4
+    ],
+    "FLP_Blast_Acid": [
+      "FLP_Blast_Acid_Explosion",
+      2
+    ],
+    "FLP_Blast_AcidCopper": [
+      "FLP_Blast_AcidCopper_Explosion",
+      2
+    ],
+    "FLP_Blast_Bleach": [
+      "FLP_Blast_Bleach_Explosion",
+      2
+    ],
+    "FLP_Blast_BleachAcid": [
+      "FLP_Blast_BleachAcid_Explosion",
+      2
+    ],
+    "FLP_Blast_Blood": [
+      "FLP_Blast_Blood_Explosion",
+      2
+    ],
+    "FLP_Blast_Glass": [
+      "FLP_Blast_Glass_Explosion",
+      2
+    ],
+    "FLP_Blast_Lava": [
+      "FLP_Blast_Lava_Explosion",
+      4
+    ],
+    "FLP_Blast_Magnetite": [
+      "FLP_Blast_Magnetite_Explosion",
+      2
+    ],
+    "FLP_Blast_MercuryAmalgam": [
+      "FLP_Blast_MercuryAmalgam_Explosion",
+      2
+    ],
+    "FLP_Blast_Oil": [
+      "FLP_Blast_Oil_Explosion",
+      2
+    ],
+    "FLP_Blast_OilFire": [
+      "FLP_Blast_OilFire_Explosion",
+      2
+    ],
+    "FLP_Blast_PaperFire": [
+      "FLP_Blast_PaperFire_Explosion",
+      2
+    ],
+    "FLP_Blast_Plasma": [
+      "FLP_Blast_Plasma_Explosion",
+      4
+    ],
+    "FLP_Blast_PlasmaSilver": [
+      "FLP_Blast_PlasmaSilver_Explosion",
+      2
+    ],
+    "FLP_Blast_Salt": [
+      "FLP_Blast_Salt_Explosion",
+      2
+    ],
+    "FLP_Blast_SaltBrine": [
+      "FLP_Blast_SaltBrine_Explosion",
+      2
+    ],
+    "FLP_Blast_Volatile": [
+      "FLP_Blast_Volatile_Explosion",
+      4
+    ],
+    "FLP_Blast_Water": [
+      "FLP_Blast_Water_Explosion",
+      2
+    ],
+    "FragGrenade": [
+      "fragGrenadeExplosion",
+      3
+    ],
+    "FragMine": [
+      "fragGrenadeExplosion",
+      3
+    ],
+    "ImpactGrenade": [
+      "fragGrenadeExplosion",
+      3
+    ],
+    "IncendiaryGrenade": [
+      "IncendiaryGrenadeExplosion",
+      1
+    ],
+    "InfernoMine": [
+      "InfernoMineExplosion",
+      2
+    ],
+    "MS_ABomb_00_ForceIn_Grenade": [
+      "MS_ABomb_00_ForceIn_Explosion",
+      2
+    ],
+    "MS_ABomb_00_Force_Grenade": [
+      "MS_ABomb_00_Force_Explosion",
+      1
+    ],
+    "MS_ABomb_00_LightWhite_Grenade": [
+      "MS_ABomb_00_LightWhite_Explosion",
+      1
+    ],
+    "MS_ABomb_00_SmokeWhite_Grenade": [
+      "MS_ABomb_00_SmokeWhite_Explosion",
+      1
+    ],
+    "MS_ABomb_01_Blur_Grenade": [
+      "MS_ABomb_01_Blur_Explosion",
+      2
+    ],
+    "MS_ABomb_01_Fear_Grenade": [
+      "MS_ABomb_01_Fear_Explosion",
+      2
+    ],
+    "MS_ABomb_01_Health_Grenade": [
+      "MS_ABomb_01_Health_Explosion",
+      2
+    ],
+    "MS_ABomb_01_Oxygen_Grenade": [
+      "MS_ABomb_01_Oxygen_Explosion",
+      2
+    ],
+    "MS_ABomb_01_Venom_Grenade": [
+      "MS_ABomb_01_Venom_Explosion",
+      2
+    ],
+    "MS_ABomb_01_WeaknessToPoison_Grenade": [
+      "MS_ABomb_01_WeaknessToPoison_Explosion",
+      2
+    ],
+    "MS_ABomb_02_Calm_Grenade": [
+      "MS_ABomb_02_Calm_Explosion",
+      3
+    ],
+    "MS_ABomb_02_Corrode_Grenade": [
+      "MS_ABomb_02_Corrode_Explosion",
+      3
+    ],
+    "MS_ABomb_02_HealthFast_Grenade": [
+      "MS_ABomb_02_HealthFast_Explosion",
+      3
+    ],
+    "MS_ABomb_02_Health_Grenade": [
+      "MS_ABomb_02_Health_Explosion",
+      3
+    ],
+    "MS_ABomb_02_Petrify_Grenade": [
+      "MS_ABomb_02_Petrify_Explosion",
+      3
+    ],
+    "MS_ABomb_02_Speed_Grenade": [
+      "MS_ABomb_02_Speed_Explosion",
+      3
+    ],
+    "MS_ABomb_02_Venom_Grenade": [
+      "MS_ABomb_02_Venom_Explosion",
+      3
+    ],
+    "MS_ABomb_02_WeaknessToEnergy_Grenade": [
+      "MS_ABomb_02_WeaknessToEnergy_Explosion",
+      3
+    ],
+    "MS_ABomb_03_Bleed_Grenade": [
+      "MS_ABomb_03_Bleed_Explosion",
+      4
+    ],
+    "MS_ABomb_03_Demi_Grenade": [
+      "MS_ABomb_03_Demi_Explosion",
+      4
+    ],
+    "MS_ABomb_03_HealthEXTND_Grenade": [
+      "MS_ABomb_03_HealthEXTND_Explosion",
+      4
+    ],
+    "MS_ABomb_03_HealthFire_Grenade": [
+      "MS_ABomb_03_HealthFire_Explosion",
+      4
+    ],
+    "MS_ABomb_03_HealthFrost_Grenade": [
+      "MS_ABomb_03_HealthFrost_Explosion",
+      4
+    ],
+    "MS_ABomb_03_HealthShock_Grenade": [
+      "MS_ABomb_03_HealthShock_Explosion",
+      4
+    ],
+    "MS_ABomb_03_Health_Grenade": [
+      "MS_ABomb_03_Health_Explosion",
+      4
+    ],
+    "MS_ABomb_03_NerveSensitivity_Grenade": [
+      "MS_ABomb_03_NerveSensitivity_Explosion",
+      4
+    ],
+    "MS_ABomb_03_Rage_Grenade": [
+      "MS_ABomb_03_Rage_Explosion",
+      4
+    ],
+    "MS_ABomb_03_WeaknessToMagic_Grenade": [
+      "MS_ABomb_03_WeaknessToMagic_Explosion",
+      4
+    ],
+    "MS_ABomb_03_XenoHealth_Grenade": [
+      "MS_ABomb_03_XenoHealth_Explosion",
+      4
+    ],
+    "MS_ABomb_04_Control_Grenade": [
+      "MS_ABomb_04_Control_Explosion",
+      5
+    ],
+    "MS_ABomb_04_EMHealth_Grenade": [
+      "MS_ABomb_04_EMHealth_Explosion",
+      5
+    ],
+    "MS_ABomb_04_HealthDoom_Grenade": [
+      "MS_ABomb_04_HealthDoom_Explosion",
+      5
+    ],
+    "MS_ABomb_04_HealthEXTND_Grenade": [
+      "MS_ABomb_04_HealthEXTND_Explosion",
+      5
+    ],
+    "MS_ABomb_04_HealthFast_Grenade": [
+      "MS_ABomb_04_HealthFast_Explosion",
+      5
+    ],
+    "MS_ABomb_04_Health_Grenade": [
+      "MS_ABomb_04_Health_Explosion",
+      5
+    ],
+    "MS_ABomb_04_Paralyze_Grenade": [
+      "MS_ABomb_04_Paralyze_Explosion",
+      5
+    ],
+    "MS_ABomb_04_Speed_Grenade": [
+      "MS_ABomb_04_Speed_Explosion",
+      5
+    ],
+    "MS_ABomb_HydroAdhesive_Grenade": [
+      "MS_ABomb_HydroAdhesive_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroCarrier_Grenade": [
+      "MS_ABomb_HydroCarrier_Explosion",
+      3
+    ],
+    "MS_ABomb_HydroCatalytic_Grenade": [
+      "MS_ABomb_HydroCatalytic_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroImmune_Grenade": [
+      "MS_ABomb_HydroImmune_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroMetabolic_Grenade": [
+      "MS_ABomb_HydroMetabolic_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroMicrobial_Grenade": [
+      "MS_ABomb_HydroMicrobial_Explosion",
+      3
+    ],
+    "MS_ABomb_HydroPeptide_Grenade": [
+      "MS_ABomb_HydroPeptide_Explosion",
+      3
+    ],
+    "MS_ABomb_HydroPolymer_Grenade": [
+      "MS_ABomb_HydroPolymer_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroSpicule_Grenade": [
+      "MS_ABomb_HydroSpicule_Explosion",
+      2
+    ],
+    "MS_ABomb_HydroSterile_Grenade": [
+      "MS_ABomb_HydroSterile_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_Blur_Complex_Grenade": [
+      "MS_ABomb_poison_01_Blur_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_Fear_Complex_Grenade": [
+      "MS_ABomb_poison_01_Fear_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_Health_Complex_Grenade": [
+      "MS_ABomb_poison_01_Health_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_Oxygen_Complex_Grenade": [
+      "MS_ABomb_poison_01_Oxygen_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_Parasite_Complex_Grenade": [
+      "MS_ABomb_poison_01_Parasite_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_01_WeaknessToPoison_Complex_Grenade": [
+      "MS_ABomb_poison_01_WeaknessToPoison_Complex_Explosion",
+      2
+    ],
+    "MS_ABomb_poison_02_Calm_Complex_Grenade": [
+      "MS_ABomb_poison_02_Calm_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Corrode_Complex_Grenade": [
+      "MS_ABomb_poison_02_Corrode_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_EnergyResist_Complex_Grenade": [
+      "MS_ABomb_poison_02_EnergyResist_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_HealthFast_Complex_Grenade": [
+      "MS_ABomb_poison_02_HealthFast_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Health_Complex_Grenade": [
+      "MS_ABomb_poison_02_Health_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Paralyze_Complex_Grenade": [
+      "MS_ABomb_poison_02_Paralyze_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Parasite_Complex_Grenade": [
+      "MS_ABomb_poison_02_Parasite_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Reanimate_Complex_Grenade": [
+      "MS_ABomb_poison_02_Reanimate_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Speed_Complex_Grenade": [
+      "MS_ABomb_poison_02_Speed_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_02_Venom_Complex_Grenade": [
+      "MS_ABomb_poison_02_Venom_Complex_Explosion",
+      3
+    ],
+    "MS_ABomb_poison_03_Bleed_Complex_Grenade": [
+      "MS_ABomb_poison_03_Bleed_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_Demi_Complex_Grenade": [
+      "MS_ABomb_poison_03_Demi_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_HealthCold_Complex_Grenade": [
+      "MS_ABomb_poison_03_HealthCold_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_HealthEXTD_Complex_Grenade": [
+      "MS_ABomb_poison_03_HealthEXTD_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_HealthFire_Complex_Grenade": [
+      "MS_ABomb_poison_03_HealthFire_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_HealthShock_Complex_Grenade": [
+      "MS_ABomb_poison_03_HealthShock_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_Health_Complex_Grenade": [
+      "MS_ABomb_poison_03_Health_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_NerveSensitivity_Complex_Grenade": [
+      "MS_ABomb_poison_03_NerveSensitivity_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_Parasite_Complex_Grenade": [
+      "MS_ABomb_poison_03_Parasite_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_Rage_Complex_Grenade": [
+      "MS_ABomb_poison_03_Rage_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_WeaknessToMagic_Complex_Grenade": [
+      "MS_ABomb_poison_03_WeaknessToMagic_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_03_XenoHealth_Complex_Grenade": [
+      "MS_ABomb_poison_03_XenoHealth_Complex_Explosion",
+      4
+    ],
+    "MS_ABomb_poison_04_Control_Complex_Grenade": [
+      "MS_ABomb_poison_04_Control_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_EMHealth_Complex_Grenade": [
+      "MS_ABomb_poison_04_EMHealth_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_HealthEXTD_Complex_Grenade": [
+      "MS_ABomb_poison_04_HealthEXTD_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_HealthFast_Complex_Grenade": [
+      "MS_ABomb_poison_04_HealthFast_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_Health_Complex_Grenade": [
+      "MS_ABomb_poison_04_Health_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_HealthgEXTD_Complex_Grenade": [
+      "MS_ABomb_poison_04_HealthgEXTD_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_ParalyzeScripted_Complex_Grenade": [
+      "MS_ABomb_poison_04_ParalyzeScripted_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_Reanimate_Complex_Grenade": [
+      "MS_ABomb_poison_04_Reanimate_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_Speed_Complex_Grenade": [
+      "MS_ABomb_poison_04_Speed_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_poison_04_Venom_Complex_Grenade": [
+      "MS_ABomb_poison_04_Venom_Complex_Explosion",
+      5
+    ],
+    "MS_ABomb_vanilla_frag_Grenade": [
+      "MS_ABomb_vanilla_frag_Explosion",
+      3
+    ],
+    "MS_ABomb_vanilla_impact_Grenade": [
+      "MS_ABomb_vanilla_impact_Explosion",
+      3
+    ],
+    "MS_ABomb_vanilla_incendiary_Grenade": [
+      "MS_ABomb_vanilla_incendiary_Explosion",
+      1
+    ],
+    "MS_ABomb_vanilla_particle_Grenade": [
+      "MS_ABomb_vanilla_particle_Explosion",
+      3
+    ],
+    "MS_ABomb_vanilla_shrapnel_Grenade": [
+      "MS_ABomb_vanilla_shrapnel_Explosion",
+      3
+    ],
+    "PSN_Grenade_00_Force": [
+      "Grenade_PSN_00_Force",
+      1
+    ],
+    "PSN_Grenade_00_ForceIn": [
+      "Grenade_PSN_00_ForceNeg",
+      2
+    ],
+    "PSN_Grenade_00_LightWhite": [
+      "Grenade_PSN_00_Light_White",
+      1
+    ],
+    "PSN_Grenade_00_SmokeWhite": [
+      "Grenade_PSN_00_Smoke_White",
+      1
+    ],
+    "PSN_Grenade_01_Blur": [
+      "Grenade_PSN_01_Blur",
+      2
+    ],
+    "PSN_Grenade_01_Fear": [
+      "Grenade_PSN_01_Fear",
+      2
+    ],
+    "PSN_Grenade_01_Health": [
+      "Grenade_PSN_01_Health",
+      2
+    ],
+    "PSN_Grenade_01_Oxygen": [
+      "Grenade_PSN_01_Oxygen",
+      2
+    ],
+    "PSN_Grenade_01_Venom": [
+      "Grenade_PSN_01_Venom",
+      2
+    ],
+    "PSN_Grenade_01_WeaknessToPoison": [
+      "Grenade_PSN_01_WeaknessToPoison",
+      2
+    ],
+    "PSN_Grenade_02_Calm": [
+      "Grenade_PSN_02_Calm",
+      3
+    ],
+    "PSN_Grenade_02_Corrode": [
+      "Grenade_PSN_02_Corrode",
+      3
+    ],
+    "PSN_Grenade_02_Health": [
+      "Grenade_PSN_02_Health",
+      3
+    ],
+    "PSN_Grenade_02_HealthFast": [
+      "Grenade_PSN_02_HealthFast",
+      3
+    ],
+    "PSN_Grenade_02_Petrify": [
+      "Grenade_PSN_02_Petrify",
+      3
+    ],
+    "PSN_Grenade_02_Speed": [
+      "Grenade_PSN_02_Speed",
+      3
+    ],
+    "PSN_Grenade_02_Venom": [
+      "Grenade_PSN_02_Venom",
+      3
+    ],
+    "PSN_Grenade_02_WeaknessToEnergy": [
+      "Grenade_PSN_02_WeaknessToEnergy",
+      3
+    ],
+    "PSN_Grenade_03_Bleed": [
+      "Grenade_PSN_03_Bleed",
+      4
+    ],
+    "PSN_Grenade_03_Demi": [
+      "Grenade_PSN_03_Demi",
+      4
+    ],
+    "PSN_Grenade_03_Health": [
+      "Grenade_PSN_03_Health",
+      4
+    ],
+    "PSN_Grenade_03_HealthEXTND": [
+      "Grenade_PSN_03_HealthEXTND",
+      4
+    ],
+    "PSN_Grenade_03_HealthFire": [
+      "Grenade_PSN_03_HealthFire",
+      4
+    ],
+    "PSN_Grenade_03_HealthFrost": [
+      "Grenade_PSN_03_HealthCold",
+      4
+    ],
+    "PSN_Grenade_03_HealthShock": [
+      "Grenade_PSN_03_HealthShock",
+      4
+    ],
+    "PSN_Grenade_03_NerveSensitivity": [
+      "Grenade_PSN_03_NerveSensitivity",
+      4
+    ],
+    "PSN_Grenade_03_Rage": [
+      "Grenade_PSN_03_Rage",
+      4
+    ],
+    "PSN_Grenade_03_WeaknessToMagic": [
+      "Grenade_PSN_03_WeaknessToMagic",
+      4
+    ],
+    "PSN_Grenade_03_XenoHealth": [
+      "Grenade_PSN_03_Xenohealth",
+      4
+    ],
+    "PSN_Grenade_04_Control": [
+      "Grenade_PSN_04_Control",
+      5
+    ],
+    "PSN_Grenade_04_EMHealth": [
+      "Grenade_PSN_04_EMHealth",
+      5
+    ],
+    "PSN_Grenade_04_Health": [
+      "Grenade_PSN_04_Health",
+      5
+    ],
+    "PSN_Grenade_04_HealthDoom": [
+      "Grenade_PSN_04_HealthDoom",
+      5
+    ],
+    "PSN_Grenade_04_HealthEXTND": [
+      "Grenade_PSN_04_HealthEXTND",
+      5
+    ],
+    "PSN_Grenade_04_HealthFast": [
+      "Grenade_PSN_04_HealthFast",
+      5
+    ],
+    "PSN_Grenade_04_Paralyze": [
+      "Grenade_PSN_04_Paralyze",
+      5
+    ],
+    "PSN_Grenade_04_Speed": [
+      "Grenade_PSN_04_Speed",
+      5
+    ],
+    "ParticleGrenade": [
+      "ParticleGrenadeExplosion",
+      4
+    ],
+    "RE_TeenyBomb": [
+      "RE_fragGrenadeExplosion_Spawn_LowYield",
+      2
+    ],
+    "RE_TeenyBomb_Trait": [
+      "RE_fragGrenadeExplosion_Spawn_LowYield",
+      2
+    ],
+    "SFBGS001_VortexGrenade_Random": [
+      "SFBGS001_VortexItemMarkerPlacement_UnstableRandom",
+      5
+    ],
+    "SFBGS001_VortexGrenade_StableAnchor": [
+      "SFBGS001_VortexGrenadeAnchor",
+      4
+    ],
+    "SFBGS001_VortexGrenade_StableExplosion": [
+      "SFBGS001_VortexGrenadeEnergy",
+      4
+    ],
+    "SFBGS001_VortexGrenade_StablePhase": [
+      "SFBGS001_VortexGrenadePhase",
+      4
+    ],
+    "SFBGS001_VortexGrenade_StableSummon": [
+      "SFBGS001_VortexItemMarkerPlacement_StableSummon",
+      5
+    ],
+    "ShrapnelGrenade": [
+      "ShrapnelGrenadeExplosion",
+      3
+    ],
+    "SleepGasMine": [
+      "SleepGasMine_Explosion",
+      1
+    ],
+    "TeslaMine": [
+      "TeslaMine_Explosion",
+      1
+    ],
+    "ToxicGasMine": [
+      "ToxicGasMine_Explosion",
+      2
+    ]
+  }
+}

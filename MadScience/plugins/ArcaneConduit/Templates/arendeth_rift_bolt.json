@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_rift_bolt",
   "name": "Rift Bolt",
-  "description": "Void Needle releases Darkwell on impact. Adapted from WarlockRiftcaller.",
+  "description": "Fire a piercing void needle that leaves a decaying field at the impact point.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,53 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Void Needle"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Darkwell"
+          "key": "craft:new",
+          "preset": "d2:arendeth_rift_bolt",
+          "recipe": [
+            "Rift Bolt",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  38,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Decay",
+                16,
+                8
+              ],
+              "target": "RiftSeed",
+              "behavior": [
+                "Flight",
+                "Pierce"
+              ],
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

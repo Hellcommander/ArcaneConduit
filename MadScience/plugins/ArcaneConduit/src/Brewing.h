@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include "BombCarrier.h"
+namespace RE { class Actor; }
 #include <string>
 
 namespace ARC::Brewing
@@ -20,6 +22,9 @@ namespace ARC::Brewing
 
 	// kPostDataLoad: read the catalog, resolve forms, hook the equip event.
 	void Load();
+    BombCarrier::Choices CarriedBombs(RE::Actor* actor);
+    bool ThrowBomb(RE::Actor* actor, const std::string& id, const std::string& mode);
+    void ClearThrows();
 
 	[[nodiscard]] bool Available();
 

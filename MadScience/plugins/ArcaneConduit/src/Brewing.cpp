@@ -1,4 +1,10 @@
 #include "Brewing.h"
+#include "Muzzle.h"
+#include "WorldRay.h"
+#include "VisualFx.h"
+#include "Targeting.h"
+#include "RE/T/TESObjectWEAP.h"
+#include "RE/B/BGSExplosion.h"
 
 #include "Conduit.h"
 #include "Essence.h"
@@ -1159,7 +1165,7 @@ namespace ARC::Brewing
 				return false;
 			}
 			std::size_t added = 0, replaced = 0;
-			for (const char* key : { "substances", "traits", "rarity" }) {
+			for (const char* key : { "substances", "traits", "rarity", "bombs" }) {
 				const auto it = a_add.find(key);
 				if (it == a_add.end() || !it->is_object()) {
 					continue;
@@ -1250,6 +1256,121 @@ namespace ARC::Brewing
 		}
 	}
 
+    namespace
+    {
+        struct Throw {
+            RE::TESFormID caster, target, bomb, explosion;
+            RE::NiPoint3 start;
+            float age, duration, height, nextPaint;
+        };
+        std::vector<Throw> throws;
+        int Stock(RE::Actor* actor, RE::TESObjectWEAP* bomb)
+        {
+            int n=0;
+            actor->ForEachInventoryItem([&](const RE::BGSInventoryItem& item) {
+                if (item.object==bomb) for (const auto& st:item.stacks)
+                    n+=std::max(0,static_cast<int>(st.count));
+                return RE::BSContainer::ForEachResult::kContinue;
+            });
+            return n;
+        }
+        void TickThrows(float dt)
+        {
+            if (dt<=0.f || throws.empty()) return;
+            std::erase_if(throws,[dt](Throw& shot) {
+                shot.age+=dt;
+                if (shot.age<0) return false;
+                auto* caster=RE::TESForm::LookupByID<RE::Actor>(shot.caster);
+                auto* target=RE::TESForm::LookupByID<RE::Actor>(shot.target);
+                if (!caster) return true;
+                if (target && caster->parentCell && target->parentCell==caster->parentCell &&
+                    !target->IsDead() && (caster->IsHostileToActor(target) || target->IsHostileToActor(caster))) {
+                    const auto end=target->GetPosition()+RE::NiPoint3{0,0,0.95f};
+                    if (shot.age<shot.duration) {
+                        if (shot.age>=shot.nextPaint) {
+                            const auto p=BombCarrier::Path(shot.start,end,shot.age/shot.duration,shot.height);
+                            VisualFx::Overlay(p,{0,0,1},7u,2,0.4f,0.10f);
+                            shot.nextPaint=shot.age+0.055f;
+                        }
+                        return false;
+                    }
+                    if (VmBridge::PlaceExplosion(shot.explosion,target)) return true;
+                }
+                // Lost target or rejected VM dispatch. Return only this paid throw.
+                if (auto* item=RE::TESForm::LookupByID<RE::TESObjectWEAP>(shot.bomb))
+                    Give(caster,item,1);
+                return true;
+            });
+        }
+    }
+
+    void ClearThrows() { throws.clear(); }
+
+    BombCarrier::Choices CarriedBombs(RE::Actor* actor)
+    {
+        BombCarrier::Choices choices;
+        if (!actor) return choices;
+        std::vector<std::pair<RE::TESObjectWEAP*,int>> held;
+        actor->ForEachInventoryItem([&](const RE::BGSInventoryItem& item) {
+            if (auto* weapon=item.object ? item.object->As<RE::TESObjectWEAP>() : nullptr) {
+                int n=0;
+                for (const auto& st:item.stacks) n+=std::max(0,static_cast<int>(st.count));
+                if (n) held.emplace_back(weapon,n);
+            }
+            return RE::BSContainer::ForEachResult::kContinue;
+        });
+        for (const auto& [key,def]:BombCarrier::recipes) {
+            auto* weapon=SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(key);
+            if (!weapon) continue;
+            for (const auto& [item,n]:held) {
+                if (weapon!=item || !SFCF::Forms::ByEditorID<RE::BGSExplosion>(def.explosion)) continue;
+                const RE::TESFullName& full=*weapon;
+                const auto* label=full.GetFullName();
+                choices.emplace_back(key,label && *label ? label : key.c_str(),n,def.tier,Conduit::Rank(actor));
+            }
+        }
+        std::sort(choices.begin(),choices.end());
+        return choices;
+    }
+
+    bool ThrowBomb(RE::Actor* actor,const std::string& id,const std::string& mode)
+    {
+        const int units=BombCarrier::Units(mode);
+        const int tier=BombCarrier::Tier(id);
+        if (!actor || !units || !tier || int(Conduit::Rank(actor))<BombCarrier::Rank(tier,mode) || throws.size()+units>24 || !WorldRay::Ready()) return false;
+        auto* bomb=SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(id);
+        auto* blast=SFCF::Forms::ByEditorID<RE::BGSExplosion>(BombCarrier::recipes.at(id).explosion);
+        auto* target=Targeting::CombatTarget(actor);
+        if (!target) target=Targeting::NearestHostile(actor,45.f);
+        if (!bomb || !blast || !target || target==actor || target->IsDead() ||
+            !actor->parentCell || target->parentCell!=actor->parentCell ||
+            !(actor->IsHostileToActor(target) || target->IsHostileToActor(actor))) return false;
+        const int before=Stock(actor,bomb);
+        if (before<units) return false;
+        const auto start=Muzzle::From(actor,actor->GetPosition()+RE::NiPoint3{0,0,1.4f});
+        const auto end=target->GetPosition()+RE::NiPoint3{0,0,0.95f};
+        const float distance=start.GetDistance(end);
+        if (!(distance>=2.f && distance<=45.f)) return false;
+        const float height=BombCarrier::Height(mode,distance);
+        auto prev=start;
+        for (int i=1;i<=12;i++) {
+            const auto p=BombCarrier::Path(start,end,i/12.f,height);
+            auto hit=WorldRay::CastFor(actor,prev,p);
+            if (hit.hit && hit.point.GetDistance(end)>0.85f) return false;
+            prev=p;
+        }
+        Remove(actor,bomb,units);
+        const auto spent=before-Stock(actor,bomb);
+        if (spent!=units) {
+            if (spent>0) Give(actor,bomb,spent);
+            return false;
+        }
+        for (int i=0;i<units;i++) throws.push_back({actor->GetFormID(),target->GetFormID(),
+            bomb->GetFormID(),blast->GetFormID(),start,-0.18f*i,
+            std::max(0.14f,distance/(height>0?15.f:28.f)),height,0.f});
+        return true;
+    }
+
 	void Load()
 	{
 		if (g_loaded) {
@@ -1275,6 +1396,15 @@ namespace ARC::Brewing
 		}
 		g_laoa = Magitech::PluginLoaded("poisons.esm");
 		MergeDropIns(doc);
+        if (auto map=doc.find("bombs"); map!=doc.end() && map->is_object()) {
+            for (const auto& [id,value] : map->items()) {
+                if (!value.is_array() || value.size()!=2 || !value[0].is_string() ||
+                    !value[1].is_number_integer() || !BombCarrier::Key(id)) continue;
+                auto name=value[0].get<std::string>();
+                if (BombCarrier::Key(name) && value[1]>=1 && value[1]<=5)
+                    BombCarrier::recipes[id]={name,value[1].get<int>()};
+            }
+        }
 
 		const auto& slots = doc["slots"];
 		g_null = SFCF::Forms::ByEditorID<RE::EffectSetting>(slots.value("null", std::string{}));
@@ -1503,6 +1633,7 @@ namespace ARC::Brewing
 
 	void Update(float a_seconds)
 	{
+        TickThrows(a_seconds);
 		if (!g_loaded || a_seconds <= 0.0f) {
 			return;
 		}

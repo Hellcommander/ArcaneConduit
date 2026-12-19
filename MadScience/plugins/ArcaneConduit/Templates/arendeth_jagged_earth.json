@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_jagged_earth",
   "name": "Jagged Earth",
-  "description": "Ferro-Shard Bolt releases Stone Spikes on impact. Adapted from DruidEarthMagic.",
+  "description": "Drive a stone spike into the target and scatter four more spikes on impact.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,51 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Ferro-Shard Bolt"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Stone Spikes"
+          "key": "craft:new",
+          "preset": "d2:arendeth_jagged_earth",
+          "recipe": [
+            "Jagged Earth",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  22,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  45,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_em_spike",
+                45,
+                35,
+                5,
+                "Arc_Expl_Imported_d2_fx_em_spike",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_em_spike",
+                4,
+                14
+              ]
+            }
+          ]
         }
       ]
     }

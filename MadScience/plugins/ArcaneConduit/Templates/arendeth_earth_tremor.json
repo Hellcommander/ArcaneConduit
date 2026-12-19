@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_earth_tremor",
   "name": "Earth Tremor",
-  "description": "Mass Driver Pellet releases Quakefield on impact. Adapted from DruidEarthMagic.",
+  "description": "Send out a slowing pulse that lasts five seconds on affected enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,40 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Mass Driver Pellet"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Quakefield"
+          "key": "craft:new",
+          "preset": "d2:arendeth_earth_tremor",
+          "recipe": [
+            "Earth Tremor",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  17,
+                  5
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "shape": "Pulse",
+              "tune": [
+                "p",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

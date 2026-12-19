@@ -223,7 +223,7 @@ const run = new Function("rows","assert", `
     }
     console.log("Independent air and gravity, duration limits, duplicate guards and removal passed");
   }
-  assert.deepEqual(Object.keys(fieldCosts).sort(),["MagneticTwister","MiniTwister","ShadowVortex","SteelRain","Storm"]);
+  assert.deepEqual(Object.keys(fieldCosts).sort(),["EventHorizon","MagneticTwister","MiniTwister","RiftCollapse","RiftSeed","ShadowVortex","SpatialCompression","SteelRain","Storm","TemporalFracture"]);
   custom=make(records.get(positive[0]));
   custom.when=[5,10,2,25,0];
   const original=customRecipe();

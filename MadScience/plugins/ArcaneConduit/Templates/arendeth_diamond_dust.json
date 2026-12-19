@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_diamond_dust",
   "name": "Diamond Dust",
-  "description": "Rimeshard releases Cryobloom on impact. Adapted from DruidWeatherMagic.",
+  "description": "Release three slow, seeking frost shots that chill their targets.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,43 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Rimeshard"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Cryobloom"
+          "key": "craft:new",
+          "preset": "d2:arendeth_diamond_dust",
+          "recipe": [
+            "Diamond Dust",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  12,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  25,
+                  2
+                ]
+              ],
+              "mod": [
+                3,
+                0,
+                65,
+                55,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "behavior": [
+                "Flight",
+                "Homing"
+              ]
+            }
+          ]
         }
       ]
     }

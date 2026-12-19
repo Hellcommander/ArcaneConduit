@@ -283,10 +283,14 @@ def build(stage: bool) -> int:
                             "null": "Arc_MGEF_Brew_Null",
                             "arcane_mgef": {tid: f"Arc_MGEF_Brew_{tid}" for tid in arcane}}
     CATALOG_OUT.parent.mkdir(parents=True, exist_ok=True)
+    bomb_index = CATALOG.parent / "Brewing" / "BombIndex.json"
+    bomb_out = CATALOG_OUT.parent / "Brewing" / bomb_index.name
+    bomb_out.parent.mkdir(parents=True, exist_ok=True)
+    bomb_out.write_bytes(bomb_index.read_bytes())
     CATALOG_OUT.write_text(json.dumps(out_catalog, indent=1), encoding="utf-8")
     print(f"staged {OUT} ({OUT.stat().st_size:,} bytes) and {CATALOG_OUT}")
     print(f"install: python tools/install_build.py --only {PLUGIN} "
-          f"--only SFSE/Plugins/ArcaneConduit/Brewing.json --apply --enable")
+          f"--only SFSE/Plugins/ArcaneConduit/Brewing.json --only SFSE/Plugins/ArcaneConduit/Brewing/BombIndex.json --apply --enable")
     return 0 if not problems else 2
 
 

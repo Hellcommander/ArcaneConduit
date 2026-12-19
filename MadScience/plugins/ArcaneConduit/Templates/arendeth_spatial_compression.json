@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_spatial_compression",
   "name": "Spatial Compression",
-  "description": "Mass Driver Pellet opens a four-second gravity well on impact. It shrinks to half its radius, pulling enemies inward and crushing tightly packed groups.",
+  "description": "Fire a piercing pellet that forms a shrinking well. Crowded enemies take more crushing damage.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,53 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Mass Driver Pellet"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Gravity Well"
+          "key": "craft:new",
+          "preset": "d2:arendeth_spatial_compression",
+          "recipe": [
+            "Spatial Compression",
+            [],
+            {
+              "school": "Gravitics",
+              "material": "iron",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  44,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Slow",
+                20,
+                4
+              ],
+              "target": "SpatialCompression",
+              "behavior": [
+                "Flight",
+                "Pierce"
+              ],
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

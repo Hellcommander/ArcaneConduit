@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_gale_burst",
   "name": "Gale Burst",
-  "description": "Shearwind releases Gustbloom on impact. Adapted from SorceressSecondPages.",
+  "description": "Release a pulse of compressed air that strikes enemies around you.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,40 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Shearwind"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Gustbloom"
+          "key": "craft:new",
+          "preset": "d2:arendeth_gale_burst",
+          "recipe": [
+            "Gale Burst",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  24,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "shape": "Pulse",
+              "tune": [
+                "p",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

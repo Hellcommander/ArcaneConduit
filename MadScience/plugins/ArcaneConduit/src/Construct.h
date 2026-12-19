@@ -185,5 +185,5 @@ namespace ARC::Construct
 
 	// Loadout swap: every live construct dumps its leftover and despawns.
 	// Silent Clear() paths (save load) must not call this.
-	void CollapseWorld(RE::Actor* a_caster);
+	void CollapseWorld(RE::Actor* a_caster, bool keepOwnedPair = false);
 }

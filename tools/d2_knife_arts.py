@@ -1,8 +1,7 @@
 """Compile AssassinKnifeArts components into SpellDB and portable Spell Grid templates."""
-from copy import deepcopy
+from d2_components import compile_templates
 from pathlib import Path
 import json
-import re
 
 AC = Path(__file__).resolve().parents[1]
 MOD = "AssassinKnifeArts"
@@ -12,49 +11,7 @@ def knife_templates(parts=None):
     source = AC / "spells"
     if parts is None:
         parts = json.loads((source / "d2_knife_arts.json").read_bytes())
-    if parts["version"] != 1:
-        raise ValueError("Unsupported Knife Arts component version")
-    effects = json.loads((source / "catalog.json").read_bytes())["archetypes"]
-    donors = json.loads((source / "components.json").read_bytes())
-
-    def payload(key):
-        rows = []
-        for kind, magnitude, area, seconds in parts["payloads"][key]:
-            if area or kind not in effects:
-                raise ValueError(f"Invalid Knife Arts effect {kind} in {key}")
-            rows.append([effects[kind]["edid"], magnitude, seconds])
-        if not rows:
-            raise ValueError(f"Empty payload {key}")
-        return rows
-
-    result = {}
-    for uid, row in parts["presets"].items():
-        if not re.fullmatch("arendeth_[a-z0-9_]+", uid):
-            raise ValueError(uid)
-        spec = dict(school=row["school"], material=row["material"], delivery="touch",
-                    effects=payload(row["payload"]), mod=[1,0,0,100,100],
-                    when=None, payload=None, target="actor")
-        pattern = deepcopy(parts["patterns"][row["pattern"]])
-        if {"effects","school","material","payload"} & pattern.keys():
-            raise ValueError(f"Delivery overrides payload or identity in {uid}")
-        spec.update(pattern)
-        if "followPayload" in row:
-            follow = payload(row["followPayload"])
-            spec["payload"] = follow[0] if len(follow) == 1 else follow
-        if bool(spec["when"]) != bool(spec["payload"]):
-            raise ValueError(f"Incomplete trigger in {uid}")
-        if "record" in spec:
-            for i, table in [(0,"projectiles"), (4,"explosions"), (7,"projectiles")]:
-                key = spec["record"][i]
-                if key and key not in donors[table]:
-                    raise ValueError(f"Unknown {table} donor {key} in {uid}")
-        cell = dict(x=2, y=0, type=1, key="craft:new", preset="d2:"+uid,
-                    recipe=[row["name"], [], spec])
-        result[uid] = dict(schema="arcane-conduit-template", version=1, id=uid,
-            name=row["name"], description=row["description"], author="Arendeth",
-            tags=["Arendeth", MOD], width=5, height=5, activeBank=0,
-            banks=[dict(index=0, cells=[cell])])
-    return result
+    return compile_templates(parts, MOD)
 
 
 def dynamic_presets():

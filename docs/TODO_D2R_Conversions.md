@@ -28,7 +28,56 @@ Use the current SpellDB format and spell component system for every conversion. 
 | 2 | [Knife Arts](#knife-arts-test-plan) | Test the nine installed component presets, 20 voxel patterns, Steel Rain and Razor Wake in game. |
 | 3 | [Thornblight](TODO_Thornblight.md) and SkillModifiers | Verify the two original rigs, form locks, modifier exclusions and shared casts. |
 | 4 | [Venom Calling](#venom-calling) | Implement finite sentries before mobile companions. Reuse the poison payload and test ownership. |
-| 5 | Other older templates | Migrate Earth Magic (3), Weather Magic (4), Riftcaller (6), Gale Burst and Cluster Flask. Preserve IDs and paired-rift behavior. |
+| 5 | [Earth, weather, wind and alchemy](#earth-weather-wind-and-alchemy) | Test the nine installed presets in game. |
+| 6 | [Riftcaller](#riftcaller-components) | Correct delivery and verify all six original mechanics, concurrent casts and old saves. |
+
+### Riftcaller components
+
+Use `D:\games\Steam\steamapps\common\Diablo II Resurrected\D2RMM Custom 2.0.2\mods\WarlockRiftcaller` (mod.json 0.5.2). Follow the skill rows, constants and modifier definitions in `mod.js` where older design notes differ. Use `hd/global`, `hd/vfx` and `effect_recipes` for visuals. Source distances below are D2 subtiles. Timings use 25 frames per second.
+
+
+- [x] On December 19, converted the six existing template IDs to editable component recipes in `spells/d2_riftcaller.json`. SpellDB, the portable templates and Grid imports agree for all 33 D2R recipes. The former named chains remain supported by the runtime for older saves.
+- [x] Built MadScience.dll (SHA-256 prefix `31aa35a6f5bb9970`) and staged the matching files under `Build/D2Rifts/Data`. Installed December 19. All 46 files matched on recheck. Backup in `Backup/install-20261219-064808`. The shared DLL includes concurrent workspace edits.
+- [x] Tested six renamed recipes and checked 6,672 Grid recipes through native decode and restoration with reversed form order. The separate native math tests covered ownership, crossing, accretion, pressure and age scaling. Run `python tools/test_d2_rifts.py ../Build/D2Rifts/Data` from ArcaneConduit to check staged parity.
+- [x] Fresh QASmoke run d2_riftcaller_20261219-071036 passed all 21 steps. All six templates applied and compiled. The test did not cast spells or load saves.
+- [x] Combat diagnostic d2_riftcaller_combat_20261219-072026 ran all six presets in fresh QASmoke at rank 5. 205 passed, 2 failed, 0 skipped. Both failed checks queried standard portals for dimensional rifts. The Collapse target had negative health before the recast. Neither linkage nor detonation was verified.
+- [x] Added a native DirectX 12 pass in FluidProbe/src/ParticleSim.cpp and RiftLens.h. RiftVisuals.h hands the renderer world-space positions, directions, radii and ages. The shader samples a local copy of scene colour, checks depth and projects onto the opening's plane. Intake and outlet have opposite flows. Their colours and forms reference the HD singularity, white ring, horizon, gate and lens layers.
+- [x] Built and installed MadScience.dll with SHA-256 prefix F28DD93EC911B424. The original DLL is in Backup/install-20261219-073924. Build B7662DD6BA5FB343 is in Backup/install-20261219-074801. That earlier renderer run (074324) showed a floor-clipped tear and overlapping gates. Event Horizon and Spatial Compression missed their GPU submission checks.
+- [x] Fresh combat run d2_riftcaller_combat_20261219-080350 with MadScience 56D66C5D7E55E471 passed 231 checks with no skips or abort. Pair preceded Collapse and the owned pair was consumed. The captures show a vortex for both casts. Spatial Compression remains hard to see in the overexposed room. Visual review stays open.
+- [x] RiftTransformTest.cpp passed 35 plane-crossing checks and 49 round trips for horizontal, vertical, inclined and degenerate axes. The harness checks the rotation before gameplay drag and time scaling.
+- [ ] Require separate evidence for gameplay, renderer submissions and visible motion. Inspect screenshots before and during casts. Reject effects obscured by materials, the floor, exposure or the second gate. Test from above and below, at an incline and through foreground cover.
+- [ ] Test same-cell player crossing in a dedicated world with bTransfersCaster enabled. The default remains off. Verify clearance, facing and momentum on exit. Investigate a second scene camera and cross-cell streaming before claiming see-through exits. The current lens samples the local scene only.
+- [ ] Replace the five Flight/Pierce recipes and update tools/test_d2_rifts.py, which currently requires that delivery. Rerun paired combat after replacing the stored deliveries.
+- [ ] Test in game with both new and previously saved grids. Verify cost, cooldown, sounds, actor ownership and cleanup. Compare the remaining source skills and modifiers independently of this six-template migration.
+
+| Preset | Required delivery | Gameplay check |
+| --- | --- | --- |
+| Rift Bolt | Tear behind the target | Place the tear 3 subtiles beyond the target for 2 s. The bolt comes back toward the caster. Knock the enemy 2 subtiles toward the caster or the active intake. Check crossing damage separately. |
+| Event Horizon | Passive on wells | Slow enemies within 6 subtiles of the intake, active mine or vortex by proximity, up to 15% + 2% per level capped at 60%. Within 4 subtiles of the outlet give the caster +20% run and +15% cast speed. Verify removal on exit. |
+| Spatial Compression | Ground area independent of a pair | Shrink radius from 6 to 3 over 4 s. Pull inward and crush every 0.4 s. Check +10% per enemy, rising pressure and double damage to immovable targets. |
+| Reality Fracture | Redirect existing hostile missiles | Aim through the ground point chosen at cast. Each missile turns once and keeps its course. Base window and cooldown are 1 s. Test Slow Fracture at 2 s. Only Fixed Fracture uses the 38-frame warning, 5 s displacement zone, missile return, final snap and 30 s cooldown. |
+| Dimensional Collapse | Detonate existing owned constructs together | With no constructs, verify no new pair opens. Test pair damage from 50% to 100% with age, waiting mines at 60%, vortex and tears. Check cleanup and ownership. Require live targets before measuring damage. |
+| Rift Pair | Two independently aimed placements | Place a dormant intake, then an outlet at the second aim point within 3 s. Check timeout, pull, ejection and missile transit. Measure DimRift::Count separately from Portal::Count. |
+
+### Earth, weather, wind and alchemy
+
+- [x] On December 19, staged nine conversions in `Build/D2Elements/Data`. All 27 dynamic D2R presets share a pack with the original 936 forms. Existing template IDs are unchanged. These nine were subsequently installed with Riftcaller.
+- [x] Ran pack and JSON parity, portable template comparisons, invalid component checks and native recipe decoding. Verified a custom Cryonics pulse and Lightning Rod's storm follow-up offline.
+- [ ] Verify in-game casting, essence costs, reload and effect ownership. Values are provisional Conduit tuning. Check progression, cross-skill bonuses and the source mechanics below.
+
+| Skill | Staged delivery | Remaining source behavior |
+| --- | --- | --- |
+| Crystal Shards | Aimed crystal with four fragments | Eight radial piercing crystals, half-damage growths for 2 s |
+| Earth Tremor | Pulse with 17% slow for 5 s | Check attack speed, movement, rank scaling, 50% cap and curse stacking |
+| Jagged Earth | Spike impact with four fragments and slow | Eight arms at cursor, 4.2 s plus rank scaling, 0.6 s ticks |
+| Black Ice | Sleet impact with four ice slabs | Eight moving slicks, 2 s duration and nearby Rime |
+| Diamond Dust | Three slow homing frost shots | Up to seven clouds, 0.32 s needle interval for 3 s and double hits on Rimed enemies |
+| Lightning Rod | Aimed rod triggers Storm | Nearest target every 0.48 s for 6 s, triple bolts against Soaked targets |
+| Sheet Lightning | Wide electrical storm | Select visible Soaked targets, consume stacks and stagger one to five strikes |
+| Gale Burst | Physical pulse | Compare radial hits and wind visuals against the HD source |
+| Cluster Flask | Lobbed carboy with four bomblets | Full-circle spread, 38% damage per bomblet and ingredient rules |
+
+Edit `spells/d2_elements.json`, regenerate with `python tools/d2_components.py`, rebuild SpellDB and run `python tools/test_d2_elements.py <SpellDB-folder>`. The optional second argument writes decoder inputs outside the deployment folder.
 
 ### Checklist for each batch
 
@@ -113,6 +162,8 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ## Assassin
 
+- [x] Installed and hash-verified the standalone Brewing stack delivery and 164 indexed game and mod payloads (DLL 06BC1522BF39E04F, backup install-20261219-081701). Native decoder, rank and price checks passed. See docs/BREWING.md.
+- [ ] Check direct, high arc and salvo in combat at ranks I, III and V. Check exact stock and essence deltas, understock, obstruction, target loss, crafted poison effects and scripted vortex effects. Verify ongoing flight and reload behavior.
 - [ ] **AssassinAlchemyTools** (0.6.0) | Extend Cluster Flask with reusable flask payloads. Check detonation order and ingredient use. Compare with `d2rloader/alchemy`. Existing templates | Cluster Flask.  
   10 briefs | 10 native models | 10 sounds
 - [ ] **AssassinAstralMagic** (0.5.1) | Map astral targeting and delayed hits. Test losing the target between cast and impact. Compare with `d2rloader/astral`.  
@@ -231,4 +282,4 @@ DualThrow is outside this list. BestOf, BestOfEarly, FastLeveling and SkillLimit
 
 - [x] Audited source and live SpellDB catalogs on 2026-12-18. Before the HD rebuild, both listed `d2_body_rv_giant_raven` and `d2_body_qr_quill_bear`. The historical inventory has 601 entries, including these two bodies and 27 active Poison Disaster assets. The new selection has 599 eligible models.
 - [x] Removed only the two excluded bodies from the source registry and staged projectile and explosion lists. Verified the remaining entries were unchanged. The matching SpellDB build in Build/D2HD/SpellDB passed its pack round trip.
-- [ ] Deploy the rebuilt registry and catalog together. Verify that older saved recipes using either excluded body remain recoverable and do not silently redirect to another model.
+- [ ] Verify that older saved recipes using either excluded body remain recoverable and do not silently redirect to another model.

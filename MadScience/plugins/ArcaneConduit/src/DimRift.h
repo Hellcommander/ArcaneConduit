@@ -51,7 +51,7 @@ namespace ARC::DimRift
 		float         a_seconds);
 
 	[[nodiscard]] bool PrimaryPos(RE::NiPoint3& a_out);
-	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike);
+	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike, RE::SpellItem* component = nullptr);
 	bool IntakeContact(RE::Actor* caster, const RE::NiPoint3& from, const RE::NiPoint3& to, RE::NiPoint3& contact);
 	[[nodiscard]] bool LastImpact(RE::NiPoint3& a_out);
 
@@ -64,6 +64,7 @@ namespace ARC::DimRift
 
 	[[nodiscard]] float ConsumeTravel();
 
-	void Collapse();
+	void Collapse(RE::Actor* keepOwner = nullptr);
+    bool DetonateOwned(RE::Actor* caster);
 	void Clear();
 }

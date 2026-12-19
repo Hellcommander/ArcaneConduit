@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_sheet_lightning",
   "name": "Sheet Lightning",
-  "description": "Stormfork releases Stormweb on impact. Adapted from DruidWeatherMagic.",
+  "description": "Sweep a wide area with a short electrical storm.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,40 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Stormfork"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Stormweb"
+          "key": "craft:new",
+          "preset": "d2:arendeth_sheet_lightning",
+          "recipe": [
+            "Sheet Lightning",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  28,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "Storm",
+              "tune": [
+                "v",
+                140,
+                70
+              ]
+            }
+          ]
         }
       ]
     }

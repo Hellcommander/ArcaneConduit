@@ -467,7 +467,8 @@ def build_db(legacy_ini: Path) -> dict:
     from d2_disasters import dynamic_presets as disaster_presets
     from d2_knife_arts import dynamic_presets as knife_presets
     packed = {}
-    for collect in (disaster_presets, knife_presets):
+    from d2_components import dynamic_presets as element_presets, rift_presets
+    for collect in (disaster_presets, knife_presets, element_presets, rift_presets):
         batch = collect()
         duplicate = packed.keys() & batch.keys()
         if duplicate:

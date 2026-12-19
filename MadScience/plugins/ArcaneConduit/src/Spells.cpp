@@ -7,6 +7,7 @@
 #include "Muzzle.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
+#include "Brewing.h"
 #include "CraftPayload.h"
 #include "FusionLook.h"
 #include "TriggerPower.h"
@@ -341,6 +342,17 @@ namespace ARC::Spells
                 if (!Grid::CraftPayload::Valid(original)) {
                     Refused("Invalid crafted payload mapping");
                     return false;
+                }
+                for (const auto& slot : original.crafted) {
+                    if (slot.delivery != "bomb") continue;
+                    if (a_branch || slot.slot || original.spells.size()!=1 || !original.children.empty() ||
+                        original.projectiles!=1 || original.crafted.size()!=1) return false;
+                    const auto plan=SpellCraft::Decode(slot.recipe,slot.index);
+                    if (!plan || !Brewing::ThrowBomb(player,plan->bomb,plan->throwMode)) {
+                        Refused("Bomb throw requires a clear path, hostile target and enough of the selected bomb");
+                        return false;
+                    }
+                    return true;
                 }
                 custom = original;
                 for (const auto& recipe : original.crafted) {
@@ -1307,7 +1319,13 @@ namespace ARC::Spells
 						Targeting::IsWellSpell(primary);
 					RE::NiPoint3 strike{};
 					const auto& root = a_spell.branches.front().label;
-					if (directImpact && RiftDetonation::Recipe(root, "OnImpact", branch.label)) {
+					const auto component = SpellForms::TraitsFor(primary).tuning.variant;
+                    if (branch.customTrigger.kind == TriggerKind::kImpact &&
+                        (component == "SpatialCompression" || component == "RiftCollapse" ||
+                         component == "RiftSeed" || component == "EventHorizon")) {
+                        primaryOK = Triggers::LastHit(strike) &&
+                            Field::AtPoint(player, primary, strike, branch.projectiles, &payloads);
+                    } else if (directImpact && RiftDetonation::Recipe(root, "OnImpact", branch.label)) {
 						primaryOK = Triggers::LastHit(strike) && DimRift::DetonateOrOpen(player, strike);
 					} else if (directImpact && root == "Mass Driver Pellet" &&
 					           branch.label == "Gravity Well" && Triggers::LastHit(strike)) {
@@ -1355,7 +1373,12 @@ namespace ARC::Spells
 						hint,
 						origin);
 				} else if (Targeting::IsPortalSpell(primary)) {
-					primaryOK = Portal::Fire(player, primary, branch.projectiles, &payloads);
+					RE::NiPoint3 hit{};
+                    const bool fracture = branch.customTrigger.kind == TriggerKind::kImpact &&
+                        SpellForms::TuningFor(primary, 'P').variant == "TemporalFracture";
+                    primaryOK = (!fracture || Triggers::LastHit(hit)) &&
+                        Portal::Fire(player, primary, branch.projectiles, &payloads, fracture ? &hit : nullptr);
+                    if (primaryOK && fracture) Audio::Play("d2_rfc_eject", hit, false);
 				} else if (Targeting::IsFlailSpell(primary)) {
 					primaryOK = Flail::Fire(player, primary, branch.projectiles, &payloads);
 				} else if (Targeting::IsBloomSpell(primary)) {
@@ -1380,12 +1403,20 @@ namespace ARC::Spells
 					if (a_queueTriggers && a_branch == 0 && a_spell.branches.size() == 2) {
 						const auto& follow = a_spell.branches[1];
 						const auto& defs = Config::Get().Triggers();
-						bindPellet = branch.crafted.empty() && follow.crafted.empty() &&
+						bindPellet = SpellForms::TraitsFor(primary).bindRiftPellet ||
+                            (branch.crafted.empty() && follow.crafted.empty() &&
 						    follow.triggerIndex >= 0 && static_cast<std::size_t>(follow.triggerIndex) < defs.size() &&
-						    RiftDetonation::Recipe(branch.label, defs[follow.triggerIndex].displayName, follow.label);
+						    RiftDetonation::Recipe(branch.label, defs[follow.triggerIndex].displayName, follow.label));
 					}
-					primaryOK = Flight::Fire(player, primary, branch.projectiles, &payloads,
-					    bindPellet ? &pellet : nullptr);
+					if (bindPellet && SpellForms::TraitsFor(primary).bindRiftPellet) {
+                        // Resolve this component on cast. There is no carrier shot
+                        // and no deferred impact child to apply the effect twice.
+                        primaryOK = DimRift::DetonateOwned(player);
+                        a_queueTriggers = false;
+                    } else {
+                        primaryOK = Flight::Fire(player, primary, branch.projectiles, &payloads,
+                            bindPellet ? &pellet : nullptr);
+                    }
 				} else if (Targeting::IsConductorStreamSpell(primary)) {
 					primaryOK = ConductorStream::Fire(
 						player, primary, branch.projectiles, &payloads);

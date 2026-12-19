@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_cluster_flask",
   "name": "Cluster Flask",
-  "description": "Acid Grenade releases Cluster Seed on impact. Adapted from AssassinAlchemyTools.",
+  "description": "Lob a heavy flask that breaks into four iron bomblets on impact.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,13 +20,46 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Acid Grenade"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "Cluster Seed"
+          "key": "craft:new",
+          "preset": "d2:arendeth_cluster_flask",
+          "recipe": [
+            "Cluster Flask",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  24,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_aat_carboy",
+                24,
+                32,
+                85,
+                "Arc_Expl_Imported_d2_fx_aat_bomb",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_aat_bomblet",
+                3,
+                10
+              ]
+            }
+          ]
         }
       ]
     }

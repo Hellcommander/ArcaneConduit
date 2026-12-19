@@ -1,3 +1,6 @@
+#include "RiftVisuals.h"
+#include "RiftTransform.h"
+#include "WorldRay.h"
 #include "DimRift.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
@@ -65,6 +68,8 @@ namespace ARC::DimRift
 			float lifetime{};
 			float age{};
 			bool outlet{};
+            bool tracked{};
+            RE::NiPoint3 previousChest{};
 			RiftAccretion accretion{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
@@ -115,6 +120,11 @@ namespace ARC::DimRift
 		};
 
 		std::vector<Mouth> g_mouths;
+        struct Implosion {
+            RE::NiPoint3 center, axis;
+            float radius, age;
+        };
+        std::vector<Implosion> g_implosions;
 		std::vector<Shard> g_shards;
 		float              g_tickTravel{ 0.0f };
 		RE::NiPoint3       g_lastImpact{};
@@ -398,9 +408,19 @@ namespace ARC::DimRift
 			if (a_from.bandwidthLeft < a_mass) {
 				return false;
 			}
-			auto exit = a_to.pos + (a_to.axis * (a_to.depth * 0.55f + 40.0f));
+			auto exit = a_to.pos + (a_to.axis * (a_to.depth * 0.55f + FromLegacyUnits(40.0f)));
+            if (a_victim->IsPlayerRef()) {
+                const RiftTransform::Basis from(a_from.axis), to(a_to.axis);
+                const RE::NiPoint3 chest{0,0,1};
+                exit += from.offset(a_victim->GetPosition() + chest - a_from.pos, to);
+                if (!WorldRay::Ready() || WorldRay::CastFor(a_victim, a_to.pos, exit).hit) return false;
+                const auto floor = WorldRay::CastFor(a_victim, exit, exit - chest*2.5f);
+                if (!floor.hit || floor.normal.z < 0.65f ||
+                    WorldRay::CastFor(a_victim, floor.point+chest*0.1f, floor.point+chest*2.f).hit) return false;
+                exit = floor.point + chest*0.04f;
+            }
 			a_victim->SetPosition(exit, true);
-			(void)Motion::Push(a_victim, a_to.axis * (cfg.DimRiftEjectSpeed() * a_from.timeScale));
+			(void)Motion::Push(a_victim, a_to.axis * (FromLegacyUnits(cfg.DimRiftEjectSpeed()) * a_from.timeScale));
 			a_from.bandwidthLeft -= a_mass;
 			MakeImmune(a_from, a_victim->GetFormID(), cfg.DimRiftHitCooldown() * 2.0f);
 			MakeImmune(a_to, a_victim->GetFormID(), cfg.DimRiftHitCooldown() * 2.0f);
@@ -417,8 +437,10 @@ namespace ARC::DimRift
 			if (a_from.bandwidthLeft < a_mass) {
 				return false;
 			}
-			a_pos = a_to.pos + (a_to.axis * (a_to.depth * 0.55f + 24.0f));
-			a_dir = a_to.axis;
+			const RiftTransform::Basis from(a_from.axis), to(a_to.axis);
+            const auto lateral = from.offset(a_pos - a_from.pos, to);
+            a_pos = a_to.pos + lateral + to.normal * (a_to.depth * 0.55f + FromLegacyUnits(24.0f));
+            a_dir = from.rotate(a_dir, to);
 			if (a_dir.Unitize() <= 0.0f) {
 				a_dir = { 0.0f, 0.0f, 1.0f };
 			}
@@ -426,7 +448,7 @@ namespace ARC::DimRift
 			Remember(a_pos);
 			if (a_from.intake) a_from.accretion.Cross(false);
 			Audio::Play(a_from.intake ? "d2_rfc_link" : "rift_transfer", a_pos, false);
-			g_tickTravel += 80.0f;
+			g_tickTravel += a_from.pos.GetDistance(a_to.pos);
 			(void)cfg;
 			return true;
 		}
@@ -513,6 +535,19 @@ namespace ARC::DimRift
 			auto* partner = (a_m.mode == Mode::kLinked) ? PairOf(a_m) : nullptr;
 			if (a_m.intake && partner) {
 				a_m.accretion.Tick(a_seconds);
+                if (cfg.DimRiftTransfersCaster() && caster->IsPlayerRef() && !caster->IsDead()) {
+                    const auto chest = caster->GetPosition() + RE::NiPoint3{0,0,1} - a_m.pos;
+                    const RiftTransform::Basis frame(a_m.axis);
+                    if (a_m.tracked && partner->remaining > 0.f && a_m.remaining > 0.f &&
+                        !IsImmune(a_m, a_m.caster) && chest.GetDistance(a_m.previousChest) < 3.f &&
+                        frame.crosses(a_m.previousChest,chest,a_m.radius*0.44f*0.53f)) {
+                        (void)TransferActor(a_m,*partner,caster,std::min(80.f,cfg.DimRiftBandwidth()));
+                    }
+                    a_m.previousChest = chest;
+                    a_m.tracked = true;
+                } else {
+                    a_m.tracked = false;
+                }
 				if (a_m.remaining <= 0.0f && partner->remaining > 0.0f) {
 					const float extra = a_m.accretion.Extend();
 					a_m.remaining += extra;
@@ -520,7 +555,11 @@ namespace ARC::DimRift
 				}
 			}
 			Audio::Move(a_m.loopSound, a_m.pos);
-			Paint(a_m, a_seconds);
+			if (a_m.intake || a_m.outlet) {
+                RiftVisuals::Add(a_m.intake ? RiftVisuals::Kind::Intake : RiftVisuals::Kind::Outlet,
+                    a_m.pos, a_m.radius * 0.44f, a_m.age, a_m.remaining, a_m.axis);
+            }
+            Paint(a_m, a_seconds);
 
 			if (a_m.chainLatch && !a_m.seededChains) {
 				a_m.seededChains = true;
@@ -555,7 +594,7 @@ namespace ARC::DimRift
 			const auto nearby = Targeting::ActorsNearPoint(
 				caster,
 				a_m.pos,
-				reach + 40.0f,
+				reach + FromLegacyUnits(40.0f),
 				cfg.DimRiftHurtsCaster() ? nullptr : caster);
 
 			for (auto* actor : nearby) {
@@ -580,9 +619,9 @@ namespace ARC::DimRift
 				RE::NiPoint3 pull = a_m.pos - actor->GetPosition();
 				if (gScale < 0.0f) {
 					pull = pull * -1.0f;
-					pull.z += 40.0f;
+					pull.z += FromLegacyUnits(40.0f);
 				} else {
-					pull.z -= 20.0f * (gScale - 1.0f);
+					pull.z -= FromLegacyUnits(20.0f) * (gScale - 1.0f);
 				}
 				if (pull.Unitize() > 0.0f) {
 					float pullMul = a_m.pullMul;
@@ -705,7 +744,7 @@ namespace ARC::DimRift
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += 80.0f;
+				aim.z += FromLegacyUnits(80.0f);
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -739,9 +778,12 @@ namespace ARC::DimRift
 		}
 
 		const std::uint32_t room = static_cast<std::uint32_t>(cfg.DimRiftMaxLive() - g_mouths.size());
-		const std::uint32_t want = std::min(std::max(1u, a_projectiles), room);
+		const auto component = SpellForms::TuningFor(a_spell, 'Z').variant;
+        const bool pairedComponent = component == "RiftPair" || component == "RiftCollapse";
+        if (pairedComponent) a_hint = {};  // Recipe names cannot activate extra modifiers.
+        const std::uint32_t want = std::min(pairedComponent ? 2u : std::max(1u, a_projectiles), room);
 
-		const bool riftPair = ContainsI(a_hint, "+Singularity Chain");
+		const bool riftPair = pairedComponent || ContainsI(a_hint, "+Singularity Chain");
 		if (riftPair && want < 2) return false;
 		const auto mode = ModeOf(a_hint, want);
 		const bool fracture = ContainsI(a_hint, "Overload") || ContainsI(a_hint, "Shatter") ||
@@ -750,14 +792,14 @@ namespace ARC::DimRift
 		                  ContainsI(a_hint, "Leach");
 
 		auto origin = a_caster->GetPosition();
-		origin.z += cfg.DimRiftLaunchHeight();
+		origin.z += FromLegacyUnits(cfg.DimRiftLaunchHeight());
 		origin = Muzzle::From(a_caster, origin);
 		const auto muzzle = origin;
 		if (a_origin) {
 			origin = *a_origin;
 		} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 			origin = target->GetPosition();
-			origin.z += 40.0f;
+			origin.z += riftPair ? 1.25f : FromLegacyUnits(40.0f);
 		}
 		auto heading = AimFrom(a_caster, origin);
 
@@ -776,7 +818,7 @@ namespace ARC::DimRift
 			if (heading.Unitize() < 1.0f) {
 				const float yaw = a_caster->GetAngleZ(), pitch = a_caster->GetAngleX();
 				heading = { std::sin(yaw) * std::cos(pitch), std::cos(yaw) * std::cos(pitch), -std::sin(pitch) };
-				origin = muzzle + heading * (cfg.DimRiftRadius() * 2.5f);
+				origin = muzzle + heading * (FromLegacyUnits(cfg.DimRiftRadius()) * 2.5f);
 			}
 		}
 		for (std::uint32_t i = 0; i < want; ++i) {
@@ -795,10 +837,17 @@ namespace ARC::DimRift
 			m.pos = origin;
 			if (mode == Mode::kLinked && want >= 2 && i == 1) {
 				m.pos = a_caster->GetPosition();
-				m.pos.z += cfg.DimRiftLaunchHeight();
+				m.pos.z += FromLegacyUnits(cfg.DimRiftLaunchHeight());
 				m.pos = Muzzle::From(a_caster, m.pos);
+                // Keep the white gate out of the first-person sight line until
+                // independently aimed exits are available. Stop at solid geometry.
+                if (accrete && WorldRay::Ready()) {
+                    const RiftTransform::Basis frame(heading);
+                    const auto side = m.pos + frame.right*2.25f + heading*2.8f;
+                    if (!WorldRay::CastFor(a_caster,m.pos,side).hit) m.pos=side;
+                }
 			} else if (i > 0) {
-				m.pos = m.pos + (heading * (cfg.DimRiftRadius() * 1.6f * static_cast<float>(i)));
+				m.pos = m.pos + (heading * (FromLegacyUnits(cfg.DimRiftRadius()) * 1.6f * static_cast<float>(i)));
 			}
 			m.axis = heading;
 			if (mode == Mode::kLinked && want >= 2 && i == 1) {
@@ -807,8 +856,8 @@ namespace ARC::DimRift
 					m.axis = back;
 				}
 			}
-			m.radius = cfg.DimRiftRadius() * SpellForms::TuningFor(a_spell, 'Z').extent;
-			m.depth = cfg.DimRiftDepth();
+			m.radius = FromLegacyUnits(cfg.DimRiftRadius()) * SpellForms::TuningFor(a_spell, 'Z').extent;
+			m.depth = FromLegacyUnits(cfg.DimRiftDepth());
 			m.remaining = duration;
 			m.lifetime = duration;
 			m.bandwidthLeft = cfg.DimRiftBandwidth();
@@ -872,17 +921,23 @@ namespace ARC::DimRift
 		return false;
 	}
 
-	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike)
-	{
+	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike, RE::SpellItem* component)
+    {
+        if (!caster || !Config::Get().DimRiftEnabled()) return false;
+        if (DetonateOwned(caster)) return true;
+        // Older impact chains can still seed a pair. Direct Collapse never seeds.
+        auto* form = component ? component : SFCF::Forms::ByEditorID<RE::SpellItem>("Arc_Spell_DimensionalRift");
+        return form && Fire(caster, form, 2, nullptr, component ? "" : "Dimensional Rift +Singularity Chain", &strike);
+    }
+
+    bool DetonateOwned(RE::Actor* caster)
+    {
 		if (!caster || !Config::Get().DimRiftEnabled()) return false;
 		const auto owner = caster->GetFormID();
 		const auto it = std::find_if(g_mouths.begin(), g_mouths.end(), [&](const Mouth& m) {
 			return RiftDetonation::Owned(m.caster, owner, m.intake, m.remaining) && m.pair != 0;
 		});
-		if (it == g_mouths.end()) {
-			auto* form = SFCF::Forms::ByEditorID<RE::SpellItem>("Arc_Spell_DimensionalRift");
-			return form && Fire(caster, form, 2, nullptr, "Dimensional Rift +Singularity Chain", &strike);
-		}
+		if (it == g_mouths.end()) return false;
 
 		// Consume exactly one owned pair. Neither the outlet nor other rifts
 		// get a second explosion through the normal expiration path.
@@ -891,6 +946,9 @@ namespace ARC::DimRift
 		const float radius = it->radius;
 		const auto material = it->charge.material;
 		const float power = RiftDetonation::Power(it->age, it->lifetime);
+        if (g_implosions.size() < 8)
+            g_implosions.push_back({center,it->axis,radius*0.55f,0.f});
+        REX::INFO("[DimRift] consumed owned pair {} at {:.2f} power",pair,power);
 		std::erase_if(g_mouths, [&](Mouth& m) {
 			if (m.caster != owner || m.pair != pair) return false;
 			Audio::Release(m.loopSound);
@@ -940,7 +998,6 @@ namespace ARC::DimRift
 			if (mouth->mode == Mode::kLinked && !mouth->outlet) {
 				if (auto* partner = PairOf(*mouth)) {
 					if (TransferPoint(*mouth, *partner, a_pos, a_dir, std::max(1.0f, a_mass))) {
-						a_speed *= mouth->timeScale;
 						relocated = true;
 					}
 				}
@@ -978,7 +1035,15 @@ namespace ARC::DimRift
 			return;
 		}
 		g_tickTravel = 0.0f;
-		for (auto& m : g_mouths) {
+        for (auto& burst : g_implosions) {
+            burst.age += a_seconds;
+            constexpr float duration = 1.4f;
+            const float left = duration - burst.age;
+            RiftVisuals::Add(RiftVisuals::Kind::Collapse,burst.center,
+                burst.radius*(0.25f+0.75f*left/duration),burst.age,left,burst.axis);
+        }
+        std::erase_if(g_implosions, [](const Implosion& burst){ return burst.age >= 1.4f; });
+        for (auto& m : g_mouths) {
 			TickMouth(m, a_seconds);
 		}
 		g_mouths.erase(
@@ -1040,13 +1105,17 @@ namespace ARC::DimRift
 		return travelled;
 	}
 
-	void Collapse()
-	{
-		auto* player = Essence::PlayerActor();
-		for (auto& m : g_mouths) {
-			CollapseMouth(m, player);
-		}
-		g_mouths.clear();
+	void Collapse(RE::Actor* keepOwner)
+    {
+        auto* player = Essence::PlayerActor();
+        const auto owner = keepOwner ? keepOwner->GetFormID() : 0;
+        std::erase_if(g_mouths, [&](Mouth& m) {
+            if (owner && m.caster == owner && m.pair && (m.intake || m.outlet) && m.remaining > 0.f)
+                return false;
+            CollapseMouth(m,player);
+            return true;
+        });
+        g_implosions.clear();
 		g_shards.clear();
 	}
 
@@ -1056,6 +1125,7 @@ namespace ARC::DimRift
 			Audio::Release(m.loopSound);
 		}
 		g_mouths.clear();
+        g_implosions.clear();
 		g_shards.clear();
 		g_tickTravel = 0.0f;
 		g_hasImpact = false;

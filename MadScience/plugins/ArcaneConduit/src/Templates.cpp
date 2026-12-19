@@ -1352,9 +1352,21 @@ namespace ARC::Templates
 			DualCast::SetStored(a_layout.storedBank);
 		}
 		if (auto* player = Essence::PlayerActor()) {
-			Construct::CollapseWorld(player);
-		}
-		AfterApply();
+			// A Collapse component acts on the previous cast's owned pair.
+            // Resolve the active recipe itself, including renamed templates.
+            const auto compiled = Grid::Compile();
+            bool consumesPair = false;
+            if (compiled.valid && !compiled.branches.empty()) {
+                for (const auto& form : compiled.branches.front().crafted) {
+                    if (form.slot != 0) continue;
+                    const auto recipe = SpellCraft::Decode(form.recipe, form.index);
+                    consumesPair = recipe && recipe->traits.bindRiftPellet;
+                    break;
+                }
+            }
+            Construct::CollapseWorld(player, consumesPair);
+        }
+        AfterApply();
 		result.ok = true;
 		const auto caps = Grid::MeasureCaps();
 		if (Config::Get().EnforceCapacity() && caps.capacity > Conduit::Capacity() + 0.01f) {

@@ -1,3 +1,4 @@
+#include "RiftVisuals.h"
 #include "Air.h"
 #include "AlchemyBind.h"
 #include "Brewing.h"
@@ -247,6 +248,7 @@ namespace ARC
 				SFCF_TICK(SurfaceFlow::Update(seconds));
 				SFCF_TICK(MaterialFx::Update(seconds));
 				SFCF_TICK(BodyMaterial::Update(seconds));
+				RiftVisuals::Begin();
 				SFCF_TICK(Field::Update(seconds));
 				{
 					FrameBudget::ScopedTimer vortex("vortex");
@@ -255,6 +257,7 @@ namespace ARC
 				SFCF_TICK(Repair::Update(seconds));
 				SFCF_TICK(Portal::Update(seconds));
 				SFCF_TICK(DimRift::Update(seconds));
+				RiftVisuals::Publish();
 				SFCF_TICK(Device::Update(seconds));
 				SFCF_TICK(RatSwarm::Update(seconds));
 				SFCF_TICK(Flail::Update(seconds));
@@ -545,6 +548,9 @@ namespace ARC
 		Repair::Clear();
 		Portal::Clear();
 		DimRift::Clear();
+        Brewing::ClearThrows();
+		RiftVisuals::Begin();
+		RiftVisuals::Publish();
 		Device::Clear();
 		WarpStrike::Clear();
 		PhantomStrike::Clear();

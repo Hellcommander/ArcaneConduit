@@ -885,7 +885,7 @@ namespace ARC::VmBridge
 
         std::int32_t NativeCraftRefresh(std::monostate)
         {
-            craftRows = SpellCraft::Catalog(KnifeCarrier::Carried(Essence::PlayerActor()));
+            craftRows = SpellCraft::Catalog(KnifeCarrier::Carried(Essence::PlayerActor()), Brewing::CarriedBombs(Essence::PlayerActor()));
             craftChunkSize = 1024;
             while (craftChunkSize < 32768 && craftRows.size() > 128 * craftChunkSize)
                 craftChunkSize *= 2;

@@ -7,9 +7,9 @@ Last updated: 2026-12-19.
 - [x] Verify the catalog and installed inputs. All 936 spells passed SpellCoverage.py --installed. SpellDB contains 540 reusable payloads and 246 patterns. Both staged and installed databases passed spell_db.py check and all four files matched byte for byte.
 - [x] Check Grid editing offline. Of 936 entries, 308 support profile switches, 521 support tuning only and 107 use direct or switch recipes. All entries are accounted for. The 521 still need review for independent component selection.
 - [x] Compile SpellCraftDecodeTest against the working tree. The native decoder restored 6,632 Grid recipes with the catalog reversed. A separate donor suite passed 5,165 recipes. Grid storage, motion, trigger, effect and import checks passed offline.
-- [ ] Review the 521 tuning-only profiles by delivery family. Test swapping one component at a time on a fresh spell without inheriting the donor's identity. Track the 15 D2R template conversions separately below.
+- [ ] Review the 521 tuning-only profiles by delivery family. Test swapping one component at a time on a fresh spell without inheriting the donor's identity. The six Riftcaller conversions are installed for gameplay checks below.
 - [ ] Verify portal delivery on a scratch spell and a modified preset. Compare destination, lifetime and cleanup before and after save/reload.
-- [ ] Keep the shared DLL staged while shield work holds the live file. Confirm the winning MO2 build before testing. On December 19 the MadScience.dll SHA-256 prefixes differed between Data (`57ca7357577e35d7`) and Build/Data (`a54e521a3480b84a`). Recheck both and record the loaded revision for AC-01. The December 17 integration supplement describes an older source layout.
+- [x] Installed MadScience.dll (SHA-256 prefix 31aa35a6f5bb9970) with the Riftcaller Grid update. Verify the active MO2 revision independently for shield testing.
 - [ ] In a modded test profile, craft, equip, cast and reload a scratch spell and an edited preset. Check dynamic IDs, effect values and isolation across saves. Review Agent Hub #11 and #12 with the results.
 - [ ] Check the shield at the left grip and forearm through guard, parry, bash and recoil with both melee and firearm loadouts. Track living ship room specialization under Agent Hub #4 and shark collision and facing under #3.
 
@@ -21,13 +21,16 @@ Last updated: 2026-12-19.
 
 - [x] [HD references and skeletons](docs/TODO_D2R_Conversions.md#hd-source-assets) cover 119 characters and 595 skinned GLBs. Use the source skeletons, weights and animations for actor conversions.
 - [x] Rebuilt 22 HD effects and verified all 599 staged models, their materials and their SpellDB component entries.
-- [ ] Deploy the matching component catalog and build. Check effects, native skeletons, animation graphs and hit events in Starfield.
+- [ ] Check effects, native skeletons, animation graphs and hit events in Starfield.
 
 - [x] Install nine [Natural Disasters](docs/TODO_D2R_Conversions.md#natural-disasters) component presets in SpellDB. Offline recipe and pack checks passed.
 - [ ] Test packed preset loading, portable fallbacks, save migration and dynamic FormID reuse in Starfield. Check the nine spells against the source behavior table.
 - [x] Install nine [Knife Arts](docs/TODO_D2R_Conversions.md#knife-arts-test-plan) SpellDB component presets and 20 hollow voxel patterns. Verified the 18 packed D2R recipes against their installed portable templates.
 - [ ] Test knife selection, first-impact spills, missing weapon fallback, save/reload and transient cleanup in Starfield.
-- [ ] Migrate the 15 remaining older templates to SpellDB dynamicPresets using reusable spell components. Verify cross-school editing and replay after reload.
+- [x] Stage nine [earth, weather, wind and alchemy recipes](docs/TODO_D2R_Conversions.md#earth-weather-wind-and-alchemy). The pack now has 27 D2R component presets. Native decoding and a cross-school remix passed offline.
+- [x] Converted the [six Riftcaller templates](docs/TODO_D2R_Conversions.md#riftcaller-components). All 33 D2R templates now use SpellDB dynamic presets and editable Grid components.
+- [x] Fresh QASmoke run d2_riftcaller_20261219-071036 passed all 21 steps. All six templates applied and compiled. The test did not cast spells or load saves.
+- [ ] Verify previously saved grids, field timing, paired travel, collapse ownership and reload in Starfield.
 - [ ] Map [Venom Calling](docs/TODO_D2R_Conversions.md#venom-calling) sentries, pets and passives. Preserve original-only restrictions for Giant Raven, druidic boar, Thornbear and Spikecoat.
 - [ ] Track all [34 gameplay sources and seven references](docs/TODO_D2R_Conversions.md#conversion-queue). Keep resistance-cap and save-format research separate.
 

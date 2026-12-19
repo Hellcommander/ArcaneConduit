@@ -1,4 +1,7 @@
 #include "ParticleSim.h"
+#include "RiftLens.h"
+#include "../../ArcaneConduit/src/RiftTransform.h"
+#include "../../ArcaneConduit/src/RiftVisuals.h"
 
 #include "DepthHook.h"
 #include "EmitQueue.h"
@@ -1943,7 +1946,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 			return SerializeRoot(a_device, desc);
 		}
 
-		[[nodiscard]] ID3D12RootSignature* CreateSplatRoot(ID3D12Device* a_device)
+		[[nodiscard]] ID3D12RootSignature* CreateSplatRoot(ID3D12Device* a_device, bool lens = false)
 		{
 			D3D12_DESCRIPTOR_RANGE srv{};
 			srv.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
@@ -1968,7 +1971,13 @@ void main(uint3 tid : SV_DispatchThreadID)
 			params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
 			params[4].Descriptor.ShaderRegister = 3;
 			params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-			D3D12_ROOT_SIGNATURE_DESC desc{};
+			if (lens) {
+                params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
+                params[2].Descriptor.ShaderRegister = 1;
+                params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+                params[4].Constants = {1, 0, 20};
+            }
+            D3D12_ROOT_SIGNATURE_DESC desc{};
 			desc.NumParameters = 5;
 			desc.pParameters = params;
 			return SerializeRoot(a_device, desc);
@@ -2159,6 +2168,9 @@ void main(uint3 tid : SV_DispatchThreadID)
 			ID3D12PipelineState*       forcePso{ nullptr };
 			ID3D12PipelineState*       reactPso{ nullptr };
 			ID3D12PipelineState*       splatPso{ nullptr };
+            ID3D12RootSignature* lensRoot{};
+            ID3D12PipelineState* lensPso{};
+            ID3D12Resource* lensTile{};
 			// Screen-space liquid surface.
 			bool                       surface{ true };
 			float                      surfaceRadius{ 0.07f };
@@ -2788,14 +2800,14 @@ void main(uint3 tid : SV_DispatchThreadID)
 			SafeRelease(densityCs);
 			SafeRelease(forceCs);
 			if (!g_state.hashPso || !g_state.densityPso || !g_state.forcePso) {
-				REX::WARN("[Particles] SPH compile/PSO failed — occupancy bounce only.");
+				REX::WARN("[Particles] SPH compile/PSO failed â€” occupancy bounce only.");
 				g_state.sph = false;
 			} else if (g_state.react) {
 				auto* reactCs = Compile(kReactShader, "FluidReact.hlsl");
 				g_state.reactPso = CreatePso(a_device, g_state.sphRoot, reactCs);
 				SafeRelease(reactCs);
 				if (!g_state.reactPso) {
-					REX::WARN("[Particles] react shader failed — mixes will not convert.");
+					REX::WARN("[Particles] react shader failed â€” mixes will not convert.");
 					g_state.react = false;
 				}
 			}
@@ -2804,6 +2816,15 @@ void main(uint3 tid : SV_DispatchThreadID)
 			auto* splatCs = Compile(kSplatShader, "FluidSplat.hlsl");
 			g_state.splatPso = CreatePso(a_device, g_state.splatRoot, splatCs);
 			SafeRelease(splatCs);
+            g_state.lensRoot = CreateSplatRoot(a_device, true);
+            auto* lensCs = Compile(kRiftLens, "RiftLens.hlsl");
+            g_state.lensPso = CreatePso(a_device, g_state.lensRoot, lensCs);
+            SafeRelease(lensCs);
+            if (g_state.lensPso) {
+                g_state.lensTile = CreateBuffer(a_device, 768u*768u*8u, D3D12_HEAP_TYPE_DEFAULT,
+                    D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
+            }
+            REX::INFO("[RiftLens] procedural lens renderer {}", g_state.lensTile ? "ready" : "unavailable");
 			if (g_state.surface) {
 				g_state.surfaceRoot = CreateSurfaceRoot(a_device);
 				auto make = [&](const char* a_body, const char* a_name) -> ID3D12PipelineState* {
@@ -2838,7 +2859,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 					g_state.surfaceRadius, g_state.surfaceBlur);
 			}
 			if (!g_state.splatPso) {
-				REX::WARN("[Particles] splat shader failed — liquid still simulates.");
+				REX::WARN("[Particles] splat shader failed â€” liquid still simulates.");
 				g_state.splat = false;
 			}
 		}
@@ -2847,7 +2868,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 			g_state.reducePso = CreatePso(a_device, g_state.reduceRoot, reduceCs);
 			SafeRelease(reduceCs);
 			if (!g_state.reducePso) {
-				REX::WARN("[Particles] reduce shader failed — MaterialAt will stay empty.");
+				REX::WARN("[Particles] reduce shader failed â€” MaterialAt will stay empty.");
 				g_state.queryGrid = false;
 			}
 		}
@@ -2860,7 +2881,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 			SafeRelease(compactCs);
 			SafeRelease(killCs);
 			if (!g_state.compactRoot || !g_state.compactPso || !g_state.killTailPso) {
-				REX::WARN("[Particles] compact PSO failed — dead slots will not be reclaimed.");
+				REX::WARN("[Particles] compact PSO failed â€” dead slots will not be reclaimed.");
 				g_state.compactEnabled = false;
 			}
 		}
@@ -2928,7 +2949,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 		if (g_state.compactEnabled &&
 		    (!g_state.compact || !g_state.packedReadback[0] || !g_state.packedReadback[1] ||
 		     !g_state.packedReadback[2])) {
-			REX::WARN("[Particles] compact buffer failed — dead slots will not be reclaimed.");
+			REX::WARN("[Particles] compact buffer failed â€” dead slots will not be reclaimed.");
 			g_state.compactEnabled = false;
 		}
 
@@ -3149,13 +3170,95 @@ void main(uint3 tid : SV_DispatchThreadID)
 		// frames the 8 ms stamp throttle lets through. Drawing only on sim
 		// frames made it flicker (and screenshots that landed on a skipped
 		// frame showed no liquid at all).
+        void DrawRifts(ID3D12GraphicsCommandList* list, ID3D12Resource* target,
+            const ARC::RiftVisuals::Frame& lenses)
+        {
+            if (!g_state.lensPso || !g_state.lensTile || !lenses.count) return;
+            auto* root = RE::Main::GetWorldRoot();
+            auto* camera = root ? root->camera.get() : nullptr;
+            if (!camera) return;
+            float m[16];
+            std::memcpy(m, camera->worldToCam, sizeof(m));
+            const auto desc = target->GetDesc();
+            const float w = static_cast<float>(desc.Width), h = static_cast<float>(desc.Height);
+            const float focal = 0.5f*h*std::sqrt(m[4]*m[4]+m[5]*m[5]+m[6]*m[6]);
+            struct Constants {
+                float x,y,r,z,age,fade;
+                std::uint32_t kind,side,capture,reversed;
+                float parallax[2], u[4], v[4];
+            };
+            static_assert(sizeof(Constants)==80);
+            // Bound combined cost when many wells overlap. The tile is reused serially.
+            std::uint32_t budget = 1024u*1024u;
+            bool bound = false;
+            for (std::uint32_t i=0; i<lenses.count; ++i) {
+                const auto& lens=lenses.items[i];
+                const auto& p=lens.center;
+                auto row=[&](int k) { return m[k]*p.x+m[k+1]*p.y+m[k+2]*p.z+m[k+3]; };
+                const float distance=row(12);
+                if (!(distance>0.18f)) continue;
+                const float fade=std::clamp(lens.age*6.f,0.f,1.f)*std::clamp(lens.remaining*4.f,0.f,1.f)*
+                    std::clamp((distance-0.18f)*1.7f,0.f,1.f);
+                const float extent=lens.radius*(0.45f+0.55f*fade);
+                const float r=std::min(382.f, focal*extent/distance);
+                const float x=w*(0.5f+0.5f*row(0)/distance), y=h*(0.5f-0.5f*row(4)/distance);
+                const float z=row(8)/distance;
+                if (!(r>=3 && x>=-r && x<w+r && y>=-r && y<h+r && z>=0 && z<=1 && fade>0)) continue;
+                const auto side=(static_cast<std::uint32_t>(std::ceil(r))*2u+9u)&~7u;
+                if (side>768 || side*side>budget) continue;
+                budget-=side*side;
+                if (!bound) {
+                    list->SetComputeRootSignature(g_state.lensRoot);
+                    list->SetPipelineState(g_state.lensPso);
+                    list->SetComputeRootDescriptorTable(1,g_state.splatSrvGpu);
+                    list->SetComputeRootUnorderedAccessView(2,g_state.lensTile->GetGPUVirtualAddress());
+                    list->SetComputeRootDescriptorTable(3,g_state.colorUavGpu);
+                    bound=true;
+                }
+                Constants c{x,y,r,z,lens.age,fade,static_cast<std::uint32_t>(lens.kind),side,1u,
+                    g_state.invertedDepth?1u:0u, {}, {}, {}};
+                // Inverse-project each pixel onto the actual aperture, including its
+                // variation in clip depth. Facing the camera is only a tear fallback.
+                auto sight=p-camera->world.translate;
+                sight.Unitize();
+                const ARC::RiftTransform::Basis plane(lens.normal.SqrLength()>0.001f ? lens.normal : sight);
+                c.parallax[0]=sight.Dot(plane.right);
+                c.parallax[1]=sight.Dot(plane.up);
+                const auto project=[&](const RE::NiPoint3& axis,float* out) {
+                    const auto dot=[&](int k){return (m[k]*axis.x+m[k+1]*axis.y+m[k+2]*axis.z)*extent/distance;};
+                    out[0]=0.5f*w*dot(0)-(x-0.5f*w)*dot(12);
+                    out[1]=-0.5f*h*dot(4)-(y-0.5f*h)*dot(12);
+                    out[2]=dot(8)-z*dot(12);
+                    out[3]=dot(12);
+                };
+                project(plane.right,c.u);
+                project(plane.up,c.v);
+                UavBarrier(list,target);
+                UavBarrier(list,g_state.lensTile);
+                list->SetComputeRoot32BitConstants(4,20,&c,0);
+                list->Dispatch(side/8,side/8,1);
+                UavBarrier(list,g_state.lensTile);
+                UavBarrier(list,target);
+                c.capture=0;
+                list->SetComputeRoot32BitConstants(4,20,&c,0);
+                list->Dispatch(side/8,side/8,1);
+                static std::uint32_t observed{};
+                if (!(observed & (1u<<c.kind))) {
+                    observed |= 1u<<c.kind;
+                    REX::INFO("[RiftLens] submitted kind {} tile {} radius {:.1f}px at {:.1f}m",c.kind,side,r,distance);
+                }
+            }
+            if (bound) UavBarrier(list,target);
+        }
+
 		void RecordDraw(
 			ID3D12GraphicsCommandList* list,
 			const DepthHook::Frame&    frame,
 			D3D12_GPU_VIRTUAL_ADDRESS  cbvGpu,
 			std::uint32_t              slot)
 		{
-			if (g_state.splat && g_state.splatPso && g_state.live > 0 && frame.depthResource) {
+			const auto lenses = ARC::RiftVisuals::Snapshot();
+            if (g_state.splat && g_state.splatPso && (g_state.live || lenses.count) && frame.depthResource) {
 				auto* target = PickSplatTarget(frame);
 				auto* depth = static_cast<ID3D12Resource*>(frame.depthResource);
 				const auto depthFmt = DepthSrvFormat(depth->GetDesc().Format);
@@ -3190,7 +3293,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 							list, g_state.density, D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
 							D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 					}
-					if (g_state.surface && g_state.density) {
+					if (g_state.live && g_state.surface && g_state.density) {
 						RecordSurface(list, frame, target, slot);
 						UavBarrier(list, target);
 					}
@@ -3203,7 +3306,8 @@ void main(uint3 tid : SV_DispatchThreadID)
 					if (g_state.density) {
 						list->SetComputeRootShaderResourceView(4, g_state.density->GetGPUVirtualAddress());
 					}
-					list->Dispatch((g_state.live + 63) / 64, 1, 1);
+					if (g_state.live) list->Dispatch((g_state.live + 63) / 64, 1, 1);
+                    DrawRifts(list, target, lenses);
 					if (g_state.density) {
 						Transition(
 							list, g_state.density, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
@@ -3310,7 +3414,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 		}
 		{
 			const std::scoped_lock lock{ g_mutex };
-			if (g_ready && g_state.live > 0) {
+			if (g_ready && (g_state.live || ARC::RiftVisuals::Snapshot().count)) {
 				ID3D12DescriptorHeap* heaps[]{ g_state.shaderHeap };
 				list->SetDescriptorHeaps(1, heaps);
 				RecordDraw(list, frame, g_lastCbv, g_lastSlot);

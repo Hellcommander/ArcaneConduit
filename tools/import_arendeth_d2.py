@@ -14,29 +14,6 @@ AC = Path(__file__).resolve().parents[1]
 OUT = AC / "assets/ArendethD2"
 PLUGIN = AC / "MadScience/plugins/ArcaneConduit"
 LIVE = AC.parent / "Data/SFSE/Plugins/ArcaneConduit"
-RECIPES = {
-    "DruidEarthMagic": {
-        "Crystal Shards": ("Rimeshard", "Shard Burst"),
-        "Jagged Earth": ("Ferro-Shard Bolt", "Stone Spikes"),
-        "Earth Tremor": ("Mass Driver Pellet", "Quakefield"),
-    },
-    "WarlockRiftcaller": {
-        "Rift Bolt": ("Void Needle", "Darkwell"),
-        "Event Horizon": ("Micro-Singularity Pellet", "Singularity"),
-        "Spatial Compression": ("Mass Driver Pellet", "Gravity Well"),
-        "Reality Fracture": ("Void Needle", "Temporal Fracture"),
-        "Dimensional Collapse": ("Micro-Singularity Pellet", "Vacuum Collapse"),
-    },
-    "DruidWeatherMagic": {
-        "Lightning Rod": ("Arcbolt", "Thunderfield"),
-        "Black Ice": ("Rimeshard", "Glacial Snare"),
-        "Sheet Lightning": ("Stormfork", "Stormweb"),
-        "Diamond Dust": ("Rimeshard", "Cryobloom"),
-    },
-    "SorceressSecondPages": {"Gale Burst": ("Shearwind", "Gustbloom")},
-    "AssassinAlchemyTools": {"Cluster Flask": ("Acid Grenade", "Cluster Seed")},
-}
-TRIGGERS = {"Shard Burst", "Cluster Seed"}
 
 def slug(name):
     return "".join(c if c.isalnum() else "_" for c in name.lower()).strip("_")
@@ -55,41 +32,17 @@ def add(path, data):
     if path.read_bytes() != data:
         raise IOError(path)
 
-def keys(folder, section):
-    text = (folder/"ArcaneConduit.ini").read_text(encoding="utf-8-sig")
-    body = re.split(r"(?m)^\[" + section + r"\]\s*$", text)[1].split("\n[")[0]
-    return {s.split("=")[0].strip() for s in body.splitlines() if "=" in s and not s.startswith(";")}
-
 def templates(mods, folders):
-    result = {}
-    for mod, skills in RECIPES.items():
-        if mod not in CONTENT:  # Preserve pre-existing templates outside this conversion.
-            continue
-        for name, (root, payload) in skills.items():
-            if mod not in mods:
-                raise ValueError(mod)
-            uid = "arendeth_" + slug(name)
-            chain = [(1, root), (4, payload)] if payload in TRIGGERS else [(1, root), (4, "OnImpact"), (1, payload)]
-            cells = [dict(x=2, y=i, type=t, key=k) for i,(t,k) in enumerate(chain)]
-            result[uid] = dict(schema="arcane-conduit-template", version=1, id=uid,
-                name=name, description=f"{root} releases {payload} on impact. Adapted from {mod}.",
-                author="Arendeth", tags=["Arendeth",mod], width=5, height=5, activeBank=0,
-                banks=[dict(index=0,cells=cells)])
-    result["arendeth_spatial_compression"]["description"] = "Mass Driver Pellet opens a four-second gravity well on impact. It shrinks to half its radius, pulling enemies inward and crushing tightly packed groups."
-    result["arendeth_dimensional_collapse"]["description"] = "Hit an enemy to open a rift pair. Shoot the black hole or hit another enemy before it closes to detonate the entrance. Power rises from 50% to 100% with age."
-    pair = json.loads((PLUGIN/"Templates/arendeth_rift_pair.json").read_bytes())
-    result[pair["id"]] = pair
     from d2_disasters import disasters
-    result.update(disasters())
-    result.update(knife_templates())
-    for folder in folders:
-        allowed = {1:keys(folder,"Spells"),3:keys(folder,"Modifiers"),4:keys(folder,"Triggers")}
-        for doc in result.values():
-            for cell in doc["banks"][0]["cells"]:
-                if "recipe" in cell: continue
-                if cell["key"] not in allowed[cell["type"]]:
-                    raise ValueError((folder,cell))
+    from d2_components import elements, rifts
+    result = {}
+    for batch in (disasters(), knife_templates(), elements(), rifts()):
+        for uid, doc in batch.items():
+            if uid in result or doc["tags"][1] not in mods:
+                raise ValueError(uid)
+            result[uid] = doc
     return result
+
 
 def selected(p):
     # Only UI art and design metadata supplement the HD model inventory.
@@ -178,7 +131,7 @@ def main():
         return
     for folder in folders:
         for uid,doc in docs.items():
-            data = (PLUGIN/"Templates/arendeth_rift_pair.json").read_bytes() if uid=="arendeth_rift_pair" else encode(doc)
+            data = encode(doc)
             add(folder/"Templates"/(uid+".json"),data)
     print(len(mods),"authored mods,",len(briefs),"unique briefs,",len(docs),"templates",Counter(Path(p).suffix for p in files))
 

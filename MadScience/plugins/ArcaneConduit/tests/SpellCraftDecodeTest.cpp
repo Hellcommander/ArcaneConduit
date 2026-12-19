@@ -58,6 +58,25 @@ int main(int argc, char** argv)
 {
     using namespace ARC;
     using json = nlohmann::json;
+    {
+        auto bomb=json::parse(R"(["Throw",[],{"school":"Pyrolysis","material":"ember","delivery":"touch","effects":[],"mod":[1,0,0,100,100],"bomb":["FragGrenade","direct"]}])");
+        assert(!SpellCraft::Decode(bomb.dump(),0));
+        BombCarrier::recipes["FragGrenade"]={"fragGrenadeExplosion",3};
+        const auto single=SpellCraft::Decode(bomb.dump(),0);
+        assert(single && single->cost==40 && single->spec.delivery=="bomb");
+        bomb[2]["bomb"][1]="salvo";
+        const auto triple=SpellCraft::Decode(bomb.dump(),0);
+        assert(triple && triple->cost==140 && triple->spec.effects.empty());
+        bomb[2]["cost"]=1;
+        assert(!SpellCraft::Decode(bomb.dump(),0));
+        bomb[2].erase("cost");
+        bomb[2]["effects"]={{"MGEF_Damage",10,0}};
+        assert(!SpellCraft::Decode(bomb.dump(),0));
+        bomb[2]["effects"]=json::array();
+        bomb[2]["bomb"][1]="free";
+        assert(!SpellCraft::Decode(bomb.dump(),0));
+        BombCarrier::recipes.clear();
+    }
     if (argc == 4) {
         (void)Config::Get();
         auto& forms = *fixture;
@@ -97,6 +116,31 @@ int main(int argc, char** argv)
         }
         std::ranges::reverse(forms);
         const auto recipes = json::parse(std::ifstream(argv[3]));
+        if (std::string_view(argv[2]) == "rifts") {
+            assert(recipes.size() == 6);
+            for (auto row : recipes) {
+                const auto target = row[2].value("target", "");
+                row[0] = "Renamed test";
+                const auto spell = SpellCraft::Decode(row.dump(),0);
+                assert(spell && spell->spec.spellEditorID.empty());
+                const auto restored = SpellCraft::Decode(spell->encoded,0);
+                assert(restored && restored->follow == spell->follow);
+                if (row[2].contains("shape")) {
+                    assert(restored->traits.tuning.variant == "RiftPair" && restored->follow.empty());
+                    assert(restored->spec.keywords.back() == "Arc_Behavior_DimRift");
+                } else {
+                    assert(restored->traits.bindRiftPellet == (target=="RiftCollapse"));
+                    assert(restored->trigger.kind == TriggerKind::kImpact);
+                    const auto child = SpellCraft::Decode(restored->follow,0);
+                    assert(child && child->traits.tuning.variant == target);
+                    assert(child->spec.spellEditorID.empty());
+                    row[2]["target"] = "UnknownRift";
+                    assert(!SpellCraft::Decode(row.dump(),0));
+                }
+            }
+            std::cout << "Six renamed Riftcaller recipes decoded and restored successfully\n";
+            return 0;
+        }
         assert(recipes.size() >= forms.size());
         for (const auto& entry : recipes) {
             const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
@@ -121,11 +165,15 @@ int main(int argc, char** argv)
                 const auto child = SpellCraft::Decode(decoded->follow,0);
                 const auto& tune = input[2]["fieldTune"];
                 assert(child && child->follow.empty() && decoded->followDelivery == "touch");
-                assert(child->traits.tuning.mode == 'v' && child->spec.behaviorRune.empty());
                 const auto target = input[2]["target"].get<std::string>();
-                assert(child->traits.tuning.variant == (target=="SteelRain" ? "SteelRain" : ""));
+                const auto mode = target=="TemporalFracture" ? 'P' : target=="RiftCollapse" ? 'Z' : 'v';
+                assert(child->traits.tuning.mode == mode && child->spec.behaviorRune.empty());
+                const std::map<std::string,std::string> variants{
+                    {"SteelRain","Storm"},{"RiftSeed","Field"},{"EventHorizon","Well"},
+                    {"SpatialCompression","Well"},{"RiftCollapse","Well"},{"TemporalFracture","Portal"}};
+                assert(child->traits.tuning.variant == (variants.contains(target) ? target : ""));
                 assert(json(child->spec.keywords) == json::array({"Arc_Rune",
-                    "Arc_Behavior_" + (target=="SteelRain" ? std::string("Storm") : target)}));
+                    "Arc_Behavior_" + (variants.contains(target) ? variants.at(target) : target)}));
                 assert(std::abs(child->traits.tuning.extent * 100 - tune[1].get<int>()) < .001f);
                 assert(std::abs(child->traits.tuning.secondary * 100 - tune[2].get<int>()) < .001f);
                 const auto& payload = input[2]["payload"];

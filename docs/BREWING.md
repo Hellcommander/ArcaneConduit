@@ -329,3 +329,49 @@ caches potion effects anywhere we do not rewrite (to check in game).
   but applying them is step 3).
 - Slot reuse when all 64 are used only checks the player's inventory; copies
   in containers or ship cargo would change to the new brew.
+
+## Bomb stacks in custom spells
+
+In the spell designer, select **Alchemy / bomb stack**, choose a carried
+item and pick a throw. Use this as a standalone form. The recipe stores a
+weapon editor ID and throw style. Brewing checks the actual inventory again
+at cast time. Crafting, buying and looting the same item give identical costs.
+Reopen the grid after inventory changes. A missing stack stays selected.
+
+| Bomb tier | Direct | High arc | Salvo of three | Single rank | Salvo rank |
+|---|---:|---:|---:|---:|---:|
+| 1 | 8 | 12 | 44 | I | III |
+| 2 | 20 | 24 | 80 | II | IV |
+| 3 | 40 | 44 | 140 | III | V |
+| 4 | 68 | 72 | 224 | IV | V |
+| 5 | 104 | 108 | 332 | V | V |
+
+Prices are base essence before character discounts. Direct and high arc use
+one bomb. Salvos require all three up front and launch 0.18 seconds apart.
+The DLL computes price and minimum Conduit rank from the catalog. The
+designer cannot supply a cheaper cost or add extra effect layers.
+
+The current implementation checks a 2-45 m path toward a hostile in the
+same cell, draws a simulated trajectory and requests the indexed EXPL at
+the target. Mines use their explosion on impact. Physical bounce, arming,
+fuses, projectile scripts and item instance modifiers are outside this path.
+Lost targets and rejected dispatches return the undelivered items when the
+caster is available. Pending throws do not persist across a reload.
+
+### Adding another pack
+
+Use tools/index_bombs.py with masters first, followed by the mod plugins
+in load order and -o pointing to a new JSON file. Review the results for
+scripted devices sharing the grenade slot. The index follows weapon,
+projectile and explosion records and can follow an ammo link. Damage,
+radius and known alchemy tiers estimate strength. Review script-heavy
+payloads manually. For example a later Brewing/ZMyBombs.json can specify
+
+~~~json
+{"requires":"MyBombs.esm","bombs":{"MyBomb":["MyBombExplosion",4]}}
+~~~
+
+Install under Data/SFSE/Plugins/ArcaneConduit/Brewing beside BombIndex.json.
+The base index was generated from Starfield, Shattered Space, poisons,
+cryomancer_z, robotengineer and the three MadScience bomb plugins.
+Only carried weapons with resolvable explosion records appear.

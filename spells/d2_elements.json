@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "payloads": {
+    "shaken": [
+      [
+        "slow",
+        17,
+        0,
+        5
+      ]
+    ],
+    "impale": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ],
+      [
+        "slow",
+        45,
+        0,
+        2
+      ]
+    ],
+    "chill": [
+      [
+        "slow",
+        35,
+        0,
+        2
+      ]
+    ],
+    "ice": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ],
+      [
+        "slow",
+        25,
+        0,
+        2
+      ]
+    ],
+    "spark": [
+      [
+        "arc",
+        12,
+        0,
+        0
+      ]
+    ],
+    "bolt": [
+      [
+        "arc",
+        28,
+        0,
+        0
+      ]
+    ],
+    "impact": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ]
+  },
+  "patterns": {
+    "crystal": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_em_crystal",
+        40,
+        36,
+        8,
+        "Arc_Expl_Imported_d2_fx_em_crystal",
+        4,
+        90,
+        "Arc_Proj_Imported_d2_fx_em_shard",
+        2,
+        12
+      ]
+    },
+    "spikes": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_em_spike",
+        45,
+        35,
+        5,
+        "Arc_Expl_Imported_d2_fx_em_spike",
+        4,
+        90,
+        "Arc_Proj_Imported_d2_fx_em_spike",
+        4,
+        14
+      ]
+    },
+    "sleet": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_wm_sleetball",
+        32,
+        35,
+        22,
+        "Arc_Expl_Imported_d2_fx_wm_iceslab",
+        4,
+        90,
+        "Arc_Proj_Imported_d2_fx_wm_iceslab",
+        4,
+        6
+      ]
+    },
+    "dust": {
+      "mod": [
+        3,
+        0,
+        65,
+        55,
+        100
+      ],
+      "behavior": [
+        "Flight",
+        "Homing"
+      ]
+    },
+    "rod": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_wm_lightningrod",
+        48,
+        36,
+        12,
+        "Arc_Expl_Imported_d2_fx_wm_fulgurite",
+        0,
+        0,
+        "",
+        2,
+        0
+      ],
+      "when": [
+        1,
+        1,
+        1,
+        25,
+        0
+      ],
+      "target": "Storm",
+      "fieldTune": [
+        "v",
+        90,
+        120
+      ]
+    },
+    "sheet": {
+      "field": "Storm",
+      "tune": [
+        "v",
+        140,
+        70
+      ]
+    },
+    "flask": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_aat_carboy",
+        24,
+        32,
+        85,
+        "Arc_Expl_Imported_d2_fx_aat_bomb",
+        4,
+        90,
+        "Arc_Proj_Imported_d2_fx_aat_bomblet",
+        3,
+        10
+      ]
+    },
+    "pulse": {
+      "shape": "Pulse",
+      "tune": [
+        "p",
+        100,
+        100
+      ]
+    }
+  },
+  "presets": {
+    "arendeth_crystal_shards": {
+      "name": "Crystal Shards",
+      "source": "DruidEarthMagic",
+      "school": "Kinetics",
+      "material": "iron",
+      "payload": "impact",
+      "pattern": "crystal",
+      "description": "Fire a crystal that splits into four shards on impact."
+    },
+    "arendeth_earth_tremor": {
+      "name": "Earth Tremor",
+      "source": "DruidEarthMagic",
+      "school": "Kinetics",
+      "material": "iron",
+      "payload": "shaken",
+      "pattern": "pulse",
+      "description": "Send out a slowing pulse that lasts five seconds on affected enemies."
+    },
+    "arendeth_jagged_earth": {
+      "name": "Jagged Earth",
+      "source": "DruidEarthMagic",
+      "school": "Kinetics",
+      "material": "iron",
+      "payload": "impale",
+      "pattern": "spikes",
+      "description": "Drive a stone spike into the target and scatter four more spikes on impact."
+    },
+    "arendeth_black_ice": {
+      "name": "Black Ice",
+      "source": "DruidWeatherMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "payload": "chill",
+      "pattern": "sleet",
+      "description": "Launch a ball of sleet that chills its target and scatters four ice slabs."
+    },
+    "arendeth_diamond_dust": {
+      "name": "Diamond Dust",
+      "source": "DruidWeatherMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "payload": "ice",
+      "pattern": "dust",
+      "description": "Release three slow, seeking frost shots that chill their targets."
+    },
+    "arendeth_lightning_rod": {
+      "name": "Lightning Rod",
+      "source": "DruidWeatherMagic",
+      "school": "Voltaics",
+      "material": "plasma",
+      "payload": "spark",
+      "pattern": "rod",
+      "description": "Launch a lightning rod that calls down an electrical storm on impact.",
+      "followPayload": "spark"
+    },
+    "arendeth_sheet_lightning": {
+      "name": "Sheet Lightning",
+      "source": "DruidWeatherMagic",
+      "school": "Voltaics",
+      "material": "plasma",
+      "payload": "bolt",
+      "pattern": "sheet",
+      "description": "Sweep a wide area with a short electrical storm."
+    },
+    "arendeth_gale_burst": {
+      "name": "Gale Burst",
+      "source": "SorceressSecondPages",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "pulse",
+      "payload": "impact",
+      "description": "Release a pulse of compressed air that strikes enemies around you."
+    },
+    "arendeth_cluster_flask": {
+      "name": "Cluster Flask",
+      "source": "AssassinAlchemyTools",
+      "school": "Kinetics",
+      "material": "alloy",
+      "pattern": "flask",
+      "payload": "impact",
+      "description": "Lob a heavy flask that breaks into four iron bomblets on impact."
+    }
+  }
+}

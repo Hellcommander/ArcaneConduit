@@ -1120,7 +1120,7 @@ namespace ARC::Construct
 		}
 	}
 
-	void CollapseWorld(RE::Actor* a_caster)
+	void CollapseWorld(RE::Actor* a_caster, bool keepOwnedPair)
 	{
 		if (Config::Get().ConstructSwapReleases()) {
 			for (auto& body : g_bodies) {
@@ -1180,7 +1180,7 @@ namespace ARC::Construct
 		DragonBreath::Collapse();
 		SpiralCold::Collapse();
 		Orbit::Collapse();
-		DimRift::Collapse();
+		DimRift::Collapse(keepOwnedPair ? a_caster : nullptr);
 		Telekinesis::Collapse();
 		Repair::Collapse();
 		AnchorSwing::Collapse();

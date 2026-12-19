@@ -60,7 +60,10 @@ const run = new Function("assert","rows", `
   assert.equal(custom.payload.length,1);
   choose("Replace follow-up effects",1);
   for (const [i,target] of targets.entries()) {
-    choose("Reuse delivery",i+1);
+    // Reusing a target moves it to the end of the saved-parts menu.
+    const index = menus["Reuse delivery"].options.findIndex(o => o.value && JSON.parse(o.value)[0] === target);
+    assert(index > 0);
+    choose("Reuse delivery",index);
     for (const [j,when] of conditions.entries()) {
       choose("Reuse condition",j+1);
       assert.deepEqual(custom.when,when);
@@ -77,8 +80,10 @@ const run = new Function("assert","rows", `
   drawCustom();
   choose("Reuse condition",2);
   const before = customRecipe();
+  const fieldIndex = menus["Reuse delivery"].options.findIndex(o => o.value && Object.hasOwn(fieldCosts,JSON.parse(o.value)[0]));
+  assert(fieldIndex > 0);
   fieldCosts = {};
-  choose("Reuse delivery",3);
+  choose("Reuse delivery",fieldIndex);
   assert.equal(customRecipe(),before);
   records.clear();
   choose("Replace follow-up effects",1);

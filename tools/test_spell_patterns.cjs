@@ -87,14 +87,14 @@ const exercise = new Function("rows","el","assert", `
   custom.pattern[1].push("Unknown");
   assert(customRecipeError(customRecipe()));
   assert(!selectPattern("missing"));
-  const named = "Horology SteamCone Ratchet Cograil PilotSeal CryoCrust GravTether Umbra StarSpike Prism Stake Glyph WatchRune BreachMark TacticsDash TracerNet Lattice Lane SlowTime AngelSeraph AngelCherub AngelOphanim Frenzy Calm Liquid Imbue Dash Host Extract Regrow Amalgam Spirally HostOfChains CatchProjectile DimRift BurgeoningGrowth".split(" ");
+  const named = "Horology SteamCone Ratchet Cograil PilotSeal CryoCrust GravTether Umbra StarSpike Prism Stake Glyph WatchRune BreachMark TacticsDash TracerNet Lattice Lane SlowTime AngelSeraph AngelCherub AngelOphanim Frenzy Calm Liquid Imbue Dash Host Extract Regrow Amalgam Spirally HostOfChains CatchProjectile DimRift RiftPair BurgeoningGrowth".split(" ");
   const water = "WaterSplash WaterBolt WaterJet SplashStep GeyserBurst Undertow WaterVortex WhirlpoolBlast TidalWave Deluge Mistform BrineSkin Riptide FlashFreeze IceLance FogBank SteamBurst".split(" ");
   const portals = "ChaoticRift VoidMaw TemporalFracture PlasmaBreach NaniteGate".split(" ");
   const fields = "Lift Crush Throw Slam Gyre Plate Scatter Restrain".split(" ");
   const abyss = "Tendril Maw Eye Mass Weave Wraith Seed Flesh Rift Parasite Flytrap".split(" ");
   const devices = {Beam:"b",Push:"b",Pull:"b",Pulse:"p",Well:"F",Mine:"m",Drone:"d",Turret:"D"};
   assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named,...water,...portals,...fields,...abyss,...Object.keys(devices)].sort());
-  const expected = {B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
+  const expected = {RiftPair:"DimRift",B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
   for (const key of [...water,...portals]) {
     expected[key] = water.includes(key) ? "Hydro" : "Portal";
     const rune = "form:" + key;

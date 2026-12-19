@@ -1,6 +1,7 @@
 #include "SpellGrid.h"
 
 #include "SpellCraft.h"
+#include "BombCarrier.h"
 #include "CraftPayload.h"
 #include "Conduit.h"
 #include "Config.h"
@@ -1269,6 +1270,20 @@ namespace ARC::Grid
                         if (design->spec.spellEditorID.empty()) primary = nullptr;
                         recipeSource = primary;
                         recipeEntry = Branch::CraftedForm{recipeSource, i, design->encoded, design->spec.delivery, 0};
+                        if (!design->bomb.empty()) {
+                            if (item.depth || !boundaries.empty() || !relayBoundaries.empty() ||
+                                members.size()!=1 || !out.branches.empty()) {
+                                out.invalidRecipe=true;
+                                out.error="Use the bomb stack as a standalone form without extra runes or triggers.";
+                                return out;
+                            }
+                            const int rank=BombCarrier::Rank(BombCarrier::Tier(design->bomb),design->throwMode);
+                            if (Conduit::Rank()<static_cast<unsigned>(rank)) {
+                                out.invalidRecipe=true;
+                                out.error="Bomb throw requires Conduit rank "+std::to_string(rank);
+                                return out;
+                            }
+                        }
                         cost = design->cost;
                         branch.label = design->spec.name;
                     }

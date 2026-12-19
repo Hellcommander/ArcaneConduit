@@ -1,3 +1,4 @@
+#include "RiftVisuals.h"
 #include "Portal.h"
 #include "PortalDelivery.h"
 #include "SpellForms.h"
@@ -472,7 +473,7 @@ namespace ARC::Portal
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads, const RE::NiPoint3* a_impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -487,7 +488,7 @@ namespace ARC::Portal
 		const auto  chain = std::min<std::uint32_t>(stack, 3u);
 		const float share = static_cast<float>(stack) / static_cast<float>(chain);
 		const bool  air = Targeting::CombatTarget(a_caster) == nullptr;
-		auto        origin = Placement(a_caster, air);
+		auto        origin = a_impact ? *a_impact : Placement(a_caster, air);
 		const auto  dir = AimFlat(a_caster, origin);
 		const auto tuning = SpellForms::TuningFor(a_spell, 'P');
 		const auto* profile = tuning.variant.empty() ? SpellForms::ProfileEditorID(a_spell) : nullptr;
@@ -567,7 +568,9 @@ namespace ARC::Portal
 				it = g_live.erase(it);
 				continue;
 			}
-			Audio::Move(inst.loopSound, inst.pos);
+			if (inst.flavor == Flavor::kTemporal || inst.flavor == Flavor::kRift)
+                RiftVisuals::Add(RiftVisuals::Kind::Fracture, inst.pos + RE::NiPoint3{0,0,1.f}, inst.radius * 0.45f, inst.sinceSpawn, inst.remaining);
+            Audio::Move(inst.loopSound, inst.pos);
 			++it;
 		}
 	}

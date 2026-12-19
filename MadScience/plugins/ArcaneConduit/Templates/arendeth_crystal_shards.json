@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_crystal_shards",
   "name": "Crystal Shards",
-  "description": "Rimeshard releases Shard Burst on impact. Adapted from DruidEarthMagic.",
+  "description": "Fire a crystal that splits into four shards on impact.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,13 +20,46 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Rimeshard"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "Shard Burst"
+          "key": "craft:new",
+          "preset": "d2:arendeth_crystal_shards",
+          "recipe": [
+            "Crystal Shards",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  24,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_em_crystal",
+                40,
+                36,
+                8,
+                "Arc_Expl_Imported_d2_fx_em_crystal",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_em_shard",
+                2,
+                12
+              ]
+            }
+          ]
         }
       ]
     }

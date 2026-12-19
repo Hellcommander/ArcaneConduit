@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_reality_fracture",
   "name": "Reality Fracture",
-  "description": "Void Needle releases Temporal Fracture on impact. Adapted from WarlockRiftcaller.",
+  "description": "Fire a void needle that opens a temporal rupture at the impact point.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,53 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Void Needle"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Temporal Fracture"
+          "key": "craft:new",
+          "preset": "d2:arendeth_reality_fracture",
+          "recipe": [
+            "Reality Fracture",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  38,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Slow",
+                14,
+                12
+              ],
+              "target": "TemporalFracture",
+              "behavior": [
+                "Flight",
+                "Pierce"
+              ],
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
         }
       ]
     }

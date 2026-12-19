@@ -1,9 +1,12 @@
+#include "RiftVisuals.h"
 #include "Field.h"
 #include "RiftCompression.h"
 #include "Kinetics.h"
 #include "Motion.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
+#include "FieldContact.h"
+#include "DimRift.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -56,6 +59,8 @@ namespace ARC::Field
 			RE::NiPoint3               pos;
 			float                      radius{ 0.0f };
 			float                      compressionStart{ 0.0f };
+            bool tear{}, horizon{};
+            SpellForms::FieldContact contact;
 			float                      remaining{ 0.0f };
 			// Time since the payload last ticked. Kept per zone rather than
 			// globally so two fields placed a moment apart do not sync up.
@@ -76,7 +81,7 @@ namespace ARC::Field
 		std::vector<Zone> g_zones;
 		std::vector<Zone> g_pending;
 
-		void Tick(const Zone& a_zone, RE::Actor* a_caster);
+		void Tick(Zone& a_zone, RE::Actor* a_caster);
 
 		void EnqueueHydraZones(Zone& a_zone, RE::Actor* a_caster)
 		{
@@ -262,7 +267,7 @@ namespace ARC::Field
 		void Crush(Zone& zone, RE::Actor* caster)
 		{
 			const auto start = zone.compressionStart;
-			zone.radius = RiftCompression::Radius(start, zone.remaining);
+			zone.radius = RiftCompression::Radius(start, zone.remaining * RiftCompression::duration / zone.life0);
 			auto victims = Targeting::ActorsNearPoint(caster, zone.pos, zone.radius, caster);
 			std::erase_if(victims, [&](RE::Actor* actor) {
 				return !actor || actor == caster || actor->IsDead() ||
@@ -278,13 +283,14 @@ namespace ARC::Field
 					resisted = !Motion::Push(actor, dir * std::min(speed, Config::Get().VortexMaxImpulse()));
 					if (!resisted) Kinetics::Track(actor, caster);
 				}
-				// Divide the well's 20-point base budget over ten pulses.
+				zone.contact.Apply(caster, actor);
+                // Divide the well's 20-point base budget over ten pulses.
 				Kinetics::ApplyDamage(actor, 2.0f * (pressure + (resisted ? 1.0f : 0.0f)));
 			}
 		}
 
 		// Applies the zone's spell and its mutation payloads to everyone caught.
-		void Tick(const Zone& a_zone, RE::Actor* a_caster)
+		void Tick(Zone& a_zone, RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
 
@@ -312,8 +318,10 @@ namespace ARC::Field
 				if (!victim) {
 					continue;
 				}
-				if (spell) {
-					(void)VmBridge::CastSpell(a_caster, spell, victim);
+				if (a_zone.contact.Bound()) {
+                    a_zone.contact.Apply(a_caster, victim);
+                } else if (spell) {
+                    (void)VmBridge::CastSpell(a_caster, spell, victim);
 				}
 				for (const auto id : a_zone.payloads) {
 					if (auto* payload = RE::TESForm::LookupByID<RE::SpellItem>(id)) {
@@ -386,9 +394,14 @@ namespace ARC::Field
 			zone.caster = a_caster->GetFormID();
 			zone.spell = a_spell->GetFormID();
 			zone.pos = a_pos;
-			const auto tuning = SpellForms::TuningFor(a_spell, 'F');
+			zone.contact.Bind(a_spell);
+            const auto& variant = SpellForms::TraitsFor(a_spell).tuning.variant;
+            zone.tear = variant == "RiftSeed";
+            zone.horizon = variant == "EventHorizon";
+            const auto tuning = SpellForms::TuningFor(a_spell, zone.contact.Bound() ? 'v' : 'F');
 			zone.remaining = (a_duration > 0.0f ? a_duration : cfg.FieldDuration()) * tuning.secondary;
 			zone.life0 = zone.remaining;
+            zone.contact.Prepare(zone.life0, std::max(0.05f, cfg.FieldTickInterval()));
 			zone.material = Construct::LastMaterial();
 			zone.arcane = Construct::LastCost();
 			if (Hydra::Active()) {
@@ -454,7 +467,7 @@ namespace ARC::Field
 			return false;
 		}
 
-		return PlaceZone(
+		return AtPoint(
 			a_caster,
 			a_spell,
 			Placement(a_caster),
@@ -475,7 +488,17 @@ namespace ARC::Field
 			return false;
 		}
 
-		return PlaceZone(a_caster, a_spell, a_point, a_projectiles, a_payloads, a_duration);
+		const auto variant = SpellForms::TraitsFor(a_spell).tuning.variant;
+        if (variant == "RiftCollapse")
+            return DimRift::DetonateOrOpen(a_caster, a_point, a_spell);
+        const bool ok = variant == "SpatialCompression" ? Compress(a_caster, a_spell, a_point) :
+            PlaceZone(a_caster, a_spell, a_point, a_projectiles, a_payloads, a_duration);
+        if (ok) {
+            if (variant == "RiftSeed") Audio::Play("d2_rfc_seed", a_point, false);
+            if (variant == "EventHorizon") Audio::Play("d2_rfc_anchor", a_point, false);
+            if (variant == "SpatialCompression") Audio::Play("d2_rfc_link", a_point, false);
+        }
+        return ok;
 	}
 
 	bool Compress(RE::Actor* caster, RE::SpellItem* spell, const RE::NiPoint3& point)
@@ -486,8 +509,10 @@ namespace ARC::Field
 		zone.caster = caster->GetFormID();
 		zone.spell = spell->GetFormID();
 		zone.pos = point;
-		zone.radius = zone.compressionStart = PlanetContext::Radius(cfg.FieldRadius());
-		zone.life0 = zone.remaining = RiftCompression::duration;
+		zone.contact.Bind(spell);
+        zone.radius = zone.compressionStart = PlanetContext::Radius(cfg.FieldRadius() * zone.contact.radius);
+		zone.life0 = zone.remaining = RiftCompression::duration * zone.contact.duration;
+        zone.contact.Prepare(zone.life0, RiftCompression::interval);
 		g_pending.push_back(std::move(zone));
 		return true;
 	}
@@ -510,6 +535,13 @@ namespace ARC::Field
 			auto& zone = *it;
 
 			zone.remaining -= a_seconds;
+            if (zone.compressionStart > 0.f || zone.tear || zone.horizon) {
+                using K = RiftVisuals::Kind;
+                RiftVisuals::Add(zone.tear ? K::Tear : zone.horizon ? K::Vortex : K::Pressure,
+                    zone.pos + RE::NiPoint3{0,0,zone.tear ? 1.12f : zone.horizon ? 0.45f : 0.12f},
+                    FromLegacyUnits(zone.radius) * (zone.tear ? 0.28f : zone.horizon ? 0.48f : 1.f),
+                    zone.life0 - zone.remaining, zone.remaining, zone.tear ? RE::NiPoint3{} : RE::NiPoint3{0,0,1});
+            }
 			if (zone.compressionStart > 0.0f) {
 				auto* caster = RE::TESForm::LookupByID<RE::Actor>(zone.caster);
 				zone.sinceTick += a_seconds;

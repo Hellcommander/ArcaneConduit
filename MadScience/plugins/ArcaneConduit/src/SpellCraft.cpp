@@ -183,7 +183,7 @@ namespace ARC::SpellCraft
         {"Spirally",{14,'G',"Spirally"}},
         {"HostOfChains",{22,'Z',"HostOfChains"}},
         {"CatchProjectile",{14,'Z',"CatchProjectile"}},
-        {"DimRift",{28,'Z',"DimRift"}},
+        {"DimRift",{28,'Z',"DimRift"}}, {"RiftPair",{48,'Z',"DimRift"}},
         {"BurgeoningGrowth",{18,'Z',"BurgeoningGrowth"}},
         {"WaterSplash",{10,'Y',"Hydro"}}, {"WaterBolt",{12,'Y',"Hydro"}},
         {"WaterJet",{14,'Y',"Hydro"}}, {"SplashStep",{12,'Y',"Hydro"}},
@@ -212,8 +212,10 @@ namespace ARC::SpellCraft
 
     constexpr int airCost = 20, gravityCost = 22;
     static const std::unordered_map<std::string,int> fieldCosts{
-        {"Storm",18},{"SteelRain",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18}};
-    std::string Catalog(const KnifeCarrier::Inventory& knives)
+        {"Storm",18},{"SteelRain",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18},
+        {"RiftSeed",18},{"EventHorizon",22},{"SpatialCompression",28},
+        {"RiftCollapse",42},{"TemporalFracture",50}};
+    std::string Catalog(const KnifeCarrier::Inventory& knives, const BombCarrier::Choices& bombs)
     {
         json rows = json::array();
         std::string modes;
@@ -253,6 +255,7 @@ namespace ARC::SpellCraft
                 carried.push_back({pattern.key,pattern.label});
             }
             rows[0].push_back(std::move(carried));
+            rows[0].push_back(bombs);
         }
         auto encoded = rows.dump(-1, ' ', true);
         return encoded.size() <= 128 * 32768 ? encoded : std::string{};
@@ -296,6 +299,23 @@ namespace ARC::SpellCraft
         if (options.contains("record") != (result.spec.delivery == "aimed")) return {};
         if (result.spec.delivery == "self") result.spec.keywords.push_back("Arc_Behavior_Self");
         const auto& effects = options.at("effects");
+        if (options.contains("bomb")) {
+            // The consumed WEAP supplies the entire payload. No free copies,
+            // recursive children or hidden damage layers from a previous route.
+            const auto& slot = options.at("bomb");
+            if (options.size()!=6 || result.spec.delivery!="touch" || !slot.is_array() ||
+                slot.size()!=2 || !slot[0].is_string() || !slot[1].is_string() ||
+                effects!=json::array() || options.at("mod")!=json::array({1,0,0,100,100})) return {};
+            result.bomb=slot[0].get<std::string>();
+            result.throwMode=slot[1].get<std::string>();
+            if (!BombCarrier::Key(result.bomb) || !BombCarrier::Units(result.throwMode)) return {};
+            const int tier=BombCarrier::Tier(result.bomb);
+            if (!tier) return {};
+            result.cost=BombCarrier::Cost(tier,result.throwMode);
+            result.spec.delivery="bomb";
+            result.encoded=data.dump();
+            return result;
+        }
         if (!effects.is_array() || (effects.empty() && !options.contains("cargo")) || effects.size() > 6) return {};
         for (const auto& row : effects) {
             if (!row.is_array() || row.size() != 3 || !row[0].is_string() ||
@@ -440,10 +460,16 @@ namespace ARC::SpellCraft
                 options.contains("Air") || options.contains("CellG") || !options.at("when").is_null() ||
                 options.at("mod") != json::array({1,0,0,100,100})) return {};
             tuningMode = 'v';
-            // Route the variant through Storm's impact dispatch, without needing a new KYWD.
+            // Reuse existing engine keywords. Keep the selected component across save/reload.
             if (it->first == "SteelRain") {
                 result.traits.tuning.variant = it->first;
                 result.spec.keywords.emplace_back("Arc_Behavior_Storm");
+            } else if (it->first == "RiftSeed" || it->first == "EventHorizon" ||
+                       it->first == "SpatialCompression" || it->first == "RiftCollapse" ||
+                       it->first == "TemporalFracture") {
+                result.traits.tuning.variant = it->first;
+                result.spec.keywords.emplace_back(it->first == "TemporalFracture" ? "Arc_Behavior_Portal" :
+                    it->first == "RiftSeed" ? "Arc_Behavior_Field" : "Arc_Behavior_Well");
             } else result.spec.keywords.emplace_back("Arc_Behavior_" + it->first);
             result.cost += it->second;
         }
@@ -457,7 +483,7 @@ namespace ARC::SpellCraft
                 result.seeking || result.speed != 100 || result.scale != 100) return {};
             const auto& def = entry->second;
             tuningMode = def.tuning;
-            if (tuningMode == 'Y' || tuningMode == 'P')
+            if (tuningMode == 'Y' || tuningMode == 'P' || shape == "RiftPair")
                 result.traits.tuning.variant = entry->first;
             result.spec.keywords.emplace_back(std::string("Arc_Behavior_") + def.keyword);
             result.cost += static_cast<float>(def.cost);
@@ -536,6 +562,10 @@ namespace ARC::SpellCraft
                 !Integer(values[2], 50, 150)) return {};
             auto& tune = result.traits.tuning;
             tune.mode = mode;
+            if (mode == 'v') {
+                if (tune.variant == "TemporalFracture") tune.mode = 'P';
+                if (tune.variant == "RiftCollapse") tune.mode = 'Z';
+            }
             tune.extent = values[1].get<int>() * .01f;
             tune.secondary = values[2].get<int>() * .01f;
             // A wider area or faster bolt scales quadratically. Reductions
@@ -641,6 +671,7 @@ namespace ARC::SpellCraft
             } else if (options.contains("fieldTune")) return {};
             const auto child = BuildScratch(json::array({ "Follow-up", json::array(), next }), index);
             if (!child) return {};
+            result.traits.bindRiftPellet = trigger.kind == TriggerKind::kImpact && target == "RiftCollapse";
             result.follow = child->encoded;
             result.followDelivery = child->spec.delivery;
             trigger.capacity = 40.0f + 20.0f * trigger.repeats + std::ceil(child->cost * 0.5f);

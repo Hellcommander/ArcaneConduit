@@ -1014,7 +1014,21 @@ const designer = (() => {
   const pretty = value => String(Math.round(value * 100) / 100);
 
   let custom = null;
-  let knifeMask = 0, modKnives = [];
+  let knifeMask = 0, modKnives = [], bombChoices = [];
+  const previousDraft = new WeakMap();
+  function bombQuote(slot) {
+    const row = bombChoices.find(b => b[0] === slot[0]);
+    if (!row) return {error:"Carry the selected bomb and reopen the grid to refresh stacks."};
+    const [, , count, tier, rank] = row;
+    const mode = slot[1];
+    if (!["direct","lob","salvo"].includes(mode)) return {error:"Choose a throw style."};
+    const units = mode === "salvo" ? 3 : 1;
+    const required = Math.min(5, tier + units - 1);
+    const cost = units * (4 + 4*tier*tier + (mode === "direct" ? 0 : 4)) + (units === 3 ? 8 : 0);
+    const error = rank < required ? "Requires Conduit rank " + required + "." :
+      count < units ? "Need " + units + " bombs in this stack." : "";
+    return {cost, required, units, error};
+  }
   const knifeModels = [
     ["skewer","Energy skewer"], ["arborondagger","Osmium Knife"],
     ["barrowknife","Barrow Knife"], ["combatknife","Combat Knife"],
@@ -1996,6 +2010,7 @@ const designer = (() => {
   }
 
   function customRecipeError(recipe) {
+    if (custom.bomb) return bombQuote(custom.bomb).error;
     if (custom.field && (!Object.hasOwn(fieldCosts,custom.field) || custom.delivery !== "touch" ||
         custom.tune?.[0] !== "v" || custom.shape || custom.pattern || custom.behavior || custom.traits ||
         custom.flight || custom.cargo || custom.Air || custom.CellG || custom.when ||
@@ -2056,6 +2071,14 @@ const designer = (() => {
   const effectCost = effect => (4 + effect[1] * .4) * (1 + effect[2] * .15);
 
   function priceCustom() {
+    if (custom.bomb) {
+      const q = bombQuote(custom.bomb);
+      el("balance").textContent = (q.cost ? q.cost + " essence | Rank " + q.required +
+        " | Uses " + q.units + " per cast  " : "") + q.error;
+      el("craftApply").disabled = !!q.error || !osfui.available();
+      el("craftApply").title = q.error;
+      return;
+    }
     const [count, bounce, seek, speed, size] = custom.mod;
     const load = (count - 1) * .75 + bounce * .35 + seek * .005 +
       Math.max(0, speed - 100) * .002 + Math.max(0, size - 100) * .001;
@@ -2114,12 +2137,24 @@ const designer = (() => {
     if (!custom) return;
     host.textContent = "";
     const base = line(host);
-    const route = custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
+    const route = custom.bomb ? "bomb" : custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
     if (library) routeChoices.push(["aimed","Custom projectile record"]);
     if (knifeMask || custom.knife) routeChoices.push(["knife","Hollow voxel knife"]);
     if (Object.keys(fieldCosts).length) routeChoices.push(["field","Placed field"]);
+    routeChoices.push(["bomb","Alchemy / bomb stack"]);
     control(base, "Delivery", route, routeChoices, v => {
+      if (v === "bomb") {
+        const draft = custom;
+        custom = {school:draft.school, material:draft.material, delivery:"touch", effects:[],
+          mod:[1,0,0,100,100], bomb:[bombChoices[0]?.[0] || "", "direct"]};
+        previousDraft.set(custom,draft);
+        return;
+      }
+      if (custom.bomb) {
+        custom = previousDraft.get(custom) || {school:custom.school, material:custom.material,
+          delivery:"touch", effects:[], mod:[1,0,0,100,100]};
+      }
       if (v === "field") {
         if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
             custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
@@ -2148,6 +2183,18 @@ const designer = (() => {
         if (v !== "touch") delete custom.traits;
       }
     });
+    if (custom.bomb) {
+      const choices = bombChoices.map(([id,name,n,tier]) => [id,name + " x" + n + " | Tier " + tier]);
+      if (!choices.some(([id]) => id === custom.bomb[0]))
+        choices.unshift([custom.bomb[0],custom.bomb[0] ? custom.bomb[0] + " (missing)" : "No bombs carried"]);
+      control(base,"Bomb stack",custom.bomb[0],choices,id => {custom.bomb[0]=id;});
+      control(base,"Throw",custom.bomb[1],[["direct","Direct"],["lob","High arc"],["salvo","Salvo x3"]],
+        mode => {custom.bomb[1]=mode;});
+      line(host).textContent = "Uses the bomb’s explosion against a hostile target. Each cast consumes inventory.";
+      el("addLayer").disabled = true;
+      priceCustom();
+      return;
+    }
     for (const key of ["school", "material"]) {
       control(base, key === "school" ? "School" : "Material", custom[key],
         distinct(key).map(v => [v,v]), v => { custom[key] = v; });
@@ -2636,7 +2683,7 @@ const designer = (() => {
   el("revertRecipe").onclick = () => { reset(); status("Restored the equipped recipe."); };
   el("craftApply").onclick = () => {
     if (custom) {
-      if (!custom.effects.length || !osfui.available()) return;
+      if ((!custom.bomb && !custom.effects.length) || !osfui.available()) return;
       const recipe = customRecipe();
       const error = customRecipeError(recipe);
       if (error) { status(error); return; }
@@ -2670,6 +2717,7 @@ const designer = (() => {
       library = rows[0][8] || null;
       knifeMask = rows[0][10] || 0;
       modKnives = rows[0][11] || [];
+      bombChoices = rows[0][12] || [];
       [cores, coreCost, switchCost, patternVersion = 0, profileFlags = {}] = rows[0][7] || [{},0,0];
       shapeCosts = rows[0][7]?.[6] || {};
       cellCosts = rows[0][7]?.[8] || {};

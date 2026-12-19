@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_black_ice",
   "name": "Black Ice",
-  "description": "Rimeshard releases Glacial Snare on impact. Adapted from DruidWeatherMagic.",
+  "description": "Launch a ball of sleet that chills its target and scatters four ice slabs.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -20,19 +20,46 @@
           "x": 2,
           "y": 0,
           "type": 1,
-          "key": "Rimeshard"
-        },
-        {
-          "x": 2,
-          "y": 1,
-          "type": 4,
-          "key": "OnImpact"
-        },
-        {
-          "x": 2,
-          "y": 2,
-          "type": 1,
-          "key": "Glacial Snare"
+          "key": "craft:new",
+          "preset": "d2:arendeth_black_ice",
+          "recipe": [
+            "Black Ice",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  35,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_wm_sleetball",
+                32,
+                35,
+                22,
+                "Arc_Expl_Imported_d2_fx_wm_iceslab",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_wm_iceslab",
+                4,
+                6
+              ]
+            }
+          ]
         }
       ]
     }

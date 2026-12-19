@@ -1,3 +1,4 @@
+#include "RiftVisuals.h"
 #include "Vortex.h"
 
 #include "Audio.h"
@@ -610,7 +611,8 @@ namespace ARC::Vortex
 				BoltTick(a_v, a_dt, phase);
 			}
 			StirWorld(a_v.pos, a_v.outer, a_dt, phase);
-			Paint(a_v, a_dt, phase);
+			RiftVisuals::Add(RiftVisuals::Kind::Vortex, a_v.pos, FromLegacyUnits(a_v.inner), a_v.age, a_v.life - a_v.age, {0,0,1});
+            Paint(a_v, a_dt, phase);
 		}
 	}
 
@@ -657,7 +659,7 @@ namespace ARC::Vortex
 		slot->caster = a_caster->GetFormID();
 		slot->spell = a_spell ? a_spell->GetFormID() : 0;
 		slot->pos = a_pos;
-		slot->pos.z += 12.0f;
+		slot->pos.z += FromLegacyUnits(12.0f);
 		slot->velocity = a_params.velocity;
 		slot->inner = (std::max)(24.0f, a_params.innerRadius);
 		slot->outer = (std::max)(slot->inner + 8.0f, a_params.outerRadius);
@@ -726,7 +728,7 @@ namespace ARC::Vortex
 				pos = a_caster->GetPosition() + Facing(a_caster) * 120.0f;
 			}
 		}
-		pos.z += kChest * 0.15f;
+		pos.z += FromLegacyUnits(kChest) * 0.15f;
 		return Spawn(a_caster, a_spell, pos, p);
 	}
 
