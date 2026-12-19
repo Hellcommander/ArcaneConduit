@@ -34,7 +34,8 @@ def tags(n):
   q=t.split('bool Is'+n+'Spell(')[1].split('return a_spell &&')[1].split(';')[0]
  else:q=bodies.get(n,'')
  return {forms[x] for x in re.findall(r'HasKeywordString\((k\w+Keyword)\)',q)}
-dispatch=re.findall(r'Is(\w+)Spell\(primary\)',sp.split('else if (!nova && Targeting::IsDeliverySpell(primary))')[1].split('} else if (!nova)')[0])
+# Match dispatch branches only. Field also checks IsWellSpell inside its body.
+dispatch=re.findall(r'\bif\s*\(Targeting::Is(\w+)Spell\(primary\)',sp.split('else if (!nova && Targeting::IsDeliverySpell(primary))')[1].split('} else if (!nova)')[0])
 gated=set(re.findall(r'Is(\w+)Spell\(',t.split('bool IsDeliverySpell(')[1].split('}')[0]))
 matches={k:[n for n in dispatch if tags(n)&set(kw[k]) or (n in ['ConductorStream','Voltspike','ArcingBolt','Frostwall'] and k=='Arc_Spell_'+n)] for k in rows}
 
@@ -45,7 +46,7 @@ for k,v in cat.items():
     expected={d['behaviors'][n]['keyword'] for n in v['behaviors']}
     assert expected==set(kw[k])-{'Arc_Rune'},(k,expected,kw[k])
 
-rules=base/'SFCoreFixes/plugins/ArcaneConduit/behaviours.json'
+rules=here.parent/'behaviours.json'
 config=json.loads(rules.read_text(encoding='utf8'))
 # Keep overrides separate from generated Elin data so a profile rebuild is safe.
 modes={}

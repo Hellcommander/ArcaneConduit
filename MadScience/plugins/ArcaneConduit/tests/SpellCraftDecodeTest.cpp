@@ -89,7 +89,7 @@ int main(int argc, char** argv)
         assert(SpellCraft::LoadComponents(components.dump()));
         if (std::string_view(argv[2]) == "export") {
             const auto rows = SpellCraft::Catalog();
-            assert(rows.size() <= 128 * 1024 && json::parse(rows)[0].size() >= 9);
+            assert(rows.size() <= 128 * 32768 && json::parse(rows)[0].at(8) == components);
             std::ofstream(argv[3]) << rows;
             return 0;
         }
@@ -100,37 +100,66 @@ int main(int argc, char** argv)
             const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
             assert(decoded && decoded->spec.spellEditorID.empty());
             auto input = json::parse(entry.at(0).get<std::string>());
+            if (input[2].contains("when") && !input[2]["when"].is_null()) {
+                const auto& when = input[2]["when"];
+                const auto& trigger = decoded->trigger;
+                const int kind = when[0].get<int>();
+                assert(static_cast<int>(trigger.kind) == kind && trigger.repeats == when[2]);
+                assert(std::abs(trigger.delaySeconds * 10 - when[1].get<float>()) < .001f);
+                assert(std::abs(trigger.consumePercent * 100 - when[4].get<float>()) < .001f);
+                const float unit = kind == 6 || kind == 14 ? 100.f : 1.f;
+                assert(std::abs(trigger.threshold * unit - when[3].get<float>()) < .001f);
+                const auto child = SpellCraft::Decode(decoded->follow,0);
+                assert(child && child->follow.empty());
+                assert(trigger.capacity == 40 + 20 * trigger.repeats + std::ceil(child->cost * .5f));
+                if (!input[2].contains("fieldTune"))
+                    assert(decoded->followDelivery == input[2].at("target"));
+            }
             if (input[2].contains("fieldTune")) {
                 const auto child = SpellCraft::Decode(decoded->follow,0);
                 const auto& tune = input[2]["fieldTune"];
                 assert(child && child->follow.empty() && decoded->followDelivery == "touch");
                 assert(child->traits.tuning.mode == 'v' && child->spec.behaviorRune.empty());
+                const auto target = input[2]["target"].get<std::string>();
+                assert(child->traits.tuning.variant == (target=="SteelRain" ? "SteelRain" : ""));
                 assert(json(child->spec.keywords) == json::array({"Arc_Rune",
-                    "Arc_Behavior_" + input[2]["target"].get<std::string>()}));
+                    "Arc_Behavior_" + (target=="SteelRain" ? std::string("Storm") : target)}));
                 assert(std::abs(child->traits.tuning.extent * 100 - tune[1].get<int>()) < .001f);
                 assert(std::abs(child->traits.tuning.secondary * 100 - tune[2].get<int>()) < .001f);
                 const auto& payload = input[2]["payload"];
                 assert(child->spec.effects.size() == (payload[0].is_string() ? 1 : payload.size()));
                 SpellForms::FieldTicks ticks;
                 ticks.Prepare(decoded->follow,4.f,.5f);
+                auto pulses = json::array(), timers = json::array();
+                for (const auto& effect : json::parse(decoded->follow).at(2).at("effects").get<json::array_t>()) {
+                    if (effect[2] == 0 && effect[1].get<double>() >= .08) pulses.push_back(effect);
+                    else timers.push_back(effect);
+                }
+                assert(ticks.instant.empty() == pulses.empty() && ticks.timed.empty() == timers.empty());
                 if (!ticks.instant.empty()) {
                     const auto hit = SpellCraft::Decode(ticks.instant,0);
                     assert(hit && hit->traits.tuning.mode == 0 && ticks.count == 8);
-                    assert(hit->spec.effects.front().magnitude == 5.f);
+                    assert(hit->spec.effects.size() == pulses.size());
+                    for (std::size_t i = 0; i < pulses.size(); ++i) {
+                        const auto& effect = hit->spec.effects[i];
+                        assert(effect.mgef == pulses[i][0] && effect.duration == 0);
+                        assert(std::abs(effect.magnitude * ticks.count - pulses[i][1].get<float>()) < .001f);
+                    }
                     for (int i=1; i<=8; ++i) assert(ticks.Next(1)==i);
                     assert(ticks.Next(1)==0 && ticks.Next(2)==1);
                     auto mixed = json::parse(decoded->follow);
-                    auto tiny = mixed[2]["effects"][0];
+                    auto tiny = pulses[0];
                     tiny[1] = .01;
-                    mixed[2]["effects"] = json::array({mixed[2]["effects"][0],tiny});
+                    mixed[2]["effects"] = json::array({pulses[0],tiny});
                     SpellForms::FieldTicks split;
                     split.Prepare(mixed.dump(),4.f,.5f);
-                    assert(split.count==8 && json::parse(split.instant)[2]["effects"][0][1]==5);
+                    assert(split.count==8 && json::parse(split.instant)[2]["effects"][0][1] == pulses[0][1].get<double>()/8);
                     assert(json::parse(split.timed)[2]["effects"][0][1]==.01);
                 }
                 if (!ticks.timed.empty()) {
                     const auto timer = SpellCraft::Decode(ticks.timed,0);
-                    assert(timer && timer->spec.effects.size()==1 && timer->spec.effects.front().duration==6);
+                    assert(timer && timer->spec.effects.size()==timers.size());
+                    assert(json::parse(ticks.timed)[2]["effects"] == timers);
                     if (ticks.instant.empty()) assert(ticks.Next(1)==1 && ticks.Next(1)==0);
                 }
                 assert(!ticks.timed.empty() || !ticks.instant.empty());

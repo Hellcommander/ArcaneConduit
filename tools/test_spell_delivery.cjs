@@ -21,7 +21,7 @@ new Function("assert","shapes", `
   ${section("  function customRecipe()", "  function priceCustom()")}
   function actions() {
     const route = "touch", host = [], line = () => ({appendChild: b => host.push(b)});
-    ${section('    if (route === "touch" && (custom.pattern || custom.behavior || custom.shape))','    effectPicker(host);')}
+    ${section('    if (route === "touch" && (custom.pattern || custom.behavior || custom.shape))','    importPicker(host);')}
     return host;
   }
   const base = {delivery:"touch", school:"Pyrolysis", material:"ember",

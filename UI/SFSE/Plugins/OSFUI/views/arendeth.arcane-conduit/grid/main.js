@@ -403,7 +403,7 @@ function renderPicker(focus) {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "picker-close";
-  close.textContent = "×";
+  close.textContent = "Ã—";
   close.title = "Close (Esc)";
   close.addEventListener("click", (ev) => { ev.stopPropagation(); closePicker(); });
   head.append(title, close);
@@ -1194,7 +1194,8 @@ const designer = (() => {
       custom.behavior = mergeSwitches(custom.behavior[0],custom.behavior.slice(1),add);
     }
   }
-  const behaviorCost = () => custom.shape ? (shapeCosts[custom.shape] || 0) + (custom.shapeFlags?.length || 0) * switchCost : custom.pattern ?
+  const behaviorCost = () => custom.field ? fieldCosts[custom.field] || 0 :
+    custom.shape ? (shapeCosts[custom.shape] || 0) + (custom.shapeFlags?.length || 0) * switchCost : custom.pattern ?
     Math.max(records.get(custom.pattern[0])?.cost || 0, coreCost + (custom.pattern[1].length - 1) * switchCost) +
       (custom.pattern[2] || []).filter(k => !custom.pattern[1].includes(k)).length * switchCost :
     custom.behavior ? coreCost + (custom.behavior.length - 1) * switchCost : 0;
@@ -1310,6 +1311,7 @@ const designer = (() => {
     });
   }
   function borrowDelivery(delivery, name) {
+    if (custom.field) return status("Switch from a placed field to a Conduit bolt first.");
     const t = custom.traits;
     if (custom.record || custom.flight || custom.cargo || t && (t.hitscan || t.blast || t.range !== 100 ||
         t.containment || t.volley > 1) || custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) {
@@ -1390,6 +1392,137 @@ const designer = (() => {
       }
     }
   }
+  // Imported families are a browsing index. Use live runes and capabilities
+  // for every selection, never a template's position in the catalog.
+  let importGroup = "", importIndex = 0, importCell = 0;
+  function importSources(entry) {
+    if (entry.recipe) return [entry.recipe];
+    if (entry.rune) return records.has(entry.rune) ? [entry.rune] : [];
+    return entry.forms.map(name => {
+      const matches = [...records].filter(([,r]) => r.name === name);
+      return matches.length === 1 ? matches[0][0] : null;
+    });
+  }
+  function editImport(entry, source, deliveryOnly) {
+    const live = typeof source === "string" ? records.get(source) : null;
+    const donor = live ? {...presetDelivery(source),school:live.school,material:live.material,
+      effects:live.effects,mod:[1,0,0,100,100],when:null,payload:null,target:"actor"} : source;
+    if (!donor?.delivery) return status("This delivery requires its original Grid template.");
+    const next = JSON.parse(JSON.stringify(donor));
+    if (next.when && typeof next.payload?.[0] === "string") next.payload = [next.payload];
+    const before = custom, oldName = el("spellName").value;
+    if (deliveryOnly) {
+      for (const key of ["effects","school","material","when","target","payload","fieldTune","Air","CellG"]) {
+        delete next[key];
+        if (before[key] !== undefined) next[key] = before[key];
+      }
+    } else el("spellName").value = live?.name || entry.name;
+    custom = next;
+    const known = new Set(components());
+    const error = [...next.effects,...(next.payload || [])].some(e => !known.has(e[0]) || !validEffect(e))
+      ? "This effect is unavailable." : customRecipeError(customRecipe());
+    if (error) {
+      custom = before;
+      el("spellName").value = oldName;
+      return status(error);
+    }
+    status(deliveryOnly ? "Replaced delivery and motion. Kept your effects and trigger." :
+      "Editing a copy. Apply to save it to the Grid.");
+  }
+  function importPart(actions,label,change) {
+    componentAction(actions,label,() => {
+      const before = custom;
+      custom = JSON.parse(JSON.stringify(before));
+      change();
+      const error = customRecipeError(customRecipe());
+      if (error) custom = before;
+      status(error || "Applied " + label);
+    });
+  }
+  function importedParts(actions,source) {
+    if (source.behavior) {
+      for (const flag of source.behavior.slice(1))
+        if (switchParts().includes(flag) && !enabledSwitches().includes(flag))
+          importPart(actions,"Borrow " + partName(flag),() => applySwitches([flag]));
+    }
+    if (source.record && custom.record) {
+      importPart(actions,"Borrow projectile body",() => { custom.record[0] = source.record[0]; });
+      for (const part of recordParts) {
+        if (!source.record[part.slots[0]]) continue;
+        importPart(actions,"Borrow " + part.name,() => {
+          for (const slot of part.slots) custom.record[slot] = source.record[slot];
+        });
+      }
+    }
+    if (source.fieldTune && custom.when) {
+      importPart(actions,"Borrow " + partName(source.target) + " field",() => {
+        custom.target = source.target;
+        custom.fieldTune = [...source.fieldTune];
+      });
+    }
+    if (source.delivery !== "touch" || custom.delivery !== "touch" || custom.shape || custom.field ||
+        custom.knife || custom.pattern || custom.behavior) return;
+    for (const part of motionParts) {
+      const values = part.read(source.mod,source.traits || defaultTraits(),source.flight || [100,0,0]);
+      const defaults = part.read([1,0,0,100,100],defaultTraits(),[100,0,0]);
+      if (!validMotion(part,values) || values.every((v,i) => v === defaults[i])) continue;
+      importPart(actions,"Borrow " + part.name,() => writeMotion(part,values));
+    }
+  }
+  function importPicker(host) {
+    if (!catalog.imports) return;
+    const row = line(host);
+    control(row,"Imported spells",importGroup,[["","Choose a family"],
+      ...Object.keys(catalog.imports).map(k => [k,partName(k)])], key => {
+        importGroup = key; importIndex = importCell = 0;
+      });
+    const entries = catalog.imports[importGroup];
+    if (!entries) return;
+    control(row,"Spell",importIndex,entries.map((e,i) => [i,e.name || records.get(e.rune)?.name || e.rune]),
+      v => { importIndex = Number(v); importCell = 0; });
+    const entry = entries[importIndex], sources = importSources(entry);
+    if (entry.forms) {
+      control(row,"Grid form",importCell,entry.forms.map((name,i) => [i,name]),v => { importCell = Number(v); });
+      const note = document.createElement("span");
+      note.textContent = "Original Grid links: " + entry.links.join(", ") + ". Edit one form at a time.";
+      row.appendChild(note);
+    }
+    const source = sources[importCell];
+    if (!source) return;
+    const live = typeof source === "string" ? records.get(source) : null;
+    const actions = line(host);
+    componentAction(actions,entry.forms ? "Replace draft with form" : "Replace draft with spell",
+      () => editImport(entry,source,false));
+    if (entry.recipe) {
+      componentAction(actions,"Replace delivery and motion",() => editImport(entry,source,true));
+      importedParts(actions,source);
+    }
+    if (live) donorActions(host,source);
+    if (live?.mode === "B" && entry.bolt && shapeCosts.B && !custom.field) {
+      const [homing,burst,pierce] = entry.bolt;
+      componentAction(actions,"Standalone bolt with imported switches",() =>
+        borrowDelivery({shape:"B",tune:["B",100,100,homing,burst,pierce]},live.name));
+      if (custom.shape === "B") {
+        for (const [i,label] of ["Homing","Groundburst","Pierces"].entries()) {
+          const value = entry.bolt[i];
+          importPart(actions,label + " " + (i === 2 ? value : value === 2 ? "on" : "off"),
+            () => { custom.tune[i+3] = value; });
+        }
+      }
+    }
+    const effects = (live || source).effects;
+    for (const effect of effects) {
+      if (!validEffect(effect)) continue;
+      componentAction(actions,"Add " + effectName(effect[0]) + " (" + effect[1] + ", " + effect[2] + " s)",() => {
+        if (!components().includes(effect[0]) || custom.effects.length >= 6)
+          return status("Check the effect catalog and available slots.");
+        custom.effects.push([...effect]);
+        const error = customRecipeError(customRecipe());
+        if (error) { custom.effects.pop(); status(error); }
+      });
+    }
+  }
+
   // Keep the selected source outside the serialized recipe.
   let donorId = "";
   let donorSchool = "";
@@ -1474,8 +1607,7 @@ const designer = (() => {
     }
   }
 
-  // Independent snapshots for the lifetime of this Grid view. The recipe
-  // still holds plain values, so saved casts never depend on this list.
+  // Recipes contain plain values. They never depend on the copied parts.
   const recordParts = [
     {name:"Trajectory", slots:[1,2,3], describe:([speed,range,g]) =>
       speed + " m/s, " + range + " m, " + g + "% gravity"},
@@ -1509,10 +1641,10 @@ const designer = (() => {
       for (const part of recordParts) {
         const values = part.slots.map(i => r[i]);
         if (!values[0]) continue;
-        part.saved.set(JSON.stringify(values), values);
+        rememberPart(part.saved,values,values);
         copied.push(part.name);
       }
-      status("Available in this Grid session: " + copied.join(", ") + ". Choose each part separately.");
+      saveParts(copied.join(", "));
     });
     for (const part of recordParts) {
       const options = [["", "Keep current"]];
@@ -1532,6 +1664,217 @@ const designer = (() => {
         status("Applied " + part.name + ". Other components were kept.");
       });
     }
+  }
+
+  // Separate snapshots keep conditions independent of fields and effects.
+  const triggerParts = {conditions:new Map(), deliveries:new Map(), effects:new Map()};
+  function triggerLabel([kind,delay,repeats,threshold,energy]) {
+    const label = [events[kind]];
+    if ([4,5].includes(kind)) label.push(delay / 10 + " s");
+    if ([5,8].includes(kind)) label.push(repeats + "x");
+    if ([6,14].includes(kind)) label.push("below " + threshold + "%");
+    if ([8,9,10,12,13].includes(kind)) label.push("threshold " + threshold);
+    label.push(energy + "% energy");
+    return label.join(", ");
+  }
+  const deliveryLabel = ([target,tune]) => tune ? partName(target) + " / " + tune[1] +
+    "% radius, " + tune[2] + "% lifetime" : partName(target);
+  const payloadLabel = payload => payload.map(([id,m,t]) =>
+    effectName(id) + " (" + m + ", " + (t ? t + " s" : "instant") + ")").join(" + ");
+
+  // A Conduit bolt uses relative modifiers, unlike an aimed record's
+  // absolute speed and reach. Only the impact tuple is shared with hitscan.
+  const motionParts = [
+    {name:"Volley", limits:[[1,6],[1,4],[0,200]],
+      read:(m,t,f) => [m[0],t.volley || 1,f[0]],
+      write:(m,t,f,v) => { [m[0],t.volley,f[0]] = v; },
+      label:([n,v,s]) => n + " bolts x " + v + " shards, " + s + "% spread"},
+    {name:"Motion", limits:[[25,250],[25,300],[25,175],[0,100]],
+      read:(m,t,f) => [m[3],m[4],t.range,f[1]],
+      write:(m,t,f,v) => { [m[3],m[4],t.range,f[1]] = v; },
+      label:([s,z,r,p]) => s + "% speed, " + z + "% size, " + r + "% range, " + p + "% spiral"},
+    {name:"Targeting", limits:[[0,5],[0,100],[0,3]],
+      read:(m,t,f) => [m[1],m[2],f[2]],
+      write:(m,t,f,v) => { [m[1],m[2],f[2]] = v; },
+      label:([b,s,r]) => b + " bounces, " + s + "% seek, " + r + " ricochets"},
+    {name:"Impact", hitscan:true, limits:[[0,8],[0,8]],
+      read:(m,t) => t.blast || [0,0],
+      write:(m,t,f,v) => { t.blast = v[0] ? [...v] : null; },
+      label:([r,n]) => r ? r + " m, up to " + n + " targets" : "Direct hit"},
+    {name:"Material charge", limits:[[0,100]],
+      read:(m,t) => [t.containment],
+      write:(m,t,f,v) => { t.containment = v[0]; },
+      label:([c]) => c + "% charge"}
+  ].map(part => ({...part,saved:new Map()}));
+
+  function validMotion(part, values) {
+    return Array.isArray(values) && values.length === part.limits.length &&
+      part.limits.every(([lo,hi],i) => Number.isInteger(values[i]) && values[i] >= lo && values[i] <= hi) &&
+      (!part.hitscan || !!values[0] === !!values[1]) &&
+      (part.name !== "Volley" || values[0]*values[1] > 1 || values[2] === 100);
+  }
+
+  function writeMotion(part,values) {
+    const flight = [...(custom.flight || [100,0,0])];
+    custom.traits ||= defaultTraits();
+    part.write(custom.mod,custom.traits,flight,values);
+    if (flight[0] !== 100 || flight[1] || flight[2]) custom.flight = flight;
+    else delete custom.flight;
+  }
+  function motionPicker(host, route) {
+    const parts = motionParts.filter(p => route === "touch" || p.hitscan);
+    const row = line(host);
+    componentAction(row, route === "touch" ? "Copy bolt parts" : "Copy impact", () => {
+      const error = customRecipeError(customRecipe());
+      if (error) return status(error);
+      for (const p of parts) {
+        const v = p.read(custom.mod,custom.traits || defaultTraits(),custom.flight || [100,0,0]);
+        if (validMotion(p,v)) rememberPart(p.saved,v,p.label(v));
+      }
+      saveParts(parts.map(p => p.name).join(", "));
+    });
+    const choices = [];
+    for (const p of parts) for (const [key,label] of p.saved)
+      choices.push({part:p,key,label:p.name + " / " + label});
+    if (!choices.length) return;
+    control(row, "Reuse part", "", [["","Keep current"], ...choices.map((c,i) => [i,c.label])], value => {
+      if (value === "") return;
+      const {part,key,label} = choices[Number(value)];
+      const before = custom;
+      custom = {...before,mod:[...before.mod],traits:{...(before.traits || defaultTraits())}};
+      writeMotion(part,JSON.parse(key));
+      const error = customRecipeError(customRecipe());
+      if (error) custom = before;
+      status(error || "Applied " + label);
+    });
+  }
+
+  // UI-local preferences, not a character inventory. Persist only tuples
+  // and rebuild the display strings from the active catalog.
+  const partsKey = "arendeth.arcane-conduit.grid.parts.v1";
+  const partLists = [...recordParts.map(p => p.saved), ...Object.values(triggerParts), ...motionParts.map(p => p.saved)];
+  const partLimit = 64;
+  function rememberPart(list,values,label) {
+    const key = JSON.stringify(values);
+    list.delete(key);
+    list.set(key,label);
+    if (list.size > partLimit) list.delete(list.keys().next().value);
+  }
+  function restoreParts() {
+    let groups;
+    try {
+      const raw = window.localStorage.getItem(partsKey);
+      if (!raw || raw.length > 512 * 1024) return;
+      groups = JSON.parse(raw);
+    } catch (_) { return; }
+    // Earlier Grid versions saved only the first six groups.
+    if (!Array.isArray(groups) || (groups.length !== 6 && groups.length !== partLists.length)) return;
+    const int = (n,a,b) => Number.isInteger(n) && n >= a && n <= b;
+    const id = s => typeof s === "string" && s.length > 0 && s.length <= 256;
+    const validators = [
+      ([s,r,g]) => int(s,5,75) && int(r,5,60) && int(g,0,200),
+      ([key,r,d]) => id(key) && int(r,1,8) && int(d,0,100),
+      ([n,a,key]) => int(n,1,4) && int(a,0,90) && id(key),
+      ([k,d,n,t,e]) => int(k,1,14) && int(d,1,300) && int(n,1,[5,8].includes(k)?8:1) &&
+        int(t,1,[6,14].includes(k)?100:10000) && int(e,0,100),
+      ([target,t]) => id(target) && (["actor","self"].includes(target) ? t === null :
+        Array.isArray(t) && t.length === 3 && t[0] === "v" && int(t[1],50,150) && int(t[2],50,150)),
+      payload => payload.every(e => Array.isArray(e) && e.length === 3 && id(e[0]) &&
+        Number.isFinite(e[1]) && (e[1] === 0 ? e[2] > 0 : e[1] >= .01 && e[1] <= 200) && int(e[2],0,60))
+    ];
+    groups.forEach((group,i) => {
+      if (!Array.isArray(group)) return;
+      for (const tuple of group.slice(-partLimit)) {
+        if (i >= 6) {
+          const part = motionParts[i-6];
+          if (validMotion(part,tuple)) rememberPart(part.saved,tuple,part.label(tuple));
+          continue;
+        }
+        if (!Array.isArray(tuple) || !(i === 5 ? int(tuple.length,1,3) :
+            tuple.length === [3,3,3,5,2][i]) || !validators[i](tuple)) continue;
+        const label = i < 3 ? tuple : [triggerLabel,deliveryLabel,payloadLabel][i-3](tuple);
+        partLists[i].set(JSON.stringify(tuple),label);
+      }
+    });
+  }
+  function saveParts(description, clearing = false) {
+    try {
+      const groups = partLists.map(list => [...list.keys()].slice(-partLimit).map(key => JSON.parse(key)));
+      const raw = JSON.stringify(groups);
+      if (raw.length > 512 * 1024) throw Error("Parts too large");
+      window.localStorage.setItem(partsKey,raw);
+      status("Saved locally across characters. " + description + ". Keeps up to 64 per category.");
+    } catch (_) {
+      status(clearing ? "Cleared this session only. Saved copies may return when the Grid reopens." :
+        "Copied for this Grid session only. Local storage unavailable.");
+    }
+  }
+  function manageParts(host) {
+    if (!partLists.some(list => list.size)) return;
+    const row = line(host);
+    const names = ["Trajectories","Explosions","Fragments","Conditions","Deliveries","Follow-up effects",
+      ...motionParts.map(p => p.name)];
+    let selected = -1;
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Clear copies";
+    clear.disabled = true;
+    control(row, "Copied parts", "", [["","Select category"], ...partLists.flatMap((list,i) =>
+      list.size ? [[i,names[i] + " (" + list.size + ")"]] : [])], value => {
+      selected = value === "" ? -1 : Number(value);
+      clear.disabled = selected < 0;
+    },false);
+    clear.onclick = () => {
+      if (selected < 0) return;
+      partLists[selected].clear();
+      saveParts("Cleared " + names[selected], true);
+      drawCustom();
+    };
+    row.appendChild(clear);
+  }
+  restoreParts();
+  function setTrigger(when) {
+    custom.when = when;
+    if (when) custom.payload ||= [[components()[0], 10, 0]];
+    else {
+      custom.payload = null;
+      if (custom.fieldTune) setFollowTarget("actor");
+    }
+  }
+  function triggerPicker(host) {
+    const {conditions,deliveries,effects} = triggerParts;
+    if (!custom.when && !conditions.size) return;
+    const row = line(host);
+    if (custom.when) componentAction(row, "Copy trigger parts", () => {
+      const {when,target,fieldTune,payload} = custom;
+      rememberPart(conditions,when,triggerLabel(when));
+      rememberPart(deliveries,[target,fieldTune],deliveryLabel([target,fieldTune]));
+      rememberPart(effects,payload,payloadLabel(payload));
+      saveParts("Condition, delivery and effects");
+    });
+    function menu(title, items, apply) {
+      if (!items.size) return;
+      control(row, title, "", [["","Choose a part"], ...items], key => {
+        if (!items.has(key)) return;
+        const before = custom;
+        custom = {...before};
+        const error = apply(JSON.parse(key)) || customRecipeError(customRecipe());
+        if (error) custom = before;
+        status(error || "Applied " + items.get(key));
+      });
+    }
+    menu("Reuse condition", conditions, setTrigger);
+    if (!custom.when) return;
+    menu("Reuse delivery", deliveries, ([target,tune]) => {
+      setFollowTarget(target);
+      if (tune) custom.fieldTune = tune;
+    });
+    menu("Replace follow-up effects", effects, payload => {
+      const known = new Set(components());
+      if (!payload.every(effect => known.has(effect[0]) && validEffect(effect)))
+        return "A copied effect is unavailable in the current catalog.";
+      custom.payload = payload;
+    });
   }
 
   function componentAction(actions, caption, run) {
@@ -1557,7 +1900,7 @@ const designer = (() => {
     };
     if (effect[1] === 0) {
       const toggle = document.createElement("button");
-      toggle.textContent = "Duration only • Add magnitude";
+      toggle.textContent = "Duration only â€¢ Add magnitude";
       toggle.onclick = () => { effect[1] = 1; drawCustom(); };
       row.appendChild(toggle);
     } else number(row, "Magnitude", effect, 1, 0.01, 200, true, updateCost);
@@ -1610,6 +1953,16 @@ const designer = (() => {
   }
 
   function customRecipeError(recipe) {
+    if (custom.field && (!Object.hasOwn(fieldCosts,custom.field) || custom.delivery !== "touch" ||
+        custom.tune?.[0] !== "v" || custom.shape || custom.pattern || custom.behavior || custom.traits ||
+        custom.flight || custom.cargo || custom.Air || custom.CellG || custom.when ||
+        custom.mod.some((v,i) => v !== [1,0,0,100,100][i])))
+      return "Placed fields require neutral modifiers and no trigger or cell changes.";
+    if (custom.behavior && (!Object.hasOwn(cores,custom.behavior[0]) ||
+        custom.behavior.slice(1).some(k => !cores[custom.behavior[0]].includes(k))))
+      return "This behavior requires an updated runtime.";
+    if (custom.cargo && (!custom.material || custom.flight?.[2] || custom.traits?.blast || custom.traits?.containment))
+      return "Filled carriers need a material and direct impact.";
     if (custom.when && !["actor","self"].includes(custom.target) &&
         (!Object.hasOwn(fieldCosts,custom.target) || custom.fieldTune?.[0] !== "v"))
       return "Choose an available follow-up delivery.";
@@ -1625,7 +1978,7 @@ const designer = (() => {
       return "The saved behavior profile has changed or is unavailable. Choose a new behavior.";
     if (custom.shape && (!Object.hasOwn(shapeCosts,custom.shape) || !custom.tune || custom.pattern || custom.behavior))
       return "This standalone delivery is unavailable. Choose a behavior again.";
-    if (custom.tune && custom.tune[0] !== (custom.shape ? shapeMode(custom.shape) : records.get(custom.pattern?.[0])?.mode))
+    if (!custom.field && custom.tune && custom.tune[0] !== (custom.shape ? shapeMode(custom.shape) : records.get(custom.pattern?.[0])?.mode))
       return "This delivery mode has changed. Reset tuning before applying.";
     if (custom.pattern?.[2]) {
       const changes = custom.pattern[2];
@@ -1690,7 +2043,7 @@ const designer = (() => {
       capacity = 40 + 20 * repeats + Math.ceil(follow * .5);
       heat += repeats * .1;
     }
-    el("balance").textContent = pretty(cost) + " essence   ·   " + capacity + " capacity   ·   ×" + pretty(heat) + " heat";
+    el("balance").textContent = pretty(cost) + " essence   Â·   " + capacity + " capacity   Â·   Ã—" + pretty(heat) + " heat";
     if (custom.traits) el("traitPoints").textContent =
       "Effect points " + pretty(effects) + " | Delivery " + pretty(delivery) +
       " | Explosion " + pretty(blast) + (custom.when ? " | Trigger " + pretty(cost - effects - delivery - blast) : "");
@@ -1714,10 +2067,22 @@ const designer = (() => {
     if (!custom) return;
     host.textContent = "";
     const base = line(host);
-    const route = custom.traits?.hitscan ? "hitscan" : custom.delivery;
+    const route = custom.field ? "field" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
     if (library) routeChoices.push(["aimed","Custom projectile record"]);
+    if (Object.keys(fieldCosts).length) routeChoices.push(["field","Placed field"]);
     control(base, "Delivery", route, routeChoices, v => {
+      if (v === "field") {
+        if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
+            custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
+          return status("Reset triggers, cell changes and projectile settings before using a placed field.");
+        for (const key of ["shape","shapeFlags","pattern","behavior","knife","record"]) delete custom[key];
+        custom.delivery = "touch";
+        custom.field = Object.keys(fieldCosts)[0];
+        custom.tune = ["v",100,100];
+        return;
+      }
+      if (custom.field) { delete custom.field; delete custom.tune; }
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
       else delete custom.record;
       custom.delivery = v === "hitscan" ? "actor" : v;
@@ -1907,15 +2272,24 @@ const designer = (() => {
         if (add.length) componentAction(actions, "Add " + add.map(partName).join(" + "), applySwitches);
       }
     }
+    importPicker(host);
     effectPicker(host);
-    cellControls(host);
+    if (!custom.field) cellControls(host);
     custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
-    if (!custom.shape && custom.delivery === "touch") {
+    if (custom.field) {
+      const row = line(host);
+      control(row,"Field",custom.field,Object.entries(fieldCosts).map(([id,cost]) =>
+        [id,partName(id)+" (+"+cost+")"]),v => { custom.field = v; });
+      number(row,"Field radius %",custom.tune,1,50,150);
+      number(row,"Lifetime %",custom.tune,2,50,150);
+    }
+    if (!custom.field && !custom.shape && custom.delivery === "touch") {
       const mods = line(host);
       ["Bolts", "Bounces", "Seek %", "Speed %", "Size %"].forEach((name,i) =>
         number(mods, name, custom.mod, i, [1,0,0,25,25][i], [6,5,100,250,300][i]));
     }
     if (!custom.shape && !custom.pattern && !custom.behavior && (route === "touch" || route === "hitscan")) {
+      motionPicker(host,route);
       const traits = custom.traits;
       const traitRow = traits ? line(host) : base;
       if (route === "hitscan") {
@@ -1926,7 +2300,7 @@ const designer = (() => {
         number(traitRow, "Range %", values, 0, 25, 175, false, () => { traits.range = values[0]; });
         number(traitRow, "Material charge %", values, 1, 0, 100, false, () => { traits.containment = values[1]; });
         control(traitRow, "Volleyfire", traits.volley || 1,
-          [[1, "Off"], [2, "×2 shards"], [3, "×3 shards"], [4, "×4 shards"]],
+          [[1, "Off"], [2, "Ã—2 shards"], [3, "Ã—3 shards"], [4, "Ã—4 shards"]],
           v => { traits.volley = Number(v); });
         const flight = custom.flight || [100, 0, 0];
         const updateFlight = () => {
@@ -1958,6 +2332,14 @@ const designer = (() => {
         traitRow.appendChild(points);
       }
     }
+    if (!custom.field) drawTrigger(host);
+    manageParts(host);
+    el("spellName").placeholder = "Name your spell";
+    el("addLayer").disabled = custom.effects.length >= 6;
+    priceCustom();
+  }
+
+  function drawTrigger(host) {
     const trigger = line(host);
     const kind = custom.when?.[0] || 0;
     control(trigger, "Trigger", kind, events.map((v,i) => [i,v]), v => {
@@ -1966,16 +2348,12 @@ const designer = (() => {
       if (nextKind) {
         const repeatable = [5, 8].includes(nextKind);
         const maxThreshold = [6, 14].includes(nextKind) ? 100 : 10000;
-        custom.when = [nextKind, delay, repeatable ? repeats : 1, Math.min(threshold, maxThreshold), energy];
-        custom.payload ||= [[components()[0], 10, 0]];
-      } else {
-        custom.when = null;
-        custom.payload = null;
-        if (custom.fieldTune) setFollowTarget("actor");
-      }
+        setTrigger([nextKind, delay, repeatable ? repeats : 1, Math.min(threshold, maxThreshold), energy]);
+      } else setTrigger(null);
     });
+    triggerPicker(host);
     if (kind) {
-      if ([4,5].includes(kind)) number(trigger,"Delay × 0.1s",custom.when,1,1,300);
+      if ([4,5].includes(kind)) number(trigger,"Delay Ã— 0.1s",custom.when,1,1,300);
       if ([5,8].includes(kind)) number(trigger,"Repeats",custom.when,2,1,8);
       if ([6,8,9,10,12,13,14].includes(kind)) {
         const fraction = [6,14].includes(kind);
@@ -2004,9 +2382,6 @@ const designer = (() => {
       };
       line(host).appendChild(addFollow);
     }
-    el("spellName").placeholder = "Name your spell";
-    el("addLayer").disabled = custom.effects.length >= 6;
-    priceCustom();
   }
 
   el("unpack").onclick = () => {
@@ -2088,7 +2463,7 @@ const designer = (() => {
       const label = document.createElement("strong");
       label.textContent = record.name;
       const info = document.createElement("small");
-      info.textContent = record.school + " · " + record.effects.map(e => effectName(e[0])).join(" + ");
+      info.textContent = record.school + " Â· " + record.effects.map(e => effectName(e[0])).join(" + ");
       const price = document.createElement("span");
       price.textContent = pretty(record.cost);
       b.append(label, info, price);
@@ -2112,7 +2487,7 @@ const designer = (() => {
       el("effect" + i).textContent = record.effects.map(([effect, magnitude, seconds]) => {
         const duration = seconds > 0 ? Math.max(1, Math.round(seconds * time / 100)) : 0;
         if (seconds > 0) durationCost = Math.max(durationCost, duration / seconds);
-        return effectName(effect) + "  " + pretty(magnitude * power / 100) + (duration ? " · " + duration + " s" : " · instant");
+        return effectName(effect) + "  " + pretty(magnitude * power / 100) + (duration ? " Â· " + duration + " s" : " Â· instant");
       }).join("  +  ");
       total += record.cost * Math.max(1, power / 100) * durationCost;
     });
@@ -2210,7 +2585,7 @@ const designer = (() => {
     }
     if (!draft.length || !osfui.available()) return;
     const recipe = JSON.stringify([el("spellName").value.trim(), draft]);
-    status("Applying recipe…");
+    status("Applying recipeâ€¦");
     osfui.action("craftApply", draft[0][0], recipe);
   };
   osfui.data.on("craftStatus", message => status(String(message || "")));
@@ -2389,7 +2764,7 @@ document.addEventListener("DOMContentLoaded", () => {
     button.textContent = chosen ? "Refit weapon" : "Craft gun";
     source.disabled = pending;
     hint.textContent = stale ? "That weapon is no longer available. Select another weapon or choose Craft new." :
-      chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weapon’s current mods." :
+      chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weaponâ€™s current mods." :
       available.length ? "Choose an unequipped Conduit to replace it instead of making another." :
       sourceRow.hidden ? "" : "Carry one unequipped Conduit to refit. Remove favorites first. Compatible mods transfer.";
     button.disabled = blocked || locked || stale;

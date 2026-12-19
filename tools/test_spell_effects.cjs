@@ -30,7 +30,8 @@ const run = new Function("assert","catalog","Element","Option", `
     button = null;
     for (const node of host.children[0].children) {
       if (node.onclick) button = node;
-      else controls[node.textContent] = node.children[0];
+      // Long lists insert a search box ahead of the actual select.
+      else controls[node.textContent] = node.children.find(child => child.onchange);
     }
   }
   function choose(field, index) {
