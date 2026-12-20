@@ -41,6 +41,7 @@
 #include <vector>
 
 #include "SteelRain.inl"
+#include "Disaster.inl"
 
 namespace ARC::Storm
 {
@@ -492,6 +493,7 @@ namespace ARC::Storm
 	void Init()
 	{
 		SteelRain::Init();
+		Disaster::Init();
 		g_inited = true;
 		g_haveImpact = false;
 		g_fields.clear();
@@ -508,6 +510,7 @@ namespace ARC::Storm
 			return;
 		}
 		SteelRain::Update(a_seconds);
+		Disaster::Update(a_seconds);
 		for (auto it = g_fields.begin(); it != g_fields.end();) {
 			TickNode(*it, a_seconds);
 			if (it->remaining <= 0.0f) {
@@ -551,7 +554,13 @@ namespace ARC::Storm
 
 	std::size_t Count()
 	{
+		// Other systems use Count as an electrical storm signal.
 		return g_fields.size() + SteelRain::active.size();
+	}
+
+	static bool AtCapacity()
+	{
+		return Count() + Disaster::active.size() >= MaxLive();
 	}
 
 	bool Encloses(const RE::NiPoint3& a_pos)
@@ -591,7 +600,7 @@ namespace ARC::Storm
 		if (!node.contact.Bound() && !a_follow && RecentlyOpened(a_pos)) {
 			return true;
 		}
-		if (Count() >= MaxLive()) {
+		if (AtCapacity()) {
 			return false;
 		}
 
@@ -672,6 +681,20 @@ namespace ARC::Storm
 		if (!Enabled()) {
 			return false;
 		}
+		const auto variant = SpellForms::TuningFor(a_spell, 'v').variant;
+		if (const auto* pattern = Disaster::Find(variant)) {
+			if (AtCapacity()) return false;
+			auto point = a_caster->GetPosition();
+			if (Spells::TriggerBranch() && a_origin) point = *a_origin;
+			else if (pattern->Aimed() && !WorldRay::AimPoint(a_caster,45.f,point)) return false;
+			return Disaster::Start(a_caster,a_spell,*pattern,point);
+		}
+		// A placed field must use this cast's aim, never an earlier projectile hit.
+		if (variant == "Hailstorm" && !Spells::TriggerBranch()) {
+			RE::NiPoint3 point;
+			if (AtCapacity() || !WorldRay::AimPoint(a_caster, 45.f, point)) return false;
+			return SteelRain::Start(a_caster, a_spell, point, Construct::LastMaterial(), true);
+		}
 		if (!Spells::TriggerBranch()) {
 			REX::WARN(
 				"[Storm] '{}' is a spell trigger: it only fires from a hanging branch, not a root tap.",
@@ -679,10 +702,10 @@ namespace ARC::Storm
 			return false;
 		}
 
-		if (SpellForms::TuningFor(a_spell, 'v').variant == "SteelRain") {
+		if (variant == "SteelRain" || variant == "Hailstorm") {
 			RE::NiPoint3 hit;
-			if (Count() >= MaxLive() || (!a_origin && !Triggers::LastHit(hit))) return false;
-			return SteelRain::Start(a_caster, a_spell, a_origin ? *a_origin : hit, Construct::LastMaterial());
+			if (AtCapacity() || (!a_origin && !Triggers::LastHit(hit))) return false;
+			return SteelRain::Start(a_caster, a_spell, a_origin ? *a_origin : hit, Construct::LastMaterial(), variant == "Hailstorm");
 		}
 		auto origin = a_caster->GetPosition();
 		origin.z += 0.57f;  // metres
@@ -744,6 +767,7 @@ namespace ARC::Storm
 	void Collapse()
 	{
 		SteelRain::Clear();
+		Disaster::Clear();
 		for (auto& node : g_fields) {
 			auto* caster = node.caster ?
 				RE::TESForm::LookupByID<RE::Actor>(node.caster) :
@@ -757,6 +781,7 @@ namespace ARC::Storm
 	void Clear()
 	{
 		SteelRain::Clear();
+		Disaster::Clear();
 		for (auto& node : g_fields) {
 			RestoreAll(node);
 		}

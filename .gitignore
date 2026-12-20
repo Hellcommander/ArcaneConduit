@@ -19,7 +19,7 @@ __pycache__/
 audio/extracted/
 
 # --- third-party exports (other games / other authors' mods) ---
-assets/ElinExport/
+assets/ImportedSpellSources/
 assets/MagiTechExport/
 
 # --- generated or binary art: meshes, textures, images, audio ---
@@ -67,7 +67,7 @@ assets/concept/
 tools/_*.txt
 tools/*_last.txt
 tools/*_run.txt
-tools/_elin_*.json
+tools/_imported_*.json
 
 # --- sounds and their encryption keys: never on GitHub ---
 *.wav

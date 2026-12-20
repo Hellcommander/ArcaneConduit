@@ -2,6 +2,7 @@
 #include "SpellDB.h"
 #include "KnifeCarrier.h"
 #include "BombCarrier.h"
+#include "RecordMotion.h"
 #include "Config.h"
 #include <optional>
 #include <string_view>
@@ -13,10 +14,11 @@ namespace ARC::SpellCraft
         char mode{};
         float extent{1.f}, secondary{1.f};
         int homing{}, burst{}, pierce{}; // 0 inherits flags, 1 disables, 2 enables
+        bool projectileImpact{};
         std::string_view variant{}; // Key in the immutable standalone shape registry.
     };
-    void ClearElinModes();
-    void SetElinMode(std::string_view editorID, std::string_view mode);
+    void ClearFluxModes();
+    void SetFluxMode(std::string_view editorID, std::string_view mode);
 
     struct CellReduction {
         int percent{}, seconds{};
@@ -28,11 +30,14 @@ namespace ARC::SpellCraft
         DeliveryTuning tuning;
         bool caltrops{};
         bool bindRiftPellet{};
-        std::string shapeMaterial; // Only standalone Elin deliveries set this.
+        std::string shapeMaterial; // Only standalone Flux deliveries set this.
         int rangePercent{100};
         int hitscanRange{};
         int blastRadius{};
         int recordRadius{}, recordDamage{};
+        RecordMotion::Settings motion;
+        std::string summon, piercePayload, impactMaterial;
+        float impactCost{};
         int blastTargets{};
         int containment{};
         int fill{}, spillRadius{}, carrierArt{}, knife{};

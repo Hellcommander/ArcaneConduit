@@ -38,10 +38,10 @@ namespace ARC::SummonActors
 	enum class Order { None, Overdrive, Detonate, Reinforce, Transfer };
 	constexpr Order OrderFor(std::string_view id)
 	{
-		if (id=="Arc_Spell_ElinGolemOverdrive") return Order::Overdrive;
-		if (id=="Arc_Spell_ElinGolemSelfDestruct") return Order::Detonate;
-		if (id=="Arc_Spell_ElinReinforceGolem") return Order::Reinforce;
-		if (id=="Arc_Spell_ElinTransferConsciousness") return Order::Transfer;
+		if (id=="Arc_Spell_FluxGolemOverdrive") return Order::Overdrive;
+		if (id=="Arc_Spell_FluxGolemSelfDestruct") return Order::Detonate;
+		if (id=="Arc_Spell_FluxReinforceGolem") return Order::Reinforce;
+		if (id=="Arc_Spell_FluxTransferConsciousness") return Order::Transfer;
 		return Order::None;
 	}
 	constexpr bool IsConstruct(std::string_view key)
@@ -62,8 +62,8 @@ namespace ARC::SummonActors
 	};
 	constexpr unsigned PackSize(std::string_view id, unsigned requested)
 	{
-		if (id=="Arc_Spell_ElinSummonWolf") return 2;
-		if (id=="Arc_Spell_ElinSummonFamiliar") return 1;
+		if (id=="Arc_Spell_FluxSummonWolf") return 2;
+		if (id=="Arc_Spell_FluxSummonFamiliar") return 1;
 		return requested;
 	}
 	constexpr float FamiliarPower(bool living, float distance)
@@ -71,53 +71,53 @@ namespace ARC::SummonActors
 		return living && distance<=8.f ? 1.10f : 1.f;
 	}
 	inline constexpr Body bodies[] = {
-		{ "SummonWolf", "Arc_NPC_ThornquillRat", 1.1f, "Arc_NPC_ElinSilverWolf", .38f },
-		{ "SummonBear", "Arc_NPC_BurrowbackIronfeeder", 1.05f, "Arc_NPC_ElinGrizzlyBear", .54f },
-		{ "SummonFamiliar", "Arc_NPC_ThornquillRat", .62f, "Arc_NPC_ElinFamiliar", .68f },
-		{ "SummonTreant", "Arc_NPC_MycohydraStrider", .78f, "Arc_NPC_ElinTreant", .55f },   // Frost Ent mesh since 2026-12-14 (5.5 m model)
-		{ "AwakenTree", "Arc_NPC_MycohydraStrider", .78f, "Arc_NPC_ElinFireEnt", .62f },     // Fire Ent (4.9 m model)
-		{ "CallDrake", "Arc_NPC_MycohydraStrider", .62f, "Arc_NPC_ElinEmberDrake", .58f },
-		{ "SummonLesserDemon", "Arc_NPC_MycohydraStrider", .62f, "Arc_NPC_ElinLesserDemon", .78f },
-		{ "AnimateDead", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinGhoul", .85f },
-		{ "RaiseGhoul", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinGhoul", .90f },
-		{ "RaiseSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinSkeletonWarrior", .85f },
-		{ "SkeletonWarrior", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinSkeletonWarrior", .92f },
-		{ "SummonSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinSkeletonWarrior", .85f },
-		{ "CrystalSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_ElinCrystalSkeleton", .90f },
-		{ "BoneSpecterGolem", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_ElinBoneSpecterGolem", .94f },
-		{ "CallBoneGolem", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_ElinBoneGolem", 1.f },
-		{ "SummonDeathKnight", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_ElinDeathKnight", 1.f },
-		{ "AnimatedConstruct", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinAnimatedConstruct", 1.f },
-		{ "ForgeIronSentinel", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinIronGolem", 1.f },
-		{ "IronThrall", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinIronGolem", 1.f },
-		{ "SummonStoneWarrior", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinStoneGolem", .92f },
-		{ "StoneGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinStoneGolem", 1.f },
-		{ "SummonClayGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinClayGolem", .88f },
-		{ "SummonGraniteGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_ElinGraniteGolem", .70f },  // 3.1 m model
-		{ "DreamGuardian", "Arc_NPC_MagitechMechShardwright", .63f, "Arc_NPC_ElinDreamGuardian", 1.f },
-		{ "EliteWispScout", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinEliteScoutWisp", .85f },
-		{ "WispScout", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinScoutWisp", .68f },
-		{ "ScannerDrone", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinScannerDrone", .92f },
-		{ "HolographicDecoy", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinHolographicDecoy", .83f },
-		{ "SummonFireWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinFireWisp", .81f },
-		{ "SummonPrismaticWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinPrismaticWisp", .94f },
-		// Arc_NPC_ElinStormWisp is the Lightning Wisp since 2026-12-14 (2.4 m model, scaled to about 1.1 m).
-		{ "SummonStormWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinStormWisp", .45f },
-		{ "SummonLightningChargedDragonfly", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinLightningChargedDragonfly", .84f },
-		{ "SummonShadowWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_ElinShadowWisp", .80f },
-		{ "SpiritCall", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_ElinEchoSpirit", .93f },
-		{ "SpiritGuide", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_ElinSpiritGuide", .82f },
-		{ "SummonElemental", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_ElinFireElemental", .75f },  // own 3.7 m rig since 2026-12-14
-		{ "ShadowWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_ElinShadowWraith", .9f },
-		{ "StoneWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_ElinStoneWraith", .96f },
-		{ "BindWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_ElinShadowWraith", .85f },
-		{ "SummonWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_ElinShadowWraith", .95f },
-		{ "BloodThrall", "Arc_NPC_BoneGardenReclaimer", .74f, "Arc_NPC_ElinBloodThrall", .92f },
-		{ "SummonBloodServant", "Arc_NPC_BoneGardenReclaimer", .74f, "Arc_NPC_ElinBloodThrall", .84f },
+		{ "SummonWolf", "Arc_NPC_ThornquillRat", 1.1f, "Arc_NPC_FluxSilverWolf", .38f },
+		{ "SummonBear", "Arc_NPC_BurrowbackIronfeeder", 1.05f, "Arc_NPC_FluxGrizzlyBear", .54f },
+		{ "SummonFamiliar", "Arc_NPC_ThornquillRat", .62f, "Arc_NPC_FluxFamiliar", .68f },
+		{ "SummonTreant", "Arc_NPC_MycohydraStrider", .78f, "Arc_NPC_FluxTreant", .55f },   // Frost Ent mesh since 2026-12-14 (5.5 m model)
+		{ "AwakenTree", "Arc_NPC_MycohydraStrider", .78f, "Arc_NPC_FluxFireEnt", .62f },     // Fire Ent (4.9 m model)
+		{ "CallDrake", "Arc_NPC_MycohydraStrider", .62f, "Arc_NPC_FluxEmberDrake", .58f },
+		{ "SummonLesserDemon", "Arc_NPC_MycohydraStrider", .62f, "Arc_NPC_FluxLesserDemon", .78f },
+		{ "AnimateDead", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxGhoul", .85f },
+		{ "RaiseGhoul", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxGhoul", .90f },
+		{ "RaiseSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxSkeletonWarrior", .85f },
+		{ "SkeletonWarrior", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxSkeletonWarrior", .92f },
+		{ "SummonSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxSkeletonWarrior", .85f },
+		{ "CrystalSkeleton", "Arc_NPC_BoneGardenReclaimer", .68f, "Arc_NPC_FluxCrystalSkeleton", .90f },
+		{ "BoneSpecterGolem", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_FluxBoneSpecterGolem", .94f },
+		{ "CallBoneGolem", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_FluxBoneGolem", 1.f },
+		{ "SummonDeathKnight", "Arc_NPC_BoneGardenReclaimer", .92f, "Arc_NPC_FluxDeathKnight", 1.f },
+		{ "AnimatedConstruct", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxAnimatedConstruct", 1.f },
+		{ "ForgeIronSentinel", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxIronGolem", 1.f },
+		{ "IronThrall", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxIronGolem", 1.f },
+		{ "SummonStoneWarrior", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxStoneGolem", .92f },
+		{ "StoneGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxStoneGolem", 1.f },
+		{ "SummonClayGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxClayGolem", .88f },
+		{ "SummonGraniteGolem", "Arc_NPC_MagitechMechBiped", .70f, "Arc_NPC_FluxGraniteGolem", .70f },  // 3.1 m model
+		{ "DreamGuardian", "Arc_NPC_MagitechMechShardwright", .63f, "Arc_NPC_FluxDreamGuardian", 1.f },
+		{ "EliteWispScout", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxEliteScoutWisp", .85f },
+		{ "WispScout", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxScoutWisp", .68f },
+		{ "ScannerDrone", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxScannerDrone", .92f },
+		{ "HolographicDecoy", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxHolographicDecoy", .83f },
+		{ "SummonFireWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxFireWisp", .81f },
+		{ "SummonPrismaticWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxPrismaticWisp", .94f },
+		// Arc_NPC_FluxStormWisp is the Lightning Wisp since 2026-12-14 (2.4 m model, scaled to about 1.1 m).
+		{ "SummonStormWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxStormWisp", .45f },
+		{ "SummonLightningChargedDragonfly", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxLightningChargedDragonfly", .84f },
+		{ "SummonShadowWisp", "Arc_NPC_FogWispSporeling", .74f, "Arc_NPC_FluxShadowWisp", .80f },
+		{ "SpiritCall", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_FluxEchoSpirit", .93f },
+		{ "SpiritGuide", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_FluxSpiritGuide", .82f },
+		{ "SummonElemental", "Arc_NPC_FogWispSporeling", 1.0f, "Arc_NPC_FluxFireElemental", .75f },  // own 3.7 m rig since 2026-12-14
+		{ "ShadowWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_FluxShadowWraith", .9f },
+		{ "StoneWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_FluxStoneWraith", .96f },
+		{ "BindWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_FluxShadowWraith", .85f },
+		{ "SummonWraith", "Arc_NPC_HydromeycelMistCrawler", .62f, "Arc_NPC_FluxShadowWraith", .95f },
+		{ "BloodThrall", "Arc_NPC_BoneGardenReclaimer", .74f, "Arc_NPC_FluxBloodThrall", .92f },
+		{ "SummonBloodServant", "Arc_NPC_BoneGardenReclaimer", .74f, "Arc_NPC_FluxBloodThrall", .84f },
 	};
 	constexpr const Body* Find(std::string_view id)
 	{
-		constexpr std::string_view prefix = "Arc_Spell_Elin";
+		constexpr std::string_view prefix = "Arc_Spell_Flux";
 		if (id.starts_with(prefix)) {
 			id.remove_prefix(prefix.size());
 			for (const auto& body : bodies) if (body.name == id) return &body;
@@ -128,7 +128,7 @@ namespace ARC::SummonActors
 	// VM callbacks never touch the live spell vector. Tokens are not recycled
 	// on load, and late callbacks cannot adopt an already-claimed summon.
 	// Dynamic storage (ChatGPT "DynamicSlots", 2026-12-14): the ticket table grows with the summons in play.
-	// It used to refuse a ninth live summon; the gameplay limit is [Elin] uMaxLive (Config::ElinMaxLive),
+	// It used to refuse a ninth live summon; the gameplay limit is [Flux] uMaxLive (Config::FluxMaxLive),
 	// checked where summons are cast. kRunaway only stops a leak from growing without bound.
 	// base: the tame level copy the actor is switched to when it binds (0 = keep the placed record).
 	struct Slot { std::uint32_t actor{}, enemy{}, base{}; };

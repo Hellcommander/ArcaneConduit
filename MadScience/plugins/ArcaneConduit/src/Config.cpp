@@ -1414,14 +1414,14 @@ namespace ARC
 			_flameLanceMaxLive = 1;
 		}
 
-		_elinEnabled = ini.GetBool("Elin", "bEnabled", _elinEnabled);
-		_elinEnergyToDamage = ini.GetFloat("Elin", "fEnergyToDamage", _elinEnergyToDamage);
-		_elinEnergyToShove = ini.GetFloat("Elin", "fEnergyToShove", _elinEnergyToShove);
-		_elinMaxDamage = ini.GetFloat("Elin", "fMaxDamage", _elinMaxDamage);
-		_elinMaxLive = static_cast<std::size_t>(ini.GetUInt("Elin", "uMaxLive", _elinMaxLive));
-		_elinProfilesFile = ini.GetString("Elin", "sProfiles", _elinProfilesFile);
-		if (_elinMaxLive < 1) {
-			_elinMaxLive = 1;
+		_fluxEnabled = ini.GetBool("Flux", "bEnabled", _fluxEnabled);
+		_fluxEnergyToDamage = ini.GetFloat("Flux", "fEnergyToDamage", _fluxEnergyToDamage);
+		_fluxEnergyToShove = ini.GetFloat("Flux", "fEnergyToShove", _fluxEnergyToShove);
+		_fluxMaxDamage = ini.GetFloat("Flux", "fMaxDamage", _fluxMaxDamage);
+		_fluxMaxLive = static_cast<std::size_t>(ini.GetUInt("Flux", "uMaxLive", _fluxMaxLive));
+		_fluxProfilesFile = ini.GetString("Flux", "sProfiles", _fluxProfilesFile);
+		if (_fluxMaxLive < 1) {
+			_fluxMaxLive = 1;
 		}
 
 		_magitechEnabled = ini.GetBool("Magitech", "bEnabled", _magitechEnabled);
@@ -4264,28 +4264,28 @@ namespace ARC
 			}
 		}
 
-		// Elin creatures as casters. Only the magical species: wisps, spirits,
+		// Flux creatures as casters. Only the magical species: wisps, spirits,
 		// wraiths, elementals, the drake and the demon; golems, beasts and the
 		// undead warriors stay ordinary companions. Each gets its own kit
-		// (Templates/elin_<species>.json, one of its own Elin spells as the root).
+		// (Templates/summon_<species>.json, one of its own Flux spells as the root).
 		// Two keys per species, so both states cast:
-		//   - the summon itself, by NPC EditorID (Arc_NPC_Elin<Species>);
+		//   - the summon itself, by NPC EditorID (Arc_NPC_Flux<Species>);
 		//   - a Xeno Master catch, by the species keyword Xeno Master puts on its
-		//     slot actor (from the Elin bind file, claude-elin-intake's; read only).
+		//     slot actor (from the Flux bind file, claude-flux-intake's; read only).
 		// An entry's "casterTemplate" in the bind file overrides the built-in
 		// kit or adds a species; an INI [CasterTemplates] row for either key wins.
 		{
-			static constexpr std::pair<std::string_view, std::string_view> kElinKits[] = {
-				// Arc_NPC_ElinStormWisp is the Lightning Wisp since 2026-12-14; the
+			static constexpr std::pair<std::string_view, std::string_view> kFluxKits[] = {
+				// Arc_NPC_FluxStormWisp is the Lightning Wisp since 2026-12-14; the
 				// old storm wisp is the Lightning-Charged Dragonfly (summon only).
-				{ "FireWisp", "elin_firewisp" }, { "StormWisp", "elin_lightningwisp" },
-				{ "LightningChargedDragonfly", "elin_lightningdragonfly" },
-				{ "ShadowWisp", "elin_shadowwisp" }, { "PrismaticWisp", "elin_prismaticwisp" },
-				{ "ScoutWisp", "elin_scoutwisp" }, { "EliteScoutWisp", "elin_elitescoutwisp" },
-				{ "SpiritGuide", "elin_spiritguide" }, { "EchoSpirit", "elin_echospirit" },
-				{ "Familiar", "elin_familiar" }, { "FireElemental", "elin_fireelemental" },
-				{ "EmberDrake", "elin_emberdrake" }, { "ShadowWraith", "elin_shadowwraith" },
-				{ "DreamGuardian", "elin_dreamguardian" }, { "LesserDemon", "elin_lesserdemon" },
+				{ "FireWisp", "flux_firewisp" }, { "StormWisp", "flux_lightningwisp" },
+				{ "LightningChargedDragonfly", "flux_lightningdragonfly" },
+				{ "ShadowWisp", "flux_shadowwisp" }, { "PrismaticWisp", "flux_prismaticwisp" },
+				{ "ScoutWisp", "flux_scoutwisp" }, { "EliteScoutWisp", "flux_elitescoutwisp" },
+				{ "SpiritGuide", "flux_spiritguide" }, { "EchoSpirit", "flux_echospirit" },
+				{ "Familiar", "flux_familiar" }, { "FireElemental", "flux_fireelemental" },
+				{ "EmberDrake", "flux_emberdrake" }, { "ShadowWraith", "flux_shadowwraith" },
+				{ "DreamGuardian", "flux_dreamguardian" }, { "LesserDemon", "flux_lesserdemon" },
 			};
 			const auto fold = [](std::string_view a_key) {
 				std::string out;
@@ -4304,12 +4304,12 @@ namespace ARC
 			};
 
 			// Built-in kits by NPC EditorID: summons cast without the bind file.
-			for (const auto& [species, kit] : kElinKits) {
-				mapKey(std::string{ "Arc_NPC_Elin" } + std::string{ species }, std::string{ kit });
+			for (const auto& [species, kit] : kFluxKits) {
+				mapKey(std::string{ "Arc_NPC_Flux" } + std::string{ species }, std::string{ kit });
 			}
 
 			namespace fs = std::filesystem;
-			const auto bind = fs::path(ini.Path()).parent_path() / "MadScience" / "Binds" / "ElinSummons_XenoMaster.json";
+			const auto bind = fs::path(ini.Path()).parent_path() / "MadScience" / "Binds" / "FluxSummons_XenoMaster.json";
 			std::ifstream in(bind);
 			const auto    doc = in ? nlohmann::json::parse(in, nullptr, false) : nlohmann::json{};
 			const auto    xm = doc.is_object() ? doc.value("xenomaster", nlohmann::json{}) : nlohmann::json{};
@@ -4323,8 +4323,8 @@ namespace ARC
 				const auto npc = entry.value("npc", std::string{});
 				std::string kit = entry.value("casterTemplate", std::string{});
 				if (kit.empty()) {
-					for (const auto& [sp, k] : kElinKits) {
-						if (npc == std::string{ "Arc_NPC_Elin" } + std::string{ sp }) {
+					for (const auto& [sp, k] : kFluxKits) {
+						if (npc == std::string{ "Arc_NPC_Flux" } + std::string{ sp }) {
 							kit = std::string{ k };
 							break;
 						}
@@ -4340,8 +4340,8 @@ namespace ARC
 				mapKey(npc, kit);
 				++caught;
 			}
-			REX::INFO("[Config] Elin casters: {} species kits (summons by NPC), {} Xeno Master species keyword(s) from {}.",
-				std::size(kElinKits), caught, in ? "the bind file" : "nothing (no bind file)");
+			REX::INFO("[Config] Flux casters: {} species kits (summons by NPC), {} Xeno Master species keyword(s) from {}.",
+				std::size(kFluxKits), caught, in ? "the bind file" : "nothing (no bind file)");
 		}
 
 		_nlEnabled = ini.GetBool("NonLethal", "bEnabled", _nlEnabled);
@@ -5888,8 +5888,8 @@ namespace ARC
 		// coefficient scales by 70^2 to keep the tuned balance.
 		constexpr float kEnergyScale = kLegacyUnitsPerMetre * kLegacyUnitsPerMetre;
 		_energyLeachKineticToPE *= kEnergyScale;
-		_elinEnergyToDamage *= kEnergyScale;  // Elin bolt KE from profile speeds
-		_elinEnergyToShove *= kEnergyScale;
+		_fluxEnergyToDamage *= kEnergyScale;  // Flux bolt KE from profile speeds
+		_fluxEnergyToShove *= kEnergyScale;
 	}
 
 	const ShotPatchDef* Config::FindShotPatch(std::string_view a_name) const

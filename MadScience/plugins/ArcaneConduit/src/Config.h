@@ -1485,14 +1485,14 @@ namespace ARC
 		[[nodiscard]] float         FlameLanceNeutralShove() const noexcept { return _flameLanceNeutralShove; }
 		[[nodiscard]] std::size_t   FlameLanceMaxLive() const noexcept { return _flameLanceMaxLive; }
 
-		// ElinRuntime: MagicPlus / CustomRaceClassCreator ports. SFSE C++ gun
+		// FluxRuntime: MagicPlus / CustomRaceClassCreator ports. SFSE C++ gun
 		// deliveries (bolt / field / beam / breath / bloom), not Papyrus.
-		[[nodiscard]] bool                 ElinEnabled() const noexcept { return _elinEnabled; }
-		[[nodiscard]] float                ElinEnergyToDamage() const noexcept { return _elinEnergyToDamage; }
-		[[nodiscard]] float                ElinEnergyToShove() const noexcept { return _elinEnergyToShove; }
-		[[nodiscard]] float                ElinMaxDamage() const noexcept { return _elinMaxDamage; }
-		[[nodiscard]] std::size_t          ElinMaxLive() const noexcept { return _elinMaxLive; }
-		[[nodiscard]] const std::string&   ElinProfilesFile() const noexcept { return _elinProfilesFile; }
+		[[nodiscard]] bool                 FluxEnabled() const noexcept { return _fluxEnabled; }
+		[[nodiscard]] float                FluxEnergyToDamage() const noexcept { return _fluxEnergyToDamage; }
+		[[nodiscard]] float                FluxEnergyToShove() const noexcept { return _fluxEnergyToShove; }
+		[[nodiscard]] float                FluxMaxDamage() const noexcept { return _fluxMaxDamage; }
+		[[nodiscard]] std::size_t          FluxMaxLive() const noexcept { return _fluxMaxLive; }
+		[[nodiscard]] const std::string&   FluxProfilesFile() const noexcept { return _fluxProfilesFile; }
 
 		// MagiTechRuntime: OpenStarbound Magi-Tech spellshape mutations for
 		// Starfield. Payload tag (not a delivery). ShotPatch from
@@ -4324,12 +4324,12 @@ namespace ARC
 		float         _flameLanceNeutralShove{ 0.50f };
 		std::size_t   _flameLanceMaxLive{ 2 };
 
-		bool          _elinEnabled{ true };
-		float         _elinEnergyToDamage{ 0.00010f };
-		float         _elinEnergyToShove{ 0.00000006f };
-		float         _elinMaxDamage{ 80.0f };
-		std::size_t   _elinMaxLive{ 24 };
-		std::string   _elinProfilesFile{ "ElinProfiles.json" };
+		bool          _fluxEnabled{ true };
+		float         _fluxEnergyToDamage{ 0.00010f };
+		float         _fluxEnergyToShove{ 0.00000006f };
+		float         _fluxMaxDamage{ 80.0f };
+		std::size_t   _fluxMaxLive{ 24 };
+		std::string   _fluxProfilesFile{ "ImportedSpellProfiles.json" };
 
 		std::string   _magitechModifiersFile{ "MagiTechModifiers.json" };
 		float         _magitechManaPerShot{ 15.0f };

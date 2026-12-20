@@ -1,4 +1,5 @@
 #include "Stake.h"
+#include "ImpactUnitRuntime.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "PlaceAim.h"
@@ -55,6 +56,7 @@ namespace ARC::Stake
 			std::uint32_t              material{ 0 };
 			bool                       flying{ false };
 			bool                       payload{ false };
+			bool                       impact{ false };
 		};
 
 		std::vector<Unit> g_live;
@@ -154,7 +156,7 @@ namespace ARC::Stake
 					}
 				}
 			}
-			Triggers::ReportImpact();
+			if (!a_u.impact) Triggers::ReportImpact();
 		}
 
 		void TickHostiles(Unit& a_u, RE::Actor* a_caster, float a_damage)
@@ -176,13 +178,22 @@ namespace ARC::Stake
 		}
 	}
 
+	void ImpactAt(const ImpactUnits::Hit& hit)
+	{
+		if (!Enabled()) return;
+		const auto& cfg = Config::Get();
+		ImpactUnits::Place(hit, {cfg.StakeRadius(), cfg.StakeDamage(), cfg.StakeDuration(),
+			cfg.StakeArmTime(), cfg.StakeTickInterval(), static_cast<unsigned int>(cfg.StakeMaxLive())},
+			g_live, Dump, TickHostiles, "stake_spawn", "stake_loop", "stake_hit");
+	}
+
 	void BindMesh(RE::TESObjectREFR* a_ref)
 	{
 		if (!a_ref || g_live.empty()) {
 			return;
 		}
 		auto& unit = g_live.back();
-		if (unit.meshRef) {
+		if (unit.impact || unit.meshRef) {
 			return;
 		}
 		unit.meshRef = a_ref->GetFormID();

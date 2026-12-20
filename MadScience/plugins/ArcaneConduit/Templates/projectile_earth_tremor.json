@@ -1,0 +1,72 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_earth_tremor",
+  "name": "Earth Tremor (Projectile)",
+  "description": "Fire an aimed projectile carrying Slow. On first impact, release Pulse.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidEarthMagic",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Earth Tremor (Projectile)",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  17,
+                  5
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "impactShape": [
+                "Pulse",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_em_chunk1",
+                36,
+                30,
+                25,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

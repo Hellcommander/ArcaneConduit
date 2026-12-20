@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_wildfire",
   "name": "Wildfire",
-  "description": "Launch three piercing shots of burning plasma.",
+  "description": "Launch a fan of flames that leaves burning trails on the ground.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -37,18 +37,20 @@
                 ]
               ],
               "mod": [
-                3,
+                1,
                 0,
                 0,
-                90,
+                100,
                 100
               ],
               "when": null,
               "payload": null,
               "target": "actor",
-              "behavior": [
-                "Flight",
-                "Pierce"
+              "field": "Wildfire",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

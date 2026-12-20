@@ -36,7 +36,7 @@
 #include "ChaosBalls.h"
 #include "ConductorStream.h"
 #include "FlameLance.h"
-#include "ElinRuntime.h"
+#include "ImportedSpellRuntime.h"
 #include "MagiTechRuntime.h"
 #include "Frostwall.h"
 #include "LightningOrb.h"
@@ -168,6 +168,9 @@ namespace ARC::Spells
 		struct Pending
 		{
 			Flight::ImpactTicket pellet{};
+			std::string projectileRecipe;
+			RE::TESFormID shooter{};
+			float flightLeft{};
 			Grid::CompiledSpell spell;       // snapshot, so grid edits mid-flight are safe
 			std::size_t         branch{ 0 };
 			TriggerKind         kind{ TriggerKind::kNone };
@@ -637,8 +640,8 @@ namespace ARC::Spells
 					branch.spells.begin() + 1,
 					branch.spells.end());
 
-				if (Targeting::IsElinSpell(primary)) {
-					primaryOK = ElinRuntime::Fire(player, primary, branch.projectiles, &payloads);
+				if (Targeting::IsFluxSpell(primary)) {
+					primaryOK = FluxRuntime::Fire(player, primary, branch.projectiles, &payloads);
 				} else if (Targeting::IsGravTetherSpell(primary)) {
 					primaryOK = GravTether::Fire(player, primary, branch.projectiles, &payloads);
 				} else if (Targeting::IsChainSpell(primary)) {
@@ -720,6 +723,8 @@ namespace ARC::Spells
 							origin = &impact;
 						}
 					}
+					if (branch.customTrigger.kind == TriggerKind::kImpact && Triggers::LastHit(impact))
+						origin = &impact;
 					primaryOK = MiniTwister::Fire(
 						player,
 						primary,
@@ -935,6 +940,8 @@ namespace ARC::Spells
 							}
 						}
 					}
+					if (branch.customTrigger.kind == TriggerKind::kImpact && Triggers::LastHit(impact))
+						origin = &impact;
 					primaryOK = ShadowVortex::Fire(
 						player,
 						primary,
@@ -1070,6 +1077,8 @@ namespace ARC::Spells
 							}
 						}
 					}
+					if (branch.customTrigger.kind == TriggerKind::kImpact && Triggers::LastHit(impact))
+						origin = &impact;
 					primaryOK = MagneticTwister::Fire(
 						player,
 						primary,
@@ -1365,6 +1374,8 @@ namespace ARC::Spells
 							origin = &impact;
 						}
 					}
+					if (branch.customTrigger.kind == TriggerKind::kImpact && Triggers::LastHit(impact))
+						origin = &impact;
 					primaryOK = Storm::Fire(
 						player,
 						primary,
@@ -1548,15 +1559,15 @@ namespace ARC::Spells
 				if (a_branch == 0) {
 					PlayCastCue(player, primary);
 				}
-				// These four authored shields use Elin cloak profiles. Retain their
+				// These four authored shields use Flux cloak profiles. Retain their
 				// aura, plus the timed ward on first activation. Exclude Shield Pierce.
 				if (a_branch == 0 && player == Essence::PlayerActor() &&
 					Behaviour::AuraOf(primary) == Behaviour::Aura::Cloak &&
 					!std::ranges::any_of(local, [](auto* s) { return Behaviour::AuraOf(s) == Behaviour::Aura::Ward; })) {
 					const char* id = primary->GetFormEditorID();
 					const std::string_view name = id ? id : "";
-					if (name == "Arc_Spell_ElinBloodShield" || name == "Arc_Spell_ElinIceShield" ||
-						name == "Arc_Spell_ElinStoneShield" || name == "Arc_Spell_ElinWispShield") {
+					if (name == "Arc_Spell_FluxBloodShield" || name == "Arc_Spell_FluxIceShield" ||
+						name == "Arc_Spell_FluxStoneShield" || name == "Arc_Spell_FluxWispShield") {
 						Ward::OpenShieldWindow(player, primary, branch.projectiles);
 					}
 				}
@@ -1600,6 +1611,13 @@ namespace ARC::Spells
 				}
 
 				Pending pending;
+				if (bespoke && trig.kind == TriggerKind::kImpact && !original.crafted.empty() &&
+				    original.crafted.front().delivery == "aimed") {
+					if (!primaryOK) continue;
+					pending.projectileRecipe = original.crafted.front().recipe;
+					pending.shooter = player->GetFormID();
+					pending.flightLeft = 15.f;  // 60 m at the minimum 5 m/s, plus launch delay.
+				}
 				pending.spell = a_spell;
 				pending.branch = child;
 				pending.kind = trig.kind;
@@ -2207,6 +2225,7 @@ namespace ARC::Spells
 
 		for (auto& pending : due) {
 			if (pending.pellet.id && (pending.pellet.lifetime -= a_seconds) <= 0.0f) continue;
+			if (pending.shooter && (pending.flightLeft -= a_seconds) <= 0.f) continue;
 			switch (pending.kind) {
 			case TriggerKind::kDelay:
 				pending.remaining -= a_seconds;
@@ -2319,6 +2338,18 @@ namespace ARC::Spells
 		return FireBranch(pending.spell, pending.branch, caster, true);
 	}
 
+	void NotifyProjectile(std::string_view recipe, RE::Actor* caster)
+	{
+		if (!caster || recipe.empty()) return;
+		auto it = std::find_if(g_pending.begin(), g_pending.end(), [&](const Pending& p) {
+			return p.shooter == caster->GetFormID() && p.projectileRecipe == recipe;
+		});
+		if (it == g_pending.end()) return;
+		auto pending = std::move(*it);
+		g_pending.erase(it);
+		(void)FireBranch(pending.spell, pending.branch, caster, true);
+	}
+
 	void Notify(TriggerKind a_kind)
 	{
 		if (g_pending.empty() || !IsEventTrigger(a_kind)) {
@@ -2332,7 +2363,7 @@ namespace ARC::Spells
 		const bool haveHit = a_kind == TriggerKind::kImpact && Triggers::LastHit(hit);
 		bool played = false;
 		for (auto& pending : queued) {
-			if (pending.pellet.id || pending.kind != a_kind) {
+			if (pending.pellet.id || pending.shooter || pending.kind != a_kind) {
 				g_pending.push_back(std::move(pending));
 				continue;
 			}

@@ -67,7 +67,7 @@ namespace ARC::SurfaceRide
 			float         spikeTargetCooldown{ 1.2f };
 			float         spikeLift{ 4.0f };       // m/s upward shove
 			float         spikeScale{ 0.6f };      // spike HAZD copy scale
-			std::string   spikeHazard{ "Arc_Hazd_ElinDruidStoneSpikes" };
+			std::string   spikeHazard{ "Arc_Hazd_FluxDruidStoneSpikes" };
 			// Ember Torrent rune: the base spell flies as itself, then splits into
 			// fire walls that ride surfaces on one shared pool.
 			std::uint32_t torrentWalls{ 4 };
@@ -91,9 +91,9 @@ namespace ARC::SurfaceRide
 			float         vineTrailScale{ 0.35f };
 			float         vineLatchScale{ 0.5f };
 			float         vineBloomScale{ 0.6f };
-			std::string   vineTrail{ "Arc_Hazd_ElinDruidGraspingVines" };
-			std::string   vineLatch{ "Arc_Hazd_ElinDruidEntanglingVines" };
-			std::string   vineBloom{ "Arc_Hazd_ElinDruidThornWall" };
+			std::string   vineTrail{ "Arc_Hazd_FluxDruidGraspingVines" };
+			std::string   vineLatch{ "Arc_Hazd_FluxDruidEntanglingVines" };
+			std::string   vineBloom{ "Arc_Hazd_FluxDruidThornWall" };
 		};
 
 		struct Struck

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RE/N/NiPoint.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -37,11 +38,18 @@ namespace ARC::Horror
 	// Hydra on expire/starve: satellite copies at HeadStrength (pending).
 	// Children skip a second PlaceHazard / Construct::SpawnAt.
 
+	struct Impact
+	{
+		RE::NiPoint3 point;
+		RE::NiPoint3 velocity;
+	};
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const Impact* impact = nullptr);
 
 	void Update(float a_seconds);
 

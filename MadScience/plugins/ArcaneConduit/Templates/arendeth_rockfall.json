@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_rockfall",
   "name": "Rockfall",
-  "description": "Hurl a boulder that bursts into gravel and slows its target.",
+  "description": "Drop a boulder on the aimed point, slowing and scattering nearby enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -28,7 +28,7 @@
             {
               "school": "Kinetics",
               "material": "iron",
-              "delivery": "aimed",
+              "delivery": "touch",
               "effects": [
                 [
                   "Arc_MGEF_Contact",
@@ -51,17 +51,11 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "record": [
-                "Arc_Proj_Imported_d2_fx_drd_boulder_fx",
-                32,
-                40,
-                25,
-                "Arc_Expl_Imported_d2_fx_drd_gravel_a",
-                0,
-                0,
-                "",
-                3,
-                20
+              "field": "Rockfall",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

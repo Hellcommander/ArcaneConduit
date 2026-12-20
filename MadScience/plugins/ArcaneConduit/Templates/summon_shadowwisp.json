@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "flux_shadowwisp",
+  "name": "Shadow Nightmare",
+  "description": "Shadow wisp: shadow nightmare. Caster kit for a caught or summoned Flux ShadowWisp (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "flux",
+    "xeno",
+    "npc",
+    "shadowwisp"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:FluxShadowNightmare",
+          "key": "Shadow Nightmare"
+        }
+      ]
+    }
+  ]
+}

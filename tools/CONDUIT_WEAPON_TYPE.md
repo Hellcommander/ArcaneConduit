@@ -187,10 +187,10 @@ the GPU lease; the bot never moves the player or the camera; drawn-in-hand looks
    capacity so high reload never comes, or ammo none with the DLL taking the trigger from `Input`
    instead of the cell drop. `Spells::Cast` on release, with charge fraction -> power/cost.
 3. **Behaviours in the DLL — installed 2026-12-07 03:10, bot run `conduit_behaviours_20261207-031028` PASS 56/56** (Emberlance charge 0.5 s, Flame Lance channel, Arcbolt tap, Gravlance channel because it is a Wave ray, Oathglyph place, Mendfield self). Hold/release feel and power scaling still need a hand test. `Behaviour.cpp` resolves the
-   root branch's primary spell to tap / charge / channel / self / place: hold module (incl. Elin
-   *beam* profiles via new `ElinRuntime::ModeName`) -> channel; `behaviours.json` "spells" entry;
-   self from ward/cloak/self keywords (and Elin ward/cloak); place from glyph/watch rune/well/field/
-   frost wall/portal/lattice/device keywords (and Elin field/bloom/summon); then "schools"; then
+   root branch's primary spell to tap / charge / channel / self / place: hold module (incl. Flux
+   *beam* profiles via new `FluxRuntime::ModeName`) -> channel; `behaviours.json` "spells" entry;
+   self from ward/cloak/self keywords (and Flux ward/cloak); place from glyph/watch rune/well/field/
+   frost wall/portal/lattice/device keywords (and Flux field/bloom/summon); then "schools"; then
    "default" (charge 0.5 s). Charge and place make the engine charge with that spell's full-power time
    and min power (ChargeMode); tap, self and channel fire on press. Data:
    `SFCoreFixes/plugins/ArcaneConduit/behaviours.json`, staged to
@@ -221,8 +221,8 @@ the GPU lease; the bot never moves the player or the camera; drawn-in-hand looks
    PASS 42/42 (marker at 25 m on the floor, cast at it). Marker look not judged.
    **05:00: every place kind reads the marker.** Field/Well (`Field::Placement`), Portal (`Placement`,
    +launch height in air), Device (`Placement`, not drones), Frost Wall (root cast in `Spells.cpp` passes
-   the marker as its origin, so the wall is fabricated there), Elin field (`FireField`), Elin summon
-   (gathers above the marker), Elin bloom (`Bloom::AimFrom` flies at it). `PlaceAim::TakePoint` logs
+   the marker as its origin, so the wall is fabricated there), Flux field (`FireField`), Flux summon
+   (gathers above the marker), Flux bloom (`Bloom::AimFrom` flies at it). `PlaceAim::TakePoint` logs
    `[PlaceAim] marker point taken for placement`. Bot scenario `conduit_placekinds` (Gravity Well,
    Nanite Gate, Hardpoint). Frost Wall has no catalog rune, so it is not bot-tested.
    **First run `conduit_placekinds_20261207-050204`: CRASH 2 s after the Gravity Well cast.** Marker up
@@ -291,13 +291,13 @@ the GPU lease; the bot never moves the player or the camera; drawn-in-hand looks
    metres, velocities m/s (QASmoke: actor (-3.40,-1.10,0.00), ragdoll bodies at the same x/y, 0.41/0.79 m up).
    Done: every metre×70 is gone (`kUnitsPerMeter` in 33 modules, `kUPerMeter` in LobbingGrenade/MagiTechRuntime/
    Spirally/Twining, `metres*70` helpers in Piercing/EnergyLeach/Groundburst/Storm), and the hardcoded unit
-   literals in those modules plus Portal, ElinRuntime, ChargedRunes and Motion are now metres. Keys documented
+   literals in those modules plus Portal, FluxRuntime, ChargedRunes and Motion are now metres. Keys documented
    in legacy units stay as they are in the INI; `Config::ConvertLegacyUnits()` (end of Load) divides them by 70
    (`FromLegacyUnits`, Config.h), so the installed INI keeps its tuning: Motion (gravity 800 -> 11.4 m/s^2,
    min/max speed, step, tolerance, shove speed), Chain/Tether speed caps, Impact teleport distance, ArcingBolt,
    Frostwall, ElectricCharge, Mortar, NeedleShower, LobbingGrenade/Magma, Portal, Spirally, ChargedRunes burst
-   radius, CatchProjectile/ReflectEnergy momentum. KE coefficients (EnergyLeach fKineticToPE, Elin
-   fEnergyToDamage/Shove) scale by 70^2. ElinProfiles.json lengths/speeds are divided in `ParseProfile`.
+   radius, CatchProjectile/ReflectEnergy momentum. KE coefficients (EnergyLeach fKineticToPE, Flux
+   fEnergyToDamage/Shove) scale by 70^2. ImportedSpellProfiles.json lengths/speeds are divided in `ParseProfile`.
    Built and installed (Backup/install-20261207-052411); in game `[Motion] gravity 11.4 m/s^2` confirms the
    load-time conversion. Bot: `conduit_placeaim_20261207-052652` PASS 42/42. `conduit_placekinds_20261207-052820`:
    Gravity Well cast + placement at the marker now pass (it used to crash 2 s after the cast); the game then

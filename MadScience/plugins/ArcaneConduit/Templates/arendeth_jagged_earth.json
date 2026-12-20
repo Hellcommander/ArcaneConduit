@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_jagged_earth",
   "name": "Jagged Earth",
-  "description": "Drive a stone spike into the target and scatter four more spikes on impact.",
+  "description": "Raise eight arms of stone at the aimed point. Spikes slow intruders and cut them every 0.6 seconds for 4.2 seconds.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -28,7 +28,7 @@
             {
               "school": "Kinetics",
               "material": "iron",
-              "delivery": "aimed",
+              "delivery": "touch",
               "effects": [
                 [
                   "Arc_MGEF_Contact",
@@ -51,17 +51,11 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "record": [
-                "Arc_Proj_Imported_d2_fx_em_spike",
-                45,
-                35,
-                5,
-                "Arc_Expl_Imported_d2_fx_em_spike",
-                4,
-                90,
-                "Arc_Proj_Imported_d2_fx_em_spike",
-                4,
-                14
+              "field": "JaggedEarth",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

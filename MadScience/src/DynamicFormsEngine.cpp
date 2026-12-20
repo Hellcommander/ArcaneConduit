@@ -50,7 +50,7 @@
 //   again before a load, so the saved key always matches and no remap is
 //   made. Allocator range: *(883340) + 0x13FE28 (lo) / + 0x13FE2C (hi, the
 //   last id made during data load); ids at or below hi are remapped anyway.
-// TESNPC (mapped 2026-12-14, tools/re/out/elin-npc-copy*.txt, elin-acbs-copy.txt):
+// TESNPC (mapped 2026-12-14, tools/re/out/flux-npc-copy*.txt, flux-acbs-copy.txt):
 //   slot 0x49 = 0xCD6940 (68110), a deep copy of every component (actor base
 //   data, race, skin, keywords, spells, perks, AI, inventory, face). It returns
 //   at once unless the source's form type byte (+0x2E) is NPC_ (0x32).

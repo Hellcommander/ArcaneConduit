@@ -1,4 +1,5 @@
 #include "WatchRune.h"
+#include "ImpactUnitRuntime.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "Muzzle.h"
@@ -57,6 +58,7 @@ namespace ARC::WatchRune
 			std::uint32_t              material{ 0 };
 			bool                       flying{ false };
 			bool                       payload{ false };
+			bool                       impact{ false };
 		};
 
 		std::vector<Unit> g_live;
@@ -156,7 +158,7 @@ namespace ARC::WatchRune
 					}
 				}
 			}
-			Triggers::ReportImpact();
+			if (!a_u.impact) Triggers::ReportImpact();
 		}
 
 		void TickHostiles(Unit& a_u, RE::Actor* a_caster, float a_damage)
@@ -178,13 +180,22 @@ namespace ARC::WatchRune
 		}
 	}
 
+	void ImpactAt(const ImpactUnits::Hit& hit)
+	{
+		if (!Enabled()) return;
+		const auto& cfg = Config::Get();
+		ImpactUnits::Place(hit, {cfg.WatchRuneRadius(), cfg.WatchRuneDamage(), cfg.WatchRuneDuration(),
+			cfg.WatchRuneArmTime(), cfg.WatchRuneTickInterval(), static_cast<unsigned int>(cfg.WatchRuneMaxLive())},
+			g_live, Dump, TickHostiles, "watchrune_spawn", "watchrune_loop", "watchrune_hit");
+	}
+
 	void BindMesh(RE::TESObjectREFR* a_ref)
 	{
 		if (!a_ref || g_live.empty()) {
 			return;
 		}
 		auto& unit = g_live.back();
-		if (unit.meshRef) {
+		if (unit.impact || unit.meshRef) {
 			return;
 		}
 		unit.meshRef = a_ref->GetFormID();

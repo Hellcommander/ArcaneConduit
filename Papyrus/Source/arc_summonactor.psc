@@ -19,7 +19,7 @@ Function Follow(Int bodyID, Actor owner, Int ticket) Global
     If !body
         Return
     EndIf
-    Bool probe = Game.IsPluginInstalled("ElinSummons.esm") && body.GetBaseObject() == Game.GetFormFromFile(0x874, "ElinSummons.esm")
+    Bool probe = Game.IsPluginInstalled("FluxSummons.esm") && body.GetBaseObject() == Game.GetFormFromFile(0x874, "FluxSummons.esm")
     body = None
     Utility.Wait(1.25)
     body = BodyOf(bodyID)
@@ -37,16 +37,16 @@ Function Follow(Int bodyID, Actor owner, Int ticket) Global
     EndWhile
 EndFunction
 
-; Identify the Elin actor once. Light-plugin IDs can be negative in Papyrus.
-Int Function ElinAuraID(ActorBase templateActor) Global
-    If !templateActor || !Game.IsPluginInstalled("ElinSummons.esm")
+; Identify the Flux actor once. Light-plugin IDs can be negative in Papyrus.
+Int Function FluxAuraID(ActorBase templateActor) Global
+    If !templateActor || !Game.IsPluginInstalled("FluxSummons.esm")
         Return 0
     EndIf
     Int slotID = templateActor.GetFormID() % 4096
     If slotID < 0
         slotID += 4096
     EndIf
-    If slotID < 0x804 || slotID > 0xE14 || Game.GetFormFromFile(slotID, "ElinSummons.esm") != templateActor
+    If slotID < 0x804 || slotID > 0xE14 || Game.GetFormFromFile(slotID, "FluxSummons.esm") != templateActor
         Return 0
     EndIf
     If slotID == 0x804 || slotID == 0x808 || slotID == 0xE03
@@ -79,7 +79,7 @@ Int Function ElinAuraID(ActorBase templateActor) Global
     Return 0
 EndFunction
 
-; Only called after the base form has been verified against ElinSummons.
+; Only called after the base form has been verified against FluxSummons.
 Int Function ManifestSlot(Int runtimeID) Global
     Int localID = runtimeID % 4096
     If localID < 0
@@ -172,11 +172,11 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
     EndIf
     Bool decoy = false
     Bool scanner = false
-    If Game.IsPluginInstalled("ElinSummons.esm")
-        decoy = templateActor == Game.GetFormFromFile(0x877, "ElinSummons.esm")
-        scanner = templateActor == Game.GetFormFromFile(0x874, "ElinSummons.esm")
+    If Game.IsPluginInstalled("FluxSummons.esm")
+        decoy = templateActor == Game.GetFormFromFile(0x877, "FluxSummons.esm")
+        scanner = templateActor == Game.GetFormFromFile(0x874, "FluxSummons.esm")
     EndIf
-    ; Xeno Master may catch the other Elin summons (ElinSummons_XenoMaster.esm). The decoy and
+    ; Xeno Master may catch the other Flux summons (FluxSummons_XenoMaster.esm). The decoy and
     ; the scanner only work through this ticket, so Xeno Master is made to refuse them itself.
     Bool xenoMaster = Game.IsPluginInstalled("G231_XenoMaster.esm")
     If xenoMaster && (decoy || scanner)
@@ -210,19 +210,19 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
     EffectShader bond = Game.GetFormFromFile(0x49DAE, "Starfield.esm") as EffectShader
     EffectShader departure = Game.GetFormFromFile(0x2E550, "Starfield.esm") as EffectShader
     ; Only the temporary actor receives these effects. No spell or placed emitter.
-    Int auraID = ElinAuraID(templateActor)
+    Int auraID = FluxAuraID(templateActor)
     EffectShader aura = None
     EffectShader surge = None
     If auraID != 0 && !decoy
         aura = Game.GetFormFromFile(auraID, "Starfield.esm") as EffectShader
     EndIf
     ; Substitute a complete set or retain the previous vanilla shaders.
-    If auraID != 0 && Game.IsPluginInstalled("ElinManifest.esm")
+    If auraID != 0 && Game.IsPluginInstalled("FluxManifest.esm")
         Int firstFX = ManifestSlot(templateActor.GetFormID())
         If firstFX != 0
-            EffectShader riseFX = Game.GetFormFromFile(firstFX, "ElinManifest.esm") as EffectShader
-            EffectShader bodyFX = Game.GetFormFromFile(firstFX + 1, "ElinManifest.esm") as EffectShader
-            EffectShader returnFX = Game.GetFormFromFile(firstFX + 2, "ElinManifest.esm") as EffectShader
+            EffectShader riseFX = Game.GetFormFromFile(firstFX, "FluxManifest.esm") as EffectShader
+            EffectShader bodyFX = Game.GetFormFromFile(firstFX + 1, "FluxManifest.esm") as EffectShader
+            EffectShader returnFX = Game.GetFormFromFile(firstFX + 2, "FluxManifest.esm") as EffectShader
             If riseFX && bodyFX && returnFX
                 arrival = riseFX
                 departure = returnFX
@@ -230,7 +230,7 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
                     bond = bodyFX
                 Else
                     aura = bodyFX
-                    surge = Game.GetFormFromFile(firstFX + 256, "ElinManifest.esm") as EffectShader
+                    surge = Game.GetFormFromFile(firstFX + 256, "FluxManifest.esm") as EffectShader
                 EndIf
             EndIf
         EndIf
@@ -243,7 +243,7 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
     Float distract = 0.0
 
     ; Extra time is a watchdog if the plugin stops ticking. It also covers the 10 s a
-    ; Xeno Master capture device can add once (ElinRuntime kCaptureGrace).
+    ; Xeno Master capture device can add once (FluxRuntime kCaptureGrace).
     Float left = life + 13.0
     While left > 0.0 && body && owner && !body.IsDead() && !owner.IsDead()
         Int order = Command(ticket, body, false)

@@ -34,7 +34,9 @@ namespace ARC::Hydro
 		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
 		std::string_view                   a_hint = {},
 		const RE::NiPoint3*                a_origin = nullptr,
-		bool                               a_mortarColumn = false);
+		bool                               a_mortarColumn = false,
+		const RE::NiPoint3*                a_incoming = nullptr,
+		RE::Actor*                         a_struck = nullptr);
 
 	// Dual-cast water into another delivery: emit SPH water along the shot
 	// and soak nearby. Not a second Hydro::Fire (that would steal the shape).
@@ -57,23 +59,23 @@ namespace ARC::Hydro
 		std::uint32_t       a_material,
 		std::uint32_t       a_count,
 		float               a_speed,
-		float               a_radius);
+		float               a_radius, float a_unit = 1.f);
 	std::uint32_t Splash(
 		const RE::NiPoint3& a_origin,
 		const RE::NiPoint3& a_dir,
 		std::uint32_t       a_material,
 		std::uint32_t       a_count);
-	std::uint32_t Geyser(const RE::NiPoint3& a_pos, std::uint32_t a_material, std::uint32_t a_count);
+	std::uint32_t Geyser(const RE::NiPoint3& a_pos, std::uint32_t a_material, std::uint32_t a_count, float a_unit = 1.f);
 	std::uint32_t Wave(
 		const RE::NiPoint3& a_origin,
 		const RE::NiPoint3& a_dir,
 		std::uint32_t       a_material,
-		std::uint32_t       a_count);
-	void Vortex(const RE::NiPoint3& a_pos, float a_radius, float a_pull, float a_spin, float a_lift, float a_life);
-	void Undertow(const RE::NiPoint3& a_pos, const RE::NiPoint3& a_toward, float a_radius);
+		std::uint32_t       a_count, float a_unit = 1.f);
+	void Vortex(const RE::NiPoint3& a_pos, float a_radius, float a_pull, float a_spin, float a_lift, float a_life, float a_unit = 1.f);
+	void Undertow(const RE::NiPoint3& a_pos, const RE::NiPoint3& a_toward, float a_radius, float a_unit = 1.f);
 	void Pressure(const RE::NiPoint3& a_pos, float a_radius, float a_strength, float a_life);
-	void Freeze(const RE::NiPoint3& a_pos, float a_radius);
-	void Boil(const RE::NiPoint3& a_pos, float a_radius);
+	void Freeze(const RE::NiPoint3& a_pos, float a_radius, float a_unit = 1.f);
+	void Boil(const RE::NiPoint3& a_pos, float a_radius, float a_unit = 1.f);
 	std::uint32_t Fog(const RE::NiPoint3& a_pos, std::uint32_t a_count);
 	// Vertical column from overhead onto ground. Mortar / Waterfall.
 	std::uint32_t Fall(

@@ -41,11 +41,12 @@ const run = new Function("assert","rows", `
   }
   const targets = ["actor","self",...Object.keys(fieldCosts)];
   const recipes = [], conditions = [];
-  for (let kind=1;kind<=14;kind++) {
+  for (let i=0;i<Math.max(14,targets.length);i++) {
+    const kind = i%14 + 1;
     const when = [kind,27,[5,8].includes(kind)?3:1,[6,14].includes(kind)?63:123,35];
-    conditions.push([...when]);
+    if (i<14) conditions.push([...when]);
     custom = {...base,when,payload:[[id,5,0],[id,1,6]]};
-    setFollowTarget(targets[(kind-1)%targets.length]);
+    setFollowTarget(targets[i%targets.length]);
     if (custom.fieldTune) custom.fieldTune = ["v",110,120];
     drawCustom();
     copy.onclick();
@@ -65,7 +66,9 @@ const run = new Function("assert","rows", `
     assert(index > 0);
     choose("Reuse delivery",index);
     for (const [j,when] of conditions.entries()) {
-      choose("Reuse condition",j+1);
+      const option = menus["Reuse condition"].options.findIndex(o=>o.value===JSON.stringify(when));
+      assert(option>0);
+      choose("Reuse condition",option);
       assert.deepEqual(custom.when,when);
       assert.deepEqual(custom.payload,[[id,5,0],[id,1,6]]);
       assert.deepEqual(custom.effects,base.effects);

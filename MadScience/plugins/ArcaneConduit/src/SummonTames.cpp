@@ -30,7 +30,7 @@ namespace ARC::SummonTames
 	{
 		namespace fs = std::filesystem;
 
-		// TESNPC layout, 1.16.244 (tools/re/out/elin-npc-copy.txt, elin-acbs-copy.txt):
+		// TESNPC layout, 1.16.244 (tools/re/out/flux-npc-copy.txt, flux-acbs-copy.txt):
 		// TESActorBaseData at +0xE8, ACBS flags u32 at +0xF0, level u16 at +0xF6.
 		constexpr std::size_t   kFlags = 0xF0;
 		constexpr std::size_t   kLevel = 0xF6;
@@ -83,12 +83,12 @@ namespace ARC::SummonTames
 		{
 			g_loaded = true;
 			g_table = {};
-			fs::path path = Here() / "MadScience" / "ElinTames.json";
+			fs::path path = Here() / "MadScience" / "SummonTames.json";
 			if (!fs::exists(path))
-				path = GameRoot() / "ArcaneConduit" / "spells" / "ElinTames.json";
+				path = GameRoot() / "ArcaneConduit" / "spells" / "SummonTames.json";
 			std::ifstream in(path);
 			if (!in) {
-				REX::WARN("[ElinTames] ElinTames.json missing; summons keep their own records and stats.");
+				REX::WARN("[FluxTames] SummonTames.json missing; summons keep their own records and stats.");
 				return;
 			}
 			try {
@@ -117,10 +117,10 @@ namespace ARC::SummonTames
 					g_table.spells[k] = v.get<float>();
 				for (const auto& [k, v] : doc.value("creatures", nlohmann::json::object()).items())
 					g_table.creatures[k] = Creature{ v.value("tier", 1), v.value("clone", true) };
-				REX::INFO("[ElinTames] {}: {} creatures, {} tiers, {} spell powers.", path.string(), g_table.creatures.size(),
+				REX::INFO("[FluxTames] {}: {} creatures, {} tiers, {} spell powers.", path.string(), g_table.creatures.size(),
 					g_table.tiers.size(), g_table.spells.size());
 			} catch (const std::exception& e) {
-				REX::WARN("[ElinTames] {}: {}", path.string(), e.what());
+				REX::WARN("[FluxTames] {}: {}", path.string(), e.what());
 				g_table = {};
 			}
 		}
@@ -174,17 +174,17 @@ namespace ARC::SummonTames
 		// Layout guard: the level read from the source must look like an ACBS level.
 		const auto own = ReadLevel(a_source);
 		if (own == 0 || own > 255) {
-			REX::WARN("[ElinTames] {:08X} reads level {} at +{:X}; layout unexpected, no copies made.", src, own, kLevel);
+			REX::WARN("[FluxTames] {:08X} reads level {} at +{:X}; layout unexpected, no copies made.", src, own, kLevel);
 			return a_source;
 		}
 		std::string why;
 		if (!SFCF::DynamicForms::Engine::Probe(why)) {
-			REX::WARN("[ElinTames] dynamic forms unavailable ({}); summon keeps its record.", why);
+			REX::WARN("[FluxTames] dynamic forms unavailable ({}); summon keeps its record.", why);
 			return a_source;
 		}
 		auto* copy = static_cast<RE::TESNPC*>(SFCF::DynamicForms::Engine::CloneTemporary(a_source));
 		if (!copy || ReadLevel(copy) != own) {
-			REX::WARN("[ElinTames] copy of {:08X} failed; summon keeps its record.", src);
+			REX::WARN("[FluxTames] copy of {:08X} failed; summon keeps its record.", src);
 			return a_source;
 		}
 		auto* bytes = reinterpret_cast<std::byte*>(copy);
@@ -196,7 +196,7 @@ namespace ARC::SummonTames
 		const auto id = static_cast<std::uint32_t>(copy->GetFormID());
 		g_copies[key] = id;
 		g_source[id] = src;
-		REX::INFO("[ElinTames] copy {:08X} of {:08X}: level {} -> {}.", id, src, own, a_plan.level);
+		REX::INFO("[FluxTames] copy {:08X} of {:08X}: level {} -> {}.", id, src, own, a_plan.level);
 		return copy;
 	}
 
@@ -224,7 +224,7 @@ namespace ARC::SummonTames
 		if (damage) a_body->SetBaseActorValue(*damage, a_plan.damage);
 		if (resist && a_plan.armor > 0.f) a_body->ModBaseActorValue(*resist, a_plan.armor);
 		const auto* npc = a_body->GetNPC();
-		REX::INFO("[ElinTames] {:08X} base {:08X} (level {}): power {:.2f}, class {}, health {:.0f} (now {:.0f}), damage x{:.2f} ({}), armour +{:.0f} ({}).",
+		REX::INFO("[FluxTames] {:08X} base {:08X} (level {}): power {:.2f}, class {}, health {:.0f} (now {:.0f}), damage x{:.2f} ({}), armour +{:.0f} ({}).",
 			static_cast<std::uint32_t>(a_body->GetFormID()), npc ? static_cast<std::uint32_t>(npc->GetFormID()) : 0u,
 			npc ? ReadLevel(npc) : 0, a_plan.power, a_plan.level, a_plan.health,
 			health ? a_body->GetActorValue(*health) : -1.f, a_plan.damage, damage ? "set" : "no AV", a_plan.armor,

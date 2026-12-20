@@ -5,27 +5,30 @@
     "stone": [["contact", 32, 0, 0]],
     "crush": [["contact", 46, 0, 0], ["slow", 65, 0, 1]],
     "embers": [["contact", 18, 0, 0]],
+    "hailSeed": [["contact", 6, 0, 0]],
     "hail": [["contact", 12, 0, 0], ["slow", 30, 0, 2]],
     "lightning": [["arc", 16, 0, 0]]
   },
   "patterns": {
-    "front": {"shape": "TidalWave", "tune": ["Y", 100, 100]},
-    "ring": {"shape": "Deluge", "tune": ["Y", 100, 100]},
-    "storm": {"field": "Storm", "tune": ["v", 100, 100]},
-    "fan": {"behavior": ["Flight", "Pierce"], "mod": [3, 0, 0, 90, 100]},
-    "pulse": {"shape": "Pulse", "tune": ["p", 100, 100]},
-    "ground": {"shape": "F", "tune": ["F", 100, 100]},
-    "boulder": {"delivery": "aimed", "record": ["Arc_Proj_Imported_d2_fx_drd_boulder_fx", 32, 40, 25, "Arc_Expl_Imported_d2_fx_drd_gravel_a", 0, 0, "", 3, 20]}
+    "hailfall": {"delivery": "aimed", "when": [1, 1, 1, 25, 0], "target": "Hailstorm", "fieldTune": ["v", 100, 100], "record": ["Arc_Proj_Imported_d2_fx_drd_hail_a", 42, 45, 10, "Arc_Expl_Imported_d2_fx_drd_hail_b", 0, 0, "", 1, 0]},
+    "FlashFlood": {"field": "FlashFlood", "tune": ["v", 100, 100]},
+    "Deluge": {"field": "Deluge", "tune": ["v", 100, 100]},
+    "Earthquake": {"field": "Earthquake", "tune": ["v", 100, 100]},
+    "Wildfire": {"field": "Wildfire", "tune": ["v", 100, 100]},
+    "Landslide": {"field": "Landslide", "tune": ["v", 100, 100]},
+    "Tremor": {"field": "Tremor", "tune": ["v", 100, 100]},
+    "Rockfall": {"field": "Rockfall", "tune": ["v", 100, 100]},
+    "Thunderhead": {"field": "Thunderhead", "tune": ["v", 100, 100]}
   },
   "presets": {
-    "Flash Flood": ["Hydromancy", "water", "chill", "front", "Send a wave of cold water forward to slow enemies."],
-    "Deluge": ["Hydromancy", "water", "chill", "ring", "Send a chilling wave out around you."],
-    "Hailstorm": ["Cryonics", "slush", "hail", "storm", "Call down a storm that damages and slows enemies."],
-    "Thunderhead": ["Voltaics", "plasma", "lightning", "storm", "Call down an electrical storm."],
-    "Wildfire": ["Pyrolysis", "ember", "embers", "fan", "Launch three piercing shots of burning plasma."],
-    "Landslide": ["Kinetics", "iron", "stone", "fan", "Launch three piercing kinetic shots."],
-    "Earthquake": ["Kinetics", "iron", "crush", "pulse", "Release a heavy pulse that briefly slows enemies."],
-    "Tremor": ["Kinetics", "iron", "stone", "ground", "Create a field of erupting stone."],
-    "Rockfall": ["Kinetics", "iron", "crush", "boulder", "Hurl a boulder that bursts into gravel and slows its target."]
+    "Flash Flood": ["Hydromancy", "water", "chill", "FlashFlood", "Send a broad front of water forward, chilling and pushing enemies along its path."],
+    "Deluge": ["Hydromancy", "water", "chill", "Deluge", "Release an expanding ring of water that chills and pushes each enemy once."],
+    "Hailstorm": ["Cryonics", "slush", "hailSeed", "hailfall", "Mark the ground with an ice shard. Ten hailstones fall over 3.08 seconds, chilling enemies caught near each impact.", "hail"],
+    "Thunderhead": ["Voltaics", "plasma", "lightning", "Thunderhead", "Gather a storm above the aimed point. Lightning alternates between exposed enemies."],
+    "Wildfire": ["Pyrolysis", "ember", "embers", "Wildfire", "Launch a fan of flames that leaves burning trails on the ground."],
+    "Landslide": ["Kinetics", "iron", "stone", "Landslide", "Roll a fan of boulders downhill or across the ground, knocking enemies back."],
+    "Earthquake": ["Kinetics", "iron", "crush", "Earthquake", "Send a ring of erupting stone ridges outward, damaging and slowing enemies."],
+    "Tremor": ["Kinetics", "iron", "stone", "Tremor", "Drive a line of stone spikes forward, leaving jagged ground that hits repeatedly."],
+    "Rockfall": ["Kinetics", "iron", "crush", "Rockfall", "Drop a boulder on the aimed point, slowing and scattering nearby enemies."]
   }
 }

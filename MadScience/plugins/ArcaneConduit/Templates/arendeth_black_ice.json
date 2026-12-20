@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_black_ice",
   "name": "Black Ice",
-  "description": "Launch a ball of sleet that chills its target and scatters four ice slabs.",
+  "description": "Hurl sleet that fans into eight sliding ice trails. Enemies crossing the ice are chilled for two seconds.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -43,20 +43,35 @@
                 100,
                 100
               ],
-              "when": null,
-              "payload": null,
-              "target": "actor",
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Slow",
+                35,
+                2
+              ],
+              "target": "BlackIce",
               "record": [
                 "Arc_Proj_Imported_d2_fx_wm_sleetball",
                 32,
                 35,
                 22,
                 "Arc_Expl_Imported_d2_fx_wm_iceslab",
-                4,
-                90,
-                "Arc_Proj_Imported_d2_fx_wm_iceslab",
-                4,
-                6
+                0,
+                0,
+                "",
+                2,
+                0
+              ],
+              "fieldTune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

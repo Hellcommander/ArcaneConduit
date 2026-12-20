@@ -1,0 +1,31 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "flux_echospirit",
+  "name": "Spectral Echo",
+  "description": "Echo spirit: spectral echo. Caster kit for a caught or summoned Flux EchoSpirit (Casters). Root branch only.",
+  "author": "ArcaneConduit",
+  "tags": [
+    "flux",
+    "xeno",
+    "npc",
+    "echospirit"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "rune": "form:FluxSpectralEcho",
+          "key": "Spectral Echo"
+        }
+      ]
+    }
+  ]
+}

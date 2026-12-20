@@ -1,6 +1,8 @@
 // Included once by Storm.cpp. The Storm keyword routes the impact only.
 // Each field has its own contact budget and one reusable visual reference.
 #include "SteelRain.h"
+#include "EmitQueue.h"
+#include "FrameBudget.h"
 #include "DynamicForms.h"
 #include "DynamicFormsRefs.h"
 #include "SaveSidecar.h"
@@ -16,7 +18,13 @@ namespace ARC::SteelRain {
     namespace Refs = SFCF::DynamicForms::Refs;
     constexpr auto owner = "ArcaneConduit.SteelRain";
     constexpr auto key = "d2_fx_akn_rain_knife";
+    constexpr auto hailKey = "d2_fx_drd_hail_c";
+    constexpr auto ice = static_cast<std::uint32_t>(FLP::Emit::Material::Ice);
     struct Rain {
+        bool hail{};
+        RE::NiPoint3 normal{0.f,0.f,1.f};
+        int trailStep{-1};
+        const char* Model() const { return hail ? hailKey : key; }
         RE::TESFormID caster{}, cell{}, marker{};
         std::uint64_t serial{};
         RE::NiPoint3 center{}, point{};
@@ -33,8 +41,9 @@ namespace ARC::SteelRain {
     }
 
     static bool Apply(RE::TESForm* form, const nlohmann::json& data) {
-        if (!form || form->GetFormType()!=RE::FormType::kSTAT || data!=key) return false;
+        if (!form || form->GetFormType()!=RE::FormType::kSTAT || (data!=key && data!=hailKey)) return false;
         static_cast<RE::TESObjectSTAT*>(form)->model =
+            data==hailKey ? RE::BSFixedString{"ArcaneConduit\\ArendethD2\\d2_fx_drd_hail_c.nif"} :
             RE::BSFixedString{"ArcaneConduit\\ArendethD2\\d2_fx_akn_rain_knife.nif"};
         return true;
     }
@@ -48,16 +57,17 @@ namespace ARC::SteelRain {
 
     static RE::TESObjectREFR* Marker(const Rain& rain) {
         auto* ref = rain.marker ? RE::TESForm::LookupByID<RE::TESObjectREFR>(rain.marker) : nullptr;
-        return ref && ref->GetBaseObject().get()==Forms::Find(owner,key) &&
+        return ref && ref->GetBaseObject().get()==Forms::Find(owner,rain.Model()) &&
             Refs::Data(ref)==rain.serial ? ref : nullptr;
     }
 
     static void Place(RE::Actor* caster, const Rain& rain) {
         if (!Forms::Available()) return;
-        auto* base = Forms::Find(owner,key);
+        const auto model = rain.Model();
+        auto* base = Forms::Find(owner,model);
         if (!base) {
-            base = Forms::CreateNew(owner,RE::FormType::kSTAT,key,key);
-            if (!Apply(base,key)) return;
+            base = Forms::CreateNew(owner,RE::FormType::kSTAT,model,model);
+            if (!Apply(base,model)) return;
         }
         if (base->GetFormType()!=RE::FormType::kSTAT) return;
         Forms::Touch(base);
@@ -69,7 +79,7 @@ namespace ARC::SteelRain {
         spot.y=rain.point.y;
         spot.z=rain.point.z+rain.height;
         spot.rx=90.f;
-        spot.scale=.7f;
+        spot.scale=rain.hail ? 1.f : .7f;
         const auto id=rain.serial;
         (void)Refs::Place(owner,base,spot,id,[id](RE::TESObjectREFR* ref){
             if (!ref) return;
@@ -82,6 +92,7 @@ namespace ARC::SteelRain {
     }
 
     static void Aim(Rain& r, RE::Actor* caster) {
+        r.trailStep=-1;
         const int i=r.sequence.landed;
         auto point=r.center;
         // Lock a ground point at the start of the fall. A moving target can dodge.
@@ -98,7 +109,11 @@ namespace ARC::SteelRain {
         top.z+=.5f;
         bottom.z-=3.f;
         auto floor=WorldRay::CastFor(caster,top,bottom);
-        if (floor.hit && floor.normal.z>.45f) point=floor.point;
+        r.normal={0.f,0.f,1.f};
+        if (floor.hit && floor.normal.z>.45f) {
+            point=floor.point;
+            r.normal=floor.normal;
+        }
         else if (actors.empty()) point=r.center;
         point.z+=.06f;
         r.point=point;
@@ -110,10 +125,41 @@ namespace ARC::SteelRain {
         r.height=roof.hit ? std::clamp(roof.point.z-point.z-.32f,.30f,4.6f) : 4.6f;
     }
 
-    static void Draw(const Rain& r) {
+    // Sample the accelerating path in fixed phases. Skip missed cosmetic
+    // samples after a hitch rather than flooding the shared FLP queue.
+    static void Trail(Rain& r, const RE::NiPoint3& pos, float t) {
+        const int step=static_cast<int>(t*6.f);
+        if (step==r.trailStep) return;
+        r.trailStep=step;
+        if (FrameBudget::SkipCosmetic()) return;
+        const float angle=2.39996323f*(r.sequence.landed+step) + float(r.serial%31);
+        const float spread=.09f+.15f*t;
+        const float x=std::cos(angle)*spread, y=std::sin(angle)*spread;
+        for (float side : {-1.f,1.f})
+            (void)FLP::Emit::EmitAt(pos.x+side*x,pos.y+side*y,pos.z,
+                -side*x,-side*y,-1.f,ice,2,1.5f+5.f*t,.09f);
+    }
+
+    static void Shatter(const Rain& r) {
+        if (FrameBudget::SkipCosmetic()) return;
+        const auto& p=r.point;
+        for (int i=0;i<5;++i) {
+            const float angle=1.25663706f*i+2.39996323f*r.sequence.landed;
+            // Project the fan onto the local slope before adding lift.
+            RE::NiPoint3 dir{std::cos(angle),std::sin(angle),0.f};
+            const auto& n=r.normal;
+            dir=dir-n*(dir.x*n.x+dir.y*n.y);
+            if (dir.Unitize()<=0.f) continue;
+            dir=dir*.8f+n*.6f;
+            (void)FLP::Emit::EmitAt(p.x,p.y,p.z,dir.x,dir.y,dir.z,ice,3,2.8f,.18f);
+        }
+    }
+
+    static void Draw(Rain& r) {
         auto pos=r.point;
         const float t=r.sequence.Progress();
         pos.z+=.29f+(r.height-.29f)*(1.f-t*t);
+        if (r.hail) Trail(r,pos,t);
         auto* ref=Marker(r);
         if (!ref) return;
         // Move the loaded visual as in Cograil, without VM MoveTo per frame.
@@ -131,7 +177,7 @@ namespace ARC::SteelRain {
     }
 
     static bool Start(RE::Actor* caster, RE::SpellItem* spell, const RE::NiPoint3& pos,
-                      std::uint32_t material) {
+                      std::uint32_t material, bool hail) {
         if (!Cell(caster) || caster->IsDead()) return false;
         Rain r;
         r.contact.Bind(spell);
@@ -140,15 +186,16 @@ namespace ARC::SteelRain {
         r.cell=Cell(caster);
         r.serial=++serial;
         r.center=pos;
-        r.material=material;
+        r.hail=hail;
+        r.material=hail ? ice : material;
         r.radius=3.5f*r.contact.radius;
-        r.sequence=Sequence(r.contact.duration);
+        r.sequence=Sequence(r.contact.duration,hail);
         // Exact integer ratio avoids rounding up one extra tick.
         r.contact.Prepare(static_cast<float>(r.sequence.count),1.f);
         Aim(r,caster);
         active.push_back(std::move(r));
         Place(caster,active.back());
-        Audio::Play("d2_akn_rain",pos,false);
+        if (!hail) Audio::Play("d2_akn_rain",pos,false);
         return true;
     }
 
@@ -157,10 +204,17 @@ namespace ARC::SteelRain {
             auto* caster=RE::TESForm::LookupByID<RE::Actor>(r.caster);
             if (caster && !caster->IsDead() && Cell(caster)==r.cell &&
                 r.sequence.Advance(dt,[&](int n){
-                    for (auto* victim:Targeting::HostilesNearPoint(caster,r.point,.90f))
-                        if (Cell(victim)==r.cell && victim->GetPosition().GetDistance(r.center)<=r.radius)
-                            r.contact.Apply(caster,victim);
-                    Audio::Play("d2_akn_impact",r.point,false);
+                    for (auto* victim:Targeting::HostilesNearPoint(caster,r.point,r.hail ? 1.35f : .90f)) {
+                        if (Cell(victim)!=r.cell || victim->GetPosition().GetDistance(r.center)>r.radius) continue;
+                        if (r.hail) {
+                            const auto chest=victim->GetPosition()+RE::NiPoint3{0,0,.9f};
+                            const auto block=WorldRay::CastFor(caster,r.point+r.normal*.15f,chest);
+                            if (block.hit && (block.point-chest).SqrLength()>.25f) continue;
+                        }
+                        r.contact.Apply(caster,victim);
+                    }
+                    if (r.hail) Shatter(r);
+                    else Audio::Play("d2_akn_impact",r.point,false);
                     VisualFx::OverlayBurst(r.point,r.material,.32f);
                     if (n<r.sequence.count) Aim(r,caster);
                 })) {

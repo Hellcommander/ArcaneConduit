@@ -15,7 +15,7 @@
 #include "Overheat.h"
 #include "Seeking.h"
 #include "Targeting.h"
-#include "ElinRuntime.h"
+#include "ImportedSpellRuntime.h"
 #include "Triggers.h"
 #include "VmBridge.h"
 
@@ -751,7 +751,7 @@ namespace ARC::Repair
 
 		const auto mode = ModeOf(a_spell);
 		RE::NiPoint3 origin = a_caster->GetPosition();
-		if (Targeting::IsElinSpell(a_spell) && std::string_view(ElinRuntime::ModeName(a_spell)) == "repair") {
+		if (Targeting::IsFluxSpell(a_spell) && std::string_view(FluxRuntime::ModeName(a_spell)) == "repair") {
 			if (auto* ally = MostWoundedAlly(a_caster, origin, cfg.RepairSeekRange())) origin = ally->GetPosition();
 		} else if (mode == Mode::kField) {
 			if (auto* aim = Targeting::CombatTarget(a_caster)) {

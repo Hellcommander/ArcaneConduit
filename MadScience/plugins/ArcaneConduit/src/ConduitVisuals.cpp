@@ -5,7 +5,7 @@
 #include "AsterMotion.h"
 #include "RE/P/PlayerCamera.h"
 #include "SummonMotion.h"
-#include "ElinRuntime.h"
+#include "ImportedSpellRuntime.h"
 #include "Targeting.h"
 #include "Input.h"
 #include "PlaceAim.h"
@@ -897,7 +897,7 @@ namespace ARC::ConduitVisuals
 		const auto* id = spell->GetFormEditorID();
 		if ((id && SummonMotion::IsDeployment(id)) || spell->HasKeywordString(Targeting::kTurretKeyword))
 			return Pattern::Turret;
-		if ((Targeting::IsElinSpell(spell) && std::string_view(ElinRuntime::ModeName(spell)) == "summon") ||
+		if ((Targeting::IsFluxSpell(spell) && std::string_view(FluxRuntime::ModeName(spell)) == "summon") ||
 			Targeting::IsAmalgamSpell(spell) || Targeting::IsAngelSpell(spell) || Targeting::IsRatSwarmSpell(spell) ||
 			Targeting::IsHostSpell(spell) || spell->HasKeywordString(Targeting::kDroneKeyword) ||
 			(id && std::string_view(id) == "Arc_Spell_VoltCompanion"))

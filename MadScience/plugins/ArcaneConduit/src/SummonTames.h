@@ -9,9 +9,9 @@ namespace RE
 	class TESNPC;
 }
 
-// Elin tames (user design, 2026-12-14). Summons give access to creatures that no longer exist or
+// Flux tames (user design, 2026-12-14). Summons give access to creatures that no longer exist or
 // are made by magic. Each creature has its own tier, base power and Essence cost curve; the spell
-// or trigger that summons it sets access and the cast's power. Data: ElinTames.json (MadScience
+// or trigger that summons it sets access and the cast's power. Data: SummonTames.json (MadScience
 // folder, else ArcaneConduit/spells in the game folder).
 //
 // Level classes: a summon spawns as a session-only copy of its creature with the class level
@@ -46,6 +46,6 @@ namespace ARC::SummonTames
 	// Health, attack damage and armour of the plan, applied once to the spawned summon.
 	void Apply(RE::Actor* a_body, const Plan& a_plan);
 
-	// Re-read ElinTames.json on the next use.
+	// Re-read SummonTames.json on the next use.
 	void Reload();
 }

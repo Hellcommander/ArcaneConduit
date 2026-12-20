@@ -4,6 +4,9 @@
 #include "FrameBudget.h"
 #include "NonLethal.h"
 #include "Spells.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
+#include "Disaster.h"
 #include "Sway.h"
 #include "Util/ProcessActors.h"
 
@@ -217,7 +220,7 @@ bool IsFrostwallSpell(RE::SpellItem* a_spell)
 bool IsFlightSpell(RE::SpellItem* a_spell)
 {
 	// Voltspike may temporarily carry Pierce in CK; claim it before Flight.
-	if (IsVoltspikeSpell(a_spell) || IsArcingBoltSpell(a_spell) || IsElinSpell(a_spell)) {
+	if (IsVoltspikeSpell(a_spell) || IsArcingBoltSpell(a_spell) || IsFluxSpell(a_spell)) {
 		return false;
 	}
 	return a_spell &&
@@ -433,9 +436,9 @@ bool IsFlameLanceSpell(RE::SpellItem* a_spell)
 	return a_spell && a_spell->HasKeywordString(kFlameLanceKeyword);
 }
 
-bool IsElinSpell(RE::SpellItem* a_spell)
+bool IsFluxSpell(RE::SpellItem* a_spell)
 {
-	return a_spell && a_spell->HasKeywordString(kElinKeyword);
+	return a_spell && a_spell->HasKeywordString(kFluxKeyword);
 }
 
 bool IsMagitechSpell(RE::SpellItem* a_spell)
@@ -704,9 +707,14 @@ bool IsPayloadTagSpell(RE::SpellItem* a_spell)
 
 bool IsTriggerSpell(RE::SpellItem* a_spell)
 {
+    if (IsStormSpell(a_spell)) {
+        const auto variant=SpellForms::TuningFor(a_spell,'v').variant;
+        if (variant=="Hailstorm" || Disaster::Find(variant)) return false;
+    }
 	return IsElectricOrbSpell(a_spell) ||
 	       IsMiniTwisterSpell(a_spell) ||
-	       (IsStormSpell(a_spell) && !IsFieldSpell(a_spell) && !IsLiquidSpell(a_spell) && !IsLaneSpell(a_spell)) ||
+	       (IsStormSpell(a_spell) &&
+            !IsFieldSpell(a_spell) && !IsLiquidSpell(a_spell) && !IsLaneSpell(a_spell)) ||
 	       IsCatchProjectileSpell(a_spell) ||
 	       IsReflectEnergySpell(a_spell) ||
 	       IsBurgeoningGrowthSpell(a_spell) ||
@@ -812,7 +820,7 @@ bool IsDeliverySpell(RE::SpellItem* a_spell)
 	       IsFrostwallSpell(a_spell) ||
 	       IsSpiralColdSpell(a_spell) || IsDimRiftSpell(a_spell) || IsRepairSpell(a_spell) ||
 	       IsLiquidSpell(a_spell) || IsHydroSpell(a_spell) || IsMortarSpell(a_spell) || IsHostSpell(a_spell) || IsAmalgamSpell(a_spell) || IsVineOrbSpell(a_spell) ||
-	       IsDragonBreathSpell(a_spell) || IsFlameLanceSpell(a_spell) || IsElinSpell(a_spell) ||
+	       IsDragonBreathSpell(a_spell) || IsFlameLanceSpell(a_spell) || IsFluxSpell(a_spell) ||
 	       IsMagmaOrbSpell(a_spell) ||
 	       IsElectricOrbSpell(a_spell) || IsMiniTwisterSpell(a_spell) ||
 	       IsStormSpell(a_spell) ||

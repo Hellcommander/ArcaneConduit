@@ -95,8 +95,8 @@
 #include "Vortex.h"
 #include "Flail.h"
 #include "FlameLance.h"
-#include "ElinCapture.h"
-#include "ElinRuntime.h"
+#include "SummonCapture.h"
+#include "ImportedSpellRuntime.h"
 #include "MagiTechRuntime.h"
 #include "Flight.h"
 #include "Flora.h"
@@ -289,7 +289,7 @@ namespace ARC
 				SFCF_TICK(Wave::Update(seconds));
 				SFCF_TICK(ConductorStream::Update(seconds));
 				SFCF_TICK(FlameLance::Update(seconds));
-				SFCF_TICK(ElinRuntime::Update(seconds));
+				SFCF_TICK(FluxRuntime::Update(seconds));
 				SFCF_TICK(MagiTechRuntime::Update(seconds));
 				SFCF_TICK(Voltspike::Update(seconds));
 				SFCF_TICK(ArcingBolt::Update(seconds));
@@ -482,7 +482,7 @@ namespace ARC
 		Mycohydra::Init();
 		Burrowback::Init();
 		FogWisp::Init();
-		ElinCapture::Init();
+		FluxCapture::Init();
 		XenoBrain::Init();
 		BoneGarden::Init();
 		BodyMaterial::Init();
@@ -495,7 +495,7 @@ namespace ARC
 		Wave::Init();
 		ConductorStream::Init();
 		FlameLance::Init();
-		ElinRuntime::Init();
+		FluxRuntime::Init();
 		MagiTechRuntime::Init();
 		MagiTechMech::Init();
 		Thornblight::Init();
@@ -511,7 +511,7 @@ namespace ARC
 		Persistence::Install();
 		Triggers::Install();
 		Imbue::Install();
-		ElinCapture::Install();
+		FluxCapture::Install();
 		Rad::Install();
 		Myconidra::Install();
 		Hydromeycel::Install();
@@ -583,7 +583,7 @@ namespace ARC
 		Wave::Clear();
 		ConductorStream::Clear();
 		FlameLance::Clear();
-		ElinRuntime::Clear();
+		FluxRuntime::Clear();
 		MagiTechRuntime::Clear();
 		MagiTechMech::Clear();
 		Thornblight::Clear();

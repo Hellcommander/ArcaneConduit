@@ -55,7 +55,7 @@ namespace ARC::SurfaceRide
 	// does not hit by contact. When a hostile is within fSpikeDetect=3.5 m
 	// ahead (fSpikeCone=35 deg half angle; anything standing on the wave
 	// counts), a spike rises under its feet: the sSpikeHazard HAZD
-	// (Arc_Hazd_ElinDruidStoneSpikes, x fSpikeScale=0.6) is placed there, the
+	// (Arc_Hazd_FluxDruidStoneSpikes, x fSpikeScale=0.6) is placed there, the
 	// base spell + payloads land on it, and it is shoved up fSpikeLift=4 m/s.
 	// One spike per rider per fSpikeCooldown=0.6 s; the same body again after
 	// fSpikeTargetCooldown=1.2 s. Friendlies are never spiked.
@@ -76,7 +76,7 @@ namespace ARC::SurfaceRide
 	// per projectile, more) sprout where the cast is aimed and grow along the
 	// ground at fVineSpeed=3 m/s for up to fVineLength=12 m x cast charge,
 	// seeking hostiles within fVineSeek=12 m. Each leaves a trail of the
-	// sVineTrail HAZD (Arc_Hazd_ElinDruidGraspingVines x0.35, every 1 m). A
+	// sVineTrail HAZD (Arc_Hazd_FluxDruidGraspingVines x0.35, every 1 m). A
 	// vine that touches a hostile latches: the base spell lands once, the
 	// sVineLatch HAZD (EntanglingVines x0.5) rises at its feet, and for
 	// fVineRoot=2.5 s x charge the body is pulled back to the anchor (up to

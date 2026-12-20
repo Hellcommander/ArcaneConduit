@@ -16,7 +16,7 @@ namespace ARC::PlaceAim
 	//      drawn as a small VisualFx burst).
 	//   2nd pull: the spell is cast and the place modules put it at the marker
 	//      (TakePoint): Glyph, Watch Rune, Lattice, Field/Well, Portal, Device
-	//      (not drones), Frost Wall (root cast), Elin field/summon/bloom.
+	//      (not drones), Frost Wall (root cast), Flux field/summon/bloom.
 	// Cancelled by holstering, docking a spell that is not "place", or the
 	// timeout. INI [PlaceAim]. While enabled, place spells fire on press
 	// (Behaviour::EngineCharges), not on release.

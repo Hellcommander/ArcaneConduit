@@ -1,4 +1,11 @@
 #include "SpellCraft.h"
+#include "TelekinesisDelivery.h"
+#include "HorrorDelivery.h"
+#include "WaveDelivery.h"
+#include "DeviceDelivery.h"
+#include "ImpactUnits.h"
+#include "Disaster.h"
+#include "SummonActors.h"
 #include "KnifeCarrier.h"
 #include "Config.h"
 #include <nlohmann/json.hpp>
@@ -84,28 +91,28 @@ namespace ARC::SpellCraft
     }
 
     // Reflect the effective modes after behaviours.json overrides. Construct
-    // commands and device deployment bypass Elin's normal profile dispatch.
-    static std::unordered_map<std::string, char> elinModes;
-    void ClearElinModes() { elinModes.clear(); }
-    void SetElinMode(std::string_view id, std::string_view mode)
+    // commands and device deployment bypass Flux's normal profile dispatch.
+    static std::unordered_map<std::string, char> fluxModes;
+    void ClearFluxModes() { fluxModes.clear(); }
+    void SetFluxMode(std::string_view id, std::string_view mode)
     {
-        if (id == "Arc_Spell_ElinDeployTurret") { elinModes[std::string(id)] = 'D'; return; }
-        if (id == "Arc_Spell_ElinGolemSelfDestruct") { elinModes[std::string(id)] = 'X'; return; }
-        if (id == "Arc_Spell_ElinGolemOverdrive" || id == "Arc_Spell_ElinReinforceGolem" ||
-            id == "Arc_Spell_ElinTransferConsciousness") { elinModes[std::string(id)] = 'O'; return; }
+        if (id == "Arc_Spell_FluxDeployTurret") { fluxModes[std::string(id)] = 'D'; return; }
+        if (id == "Arc_Spell_FluxGolemSelfDestruct") { fluxModes[std::string(id)] = 'X'; return; }
+        if (id == "Arc_Spell_FluxGolemOverdrive" || id == "Arc_Spell_FluxReinforceGolem" ||
+            id == "Arc_Spell_FluxTransferConsciousness") { fluxModes[std::string(id)] = 'O'; return; }
         static const std::unordered_map<std::string, char> codes{
             {"bolt",'B'}, {"field",'F'}, {"beam",'E'}, {"breath",'H'}, {"bloom",'L'},
             {"cloak",'C'}, {"ward",'W'}, {"repair",'R'}, {"summon",'S'}, {"drone",'S'}};
         if (auto it = codes.find(std::string(mode)); it != codes.end())
-            elinModes[std::string(id)] = it->second;
+            fluxModes[std::string(id)] = it->second;
     }
 
     static char DeliveryMode(const SpellDB::FormSpec& profile, const std::vector<std::string>& parts)
     {
         if (parts.empty()) return '-';
-        if (parts.front() == "Elin") {
-            const auto it = elinModes.find(profile.spellEditorID);
-            return it == elinModes.end() ? '-' : it->second;
+        if (parts.front() == "Flux") {
+            const auto it = fluxModes.find(profile.spellEditorID);
+            return it == fluxModes.end() ? '-' : it->second;
         }
         // Each code describes a pair of controls understood by the handler.
         static const std::unordered_map<std::string,char> controls{
@@ -142,11 +149,19 @@ namespace ARC::SpellCraft
         int cost;
         char tuning;
         const char* keyword;
+        bool SupportsImpact(std::string_view key) const {
+            if (ImpactUnits::Find(key)) return true;
+            if (Device::Delivery::Resolve(key) != Device::Delivery::Kind::None) return true;
+            if (Wave::Delivery::Resolve(key) != Wave::Delivery::Kind::None) return true;
+            if (tuning == 'U') return Horror::Delivery::Resolve(key) != Horror::Delivery::Kind::kNone;
+            if (tuning == 'Q') return Telekinesis::Delivery::Resolve(key) != Telekinesis::Delivery::Kind::kNone;
+            return tuning == 'Y' || tuning == 'P' || key == "DimRift" || key == "RiftPair";
+        }
     };
     // Keep the eight original wire IDs readable. Named entries distinguish
     // dispatchers that share the same tuning controls (e.g. Prism and Glyph).
     static const std::unordered_map<std::string, Shape> shapes{
-        {"B",{18,'B',"Elin"}}, {"E",{18,'E',"Elin"}}, {"H",{25,'H',"Elin"}},
+        {"B",{18,'B',"Flux"}}, {"E",{18,'E',"Flux"}}, {"H",{25,'H',"Flux"}},
         {"F",{19,'F',"Field"}}, {"L",{18,'L',"Bloom"}}, {"C",{22,'C',"Cloak"}},
         {"W",{21,'W',"Ward"}}, {"R",{13,'R',"Repair"}},
         {"Horology",{16,'Z',"Horology"}},
@@ -211,17 +226,31 @@ namespace ARC::SpellCraft
     };
 
     constexpr int airCost = 20, gravityCost = 22;
-    static const std::unordered_map<std::string,int> fieldCosts{
-        {"Storm",18},{"SteelRain",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18},
+    static const auto fieldCosts = [] {
+        std::unordered_map<std::string,int> costs{
+        {"Storm",18},{"SteelRain",18},{"Hailstorm",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18},
         {"RiftSeed",18},{"EventHorizon",22},{"SpatialCompression",28},
         {"RiftCollapse",42},{"TemporalFracture",50}};
+        for (const auto& p : Disaster::patterns) costs.emplace(p.key,p.cost);
+        return costs;
+    }();
+    static bool Summon(const SpellDB::FormSpec& spec)
+    {
+        const auto mode = fluxModes.find(spec.spellEditorID);
+        return mode != fluxModes.end() && mode->second == 'S' &&
+            SummonActors::Find(spec.spellEditorID) && !spec.effects.empty() &&
+            std::ranges::find(spec.keywords,"Arc_Behavior_Flux") != spec.keywords.end();
+    }
+
     std::string Catalog(const KnifeCarrier::Inventory& knives, const BombCarrier::Choices& bombs)
     {
         json rows = json::array();
+        json summons = json::object();
         std::string modes;
         for (const auto& form : Config::Get().Forms()) {
             const auto* spec = Lookup(form);
             if (!spec || spec->effects.empty()) continue;
+            if (Summon(*spec)) summons[spec->rune] = std::max(12.f,form.essenceCost);
             json effects = json::array();
             for (const auto& effect : spec->effects) {
                 effects.push_back({ effect.mgef, effect.magnitude, effect.duration });
@@ -234,13 +263,17 @@ namespace ARC::SpellCraft
         }
         // One capability table per catalog, shared with the recipe validator.
         if (!rows.empty()) {
-            json costs = json::object(), tuning = json::object();
+            json units = json::object();
+            for (const auto& p : ImpactUnits::profiles) units[std::string(p.key)] = p.instant ? "Power" : "Duration";
+            json impacts = json::object(), costs = json::object(), tuning = json::object();
             for (const auto& [id, shape] : shapes) {
                 costs[id] = shape.cost;
+                if (shape.SupportsImpact(id)) impacts[id] = shape.cost;
                 tuning[id] = std::string(1, shape.tuning);
             }
             rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning,
-                json{{"Air",airCost},{"CellG",gravityCost}},fieldCosts});
+                json{{"Air",airCost},{"CellG",gravityCost}},fieldCosts,
+                json{{"motion",1},{"summons",summons},{"impacts",impacts},{"units",units}}});
         }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
@@ -297,6 +330,7 @@ namespace ARC::SpellCraft
         if (result.spec.delivery != "self" && result.spec.delivery != "touch" && result.spec.delivery != "actor" &&
             result.spec.delivery != "aimed") return {};
         if (options.contains("record") != (result.spec.delivery == "aimed")) return {};
+        if ((options.contains("impactShape") || options.contains("motion") || options.contains("summon")) && result.spec.delivery != "aimed") return {};
         if (result.spec.delivery == "self") result.spec.keywords.push_back("Arc_Behavior_Self");
         const auto& effects = options.at("effects");
         if (options.contains("bomb")) {
@@ -365,7 +399,51 @@ namespace ARC::SpellCraft
                 (!blast.empty() && !components.at("explosions").contains(blast)) ||
                 (n && (blast.empty() || !components.at("projectiles").contains(child))) ||
                 (!n && (cone || !child.empty()))) return {};
-            result.spec.projectile = json{{"base",body},{"speed",r[1]},{"reach",r[2]},{"gravity",r[3]}}.dump();
+            json projectile{{"base",body},{"speed",r[1]},{"reach",r[2]},{"gravity",r[3]}};
+            if (options.contains("motion")) {
+                const auto& m = options.at("motion");
+                if (!m.is_array() || m.size()!=4 || !Integer(m[0],0,100) || !Integer(m[1],0,3) ||
+                    !Integer(m[2],0,20) || !Integer(m[3],0,5)) return {};
+                auto& motion = result.traits.motion;
+                motion = {m[0].get<int>(),m[1].get<int>(),m[2].get<int>(),m[3].get<int>()};
+                result.cost += motion.Cost(result.cost);
+                if (motion.orbit) projectile["orbit"] = motion.orbit;
+                if (motion.pierces) {
+                    // Intermediate victims receive only the direct effects. No second
+                    // projectile, explosion, summon, trigger or cell modification.
+                    json hit{{"school",result.school},{"material",result.material},{"delivery","actor"},
+                        {"effects",effects},{"mod",{1,0,0,100,100}},{"when",nullptr}};
+                    result.traits.piercePayload = json::array({"Pierce",json::array(),hit}).dump();
+                    if (result.traits.piercePayload.size()>768) return {};
+                }
+            }
+            if (options.contains("summon")) {
+                const auto rune = options.at("summon").get<std::string>();
+                const auto* spec = SpellDB::Form(rune);
+                if (!spec || spec->rune != rune || !Summon(*spec)) return {};
+                const auto row = std::ranges::find(forms,spec->spellEditorID,&FormDef::spellEditorID);
+                if (row == forms.end() || Lookup(*row) != spec) return {};
+                result.traits.summon = spec->spellEditorID;
+                result.cost += std::max(12.f,row->essenceCost);
+            }
+            if (options.contains("impactShape")) {
+                const auto& impact = options.at("impactShape");
+                if (!impact.is_array() || impact.size()!=3 || !impact[0].is_string() ||
+                    !Integer(impact[1],50,150) || !Integer(impact[2],50,150)) return {};
+                const auto it = shapes.find(impact[0].get<std::string>());
+                if (it == shapes.end() || !it->second.SupportsImpact(it->first)) return {};
+                auto& t = result.traits.tuning;
+                t.mode = it->second.tuning;
+                t.variant = it->first;
+                t.projectileImpact = true;
+                t.extent = impact[1].get<int>() * .01f;
+                t.secondary = impact[2].get<int>() * .01f;
+                const float extent = std::max(1.f,t.extent);
+                result.traits.impactCost = it->second.cost * extent * extent * std::max(1.f,t.secondary);
+                result.traits.impactMaterial = result.material;
+                result.cost += result.traits.impactCost;
+            }
+            result.spec.projectile = projectile.dump();
             result.spec.range = r[2].get<float>() * 70.0f;
             if (!blast.empty()) {
                 json impact{{"base",blast},{"spawnCount",n},{"spawnSpread",cone}};
@@ -461,7 +539,7 @@ namespace ARC::SpellCraft
                 options.at("mod") != json::array({1,0,0,100,100})) return {};
             tuningMode = 'v';
             // Reuse existing engine keywords. Keep the selected component across save/reload.
-            if (it->first == "SteelRain") {
+            if (it->first == "SteelRain" || it->first == "Hailstorm" || Disaster::Find(it->first)) {
                 result.traits.tuning.variant = it->first;
                 result.spec.keywords.emplace_back("Arc_Behavior_Storm");
             } else if (it->first == "RiftSeed" || it->first == "EventHorizon" ||

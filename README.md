@@ -954,6 +954,6 @@ each one had a plausible-but-wrong alternative:
 
 Not in git (see `.gitignore`): built plugins and archives (`.esm`, `.ba2`,
 `.pex`), all generated or binary art (images, meshes, textures, audio),
-`audio/extracted/` (game audio), third-party exports (`assets/ElinExport`,
+`audio/extracted/` (game audio), third-party exports (`assets/ImportedSpellSources`,
 `assets/MagiTechExport`), reference images, tool caches, logs and scratch files.
 Rebuild outputs with the scripts in `tools/`; they stage into `../Build`.

@@ -1,0 +1,1125 @@
+{
+ "name": "Flux summon body probes",
+ "description": "Fresh QASmoke only. Resolve the plugin by name and inspect 3D twice for each actor. No save or load.",
+ "steps": [
+  {
+   "do": "mark"
+  },
+  {
+   "do": "console",
+   "command": "coc QASmoke",
+   "name": "Fresh QASmoke session",
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait_world",
+   "name": "Wait for world",
+   "settle": 7,
+   "timeout": 300,
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait",
+   "seconds": 10
+  },
+  {
+   "do": "console",
+   "name": "Place FluxStoneGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x804} 1 5 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxStoneGolem",
+   "tag": "FluxStoneGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x804",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxStoneGolem",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxClayGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x808} 1 5 12"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxClayGolem",
+   "tag": "FluxClayGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x808",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxClayGolem",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxIronGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x80B} 1 5 23"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxIronGolem",
+   "tag": "FluxIronGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x80B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxIronGolem",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxTreant",
+   "command": "player.placeatme {FluxSummons.esm:0x80E} 1 5 35"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxTreant",
+   "tag": "FluxTreant",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x80E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxTreant",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxAnimatedConstruct",
+   "command": "player.placeatme {FluxSummons.esm:0x81A} 1 5 46"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxAnimatedConstruct",
+   "tag": "FluxAnimatedConstruct",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x81A",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxAnimatedConstruct",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxDeathKnight",
+   "command": "player.placeatme {FluxSummons.esm:0x81D} 1 5 58"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxDeathKnight",
+   "tag": "FluxDeathKnight",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x81D",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxDeathKnight",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxSkeletonWarrior",
+   "command": "player.placeatme {FluxSummons.esm:0x820} 1 5 70"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxSkeletonWarrior",
+   "tag": "FluxSkeletonWarrior",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x820",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxSkeletonWarrior",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxCrystalSkeleton",
+   "command": "player.placeatme {FluxSummons.esm:0x823} 1 5 81"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxCrystalSkeleton",
+   "tag": "FluxCrystalSkeleton",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x823",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxCrystalSkeleton",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxGhoul",
+   "command": "player.placeatme {FluxSummons.esm:0x826} 1 5 93"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxGhoul",
+   "tag": "FluxGhoul",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x826",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxGhoul",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxLesserDemon",
+   "command": "player.placeatme {FluxSummons.esm:0x829} 1 5 105"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxLesserDemon",
+   "tag": "FluxLesserDemon",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x829",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxLesserDemon",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBoneGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x82C} 1 5 116"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBoneGolem",
+   "tag": "FluxBoneGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x82C",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxBoneGolem",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBoneSpecterGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x82F} 1 5 128"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBoneSpecterGolem",
+   "tag": "FluxBoneSpecterGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x82F",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxBoneSpecterGolem",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxDreamGuardian",
+   "command": "player.placeatme {FluxSummons.esm:0x832} 1 5 139"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxDreamGuardian",
+   "tag": "FluxDreamGuardian",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x832",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxDreamGuardian",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxShadowWraith",
+   "command": "player.placeatme {FluxSummons.esm:0x835} 1 5 151"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxShadowWraith",
+   "tag": "FluxShadowWraith",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x835",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxShadowWraith",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxStoneWraith",
+   "command": "player.placeatme {FluxSummons.esm:0x838} 1 5 163"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxStoneWraith",
+   "tag": "FluxStoneWraith",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x838",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxStoneWraith",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBloodThrall",
+   "command": "player.placeatme {FluxSummons.esm:0x83B} 1 5 174"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBloodThrall",
+   "tag": "FluxBloodThrall",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x83B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxBloodThrall",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxFireElemental",
+   "command": "player.placeatme {FluxSummons.esm:0x83E} 1 5 186"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxFireElemental",
+   "tag": "FluxFireElemental",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x83E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxFireElemental",
+   "ref": "FluxFireElemental",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxSpiritGuide",
+   "command": "player.placeatme {FluxSummons.esm:0x841} 1 5 197"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxSpiritGuide",
+   "tag": "FluxSpiritGuide",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x841",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxSpiritGuide",
+   "ref": "FluxSpiritGuide",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxEchoSpirit",
+   "command": "player.placeatme {FluxSummons.esm:0x844} 1 5 209"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxEchoSpirit",
+   "tag": "FluxEchoSpirit",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x844",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxEchoSpirit",
+   "ref": "FluxEchoSpirit",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxHolographicDecoy",
+   "command": "player.placeatme {FluxSummons.esm:0x877} 1 5 221"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxHolographicDecoy",
+   "tag": "FluxHolographicDecoy",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x877",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxHolographicDecoy",
+   "ref": "FluxHolographicDecoy",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxFireWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x862} 1 5 232"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxFireWisp",
+   "tag": "FluxFireWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x862",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxFireWisp",
+   "ref": "FluxFireWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxStormWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x865} 1 5 244"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxStormWisp",
+   "tag": "FluxStormWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x865",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxStormWisp",
+   "ref": "FluxStormWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxShadowWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x868} 1 5 255"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxShadowWisp",
+   "tag": "FluxShadowWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x868",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxShadowWisp",
+   "ref": "FluxShadowWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxPrismaticWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x86B} 1 5 267"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxPrismaticWisp",
+   "tag": "FluxPrismaticWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x86B",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxPrismaticWisp",
+   "ref": "FluxPrismaticWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxScoutWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x86E} 1 5 279"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxScoutWisp",
+   "tag": "FluxScoutWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x86E",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxScoutWisp",
+   "ref": "FluxScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxEliteScoutWisp",
+   "command": "player.placeatme {FluxSummons.esm:0x871} 1 5 290"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxEliteScoutWisp",
+   "tag": "FluxEliteScoutWisp",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x871",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxEliteScoutWisp",
+   "ref": "FluxEliteScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxScannerDrone",
+   "command": "player.placeatme {FluxSummons.esm:0x874} 1 5 302"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxScannerDrone",
+   "tag": "FluxScannerDrone",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x874",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxScannerDrone",
+   "ref": "FluxScannerDrone",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxFamiliar",
+   "command": "player.placeatme {FluxSummons.esm:0x87A} 1 5 314"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxFamiliar",
+   "tag": "FluxFamiliar",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x87A",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxFamiliar",
+   "ref": "FluxFamiliar",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxSilverWolf",
+   "command": "player.placeatme {FluxSummons.esm:0x87F} 1 5 325"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxSilverWolf",
+   "tag": "FluxSilverWolf",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x87F",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxSilverWolf",
+   "ref": "FluxSilverWolf",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxGrizzlyBear",
+   "command": "player.placeatme {FluxSummons.esm:0x882} 1 5 337"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxGrizzlyBear",
+   "tag": "FluxGrizzlyBear",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x882",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxGrizzlyBear",
+   "ref": "FluxGrizzlyBear",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxEmberDrake",
+   "command": "player.placeatme {FluxSummons.esm:0x885} 1 5 348"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxEmberDrake",
+   "tag": "FluxEmberDrake",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x885",
+   "radius": 16
+  },
+  {
+   "do": "probe",
+   "name": "Check FluxEmberDrake",
+   "ref": "FluxEmberDrake",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxStoneGolem",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxClayGolem",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxIronGolem",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxTreant",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxAnimatedConstruct",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxDeathKnight",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxSkeletonWarrior",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxCrystalSkeleton",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxGhoul",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxLesserDemon",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxBoneGolem",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxBoneSpecterGolem",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxDreamGuardian",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxShadowWraith",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxStoneWraith",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxBloodThrall",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxFireElemental",
+   "ref": "FluxFireElemental",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxSpiritGuide",
+   "ref": "FluxSpiritGuide",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxEchoSpirit",
+   "ref": "FluxEchoSpirit",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxHolographicDecoy",
+   "ref": "FluxHolographicDecoy",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxFireWisp",
+   "ref": "FluxFireWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxStormWisp",
+   "ref": "FluxStormWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxShadowWisp",
+   "ref": "FluxShadowWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxPrismaticWisp",
+   "ref": "FluxPrismaticWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxScoutWisp",
+   "ref": "FluxScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxEliteScoutWisp",
+   "ref": "FluxEliteScoutWisp",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxScannerDrone",
+   "ref": "FluxScannerDrone",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxFamiliar",
+   "ref": "FluxFamiliar",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxSilverWolf",
+   "ref": "FluxSilverWolf",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxGrizzlyBear",
+   "ref": "FluxGrizzlyBear",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "probe",
+   "name": "Recheck FluxEmberDrake",
+   "ref": "FluxEmberDrake",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "expect_log",
+   "name": "No new native errors",
+   "file": "MadScience.log",
+   "since": "mark",
+   "pattern": " .(E|C). ",
+   "absent": true,
+   "within": 0.5
+  }
+ ],
+ "timeout": 480
+}

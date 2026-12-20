@@ -14,15 +14,19 @@ def disasters():
     if parts["version"] != 1:
         raise ValueError("Unsupported disaster components")
     result = {}
-    for name, (school, material, payload, pattern, desc) in parts["presets"].items():
+    for name, (school, material, payload, pattern, desc, *follow) in parts["presets"].items():
         uid = "arendeth_" + name.lower().replace(" ", "_")
         spec = dict(school=school, material=material, delivery="touch", effects=[],
                     mod=[1,0,0,100,100], when=None, payload=None, target="actor")
         spec.update(parts["patterns"][pattern])
-        for key, magnitude, area, seconds in parts["payloads"][payload]:
-            if area != 0:
-                raise ValueError("Set radius on the delivery component")
-            spec["effects"].append([effects[key]["edid"], magnitude, seconds])
+        if len(follow) != int("fieldTune" in spec):
+            raise ValueError(f"{name} needs one payload per delivery stage")
+        for group, dest in zip([payload, *follow], ("effects", "payload")):
+            spec[dest] = []
+            for key, magnitude, area, seconds in parts["payloads"][group]:
+                if area != 0:
+                    raise ValueError("Set radius on the delivery component")
+                spec[dest].append([effects[key]["edid"], magnitude, seconds])
         if "record" in spec:
             for index, table in [(0,"projectiles"), (4,"explosions"), (7,"projectiles")]:
                 donor = spec["record"][index]

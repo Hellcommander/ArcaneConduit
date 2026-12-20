@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RE/N/NiPoint.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -9,6 +10,8 @@ namespace RE
 	class Actor;
 	class SpellItem;
 }
+
+namespace ARC::SpellCraft { struct Traits; }
 
 namespace ARC::Wave
 {
@@ -54,11 +57,10 @@ namespace ARC::Wave
 	// would flood the VM. So the interval is the cadence at which the element
 	// lands, and the damage between ticks is accumulated and paid in one go.
 	//
-	// Both are honest about one limit. Neither can be stopped by geometry,
-	// because nothing in the engine's raycast surface is exposed to this
-	// plugin. A beam reaches its full length through a wall and a pulse passes
-	// through the floor. Rather than fake occlusion badly, both are given short
-	// ranges by default so the situations where it shows are rare.
+	// Projectile lines fix their direction at collision and clip to the
+	// first world ray hit when available. Pulses expand through geometry.
+	bool ImpactAt(RE::Actor* caster, const SpellCraft::Traits& traits,
+		const RE::NiPoint3& point, const RE::NiPoint3& velocity);
 
 	void Init();
 

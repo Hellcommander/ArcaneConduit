@@ -1,4 +1,5 @@
 #include "Telekinesis.h"
+#include "TelekinesisDelivery.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -36,18 +37,7 @@ namespace ARC::Telekinesis
 {
 	namespace
 	{
-		enum class Kind : std::uint8_t
-		{
-			kNone,
-			kLift,
-			kCrush,
-			kThrow,
-			kSlam,
-			kGyre,
-			kPlate,
-			kScatter,
-			kRestrain
-		};
+		using Delivery::Kind;
 
 		struct Grasp
 		{
@@ -81,6 +71,8 @@ namespace ARC::Telekinesis
 		struct Field
 		{
 			Kind                       kind{ Kind::kNone };
+			bool                       impact{ false };
+			RE::NiPoint3               incoming{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -222,14 +214,15 @@ namespace ARC::Telekinesis
 			const RE::NiPoint3& a_pos,
 			float               a_energy,
 			bool                a_outward,
-			bool                a_leach)
+			bool                a_leach, bool a_impact)
 		{
 			const auto& cfg = Config::Get();
 			const float damage = std::min(a_energy * cfg.TkEnergyToDamage(), cfg.TkMaxDamage());
 			if (damage < 1.0f) {
 				return;
 			}
-			const float radius = std::clamp(140.0f + damage, 80.0f, 700.0f);
+			const float units = std::clamp(140.0f + damage, 80.0f, 700.0f);
+			const float radius = a_impact ? FromLegacyUnits(units) : units;
 			const auto  caught = Targeting::ActorsNearPoint(
 				a_caster,
 				a_pos,
@@ -254,13 +247,18 @@ namespace ARC::Telekinesis
 						a_caster, victim, victim->GetPosition(), 0.0f, nullptr);
 				}
 				const float shove = std::clamp(damage * share * cfg.TkEnergyToShove(), 1.0f, 20.0f);
-				if (a_outward) {
+				if (a_impact) {
+					auto dir = victim->GetPosition() - a_pos;
+					if (dir.Unitize() > 0.f)
+						(void)Motion::Push(victim, dir * ((a_outward ? shove : -shove) * cfg.MotionShoveSpeed()));
+				} else if (a_outward) {
 					(void)Motion::Shove(anchor, victim, shove);
 				} else {
 					(void)Motion::Yank(victim, a_caster, shove * 40.0f);
 				}
 				Kinetics::Track(victim, a_caster);
 			}
+			if (a_impact) return;
 			Triggers::ReportImpact();
 			Construct::Wound(cfg.ConstructTriggerStress());
 		}
@@ -269,12 +267,12 @@ namespace ARC::Telekinesis
 			RE::Actor*        a_caster,
 			RE::Actor*        a_victim,
 			const RE::NiPoint3& a_hold,
-			std::uint32_t     a_stack)
+			std::uint32_t     a_stack, bool a_impact)
 		{
 			const auto& cfg = Config::Get();
 			auto        delta = a_hold - a_victim->GetPosition();
 			const float dist = delta.Length();
-			if (dist < 8.0f) {
+			if (dist < (a_impact ? FromLegacyUnits(8.f) : 8.f)) {
 				return;
 			}
 
@@ -290,12 +288,14 @@ namespace ARC::Telekinesis
 
 			delta /= dist;
 			(void)Motion::Limp(a_victim);
-			if (!Motion::Push(a_victim, delta * yank.speed)) {
+			if (!Motion::Push(a_victim, delta * yank.speed) && !a_impact) {
 				(void)Motion::Yank(a_victim, a_caster, yank.impulse);
 			}
-			Triggers::SampleTension(yank.speed);
-			Triggers::SampleSpeed(yank.speed);
-			Construct::StoreEnergy(yank.energy);
+			if (!a_impact) {
+				Triggers::SampleTension(yank.speed);
+				Triggers::SampleSpeed(yank.speed);
+				Construct::StoreEnergy(yank.energy);
+			}
 			Kinetics::Track(a_victim, a_caster);
 		}
 
@@ -318,6 +318,14 @@ namespace ARC::Telekinesis
 			return { sum.x * inv, sum.y * inv, sum.z * inv };
 		}
 
+		// [Telekinesis] distances are still in legacy units (70 per metre; not
+		// in Config::ConvertLegacyUnits yet) while the world is in metres.
+		// Props are driven through Havok in metres, so they convert here.
+		[[nodiscard]] float Metres(float a_value)
+		{
+			return a_value > 40.0f ? a_value / 70.0f : a_value;
+		}
+
 		[[nodiscard]] RE::NiPoint3 HoldPoint(
 			RE::Actor*          a_caster,
 			Field&              a_field,
@@ -326,6 +334,10 @@ namespace ARC::Telekinesis
 			const Grasp&        a_grasp)
 		{
 			const auto& cfg = Config::Get();
+			if (a_field.impact) {
+				return Delivery::Hold(a_field.kind, a_field.pos, a_field.incoming, a_grasp.pin,
+					Metres(cfg.TkLiftHeight()), Metres(cfg.TkOrbitRadius()), a_field.phase, a_index, a_count);
+			}
 			auto        origin = a_caster->GetPosition();
 			origin.z += cfg.TkLiftHeight();
 			const auto aim = AimFrom(a_caster, origin);
@@ -364,14 +376,6 @@ namespace ARC::Telekinesis
 			default:
 				return origin + (aim * reach);
 			}
-		}
-
-		// [Telekinesis] distances are still in legacy units (70 per metre; not
-		// in Config::ConvertLegacyUnits yet) while the world is in metres.
-		// Props are driven through Havok in metres, so they convert here.
-		[[nodiscard]] float Metres(float a_value)
-		{
-			return a_value > 40.0f ? a_value / 70.0f : a_value;
 		}
 
 		// HoldPoint() works in the module's own units; for a prop, keep its
@@ -456,7 +460,7 @@ namespace ARC::Telekinesis
 
 		// The loose props nearest the point the caster is aiming at, within TK
 		// range of the caster. Nearest first, at most a_count.
-		[[nodiscard]] std::vector<RE::TESObjectREFR*> FindProps(RE::Actor* a_caster, std::uint32_t a_count, float a_range)
+		[[nodiscard]] std::vector<RE::TESObjectREFR*> FindProps(RE::Actor* a_caster, std::uint32_t a_count, float a_range, const Impact* impact)
 		{
 			std::vector<RE::TESObjectREFR*> out;
 			const auto& props = Props();
@@ -467,9 +471,10 @@ namespace ARC::Telekinesis
 			const auto& cfg = Config::Get();
 			auto        origin = a_caster->GetPosition();
 			origin.z += Metres(cfg.TkLiftHeight());
-			const float range = Metres(a_range);
+			const float range = impact ? a_range : Metres(a_range);
 			RE::NiPoint3 center;
-			if (!WorldRay::AimPoint(a_caster, range, center)) {
+			if (impact) center = impact->point;
+			else if (!WorldRay::AimPoint(a_caster, range, center)) {
 				center = origin + AimFrom(a_caster, origin) * std::min(range, Metres(cfg.TkHoldDistance()) * 2.0f);
 			}
 			std::vector<std::pair<float, RE::TESObjectREFR*>> found;
@@ -479,7 +484,7 @@ namespace ARC::Telekinesis
 				[&](const RE::NiPointer<RE::TESObjectREFR>& a_ref) {
 					auto* ref = a_ref.get();
 					if (found.size() < 64 && IsLooseProp(ref) &&
-						ref->GetPosition().GetDistance(a_caster->GetPosition()) <= range) {
+						ref->GetPosition().GetDistance(impact ? center : a_caster->GetPosition()) <= range) {
 						found.emplace_back(ref->GetPosition().GetDistance(center), ref);
 					}
 					return RE::BSContainer::ForEachResult::kContinue;
@@ -528,7 +533,7 @@ namespace ARC::Telekinesis
 			fly.last = ref->GetPosition();
 			fly.mass = a_prop.mass;
 			g_flying.push_back(std::move(fly));
-			Triggers::SampleSpeed(a_vel.Length());
+			if (!a_field.impact) Triggers::SampleSpeed(a_vel.Length());
 		}
 
 		// Thrown props: contact with a hostile inside the hit radius while fast
@@ -573,8 +578,10 @@ namespace ARC::Telekinesis
 						}
 					}
 					Kinetics::Track(victim, caster);
-					Triggers::ReportImpact();
-					Construct::StoreEnergy(joules * 0.01f);
+					if (fly.spell) {
+						Triggers::ReportImpact();
+						Construct::StoreEnergy(joules * 0.01f);
+					}
 					static std::uint32_t logged = 0;
 					if (logged++ < 6) {
 						REX::INFO("[Telekinesis] thrown {:08X} ({:.1f} kg at {:.1f} m/s, {:.0f} J) hit {:08X} for {:.1f}.",
@@ -588,7 +595,7 @@ namespace ARC::Telekinesis
 		void Release(RE::Actor* a_caster, Field& a_field)
 		{
 			const auto& cfg = Config::Get();
-			const auto  aim = AimFrom(a_caster, a_caster->GetPosition());
+			const auto aim = a_field.impact ? a_field.incoming : AimFrom(a_caster, a_caster->GetPosition());
 
 			for (const auto& grasp : a_field.held) {
 				auto* victim = grasp.id ? RE::TESForm::LookupByID<RE::Actor>(grasp.id) : nullptr;
@@ -600,21 +607,27 @@ namespace ARC::Telekinesis
 				case Kind::kThrow: {
 					const float speed = cfg.TkThrowForce() * cfg.MotionShoveSpeed() *
 					                    (1.0f + a_field.energy * 0.002f);
-					if (!Motion::Push(victim, aim * speed)) {
+					if (!Motion::Push(victim, aim * speed) && !a_field.impact) {
 						(void)Motion::Shove(a_caster, victim, cfg.TkThrowForce());
 					}
 					break;
 				}
 				case Kind::kSlam: {
 					RE::NiPoint3 down{ 0.0f, 0.0f, -cfg.TkSlamForce() * cfg.MotionShoveSpeed() };
-					if (!Motion::Push(victim, down)) {
+					if (!Motion::Push(victim, down) && !a_field.impact) {
 						(void)Motion::Shove(a_caster, victim, cfg.TkSlamForce());
 					}
 					break;
 				}
 				case Kind::kScatter:
 				case Kind::kGyre:
-					(void)Motion::Shove(a_caster, victim, cfg.TkScatterForce());
+					if (a_field.impact) {
+						auto out = victim->GetPosition() - a_field.pos;
+						if (out.Unitize() <= 0.f) out = aim;
+						(void)Motion::Push(victim, out * (cfg.TkScatterForce() * cfg.MotionShoveSpeed()));
+					} else {
+						(void)Motion::Shove(a_caster, victim, cfg.TkScatterForce());
+					}
 					break;
 				default:
 					break;
@@ -653,7 +666,7 @@ namespace ARC::Telekinesis
 			a_field.props.clear();
 
 			const bool implode = a_field.kind == Kind::kCrush;
-			Blast(a_caster, a_field.pos, a_field.energy, !implode, a_field.energyLeach);
+			Blast(a_caster, a_field.pos, a_field.energy, !implode, a_field.energyLeach, a_field.impact);
 		}
 
 		[[nodiscard]] std::uint32_t GrabCount(Kind a_kind, std::uint32_t a_stack)
@@ -675,7 +688,7 @@ namespace ARC::Telekinesis
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads, const Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -686,15 +699,22 @@ namespace ARC::Telekinesis
 			return false;
 		}
 
-		const auto kind = KindOf(a_spell);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'Q');
+		if (tuning.projectileImpact != (impact != nullptr)) return false;
+		const auto kind = impact ? Delivery::Resolve(tuning.variant) : KindOf(a_spell);
 		if (kind == Kind::kNone) {
 			return false;
 		}
 
-		const auto tuning = SpellForms::TuningFor(a_spell, 'Q');
-		const float range = cfg.TkRange() * tuning.extent;
+		const float range = (impact ? Metres(cfg.TkRange()) : cfg.TkRange()) * tuning.extent;
 		const float duration = cfg.TkDuration() * tuning.secondary;
-		const auto hostiles = Targeting::HostilesInRange(a_caster, range);
+		auto hostiles = impact ? Targeting::HostilesNearPoint(a_caster, impact->point, range)
+		                       : Targeting::HostilesInRange(a_caster, range);
+		// Prefer a direct hit only if it passed the same hostile/living checks.
+		if (impact && impact->victim) {
+			auto hit = std::ranges::find(hostiles, impact->victim);
+			if (hit != hostiles.end()) std::rotate(hostiles.begin(), hit, hit + 1);
+		}
 		const auto grab = GrabCount(kind, std::max(1u, a_projectiles));
 		const auto want = std::min<std::uint32_t>(grab, static_cast<std::uint32_t>(hostiles.size()));
 		// Hands not full of bodies pick up the world instead: crates, tools,
@@ -702,18 +722,19 @@ namespace ARC::Telekinesis
 		// only (a pinned crate is not a spell).
 		std::vector<RE::TESObjectREFR*> loose;
 		if (want < grab && kind != Kind::kRestrain && kind != Kind::kCrush) {
-			loose = FindProps(a_caster, std::min(grab - want, Props().maxProps), range);
+			loose = FindProps(a_caster, std::min(grab - want, Props().maxProps), range, impact);
 		}
 		if (want == 0 && loose.empty()) {
 			return false;
 		}
 
+		if (!cfg.TkMaxLive()) return false;
 		if (g_live.size() >= cfg.TkMaxLive()) {
 			auto& oldest = g_live.front();
 			auto* caster = oldest.caster ? RE::TESForm::LookupByID<RE::Actor>(oldest.caster) : nullptr;
 			if (caster) {
 				Release(caster, oldest);
-			} else {
+			} else if (!oldest.impact) {
 				Construct::Dump(Essence::PlayerActor(), oldest.pos, 0.0f, oldest.energy);
 			}
 			g_live.erase(g_live.begin());
@@ -722,12 +743,18 @@ namespace ARC::Telekinesis
 		Field field;
 		field.kind = kind;
 		field.caster = a_caster->GetFormID();
-		field.spell = a_spell->GetFormID();
+		field.spell = impact ? 0 : a_spell->GetFormID();  // Never recast a carrier on ticks or prop hits.
 		field.stack = std::max<std::uint32_t>(1, a_projectiles);
 		field.remaining = duration;
 		field.energy = 180.0f * static_cast<float>(field.stack);
-		field.pos = a_caster->GetPosition();
-		field.pos.z += cfg.TkLiftHeight();
+		if (impact) {
+			field.impact = true;
+			field.pos = impact->point;
+			field.incoming = Delivery::Direction(impact->velocity, field.pos - a_caster->GetPosition());
+		} else {
+			field.pos = a_caster->GetPosition();
+			field.pos.z += cfg.TkLiftHeight();
+		}
 
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
@@ -738,7 +765,7 @@ namespace ARC::Telekinesis
 		}
 
 		field.stun = NonLethal::SpellStuns(a_spell) || NonLethal::RestrainStuns();
-		field.energyLeach = EnergyLeach::Active();
+		field.energyLeach = !impact && EnergyLeach::Active();
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
 				if (EnergyLeach::SpellHasEnergyLeach(payload)) {
@@ -775,7 +802,7 @@ namespace ARC::Telekinesis
 				want ? std::format(" and {} body(ies)", want) : std::string{});
 		}
 
-		if (const auto hazard = SpellForms::ProfileHazard(a_spell)) {
+		if (const auto hazard = SpellForms::ProfileHazard(a_spell); hazard && !impact) {
 			auto* anchor = Targeting::CombatTarget(a_caster);
 			(void)VmBridge::PlaceHazard(
 				hazard,
@@ -793,7 +820,7 @@ namespace ARC::Telekinesis
 		}
 
 		g_live.push_back(std::move(field));
-		Construct::Spawn(a_caster, duration);
+		if (!impact) Construct::Spawn(a_caster, duration);
 		return true;
 	}
 
@@ -840,14 +867,18 @@ namespace ARC::Telekinesis
 			}
 
 			const auto before = field.pos;
-			field.pos = caster->GetPosition();
-			field.pos.z += cfg.TkLiftHeight();
+			if (!field.impact) {
+				field.pos = caster->GetPosition();
+				field.pos.z += cfg.TkLiftHeight();
+			}
+			const float baseZ = field.impact ? field.pos.z : caster->GetPosition().z;
 			field.travelled += before.GetDistance(field.pos);
 			g_tickTravel += before.GetDistance(field.pos);
 
 			float mass = 0.0f;
 			std::uint32_t alive = 0;
 			const auto count = static_cast<std::uint32_t>(field.held.size());
+			const auto total = count + static_cast<std::uint32_t>(field.props.size());
 
 			for (std::uint32_t i = 0; i < count; ++i) {
 				auto& grasp = field.held[i];
@@ -859,10 +890,10 @@ namespace ARC::Telekinesis
 
 				++alive;
 				mass += grasp.mass;
-				const auto hold = HoldPoint(caster, field, i, count, grasp);
-				PullTo(caster, victim, hold, field.stack);
+				const auto hold = HoldPoint(caster, field, i, field.impact ? total : count, grasp);
+				PullTo(caster, victim, hold, field.stack, field.impact);
 
-				const float height = std::max(0.0f, victim->GetPosition().z - caster->GetPosition().z);
+				const float height = std::max(0.0f, victim->GetPosition().z - baseZ);
 				field.energy += grasp.mass * cfg.TkMassToPotential() * a_seconds;
 				field.energy += height * cfg.TkMassToPotential() * 0.15f * a_seconds;
 
@@ -876,7 +907,7 @@ namespace ARC::Telekinesis
 					} else {
 						Kinetics::ApplyDamage(victim, amount);
 					}
-					Construct::Wound(cfg.ConstructTriggerStress() * a_seconds * 0.25f);
+					if (!field.impact) Construct::Wound(cfg.ConstructTriggerStress() * a_seconds * 0.25f);
 				}
 
 				if (pay) {
@@ -885,7 +916,6 @@ namespace ARC::Telekinesis
 			}
 
 			// Props ride the same hold points as bodies, after them.
-			const auto total = count + static_cast<std::uint32_t>(field.props.size());
 			for (std::uint32_t k = 0; k < field.props.size(); ++k) {
 				auto& prop = field.props[k];
 				auto* ref = prop.id ? RE::TESForm::LookupByID<RE::TESObjectREFR>(prop.id) : nullptr;
@@ -897,18 +927,21 @@ namespace ARC::Telekinesis
 				mass += prop.mass;
 				Grasp pinned;
 				pinned.pin = ref->GetPosition();
-				// Slam pins in place (a real position, not an offset to rescale).
-				auto hold = field.kind == Kind::kSlam ? pinned.pin :
-				                                        PropHold(caster, HoldPoint(caster, field, count + k, total, pinned));
-				if (field.kind == Kind::kSlam) {
-					hold.z = caster->GetPosition().z + 0.2f;
+				auto hold = HoldPoint(caster, field, count + k, total, pinned);
+				if (!field.impact) {
+					if (field.kind == Kind::kSlam) {
+						hold = pinned.pin;
+						hold.z = baseZ + 0.2f;
+					} else {
+						hold = PropHold(caster, hold);
+					}
 				}
 				const float speed = DriveProp(ref, hold);
-				Triggers::SampleSpeed(speed);
-				const float height = std::max(0.0f, ref->GetPosition().z - caster->GetPosition().z);
+				if (!field.impact) Triggers::SampleSpeed(speed);
+				const float height = std::max(0.0f, ref->GetPosition().z - baseZ);
 				field.energy += prop.mass * cfg.TkMassToPotential() * a_seconds;
 				field.energy += height * cfg.TkMassToPotential() * 0.15f * a_seconds;
-				Construct::StoreEnergy(0.5f * prop.mass * speed * speed * 0.01f * a_seconds);
+				if (!field.impact) Construct::StoreEnergy(0.5f * prop.mass * speed * speed * 0.01f * a_seconds);
 			}
 			std::erase_if(field.props, [](const PropGrasp& p) { return p.id == 0; });
 
@@ -924,8 +957,8 @@ namespace ARC::Telekinesis
 			if (field.energy > g_peakPotential) {
 				g_peakPotential = field.energy;
 			}
-			Triggers::SampleMass(mass);
-			Triggers::SamplePotential(field.energy);
+			if (!field.impact) Triggers::SampleMass(mass);
+			if (!field.impact) Triggers::SamplePotential(field.energy);
 
 			++it;
 		}

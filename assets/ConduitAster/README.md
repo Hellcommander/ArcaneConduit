@@ -37,9 +37,9 @@ The preview is a mesh visualization without the game's lighting, transparency or
 
 Run python ArcaneConduit/assets/ConduitAster/preview.py --motion --summons in an MSVC developer shell to render Summons.gif. The clip plays at 0.56x speed for comparison. It samples the placement pose and confirmed cast, without world effects.
 
-Creature casts open in sequence. Elin spirits assemble for 0.32 to 0.50 seconds, then idle around the confirmed marker for 1.25 seconds before following. They can engage during that interval. When arc_summonactor.pex and the native Command binding are installed, 44 Elin placements request actors using eight existing Starfield bodies. The wolf uses Thornquill Rat and the bear uses Burrowback. A failed binding or full eight-actor pool falls back to a spirit. The script and DLL must ship together. Native creature modules retain their own movement and lifetime.
+Creature casts open in sequence. Flux spirits assemble for 0.32 to 0.50 seconds, then idle around the confirmed marker for 1.25 seconds before following. They can engage during that interval. When arc_summonactor.pex and the native Command binding are installed, 44 Flux placements request actors using eight existing Starfield bodies. The wolf uses Thornquill Rat and the bear uses Burrowback. A failed binding or full eight-actor pool falls back to a spirit. The script and DLL must ship together. Native creature modules retain their own movement and lifetime.
 
-Turret casts open in opposed pairs. Elin Deploy Turret uses an anchored Device slot. Existing hardpoints keep their mobility rules. The installer needs the updated MadScience.dll even when the mesh has already been exported.
+Turret casts open in opposed pairs. Flux Deploy Turret uses an anchored Device slot. Existing hardpoints keep their mobility rules. The installer needs the updated MadScience.dll even when the mesh has already been exported.
 
 ## Hand-shaped crystal loom
 

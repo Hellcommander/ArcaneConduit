@@ -1,0 +1,72 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_gale_burst",
+  "name": "Gale Burst (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On first impact, release Pulse.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressSecondPages",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Gale Burst (Projectile)",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  24,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "impactShape": [
+                "Pulse",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_ab_pulsecoil",
+                45,
+                38,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_landslide",
   "name": "Landslide",
-  "description": "Launch three piercing kinetic shots.",
+  "description": "Roll a fan of boulders downhill or across the ground, knocking enemies back.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -37,18 +37,20 @@
                 ]
               ],
               "mod": [
-                3,
+                1,
                 0,
                 0,
-                90,
+                100,
                 100
               ],
               "when": null,
               "payload": null,
               "target": "actor",
-              "behavior": [
-                "Flight",
-                "Pierce"
+              "field": "Landslide",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

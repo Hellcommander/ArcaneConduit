@@ -1,7 +1,7 @@
 param(
     [string]$Blender='D:/tools/Blender Foundation/Blender 5.0/blender.exe',
     [string]$Texconv='D:/decompilers/DirectXTex/texconv.exe',
-    [string]$Scripts='Build/ElinBases/scripts'
+    [string]$Scripts='Build/FluxBases/scripts'
 )
 $ErrorActionPreference='Stop'
 function Invoke-SpellBuildStep {

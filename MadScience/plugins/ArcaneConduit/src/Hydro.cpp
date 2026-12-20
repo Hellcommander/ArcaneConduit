@@ -11,6 +11,7 @@
 #include "Kinetics.h"
 #include "MaterialFx.h"
 #include "Motion.h"
+#include "NonLethal.h"
 #include "SurfaceFlow.h"
 #include "Targeting.h"
 #include "Triggers.h"
@@ -194,20 +195,25 @@ namespace ARC::Hydro
 			float                          a_damage,
 			float                          a_shove,
 			const std::vector<RE::TESFormID>& a_payloads,
+			RE::Actor*                     a_struck,
 			HitKind                        a_hit = HitKind::Blunt,
 			float                          a_soakBonus = 0.0f)
 		{
 			const auto& cfg = Config::Get();
-			const float soak = cfg.HydroSoak() * SpellForms::TuningFor(a_spell, 'Y').secondary;
+			const auto tuning = SpellForms::TuningFor(a_spell, 'Y');
+			const float soak = cfg.HydroSoak() * tuning.secondary;
 			auto* exclude = cfg.HydroHurtsCaster() ? nullptr : a_caster;
-			const auto caught = Targeting::ActorsNearPoint(a_caster, a_pos, a_radius, exclude);
+			auto caught = Targeting::ActorsNearPoint(a_caster, a_pos, a_radius, exclude);
+			// A head or torso hit can be farther than a jet radius from the actor's feet.
+			if (a_struck && a_struck != exclude && !a_struck->IsDead() && !NonLethal::IsDown(a_struck) &&
+				std::find(caught.begin(), caught.end(), a_struck) == caught.end()) caught.push_back(a_struck);
 			const auto blood = static_cast<std::uint32_t>(FLP::Emit::Material::Blood);
 			std::size_t hurt = 0;
 			for (auto* victim : caught) {
 				if (!victim) {
 					continue;
 				}
-				const float dist = a_pos.GetDistance(victim->GetPosition());
+				const float dist = victim == a_struck ? 0.f : a_pos.GetDistance(victim->GetPosition());
 				const float share = 1.0f - std::clamp(dist / std::max(a_radius, 1.0f), 0.0f, 1.0f);
 				if (share <= 0.0f) {
 					continue;
@@ -225,13 +231,13 @@ namespace ARC::Hydro
 					if (a_hit == HitKind::Cut) {
 						AddBleed(victim, a_caster, dmg);
 						const auto at = victim->GetPosition();
-						(void)FLP::Emit::SplashAt(at.x, at.y, at.z + 70.0f, blood, 12, 2.4f);
+						(void)FLP::Emit::SplashAt(at.x, at.y, at.z + (tuning.projectileImpact ? FromLegacyUnits(70.f) : 70.f), blood, 12, 2.4f);
 					}
 					if (a_caster && a_shove > 0.0f) {
 						(void)Motion::Shove(a_caster, victim, a_shove * share);
 					}
 					Kinetics::Track(victim, a_caster);
-					if (a_spell) {
+					if (a_spell && !tuning.projectileImpact) {
 						(void)VmBridge::CastSpell(a_caster, a_spell, victim);
 					}
 					for (const auto id : a_payloads) {
@@ -242,7 +248,7 @@ namespace ARC::Hydro
 					++hurt;
 				}
 			}
-			if (hurt > 0) {
+			if (hurt > 0 && !tuning.projectileImpact) {
 				Triggers::ReportImpact();
 			}
 			SurfaceFlow::Seed(a_caster, a_pos, a_mat, 0.55f);
@@ -271,7 +277,7 @@ namespace ARC::Hydro
 			const RE::NiPoint3& a_pos,
 			std::uint32_t       a_mat,
 			Audio::Contact      a_contact,
-			float               a_height)
+			float               a_height, float a_radiusScale)
 		{
 			const auto& cfg = Config::Get();
 			const auto  cap = cfg.HydroMaxPuddles();
@@ -282,7 +288,7 @@ namespace ARC::Hydro
 			p.pos = a_pos;
 			p.mat = a_mat;
 			p.life = cfg.HydroLeftoverLife();
-			p.radius = cfg.HydroLeftoverRadius();
+			p.radius = cfg.HydroLeftoverRadius() * a_radiusScale;
 			if (a_contact == Audio::Contact::Column || a_height > 200.0f) {
 				p.life *= 1.35f;
 				p.radius *= 1.35f;
@@ -320,7 +326,9 @@ namespace ARC::Hydro
 				(void)VmBridge::PlaceOverlayProp(
 					hazard, a_caster, pos.x, pos.y, pos.z, 0.0f);
 			}
-			PlantPuddle(a_caster, pos, a_mat, a_contact, a_height);
+			const auto tuning = SpellForms::TuningFor(a_spell, 'Y');
+			PlantPuddle(a_caster, pos, a_mat, a_contact, a_height,
+				tuning.projectileImpact ? FromLegacyUnits(tuning.extent) : 1.f);
 			if (a_dump) {
 				Construct::Dump(a_caster, pos, Construct::LastCost() * 0.18f, 0.0f);
 			}
@@ -333,7 +341,7 @@ namespace ARC::Hydro
 		std::uint32_t       a_material,
 		std::uint32_t       a_count,
 		float               a_speed,
-		float               a_radius)
+		float               a_radius, float a_unit)
 	{
 		auto dir = a_dir;
 		if (dir.Unitize() <= 0.0f) {
@@ -347,7 +355,7 @@ namespace ARC::Hydro
 		f.x = a_origin.x + dir.x * a_radius * 0.35f;
 		f.y = a_origin.y + dir.y * a_radius * 0.35f;
 		f.z = a_origin.z + dir.z * a_radius * 0.35f;
-		f.radius = std::max(40.0f, a_radius);
+		f.radius = std::max(40.0f * a_unit, a_radius);
 		f.dx = dir.x;
 		f.dy = dir.y;
 		f.dz = dir.z;
@@ -379,7 +387,7 @@ namespace ARC::Hydro
 		return spawned;
 	}
 
-	std::uint32_t Geyser(const RE::NiPoint3& a_pos, std::uint32_t a_material, std::uint32_t a_count)
+	std::uint32_t Geyser(const RE::NiPoint3& a_pos, std::uint32_t a_material, std::uint32_t a_count, float a_unit)
 	{
 		const auto mat = WaterFamily(a_material);
 		const auto n = std::clamp(a_count, 16u, 320u);
@@ -389,7 +397,7 @@ namespace ARC::Hydro
 		f.x = a_pos.x;
 		f.y = a_pos.y;
 		f.z = a_pos.z;
-		f.radius = 180.0f;
+		f.radius = 180.0f * a_unit;
 		f.dx = 0.0f;
 		f.dy = 0.0f;
 		f.dz = 1.0f;
@@ -406,7 +414,7 @@ namespace ARC::Hydro
 		const RE::NiPoint3& a_origin,
 		const RE::NiPoint3& a_dir,
 		std::uint32_t       a_material,
-		std::uint32_t       a_count)
+		std::uint32_t       a_count, float a_unit)
 	{
 		auto dir = a_dir;
 		if (dir.Unitize() <= 0.0f) {
@@ -420,14 +428,14 @@ namespace ARC::Hydro
 			side = RE::NiPoint3{ 1, 0, 0 };
 		}
 		for (int i = -3; i <= 3; ++i) {
-			const auto p = a_origin + (side * (40.0f * static_cast<float>(i)));
+			const auto p = a_origin + (side * (40.0f * a_unit * static_cast<float>(i)));
 			spawned += FLP::Emit::EmitAt(p.x, p.y, p.z, dir.x, dir.y, dir.z, mat, n / 7, 3.4f);
 		}
 		FLP::Particles::HydroForce f;
 		f.x = a_origin.x;
 		f.y = a_origin.y;
 		f.z = a_origin.z;
-		f.radius = 420.0f;
+		f.radius = 420.0f * a_unit;
 		f.dx = dir.x;
 		f.dy = dir.y;
 		f.dz = dir.z;
@@ -436,13 +444,13 @@ namespace ARC::Hydro
 		PushForce(f, 0.80f);
 		WaveField::Ingest(a_origin.x, a_origin.y, mat, 2.2f);
 		StampGpu();
-		Remember(a_origin + (dir * 220.0f));
+		Remember(a_origin + (dir * (220.f * a_unit)));
 		return spawned;
 	}
 
-	void Vortex(const RE::NiPoint3& a_pos, float a_radius, float a_pull, float a_spin, float a_lift, float a_life)
+	void Vortex(const RE::NiPoint3& a_pos, float a_radius, float a_pull, float a_spin, float a_lift, float a_life, float a_unit)
 	{
-		const auto r = std::max(40.0f, a_radius);
+		const auto r = std::max(40.0f * a_unit, a_radius);
 		FLP::Particles::HydroForce f;
 		f.x = a_pos.x;
 		f.y = a_pos.y;
@@ -460,7 +468,7 @@ namespace ARC::Hydro
 		Remember(a_pos);
 	}
 
-	void Undertow(const RE::NiPoint3& a_pos, const RE::NiPoint3& a_toward, float a_radius)
+	void Undertow(const RE::NiPoint3& a_pos, const RE::NiPoint3& a_toward, float a_radius, float a_unit)
 	{
 		auto dir = a_toward - a_pos;
 		if (dir.Unitize() <= 0.0f) {
@@ -470,7 +478,7 @@ namespace ARC::Hydro
 		f.x = a_pos.x;
 		f.y = a_pos.y;
 		f.z = a_pos.z;
-		f.radius = std::max(60.0f, a_radius);
+		f.radius = std::max(60.0f * a_unit, a_radius);
 		f.dx = dir.x;
 		f.dy = dir.y;
 		f.dz = dir.z;
@@ -495,11 +503,11 @@ namespace ARC::Hydro
 		Remember(a_pos);
 	}
 
-	void Freeze(const RE::NiPoint3& a_pos, float a_radius)
+	void Freeze(const RE::NiPoint3& a_pos, float a_radius, float a_unit)
 	{
 		const auto water = static_cast<std::uint32_t>(FLP::Emit::Material::Water);
 		const auto ice = IceOf(water);
-		const auto r = std::max(40.0f, a_radius);
+		const auto r = std::max(40.0f * a_unit, a_radius);
 		FLP::Particles::ConvertSphere(a_pos.x, a_pos.y, a_pos.z, r, water, ice, 96);
 		const auto sea = FLP::Catalog::WorldId::Seawater;
 		if (FLP::Particles::HasMaterial(a_pos.x, a_pos.y, a_pos.z, sea)) {
@@ -508,11 +516,11 @@ namespace ARC::Hydro
 		Remember(a_pos);
 	}
 
-	void Boil(const RE::NiPoint3& a_pos, float a_radius)
+	void Boil(const RE::NiPoint3& a_pos, float a_radius, float a_unit)
 	{
 		const auto water = static_cast<std::uint32_t>(FLP::Emit::Material::Water);
 		const auto mist = MistOf(water);
-		const auto r = std::max(40.0f, a_radius);
+		const auto r = std::max(40.0f * a_unit, a_radius);
 		FLP::Particles::ConvertSphere(a_pos.x, a_pos.y, a_pos.z, r, water, mist, 120);
 		Remember(a_pos);
 	}
@@ -588,7 +596,9 @@ namespace ARC::Hydro
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
 		const RE::NiPoint3*                a_origin,
-		bool                               a_mortarColumn)
+		bool                               a_mortarColumn,
+		const RE::NiPoint3*                a_incoming,
+		RE::Actor*                         a_struck)
 	{
 	FLP::Emit::MagicScope magicBorn;  // spell liquid: magic-born
 		if (!a_caster || !Config::Get().HydroEnabled()) {
@@ -598,8 +608,11 @@ namespace ARC::Hydro
 		const auto& cfg = Config::Get();
 		const auto  emitters = std::max(1u, a_projectiles);
 		const float fat = std::sqrt(static_cast<float>(emitters));
-		auto        mat = WaterFamily(Construct::LastMaterial());
 		const auto tuning = SpellForms::TuningFor(a_spell, 'Y');
+		const bool impact = tuning.projectileImpact;
+		if (impact && (!a_origin || !a_incoming)) return false;
+		auto mat = WaterFamily(impact ? FLP::Catalog::Lookup(SpellForms::TraitsFor(a_spell).impactMaterial).value_or(0u) :
+			Construct::LastMaterial());
 		const auto* profile = tuning.variant.empty() ? SpellForms::ProfileEditorID(a_spell) : nullptr;
 		const auto plan = Delivery::Resolve(tuning.variant, profile ? profile : "", a_hint, a_mortarColumn);
 		if (!plan) return false;
@@ -619,9 +632,14 @@ namespace ARC::Hydro
 		if (!a_origin) {
 			origin = Muzzle::From(a_caster, origin + RE::NiPoint3{ 0.0f, 0.0f, 1.3f });
 		}
-		auto dir = AimFrom(a_caster, origin);
+		auto dir = impact ? *a_incoming : AimFrom(a_caster, origin);
 		RE::NiPoint3 focus = origin;
-		if (auto* target = Targeting::CombatTarget(a_caster)) {
+		if (impact) {
+			if (!std::isfinite(dir.x) || !std::isfinite(dir.y) || !std::isfinite(dir.z) || dir.Unitize() <= 0.f) {
+				dir = origin - a_caster->GetPosition();
+				if (dir.Unitize() <= 0.f) dir = {0,1,0};
+			}
+		} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 			focus = target->GetPosition();
 		} else {
 			focus = origin + (dir * 420.0f);
@@ -631,6 +649,9 @@ namespace ARC::Hydro
 		float      damage = cfg.HydroMaxDamage() * 0.22f * fat;
 		float      shove = 8.0f * fat;
 		float      radius = cfg.HydroHitRadius() * tuning.extent;
+		const float unit = impact ? FromLegacyUnits(1.f) : 1.f;
+		radius *= unit;
+		const auto along = [&](float distance) { return impact ? origin : origin + dir * distance; };
 		float      fallHeight = 0.0f;
 
 		switch (mode) {
@@ -639,28 +660,34 @@ namespace ARC::Hydro
 			radius *= 0.85f;
 			damage *= 0.55f;
 			shove = 4.0f * fat;
-			SoakActors(a_caster, a_spell, origin + (dir * 140.0f), radius, mat, damage, shove, payloadIDs);
+			SoakActors(a_caster, a_spell, along(140.f), radius, mat, damage, shove, payloadIDs, a_struck);
 			break;
 		case Mode::Geyser:
-			(void)Geyser(focus, mat, count);
+			(void)Geyser(focus, mat, count, unit);
 			radius *= 1.35f;
 			damage *= 1.10f;
 			shove = 14.0f * fat;
-			SoakActors(a_caster, a_spell, focus, radius, mat, damage, shove, payloadIDs);
+			SoakActors(a_caster, a_spell, focus, radius, mat, damage, shove, payloadIDs, a_struck);
 			break;
 		case Mode::Undertow:
-			Undertow(focus, origin, radius * 1.6f);
-			if (auto* target = Targeting::CombatTarget(a_caster)) {
+			Undertow(focus, impact ? a_caster->GetPosition() : origin, radius * 1.6f, unit);
+			if (impact) {
+				for (auto* victim : Targeting::ActorsNearPoint(a_caster, focus, radius * 1.1f, a_caster)) {
+					if (!victim) continue;
+					auto pull = a_caster->GetPosition() - victim->GetPosition();
+					if (pull.Unitize() > 0.f) (void)Motion::Push(victim, pull * FromLegacyUnits(220.f));
+				}
+			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto pull = origin - target->GetPosition();
 				if (pull.Unitize() > 0.0f) {
 					(void)Motion::Push(target, pull * 220.0f);
 				}
 			}
-			SoakActors(a_caster, a_spell, focus, radius * 1.1f, mat, damage * 0.85f, 2.0f, payloadIDs);
+			SoakActors(a_caster, a_spell, focus, radius * 1.1f, mat, damage * 0.85f, impact ? 0.f : 2.0f, payloadIDs, a_struck);
 			break;
 		case Mode::Vortex:
-			Vortex(focus, radius * 1.8f, 24.0f * fat, 12.0f, 16.0f, cfg.HydroVortexTime());
-			SoakActors(a_caster, a_spell, focus, radius * 1.5f, mat, damage, 6.0f, payloadIDs);
+			Vortex(focus, radius * 1.8f, 24.0f * fat, 12.0f, 16.0f, cfg.HydroVortexTime(), unit);
+			SoakActors(a_caster, a_spell, focus, radius * 1.5f, mat, damage, 6.0f, payloadIDs, a_struck);
 			break;
 		case Mode::Whirlpool:
 		{
@@ -678,7 +705,7 @@ namespace ARC::Hydro
 			PushForce(f, 0.45f);
 			StampGpu();
 			SoakActors(
-				a_caster, a_spell, focus, radius * 1.3f, mat, damage * 1.15f, shove, payloadIDs, HitKind::Blunt, 1.2f);
+				a_caster, a_spell, focus, radius * 1.3f, mat, damage * 1.15f, shove, payloadIDs, a_struck, HitKind::Blunt, 1.2f);
 			break;
 		}
 		case Mode::Wave:
@@ -694,58 +721,59 @@ namespace ARC::Hydro
 				damage *= 1.45f;
 				shove = 18.0f * fat;
 			}
-			(void)Wave(origin, dir, mat, n);
-			SoakActors(a_caster, a_spell, origin + (dir * 200.0f), radius, mat, damage, shove, payloadIDs);
+			(void)Wave(origin, dir, mat, n, unit);
+			SoakActors(a_caster, a_spell, along(200.f), radius, mat, damage, shove, payloadIDs, a_struck);
 			break;
 		}
 		case Mode::Fog:
 		{
 			const bool self = plan->self;
-			const auto at = self ? origin : focus;
+			const auto at = self ? (impact ? a_caster->GetPosition() : origin) : focus;
 			(void)Fog(at, count);
-			SoakActors(a_caster, a_spell, at, radius, MistOf(mat), damage * 0.20f, 0.0f, payloadIDs, HitKind::Soak);
+			SoakActors(a_caster, a_spell, at, radius, MistOf(mat), damage * 0.20f, 0.0f, payloadIDs, self ? nullptr : a_struck, HitKind::Soak);
 			break;
 		}
 		case Mode::Freeze:
-			Freeze(focus, radius * 1.4f);
-			SoakActors(a_caster, a_spell, focus, radius, IceOf(mat), damage * 0.70f, 2.0f, payloadIDs);
+			Freeze(focus, radius * 1.4f, unit);
+			SoakActors(a_caster, a_spell, focus, radius, IceOf(mat), damage * 0.70f, 2.0f, payloadIDs, a_struck);
 			break;
 		case Mode::Boil:
-			Boil(focus, radius * 1.4f);
-			SoakActors(a_caster, a_spell, focus, radius, MistOf(mat), damage * 0.80f, 4.0f, payloadIDs);
+			Boil(focus, radius * 1.4f, unit);
+			SoakActors(a_caster, a_spell, focus, radius, MistOf(mat), damage * 0.80f, 4.0f, payloadIDs, a_struck);
 			break;
 		case Mode::Riptide:
 		{
 			damage = CutDamage(mat, count, fat);
 			radius *= 0.42f;
-			(void)Jet(origin, dir, mat, count, cfg.HydroJetSpeed(), radius);
-			SoakActors(a_caster, a_spell, origin + (dir * 180.0f), radius, mat, damage, shove, payloadIDs, HitKind::Cut);
+			(void)Jet(origin, dir, mat, count, cfg.HydroJetSpeed(), radius, unit);
+			SoakActors(a_caster, a_spell, along(180.f), radius, mat, damage, shove, payloadIDs, a_struck, HitKind::Cut);
 			const auto near = Targeting::ActorsNearPoint(a_caster, focus, radius * 2.2f, a_caster);
 			std::uint32_t hops = 0;
 			for (auto* victim : near) {
 				if (!victim || hops >= 2) {
 					break;
 				}
+				if (victim == a_struck) continue;
 				auto hop = victim->GetPosition();
-				hop.z += 80.0f;
+				hop.z += impact ? FromLegacyUnits(80.f) : 80.f;
 				auto hdir = hop - origin;
 				if (hdir.Unitize() <= 0.0f) {
 					continue;
 				}
-				(void)Jet(origin, hdir, mat, count / 2, cfg.HydroJetSpeed(), radius * 0.7f);
+				(void)Jet(origin, hdir, mat, count / 2, cfg.HydroJetSpeed(), radius * 0.7f, unit);
 				SoakActors(
-					a_caster, a_spell, hop, radius * 0.7f, mat, CutDamage(mat, count / 2, fat), shove * 0.6f, payloadIDs, HitKind::Cut);
+					a_caster, a_spell, hop, radius * 0.7f, mat, CutDamage(mat, count / 2, fat), shove * 0.6f, payloadIDs, impact ? victim : nullptr, HitKind::Cut);
 				++hops;
 			}
 			break;
 		}
 		case Mode::Step:
 		{
-			const auto land = origin + (dir * 280.0f);
-			(void)Motion::Push(a_caster, dir * 420.0f);
-			(void)Splash(origin, dir, mat, count / 2);
+			const auto land = along(280.f);
+			(void)Motion::Push(a_caster, dir * (impact ? FromLegacyUnits(420.f) : 420.f));
+			(void)Splash(impact ? a_caster->GetPosition() : origin, dir, mat, count / 2);
 			(void)Splash(land, dir, mat, count / 2);
-			SoakActors(a_caster, a_spell, land, radius * 0.7f, mat, damage * 0.40f, 3.0f, payloadIDs);
+			SoakActors(a_caster, a_spell, land, radius * 0.7f, mat, damage * 0.40f, 3.0f, payloadIDs, a_struck);
 			break;
 		}
 		case Mode::Brine:
@@ -754,7 +782,7 @@ namespace ARC::Hydro
 				mat = *sea;
 			}
 			(void)Splash(origin, dir, mat, count);
-			Wetness::Splash(a_caster, mat, cfg.HydroSoak() * 1.35f);
+			Wetness::Splash(a_caster, mat, cfg.HydroSoak() * 1.35f * (impact ? tuning.secondary : 1.f));
 			FLP::Particles::HydroForce f;
 			f.x = origin.x;
 			f.y = origin.y;
@@ -767,7 +795,7 @@ namespace ARC::Hydro
 			f.kind = 3;
 			PushForce(f, 2.8f);
 			StampGpu();
-			SoakActors(a_caster, a_spell, origin, radius * 0.65f, mat, damage * 0.35f, 3.0f, payloadIDs);
+			SoakActors(a_caster, a_spell, origin, radius * 0.65f, mat, damage * 0.35f, 3.0f, payloadIDs, a_struck);
 			break;
 		}
 		case Mode::IceLance:
@@ -775,8 +803,8 @@ namespace ARC::Hydro
 			const auto ice = IceOf(mat);
 			damage = CutDamage(ice, count, fat);
 			radius *= 0.38f;
-			(void)Jet(origin, dir, ice, count, cfg.HydroJetSpeed() * 1.15f, radius);
-			SoakActors(a_caster, a_spell, origin + (dir * 220.0f), radius, ice, damage, shove * 0.6f, payloadIDs, HitKind::Cut);
+			(void)Jet(origin, dir, ice, count, cfg.HydroJetSpeed() * 1.15f, radius, unit);
+			SoakActors(a_caster, a_spell, along(220.f), radius, ice, damage, shove * 0.6f, payloadIDs, a_struck, HitKind::Cut);
 			break;
 		}
 		case Mode::Fall:
@@ -797,7 +825,7 @@ namespace ARC::Hydro
 			const auto n = static_cast<std::uint32_t>(count * 1.15f);
 			(void)Fall(origin, ground, mat, n, radius);
 			if (plan->freezeGround) {
-				Freeze(ground, radius * 1.1f);
+				Freeze(ground, radius * 1.1f, unit);
 			}
 			SoakActors(
 				a_caster,
@@ -807,7 +835,7 @@ namespace ARC::Hydro
 				mat,
 				damage,
 				shove,
-				payloadIDs);
+				payloadIDs, a_struck);
 			break;
 		}
 		case Mode::Jet:
@@ -819,14 +847,14 @@ namespace ARC::Hydro
 			}
 			damage = CutDamage(mat, count, fat);
 			radius *= 0.42f;
-			(void)Jet(origin, dir, mat, count, cfg.HydroJetSpeed(), radius);
-			SoakActors(a_caster, a_spell, origin + (dir * 220.0f), radius, mat, damage, shove, payloadIDs, HitKind::Cut);
+			(void)Jet(origin, dir, mat, count, cfg.HydroJetSpeed(), radius, unit);
+			SoakActors(a_caster, a_spell, along(220.f), radius, mat, damage, shove, payloadIDs, a_struck, HitKind::Cut);
 			break;
 		}
 		}
 
 		g_hit.caster = a_caster->GetFormID();
-		g_hit.spell = a_spell ? a_spell->GetFormID() : 0;
+		g_hit.spell = a_spell && !impact ? a_spell->GetFormID() : 0;
 		g_hit.payloads = std::move(payloadIDs);
 		g_hit.cooldown = 0.12f;
 
@@ -860,6 +888,7 @@ namespace ARC::Hydro
 			contact = Audio::Contact::Direct;
 			break;
 		}
+		if (impact) Remember(origin);
 		FinishCast(a_caster, a_spell, mat, a_origin == nullptr, energy, contact, fallHeight);
 		return true;
 	}
@@ -892,7 +921,7 @@ namespace ARC::Hydro
 			mat,
 			cfg.HydroMaxDamage() * 0.08f,
 			3.5f,
-			{},
+			{}, nullptr,
 			HitKind::Blunt);
 		WaveField::Ingest(a_origin.x, a_origin.y, mat, 0.55f);
 		Audio::Impact hit;

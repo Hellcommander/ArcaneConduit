@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_earthquake",
+  "name": "Earthquake (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Earthquake.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidPoisonDisaster",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Earthquake (Projectile)",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  23,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_Contact",
+                  23,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  65,
+                  1
+                ]
+              ],
+              "target": "Earthquake",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_drd_quakeridge",
+                34,
+                35,
+                25,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

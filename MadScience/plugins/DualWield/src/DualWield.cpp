@@ -1,10 +1,10 @@
 #include "DualWield.h"
 #include "../../ArcaneConduit/src/Parts.h"
 #include "../../CombatShields/Field.h"
-#include "../../CombatShields/Bash.h"
+#include "../../CombatShields/Motion.h"
 #include "../../CombatShields/Rush.h"
 namespace DW::Native { bool LeftSlot(RE::TESObjectWEAP*); }
-namespace DW::Akimbo { void PlateRequest(bool,bool,bool); void PlateBash(); CombatShields::Bash::Pose ShieldPose(); CombatShields::Bash::V TargetChest(RE::Actor*); void ShieldPulse(const float (&)[4]); }
+namespace DW::Akimbo { void PlateRequest(bool,bool,bool); void PlateBash(CombatShields::Motion::Strike); void PlateDrive(bool); CombatShields::Bash::Pose ShieldPose(); CombatShields::Bash::V TargetChest(RE::Actor*); void ShieldPulse(const float (&)[4]); }
 #include "WeaponRunes.h"
 #include "WorldRay.h"
 #include "VmBridge.h"
@@ -63,6 +63,22 @@ namespace DW
 		using Clock = std::chrono::steady_clock;
 		CombatShields::Field g_field;
         CombatShields::Rush g_rush;
+        using CombatShields::Motion::Strike;
+        Strike g_strike{Strike::bash};
+        struct MoveButton {
+            std::uint32_t code{},serial{};
+            bool masked{};
+            bool poll(bool enabled){
+                if(!code) return false;
+                const auto next=ARC::Input::PressSerial(code);
+                const bool pressed=std::exchange(serial,next)!=next;
+                const bool mask=enabled || (masked && ARC::Input::Held(code));
+                if(mask!=masked) ARC::Input::Steal(code,masked=mask);
+                return enabled && pressed;
+            }
+        };
+        MoveButton chargeKey,sweepKey,riseKey;
+        std::uint32_t moveModifier{0x38};
 		CombatShields::InventorySlots g_shieldSlots;
 		RE::TESFormID g_bashWeapon{};
 		std::string g_bashItem;
@@ -257,7 +273,33 @@ namespace DW
 				REX::WARN("[DualWield] AttackKey '{}' is not a number; using mouse button 4.", attack);
 			}
 
-			if (auto clips = SplitCSV(ini.GetString("Swing", "Clips", "meleeattack_b,meleeattack_d")); !clips.empty()) {
+			auto binding=[&](const char* name,const char* fallback){
+                const auto value=ini.GetString("ShieldMoves",name,fallback);
+                try {
+                    size_t end{};
+                    const auto code=std::stoul(value,&end,0);
+                    if(code<=281 && value.find_first_not_of(" \t",end)==std::string::npos) return std::uint32_t(code);
+                } catch (...) {}
+                REX::WARN("[DualWield] invalid {} '{}', using {}",name,value,fallback);
+                return std::uint32_t(std::stoul(fallback,nullptr,0));
+            };
+            moveModifier=binding("Modifier","0x38");
+            auto bind=[&](const char* name,const char* fallback,MoveButton& button){
+                const auto code=binding(name,fallback);
+                if(!code) return;
+                if(code==s.key || code==s.attackKey || code==s.leftKey || code==s.reloadKey ||
+                   code==moveModifier || code==257 || code==SFSE::InputMap::kGamepadButtonOffset_LT ||
+                   code==chargeKey.code || code==sweepKey.code || (moveModifier==0x38 && code==0xB8)){
+                    REX::WARN("[DualWield] conflicting {} {}, move disabled",name,code);
+                    return;
+                }
+                button.code=code;
+            };
+            bind("ChargeKey","260",chargeKey);
+            bind("SweepKey","258",sweepKey);
+            bind("RiseKey","0x2F",riseKey);
+
+            if (auto clips = SplitCSV(ini.GetString("Swing", "Clips", "meleeattack_b,meleeattack_d")); !clips.empty()) {
 				s.clips = std::move(clips);
 			}
 			s.cooldown = std::max(0.1f, ini.GetFloat("Swing", "Cooldown", s.cooldown));
@@ -585,7 +627,7 @@ namespace DW
 			return true;
 		}
 
-		bool Swing(RE::Actor* a_player)
+		bool Swing(RE::Actor* a_player,Strike move=Strike::bash)
 		{
 			const auto now = Clock::now();
 			if (g_hitPending || now - g_lastSwing < std::chrono::duration<float>(g_cfg.cooldown) || g_reload != Reload::kIdle) {
@@ -602,10 +644,12 @@ namespace DW
 			}
             if (g_bashWeapon) {
                 if (!g_leftReal || !Akimbo::ShieldPose().valid()) return false;
-                Akimbo::PlateBash();
+                g_strike=move;
+                Akimbo::PlateBash(move);
+                if(move!=Strike::bash) g_field.addHeat(move==Strike::rise ? 15.f : 9.f);
                 g_lastSwing=now;
                 g_hitPending=true;
-                g_hitAt=now+std::chrono::milliseconds(217);
+                g_hitAt=now+std::chrono::milliseconds(move==Strike::rise ? 285 : move==Strike::sweep ? 245 : 217);
                 return true;
             }
 			if (family == Family::kPistol) {
@@ -740,27 +784,16 @@ namespace DW
             return victim;
         }
 
-        constexpr std::uint32_t chargeButton=SFSE::InputMap::kMacro_MouseButtonOffset+4;
         struct Charge {
-            bool down{},pending{},moving{},masked{};
+            bool pending{},moving{};
             Clock::time_point until{},ready{};
             std::string item;
             RE::NiPoint3 origin{};
         } charge;
 
-        bool ChargeKey(RE::Actor* player,const Hands& hands,bool active)
+        bool ChargeKey(RE::Actor* player,const Hands& hands,bool active,bool pressed)
         {
             const auto now=Clock::now();
-            const bool alt=ARC::Input::Held(0x38) || ARC::Input::Held(0xB8);
-            const bool held=ARC::Input::Held(chargeButton);
-            const bool tap=chargeButton!=g_cfg.attackKey && ARC::Input::ConsumeTap(chargeButton,1.f);
-            const bool pressed=!charge.down && (held || tap);
-            charge.down=held;
-            const bool mask=active && (alt || (held && charge.masked));
-            if(mask!=charge.masked && chargeButton!=g_cfg.attackKey){
-                ARC::Input::Steal(chargeButton,mask);
-                charge.masked=mask;
-            }
             if(!active || g_field.lockout>0 || g_field.recharge>0 || g_hitPending ||
                hands.shieldKey.empty() || charge.item!=hands.shieldKey || now>=charge.until){
                 if(charge.moving && player){
@@ -770,13 +803,13 @@ namespace DW
                 }
                 charge.pending=charge.moving=false;
             }
-            if(active && alt && pressed && !hands.shieldKey.empty() && !g_hitPending &&
+            if(active && pressed && !hands.shieldKey.empty() && !g_hitPending &&
                now>=charge.ready && g_field.lockout<=0 && g_field.recharge<=0 && Akimbo::ShieldPose().valid()){
                 charge.item=hands.shieldKey;
                 charge.until=now+std::chrono::milliseconds(950);
                 charge.ready=now+std::chrono::milliseconds(1800);
                 charge.pending=true;
-                REX::INFO("[DualWield] Alt+Mouse 5 charge requested");
+                REX::INFO("[DualWield] shield charge requested");
             }
             if(charge.pending && g_field.braced && player){
                 charge.pending=false;
@@ -861,9 +894,10 @@ namespace DW
             const float nearest=victim->GetPosition().GetDistance(player->GetPosition());
 			g_hitPending=false;
 			const float power=CombatShields::guard.chargeOf(hands.shieldKey);
-			const float damage=std::max(g_cfg.minDamage,BaseDamage(hands.offhand)*g_cfg.damageMult)*hands.shieldMods.bash+power;
+			const float multiplier=g_strike==Strike::rise ? 1.45f : g_strike==Strike::sweep ? .85f : 1.f;
+            const float damage=std::max(g_cfg.minDamage,BaseDamage(hands.offhand)*g_cfg.damageMult)*hands.shieldMods.bash*multiplier+power;
 			const int spell=hands.shieldMods.reactiveSpell;
-			const float force=2.f+power*.05f;
+			const float force=(g_strike==Strike::sweep ? 4.f : 2.f)+power*.05f;
 			const bool reactive=spell && power>=12.f;
 			const bool sent=reactive ?
 				DispatchScript("MS_CS770A_Reactive","Bash",player,victim,damage,g_cfg.assaultAlarm,force,spell) :
@@ -1461,9 +1495,17 @@ namespace DW
                 lastBlock=blocking;
                 REX::INFO("[DualWield] shield block={} left={} right={} plate={}", blocking, hands.left ? Name(hands.left) : "", hands.main ? Name(hands.main) : "", active && Akimbo::ShieldPose().valid());
             }
-            const bool charging=ChargeKey(player,hands,active && !discharge);
+            const bool modified=!moveModifier || ARC::Input::Held(moveModifier) ||
+                (moveModifier==0x38 && ARC::Input::Held(0xB8));
+            const bool moves=active && modified && !discharge && !hands.shieldKey.empty() && Akimbo::ShieldPose().valid();
+            const bool charging=ChargeKey(player,hands,active && !discharge,chargeKey.poll(moves));
+            Akimbo::PlateDrive(charge.moving);
+            const bool sweep=sweepKey.poll(moves), rise=riseKey.poll(moves);
+            if((sweep || rise) && !charging && g_field.lockout<=0 && g_field.recharge<=0)
+                (void)Swing(player,sweep ? Strike::sweep : Strike::rise);
             const bool guarding=(charging || blocking || (attackHeld && !altHeld)) && !g_hitPending;
             UpdateField(active,guarding,discharge,hands.shieldKey,paused,hands.shieldMods);
+            Akimbo::TickPlate(player);
             TickRush(player,hands,active && guarding && !discharge);
 			if (shield) {
 				const auto now = Clock::now();
@@ -1471,7 +1513,7 @@ namespace DW
 					g_press = now;
 					g_attackSwung = false;
 				}
-				if ((charging && g_cfg.attackKey==chargeButton) || (discharge && attackHeld) || (shieldOwnsBlock &&
+				if ((charging || sweep || rise || discharge) && attackHeld || (shieldOwnsBlock &&
                     (g_cfg.attackKey==blockButtons[0] || g_cfg.attackKey==blockButtons[1]))) g_attackSwung = true;
 				if (!attackHeld) {
 					const bool tap = ARC::Input::ConsumeTap(g_cfg.attackKey, .18f);
@@ -1833,9 +1875,11 @@ namespace DW
 			(void)Native::InstallFireHook();
 			(void)Native::InstallReloadHook();
 			(void)Native::CalibrateAimPool();
-			Akimbo::Configure(g_cfg.akimbo);
-			(void)Akimbo::Install();
 			(void)Lens::Install();
+        }
+        if (g_cfg.native) {
+            Akimbo::Configure(g_cfg.akimbo);
+            (void)Akimbo::Install(g_cfg.engineHits);
 		}
 		ARC::Input::Install();  // a no-op when the Conduit already hooked it
 		if (auto* source = RE::TESHitEvent::GetEventSource()) source->RegisterSink(&g_shieldSink);
@@ -1844,7 +1888,8 @@ namespace DW
 		ARC::Input::Watch(g_cfg.attackKey);
         ARC::Input::Watch(0x2A);
         ARC::Input::Watch(SFSE::InputMap::kGamepadButtonOffset_LEFT_THUMB);
-        ARC::Input::Watch(chargeButton);
+        for(auto code : {chargeKey.code,sweepKey.code,riseKey.code,moveModifier})
+            if(code) ARC::Input::Watch(code);
         ARC::Input::Watch(0x38);
         ARC::Input::Watch(0xB8);
         for (auto code : blockButtons) ARC::Input::Watch(code);

@@ -6,7 +6,7 @@ from sfform import PROD, PROD_MIN_CK_SIZE
 from sfplugin import iter_records, validate_plugin
 
 EDID = "Arc_Proj_MyconidraThorn"
-MODEL = r"ArcaneConduit\proj_elin_druid_venomous_thorns.nif"
+MODEL = r"ArcaneConduit\proj_flux_druid_venomous_thorns.nif"
 FLIGHT = dict(speed=36.0, range=60.0, collision_radius=0.08, lifetime=2.25)
 
 

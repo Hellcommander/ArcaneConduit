@@ -263,8 +263,8 @@ namespace ARC::Targeting
 	// Focused fire volume along a spline. Own module (not Dragon Breath cone, not Wave beam).
 	inline constexpr const char* kFlameLanceKeyword = "Arc_Behavior_FlameLance";
 
-	// Elin MagicPlus ports. One SFSE module; per-spell profiles pick delivery.
-	inline constexpr const char* kElinKeyword = "Arc_Behavior_Elin";
+	// Flux MagicPlus ports. One SFSE module; per-spell profiles pick delivery.
+	inline constexpr const char* kFluxKeyword = "Arc_Behavior_Flux";
 
 	// Magi-Tech spellshape payload tag. Not a delivery. Dual-cast hangs this
 	// on any Conduit gun. MagiTechRuntime mutates the live shot (Havok
@@ -420,7 +420,7 @@ namespace ARC::Targeting
 	[[nodiscard]] bool IsVineOrbSpell(RE::SpellItem* a_spell);
 	[[nodiscard]] bool IsDragonBreathSpell(RE::SpellItem* a_spell);
 	[[nodiscard]] bool IsFlameLanceSpell(RE::SpellItem* a_spell);
-	[[nodiscard]] bool IsElinSpell(RE::SpellItem* a_spell);
+	[[nodiscard]] bool IsFluxSpell(RE::SpellItem* a_spell);
 	[[nodiscard]] bool IsMagitechSpell(RE::SpellItem* a_spell);
 	[[nodiscard]] bool IsMagmaOrbSpell(RE::SpellItem* a_spell);
 	[[nodiscard]] bool IsElectricOrbSpell(RE::SpellItem* a_spell);

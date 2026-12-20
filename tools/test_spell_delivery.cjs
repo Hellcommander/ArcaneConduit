@@ -36,6 +36,14 @@ new Function("assert","shapes", `
   for (const [,key,cost,mode,handler] of shapes) {
     const tune = defaultTuning(mode);
     tune[2] = 120;
+    if (key === "RiftPair") {
+      // The shared DimRift keyword alone selects the single rift.
+      custom = {...base, pattern:[key,[handler]], tune};
+      assert.equal(detachedShape(),"DimRift");
+      assert(selectShape(key));
+      assert.equal(custom.shape,key);
+      continue;
+    }
     custom = {...base, pattern:[key,[handler]], tune};
     actions().find(b => b.textContent.startsWith("Use standalone")).onclick();
     assert.equal(custom.shape,key);

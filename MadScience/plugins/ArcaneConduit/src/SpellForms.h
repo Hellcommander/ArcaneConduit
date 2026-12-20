@@ -67,6 +67,7 @@ namespace ARC::SpellForms
     [[nodiscard]] bool CraftAvailable();
     [[nodiscard]] SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode);
     [[nodiscard]] SpellCraft::Traits TraitsFor(const RE::SpellItem* spell);
+    [[nodiscard]] std::string_view ProjectileRecipe(RE::SpellItem* spell, const RE::TESForm* body);
 
     struct Settings
 	{

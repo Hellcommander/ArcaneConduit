@@ -1,4 +1,5 @@
 #include "Umbra.h"
+#include "ImpactUnitRuntime.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "PlaceAim.h"
@@ -55,6 +56,7 @@ namespace ARC::Umbra
 			std::uint32_t              material{ 0 };
 			bool                       flying{ false };
 			bool                       payload{ false };
+			bool                       impact{ false };
 		};
 
 		std::vector<Unit> g_live;
@@ -154,7 +156,7 @@ namespace ARC::Umbra
 					}
 				}
 			}
-			Triggers::ReportImpact();
+			if (!a_u.impact) Triggers::ReportImpact();
 		}
 
 		void TickHostiles(Unit& a_u, RE::Actor* a_caster, float a_damage)
@@ -176,13 +178,22 @@ namespace ARC::Umbra
 		}
 	}
 
+	void ImpactAt(const ImpactUnits::Hit& hit)
+	{
+		if (!Enabled()) return;
+		const auto& cfg = Config::Get();
+		ImpactUnits::Place(hit, {cfg.UmbraRadius(), cfg.UmbraDamage(), cfg.UmbraDuration(),
+			cfg.UmbraArmTime(), cfg.UmbraTickInterval(), static_cast<unsigned int>(cfg.UmbraMaxLive())},
+			g_live, Dump, TickHostiles, "umbra_spawn", "umbra_loop", "umbra_hit");
+	}
+
 	void BindMesh(RE::TESObjectREFR* a_ref)
 	{
 		if (!a_ref || g_live.empty()) {
 			return;
 		}
 		auto& unit = g_live.back();
-		if (unit.meshRef) {
+		if (unit.impact || unit.meshRef) {
 			return;
 		}
 		unit.meshRef = a_ref->GetFormID();

@@ -1,4 +1,4 @@
-"""Blender worker. Run through creature_sf.py. Uses the project's Elin actor export conventions."""
+"""Blender worker. Run through creature_sf.py. Uses the project's Flux actor export conventions."""
 from pathlib import Path
 import bpy, math, sys, json
 from mathutils import Matrix, Vector

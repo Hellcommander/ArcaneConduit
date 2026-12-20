@@ -296,7 +296,7 @@ namespace ARC::Bloom
 		// otherwise, which at least sends it somewhere sensible.
 		[[nodiscard]] RE::NiPoint3 AimFrom(RE::Actor* a_caster, const RE::NiPoint3& a_origin)
 		{
-			// Elin bloom with a confirmed aim marker (PlaceAim): fly at the marker.
+			// Flux bloom with a confirmed aim marker (PlaceAim): fly at the marker.
 			if (RE::NiPoint3 marked; PlaceAim::TakePoint(marked)) {
 				auto dir = marked - a_origin;
 				if (dir.Unitize() > 0.0f) {

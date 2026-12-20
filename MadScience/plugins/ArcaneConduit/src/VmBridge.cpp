@@ -182,7 +182,7 @@ namespace ARC::VmBridge
 		{
 			const bool first = bind && body && !SummonActors::live.Actor(ticket);
 			const auto result = SummonActors::live.Command(ticket, body ? body->GetFormID() : 0, bind);
-			// Elin tames: the summon was placed from its original record (Papyrus PlaceAtMe refuses
+			// Flux tames: the summon was placed from its original record (Papyrus PlaceAtMe refuses
 			// runtime-created forms); switch it to its level copy while it is still disabled. Actor vtable
 			// slot 0xF7 = SetObjectReference (0x18D8950 on 1.16.244): refcounts the base and records the change.
 			if (first && result != -1) {

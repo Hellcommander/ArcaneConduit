@@ -29,8 +29,23 @@ def check():
     def options(name):
         return recipes["d2:arendeth_" + name][2]
     assert options("deluge")["effects"] == options("flash_flood")["effects"]
-    assert options("deluge")["shape"] != options("flash_flood")["shape"]
-    assert options("hailstorm")["field"] == options("thunderhead")["field"] == "Storm"
+    fields = set()
+    for uid, doc in docs.items():
+        if uid == "arendeth_hailstorm":
+            continue
+        spec = recipes["d2:" + uid][2]
+        assert spec["field"] == doc["name"].replace(" ", "")
+        assert spec["tune"] == ["v", 100, 100] and spec["delivery"] == "touch"
+        assert spec["when"] is None and spec["effects"]
+        fields.add(spec["field"])
+    assert len(fields) == 8
+    assert options("thunderhead")["field"] == "Thunderhead"
+    hail = options("hailstorm")
+    assert hail["record"][8:] == [1, 0]
+    assert hail["target"] == "Hailstorm" and hail["when"][0] == 1
+    assert hail["fieldTune"] == ["v",100,100]
+    assert hail["payload"] == [["Arc_MGEF_Contact",12,0],["Arc_MGEF_Slow",30,2]]
+    assert hail["record"][0].endswith("drd_hail_a") and hail["record"][4].endswith("drd_hail_b")
     assert options("hailstorm")["effects"] != options("thunderhead")["effects"]
     print("9 packed presets, portable recipes and 18 art files verified")
 

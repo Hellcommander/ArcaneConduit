@@ -84,7 +84,7 @@ Of the segment sidecars in `MadScience/Segments`, only a handful (≈17 proj_/fx
 - TriggerPower has 20 school defaults in both INIs. Runtime lookup and visual checks remain open in TODO.md.
 - Repair corruption stages: reuse `Arc_Hazd_RepairCorrupt` and the repair_* sounds (which are also in the missing list).
 - Creature flight: FogWisp skeleton patched; every other flyer needs a FlyOffset node.
-- Elin caster kits reuse the creatures' own Elin spells (fine).
+- Flux caster kits reuse the creatures' own Flux spells (fine).
 - `ConduitVisuals` (weapon tint) is switched off; GPU particles simulate but are not drawn.
 - Priming residue: a scaled runtime copy of the secondary form's own HAZD (fine), no residue-specific look.
 - Surface Ride: no rider mesh or ground-scorch decal; the path shows as a trail of the base spell's own hazard scaled to 0.3 (forms without a hazard, about a third, show only the material Trail/OverlayBurst particles (and those are not drawn while ConduitVisuals is off). No travel/climb/leap sounds.

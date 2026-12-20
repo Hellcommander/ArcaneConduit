@@ -116,6 +116,12 @@ local function stage_shared()
             end
         end
 
+        local spellData = path.join(os.projectdir(), "..", "ArcaneConduit", "spells")
+        os.mkdir(path.join(dest, "MadScience"))
+        for _, file in ipairs({"ImportedSpellProfiles.json", "SummonTames.json"}) do
+            os.cp(path.join(spellData, file), path.join(dest, "MadScience", file))
+        end
+
         local templateSrc = path.join(runtime, "plugins", "ArcaneConduit", "Templates")
         local templateDest = path.join(dest, "ArcaneConduit", "Templates")
         if os.isdir(templateSrc) then

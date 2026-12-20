@@ -47,6 +47,7 @@
 #include "RE/I/IAnimationGraphManagerHolder.h"
 #include "RE/P/PlayerCharacter.h"
 #include "Util/MainThread.h"
+#include "Util/Memory.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -615,9 +616,14 @@ namespace DW::Akimbo
 
 
         std::atomic<int> shieldRequest{};
-        std::atomic<bool> bashStart{}, recoilStart{};
+        using CombatShields::Motion::Strike;
+        std::atomic<Strike> bashStart{Strike::none};
+        std::atomic<bool> rushDrive{}, recoilStart{};
         CombatShields::Motion::Track shieldTrack;
         bool shieldIk{};
+        std::atomic<unsigned> plateViews{};
+        std::atomic<ULONGLONG> plateSample{};
+        bool tickPlate{};
 
         // Only the local first-person skeleton gets a transmissive plate.
         // Inventory, world drops and the exterior keep their solid titanium faces.
@@ -627,6 +633,10 @@ namespace DW::Akimbo
             auto* b=Find(body,"CS770_Plate1");
             auto* va=Find(body,"CS770_Visor0");
             auto* vb=Find(body,"CS770_Visor1");
+            // The articulated shield has a real opening and a single crystal
+            // insert. Only the earlier paired-surface model needs a swap.
+            if (!va && !vb && a && b && Find(body,"CS770_Caelumite") && Find(body,"CS770_Lining"))
+                return true;
             if (!a || !b || !va || !vb) return false;
             for (auto* mesh : {a,b,va,vb}) {
                 const bool visor=mesh==va || mesh==vb;
@@ -647,7 +657,8 @@ namespace DW::Akimbo
             const bool paired=Visor(body,inside);
             static bool announced[2]{};
             if (paired && !announced[first]) {
-                REX::INFO("[DualWield] CS770A first={} visor={} solid={}",first,inside,!inside);
+                REX::INFO("[DualWield] CS770A first={} window={}",first,
+                    Find(body,"CS770_Visor0") ? (inside ? "visor" : "solid") : "crystal");
                 announced[first]=true;
             }
             auto* chest=Find(root,"C_Chest");
@@ -669,34 +680,6 @@ namespace DW::Akimbo
             const V p=(pt(upper->world.translate)-origin)*(1.f/scale);
             if (!(p.norm2()<1.f)) return false;
             const V shoulder{p.dot(x),p.dot(y),p.z};
-            // Place the inboard Caelumite pane on the sight line as the arm braces.
-            // Limit corrections on custom cameras and keep the authored thrust/recoil.
-            const float carry=std::clamp((.018f-k.z)/.242f,0.f,1.f);
-            if (first) {
-                float dx=.198f, dz=.177f;
-                auto* camera=RE::PlayerCamera::GetSingleton();
-                if (camera && camera->cameraRoot && camera->IsInFirstPerson()) {
-                    const auto& view=camera->cameraRoot->world;
-                    const V eye=(pt(view.translate)-origin)*(1.f/scale);
-                    const V aim=unit(worldAxis(view.rotate,1));
-                    const float forward=aim.dot(y);
-                    if (eye.norm2()<1.0f && forward>.55f) {
-                        const auto rest=raiseKeys[16];
-                        const float depth=rest.y+.169f*std::cos(rest.yaw)+.045f*std::sin(rest.yaw);
-                        const auto sight=eye+aim*((depth-eye.dot(y))/forward);
-                        dx=std::clamp(sight.dot(x)-.045f*std::cos(rest.yaw)+.169f*std::sin(rest.yaw)-rest.x,.058f,.226f);
-                        dz=guardLift(sight.z);
-                    }
-                }
-                k.x+=.012f*carry+dx*(1.f-carry);
-                k.y+=.102f*carry;
-                k.z+=.101f*carry+dz*(1.f-carry);
-                k.yaw-=.18f*carry;
-            } else {
-                k.x+=.034f*carry;
-                k.y+=.064f*carry;
-                k.z+=.051f*carry;
-            }
             const auto arm=solve(k,shoulder,a,b);
             auto orient=[&](RE::NiAVObject* bone,V forward,V side){
                 const V r=unit(world(forward)), u=unit(cross(r,world(side))), f=cross(u,r);
@@ -800,18 +783,45 @@ namespace DW::Akimbo
             return true;
         }
 
+        CombatShields::Motion::Sight PlateSight(RE::PlayerCharacter* player)
+        {
+            using namespace CombatShields::Motion;
+            auto* camera=RE::PlayerCamera::GetSingleton();
+            if(!camera || !camera->cameraRoot) return {};
+            const auto& view=camera->cameraRoot->world;
+            const auto yaw=player->GetAngleZ();
+            const V right{std::cos(yaw),-std::sin(yaw),0},forward{right.y*-1.f,right.x,0};
+            const auto local=[&](V v){ return V{v.dot(right),v.dot(forward),v.z}; };
+            const V aim=local(unit(worldAxis(view.rotate,1)));
+            if(camera->IsInFirstPerson() || camera->QCameraEquals(RE::CameraState::kIronSights)){
+                auto* chest=Find(Root(player,true),"C_Chest");
+                if(chest && chest->world.scale>.5f && chest->world.scale<1.6f){
+                    const auto delta=view.translate-chest->world.translate;
+                    return Sight::project(local(V{delta.x,delta.y,delta.z}*(1.f/chest->world.scale)),aim);
+                }
+            }
+            // Follow aim pitch from shoulder height without pulling the
+            // shield sideways when the external camera orbits the player.
+            return Sight::project({0,0,.342f},{0,aim.y,aim.z});
+        }
+
         void UpdatePlate(RE::PlayerCharacter* player,float dt,Clock::time_point now)
         {
             const int mode=shieldRequest.load();
-            const bool strike=bashStart.exchange(false), recoil=recoilStart.exchange(false);
+            const auto strike=bashStart.exchange(Strike::none);
+            const bool recoil=recoilStart.exchange(false);
             bool attached=false;
-            if (mode) {
-                const auto key=shieldTrack.step(dt,mode==2,strike,recoil);
+            static CombatShields::Motion::SightFilter sight;
+            if (mode && player) {
+                const auto motion=shieldTrack.step(dt,mode==2,strike!=Strike::none,recoil,strike,rushDrive.load());
+                const auto key=sight.update(PlateSight(player),dt).place(motion);
                 const bool world=AnimatePlate(player,false,key);
                 const bool local=AnimatePlate(player,true,key);
+                plateViews.store((world ? 1u : 0u) | (local ? 2u : 0u));
+                plateSample.store(GetTickCount64());
                 attached=world || local;
                 if (attached!=shieldIk) REX::INFO("[DualWield] CS770A arms, first={} third={}",local,world);
-            } else shieldTrack={};
+            } else { shieldTrack={}; sight={}; plateViews.store(0); }
             if (attached!=shieldIk || (attached && now>=g_ikResend)) {
                 SetIk(player,attached);
                 if (attached!=shieldIk) REX::INFO("[DualWield] WeaponLeft CS770_Body pose active={}",attached);
@@ -904,38 +914,68 @@ namespace DW::Akimbo
 		{
 			g_orig[I](a_cam);
 			g_calls.fetch_add(1);
-			// Both call sites may run in one frame: act once per frame, after the later one.
+			// AfterCameraPose deduplicates camera callbacks by engine frame stamp.
 			AfterCamera();
 		}
 	}
 
-	bool Install()
+	bool Install(bool enableBarrels)
 	{
 		if (g_hooked) {
 			return true;
 		}
-		g_base = reinterpret_cast<std::uintptr_t>(::GetModuleHandleW(nullptr));
+		if (SFCF::Memory::ModuleVersionString()!="1.16.244.0") {
+            REX::WARN("[DualWield] unsupported camera layout, skipping native pose");
+            return false;
+        }
+        g_base = reinterpret_cast<std::uintptr_t>(::GetModuleHandleW(nullptr));
 		if (std::memcmp(reinterpret_cast<const void*>(g_base + kSetBoolRva), kSetBoolBytes, sizeof(kSetBoolBytes)) == 0) {
 			g_setBool = reinterpret_cast<SetBoolFn>(g_base + kSetBoolRva);
 		} else {
 			REX::WARN("[DualWield] graph bool setter bytes differ at {:#x}.", kSetBoolRva);
 		}
-		for (const auto site : kCallSites) {
-			const auto* p = reinterpret_cast<const std::uint8_t*>(g_base + site);
-			std::int32_t rel = 0;
-			std::memcpy(&rel, p + 1, 4);
-			if (p[0] != 0xE8 || site + 5 + rel != kCamUpdateRva) {
-				REX::WARN("[DualWield] camera update call at {:#x} is not the expected call (another mod patched it?): akimbo pose not hooked.", site);
-				return false;
-			}
-		}
-		auto& trampoline = REL::GetTrampoline();
-		g_orig[0] = reinterpret_cast<CamUpdateFn>(trampoline.write_call<5>(g_base + kCallSites[0], reinterpret_cast<std::uintptr_t>(&CamHook<0>)));
-		g_orig[1] = reinterpret_cast<CamUpdateFn>(trampoline.write_call<5>(g_base + kCallSites[1], reinterpret_cast<std::uintptr_t>(&CamHook<1>)));
-		InstallBarrels();
-		g_hooked = true;
-		REX::INFO("[DualWield] camera update hooked at {:#x} and {:#x} (akimbo pose probe).", kCallSites[0], kCallSites[1]);
-		return true;
+        // Other camera plugins can already own these calls at DataLoaded.
+        // Preserve each existing call independently, including SFSE relay stubs.
+        auto installSite = []<int I>() {
+            constexpr auto site=kCallSites[I];
+            const auto address=g_base+site;
+            const auto* p=reinterpret_cast<const std::uint8_t*>(address);
+            if(p[0]!=0xE8){
+                REX::WARN("[DualWield] camera site {:#x} is not a direct call, leaving it alone",site);
+                return false;
+            }
+            std::int32_t rel{};
+            std::memcpy(&rel,p+1,sizeof(rel));
+            const auto target=address+5+rel;
+            const auto original=reinterpret_cast<CamUpdateFn>(target);
+            const bool chained=target!=g_base+kCamUpdateRva;
+            if(chained){
+                MEMORY_BASIC_INFORMATION region{};
+                constexpr DWORD executable=PAGE_EXECUTE|PAGE_EXECUTE_READ|PAGE_EXECUTE_READWRITE|PAGE_EXECUTE_WRITECOPY;
+                if(!VirtualQuery(reinterpret_cast<const void*>(target),&region,sizeof(region)) ||
+                   region.State!=MEM_COMMIT || !(region.Protect&executable) || (region.Protect&PAGE_GUARD) ||
+                   region.AllocationBase==reinterpret_cast<void*>(g_base) ||
+                   original==&CamHook<0> || original==&CamHook<1> || target==address){
+                    REX::WARN("[DualWield] incompatible camera target at {:#x}, skipping this site",site);
+                    return false;
+                }
+            }
+            // Publish the predecessor before installing our callback.
+            g_orig[I]=original;
+            REL::GetTrampoline().write_call<5>(address,reinterpret_cast<std::uintptr_t>(&CamHook<I>));
+            std::int32_t installed{};
+            std::memcpy(&installed,p+1,sizeof(installed));
+            if(p[0]!=0xE8 || installed==rel) return false;
+            REX::INFO("[DualWield] camera site {:#x} installed, chained={}",site,chained);
+            return true;
+        };
+        const bool first=installSite.operator()<0>();
+        const bool second=installSite.operator()<1>();
+        g_hooked=first || second;
+        tickPlate=!g_hooked;
+        if(tickPlate) REX::WARN("[DualWield] using gated shield tick, camera hooks unavailable");
+        if(g_hooked && enableBarrels) InstallBarrels();
+        return g_hooked;
 	}
 
 	void Configure(const Settings& a_s)
@@ -943,12 +983,23 @@ namespace DW::Akimbo
 		g_set = a_s;
 	}
 
+    unsigned PlateViews(){return GetTickCount64()-plateSample.load()<500 ? plateViews.load() : 0u;}
+    void TickPlate(RE::PlayerCharacter* player)
+    {
+        if(!tickPlate || !player || (!shieldIk && !shieldRequest.load())) return;
+        const auto now=Clock::now();
+        const float dt=std::clamp(std::chrono::duration<float>(now-g_lastPose).count(),0.f,.1f);
+        g_lastPose=now;
+        UpdatePlate(player,dt,now);
+    }
+
     void PlateRequest(bool active,bool held,bool recoil)
     {
         shieldRequest.store(active ? (held ? 2 : 1) : 0);
         if (recoil && active) recoilStart.store(true);
     }
-    void PlateBash(){ bashStart.store(true); }
+    void PlateBash(Strike move){ bashStart.store(move); }
+    void PlateDrive(bool moving){ rushDrive.store(moving); }
 
 	void SetWanted(bool a_on)
 	{

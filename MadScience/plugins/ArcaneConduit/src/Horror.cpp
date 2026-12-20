@@ -1,4 +1,8 @@
 #include "Horror.h"
+#include "HorrorDelivery.h"
+#include "FrameBudget.h"
+#include "MaterialCatalog.h"
+#include "MaterialFx.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -38,21 +42,7 @@ namespace ARC::Horror
 {
 	namespace
 	{
-		enum class Kind : std::uint8_t
-		{
-			kNone,
-			kTendril,
-			kMaw,
-			kEye,
-			kMass,
-			kWeave,
-			kWraith,
-			kSeed,
-			kFlesh,
-			kRift,
-			kParasite,
-			kFlytrap
-		};
+		using Delivery::Kind;
 
 		struct Arm
 		{
@@ -66,6 +56,10 @@ namespace ARC::Horror
 		struct Instance
 		{
 			Kind                       kind{ Kind::kNone };
+			bool                       impact{ false };
+			float                      phaseRate{ 1.f };
+			// Presets retain their original units. Impact positions are in metres.
+			float Units(float value) const { return impact ? FromLegacyUnits(value) : value; }
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -96,6 +90,19 @@ namespace ARC::Horror
 			std::uint32_t              gravityVolley{ 0 };
 			std::vector<Arm>           arms;
 		};
+
+		[[nodiscard]] RE::Actor* Hunt(const Instance& inst, RE::Actor* caster, float range)
+		{
+			if (!inst.impact) return Targeting::NearestHostile(caster, range);
+			auto targets = Targeting::HostilesNearPoint(caster, inst.pos, range);
+			return targets.empty() ? nullptr : targets.front();
+		}
+
+		void PushFrom(RE::Actor* actor, const RE::NiPoint3& origin, float speed)
+		{
+			auto dir = actor->GetPosition() - origin;
+			if (dir.Unitize() > 0.f) (void)Motion::Push(actor, dir * speed);
+		}
 
 		std::vector<Instance> g_live;
 		std::vector<Instance> g_pending;
@@ -206,14 +213,15 @@ namespace ARC::Horror
 			}
 		}
 
-		void Blast(RE::Actor* a_caster, const RE::NiPoint3& a_pos, float a_energy, bool a_outward)
+		void Blast(RE::Actor* a_caster, const RE::NiPoint3& a_pos, float a_energy, bool a_outward, bool impact)
 		{
 			const auto& cfg = Config::Get();
 			const float damage = std::min(a_energy * cfg.HorrorEnergyToDamage(), cfg.HorrorMaxDamage());
 			if (damage < 1.0f) {
 				return;
 			}
-			const float radius = std::clamp(120.0f + damage, 80.0f, 700.0f);
+			const float units = std::clamp(120.0f + damage, 80.0f, 700.0f);
+			const float radius = impact ? FromLegacyUnits(units) : units;
 			const auto  caught = Targeting::ActorsNearPoint(
 				a_caster,
 				a_pos,
@@ -233,13 +241,16 @@ namespace ARC::Horror
 				}
 				Kinetics::ApplyDamage(victim, damage * share);
 				const float shove = std::clamp(damage * share * cfg.HorrorEnergyToShove(), 1.0f, 20.0f);
-				if (a_outward) {
+				if (impact) {
+					PushFrom(victim, a_pos, shove * cfg.MotionShoveSpeed());
+				} else if (a_outward) {
 					(void)Motion::Shove(anchor, victim, shove);
 				} else {
 					(void)Motion::Yank(victim, a_caster, shove * 40.0f);
 				}
 				Kinetics::Track(victim, a_caster);
 			}
+			if (impact) return;
 			Triggers::ReportImpact();
 			Construct::Wound(cfg.ConstructTriggerStress());
 		}
@@ -257,7 +268,7 @@ namespace ARC::Horror
 			Kinetics::ApplyDamage(victim, taken);
 			Feed(a_caster, taken * cfg.HorrorTransferShare());
 			Essence::RefillActive(a_caster, taken * cfg.ActiveSiphonShare());
-			Construct::StoreEnergy(taken * 400.0f);
+			if (!a_inst.impact) Construct::StoreEnergy(taken * 400.0f);
 		}
 
 		void Squeeze(RE::Actor* a_caster, Instance& a_inst, Arm& a_arm, RE::TESObjectREFR* a_toward)
@@ -270,7 +281,7 @@ namespace ARC::Horror
 
 			const auto  yank = Kinetics::Solve(
 				Kinetics::MassOf(victim),
-				victim->GetPosition().GetDistance(a_toward->GetPosition()),
+				victim->GetPosition().GetDistance(a_inst.impact ? a_inst.pos : a_toward->GetPosition()),
 				0.85f,
 				Config::Get().ChainMaxSpeed(),
 				a_inst.stack);
@@ -278,9 +289,13 @@ namespace ARC::Horror
 				return;
 			}
 			(void)Motion::Limp(victim);
-			(void)Motion::Yank(victim, a_toward, yank.impulse);
-			Triggers::SampleTension(yank.speed);
-			Construct::StoreEnergy(yank.energy);
+			if (a_inst.impact) {
+				PushFrom(victim, a_inst.pos, -yank.speed);
+			} else {
+				(void)Motion::Yank(victim, a_toward, yank.impulse);
+				Triggers::SampleTension(yank.speed);
+				Construct::StoreEnergy(yank.energy);
+			}
 			Kinetics::Track(victim, a_caster);
 		}
 
@@ -329,9 +344,9 @@ namespace ARC::Horror
 				Arm arm;
 				const float ang = tau * (static_cast<float>(i) / count);
 				arm.pos = a_origin;
-				arm.pos.x += std::cos(ang) * 80.0f;
-				arm.pos.y += std::sin(ang) * 80.0f;
-				arm.pos.z += 40.0f;
+				arm.pos.x += std::cos(ang) * a_inst.Units(80.f);
+				arm.pos.y += std::sin(ang) * a_inst.Units(80.f);
+				arm.pos.z += a_inst.Units(40.f);
 				arm.phase = ang;
 				arm.remaining = a_life;
 				arm.flying = a_flying;
@@ -355,7 +370,7 @@ namespace ARC::Horror
 			const bool pay = a_inst.sinceTick >= cfg.HorrorTickInterval();
 			if (pay) {
 				a_inst.sinceTick = 0.0f;
-				Triggers::ReportImpact();
+				if (!a_inst.impact) Triggers::ReportImpact();
 				Audio::Play("horror_bite", a_inst.pos, false);
 			}
 
@@ -375,7 +390,7 @@ namespace ARC::Horror
 					Kinetics::ApplyDamage(victim, damage);
 					ApplyPayloads(a_caster, a_inst, victim);
 				}
-				if (a_pull && victim != anchor) {
+				if (a_pull && (a_inst.impact || victim != anchor)) {
 					(void)Motion::Limp(victim);
 					const float dist = a_inst.pos.GetDistance(victim->GetPosition());
 					const float falloff = a_radius > 0.0f
@@ -384,7 +399,8 @@ namespace ARC::Horror
 					const float force = cfg.HorrorMawPull() * falloff * a_seconds *
 					                    static_cast<float>(a_inst.stack);
 					if (force > 0.0f) {
-						(void)Motion::Yank(victim, anchor, force);
+						if (a_inst.impact) PushFrom(victim, a_inst.pos, -force * cfg.MotionShoveSpeed());
+						else (void)Motion::Yank(victim, anchor, force);
 						Kinetics::Track(victim, a_caster);
 					}
 				}
@@ -395,6 +411,9 @@ namespace ARC::Horror
 		{
 			const auto& cfg = Config::Get();
 			auto*       toward = a_caster;
+			// Share the spatial query across a ring of arms for this tick.
+			auto* nearest = a_inst.impact && !a_inst.arms.empty() ?
+				Hunt(a_inst, a_caster, a_length + a_inst.Units(cfg.HorrorTendrilLatch())) : nullptr;
 
 			for (auto it = a_inst.arms.begin(); it != a_inst.arms.end();) {
 				auto& arm = *it;
@@ -413,7 +432,7 @@ namespace ARC::Horror
 					}
 				}
 				if (!seek) {
-					seek = Targeting::NearestHostile(a_caster, a_length + 800.0f);
+					seek = a_inst.impact ? nearest : Targeting::NearestHostile(a_caster, a_length + 800.0f);
 				}
 				if (!seek) {
 					++it;
@@ -421,11 +440,13 @@ namespace ARC::Horror
 				}
 
 				auto want = seek->GetPosition();
-				want.z += 60.0f;
+				want.z += a_inst.Units(60.f);
 				if (arm.flying) {
 					auto dir = want - arm.pos;
-					if (dir.Unitize() > 0.0f) {
-						arm.pos += dir * (cfg.HorrorParasiteSpeed() * a_seconds);
+					if (const float distance = dir.Unitize(); distance > 0.f) {
+						arm.pos += dir * (a_inst.impact ?
+							Delivery::Advance(distance, a_inst.Units(cfg.HorrorParasiteSpeed()), a_seconds) :
+							cfg.HorrorParasiteSpeed() * a_seconds);
 					}
 				} else {
 					WritheToward(
@@ -433,12 +454,12 @@ namespace ARC::Horror
 						a_inst.pos,
 						want,
 						a_length,
-						cfg.HorrorTendrilWrithe(),
-						cfg.HorrorTendrilSeek(),
+						a_inst.Units(cfg.HorrorTendrilWrithe()),
+						a_inst.Units(cfg.HorrorTendrilSeek()),
 						a_seconds);
 				}
 
-				if (arm.pos.GetDistance(seek->GetPosition()) <= cfg.HorrorTendrilLatch()) {
+				if (arm.pos.GetDistance(seek->GetPosition()) <= a_inst.Units(cfg.HorrorTendrilLatch())) {
 					arm.latch = seek->GetFormID();
 					arm.flying = false;
 					if (a_bite > 0.0f) {
@@ -450,7 +471,7 @@ namespace ARC::Horror
 					if (a_inst.sinceTick >= cfg.HorrorTickInterval()) {
 						a_inst.sinceTick = 0.0f;
 						ApplyPayloads(a_caster, a_inst, seek);
-						Triggers::ReportImpact();
+						if (!a_inst.impact) Triggers::ReportImpact();
 					}
 				}
 				++it;
@@ -460,13 +481,19 @@ namespace ARC::Horror
 		void StepEye(Instance& a_inst, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			auto*       target = Targeting::NearestHostile(a_caster, (cfg.HorrorEyeBeamLength() * a_inst.reach) + 400.0f);
+			auto*       target = Hunt(a_inst, a_caster, cfg.HorrorEyeBeamLength() * a_inst.reach + (a_inst.impact ? 0.f : 400.f));
 			if (target) {
 				auto dir = target->GetPosition() - a_inst.pos;
-				if (dir.Unitize() > 0.0f) {
+				const float distance = dir.Unitize();
+				if (a_inst.impact) {
+					// Hover at beam distance instead of overshooting a close target.
+					const float approach = std::max(0.f, distance - a_inst.Units(180.f));
+					a_inst.vel = dir * (Delivery::Advance(approach, a_inst.Units(cfg.HorrorEyeSpeed()), a_seconds) / a_seconds);
+				} else if (distance > 0.f) {
 					a_inst.vel = dir * cfg.HorrorEyeSpeed();
 				}
 			}
+			if (a_inst.impact && !target) a_inst.vel = {};
 			const auto step = a_inst.vel * a_seconds;
 			a_inst.pos += step;
 			a_inst.travelled += step.Length();
@@ -506,7 +533,7 @@ namespace ARC::Horror
 				++lit;
 			}
 			if (lit > 0) {
-				Triggers::ReportImpact();
+				if (!a_inst.impact) Triggers::ReportImpact();
 			}
 		}
 
@@ -518,7 +545,7 @@ namespace ARC::Horror
 			a_inst.vel = {};
 			a_inst.remaining = std::max(a_inst.remaining, a_inst.life0 * 0.6f);
 			SpawnRing(a_inst, a_inst.pos, cfg.HorrorSeedArms() * a_inst.stack, a_inst.remaining, false);
-			a_inst.length = cfg.HorrorTendrilLength();
+			a_inst.length = cfg.HorrorTendrilLength() * (a_inst.impact ? a_inst.reach : 1.f);
 			if (cfg.Verbose()) {
 				REX::DEBUG("[Horror] seed germinated at the impact; {} arms.", a_inst.arms.size());
 			}
@@ -541,14 +568,14 @@ namespace ARC::Horror
 			RE::Actor*          a_victim,
 			const RE::NiPoint3& a_dest,
 			float               a_stiffness,
-			std::uint32_t       a_stack)
+			std::uint32_t       a_stack, bool impact)
 		{
 			if (!a_caster || !a_victim) {
 				return;
 			}
 			auto dir = a_dest - a_victim->GetPosition();
 			const float dist = dir.Unitize();
-			if (dist <= 1.0f) {
+			if (dist <= (impact ? FromLegacyUnits(1.f) : 1.f)) {
 				return;
 			}
 			const auto yank = Kinetics::Solve(
@@ -561,23 +588,27 @@ namespace ARC::Horror
 				return;
 			}
 			(void)Motion::Limp(a_victim);
-			if (!Motion::Push(a_victim, dir * yank.speed)) {
+			if (!Motion::Push(a_victim, dir * yank.speed) && !impact) {
 				(void)Motion::Yank(a_victim, a_caster, yank.impulse);
 			}
+			if (impact) return;
 			Triggers::SampleTension(yank.speed);
 			Construct::StoreEnergy(yank.energy);
 			Construct::Wound(yank.energy * Config::Get().ConstructTensionStress());
 			Kinetics::Track(a_victim, a_caster);
 		}
 
-		void SpawnTrail(Instance& a_inst, RE::Actor* a_caster)
+		void SpawnTrail(Instance& a_inst, RE::Actor* a_caster, const Impact* impact = nullptr)
 		{
 			const auto& cfg = Config::Get();
 			auto        origin = a_caster->GetPosition();
 			auto        dest = origin;
 			float       trail = cfg.HorrorFlytrapTrail() * a_inst.reach;
 
-			if (auto* target = Targeting::CombatTarget(a_caster)) {
+			if (impact) {
+				dest = impact->point;
+				origin = Delivery::TrailStart(dest, impact->velocity, origin, trail);
+			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				dest = target->GetPosition();
 				dest.z = origin.z;
 				auto delta = dest - origin;
@@ -612,7 +643,7 @@ namespace ARC::Horror
 				Arm arm;
 				const float t = static_cast<float>(i) / static_cast<float>(count);
 				arm.pos = origin + (step * (trail * t));
-				arm.pos.z = origin.z + 8.0f;
+				arm.pos.z = origin.z + a_inst.Units(8.f);
 				arm.phase = t;
 				arm.remaining = a_inst.remaining;
 				arm.flying = false;
@@ -880,21 +911,21 @@ namespace ARC::Horror
 			const auto& cfg = Config::Get();
 			const float gas = cfg.HorrorFlytrapGasRadius() * a_inst.reach *
 			                  (a_inst.energy > 500.0f ? 1.4f : 1.0f);
-			const float bind = std::max(cfg.HorrorFlytrapVineRadius() * a_inst.reach, 20.0f);
+			const float bind = std::max(cfg.HorrorFlytrapVineRadius() * a_inst.reach, a_inst.Units(20.f));
 			const float radius = std::max(gas, bind);
 
 			a_inst.sinceTick += a_seconds;
 			const bool pay = a_inst.sinceTick >= cfg.HorrorTickInterval();
 			if (pay) {
 				a_inst.sinceTick = 0.0f;
-				Triggers::ReportImpact();
+				if (!a_inst.impact) Triggers::ReportImpact();
 			}
 
 			const auto n = std::min(a_active, a_inst.arms.size());
 			for (std::size_t i = 0; i < n; ++i) {
 				auto& arm = a_inst.arms[i];
 				arm.phase += a_seconds * 3.0f;
-				arm.pos.z = a_inst.pos.z + 8.0f + std::sin(arm.phase) * 4.0f;
+				arm.pos.z = a_inst.pos.z + a_inst.Units(8.f + std::sin(arm.phase) * 4.f);
 
 				const auto caught = Targeting::ActorsNearPoint(
 					a_caster,
@@ -911,7 +942,7 @@ namespace ARC::Horror
 						victim,
 						a_inst.pos,
 						cfg.HorrorFlytrapBind(),
-						a_inst.stack);
+						a_inst.stack, a_inst.impact);
 					arm.latch = victim->GetFormID();
 					if (pay) {
 						const float damage = std::min(
@@ -939,7 +970,8 @@ namespace ARC::Horror
 						a_inst.energy * cfg.HorrorEnergyToShove() * 0.35f,
 						1.0f,
 						20.0f);
-					(void)Motion::Shove(a_caster, victim, shove);
+					if (a_inst.impact) PushFrom(victim, a_inst.pos, shove * cfg.MotionShoveSpeed());
+					else (void)Motion::Shove(a_caster, victim, shove);
 				}
 			}
 		}
@@ -959,7 +991,7 @@ namespace ARC::Horror
 				(void)Motion::Limp(victim);
 				auto dir = a_inst.pos - victim->GetPosition();
 				if (dir.Unitize() > 0.0f) {
-					if (!Motion::Push(victim, dir * cfg.HorrorFlytrapSnap())) {
+					if (!Motion::Push(victim, dir * a_inst.Units(cfg.HorrorFlytrapSnap())) && !a_inst.impact) {
 						(void)Motion::Yank(victim, a_caster, cfg.HorrorFlytrapSnap());
 					}
 				}
@@ -973,8 +1005,8 @@ namespace ARC::Horror
 				}
 			}
 			if (!caught.empty()) {
-				Triggers::ReportImpact();
-				Construct::Wound(cfg.ConstructTriggerStress());
+				if (!a_inst.impact) Triggers::ReportImpact();
+				if (!a_inst.impact) Construct::Wound(cfg.ConstructTriggerStress());
 			}
 		}
 
@@ -988,7 +1020,7 @@ namespace ARC::Horror
 			}
 			auto& arm = a_inst.arms.back();
 			if (!arm.latch) {
-				if (auto* hunt = Targeting::NearestHostile(a_caster, a_inst.radius + 200.0f)) {
+				if (auto* hunt = Hunt(a_inst, a_caster, a_inst.radius + a_inst.Units(200.f))) {
 					if (a_inst.pos.GetDistance(hunt->GetPosition()) <= a_inst.radius) {
 						arm.latch = hunt->GetFormID();
 					}
@@ -1010,10 +1042,10 @@ namespace ARC::Horror
 						std::min(cost * cfg.HorrorEnergyToDamage(), cfg.HorrorMaxDamage()));
 					ApplyPayloads(a_caster, a_inst, victim);
 					(void)Motion::Limp(victim);
-					DrainLatch(a_caster, a_inst, arm, cfg.HorrorFlytrapDigest());
+					DrainLatch(a_caster, a_inst, arm, cfg.HorrorFlytrapDigest() / a_inst.phaseRate);
 				}
-				Construct::Wound(cfg.ConstructTriggerStress());
-				Triggers::ReportImpact();
+				if (!a_inst.impact) Construct::Wound(cfg.ConstructTriggerStress());
+				if (!a_inst.impact) Triggers::ReportImpact();
 			}
 		}
 
@@ -1031,14 +1063,14 @@ namespace ARC::Horror
 				const auto caught = Targeting::ActorsNearPoint(
 					a_caster,
 					arm.pos,
-					220.0f,
+					a_inst.Units(220.f),
 					cfg.HorrorHurtsCaster() ? nullptr : a_caster);
 				for (auto* victim : caught) {
 					if (!victim) {
 						continue;
 					}
 					(void)Motion::Limp(victim);
-					PullToward(a_caster, victim, arm.pos, 0.70f, a_inst.stack);
+					PullToward(a_caster, victim, arm.pos, 0.70f, a_inst.stack, a_inst.impact);
 					Kinetics::ApplyDamage(
 						victim,
 						std::min(a_inst.energy * cfg.HorrorEnergyToDamage() * 0.12f, cfg.HorrorMaxDamage()));
@@ -1051,7 +1083,7 @@ namespace ARC::Horror
 		void StepFlytrap(Instance& a_inst, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			a_inst.sinceSpawn += a_seconds;
+			a_inst.sinceSpawn += a_seconds * a_inst.phaseRate;
 
 			const float charge = cfg.HorrorFlytrapCharge();
 			const float open = cfg.HorrorFlytrapOpen();
@@ -1082,7 +1114,7 @@ namespace ARC::Horror
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads, const Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -1093,34 +1125,30 @@ namespace ARC::Horror
 			return false;
 		}
 
-		const auto kind = KindOf(a_spell);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'U');
+		if (tuning.projectileImpact != (impact != nullptr)) return false;
+		const auto kind = impact ? Delivery::Resolve(tuning.variant) : KindOf(a_spell);
 		if (kind == Kind::kNone) {
 			return false;
-		}
-
-		if (g_live.size() >= cfg.HorrorMaxLive()) {
-			auto& oldest = g_live.front();
-			auto* caster = oldest.caster ? RE::TESForm::LookupByID<RE::Actor>(oldest.caster) : nullptr;
-			if (caster) {
-				Blast(caster, oldest.pos, oldest.energy, true);
-			} else {
-				Construct::Dump(Essence::PlayerActor(), oldest.pos, 0.0f, oldest.energy);
-			}
-			g_live.erase(g_live.begin());
 		}
 
 		Instance inst;
 		inst.kind = kind;
 		inst.caster = a_caster->GetFormID();
-		inst.spell = a_spell->GetFormID();
+		inst.impact = impact != nullptr;
+		inst.spell = impact ? 0 : a_spell->GetFormID();  // No carrier recasts on ticks.
 		inst.stack = std::max<std::uint32_t>(1, a_projectiles);
-		const auto tuning = SpellForms::TuningFor(a_spell, 'U');
-		inst.reach = tuning.extent;
+		inst.reach = inst.Units(tuning.extent);  // Scale configured lengths once.
 		inst.remaining = cfg.HorrorDuration() * tuning.secondary;
 		inst.energy = 220.0f * static_cast<float>(inst.stack);
-		inst.pos = a_caster->GetPosition();
-		inst.pos.z += cfg.HorrorLaunchHeight();
-		inst.pos = Muzzle::From(a_caster, inst.pos);
+		if (impact) {
+			inst.pos = impact->point;
+			inst.vel = {};
+		} else {
+			inst.pos = a_caster->GetPosition();
+			inst.pos.z += cfg.HorrorLaunchHeight();
+			inst.pos = Muzzle::From(a_caster, inst.pos);
+		}
 
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
@@ -1138,19 +1166,21 @@ namespace ARC::Horror
 			SpawnRing(inst, inst.pos, cfg.HorrorTendrilCount() + (inst.stack - 1u) * 2u, inst.remaining, false);
 			break;
 		case Kind::kMaw:
-			inst.pos = Placement(a_caster);
+			if (!impact) inst.pos = Placement(a_caster);
 			inst.radius = cfg.HorrorMawRadius() * std::sqrt(emitters);
 			break;
 		case Kind::kEye:
-			inst.vel = AimFrom(a_caster, inst.pos) * cfg.HorrorEyeSpeed();
+			if (!impact) inst.vel = AimFrom(a_caster, inst.pos) * cfg.HorrorEyeSpeed();
 			inst.radius = cfg.HorrorEyeBeamRadius();
 			break;
 		case Kind::kMass:
-			inst.pos = Placement(a_caster);
+			if (!impact) inst.pos = Placement(a_caster);
 			inst.radius = cfg.HorrorMassRadius() * std::sqrt(emitters);
 			break;
 		case Kind::kWeave: {
-			const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.HorrorWeaveRange() * inst.reach);
+			const float range = cfg.HorrorWeaveRange() * inst.reach;
+			const auto hostiles = impact ? Targeting::HostilesNearPoint(a_caster, inst.pos, range)
+			                             : Targeting::HostilesInRange(a_caster, range);
 			const auto n = std::min<std::uint32_t>(
 				cfg.HorrorWeaveThreads() * inst.stack,
 				static_cast<std::uint32_t>(hostiles.size()));
@@ -1170,14 +1200,14 @@ namespace ARC::Horror
 			inst.radius = cfg.HorrorWraithRadius();
 			break;
 		case Kind::kSeed:
-			inst.vel = AimFrom(a_caster, inst.pos) * cfg.HorrorSeedSpeed();
+			if (!impact) inst.vel = AimFrom(a_caster, inst.pos) * cfg.HorrorSeedSpeed();
 			break;
 		case Kind::kFlesh:
 			inst.length = cfg.HorrorFleshLength();
 			SpawnRing(inst, inst.pos, 1 + (inst.stack - 1u), inst.remaining, false);
 			break;
 		case Kind::kRift:
-			inst.pos = Placement(a_caster);
+			if (!impact) inst.pos = Placement(a_caster);
 			inst.radius = cfg.HorrorRiftRadius() * std::sqrt(emitters);
 			inst.length = cfg.HorrorTendrilLength() * 0.55f;
 			break;
@@ -1191,11 +1221,12 @@ namespace ARC::Horror
 			inst.length = cfg.HorrorTendrilLength();
 			break;
 		case Kind::kFlytrap:
-			SpawnTrail(inst, a_caster);
-			inst.remaining = std::max(
-				inst.remaining,
-				cfg.HorrorFlytrapCharge() + cfg.HorrorFlytrapOpen() +
-					cfg.HorrorFlytrapDigest() + 3.0f);
+			{
+				const float phases = cfg.HorrorFlytrapCharge() + cfg.HorrorFlytrapOpen() + cfg.HorrorFlytrapDigest();
+				if (impact) inst.phaseRate = Delivery::PhaseRate(inst.remaining, phases);
+				else inst.remaining = std::max(inst.remaining, phases + 3.f);
+				SpawnTrail(inst, a_caster, impact);
+			}
 			break;
 		default:
 			return false;
@@ -1206,7 +1237,23 @@ namespace ARC::Horror
 			inst.length *= inst.reach;
 		}
 
-		if (const auto hazard = SpellForms::ProfileHazard(a_spell)) {
+		if (impact && kind == Kind::kSeed) GrowSeed(inst);
+
+		// A failed Weave must not evict an existing instance.
+		if (!cfg.HorrorMaxLive()) return false;
+		if (g_live.size() >= cfg.HorrorMaxLive()) {
+			auto& oldest = g_live.front();
+			auto* caster = oldest.caster ? RE::TESForm::LookupByID<RE::Actor>(oldest.caster) : nullptr;
+			if (caster) {
+				Blast(caster, oldest.pos, oldest.energy, true, oldest.impact);
+			} else if (!oldest.impact) {
+				Construct::Dump(Essence::PlayerActor(), oldest.pos, 0.0f, oldest.energy);
+			}
+			Audio::Release(oldest.loopSound);
+			g_live.erase(g_live.begin());
+		}
+
+		if (const auto hazard = SpellForms::ProfileHazard(a_spell); !impact && hazard) {
 			auto* anchor = Targeting::CombatTarget(a_caster);
 			if (anchor) {
 				(void)VmBridge::PlaceHazard(hazard, anchor);
@@ -1228,25 +1275,30 @@ namespace ARC::Horror
 		g_live.push_back(std::move(inst));
 		auto& live = g_live.back();
 		live.life0 = live.remaining;
-		if (Hydra::Active()) {
+		if (!impact && Hydra::Active()) {
 			live.hydraGen = 1;
 		}
-		if (ClusterBomb::Active()) {
+		if (!impact && ClusterBomb::Active()) {
 			live.clusterBombGen = 1;
 		}
-		if (Forking::Active()) {
+		if (!impact && Forking::Active()) {
 			live.forkingGen = 1;
 		}
-		if (DevouringChaos::Active()) {
+		if (!impact && DevouringChaos::Active()) {
 			live.devouringChaos = true;
 		}
-		if (GravityMatrix::Active()) {
+		if (!impact && GravityMatrix::Active()) {
 			live.gravityMatrix = true;
 			live.gravityVolley = GravityMatrix::Volley();
 		}
 		Audio::Play("horror_open", live.pos, false);
 		live.loopSound = Audio::Play("horror_loop", live.pos, true);
-		Construct::SpawnAt(a_caster, live.pos, live.remaining);
+		if (!impact) {
+			Construct::SpawnAt(a_caster, live.pos, live.remaining);
+		} else if (!FrameBudget::SkipCosmetic()) {
+			const auto material = FLP::Catalog::Lookup(SpellForms::TraitsFor(a_spell).impactMaterial);
+			if (material) MaterialFx::EmitDebris(live.pos, *material, 0.75f);
+		}
 		return true;
 	}
 
@@ -1270,95 +1322,62 @@ namespace ARC::Horror
 			if (!caster) {
 				Audio::Play("horror_collapse", inst.pos, false);
 				Audio::Release(inst.loopSound);
-				Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, inst.energy);
+				if (!inst.impact) Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, inst.energy);
 				it = g_live.erase(it);
 				continue;
 			}
 
 			const float tax = cfg.HorrorEssencePerSecond() * a_seconds *
 			                  static_cast<float>(inst.stack);
-			if (tax > 0.0f && !Essence::Spend(caster, tax)) {
+			const bool starved = tax > 0.f && !Essence::Spend(caster, tax);
+			if (!starved) inst.remaining -= a_seconds;
+			if (starved || inst.remaining <= 0.f) {
 				if (inst.kind == Kind::kFlytrap) {
 					ShredSplit(caster, inst);
 				}
-				EnqueueHydraHorrors(inst, caster);
-				EnqueueClusterBombHorrors(inst, caster);
-				EnqueueForkingHorrors(inst, caster);
-				if (inst.gravityMatrix || GravityMatrix::Active() || GravityMatrix::Armed()) {
-					(void)GravityMatrix::OpenField(
-						caster,
-						inst.pos,
-						inst.energy,
-						0.0f,
-						GravityMatrix::Condition::Break,
-						0,
-						false,
-						inst.gravityVolley);
-				}
-				if (EnergyLeach::Live()) {
-					(void)EnergyLeach::HarvestAt(caster, inst.pos, 0.0f, inst.energy, nullptr);
-				}
-				if (inst.devouringChaos || DevouringChaos::Active() || DevouringChaos::Armed()) {
-					(void)DevouringChaos::OpenField(
-						caster,
-						inst.pos,
-						inst.energy,
-						0.0f,
-						DevouringChaos::Condition::Break,
-						0,
-						false);
-				}
-				Audio::Play("horror_collapse", inst.pos, false);
-				Audio::Release(inst.loopSound);
-				Blast(caster, inst.pos, inst.energy, true);
-				it = g_live.erase(it);
-				continue;
-			}
-
-			inst.remaining -= a_seconds;
-			if (inst.remaining <= 0.0f) {
-				if (inst.kind == Kind::kFlytrap) {
-					ShredSplit(caster, inst);
-				}
-				EnqueueHydraHorrors(inst, caster);
-				EnqueueClusterBombHorrors(inst, caster);
-				EnqueueForkingHorrors(inst, caster);
-				if (inst.gravityMatrix || GravityMatrix::Active() || GravityMatrix::Armed()) {
-					(void)GravityMatrix::OpenField(
-						caster,
-						inst.pos,
-						inst.energy,
-						0.0f,
-						GravityMatrix::Condition::Break,
-						0,
-						false,
-						inst.gravityVolley);
-				}
-				if (EnergyLeach::Live()) {
-					(void)EnergyLeach::HarvestAt(caster, inst.pos, 0.0f, inst.energy, nullptr);
-				}
-				if (inst.devouringChaos || DevouringChaos::Active() || DevouringChaos::Armed()) {
-					(void)DevouringChaos::OpenField(
-						caster,
-						inst.pos,
-						inst.energy,
-						0.0f,
-						DevouringChaos::Condition::Break,
-						0,
-						false);
+				if (!inst.impact) {
+					EnqueueHydraHorrors(inst, caster);
+					EnqueueClusterBombHorrors(inst, caster);
+					EnqueueForkingHorrors(inst, caster);
+					if (inst.gravityMatrix || GravityMatrix::Active() || GravityMatrix::Armed()) {
+						(void)GravityMatrix::OpenField(
+							caster,
+							inst.pos,
+							inst.energy,
+							0.0f,
+							GravityMatrix::Condition::Break,
+							0,
+							false,
+							inst.gravityVolley);
+					}
+					if (EnergyLeach::Live()) {
+						(void)EnergyLeach::HarvestAt(caster, inst.pos, 0.0f, inst.energy, nullptr);
+					}
+					if (inst.devouringChaos || DevouringChaos::Active() || DevouringChaos::Armed()) {
+						(void)DevouringChaos::OpenField(
+							caster,
+							inst.pos,
+							inst.energy,
+							0.0f,
+							DevouringChaos::Condition::Break,
+							0,
+							false);
+					}
 				}
 				Audio::Play("horror_collapse", inst.pos, false);
 				Audio::Release(inst.loopSound);
-				Blast(caster, inst.pos, inst.energy, true);
+				Blast(caster, inst.pos, inst.energy, true, inst.impact);
 				it = g_live.erase(it);
 				continue;
 			}
 
 			switch (inst.kind) {
 			case Kind::kTendril:
-				inst.pos = caster->GetPosition();
-				inst.pos.z += cfg.HorrorLaunchHeight();
-				inst.pos = Muzzle::From(caster, inst.pos);
+				if (!inst.impact) {
+					inst.pos = caster->GetPosition();
+					inst.pos.z += cfg.HorrorLaunchHeight();
+					inst.pos = Muzzle::From(caster, inst.pos);
+				}
 				StepTips(inst, caster, a_seconds, inst.length, 0.0f);
 				break;
 			case Kind::kMaw:
@@ -1369,10 +1388,12 @@ namespace ARC::Horror
 				StepEye(inst, caster, a_seconds);
 				break;
 			case Kind::kMass: {
-				if (auto* hunt = Targeting::NearestHostile(caster, 2400.0f)) {
+				if (auto* hunt = Hunt(inst, caster, 2400.f * (inst.impact ? inst.reach : 1.f))) {
 					auto dir = hunt->GetPosition() - inst.pos;
-					if (dir.Unitize() > 0.0f) {
-						const auto step = dir * (cfg.HorrorMassSpeed() * a_seconds);
+					if (const float distance = dir.Unitize(); distance > 0.f) {
+						const auto step = dir * (inst.impact ?
+							Delivery::Advance(distance, inst.Units(cfg.HorrorMassSpeed()), a_seconds) :
+							cfg.HorrorMassSpeed() * a_seconds);
 						inst.pos += step;
 						inst.travelled += step.Length();
 						g_tickTravel += step.Length();
@@ -1382,7 +1403,7 @@ namespace ARC::Horror
 				break;
 			}
 			case Kind::kWeave:
-				inst.pos = caster->GetPosition();
+				if (!inst.impact) inst.pos = caster->GetPosition();
 				for (auto& arm : inst.arms) {
 					Squeeze(caster, inst, arm, caster);
 					DrainLatch(caster, inst, arm, a_seconds);
@@ -1398,18 +1419,18 @@ namespace ARC::Horror
 							ApplyPayloads(caster, inst, victim);
 						}
 					}
-					Triggers::ReportImpact();
+					if (!inst.impact) Triggers::ReportImpact();
 				}
 				break;
 			case Kind::kWraith:
 				inst.sinceSpawn += a_seconds;
 				if (inst.sinceSpawn >= cfg.HorrorWraithFlicker()) {
 					inst.sinceSpawn = 0.0f;
-					if (auto* hunt = Targeting::NearestHostile(caster, 2200.0f)) {
+					if (auto* hunt = Hunt(inst, caster, 2200.f * (inst.impact ? inst.reach : 1.f))) {
 						auto dir = hunt->GetPosition() - inst.pos;
-						if (dir.Unitize() > 0.0f) {
-							inst.pos += dir * cfg.HorrorWraithHop();
-							inst.pos.z += 40.0f;
+						if (const float distance = dir.Unitize(); distance > 0.f) {
+							inst.pos += dir * (inst.impact ? std::min(distance, inst.Units(cfg.HorrorWraithHop())) : cfg.HorrorWraithHop());
+							inst.pos.z += inst.Units(40.f);
 						}
 					}
 				}
@@ -1431,9 +1452,11 @@ namespace ARC::Horror
 				break;
 			}
 			case Kind::kFlesh:
-				inst.pos = caster->GetPosition();
-				inst.pos.z += cfg.HorrorLaunchHeight();
-				inst.pos = Muzzle::From(caster, inst.pos);
+				if (!inst.impact) {
+					inst.pos = caster->GetPosition();
+					inst.pos.z += cfg.HorrorLaunchHeight();
+					inst.pos = Muzzle::From(caster, inst.pos);
+				}
 				StepTips(inst, caster, a_seconds, inst.length, cfg.HorrorFleshBite());
 				break;
 			case Kind::kRift:
@@ -1490,9 +1513,9 @@ namespace ARC::Horror
 			}
 			const float energy = dump ? inst.energy : inst.energy * 0.12f;
 			if (caster) {
-				Blast(caster, inst.pos, energy, true);
+				Blast(caster, inst.pos, energy, true, inst.impact);
 			} else {
-				Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, energy);
+				if (!inst.impact) Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, energy);
 			}
 			inst.energy = 0.0f;
 			Audio::Play("horror_collapse", inst.pos, false);

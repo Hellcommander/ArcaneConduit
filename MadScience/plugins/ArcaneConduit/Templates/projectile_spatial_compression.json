@@ -1,0 +1,88 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_spatial_compression",
+  "name": "Spatial Compression (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Spatial Compression.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "WarlockRiftcaller",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Spatial Compression (Projectile)",
+            [],
+            {
+              "school": "Gravitics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  44,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Slow",
+                20,
+                4
+              ],
+              "target": "SpatialCompression",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "motion": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_spb_vortex",
+                45,
+                45,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

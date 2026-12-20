@@ -10,9 +10,10 @@ function section(begin, end) {
 const rows = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const fields = {};
 const el = id => fields[id] ||= {value:""};
-const exercise = new Function("rows","el","assert", `
+const exercise = new Function("rows","el","assert","catalog", `
   const drawCustom = () => {};
   ${section("  const records = new Map();","  function control(")}
+  ${section("  function recordError(", "  function recordPicker(")}
   ${section("  function customRecipe()","  function priceCustom()")}
   ${section('  el("unpack").onclick', '  el("newRecipe").onclick')}
   ${section("      records.clear();","      const select = el(\"schoolFilter\");")}
@@ -33,6 +34,61 @@ const exercise = new Function("rows","el","assert", `
     draft = [[id,100,100]];
     el("spellName").value = "";
     el("unpack").onclick();
+    assert.equal(custom.delivery,"aimed",id);
+    assert(library.projectiles[custom.record[0]]);
+    const abyss = row.parts.find(k=>"Tendril Maw Eye Mass Weave Wraith Seed Flesh Rift Parasite Flytrap".split(" ").includes(k));
+    if (abyss) {
+      assert.deepEqual(custom.impactShape,[abyss,100,100],id);
+      assert.deepEqual(projectileImpact({pattern:[id,row.parts],tune:["U",80,135]}),[abyss,80,135]);
+      assert.deepEqual(projectileImpact({shape:abyss,tune:["U",120,60]}),[abyss,120,60]);
+      assert.deepEqual(projectileImpact({},id),[abyss,100,100]);
+    }
+    const grasp = row.parts.find(k=>["Lift","Crush","Throw","Slam","Gyre","Plate","Scatter","Restrain"].includes(k));
+    const placed = row.parts.find(k=>Object.hasOwn(projectileFeatures.units,k));
+    const waves = row.parts.filter(k=>["Beam","Push","Pull","Pulse"].includes(k));
+    const device = id==="form:FluxDeployTurret" ? "Turret" :
+      row.parts.find(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k));
+    if (device) {
+      const mode = {Mine:"m",Drone:"d",Turret:"D"}[device] || "Z";
+      assert.deepEqual(projectileImpact({shape:device,tune:[mode,85,130]}),[device,85,130]);
+      assert(projectileImpacts({},id).some(v=>v[0]===device),id);
+      if (!grasp && !abyss && !placed && !waves.length) {
+        assert.deepEqual(custom.impactShape,[device,100,100],id);
+        const body = {Cograil:"sgm_needle",StarSpike:"cm_starlance",Mine:"ab_mine",Turret:"aat_shell",Drone:"ab_battery"};
+        assert(custom.record[0].endsWith(body[device]),id);
+      }
+      if (row.parts.includes("Pierce")) assert(custom.motion[1]>0,id);
+    }
+    for (const wave of waves) {
+      const mode = wave==="Pulse" ? "p" : "b";
+      const tuned = projectileImpacts({pattern:[id,row.parts],tune:[mode,80,145]});
+      assert.deepEqual(tuned.find(t=>t[0]===wave),[wave,80,145],id);
+      assert.deepEqual(projectileImpact({shape:wave,tune:[mode,90,130]}),[wave,90,130]);
+      if (!placed && !grasp && !abyss) assert.deepEqual(custom.impactShape,[waves[0],100,100],id);
+    }
+    if (placed) {
+      const tuned = projectileImpacts({pattern:[id,row.parts],tune:["Z",75,125]});
+      assert.deepEqual(tuned.find(t=>t[0]===placed),[placed,75,125],id);
+      assert.deepEqual(projectileImpact({shape:placed,tune:["Z",120,80]}),[placed,120,80]);
+      assert.deepEqual(custom.impactShape,[grasp || placed,100,100],id);
+    }
+    if (grasp) {
+      assert.deepEqual(custom.impactShape,[grasp,100,100],id);
+      assert.deepEqual(projectileImpact({pattern:[id,row.parts],tune:["Q",80,135]}),[grasp,80,135]);
+      assert.deepEqual(projectileImpact({shape:grasp,tune:["Q",120,60]}),[grasp,120,60]);
+    }
+    if (row.parts.includes("Portal") || row.parts.includes("DimRift")) {
+      const key = id === "form:DimensionalRift" ? "DimRift" : id.slice(5);
+      assert.deepEqual(custom.impactShape,[key,100,100],id);
+    }
+    assert(!custom.pattern && !custom.behavior && !custom.shape);
+    assert.equal(customRecipeError(customRecipe()),"",id);
+    const [,speed,reach,gravity] = custom.record;
+    const effectsPrice=custom.effects.reduce((s,e)=>s+effectCost(e),0);
+    recipes.push([customRecipe(),"",effectsPrice + impactPrice(custom.impactShape) + motionPrice(custom.motion,effectsPrice) +
+      (projectileFeatures.summons?.[custom.summon] || 0) +
+      5 + speed*.2 + reach*.15 + Math.abs(100-gravity)*.03]);
+    el("originalDelivery").onclick();
     assert(custom, id + " " + el("craftStatus").textContent);
     const recipe = customRecipe();
     assert.equal(customRecipeError(recipe), "", id);
@@ -79,7 +135,7 @@ const exercise = new Function("rows","el","assert", `
     }
   }
   assert.equal(converted, adjustable + additional, "Unmapped specialized profile");
-  const ids = patterns.get(JSON.stringify(["Elin"]));
+  const ids = patterns.get(JSON.stringify(["Flux"]));
   assert(ids.length > 1);
   const effects = JSON.stringify(custom.effects);
   assert(selectPattern(ids[1]));
@@ -94,7 +150,7 @@ const exercise = new Function("rows","el","assert", `
   const abyss = "Tendril Maw Eye Mass Weave Wraith Seed Flesh Rift Parasite Flytrap".split(" ");
   const devices = {Beam:"b",Push:"b",Pull:"b",Pulse:"p",Well:"F",Mine:"m",Drone:"d",Turret:"D"};
   assert.deepEqual(Object.keys(shapeCosts).sort(), [..."BEHFLCWR",...named,...water,...portals,...fields,...abyss,...Object.keys(devices)].sort());
-  const expected = {RiftPair:"DimRift",B:"Elin",E:"Elin",H:"Elin",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
+  const expected = {RiftPair:"DimRift",B:"Flux",E:"Flux",H:"Flux",F:"Field",L:"Bloom",C:"Cloak",W:"Ward",R:"Repair"};
   for (const key of [...water,...portals]) {
     expected[key] = water.includes(key) ? "Hydro" : "Portal";
     const rune = "form:" + key;
@@ -157,4 +213,6 @@ const exercise = new Function("rows","el","assert", `
   console.log(converted, "profile recipes,", records.size-converted, "direct or switch recipes", adjustable, "switch profiles", additional, "tuning only", adjustable + additional - 188, "newly adjustable", converted-adjustable-additional, "remaining", modes);
   return recipes;
 `);
-fs.writeFileSync(process.argv[3], JSON.stringify(exercise(rows,el,assert)));
+const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,
+  "../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/grid/catalog.json"),"utf8"));
+fs.writeFileSync(process.argv[3], JSON.stringify(exercise(rows,el,assert,catalog)));

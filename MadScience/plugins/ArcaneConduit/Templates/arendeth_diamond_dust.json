@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_diamond_dust",
   "name": "Diamond Dust",
-  "description": "Release three slow, seeking frost shots that chill their targets.",
+  "description": "Send drifting crystal clouds after nearby enemies for three seconds. Black Ice leaves Rime that doubles the needles.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -42,18 +42,20 @@
                 ]
               ],
               "mod": [
-                3,
+                1,
                 0,
-                65,
-                55,
+                0,
+                100,
                 100
               ],
               "when": null,
               "payload": null,
               "target": "actor",
-              "behavior": [
-                "Flight",
-                "Homing"
+              "field": "DiamondDust",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

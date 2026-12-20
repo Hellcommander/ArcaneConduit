@@ -19,6 +19,8 @@ const test = new Function("assert","row", `
   ${section("  const records = new Map();","  function effectRow(")}
   ${section("  function customRecipe()", "  function drawCustom()")}
   library = row[8];
+  projectileFeatures = row[7][10];
+  assert.equal(projectileFeatures.motion,1);
   const bodies = Object.keys(library.projectiles), blasts = Object.keys(library.explosions);
   const [a,b,c] = bodies;
   const donor = [a,75,60,0,blasts[0],4,90,c,8,100];
@@ -91,6 +93,76 @@ const test = new Function("assert","row", `
     assert.deepEqual(custom.record,[body,35,40,100,blasts[0],2,15,child,8,100]);
     capture();
   }
+  const panel=document.createElement();
+  projectileControls(panel);
+  const inputs=panel.children[0].children.map(l=>l.children[0]);
+  assert.equal(inputs.length,4);
+  for (const [i,value] of [90,3,15,5].entries()) {
+    inputs[i].value=String(value);
+    inputs[i].onchange();
+    capture();
+  }
+  assert.deepEqual(custom.motion,[90,3,15,5]);
+  const slot=panel.children[1].children[0].children.find(c=>c.onchange);
+  assert.equal(slot.options.length,43);
+  for (const option of slot.options.slice(1)) {
+    slot.value=option.value;
+    slot.onchange();
+    assert.equal(custom.summon,option.value);
+    assert.deepEqual(custom.motion,[90,3,15,5]);
+    capture();
+  }
+  const impact=panel.children[2].children[0].children.find(c=>c.onchange);
+  assert.equal(impact.options.length,69);
+  for(const option of impact.options.slice(1)) {
+    impact.value=option.value;
+    impact.onchange();
+    assert.deepEqual(custom.impactShape,[option.value,100,100]);
+    assert.deepEqual(custom.motion,[90,3,15,5]);
+    assert(custom.summon);
+    capture();
+    const tuned=document.createElement();
+    projectileControls(tuned);
+    const [radius,secondary]=tuned.children[2].children.slice(1).map(l=>l.children[0]);
+    radius.value="150"; radius.onchange();
+    secondary.value="125"; secondary.onchange();
+    assert.deepEqual(custom.impactShape,[option.value,150,125]);
+    capture();
+    custom.when=[1,1,1,25,0];
+    custom.payload=[[row[4][0][0],5,0]];
+    priceCustom();
+    capture();
+    custom.when=custom.payload=null;
+  }
+  for (const bad of [["WaterBolt",49,100],["RiftPair",100,151],["SlowTime",100,100]]) {
+    custom.impactShape=bad;
+    assert(customRecipeError(customRecipe()));
+  }
+  impact.value="";
+  impact.onchange();
+  assert(!custom.impactShape);
+  custom.summon="form:FluxDeployTurret";
+  assert(customRecipeError(customRecipe()));
+  slot.value="";
+  slot.onchange();
+  assert(!custom.summon);
+  for (const input of inputs) {
+    input.value="0";
+    input.onchange();
+  }
+  assert(!custom.motion);
+  const parts=document.createElement();
+  borrowMotion(parts,[60,1,10,2]);
+  for(const b of parts.children) b.onclick();
+  assert.deepEqual(custom.motion,[60,1,10,2]);
+  slot.value=slot.options[1].value;
+  slot.onchange();
+  capture();
+  custom.impactShape=["Deluge",100,100];
+  useKnife(custom);
+  assert(!custom.impactShape);
+  assert(!custom.record && !custom.summon && !custom.motion);
+  console.log("All 68 projectile behaviors, follow-ups, summon slots, combined motion, removal, borrowing and knife switch passed");
   return results;
 `);
 const recipes = test(assert,read(catalog)[0]);

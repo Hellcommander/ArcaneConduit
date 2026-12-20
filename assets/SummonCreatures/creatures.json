@@ -1,0 +1,188 @@
+{
+ "_about": "Flux creature builds from the ChatGPT source handoff (2026-12-14). User decisions: Granite Golem is a new summon; Frost Ent replaces the Treant mesh (Summon Treant) and Fire Ent is Awaken Tree's own new creature; Fire Elemental and Storm Wisp (as Lightning Wisp) are replaced in place; the old Storm Wisp dragonfly becomes the new Lightning-Charged Dragonfly. FormIDs from the hub block FE000E00-FE000EFF in FluxSummons.esm. Speeds in m/s (ents and golem from ChatGPT's checks; the two floaters have no root motion in the source, so glide/surge speeds are chosen here).",
+ "template": {
+  "race": "Arc_Race_FluxStoneGolem",
+  "arma": "Arc_ARMA_FluxStoneGolem",
+  "armo": "Arc_ARMO_FluxStoneGolem",
+  "npc": "Arc_NPC_FluxStoneGolem",
+  "actor": "FluxStoneGolem"
+ },
+ "creatures": {
+  "FluxGraniteGolem": {
+   "glb": "StoneGolem.glb",
+   "title": "Granite Golem",
+   "walk": 0.4929,
+   "run": 1.1912,
+   "mode": "new",
+   "ids": {
+    "race": "FE000E00",
+    "arma": "FE000E01",
+    "armo": "FE000E02",
+    "npc": "FE000E03"
+   }
+  },
+  "FluxFireElemental": {
+   "glb": "FireElemental.glb",
+   "title": "Fire Elemental",
+   "walk": 0.9,
+   "run": 2.2,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E0C"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_FluxFireElemental",
+    "armo": "Arc_ARMO_FluxFireElemental",
+    "npc": "Arc_NPC_FluxFireElemental"
+   }
+  },
+  "FluxLightningWisp": {
+   "glb": "LightningWisp.glb",
+   "title": "Lightning Wisp",
+   "walk": 1.2,
+   "run": 3.0,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E10"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_FluxStormWisp",
+    "armo": "Arc_ARMO_FluxStormWisp",
+    "npc": "Arc_NPC_FluxStormWisp"
+   },
+   "keep_old_as": {
+    "edid": "FluxLightningChargedDragonfly",
+    "title": "Lightning-Charged Dragonfly",
+    "ids": {
+     "arma": "FE000E15",
+     "armo": "FE000E16",
+     "npc": "FE000E14"
+    }
+   }
+  },
+  "FluxFrostEnt": {
+   "glb": "FrostEnt.glb",
+   "title": "Frost Ent",
+   "walk": 0.92,
+   "run": 2.2,
+   "mode": "replace",
+   "ids": {
+    "race": "FE000E04"
+   },
+   "replace": {
+    "arma": "Arc_ARMA_FluxTreant",
+    "armo": "Arc_ARMO_FluxTreant",
+    "npc": "Arc_NPC_FluxTreant"
+   },
+   "_note": "User 2026-12-14: the uploaded ents are better meshes for the existing Treant. Summon Treant keeps Arc_NPC_FluxTreant, now the Frost Ent on its own rig."
+  },
+  "FluxFireEnt": {
+   "glb": "FireEnt.glb",
+   "title": "Fire Ent",
+   "walk": 0.8,
+   "run": 2.0,
+   "mode": "new",
+   "ids": {
+    "race": "FE000E08",
+    "arma": "FE000E09",
+    "armo": "FE000E0A",
+    "npc": "FE000E0B"
+   },
+   "_note": "Awaken Tree's own creature (the Treant's second spell), no new spell."
+  }
+ },
+ "rigs": {
+  "_about": "Collision pass over every Flux rig in the merged archive (user: all summons get mesh-accurate hitboxes; 2026-12-14 rule: ghost/wisp-like summons are hittable but have no movement collision). hulls = build per-bone hit bodies from the listed bodies and refit the movement capsules; ghost = hit bodies and COM on L_CRITTER, controller/bumpers shrunk to 5 cm. Rigs already built by 'assemble' (Granite Golem, Fire Elemental, Lightning Wisp) only take the ghost flag.",
+  "FluxWolf01": {
+   "bodies": [
+    "Burrowback\\Mesh\\FluxSilverWolf_Body\\FluxSilverWolf_Body.nif"
+   ],
+   "hulls": true
+  },
+  "FluxBear01": {
+   "bodies": [
+    "Burrowback\\Mesh\\FluxGrizzlyBear_Body\\FluxGrizzlyBear_Body.nif"
+   ],
+   "hulls": true
+  },
+  "FluxDrake1": {
+   "bodies": [
+    "Burrowback\\Mesh\\FluxEmberDrake_Body\\FluxEmberDrake_Body.nif"
+   ],
+   "hulls": true
+  },
+  "FluxUAV": {
+   "bodies": [
+    "FluxUAV\\Mesh\\FluxScannerDrone_Body\\FluxScannerDrone_Body.nif"
+   ],
+   "hulls": true
+  },
+  "FluxCat": {
+   "bodies": [
+    "FluxCat\\Mesh\\FluxFamiliar_Body\\FluxFamiliar_Body.nif"
+   ],
+   "hulls": true
+  },
+  "FluxArc": {
+   "bodies": [
+    "FluxArc\\Mesh\\FluxStormWisp_Body\\FluxStormWisp_Body.nif"
+   ],
+   "hulls": true,
+   "_note": "Lightning-Charged Dragonfly: a solid insect, kept solid"
+  },
+  "FluxPyr": {
+   "bodies": [
+    "FluxPyr\\Mesh\\FluxFireWisp_Body\\FluxFireWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "FluxPrm": {
+   "bodies": [
+    "FluxPrm\\Mesh\\FluxPrismaticWisp_Body\\FluxPrismaticWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "FluxNox": {
+   "bodies": [
+    "FluxNox\\Mesh\\FluxShadowWisp_Body\\FluxShadowWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "FluxVee": {
+   "bodies": [
+    "FluxVee\\Mesh\\FluxScoutWisp_Body\\FluxScoutWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "FluxReg": {
+   "bodies": [
+    "FluxReg\\Mesh\\FluxEliteScoutWisp_Body\\FluxEliteScoutWisp_Body.nif"
+   ],
+   "hulls": true,
+   "ghost": true
+  },
+  "FluxLightningWisp": {
+   "ghost": true
+  }
+ },
+ "spectre": {
+  "_about": "Ghost-like summons that shared the stone golem race and skeleton with solid golems move to their own race on a copy of that skeleton (same graph and clips), so the golems stay solid.",
+  "from_race": "Arc_Race_FluxStoneGolem",
+  "from_rig": "FluxStoneGolem",
+  "race_edid": "Arc_Race_FluxSpectre",
+  "race_id": "FE000E20",
+  "rig": "FluxSpectre",
+  "title": "Flux Spectre",
+  "npcs": [
+   "FluxShadowWraith",
+   "FluxStoneWraith",
+   "FluxSpiritGuide",
+   "FluxEchoSpirit",
+   "FluxHolographicDecoy"
+  ]
+ }
+}

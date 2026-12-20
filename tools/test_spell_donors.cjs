@@ -8,7 +8,7 @@ function section(a,b) {
   assert(i >= 0 && j > i);
   return js.slice(i,j);
 }
-const run = new Function("rows","assert", `
+const run = new Function("rows","assert","hail","disasters", `
   const fields = {}, el = id => fields[id] ||= {value:""};
   const document = {createElement: () => ({children:[], options:[],
     appendChild(c){this.children.push(c)}, add(o){this.options.push(o)},
@@ -93,7 +93,7 @@ const run = new Function("rows","assert", `
       }
     }
     custom = {...make(other),...presetDelivery(id)};
-    for (const action of actions.slice(1)) action.onclick();
+    for (const action of actions.filter(b=>/^Use (school|material)/.test(b.text))) action.onclick();
     assert.equal(custom.school,r.school);
     assert.equal(custom.material,r.material);
     save();
@@ -122,6 +122,42 @@ const run = new Function("rows","assert", `
     }
   }
   assert(switches>0);
+  let fieldsCopied=0, combined=0;
+  for (const [id,r] of records) {
+    custom={...make(r),...presetDelivery(id)};
+    const shape=detachedShape();
+    if(shape && r.parts.length>1) {
+      assert(selectShape(shape));
+      assert.deepEqual(custom.shapeFlags,r.parts.slice(1));
+      drawCustom();
+      save();
+      combined++;
+    }
+    for (const field of r.parts.filter(k=>fieldCosts[k])) {
+      custom=make(r);
+      const payload=structuredClone(custom.payload);
+      buttons(id).find(b=>b.text.startsWith("Use follow-up field ")).onclick();
+      assert.equal(custom.target,field);
+      assert.deepEqual(custom.payload,payload);
+      save();
+      setTrigger(null);
+      buttons(id).find(b=>b.text.startsWith("Use placed field ")).onclick();
+      assert.equal(custom.field,field);
+      save();
+      custom={...make(r),...projectileDelivery("",r.material),when:null,payload:null};
+      const body=[...custom.record];
+      buttons(id).find(b=>b.text.startsWith("Add impact field ")).onclick();
+      assert.equal(custom.delivery,"aimed");
+      assert.deepEqual(custom.record,body);
+      assert.equal(custom.when[0],1);
+      assert.equal(custom.target,field);
+      assert.deepEqual(custom.payload,r.effects);
+      save();
+      fieldsCopied++;
+    }
+  }
+  console.log(fieldsCopied,"field sources and",combined,"combined profiles detached");
+  assert(fieldsCopied>=24 && combined>=14);
   donorSchool = rows[0][2];
   const host = document.createElement();
   effectPicker(host);
@@ -189,6 +225,67 @@ const run = new Function("rows","assert", `
   copyField(0,3,0);
   assert.deepEqual(custom.effects,custom.payload);
   save();
+  // Exercise the shipped recipe, then copy an electrical effect into
+  // the falling stones independently of the projectile that opens them.
+  function useImported(source,prefix) {
+    const row=document.createElement();
+    importedParts(row,source);
+    row.children.find(b=>b.text.startsWith(prefix)).onclick();
+  }
+  const disasterKeys=[];
+  for (const {recipe} of disasters) {
+    if (!recipe.field) continue;
+    disasterKeys.push(recipe.field);
+    custom=structuredClone(recipe);
+    drawCustom();
+    save();
+    const extra=recipe.field==="Thunderhead" ? ["Arc_MGEF_Decay",4,3] : ["Arc_MGEF_Arc",9,0];
+    custom.effects.push(extra);
+    copyField(custom.effects.length-1,0,-1);
+    custom.effects.splice(recipe.effects.length,1);
+    assert.deepEqual(custom.effects,[...recipe.effects,extra]);
+    drawCustom();
+    save();
+    const effects=structuredClone(custom.effects);
+    custom=structuredClone(hail);
+    setTrigger(null);
+    useImported(recipe,"Use ");
+    assert.equal(custom.field,recipe.field);
+    assert.deepEqual(custom.effects,hail.effects);
+    assert(!custom.record);
+    save();
+    custom=structuredClone(hail);
+    setTrigger(null);
+    useImported(recipe,"Add ");
+    assert.equal(custom.target,recipe.field);
+    assert.deepEqual(custom.payload,recipe.effects);
+    assert.deepEqual(custom.record,hail.record);
+    save();
+    custom.payload=structuredClone(effects);
+    setFollowTarget("actor");
+    useImported(recipe,"Borrow ");
+    assert.deepEqual(custom.payload,effects);
+    assert.equal(custom.target,recipe.field);
+    drawCustom();
+    save();
+  }
+  assert.equal(new Set(disasterKeys).size,14);
+  custom=structuredClone(hail);
+  drawCustom();
+  save();
+  custom.effects.push(["Arc_MGEF_Arc",9,0]);
+  copyField(1,3,-1);
+  custom.effects.pop();
+  assert.deepEqual(custom.payload,[...hail.payload,["Arc_MGEF_Arc",9,0]]);
+  assert.deepEqual(custom.effects,hail.effects);
+  custom.record[0]="Arc_Proj_Imported_d2_fx_drd_boulder_fx";
+  drawCustom();
+  save();
+  const mix=structuredClone(custom.payload);
+  custom={...make(records.get(positive[0])),effects:mix,when:null,payload:null,target:"actor"};
+  assert(!placeField("Hailstorm",["v",120,80]));
+  drawCustom();
+  save();
   if (cellCosts.Air && cellCosts.CellG) {
     custom=make(positive ? records.get(positive[0]) : records.values().next().value);
     assert(selectShape("WaterJet"));
@@ -223,7 +320,7 @@ const run = new Function("rows","assert", `
     }
     console.log("Independent air and gravity, duration limits, duplicate guards and removal passed");
   }
-  assert.deepEqual(Object.keys(fieldCosts).sort(),["EventHorizon","MagneticTwister","MiniTwister","RiftCollapse","RiftSeed","ShadowVortex","SpatialCompression","SteelRain","Storm","TemporalFracture"]);
+  assert.deepEqual(Object.keys(fieldCosts).sort(),[...disasterKeys,"EventHorizon","Hailstorm","MagneticTwister","MiniTwister","RiftCollapse","RiftSeed","ShadowVortex","SpatialCompression","SteelRain","Storm","TemporalFracture"].sort());
   custom=make(records.get(positive[0]));
   custom.when=[5,10,2,25,0];
   const original=customRecipe();
@@ -252,4 +349,17 @@ const run = new Function("rows","assert", `
   console.log(mixed.size,"mixed spells with reusable components");
   return recipes;
 `);
-fs.writeFileSync(process.argv[3], JSON.stringify(run(JSON.parse(fs.readFileSync(process.argv[2],"utf8")),assert)));
+const grid = require("../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/grid/catalog.json");
+const disasters = grid.imports["D2R / DruidPoisonDisaster"];
+for (const row of grid.imports["D2R / DruidEarthMagic"]) {
+  if (["CrystalShards","JaggedEarth"].includes(row.recipe?.field)) disasters.push(row);
+}
+for (const row of grid.imports["D2R / DruidWeatherMagic"]) {
+  if (["DiamondDust","LightningRod","SheetLightning"].includes(row.recipe?.field)) disasters.push(row);
+}
+const ice = grid.imports["D2R / DruidWeatherMagic"].find(row=>row.name==="Black Ice").recipe;
+assert.equal(ice.target,"BlackIce");
+disasters.push({recipe:{...disasters.find(row=>row.recipe?.field==="JaggedEarth").recipe,
+  field:ice.target,tune:ice.fieldTune,effects:[ice.payload],school:ice.school,material:ice.material}});
+const hail = disasters.find(row=>row.name==="Hailstorm").recipe;
+fs.writeFileSync(process.argv[3], JSON.stringify(run(JSON.parse(fs.readFileSync(process.argv[2],"utf8")),assert,hail,disasters)));

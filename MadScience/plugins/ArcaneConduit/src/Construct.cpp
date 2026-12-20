@@ -28,7 +28,7 @@
 #include "MagmaOrb.h"
 #include "DragonBreath.h"
 #include "FlameLance.h"
-#include "ElinRuntime.h"
+#include "ImportedSpellRuntime.h"
 #include "MagiTechRuntime.h"
 #include "VineOrb.h"
 #include "Wildmagic.h"
@@ -1175,7 +1175,7 @@ namespace ARC::Construct
 		MagmaOrb::Collapse();
 		VineOrb::Collapse();
 		FlameLance::Collapse();
-		ElinRuntime::Collapse();
+		FluxRuntime::Collapse();
 		MagiTechRuntime::Collapse();
 		DragonBreath::Collapse();
 		SpiralCold::Collapse();

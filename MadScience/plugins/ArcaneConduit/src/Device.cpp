@@ -1,4 +1,8 @@
 #include "Device.h"
+#include "DeviceDelivery.h"
+#include "WaveDelivery.h"
+#include "MaterialCatalog.h"
+#include "WorldRay.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 #include "SummonMotion.h"
@@ -68,7 +72,8 @@ namespace ARC::Device
 		struct Unit
 		{
 			Kind                       kind{ Kind::kMine };
-			bool                       elinBody{ false };
+			bool                       impact{ false };
+			bool                       fluxBody{ false };
 			float                      sweepTime{ 0.f };
 			float                      facing{ 0.f };
 			float                      focusTime{ 0.f };
@@ -109,6 +114,7 @@ namespace ARC::Device
 
 		struct Dart
 		{
+			bool                       impact{ false };
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -342,6 +348,35 @@ namespace ARC::Device
 		// Stored warhead + unused essence + leftover drone inertia. The
 		// working payload (element) is applied separately so a fused cryo
 		// mine still freezes whoever the blast caught.
+		// An impact device owns its warhead. Avoid Construct::Dump, which
+		// samples the current cast and could generate another spell's children.
+		void FinishImpact(Unit& unit, RE::Actor* caster)
+		{
+			unit.live = false;
+			const auto& cfg = Config::Get();
+			const auto mat = unit.charge.material;
+			if (!FrameBudget::SkipCosmetic()) MaterialFx::EmitDebris(unit.pos, mat, .85f);
+			if (!caster || unit.kind == Kind::kTurret) return;
+			const float radius = unit.kind == Kind::kDrone ?
+				std::max(unit.radius, FromLegacyUnits(cfg.DeviceBlastFloor())) : unit.radius;
+			for (auto* victim : Targeting::ActorsNearPoint(caster, unit.pos, radius,
+				cfg.DeviceHurtsCaster() ? nullptr : caster)) {
+				if (!victim || victim->IsDead()) continue;
+				auto dir = victim->GetPosition() - unit.pos;
+				const float distance = dir.Unitize();
+				const float fall = Delivery::Falloff(distance, radius);
+				if (fall <= 0.f) continue;
+				MaterialFx::Wound(victim, unit.damage * fall, mat);
+				Kinetics::Track(victim, caster);
+				if (distance > 0.f) {
+					(void)Motion::Limp(victim);
+					(void)Motion::Push(victim, dir * (FromLegacyUnits(cfg.DeviceMineImpulse()) * fall));
+				}
+				Wetness::Splash(victim, mat, .35f * fall);
+			}
+			MaterialFx::HitWorld(unit.pos, mat, radius, unit.damage);
+		}
+
 		void Detonate(Unit& a_unit, RE::Actor* a_caster)
 		{
 			DiscardMesh(a_unit);
@@ -350,6 +385,10 @@ namespace ARC::Device
 				a_unit.pos,
 				false);
 			Audio::Release(a_unit.loopSound);
+			if (a_unit.impact) {
+				FinishImpact(a_unit, a_caster);
+				return;
+			}
 			const auto& cfg = Config::Get();
 			const float warhead = LeftoverWarhead(a_unit);
 			if (a_unit.charge.energyLeach && !EnergyLeach::Active()) {
@@ -362,7 +401,7 @@ namespace ARC::Device
 			}
 			const float leftover = a_unit.charge.arcane + warhead +
 				a_unit.charge.potential + Kinetic(a_unit);
-			const auto  mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			const auto  mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			if (!Groundburst::TryBurst(a_caster, a_unit.pos, &a_unit.charge, leftover, true)) {
 				Construct::Dump(
 					a_caster,
@@ -484,7 +523,7 @@ namespace ARC::Device
 				pulse.rampUp = 0.10f;
 				pulse.decay = 0.28f;
 				pulse.damage = a_unit.damage * 0.28f;
-				pulse.material = a_unit.charge.material ? a_unit.charge.material : 7u;
+				pulse.material = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 				pulse.flags = static_cast<std::uint32_t>(Vortex::Flag::VoidTouched);
 				(void)Vortex::Spawn(a_caster, nullptr, a_unit.pos, pulse);
 			}
@@ -494,12 +533,12 @@ namespace ARC::Device
 		void Steer(Unit& a_unit, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			RE::Actor*  target = Targeting::CombatTarget(a_caster);
+			RE::Actor*  target = a_unit.impact ? nullptr : Targeting::CombatTarget(a_caster);
 			if (!target) {
 				const auto nearby = Targeting::ActorsNearPoint(
 					a_caster,
 					a_unit.pos,
-					cfg.DeviceDroneSeekRange(),
+					a_unit.impact ? FromLegacyUnits(cfg.DeviceDroneSeekRange()) : cfg.DeviceDroneSeekRange(),
 					a_caster);
 				for (auto* candidate : nearby) {
 					if (candidate && candidate->IsHostileToActor(a_caster)) {
@@ -513,7 +552,11 @@ namespace ARC::Device
 			}
 
 			auto wanted = target->GetPosition() - a_unit.pos;
-			wanted.z += cfg.DeviceLaunchHeight() * 0.35f;
+			wanted.z += (a_unit.impact ? FromLegacyUnits(cfg.DeviceLaunchHeight()) : cfg.DeviceLaunchHeight()) * 0.35f;
+			if (a_unit.impact && a_unit.sinceTick == 0.f) {
+				a_unit.dir = Wave::Delivery::Direction(wanted, a_unit.dir);
+				a_unit.sinceTick = 1.f;
+			}
 			if (wanted.Unitize() <= 0.0f) {
 				return;
 			}
@@ -594,7 +637,7 @@ namespace ARC::Device
 		[[nodiscard]] bool Proximity(const Unit& a_unit, RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			const float r = a_unit.triggerR > 1.0f ? a_unit.triggerR : a_unit.radius;
+			const float r = a_unit.triggerR > (a_unit.impact ? 0.f : 1.f) ? a_unit.triggerR : a_unit.radius;
 			const auto  caught = Targeting::ActorsNearPoint(
 				a_caster,
 				a_unit.pos,
@@ -615,18 +658,32 @@ namespace ARC::Device
 
 		void TurretTick(Unit& a_unit, RE::Actor* a_caster)
 		{
-			auto* victim = PickBroodPrey(a_unit, a_caster);
+			RE::Actor* victim = nullptr;
+			if (a_unit.impact) {
+				for (auto* candidate : Targeting::HostilesNearPoint(a_caster, a_unit.pos, a_unit.radius)) {
+					auto aim = candidate->GetPosition();
+					aim.z += .6f;
+					if (WorldRay::Ready()) {
+						auto block = WorldRay::CastFor(a_caster, a_unit.pos, aim);
+						if (block.hit && block.point.GetDistance(aim) > 1.f) continue;
+					}
+					victim = candidate;
+					break;
+				}
+			} else {
+				victim = PickBroodPrey(a_unit, a_caster);
+			}
 			if (!victim) {
 				return;
 			}
-			if (a_unit.elinBody) {
+			if (a_unit.fluxBody) {
 				const auto delta = victim->GetPosition() - a_unit.pos;
 				if (delta.x != 0.f || delta.y != 0.f)
 					a_unit.facing = std::atan2(-delta.x, delta.y);
 				a_unit.focusTime = 0.4f;
 			}
-			Triggers::ReportImpact();
-			const auto mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			if (!a_unit.impact) Triggers::ReportImpact();
+			const auto mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			float dmg = a_unit.damage > 0.0f ? a_unit.damage : a_unit.energy;
 			if (HasFlag(a_unit.flags, TurretFlag::WarMachine)) {
 				dmg *= 1.12f;
@@ -743,7 +800,7 @@ namespace ARC::Device
 			}
 			Triggers::ReportImpact();
 			const auto n = FrameBudget::ScaleCount((std::max)(1u, a_unit.stack), 1);
-			const auto mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			const auto mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			float dmg = a_unit.damage > 0.0f ? a_unit.damage : a_unit.energy;
 			if (HasFlag(a_unit.flags, AllyFlag::Guardian)) {
 				dmg *= 0.78f;
@@ -846,7 +903,7 @@ namespace ARC::Device
 			}
 			Triggers::ReportImpact();
 			const auto n = FrameBudget::ScaleCount((std::max)(1u, a_unit.stack), 1);
-			const auto mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			const auto mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			float dmg = a_unit.damage > 0.0f ? a_unit.damage : a_unit.energy;
 			if (HasFlag(a_unit.flags, BroodFlag::Guard)) {
 				dmg *= 0.82f;
@@ -1007,7 +1064,7 @@ namespace ARC::Device
 			const auto& cfg = Config::Get();
 			const float dmg0 = (std::max)(a_damage, 1.0f);
 			const float radius = (std::max)(a_unit.radius, cfg.DeviceBlastFloor());
-			const auto  mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			const auto  mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			Audio::Play("mine_blast", a_unit.pos, false);
 			const auto caught = Targeting::ActorsNearPoint(
 				a_caster,
@@ -1278,10 +1335,10 @@ namespace ARC::Device
 			}
 		}
 
-		constexpr auto kElinBody = "Arc_Hazd_ElinSentryBody";
+		constexpr auto kFluxBody = "Arc_Hazd_FluxSentryBody";
 		[[nodiscard]] const char* BodyEdid(const Unit& a_unit)
 		{
-			if (a_unit.elinBody) return kElinBody;
+			if (a_unit.fluxBody) return kFluxBody;
 			if (a_unit.kind == Kind::kSphere) {
 				return "Arc_Hazd_Sphere";
 			}
@@ -1353,20 +1410,20 @@ namespace ARC::Device
 
 		// Exported with identity rest transforms, Z up and +Y forward.
 		// The central pivot is shared by the crown and lens. The base stays planted.
-		void PoseElinBody(RE::NiAVObject* obj, const RE::NiMatrix3& turn,
+		void PoseFluxBody(RE::NiAVObject* obj, const RE::NiMatrix3& turn,
 			float lift, float pulse, unsigned depth = 0)
 		{
 			if (!obj || depth > 8) return;
 			const auto* raw = obj->name.c_str();
 			const std::string_view name = raw ? raw : "";
-			if (name == "ElinTurret_1" || name == "ElinTurret_2") {
+			if (name == "FluxTurret_1" || name == "FluxTurret_2") {
 				obj->local.rotate = turn;
-				obj->local.translate = turn * RE::NiPoint3{0.f, name == "ElinTurret_2" ? -pulse : 0.f, lift};
+				obj->local.translate = turn * RE::NiPoint3{0.f, name == "FluxTurret_2" ? -pulse : 0.f, lift};
 				return;
 			}
 			if (auto* node = obj->GetAsNiNode())
 				for (auto& child : node->Children())
-					PoseElinBody(child.get(), turn, lift, pulse, depth + 1);
+					PoseFluxBody(child.get(), turn, lift, pulse, depth + 1);
 		}
 
 		void SyncMesh(Unit& a_unit)
@@ -1379,7 +1436,7 @@ namespace ARC::Device
 				return;
 			}
 			MoveMeshRef(ref, a_unit.pos, a_unit.dir);
-			if (a_unit.elinBody) {
+			if (a_unit.fluxBody) {
 				const float scan = std::sin(3.141593f * a_unit.sweepTime);
 				const float focus = std::sin(7.853982f * a_unit.focusTime);
 				RE::NiQuaternion q;
@@ -1387,7 +1444,7 @@ namespace ARC::Device
 					RE::NiPoint3{0.f, 0.f, 1.f});
 				RE::NiMatrix3 turn;
 				q.ToMatrix(turn);
-				PoseElinBody(MeshRoot3D(ref), turn,
+				PoseFluxBody(MeshRoot3D(ref), turn,
 					-.09f * (std::min)(1.f, a_unit.armLeft * 2.5f) + .006f * scan,
 					.087f * focus * focus);
 			}
@@ -1404,8 +1461,8 @@ namespace ARC::Device
 			}
 			auto* haz = SFCF::Forms::ByEditorID(edid);
 			// Only accept a variant of the same device. Payload spells can also
-			// name unrelated hazards, and Elin sentries have a dedicated body.
-			if (!a_unit.elinBody && a_unit.spell &&
+			// name unrelated hazards, and Flux sentries have a dedicated body.
+			if (!a_unit.fluxBody && a_unit.spell &&
 			    (a_unit.kind == Kind::kMine || a_unit.kind == Kind::kTurret)) {
 				const auto* prefix = a_unit.kind == Kind::kMine ?
 					"Arc_Hazd_SV_Mine_" : "Arc_Hazd_SV_Turret_";
@@ -1442,7 +1499,7 @@ namespace ARC::Device
 				return;
 			}
 			a_unit.paintAcc = 0.0f;
-			const auto mat = a_unit.charge.material ? a_unit.charge.material : 7u;
+			const auto mat = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 			if (a_unit.kind == Kind::kSphere) {
 				VisualFx::OverlayBurst(a_unit.pos, mat, 0.55f);
 				return;
@@ -1491,7 +1548,7 @@ namespace ARC::Device
 			if (!a_dart.live) {
 				return;
 			}
-			const auto mat = a_dart.material ? a_dart.material : 7u;
+			const auto mat = (a_dart.impact || a_dart.material) ? a_dart.material : 7u;
 			if (a_caster && a_victim) {
 				ApplyPayloads(a_caster, a_dart.spell, a_dart.payloads, a_victim);
 				MaterialFx::Wound(a_victim, a_dart.damage, mat);
@@ -1527,11 +1584,13 @@ namespace ARC::Device
 				return;
 			}
 			const auto& cfg = Config::Get();
-			const float hitR = (std::max)(24.0f, cfg.DeviceBoltHitR());
+			const float legacyHitR = (std::max)(24.0f, cfg.DeviceBoltHitR());
 			for (auto& dart : g_darts) {
 				if (!dart.live) {
 					continue;
 				}
+				const float hitR = dart.impact ? FromLegacyUnits(legacyHitR) : legacyHitR;
+				float travel = dart.speed * a_seconds;
 				dart.remaining -= a_seconds;
 				auto* caster = dart.caster ? RE::TESForm::LookupByID<RE::Actor>(dart.caster) : nullptr;
 				auto* victim = dart.victim ? RE::TESForm::LookupByID<RE::Actor>(dart.victim) : nullptr;
@@ -1540,7 +1599,8 @@ namespace ARC::Device
 				}
 				if (victim) {
 					auto wanted = victim->GetPosition() - dart.pos;
-					wanted.z += 24.0f;
+					wanted.z += dart.impact ? FromLegacyUnits(24.f) : 24.f;
+					if (dart.impact) travel = std::min(travel, wanted.Length());
 					if (wanted.Unitize() > 0.0f) {
 						const float step = std::clamp(12.0f * a_seconds, 0.0f, 1.0f);
 						auto blended = dart.dir + ((wanted - dart.dir) * step);
@@ -1549,7 +1609,7 @@ namespace ARC::Device
 						}
 					}
 				}
-				dart.pos = dart.pos + (dart.dir * (dart.speed * a_seconds));
+				dart.pos = dart.pos + (dart.dir * travel);
 				SyncMesh(dart);
 				if (!caster) {
 					DiscardMesh(dart);
@@ -1606,7 +1666,7 @@ namespace ARC::Device
 				return false;
 			}
 			auto toPrey = a_victim->GetPosition() - a_unit.pos;
-			toPrey.z += 24.0f;
+			toPrey.z += a_unit.impact ? FromLegacyUnits(24.f) : 24.f;
 			if (toPrey.Unitize() <= 0.0f) {
 				return false;
 			}
@@ -1622,6 +1682,7 @@ namespace ARC::Device
 				const float c = std::cos(yaw);
 				const float s = std::sin(yaw);
 				Dart dart;
+				dart.impact = a_unit.impact;
 				dart.caster = a_unit.caster;
 				dart.spell = a_unit.spell;
 				dart.payloads = a_unit.payloads;
@@ -1631,12 +1692,12 @@ namespace ARC::Device
 				if (dart.dir.Unitize() <= 0.0f) {
 					dart.dir = toPrey;
 				}
-				dart.speed = cfg.DeviceBoltSpeed();
+				dart.speed = a_unit.impact ? FromLegacyUnits(cfg.DeviceBoltSpeed()) : cfg.DeviceBoltSpeed();
 				dart.damage = each;
 				dart.remaining = cfg.DeviceBoltLife();
 				dart.splash = a_splash;
 				dart.splashR = a_splashR;
-				dart.material = a_unit.charge.material ? a_unit.charge.material : 7u;
+				dart.material = (a_unit.impact || a_unit.charge.material) ? a_unit.charge.material : 7u;
 				g_darts.push_back(std::move(dart));
 				(void)VmBridge::PlaceTrackedHazardAt(haz->GetFormID(), a_caster, a_unit.pos);
 			}
@@ -1666,13 +1727,13 @@ namespace ARC::Device
 			}
 			return;
 		}
-		auto* elin = SFCF::Forms::ByEditorID(kElinBody);
-		const bool elinRef = base && elin && base->GetFormID() == elin->GetFormID();
+		auto* flux = SFCF::Forms::ByEditorID(kFluxBody);
+		const bool fluxRef = base && flux && base->GetFormID() == flux->GetFormID();
 		for (auto it = g_live.rbegin(); it != g_live.rend(); ++it) {
 			if (!it->live || it->meshRef != 0 || !BodyEdid(*it)) {
 				continue;
 			}
-			if (it->elinBody != elinRef) continue;
+			if (it->fluxBody != fluxRef) continue;
 			if (it->requestedBody && (!base || base->GetFormID() != it->requestedBody)) continue;
 			it->meshRef = a_ref->GetFormID();
 			MoveMeshRef(a_ref, it->pos, it->dir);
@@ -2007,7 +2068,7 @@ namespace ARC::Device
 			return nullptr;
 		}
 		const auto* spellID = SpellForms::ProfileEditorID(a_spell);
-		slot->elinBody = spellID && SummonMotion::IsDeployment(spellID) && SFCF::Forms::ByEditorID(kElinBody);
+		slot->fluxBody = spellID && SummonMotion::IsDeployment(spellID) && SFCF::Forms::ByEditorID(kFluxBody);
 		slot->caster = a_caster->GetFormID();
 		slot->spell = a_spell ? a_spell->GetFormID() : 0;
 		slot->pos = a_pos;
@@ -2088,6 +2149,65 @@ namespace ARC::Device
 		const TurretParams& a_params)
 	{
 		return CreateTurret(a_caster, a_spell, a_pos, a_params, false) != nullptr;
+	}
+
+	bool ImpactAt(RE::Actor* caster, const SpellCraft::Traits& traits,
+		const RE::NiPoint3& point, const RE::NiPoint3& velocity)
+	{
+		const auto& cfg = Config::Get();
+		const auto& tune = traits.tuning;
+		if (!caster || !cfg.DeviceEnabled() || !tune.projectileImpact) return false;
+		Kind kind;
+		switch (Delivery::Resolve(tune.variant)) {
+		case Delivery::Kind::Mine: kind = Kind::kMine; break;
+		case Delivery::Kind::Drone: kind = Kind::kDrone; break;
+		case Delivery::Kind::Turret: kind = Kind::kTurret; break;
+		default: return false;
+		}
+		if ((kind == Kind::kMine && !cfg.DeviceMaxMines()) ||
+			(kind == Kind::kDrone && !cfg.DeviceMaxDrones())) return false;
+		auto* unit = Acquire(kind);
+		if (!unit) return false;
+		unit->impact = true;
+		unit->caster = caster->GetFormID();
+		unit->pos = point;
+		unit->dir = Wave::Delivery::Direction(velocity, point - caster->GetPosition());
+		unit->charge.material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u);
+		if (kind == Kind::kMine) {
+			unit->mass = 22.f;
+			unit->radius = FromLegacyUnits(cfg.DeviceMineRadius()) * tune.extent;
+			unit->triggerR = unit->radius * cfg.DeviceMineTriggerMul();
+			unit->remaining = cfg.DeviceMineDuration() * tune.secondary;
+			unit->armLeft = cfg.DeviceMineArm();
+			unit->energy = cfg.DeviceMineEnergy();
+			PlaceBody(*unit, caster);
+			Audio::Play("mine_arm", point, false);
+			unit->loopSound = Audio::Play("mine_loop", point, true);
+		} else if (kind == Kind::kDrone) {
+			unit->mass = cfg.DeviceDroneMass();
+			unit->flying = true;
+			unit->radius = FromLegacyUnits(cfg.DeviceDroneRadius());
+			unit->speed = FromLegacyUnits(cfg.DeviceDroneSpeed()) * tune.extent;
+			unit->remaining = cfg.DeviceDroneLifetime() * tune.secondary;
+			unit->energy = cfg.DeviceDroneEnergy();
+			Audio::Play("drone_launch", point, false);
+			unit->loopSound = Audio::Play("drone_loop", point, true);
+		} else {
+			unit->mass = 48.f;
+			unit->radius = FromLegacyUnits(cfg.DeviceTurretRange()) * tune.extent;
+			unit->remaining = std::max(8.f, cfg.DeviceTurretHull() * tune.secondary);
+			unit->hold = {0.f, 0.f, cfg.DeviceTurretDegen()};
+			unit->armLeft = std::max(.12f, cfg.DeviceTurretArm());
+			unit->tickIv = std::max(.12f, cfg.DeviceTurretTickInterval());
+			unit->stack = std::max(1u, cfg.DeviceTurretVolley());
+			unit->energy = cfg.DeviceTurretEnergy();
+			PlaceBody(*unit, caster);
+			Audio::Play("turret_arm", point, false);
+			unit->loopSound = Audio::Play("turret_loop", point, true);
+		}
+		unit->life0 = unit->remaining;
+		unit->damage = unit->energy;
+		return true;
 	}
 
 	bool Fire(
@@ -2299,12 +2419,12 @@ namespace ARC::Device
 						if (Vortex::Encloses(unit.pos)) {
 							degen *= 1.55f;
 						}
-						unit.remaining -= degen * step;
+						if (!unit.impact || unit.armLeft <= 0.f) unit.remaining -= degen * step;
 					} else {
 						unit.remaining -= step;
 					}
 				}
-				Construct::TickLife(unit.charge, step, (persistBrood || persistSphere) ? 1.0f : (std::max)(unit.remaining, 0.0f));
+				if (!unit.impact) Construct::TickLife(unit.charge, step, (persistBrood || persistSphere) ? 1.0f : (std::max)(unit.remaining, 0.0f));
 				if (unit.armLeft > 0.0f) {
 					unit.armLeft = (std::max)(0.0f, unit.armLeft - step);
 					if (unit.kind == Kind::kTurret && unit.armLeft <= 0.0f && unit.bounces == 0) {
@@ -2382,6 +2502,30 @@ namespace ARC::Device
 						Steer(unit, caster, step);
 						const auto from = unit.pos;
 						unit.pos = unit.pos + (unit.dir * (unit.speed * step));
+						if (unit.impact) {
+							// Clip before testing actors so a seeker cannot strike through a wall.
+							const auto block = WorldRay::Ready() ? WorldRay::CastFor(caster, from, unit.pos) : WorldRay::Hit{};
+							if (block.hit) unit.pos = block.point;
+							// Sweep the seeker's path even on a long fixed step.
+							const float distance = from.GetDistance(unit.pos);
+							const auto mid = (from + unit.pos) * .5f;
+							for (auto* actor : Targeting::HostilesNearPoint(caster, mid, distance*.5f + unit.radius + .5f)) {
+								auto offset = actor->GetPosition() - from;
+								offset.z += .45f;
+								const auto along = std::clamp(offset.Dot(unit.dir), 0.f, distance);
+								if ((offset - unit.dir * along).Length() <= unit.radius) {
+									unit.pos = from + unit.dir * along;
+									Detonate(unit, caster);
+									break;
+								}
+							}
+							if (!unit.live) continue;
+							if (block.hit) {
+								Detonate(unit, caster);
+								continue;
+							}
+							PaintBody(unit, step, .10f);
+						}
 						tickMax = (std::max)(tickMax, from.GetDistance(unit.pos));
 						const auto nearby = Targeting::ActorsNearPoint(
 							caster,
@@ -2418,7 +2562,7 @@ namespace ARC::Device
 						}
 					}
 				} else if (unit.kind == Kind::kMine) {
-					StepMinePhysics(unit, caster, step);
+					if (!unit.impact) StepMinePhysics(unit, caster, step);
 					if (unit.armLeft <= 0.0f) {
 						bool boom = false;
 						if (unit.stickHost && !HasFlag(unit.flags, MineFlag::ImpactOnly)) {
@@ -2486,11 +2630,11 @@ namespace ARC::Device
 						unit.velocity = now;
 					}
 				} else if (unit.kind == Kind::kTurret) {
-					if (unit.elinBody) {
+					if (unit.fluxBody) {
 						unit.sweepTime = std::fmod(unit.sweepTime + step, 2.f);
 						unit.focusTime = (std::max)(0.f, unit.focusTime - step);
 					}
-					if (Vortex::Encloses(unit.pos)) {
+					if (!unit.impact && Vortex::Encloses(unit.pos)) {
 						unit.pos.z += 18.0f * step;
 					}
 					if ((HasFlag(unit.flags, TurretFlag::Intercept) ||

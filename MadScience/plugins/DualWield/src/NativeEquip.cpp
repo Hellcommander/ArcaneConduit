@@ -324,6 +324,8 @@ namespace DW
 				});
 				out += std::format("equipped: {} | {} | {} | {}", equipped.empty() ? "none" : equipped, HandTable(player),
 					NodeReport(player, false), NodeReport(player, true));
+                if(out.find("CS770_Body")!=std::string::npos)
+                    out+=std::format(" | shieldPoseViews={}",Akimbo::PlateViews());
 			}
 			REX::INFO("[DualWield] probe: {}", out);
 			return RE::BSFixedString{ out.c_str() };

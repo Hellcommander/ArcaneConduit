@@ -2,8 +2,14 @@
 // loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
 #include "../src/SpellCraft.h"
 #include "../src/FieldContact.h"
+#include "../src/Disaster.h"
 #include "../src/HydroDelivery.h"
 #include "../src/PortalDelivery.h"
+#include "../src/TelekinesisDelivery.h"
+#include "../src/HorrorDelivery.h"
+#include "../src/WaveDelivery.h"
+#include "../src/DeviceDelivery.h"
+#include "../src/ImpactUnits.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -56,6 +62,68 @@ const FormSpec* Form(std::string_view id)
 
 int main(int argc, char** argv)
 {
+    namespace TK = ARC::Telekinesis::Delivery;
+    struct Point { float x,y,z; };
+    namespace Units = ARC::ImpactUnits;
+    assert(std::size(Units::profiles)==16);
+    for (const auto& profile : Units::profiles) {
+        assert(Units::Find(profile.key)==&profile);
+        const auto tuned = Units::Tune({2.f,18.f,6.f,.35f,.45f,6},profile.instant,1.5f,.5f);
+        assert(tuned.radius==3.f && tuned.limit==6);
+        if (profile.instant) assert(tuned.damage==9.f && tuned.duration==0.f);
+        else assert(tuned.damage==18.f && tuned.duration==3.f);
+    }
+    assert(Units::Find("Glyph") && !Units::Find("Glyph")->instant);
+    assert(Units::Find("CryoCrust")->instant && !Units::Find("RiftPair"));
+    assert(Units::Tune({1,1,1,2,.5f,1},false,1,.5f).armTime==0.f);
+    namespace Device = ARC::Device::Delivery;
+    assert(Device::InFlight(Device::Resolve("StarSpike")) && Device::InFlight(Device::Resolve("Cograil")));
+    assert(!Device::InFlight(Device::Resolve("Mine")) && Device::Resolve("Tripcharge")==Device::Kind::None);
+    assert(Device::Exposure(10.f,5.f,0.f,2.f)==.4f);
+    assert(Device::Exposure(5.f,5.f,0.f,2.f)==.4f);
+    assert(Device::Exposure(10.f,5.f,5.f,2.f)==0.f);
+    assert(Device::Exposure(10.f,-4.f,0.f,2.f)==0.f);
+    assert(Device::Exposure(0.f,0.f,0.f,2.f)==0.f);
+    assert(Device::Falloff(1.f,2.f)==.5f && Device::Falloff(3.f,2.f)==0.f);
+    namespace Wave = ARC::Wave::Delivery;
+    assert(Wave::Resolve("Beam")==Wave::Kind::Beam && Wave::Resolve("Pressurejet")==Wave::Kind::None);
+    assert(Wave::Resolve("Pulse")==Wave::Kind::Pulse && Wave::Resolve("Push")==Wave::Kind::Push);
+    assert(Wave::Reach(Wave::Kind::Pull,30,12)==12 && Wave::Reach(Wave::Kind::Pull,12,30)==12);
+    assert(Wave::Reach(Wave::Kind::Push,30,12)==30);
+    assert(Wave::Direction(Point{0,0,-4},Point{1,0,0}).z==-1.f);
+    assert(Wave::Direction(Point{},Point{0,2,0}).y==1.f);
+    assert(Wave::Direction(Point{},Point{}).z==1.f);
+    assert(Wave::Sweep(0.f,2.f,10.f,.25f,12.f)==4.5f);
+    assert(Wave::Sweep(4.5f,2.f,10.f,.25f,12.f)==7.f);
+    assert(Wave::Sweep(7.f,2.f,10.f,1.f,12.f)==12.f);
+    namespace Abyss = ARC::Horror::Delivery;
+    const Point origin{1,2,3}, collision{4,6,9};
+    auto vine = Abyss::TrailStart(collision,Point{0,3,9},origin,5.f);
+    assert(vine.x==4 && vine.y==1 && vine.z==9);
+    vine = Abyss::TrailStart(collision,Point{},origin,5.f);
+    assert(vine.x==1 && vine.y==2 && vine.z==9);
+    vine = Abyss::TrailStart(collision,Point{0,0,-1},collision,5.f);
+    assert(vine.x==4 && vine.y==1 && vine.z==9);
+    assert(Abyss::PhaseRate(8.f,4.3f)==1.f);
+    assert(3.7f*Abyss::PhaseRate(4.f,4.3f)>4.3f);
+    assert(Abyss::Advance(1.f,20.f,.25f)==1.f && Abyss::Advance(10.f,20.f,.25f)==5.f);
+    assert(Abyss::Resolve("Rift")==Abyss::Kind::kRift && Abyss::Resolve("RiftPair")==Abyss::Kind::kNone);
+    assert(Abyss::Resolve("EldritchSeed")==Abyss::Kind::kNone && Abyss::Resolve("Seed")==Abyss::Kind::kSeed);
+    const auto incoming = TK::Direction(Point{3,4,0}, Point{0,0,-1});
+    assert(std::abs(incoming.x-.6f)<.001f && std::abs(incoming.y-.8f)<.001f);
+    assert(TK::Direction(Point{}, Point{0,0,-3}).z == -1.f);
+    assert(TK::Direction(Point{}, Point{}).y == 1.f);
+    assert(TK::Resolve("Masslift")==TK::Kind::kNone);
+    assert(TK::Resolve("Throw")==TK::Kind::kThrow);
+    const auto hold = [](TK::Kind kind, unsigned slot){
+        return TK::Hold(kind, Point{12,23,34}, Point{0,1,0}, Point{3,4,5}, 2.f,4.f,0.f,slot,2);
+    };
+    assert(hold(TK::Kind::kLift,0).z==36.f && hold(TK::Kind::kThrow,0).x==12.f);
+    assert(hold(TK::Kind::kRestrain,0).z==5.f && hold(TK::Kind::kSlam,0).z==4.f);
+    assert(hold(TK::Kind::kCrush,0).z==34.f);
+    assert(hold(TK::Kind::kPlate,0).x==13.f && hold(TK::Kind::kPlate,1).x==11.f);
+    assert(hold(TK::Kind::kGyre,0).x==16.f && hold(TK::Kind::kGyre,1).x==8.f);
+    assert(hold(TK::Kind::kScatter,0).x==13.f && hold(TK::Kind::kScatter,1).x==11.f);
     using namespace ARC;
     using json = nlohmann::json;
     {
@@ -83,11 +151,11 @@ int main(int argc, char** argv)
         forms.clear();
         const auto db = json::parse(std::ifstream(argv[1]));
         const auto root = std::filesystem::path(argv[1]).parent_path().parent_path();
-        const auto elin = json::parse(std::ifstream(root.parent_path() / "MadScience/ElinProfiles.json"));
+        const auto flux = json::parse(std::ifstream(root.parent_path() / "MadScience/ImportedSpellProfiles.json"));
         const auto rules = json::parse(std::ifstream(root / "behaviours.json"), nullptr, true, true);
-        const auto modes = rules.value("elinModes", json::object());
-        for (const auto& [id, row] : elin.items())
-            SpellCraft::SetElinMode(id, modes.value(id, row.value("mode", std::string("bolt"))));
+        const auto modes = rules.value("fluxModes", json::object());
+        for (const auto& [id, row] : flux.items())
+            SpellCraft::SetFluxMode(id, modes.value(id, row.value("mode", std::string("bolt"))));
         for (const auto& row : db.at("forms")) {
             FormDef form;
             form.displayName = row.at("name").get<std::string>();
@@ -146,6 +214,12 @@ int main(int argc, char** argv)
             const auto decoded = SpellCraft::Decode(entry.at(0).get<std::string>(), 0);
             assert(decoded && decoded->spec.spellEditorID.empty());
             auto input = json::parse(entry.at(0).get<std::string>());
+            const auto field = input[2].value("field", "");
+            if (field == "Hailstorm" || Disaster::Find(field)) {
+                assert(decoded->traits.tuning.variant == field);
+                assert(decoded->spec.effects.size() == input[2]["effects"].size());
+                assert(decoded->follow.empty());
+            }
             if (input[2].contains("when") && !input[2]["when"].is_null()) {
                 const auto& when = input[2]["when"];
                 const auto& trigger = decoded->trigger;
@@ -168,9 +242,10 @@ int main(int argc, char** argv)
                 const auto target = input[2]["target"].get<std::string>();
                 const auto mode = target=="TemporalFracture" ? 'P' : target=="RiftCollapse" ? 'Z' : 'v';
                 assert(child->traits.tuning.mode == mode && child->spec.behaviorRune.empty());
-                const std::map<std::string,std::string> variants{
-                    {"SteelRain","Storm"},{"RiftSeed","Field"},{"EventHorizon","Well"},
+                std::map<std::string,std::string> variants{
+                    {"SteelRain","Storm"},{"Hailstorm","Storm"},{"RiftSeed","Field"},{"EventHorizon","Well"},
                     {"SpatialCompression","Well"},{"RiftCollapse","Well"},{"TemporalFracture","Portal"}};
+                for (const auto& p:Disaster::patterns) variants.emplace(p.key,"Storm");
                 assert(child->traits.tuning.variant == (variants.contains(target) ? target : ""));
                 assert(json(child->spec.keywords) == json::array({"Arc_Rune",
                     "Arc_Behavior_" + (variants.contains(target) ? variants.at(target) : target)}));
@@ -298,7 +373,7 @@ int main(int argc, char** argv)
                 bad[2]["shapeFlags"] = {"Forking","EnergyLeach"};
                 assert(!SpellCraft::Decode(bad.dump(),0));
                 bad[2].erase("shapeFlags");
-                bad[2]["pattern"] = {"unknown", {"Elin"}};
+                bad[2]["pattern"] = {"unknown", {"Flux"}};
                 assert(!SpellCraft::Decode(bad.dump(), 0));
                 bad[2].erase("pattern");
                 bad[2]["mod"][0] = 2;
@@ -350,6 +425,38 @@ int main(int argc, char** argv)
             if (decoded->spec.delivery == "aimed") {
                 const auto r = json::parse(entry.at(0).get<std::string>())[2]["record"];
                 const auto projectile = json::parse(decoded->spec.projectile);
+                assert(restored && restored->traits.motion==decoded->traits.motion &&
+                    restored->traits.summon==decoded->traits.summon);
+                if (input[2].contains("impactShape")) {
+                    const auto& impact = input[2]["impactShape"];
+                    const auto& t = restored->traits.tuning;
+                    assert(t.projectileImpact && t.variant == impact[0].get<std::string>());
+                    assert(std::abs(t.extent * 100 - impact[1].get<int>()) < .001f);
+                    assert(std::abs(t.secondary * 100 - impact[2].get<int>()) < .001f);
+                    assert(restored->traits.impactMaterial == input[2]["material"]);
+                    assert(Device::Resolve(t.variant)!=Device::Kind::None ?
+                        t.mode == (t.variant=="Turret" ? 'D' : t.variant=="Drone" ? 'd' : t.variant=="Mine" ? 'm' : 'Z') :
+                        Wave::Resolve(t.variant)!=Wave::Kind::None ? t.mode == (t.variant == "Pulse" ? 'p' : 'b') :
+                        Units::Find(t.variant) ? t.mode == (t.variant == "Lane" ? 'A' : 'Z') :
+                        (t.variant == "RiftPair" || t.variant == "DimRift") ? t.mode == 'Z' :
+                        t.mode == 'U' ? Abyss::Resolve(t.variant)!=Abyss::Kind::kNone :
+                        t.mode == 'Q' ? TK::Resolve(t.variant)!=TK::Kind::kNone :
+                        t.mode == 'P' ? ARC::Portal::Delivery::Resolve(t.variant,"").has_value() :
+                        t.mode == 'Y' && ARC::Hydro::Delivery::Resolve(t.variant,"","",false));
+                }
+                if (input[2].contains("motion")) {
+                    const auto& m=decoded->traits.motion;
+                    assert(input[2]["motion"]==json::array({m.homing,m.pierces,m.orbit,m.bounces}));
+                    assert(projectile.value("orbit",0)==m.orbit);
+                    if (m.pierces) {
+                        const auto hit=SpellCraft::Decode(decoded->traits.piercePayload,0);
+                        assert(hit && hit->spec.delivery=="actor" && hit->spec.projectile.empty() &&
+                            hit->spec.explosion.empty() && hit->follow.empty() && hit->traits.summon.empty() &&
+                            !hit->traits.tuning.projectileImpact && !hit->traits.motion.Active() && hit->spec.effects.size()==decoded->spec.effects.size());
+                    }
+                }
+                if (input[2].contains("summon"))
+                    assert(SpellDB::FormRune(decoded->traits.summon)==input[2]["summon"]);
                 assert(projectile["base"] == r[0] && projectile["speed"] == r[1] &&
                     projectile["reach"] == r[2] && projectile["gravity"] == r[3]);
                 assert(decoded->traits.recordRadius == r[8] && decoded->traits.recordDamage == r[9]);
@@ -380,7 +487,7 @@ int main(int argc, char** argv)
         return 0;
     }
     const auto raw = R"(["Healing weave",[],{"school":"Vitalics","material":"gel","delivery":"self","effects":[["MGEF_Mend",10,2]],"mod":[1,0,0,100,100],"when":null,"payload":null,"target":"actor"}])";
-    // Neither fixture form carries Elin, and no profile modes are registered.
+    // Neither fixture form carries Flux, and no profile modes are registered.
     auto standalone = json::parse(raw);
     standalone[2]["delivery"] = "touch";
     standalone[2]["shape"] = "E";
@@ -388,7 +495,7 @@ int main(int argc, char** argv)
     const auto beam = SpellCraft::Decode(standalone.dump(), 9999);
     assert(beam && beam->spec.behaviorRune.empty() && beam->spec.spellEditorID.empty());
     assert(beam->traits.tuning.mode == 'E' && beam->traits.shapeMaterial == "gel");
-    assert(beam->spec.keywords.back() == "Arc_Behavior_Elin");
+    assert(beam->spec.keywords.back() == "Arc_Behavior_Flux");
     standalone[2]["shape"] = "Prism";
     standalone[2]["tune"] = {"Z",125,95};
     const auto prism = SpellCraft::Decode(standalone.dump(), 9999);
@@ -454,6 +561,36 @@ int main(int argc, char** argv)
     assert(json::parse(aimed->spec.projectile)["speed"]==30);
     assert(SpellCraft::Decode(aimed->encoded,1)->encoded==aimed->encoded);
     assert(std::abs(aimed->cost - 41.6f)<.001f);
+    auto gate=native;
+    gate[2]["impactShape"]={"RiftPair",150,125};
+    auto pair=SpellCraft::Decode(gate.dump(),0);
+    assert(pair && pair->traits.tuning.projectileImpact && pair->traits.tuning.variant=="RiftPair");
+    assert(pair->spec.keywords==aimed->spec.keywords && pair->follow.empty());
+    assert(std::abs(pair->cost-aimed->cost-135.f)<.001f);
+    for (const auto& invalid : json::parse(R"([["SlowTime",100,100],["Fire",100,100],["Deluge",49,100],
+        ["FlashFreeze",100,151],["WaterBolt",99.5,100],["RiftPair"],null])")) {
+        gate[2]["impactShape"]=invalid;
+        assert(!SpellCraft::Decode(gate.dump(),0));
+    }
+    auto touch=json::parse(raw);
+    touch[2]["impactShape"]={"WaterJet",100,100};
+    assert(!SpellCraft::Decode(touch.dump(),0));
+    auto moving=native;
+    moving[2]["motion"]={100,3,20,5};
+    assert(SpellCraft::Decode(moving.dump(),0));
+    for(int i=0;i<4;++i) {
+        auto bad=moving;
+        bad[2]["motion"][i]=moving[2]["motion"][i].get<int>()+1;
+        assert(!SpellCraft::Decode(bad.dump(),0));
+        bad[2]["motion"][i]=-1;
+        assert(!SpellCraft::Decode(bad.dump(),0));
+    }
+    moving[2]["summon"]="Arc_Fire";
+    assert(!SpellCraft::Decode(moving.dump(),0));
+    moving[2].erase("summon");
+    moving[2].erase("record");
+    moving[2]["delivery"]="touch";
+    assert(!SpellCraft::Decode(moving.dump(),0));
     for (int i=0; i<10; ++i) {
         auto broken=native;
         broken[2]["record"][i]=999;

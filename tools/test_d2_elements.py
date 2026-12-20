@@ -19,8 +19,14 @@ def check(folder):
         assert recipes["d2:" + uid] == cell["recipe"]
         assert doc == json.loads((spell_db.PLUGIN_DIR / "Templates" / (uid + ".json")).read_bytes())
     parts = json.loads((AC / "spells/d2_elements.json").read_bytes())
-    rod = recipes["d2:arendeth_lightning_rod"][2]
-    assert rod["target"] == "Storm" and rod["when"][0] == 1 and rod["payload"] == rod["effects"][0]
+    for uid, field in [('crystal_shards','CrystalShards'),('jagged_earth','JaggedEarth'),
+                       ('diamond_dust','DiamondDust'),('lightning_rod','LightningRod'),
+                       ('sheet_lightning','SheetLightning')]:
+        opts = recipes['d2:arendeth_'+uid][2]
+        assert opts['field']==field and opts['tune']==['v',100,100]
+    ice = recipes['d2:arendeth_black_ice'][2]
+    assert ice['target']=='BlackIce' and ice['payload']==ice['effects'][0]
+    assert ice['when'][0]==1 and ice['record'][5]==0 and ice['fieldTune']==['v',100,100]
     remix = deepcopy(parts)
     remix["presets"]["arendeth_gale_burst"].update(payload="chill", school="Cryonics")
     recipe = elements(remix)["arendeth_gale_burst"]["banks"][0]["cells"][0]["recipe"]

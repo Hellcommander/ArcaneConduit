@@ -10,9 +10,11 @@ namespace ARC::SteelRain {
         float elapsed{};
         int landed{};
         int count{8};
-        explicit Sequence(float scale = 1.f) {
+        explicit Sequence(float scale = 1.f, bool hail = false) {
+            // Hailstorm level one lasts (75 + 2) frames at 25 Hz.
+            if (hail) duration = 77.f / 25.f;
             duration *= std::clamp(scale, .5f, 1.5f);
-            count = static_cast<int>(std::round(duration / .32f));
+            count = static_cast<int>(std::round(duration / (hail ? .308f : .32f)));
         }
         float Progress() const {
             return std::clamp(elapsed * count / duration - landed, 0.f, 1.f);

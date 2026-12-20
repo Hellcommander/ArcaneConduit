@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_hailstorm",
   "name": "Hailstorm",
-  "description": "Call down a storm that damages and slows enemies.",
+  "description": "Mark the ground with an ice shard. Ten hailstones fall over 3.08 seconds, chilling enemies caught near each impact.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -28,8 +28,29 @@
             {
               "school": "Cryonics",
               "material": "slush",
-              "delivery": "touch",
+              "delivery": "aimed",
               "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  6,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
                 [
                   "Arc_MGEF_Contact",
                   12,
@@ -41,21 +62,23 @@
                   2
                 ]
               ],
-              "mod": [
-                1,
-                0,
-                0,
-                100,
-                100
-              ],
-              "when": null,
-              "payload": null,
-              "target": "actor",
-              "field": "Storm",
-              "tune": [
+              "target": "Hailstorm",
+              "fieldTune": [
                 "v",
                 100,
                 100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_drd_hail_a",
+                42,
+                45,
+                10,
+                "Arc_Expl_Imported_d2_fx_drd_hail_b",
+                0,
+                0,
+                "",
+                1,
+                0
               ]
             }
           ]

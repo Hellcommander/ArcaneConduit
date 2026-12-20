@@ -1,5 +1,5 @@
 """Audit the installed Conduit catalog. Use --write to refresh source bindings and the CSV.
-The checks compare SPEL/KWDA, the installed INI and Elin profiles, and C++ dispatch.
+The checks compare SPEL/KWDA, the installed INI and Flux profiles, and C++ dispatch.
 They cannot substitute for an in-game FX or target test.
 """
 from pathlib import Path
@@ -10,7 +10,8 @@ sys.path[:0]=[str(base),str(base/'ArcaneConduit/tools')]
 import sfplugin as sf
 d=json.loads((base/'ArcaneConduit/spells/catalog.json').read_text(encoding='utf8'))
 s=d['spells']
-e=json.loads((base/'Data/SFSE/Plugins/MadScience/ElinProfiles.json').read_text(encoding='utf8'))
+profile=base/'Data/SFSE/Plugins/MadScience/ImportedSpellProfiles.json'
+e=json.loads(profile.read_text(encoding='utf8'))
 
 import struct
 records=list(sf.iter_records(base/'Data/ArcaneConduit.esm',{b'SPEL',b'KYWD'}))
@@ -41,14 +42,14 @@ matches={k:[n for n in dispatch if tags(n)&set(kw[k]) or (n in ['ConductorStream
 
 assert rows.keys()==cat.keys() and rows.keys() <= kw.keys()
 assert set(dispatch)==gated,(set(dispatch)-gated,gated-set(dispatch))
-assert {k for k,v in cat.items() if 'elin' in v['behaviors']}==set(e)
+assert {k for k,v in cat.items() if 'flux' in v['behaviors']}==set(e)
 for k,v in cat.items():
     expected={d['behaviors'][n]['keyword'] for n in v['behaviors']}
     assert expected==set(kw[k])-{'Arc_Rune'},(k,expected,kw[k])
 
 rules=here.parent/'behaviours.json'
 config=json.loads(rules.read_text(encoding='utf8'))
-# Keep overrides separate from generated Elin data so a profile rebuild is safe.
+# Keep overrides separate from generated Flux data so a profile rebuild is safe.
 modes={}
 for mode,names in {
     'summon': 'RaiseSkeleton AnimateDead SpiritCall SkeletonWarrior BloodThrall DeployTurret ScannerDrone HolographicDecoy SummonFireWisp SummonStormWisp SummonLightningChargedDragonfly SummonShadowWisp SummonPrismaticWisp SummonWolf SummonBear SummonBloodServant RaiseGhoul SummonSkeleton SummonElemental SpiritGuide WispScout EliteWispScout',
@@ -57,13 +58,13 @@ for mode,names in {
     'cloak': 'BloodRage Overclock StormWolf GhostForm GoldSkin DragonForm MinorWildshape MajorWildshape UndeadFortitude',
 }.items():
     for name in names.split():
-        k='Arc_Spell_Elin'+name
+        k='Arc_Spell_Flux'+name
         assert k in e and k not in modes,k
         if e[k]['mode']!=mode:modes[k]=mode
-config['elinModes']=dict(sorted(modes.items()))
+config['fluxModes']=dict(sorted(modes.items()))
 modes={k:modes.get(k,v['mode']) for k,v in e.items()}
 def resolve(k,owner,b):
-    if owner=='Elin':
+    if owner=='Flux':
         mode=modes[k]
         if mode in ('ward','cloak','repair'):return 'self'
         if mode in ('field','summon','bloom'):return 'place'
@@ -87,7 +88,7 @@ table=co.defaultdict(list)
 summary=co.Counter()
 out=io.StringIO(newline='')
 writer=csv.writer(out,lineterminator='\n')
-writer.writerow(['Spell','EditorID','School','Slot','Primary handler','Elin mode','Input','Role','Keywords','Other matching handlers'])
+writer.writerow(['Spell','EditorID','School','Slot','Primary handler','Flux mode','Input','Role','Keywords','Other matching handlers'])
 for k in sorted(rows):
     v=cat[k]
     b=v['behaviors']
@@ -104,7 +105,7 @@ for k in sorted(rows):
     summary[actual]+=1
     writer.writerow([rows[k],k,v['school'],v.get('slot',v.get('magitech_kind','')),owner,modes.get(k,''),actual,role,' '.join(b),' '.join(options[1:])])
 config['catalog']=dict(sorted(table.items()))
-config['_about']='Input by primary delivery. Self and held deliveries retain control. Spell overrides precede catalog defaults. School entries tune charge timing. Run tests/SpellCoverage.py --write after changing the catalog or dispatch. Elin mode overrides leave the original generated profiles intact.'
+config['_about']='Input by primary delivery. Self and held deliveries retain control. Spell overrides precede catalog defaults. School entries tune charge timing. Run tests/SpellCoverage.py --write after changing the catalog or dispatch. Flux mode overrides leave the original generated profiles intact.'
 report=here/'SpellCoverage.csv'
 if '--write' in sys.argv:
     rules.write_text(json.dumps(config,indent=2)+'\n',encoding='utf8')
@@ -114,17 +115,17 @@ else:
     assert report.read_text(encoding='utf-8-sig')==out.getvalue(),'Regenerate report'
     if '--installed' in sys.argv:
         assert json.loads((base/'Data/SFSE/Plugins/ArcaneConduit/behaviours.json').read_text(encoding='utf8'))==config
-print(len(rows),'spells,',len(e),'Elin profiles,',len(gated),'dispatch predicates,',summary)
-print('Overrides',co.Counter(config['elinModes'].values()))
+print(len(rows),'spells,',len(e),'Flux profiles,',len(gated),'dispatch predicates,',summary)
+print('Overrides',co.Counter(config['fluxModes'].values()))
 
 
 # Deploy Turret keeps its two-pull summon binding but uses a device slot.
-deploy='Arc_Spell_ElinDeployTurret'
+deploy='Arc_Spell_FluxDeployTurret'
 turrets={k for k in rows if 'Arc_Behavior_Turret' in kw[k]} | {deploy}
 spirits={k for k,v in modes.items() if v=='summon'}-turrets
 audit={r['EditorID']:r for r in csv.DictReader(io.StringIO(out.getvalue()))}
 assert modes[deploy]=='summon' and all(audit[k]['Input']=='place' for k in turrets|spirits)
 assert all(audit[k]['Primary handler']=='Device' for k in turrets-{deploy})
-assert all(audit[k]['Primary handler']=='Elin' for k in spirits|{deploy})
-assert {'Arc_Spell_ElinSummonWolf','Arc_Spell_ElinSummonBear'} <= spirits
-print(len(spirits),'Elin spirit placements,',len(turrets),'turret placements')
+assert all(audit[k]['Primary handler']=='Flux' for k in spirits|{deploy})
+assert {'Arc_Spell_FluxSummonWolf','Arc_Spell_FluxSummonBear'} <= spirits
+print(len(spirits),'Flux spirit placements,',len(turrets),'turret placements')

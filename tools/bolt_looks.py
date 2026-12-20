@@ -148,8 +148,8 @@ STAGED = {
     "TemporalEcho": "temporal_echo", "Stutterstep": "temporal_echo",
 }
 # The two later summons use the same VFX donors as their authored hazard rows.
-VISUAL_DONORS = {"ElinSummonGraniteGolem": "ElinSummonStoneWarrior",
-                  "ElinSummonLightningChargedDragonfly": "ElinSummonStormWisp"}
+VISUAL_DONORS = {"FluxSummonGraniteGolem": "FluxSummonStoneWarrior",
+                  "FluxSummonLightningChargedDragonfly": "FluxSummonStormWisp"}
 
 
 D2_ROUTES = json.loads((ROOT / "ArcaneConduit/assets/ArendethD2Native/routes.json").read_bytes())

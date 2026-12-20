@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_tremor",
   "name": "Tremor",
-  "description": "Create a field of erupting stone.",
+  "description": "Drive a line of stone spikes forward, leaving jagged ground that hits repeatedly.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -46,9 +46,9 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "shape": "F",
+              "field": "Tremor",
               "tune": [
-                "F",
+                "v",
                 100,
                 100
               ]

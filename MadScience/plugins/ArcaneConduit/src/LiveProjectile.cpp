@@ -12,6 +12,18 @@
 #include "Muzzle.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
+#include "ImportedSpellRuntime.h"
+#include "DimRift.h"
+#include "Hydro.h"
+#include "Portal.h"
+#include "Telekinesis.h"
+#include "Horror.h"
+#include "Wave.h"
+#include "Device.h"
+#include "DeviceDelivery.h"
+#include "MaterialFx.h"
+#include "Audio.h"
+#include "ImpactUnitRuntime.h"
 #include "WorldRay.h"
 #include "SpellArt.h"
 #include "Triggers.h"
@@ -1882,6 +1894,185 @@ namespace ARC::LiveProjectile
 			}
 		}
 
+		struct FlightEffect
+		{
+			RE::NiPoint3 previous{};
+			float radius{}, dps{}, remaining{}, visualDelay{};
+			std::uint32_t material{};
+			Device::Delivery::Kind kind{Device::Delivery::Kind::None};
+		};
+
+		// Integrate the original flying unit's damage rate along the engine
+		// missile path. No extra flying body or delayed touch cast.
+		void SweepFlight(FlightEffect& effect, RE::Projectile* proj, const RE::NiPoint3& end, float dt)
+		{
+			if (effect.remaining <= 0.f) return;
+			const auto from = effect.previous;
+			auto dir = end - from;
+			const float length = dir.Unitize();
+			if (!std::isfinite(length)) return;
+			effect.previous = end;
+			if (dt <= 0.f) dt = length / std::max(.01f, VecLen(proj->velocity));
+			dt = std::min({dt, effect.remaining, .1f});
+			effect.remaining -= dt;
+			if (!(length > .001f) || length > 200.f || !(dt > 0.f)) return;
+			auto* ref = ResolveRefrHandle(proj->shooterHandle);
+			auto* caster = ref ? ref->As<RE::Actor>() : nullptr;
+			if (!caster) return;
+			const auto center = (from + end) * .5f;
+			const float search = length * .5f + effect.radius + 1.f;
+			effect.visualDelay -= dt;
+			for (auto* actor : Targeting::HostilesNearPoint(caster, center, search)) {
+				auto rel = actor->GetPosition() - from;
+				rel.z += .85f;
+				const float along = rel.Dot(dir);
+				const float fraction = Device::Delivery::Exposure(length, along, (rel - dir * along).SqrLength(), effect.radius);
+				const float damage = effect.dps * dt * fraction;
+				if (!(damage > 0.f)) continue;
+				Kinetics::ApplyDamage(actor, damage);
+				Kinetics::Track(actor, caster);
+				(void)Havok::Impulse(actor, dir * (damage * .35f));
+				if (effect.visualDelay <= 0.f) {
+					MaterialFx::EmitDebris(actor->GetPosition(), effect.material, .18f);
+					Audio::Play(effect.kind == Device::Delivery::Kind::Cograil ? "cograil_hit" : "starspike_hit", actor->GetPosition(), false);
+					effect.visualDelay = .15f;
+				}
+			}
+		}
+
+		struct GuidedRecord
+		{
+			RE::Projectile* instance{}; // identity only, resolve by ID on every tick
+			RecordMotion::Settings settings;
+			RecordMotion::Contacts contacts;
+			FlightEffect effect;
+			Seeking::Guidance guidance;
+			RE::NiPoint3 launch{};
+			float orbitLeft{}, life{15.f};
+		};
+		std::unordered_map<RE::TESFormID,GuidedRecord> g_guidedRecords;
+
+		void TrackRecord(RE::Projectile* proj)
+		{
+			if (!proj || !proj->spell || !proj->GetFormID() || proj->GetFormType()!=RE::FormType::kPMIS) return;
+			auto* spell = proj->spell->As<RE::SpellItem>();
+			if (!spell || SpellForms::ProjectileRecipe(spell,proj->GetBaseObject().get()).empty()) return;
+			const auto traits = SpellForms::TraitsFor(spell);
+			const auto& motion = traits.motion;
+			const auto kind = Device::Delivery::Resolve(traits.tuning.variant);
+			const auto& cfg = Config::Get();
+			const bool rail = kind == Device::Delivery::Kind::Cograil;
+			bool trail = traits.tuning.projectileImpact && Device::Delivery::InFlight(kind) &&
+				(rail ? cfg.CograilEnabled() : cfg.StarSpikeEnabled());
+			if (trail) {
+				const auto cap = rail ? cfg.CograilMaxLive() : cfg.StarSpikeMaxLive();
+				const auto count = std::count_if(g_guidedRecords.begin(), g_guidedRecords.end(), [kind](const auto& item) {
+					return item.second.effect.kind == kind && item.second.effect.remaining > 0.f;
+				});
+				trail = static_cast<std::size_t>(count) < cap;
+			}
+			if (!motion.Active() && !trail) return;
+			auto& state = g_guidedRecords[proj->GetFormID()];
+			state.instance = proj;
+			state.settings = motion;
+			if (trail) {
+				auto& effect = state.effect;
+				effect.previous = proj->GetPosition();
+				effect.kind = kind;
+				effect.radius = (rail ? cfg.CograilRadius() : cfg.StarSpikeRadius()) * traits.tuning.extent;
+				effect.dps = 2.f * (rail ? cfg.CograilDamage() : cfg.StarSpikeDamage());
+				effect.remaining = (rail ? cfg.CograilDuration() : cfg.StarSpikeDuration()) * traits.tuning.secondary;
+				effect.material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u);
+				state.life = std::max(state.life, effect.remaining);
+			}
+			state.orbitLeft = motion.orbit*.1f;
+			state.guidance.turnMul = motion.homing*.01f;
+		}
+
+		void TickRecords(float dt)
+		{
+			for (auto it=g_guidedRecords.begin(); it!=g_guidedRecords.end();) {
+				auto* proj=RE::TESForm::LookupByID<RE::Projectile>(it->first);
+				auto& s=it->second;
+				if (!proj || proj!=s.instance || (s.life-=dt)<=0.f) {
+					it=g_guidedRecords.erase(it);
+					continue;
+				}
+				++it;
+				if (s.effect.remaining > 0.f) SweepFlight(s.effect, proj, proj->GetPosition(), dt);
+				if (!s.settings.homing && s.orbitLeft<=0.f) continue;
+				auto* ref=ResolveRefrHandle(proj->shooterHandle);
+				auto* caster=ref ? ref->As<RE::Actor>() : nullptr;
+				if (!caster) continue;
+				auto velocity=proj->velocity;
+				auto dir=velocity;
+				const float speed=dir.Unitize();
+				if (!(speed>.01f) || !std::isfinite(speed)) continue;
+				if (s.orbitLeft>0.f) {
+					if (VecLen(s.launch)<.01f) s.launch=velocity;
+					s.orbitLeft-=dt;
+					const auto center=caster->GetPosition()+RE::NiPoint3{0.f,0.f,1.25f};
+					velocity=s.orbitLeft<=0.f ? s.launch :
+						RecordMotion::OrbitVelocity(proj->GetPosition()-center,VecLen(s.launch));
+					dir=velocity;
+					dir.Unitize();
+				} else {
+					if (!Seeking::Tick(caster,proj->GetPosition(),dir,speed,(std::min)(dt,.1f),s.guidance,nullptr)) continue;
+					velocity=dir*speed;
+				}
+				proj->velocity=velocity;
+				proj->movementDirection=dir;
+				(void)Havok::Drive(proj,velocity);
+			}
+		}
+
+		// Keep the same missile alive across intermediate contacts. Only the
+		// terminal collision reaches the engine's destruction/explosion path.
+		bool ContinueRecord(RE::Projectile* proj)
+		{
+			if (!proj || !proj->spell) return false;
+			const auto it=g_guidedRecords.find(proj->GetFormID());
+			if (it==g_guidedRecords.end() || it->second.instance!=proj) return false;
+			auto& s=it->second;
+			auto* ref=ResolveRefrHandle(proj->shooterHandle);
+			auto* caster=ref ? ref->As<RE::Actor>() : nullptr;
+			if (!caster) return false;
+			for (auto& hit:proj->impacts) {
+				if (hit.processed || (hit.collidee && hit.collidee==proj->shooterHandle)) continue;
+				const auto center=hit.location.position;
+				if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z)) return false;
+				auto* target=ResolveRefrHandle(hit.collidee);
+				auto* actor=target ? target->As<RE::Actor>() : nullptr;
+				auto velocity=proj->velocity;
+				RE::SpellItem* payload=nullptr;
+				if (actor) {
+					if (actor==caster) continue;
+					if (!s.contacts.Seen(actor->GetFormID())) {
+						if (s.contacts.count>=s.settings.pierces) return false;
+						const auto traits=SpellForms::TraitsFor(proj->spell->As<RE::SpellItem>());
+						payload=SpellForms::Craft(traits.piercePayload,0,caster);
+						if (!payload || !s.contacts.Pierce(actor->GetFormID(),s.settings.pierces)) return false;
+						s.guidance.immune.push_back(actor->GetFormID());
+					}
+				} else {
+					if (s.contacts.reflected>=s.settings.bounces || !RecordMotion::Reflect(velocity,hit.normal)) return false;
+					++s.contacts.reflected;
+				}
+				s.orbitLeft=0.f;
+				Seeking::Relock(s.guidance);
+				auto dir=velocity;
+				if (!(dir.Unitize()>.01f)) return false;
+				proj->velocity=velocity;
+				proj->movementDirection=dir;
+				proj->data.location=center+dir*(actor ? .35f : .05f);
+				(void)Havok::Drive(proj,velocity);
+				for (auto& impact:proj->impacts) impact.processed=true;
+				if (payload) (void)VmBridge::CastSpell(caster,payload,actor);
+				return true;
+			}
+			return false;
+		}
+
 		// Record-driven impacts use a visual EXPL. Apply the priced blast exactly
 		// once, separately from the engine's direct-hit MGEFs.
 		std::unordered_map<RE::TESFormID, RE::TESFormID> recordHits;
@@ -1890,30 +2081,60 @@ namespace ARC::LiveProjectile
 			if (!proj || !proj->spell || proj->impacts.empty()) return;
 			auto* spell = proj->spell->As<RE::SpellItem>();
 			if (!spell) return;
-			const auto traits = SpellForms::TraitsFor(spell);
-			if (!traits.recordRadius) return;
 			const auto base = proj->GetBaseObject();
-			const auto* missile = base ? base->As<RE::BGSProjectile>() : nullptr;
-			// Spawned fragments may retain the parent spell, never its blast.
-			if (!missile || !missile->data.explosionType) return;
+			const auto recipe = SpellForms::ProjectileRecipe(spell, base.get());
+			if (recipe.empty()) return;
+			const auto traits = SpellForms::TraitsFor(spell);
 			const auto id = proj->GetFormID();
 			if (!id || recordHits.contains(id)) return;
 			auto* ref = ResolveRefrHandle(proj->shooterHandle);
 			auto* caster = ref ? ref->As<RE::Actor>() : nullptr;
 			if (!caster) return;
 			for (const auto& hit : proj->impacts) {
-				if (hit.collidee == proj->shooterHandle) continue;
+				if (hit.processed || (hit.collidee && hit.collidee == proj->shooterHandle)) continue;
 				const auto center = hit.location.position;
 				if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z)) continue;
 				if (recordHits.size() >= 4096) recordHits.erase(recordHits.begin());
 				recordHits.emplace(id, spell->GetFormID());
-				const float radius = static_cast<float>(traits.recordRadius);
-				for (auto* actor : Targeting::HostilesNearPoint(caster, center, radius)) {
-					const auto dist = actor->GetPosition().GetDistance(center);
-					const float damage = SpellCraft::BlastDamage(dist, radius, static_cast<float>(traits.recordDamage));
-					if (damage > 0) Kinetics::ApplyDamage(actor, damage);
+				const std::string source(recipe);
+				if (traits.tuning.projectileImpact) {
+					const auto device = Device::Delivery::Resolve(traits.tuning.variant);
+					if (device != Device::Delivery::Kind::None) {
+						if (!Device::Delivery::InFlight(device))
+							(void)Device::ImpactAt(caster, traits, center, proj->velocity);
+					} else if (const auto* unit = ImpactUnits::Find(traits.tuning.variant)) {
+						ImpactUnits::Dispatch({*unit, caster, center, proj->velocity,
+							FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u),
+							traits.tuning.extent, traits.tuning.secondary});
+					} else if (traits.tuning.mode == 'b' || traits.tuning.mode == 'p') {
+						(void)Wave::ImpactAt(caster,traits,center,proj->velocity);
+					} else if (traits.tuning.mode == 'Y') {
+						auto* target = ResolveRefrHandle(hit.collidee);
+						(void)Hydro::Fire(caster,spell,1,nullptr,{},&center,false,&proj->velocity,
+							target ? target->As<RE::Actor>() : nullptr);
+					} else if (traits.tuning.mode == 'U') {
+						const Horror::Impact impact{center,proj->velocity};
+						(void)Horror::Fire(caster,spell,1,nullptr,&impact);
+					} else if (traits.tuning.mode == 'Q') {
+						auto* target = ResolveRefrHandle(hit.collidee);
+						const Telekinesis::Impact impact{center,proj->velocity,target ? target->As<RE::Actor>() : nullptr};
+						(void)Telekinesis::Fire(caster,spell,1,nullptr,&impact);
+					} else if (traits.tuning.mode == 'P') {
+						(void)Portal::Fire(caster,spell,1,nullptr,&center);
+					} else if (traits.tuning.mode == 'Z')
+						(void)DimRift::Fire(caster,spell,1,nullptr,{},&center);
+				}
+				if (!traits.summon.empty()) (void)FluxRuntime::SummonAt(caster,traits.summon,center);
+				if (traits.recordDamage > 0) {
+					const float radius = static_cast<float>(traits.recordRadius);
+					for (auto* actor : Targeting::HostilesNearPoint(caster, center, radius)) {
+						const auto dist = actor->GetPosition().GetDistance(center);
+						const float damage = SpellCraft::BlastDamage(dist, radius, static_cast<float>(traits.recordDamage));
+						if (damage > 0) Kinetics::ApplyDamage(actor, damage);
+					}
 				}
 				Triggers::RememberHit(center);
+				Spells::NotifyProjectile(source, caster);
 				Triggers::ReportImpact();
 				return;
 			}
@@ -2119,6 +2340,12 @@ namespace ARC::LiveProjectile
 				t_inInit = false;
 			}
 
+			if (a_self) {
+				recordHits.erase(a_self->GetFormID());
+				g_guidedRecords.erase(a_self->GetFormID());
+				TrackRecord(a_self);
+				if (g_guidedRecords.contains(a_self->GetFormID())) return;
+			}
 			Claim(a_self, true);
 		}
 
@@ -2138,6 +2365,28 @@ namespace ARC::LiveProjectile
 
 		bool HookedProcessImpacts(RE::Projectile* a_self)
 		{
+			if (a_self && g_guidedRecords.contains(a_self->GetFormID())) {
+				const auto id = a_self->GetFormID();
+				auto& state = g_guidedRecords.at(id);
+				if (state.instance == a_self && state.effect.remaining > 0.f) {
+					for (const auto& hit : a_self->impacts) {
+						if (hit.processed || (hit.collidee && hit.collidee == a_self->shooterHandle)) continue;
+						SweepFlight(state.effect, a_self, hit.location.position, 0.f);
+						break;
+					}
+				}
+				RecordImpact(a_self);
+				if (ContinueRecord(a_self)) {
+					// Skip the engine separation offset after a pierce or bounce.
+					if (auto it = g_guidedRecords.find(id); it != g_guidedRecords.end() && it->second.instance == a_self)
+						it->second.effect.previous = a_self->GetPosition();
+					return false;
+				}
+				if (auto it = g_guidedRecords.find(id); it != g_guidedRecords.end() && it->second.instance == a_self)
+					it->second.effect.remaining = 0.f;
+				const auto it=g_orig.find(VTableOf(a_self));
+				return it!=g_orig.end() && it->second.impacts ? it->second.impacts(a_self) : false;
+			}
 			if (BoltImpact(a_self)) {
 				// A bolt's missile: its spell is applied, let the engine end it as usual.
 				ImpactsFn orig = nullptr;
@@ -2467,6 +2716,7 @@ namespace ARC::LiveProjectile
 		g_queue.clear();
 		g_live.clear();
 		recordHits.clear();
+		g_guidedRecords.clear();
 		g_billed.clear();
 		g_grow.clear();
 		g_wrap.clear();
@@ -2999,6 +3249,7 @@ namespace ARC::LiveProjectile
 		TickWrap();
 		ExpirePendingBolt();
 		if (a_seconds > 0.0f) {
+			TickRecords(a_seconds);
 			FlyBolts((std::min)(a_seconds, 0.1f));
 			TickVolley((std::min)(a_seconds, 0.1f));
 			TickNativeThermal((std::min)(a_seconds, 0.1f));

@@ -1,0 +1,1130 @@
+{
+ "name": "Flux summon joint movement",
+ "description": "Fresh QASmoke only. No saves or loads. Check each body at four different times.",
+ "steps": [
+  {
+   "do": "mark"
+  },
+  {
+   "do": "console",
+   "command": "coc QASmoke",
+   "name": "Fresh QASmoke",
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait_world",
+   "settle": 7,
+   "timeout": 300,
+   "abort_on_fail": true
+  },
+  {
+   "do": "wait",
+   "seconds": 8
+  },
+  {
+   "do": "console",
+   "name": "Place FluxStoneGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x804} 1 5 0"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxStoneGolem",
+   "tag": "FluxStoneGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x804",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneGolem 0",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneGolem 1",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneGolem 2",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneGolem 3",
+   "ref": "FluxStoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxClayGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x808} 1 5 22"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxClayGolem",
+   "tag": "FluxClayGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x808",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxClayGolem 0",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxClayGolem 1",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxClayGolem 2",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxClayGolem 3",
+   "ref": "FluxClayGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxIronGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x80B} 1 5 45"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxIronGolem",
+   "tag": "FluxIronGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x80B",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxIronGolem 0",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxIronGolem 1",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxIronGolem 2",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxIronGolem 3",
+   "ref": "FluxIronGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxTreant",
+   "command": "player.placeatme {FluxSummons.esm:0x80E} 1 5 68"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxTreant",
+   "tag": "FluxTreant",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x80E",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxTreant 0",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxTreant 1",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxTreant 2",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxTreant 3",
+   "ref": "FluxTreant",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxAnimatedConstruct",
+   "command": "player.placeatme {FluxSummons.esm:0x81A} 1 5 90"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxAnimatedConstruct",
+   "tag": "FluxAnimatedConstruct",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x81A",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxAnimatedConstruct 0",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxAnimatedConstruct 1",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxAnimatedConstruct 2",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxAnimatedConstruct 3",
+   "ref": "FluxAnimatedConstruct",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxDeathKnight",
+   "command": "player.placeatme {FluxSummons.esm:0x81D} 1 5 112"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxDeathKnight",
+   "tag": "FluxDeathKnight",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x81D",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDeathKnight 0",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDeathKnight 1",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDeathKnight 2",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDeathKnight 3",
+   "ref": "FluxDeathKnight",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxSkeletonWarrior",
+   "command": "player.placeatme {FluxSummons.esm:0x820} 1 5 135"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxSkeletonWarrior",
+   "tag": "FluxSkeletonWarrior",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x820",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxSkeletonWarrior 0",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxSkeletonWarrior 1",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxSkeletonWarrior 2",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxSkeletonWarrior 3",
+   "ref": "FluxSkeletonWarrior",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxCrystalSkeleton",
+   "command": "player.placeatme {FluxSummons.esm:0x823} 1 5 158"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxCrystalSkeleton",
+   "tag": "FluxCrystalSkeleton",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x823",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxCrystalSkeleton 0",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxCrystalSkeleton 1",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxCrystalSkeleton 2",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxCrystalSkeleton 3",
+   "ref": "FluxCrystalSkeleton",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxGhoul",
+   "command": "player.placeatme {FluxSummons.esm:0x826} 1 5 180"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxGhoul",
+   "tag": "FluxGhoul",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x826",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxGhoul 0",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxGhoul 1",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxGhoul 2",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxGhoul 3",
+   "ref": "FluxGhoul",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxLesserDemon",
+   "command": "player.placeatme {FluxSummons.esm:0x829} 1 5 202"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxLesserDemon",
+   "tag": "FluxLesserDemon",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x829",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxLesserDemon 0",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxLesserDemon 1",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxLesserDemon 2",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxLesserDemon 3",
+   "ref": "FluxLesserDemon",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBoneGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x82C} 1 5 225"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBoneGolem",
+   "tag": "FluxBoneGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x82C",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneGolem 0",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneGolem 1",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneGolem 2",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneGolem 3",
+   "ref": "FluxBoneGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBoneSpecterGolem",
+   "command": "player.placeatme {FluxSummons.esm:0x82F} 1 5 248"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBoneSpecterGolem",
+   "tag": "FluxBoneSpecterGolem",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x82F",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneSpecterGolem 0",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneSpecterGolem 1",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneSpecterGolem 2",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBoneSpecterGolem 3",
+   "ref": "FluxBoneSpecterGolem",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxDreamGuardian",
+   "command": "player.placeatme {FluxSummons.esm:0x832} 1 5 270"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxDreamGuardian",
+   "tag": "FluxDreamGuardian",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x832",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDreamGuardian 0",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDreamGuardian 1",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDreamGuardian 2",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxDreamGuardian 3",
+   "ref": "FluxDreamGuardian",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxShadowWraith",
+   "command": "player.placeatme {FluxSummons.esm:0x835} 1 5 292"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxShadowWraith",
+   "tag": "FluxShadowWraith",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x835",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxShadowWraith 0",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxShadowWraith 1",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxShadowWraith 2",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxShadowWraith 3",
+   "ref": "FluxShadowWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxStoneWraith",
+   "command": "player.placeatme {FluxSummons.esm:0x838} 1 5 315"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxStoneWraith",
+   "tag": "FluxStoneWraith",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x838",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneWraith 0",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneWraith 1",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneWraith 2",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxStoneWraith 3",
+   "ref": "FluxStoneWraith",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "console",
+   "name": "Place FluxBloodThrall",
+   "command": "player.placeatme {FluxSummons.esm:0x83B} 1 5 338"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "tag",
+   "name": "Identify FluxBloodThrall",
+   "tag": "FluxBloodThrall",
+   "nearest_actor": true,
+   "base": "FluxSummons.esm:0x83B",
+   "radius": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBloodThrall 0",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.29
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBloodThrall 1",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.37
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBloodThrall 2",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  },
+  {
+   "do": "wait",
+   "seconds": 0.54
+  },
+  {
+   "do": "probe",
+   "name": "Pose FluxBloodThrall 3",
+   "ref": "FluxBloodThrall",
+   "expect": {
+    "found": true,
+    "has_3d": true
+   }
+  }
+ ],
+ "timeout": 540
+}

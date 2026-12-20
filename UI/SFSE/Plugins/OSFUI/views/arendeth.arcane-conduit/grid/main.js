@@ -1043,7 +1043,7 @@ const designer = (() => {
     return options;
   }
   function useKnife(recipe) {
-    for (const k of ["record","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
+    for (const k of ["record","motion","summon","impactShape","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
       delete recipe[k];
     recipe.delivery = "touch";
     recipe.knife = "skewer";
@@ -1070,6 +1070,7 @@ const designer = (() => {
     return cellCosts[key] * (.5 + amount / 200) * (.5 + seconds / 16);
   };
   let library = null;
+  let projectileFeatures = {};
   let cores = {}, coreCost = 0, switchCost = 0, patternVersion = 0, profileFlags = {};
   const patterns = new Map();
   function indexPatterns() {
@@ -1178,8 +1179,12 @@ const designer = (() => {
       const expected = key === "Hydro" ? "Y" : "P";
       return mode === expected && shapeModes[id] === expected ? id : "";
     }
-    return key === "Elin" ? (["B","E","H"].includes(mode) ? mode : "") :
-      ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
+    // Flux's dispatcher delegates these modes to existing native handlers.
+    // Summons and construct orders still require the original spell identity.
+    if (key === "Flux")
+      return mode === "D" && rune === "form:FluxDeployTurret" ? "Turret" :
+        ["B","E","H","F","L","C","W","R"].includes(mode) ? mode : "";
+    return ({Field:"F", Bloom:"L", Cloak:"C", Ward:"W", Repair:"R"})[key] || key;
   }
   // A tuning code alone cannot identify a dispatcher (e.g. Prism and
   // Glyph both use Z). Only detach exact, single-handler profiles.
@@ -1188,11 +1193,12 @@ const designer = (() => {
         custom.traits || custom.mod.some((v,i) => v !== [1,0,0,100,100][i])) return "";
     const [id, parts, changes] = custom.pattern;
     const record = records.get(id);
-    if (!record || parts.length !== 1 || (changes?.length &&
-        !changes.every(flag => standaloneFlags(shapeForPart(parts[0],record.mode,id)).includes(flag))) ||
-        JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
+    if (!record || !parts.length || JSON.stringify(record.parts) !== JSON.stringify(parts)) return "";
     const key = parts[0];
     const shape = shapeForPart(key,record.mode,id);
+    const allowed = standaloneFlags(shape);
+    if (![...parts.slice(1),...(changes || [])].every(flag =>
+        allowed.includes(flag) && availableFlags(parts).includes(flag))) return "";
     return Object.hasOwn(shapeCosts, shape) && shapeMode(shape) === record.mode &&
       (!custom.tune || custom.tune[0] === record.mode) ? shape : "";
   }
@@ -1250,7 +1256,111 @@ const designer = (() => {
   const components = () => [...new Set([...records.values()].flatMap(r => r.effects.map(e => e[0])))].sort();
   const distinct = key => [...new Set([...records.values()].map(r => r[key]).filter(Boolean))].sort();
 
-  // Use the same dispatch rules for unpacking and borrowing a delivery.
+  // Each row names a catalog PROJ donor and specifies m/s, metres and gravity %.
+  // These are independent projectile versions. The authored delivery remains
+  // selectable for mechanics that require a simulation or a caster-bound aura.
+  const projectileBodies = {
+    "Circle of Steel":["akn_crescent",38,35,8],
+    "Hunting Blade":["akn_knife_hunt",42,45,5],
+    "Peacock Fan":["akn_knife_peacock",40,35,10],
+    "Razor Wake":["akn_razor_disc",38,38,4],
+    "Skewer":["akn_knife_skewer",60,50,5],
+    "Skittering Blades":["akn_kunai",34,35,20],
+    "Crystal Shards":["em_shard",45,38,8],
+    "Jagged Earth":["drd_stonespike",36,35,15],
+    "Earth Tremor":["em_chunk1",36,30,25],
+    "Deluge":["drd_floodslug",32,35,12],
+    "Earthquake":["drd_quakeridge",34,35,25],
+    "Flash Flood":["drd_floodwave",40,40,5],
+    "Hailstorm":["drd_hail_a",42,40,20],
+    "Landslide":["drd_slideboulder",36,36,25],
+    "Rockfall":["drd_slideboulder",32,35,35],
+    "Thunderhead":["sel_stormorb",45,45,5],
+    "Tremor":["drd_stonespike",36,35,15],
+    "Wildfire":["drd_scorch",36,35,10],
+    "Diamond Dust":["wm_icicle",28,35,10],
+    "Lightning Rod":["wm_lightningrod",48,45,0],
+    "Sheet Lightning":["wm_lightningrod",55,48,0],
+    "Gale Burst":["ab_pulsecoil",45,38,0],
+    "Dimensional Collapse":["rat_riftcore",42,45,0],
+    "Event Horizon":["rat_rift",42,45,0],
+    "Reality Fracture":["swa_rift_blades",48,45,0],
+    "Rift Bolt":["rog_bolt",50,50,0],
+    "Rift Pair":["brm_vortex_front",38,40,0],
+    "Spatial Compression":["spb_vortex",45,45,0]
+  };
+  function projectileDelivery(name, material, behavior) {
+    // Preset unpacking chooses an existing missile. Borrowing a component
+    // alone leaves the custom spell's current projectile body untouched.
+    const deviceBodies = {
+      Cograil:["sgm_needle",52,45,0], StarSpike:["cm_starlance",48,45,0],
+      Mine:["ab_mine",32,35,18], Turret:["aat_shell",38,40,12], Drone:["ab_battery",42,40,5]
+    };
+    const body = (Object.hasOwn(projectileBodies,name) && projectileBodies[name]) ||
+      (Object.hasOwn(deviceBodies,behavior) && deviceBodies[behavior]);
+    const art = body ? body[0] : ({
+      ice:"wm_icicle",slush:"wm_sleetball",water:"hyd_waterorb",seawater:"drd_floodslug",
+      plasma:"brm_skybolt",alloy:"sgm_needle",iron:"akn_knife_heavy",gel:"rat_orb",
+      slime:"drd_venomglob",sludge:"drd_venomglob",tar:"rog_arrow_shadow",mist:"sel_stormorb",
+      prismatic_solvent:"em_crystal",caustic_vapor:"drd_venomjav"
+    })[material];
+    const base = art ? "Arc_Proj_Imported_d2_fx_" + art : "Arc_Proj_Fireburst";
+    const record = [base,...(body ? body.slice(1) : [40,40,0]),"",0,0,"",0,0];
+    return library && Object.hasOwn(library.projectiles,base) ? {delivery:"aimed",record} : null;
+  }
+  function projectileMotion(parts, mod, flight, bolt) {
+    const has = (...keys) => keys.some(key => parts?.includes(key));
+    return [mod?.[2] || (has("Homing","Seeking") || bolt?.[0] === 2 ? 75 : 0),
+      Math.min(3,bolt?.[2] || (has("Pierce","Piercing") ? 1 : 0)),
+      has("Orbit") ? 10 : 0, Math.min(5,Math.max(mod?.[1] || 0,flight?.[2] || 0,has("Bounce") ? 1 : 0))];
+  }
+  function motionPrice(m, effects) {
+    return m ? m[0]*.10 + m[1]*(4+effects) + m[2]*.8 + m[3]*5 : 0;
+  }
+  function donorMotion(rune, donor) {
+    if (donor.mode === "B" && typeof catalog !== "undefined" && catalog.imports) {
+      for (const group of Object.values(catalog.imports)) {
+        const entry=group.find(e=>e.rune===rune);
+        if (entry?.bolt) return projectileMotion(donor.parts,null,null,entry.bolt);
+      }
+    }
+    return projectileMotion(donor.parts);
+  }
+  function projectileImpacts(source, rune, parts) {
+    const id = source.pattern?.[0] || rune || "";
+    // Preset IDs such as Masslift and Vicegrip differ from their component IDs.
+    const profile = source.pattern?.[1] || (id && typeof records !== "undefined" && records.get(id)?.parts);
+    const components = profile || parts || source.behavior;
+    const component = Array.isArray(components) && components.find(k =>
+      Object.hasOwn(projectileFeatures.impacts || {},k) && typeof shapeModes !== "undefined" && ["Q","U"].includes(shapeModes[k]));
+    // Preserve existing telekinesis and Abyssal defaults on mixed donors.
+    const primary = source.shape || component || (id === "form:DimensionalRift" ? "DimRift" : id.replace(/^form:/,""));
+    const units = Array.isArray(components) ? components.filter(k=>Object.hasOwn(projectileFeatures.units || {},k)) : [];
+    const waves = Array.isArray(components) ? components.filter(k=>["Beam","Push","Pull","Pulse"].includes(k)) : [];
+    const devices = Array.isArray(components) ? components.filter(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k)) : [];
+    if (id==="form:FluxDeployTurret") devices.push("Turret");
+    return [...new Set([primary,...units,...waves,...devices])].filter(k=>Object.hasOwn(projectileFeatures.impacts || {},k))
+      .map(key=>[key,source.tune?.[1] ?? 100,source.tune?.[2] ?? 100]);
+  }
+  function projectileImpact(source, rune, parts) {
+    return projectileImpacts(source,rune,parts)[0];
+  }
+  function impactPrice(impact) {
+    if (!Array.isArray(impact)) return 0;
+    const [key,extent,secondary] = impact;
+    return (projectileFeatures.impacts?.[key] || 0) * Math.max(1,extent/100)**2 * Math.max(1,secondary/100);
+  }
+  const duringFlight = key => key==="Cograil" || key==="StarSpike";
+  function borrowImpact(row, impact) {
+    if (impact) importPart(row,"Use " + impact[0] + (duringFlight(impact[0]) ? " during flight" : " on impact"),() => { custom.impactShape=[...impact]; });
+  }
+  function applyProjectileParts(next, motion, rune, parts) {
+    const impact = projectileImpact(next,rune,parts);
+    if (impact) next.impactShape=impact;
+    if (projectileFeatures.motion !== 1) return;
+    if (motion.some(Boolean)) next.motion = motion;
+    if (rune && Object.hasOwn(projectileFeatures.summons,rune)) next.summon = rune;
+  }
   function presetDelivery(id) {
     const {parts} = records.get(id);
     if (parts.length === 1 && parts[0] === "Self") return {delivery:"self"};
@@ -1328,9 +1438,14 @@ const designer = (() => {
     if (donor.parts.length < 2) return choices;
     for (const key of new Set(donor.parts)) {
       const shape = shapeForPart(key);
-      if (Object.hasOwn(shapeCosts,shape) && deliveryControls[shapeMode(shape)])
+      if (Object.hasOwn(shapeCosts,shape) && deliveryControls[shapeMode(shape)]) {
         choices.push([shapeName(shape), shapeCosts[shape], {shape,tune:defaultTuning(shapeMode(shape))}]);
-      else if (Object.hasOwn(cores,key) && key !== "Flight")
+        const flags = standaloneFlags(shape).filter(flag => donor.parts.includes(flag));
+        if (flags.length)
+          choices.push([[shapeName(shape), ...flags.map(partName)].join(" + "),
+            shapeCosts[shape] + flags.length * switchCost,
+            {shape,tune:defaultTuning(shapeMode(shape)),shapeFlags:flags}]);
+      } else if (Object.hasOwn(cores,key) && key !== "Flight")
         choices.push([partName(key), coreCost, {behavior:[key]}]);
       else if (cores.Flight?.includes(key))
         choices.push([partName(key), coreCost + switchCost, {behavior:["Flight",key]}]);
@@ -1403,15 +1518,57 @@ const designer = (() => {
       actions.appendChild(note);
     }
   }
+  function placeField(field, tune = ["v",100,100]) {
+    if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
+        custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
+      return "Reset triggers, cell changes and projectile settings before using a placed field.";
+    for (const key of ["shape","shapeFlags","pattern","behavior","knife","record","motion","summon","impactShape"]) delete custom[key];
+    custom.delivery = "touch";
+    custom.field = field;
+    custom.tune = [...tune];
+  }
   function donorActions(host, id) {
     const donor = records.get(id);
     if (!donor?.parts) return;
     const row = line(host);
+    const shot = projectileDelivery("",donor.material,projectileImpact({},id)?.[0]);
     const delivery = presetDelivery(id);
     if (delivery) {
       const mode = delivery.pattern && deliveryControls[donor.mode]?.[0];
-      const label = donor.parts.map(k => k === "Elin" && mode ? mode : partName(k)).join(" + ") || "Standard projectile";
+      const label = donor.parts.map(k => k === "Flux" && mode ? mode : partName(k)).join(" + ") || "Standard projectile";
       componentAction(row, "Use delivery: " + label, () => borrowDelivery(delivery, donor.name));
+    }
+    if (shot) importPart(row,custom.record ? "Use projectile body for " + donor.material :
+      "Replace delivery with aimed projectile",() => {
+      if (custom.record) custom.record[0] = shot.record[0];
+      else return convertProjectile(custom,shot);
+    });
+    if (custom.record && projectileFeatures.motion === 1) {
+      borrowMotion(row,donorMotion(id,donor));
+      for (const impact of projectileImpacts({},id)) borrowImpact(row,impact);
+      if (Object.hasOwn(projectileFeatures.summons,id))
+        importPart(row,"Assign summon " + donor.name,() => { custom.summon=id; });
+    }
+    if (donor.parts.length === 1 && donor.parts[0] === "Flux" && !custom.field) {
+      const shape = shapeForPart("Flux", donor.mode, id);
+      if (Object.hasOwn(shapeCosts,shape) && shapeMode(shape) === donor.mode)
+        componentAction(row,"Use standalone " + shapeName(shape) + " (+" + shapeCosts[shape] + ")",
+          () => borrowDelivery({shape,tune:defaultTuning(donor.mode)},shapeName(shape)));
+    }
+    for (const field of donor.parts.filter(key => Object.hasOwn(fieldCosts,key))) {
+      const label = partName(field) + " (+" + fieldCosts[field] + ")";
+      if (custom.when)
+        importPart(row,"Use follow-up field " + label,() => setFollowTarget(field));
+      else if (custom.record)
+        importPart(row,"Add impact field " + label,() => {
+          if (!donor.effects.length || donor.effects.length > 3 || !donor.effects.every(validEffect))
+            return "Choose up to three valid follow-up effects.";
+          setTrigger([1,1,1,25,0]);
+          setFollowTarget(field);
+          custom.payload = donor.effects.map(e => [...e]);
+        });
+      else
+        importPart(row,"Use placed field " + label,() => placeField(field));
     }
     // A fixed keyword on the donor can be optional on the destination.
     // Match the exact keyword, preserving distinctions like Pierce/Piercing.
@@ -1460,20 +1617,49 @@ const designer = (() => {
       return matches.length === 1 ? matches[0][0] : null;
     });
   }
-  function editImport(entry, source, deliveryOnly) {
+  function convertProjectile(next, shot, parts = next.behavior, bolt, rune) {
+    if (!shot) return "The required projectile is missing from the component catalog.";
+    if (next.cargo || next.bomb) return "Remove the carried payload before converting to a projectile.";
+    // Move a storm onto the projectile's impact. Split the original damage
+    // between the direct hit and the field instead of applying it twice.
+    if (next.field && !next.when) {
+      const [first,...rest] = next.effects;
+      if (!first || first[2] || first[1] < .02 || rest.length > 2)
+        return "A field projectile needs an instant hit and at most two additional effects.";
+      const hit = Math.round(first[1] * 50) / 100;
+      next.effects = [[first[0],hit,0]];
+      next.when = [1,1,1,25,0];
+      next.target = next.field;
+      next.fieldTune = [...next.tune];
+      next.payload = [[first[0],first[1]-hit,0],...rest];
+    }
+    applyProjectileParts(next,projectileMotion(parts,next.mod,next.flight,bolt),rune,parts);
+    for (const key of ["shape","shapeFlags","pattern","behavior","knife","field","tune","traits","flight"])
+      delete next[key];
+    next.mod = [1,0,0,100,100];
+    next.delivery = "aimed";
+    next.record = [...shot.record];
+  }
+  function editImport(entry, source, deliveryOnly, projectile = false) {
     const live = typeof source === "string" ? records.get(source) : null;
     const donor = live ? {...presetDelivery(source),school:live.school,material:live.material,
       effects:live.effects,mod:[1,0,0,100,100],when:null,payload:null,target:"actor"} : source;
     if (!donor?.delivery) return status("This delivery requires its original Grid template.");
     const next = JSON.parse(JSON.stringify(donor));
-    if (next.when && typeof next.payload?.[0] === "string") next.payload = [next.payload];
+    if (next.when) next.payload = followEffects(next);
     const before = custom, oldName = el("spellName").value;
     if (deliveryOnly) {
       for (const key of ["effects","school","material","when","target","payload","fieldTune","Air","CellG"]) {
         delete next[key];
         if (before[key] !== undefined) next[key] = before[key];
       }
-    } else el("spellName").value = live?.name || entry.name;
+    }
+    if (projectile && !next.record) {
+      const error = convertProjectile(next,projectileDelivery(live ? "" : entry.name,donor.material,projectileImpact(next,entry.rune)?.[0]),
+        live?.parts || next.behavior,live?.mode === "B" ? entry.bolt : null,entry.rune);
+      if (error) return status(error);
+    }
+    if (!deliveryOnly) el("spellName").value = live?.name || entry.name;
     custom = next;
     const known = new Set(components());
     const error = [...next.effects,...(next.payload || [])].some(e => !known.has(e[0]) || !validEffect(e))
@@ -1483,26 +1669,70 @@ const designer = (() => {
       el("spellName").value = oldName;
       return status(error);
     }
-    status(deliveryOnly ? "Replaced delivery and motion. Kept your effects and trigger." :
+    status(projectile ? "Aimed projectile with copied effects. Original movement and caster abilities are separate." :
+      deliveryOnly ? "Replaced delivery and motion. Kept your effects and trigger." :
       "Editing a copy. Apply to save it to the Grid.");
   }
   function importPart(actions,label,change) {
     componentAction(actions,label,() => {
       const before = custom;
       custom = JSON.parse(JSON.stringify(before));
-      change();
-      const error = customRecipeError(customRecipe());
+      const error = change() || customRecipeError(customRecipe());
       if (error) custom = before;
       status(error || "Applied " + label);
     });
   }
+  function followEffects(source) {
+    return typeof source.payload?.[0] === "string" ? [source.payload] : source.payload || [];
+  }
   function importedParts(actions,source) {
+    // A field can be borrowed without replacing either stage's effects.
+    if (source.field && Object.hasOwn(fieldCosts,source.field)) {
+      const label = partName(source.field);
+      if (!custom.when) {
+        importPart(actions,"Use " + label + " as placed field",() => placeField(source.field,source.tune));
+        if (custom.record && source.effects.length <= 3) {
+          importPart(actions,"Add " + label + " on impact",() => {
+            setTrigger([1,1,1,25,0]);
+            setFollowTarget(source.field);
+            custom.fieldTune = [...source.tune];
+            custom.payload = source.effects.map(e => [...e]);
+          });
+        }
+      } else {
+        importPart(actions,"Borrow " + label + " field",() => {
+          setFollowTarget(source.field);
+          custom.fieldTune = [...source.tune];
+        });
+      }
+    }
+    if (source.when && !custom.field) {
+      const effects = followEffects(source);
+      function borrowPayload() {
+        const known = new Set(components());
+        if (!effects.length || effects.length > 3 || !effects.every(e => known.has(e[0]) && validEffect(e)))
+          return "The follow-up effects are unavailable.";
+        custom.payload = effects.map(e => [...e]);
+      }
+      importPart(actions,"Replace entire follow-up",() => {
+        setTrigger([...source.when]);
+        setFollowTarget(source.target);
+        if (source.fieldTune) custom.fieldTune = [...source.fieldTune];
+        return borrowPayload();
+      });
+      if (custom.when) {
+        importPart(actions,"Borrow trigger condition",() => setTrigger([...source.when]));
+        importPart(actions,"Replace follow-up effects",borrowPayload);
+      }
+    }
     if (source.behavior) {
       for (const flag of source.behavior.slice(1))
         if (switchParts().includes(flag) && !enabledSwitches().includes(flag))
           importPart(actions,"Borrow " + partName(flag),() => applySwitches([flag]));
     }
     if (source.record && custom.record) {
+      if (source.impactShape && Object.hasOwn(projectileFeatures.impacts || {},source.impactShape[0]))
+        borrowImpact(actions,source.impactShape);
       importPart(actions,"Borrow projectile body",() => { custom.record[0] = source.record[0]; });
       for (const part of recordParts) {
         if (!source.record[part.slots[0]]) continue;
@@ -1511,7 +1741,10 @@ const designer = (() => {
         });
       }
     }
-    if (source.fieldTune && custom.when) {
+    if (source.fieldTune && custom.field) {
+      importPart(actions,"Use " + partName(source.target) + " as placed field",
+        () => placeField(source.target,source.fieldTune));
+    } else if (source.fieldTune && custom.when) {
       importPart(actions,"Borrow " + partName(source.target) + " field",() => {
         custom.target = source.target;
         custom.fieldTune = [...source.fieldTune];
@@ -1548,9 +1781,20 @@ const designer = (() => {
     if (!source) return;
     const live = typeof source === "string" ? records.get(source) : null;
     const actions = line(host);
-    componentAction(actions,entry.forms ? "Replace draft with form" : "Replace draft with spell",
+    if (!source.record)
+      componentAction(actions,"Replace draft with projectile effects",() => editImport(entry,source,false,true));
+    componentAction(actions,source.record ? "Replace draft with projectile" : "Use original spell delivery",
       () => editImport(entry,source,false));
     if (entry.recipe) {
+      if (!source.record && custom.record) {
+        for (const impact of projectileImpacts(source)) borrowImpact(actions,impact);
+        borrowMotion(actions,projectileMotion(source.behavior,source.mod,source.flight));
+        const shot = projectileDelivery(entry.name,source.material);
+        if (shot) importPart(actions,"Borrow projectile body and trajectory",() => {
+          custom.record.splice(0,4,...shot.record.slice(0,4));
+        });
+      }
+      componentAction(actions,"Select effects for copying",() => { donorSchool = "@import"; });
       componentAction(actions,"Replace delivery and motion",() => editImport(entry,source,true));
       importedParts(actions,source);
     }
@@ -1583,12 +1827,15 @@ const designer = (() => {
   // Keep the selected source outside the serialized recipe.
   let donorId = "";
   let donorSchool = "";
-  function effectPicker(host) {
+  function effectPicker(host, imported) {
     const row = line(host);
     const schools = distinct("school");
+    const selected = "@import";
+    if (imported?.recipe) schools.unshift(selected);
     if (!schools.includes(donorSchool)) donorSchool = "";
     control(row, "Take effect from", donorSchool,
-      [["", "Current spell"], ...schools.map(s => [s, s])], value => { donorSchool = value; });
+      [["", "Current spell"], ...schools.map(s => [s, s === selected ? "Imported / " + imported.name : s])],
+      value => { donorSchool = value; });
     const choices = [];
     function collect(name, effects, rune = "") {
       effects.forEach((effect, i) => {
@@ -1601,7 +1848,11 @@ const designer = (() => {
         choices.push([label, effect, rune]);
       });
     }
-    if (donorSchool) {
+    if (donorSchool === selected) {
+      const known = new Set(components());
+      collect("Main", imported.recipe.effects.filter(e => known.has(e[0])));
+      collect("Follow-up", followEffects(imported.recipe).filter(e => known.has(e[0])));
+    } else if (donorSchool) {
       for (const [rune, record] of records)
         if (record.school === donorSchool) collect(record.name, record.effects, rune);
       choices.sort(([a], [b]) => a.localeCompare(b));
@@ -1689,6 +1940,50 @@ const designer = (() => {
     return "";
   }
 
+  const motionLabels = ["Homing %","Pierce count","Orbit × 0.1 s","Wall bounces"];
+  const motionLimits = [100,3,20,5];
+  const savedImpacts = new Map();
+  const savedProjectileParts = [...motionLabels,"Summon"].map(()=>new Map());
+  function borrowMotion(row, values) {
+    if (projectileFeatures.motion !== 1) return;
+    values.forEach((v,i) => {
+      if (v) importPart(row,"Borrow " + motionLabels[i] + " (" + v + ")",() => {
+        custom.motion ||= [0,0,0,0];
+        custom.motion[i]=v;
+      });
+    });
+  }
+  function projectileControls(host) {
+    if (projectileFeatures.motion !== 1) return;
+    const row=line(host), values=custom.motion || [0,0,0,0];
+    motionLabels.forEach((label,i) => number(row,label,values,i,0,motionLimits[i],false,() => {
+      if (values.some(Boolean)) custom.motion=values;
+      else delete custom.motion;
+    }));
+    const options=Object.entries(projectileFeatures.summons).map(([key,cost]) =>
+      [key,(records.get(key)?.name || key) + " (+" + pretty(cost) + ")"]).sort((a,b)=>a[1].localeCompare(b[1]));
+    if (custom.summon && !Object.hasOwn(projectileFeatures.summons,custom.summon))
+      options.unshift([custom.summon,"Unavailable summon"]);
+    control(line(host),"Summon on first impact",custom.summon || "",[["","None"],...options],id=>{
+      if (id) custom.summon=id;
+      else delete custom.summon;
+    });
+    if (!projectileFeatures.impacts) return;
+    const effects = Object.entries(projectileFeatures.impacts).sort().map(([id,cost]) =>
+      [id,id.replace(/([a-z])([A-Z])/g,"$1 $2") + (duringFlight(id) ? " in flight" : "") + " (+" + pretty(cost) + ")"]);
+    const impact = custom.impactShape;
+    const group = line(host);
+    control(group,"Flight or first impact",impact?.[0] || "",[["","None"],...effects],key=>{
+      if (key) custom.impactShape=[key,100,100];
+      else delete custom.impactShape;
+    });
+    if (impact) {
+      const extentLabel = {Q:"Grab range %",U:"Reach %",b:"Reach %",D:"Range %",d:"Speed %"}[shapeMode(impact[0])] || "Radius %";
+      number(group,extentLabel,impact,1,50,150);
+      const secondary = projectileFeatures.units?.[impact[0]] || ({Y:"Soak",b:"Width",p:"Speed",D:"Hull",d:"Lifetime"}[shapeMode(impact[0])] || "Duration");
+      number(group,secondary + " %",impact,2,50,150);
+    }
+  }
   function recordPicker(host, r) {
     const row = line(host);
     componentAction(row, "Copy projectile parts", () => {
@@ -1701,7 +1996,39 @@ const designer = (() => {
         rememberPart(part.saved,values,values);
         copied.push(part.name);
       }
+      if (projectileFeatures.motion === 1) {
+        if (custom.impactShape && Object.hasOwn(projectileFeatures.impacts || {},custom.impactShape[0])) {
+          rememberPart(savedImpacts,custom.impactShape,[...custom.impactShape]);
+          copied.push("Impact behavior");
+        }
+        [...(custom.motion || [0,0,0,0]),custom.summon].forEach((value,i)=>{
+          if (!value) return;
+          rememberPart(savedProjectileParts[i],[value],value);
+          copied.push(motionLabels[i] || "Summon");
+        });
+      }
       saveParts(copied.join(", "));
+    });
+    const impacts = [...savedImpacts].filter(([,v]) => Object.hasOwn(projectileFeatures.impacts || {},v[0]));
+    if (impacts.length) control(row,"Reuse Impact","",[["","Keep current"],
+      ...impacts.map(([key,[id,r,s]])=>[key,id + " (" + r + "% / " + s + "%)"])],key=>{
+      if (savedImpacts.has(key)) custom.impactShape=[...savedImpacts.get(key)];
+    });
+    if (projectileFeatures.motion === 1) savedProjectileParts.forEach((list,i)=>{
+      const choices=[["","Keep current"]];
+      for (const [key,value] of list) {
+        if (i===4 && !Object.hasOwn(projectileFeatures.summons,value)) continue;
+        choices.push([key,i===4 ? records.get(value)?.name || value : String(value)]);
+      }
+      if (choices.length<2) return;
+      control(row,"Reuse " + (motionLabels[i] || "Summon"),"",choices,key=>{
+        if (!list.has(key)) return;
+        if (i===4) custom.summon=list.get(key);
+        else {
+          custom.motion ||= [0,0,0,0];
+          custom.motion[i]=list.get(key);
+        }
+      });
     });
     for (const part of recordParts) {
       const options = [["", "Keep current"]];
@@ -1809,7 +2136,8 @@ const designer = (() => {
   // UI-local preferences, not a character inventory. Persist only tuples
   // and rebuild the display strings from the active catalog.
   const partsKey = "arendeth.arcane-conduit.grid.parts.v1";
-  const partLists = [...recordParts.map(p => p.saved), ...Object.values(triggerParts), ...motionParts.map(p => p.saved)];
+  const partLists = [...recordParts.map(p => p.saved), ...Object.values(triggerParts),
+    ...motionParts.map(p => p.saved), ...savedProjectileParts,savedImpacts];
   const partLimit = 64;
   function rememberPart(list,values,label) {
     const key = JSON.stringify(values);
@@ -1824,8 +2152,8 @@ const designer = (() => {
       if (!raw || raw.length > 512 * 1024) return;
       groups = JSON.parse(raw);
     } catch (_) { return; }
-    // Earlier Grid versions saved only the first six groups.
-    if (!Array.isArray(groups) || (groups.length !== 6 && groups.length !== partLists.length)) return;
+    const nativeStart = 6 + motionParts.length;
+    if (!Array.isArray(groups) || ![6,nativeStart,nativeStart+savedProjectileParts.length,partLists.length].includes(groups.length)) return;
     const int = (n,a,b) => Number.isInteger(n) && n >= a && n <= b;
     const id = s => typeof s === "string" && s.length > 0 && s.length <= 256;
     const validators = [
@@ -1842,6 +2170,18 @@ const designer = (() => {
     groups.forEach((group,i) => {
       if (!Array.isArray(group)) return;
       for (const tuple of group.slice(-partLimit)) {
+        if (partLists[i] === savedImpacts) {
+          if (Array.isArray(tuple) && tuple.length===3 && id(tuple[0]) &&
+              int(tuple[1],50,150) && int(tuple[2],50,150)) rememberPart(savedImpacts,tuple,tuple);
+          continue;
+        }
+        if (i >= nativeStart) {
+          const j=i-nativeStart;
+          if (Array.isArray(tuple) && tuple.length===1 &&
+              (j===4 ? id(tuple[0]) : int(tuple[0],1,motionLimits[j])))
+            rememberPart(savedProjectileParts[j],tuple,tuple[0]);
+          continue;
+        }
         if (i >= 6) {
           const part = motionParts[i-6];
           if (validMotion(part,tuple)) rememberPart(part.saved,tuple,part.label(tuple));
@@ -1870,7 +2210,7 @@ const designer = (() => {
     if (!partLists.some(list => list.size)) return;
     const row = line(host);
     const names = ["Trajectories","Explosions","Fragments","Conditions","Deliveries","Follow-up effects",
-      ...motionParts.map(p => p.name)];
+      ...motionParts.map(p => p.name), ...motionLabels,"Summon","Impact behaviors"];
     let selected = -1;
     const clear = document.createElement("button");
     clear.type = "button";
@@ -2010,6 +2350,19 @@ const designer = (() => {
   }
 
   function customRecipeError(recipe) {
+    const impactShape = custom.impactShape;
+    if (impactShape !== undefined && (custom.delivery !== "aimed" || !Array.isArray(impactShape) ||
+        impactShape.length !== 3 || typeof impactShape[0] !== "string" ||
+        !Object.hasOwn(projectileFeatures.impacts || {},impactShape[0]) ||
+        impactShape.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150)))
+      return "Select an available projectile impact behavior and set both percentages between 50 and 150.";
+    if ((custom.motion || custom.summon) && (custom.delivery !== "aimed" || projectileFeatures.motion !== 1))
+      return "Projectile components require aimed delivery and an updated runtime.";
+    if (custom.motion && (!Array.isArray(custom.motion) || custom.motion.length !== 4 ||
+        custom.motion.some((v,i)=>!Number.isInteger(v) || v<0 || v>motionLimits[i])))
+      return "Check projectile motion limits.";
+    if (custom.summon && !Object.hasOwn(projectileFeatures.summons,custom.summon))
+      return "Select an available summon.";
     if (custom.bomb) return bombQuote(custom.bomb).error;
     if (custom.field && (!Object.hasOwn(fieldCosts,custom.field) || custom.delivery !== "touch" ||
         custom.tune?.[0] !== "v" || custom.shape || custom.pattern || custom.behavior || custom.traits ||
@@ -2096,9 +2449,10 @@ const designer = (() => {
       const [,speed,reach,gravity,impact,count,angle,,radius,damage] = custom.record;
       const projectile = 5 + speed * .2 + reach * .15 + Math.abs(100-gravity) * .03;
       const explosion = (impact ? 4 : 0) + count*2 + angle*.02 + damage*(.08+.015*radius);
-      delivery += projectile + explosion;
+      const extras = impactPrice(custom.impactShape) + motionPrice(custom.motion,effects) + (projectileFeatures.summons?.[custom.summon] || 0);
+      delivery += projectile + explosion + extras;
       el("nativePoints").textContent = "Effects " + pretty(effects) + " | Projectile " + pretty(projectile) +
-        " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
+        " | Projectile components " + pretty(extras) + " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
     }
     if (custom.cargo) delivery += cargoCost(custom.cargo, custom.mod);
     let cost = (effects + blast + delivery + behaviorCost()) * tuningFactor(custom.tune);
@@ -2139,7 +2493,7 @@ const designer = (() => {
     const base = line(host);
     const route = custom.bomb ? "bomb" : custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
-    if (library) routeChoices.push(["aimed","Custom projectile record"]);
+    if (library) routeChoices.push(["aimed","Aimed projectile (PROJ)"]);
     if (knifeMask || custom.knife) routeChoices.push(["knife","Hollow voxel knife"]);
     if (Object.keys(fieldCosts).length) routeChoices.push(["field","Placed field"]);
     routeChoices.push(["bomb","Alchemy / bomb stack"]);
@@ -2156,20 +2510,15 @@ const designer = (() => {
           delivery:"touch", effects:[], mod:[1,0,0,100,100]};
       }
       if (v === "field") {
-        if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
-            custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
-          return status("Reset triggers, cell changes and projectile settings before using a placed field.");
-        for (const key of ["shape","shapeFlags","pattern","behavior","knife","record"]) delete custom[key];
-        custom.delivery = "touch";
-        custom.field = Object.keys(fieldCosts)[0];
-        custom.tune = ["v",100,100];
+        const error = placeField(Object.keys(fieldCosts)[0]);
+        if (error) status(error);
         return;
       }
       if (custom.field) { delete custom.field; delete custom.tune; }
       if (v === "knife") return useKnife(custom);
       if (custom.knife) { delete custom.knife; delete custom.cargo; }
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
-      else delete custom.record;
+      else { delete custom.record; delete custom.motion; delete custom.summon; delete custom.impactShape; }
       custom.delivery = v === "hitscan" ? "actor" : v;
       if (v !== "touch") { delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
       if (v === "hitscan") {
@@ -2239,6 +2588,7 @@ const designer = (() => {
         }
       }
       recordPicker(host, r);
+      projectileControls(host);
       line(host).id="nativePoints";
     }
     if (route === "touch" && Object.keys(cores).length) {
@@ -2380,7 +2730,7 @@ const designer = (() => {
       }
     }
     importPicker(host);
-    effectPicker(host);
+    effectPicker(host, catalog.imports?.[importGroup]?.[importIndex]);
     if (!custom.field) cellControls(host);
     custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
     if (custom.field) {
@@ -2491,7 +2841,9 @@ const designer = (() => {
     }
   }
 
-  el("unpack").onclick = () => {
+  el("unpack").onclick = () => unpack(true);
+  el("originalDelivery").onclick = () => unpack(false);
+  function unpack(projectile) {
     if (!draft.length) return;
     const base = records.get(draft[0][0]);
     const effects = draft.flatMap(([id, strength, time]) =>
@@ -2502,19 +2854,23 @@ const designer = (() => {
       status("These values exceed the component editor limits. Use preset controls to preserve them.");
       return;
     }
-    const delivery = presetDelivery(draft[0][0]);
+    const delivery = projectile ? projectileDelivery("",base.material,projectileImpact({},draft[0][0])?.[0]) : presetDelivery(draft[0][0]);
     if (!delivery) {
-      status("Keep this preset to retain " + base.parts.map(partName).join(" + ") + ". These parts cannot yet be edited separately.");
+      status(projectile ? "The required projectile is missing from the catalog." : "Original delivery unavailable.");
       return;
     }
     custom = {school:base.school || distinct("school")[0], material:base.material || distinct("material")[0],
       ...delivery, effects, mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
+    if (projectile) applyProjectileParts(custom,donorMotion(draft[0][0],base),draft[0][0]);
     if (!el("spellName").value) el("spellName").value = base.name;
     drawCustom();
-    status("Editing independent components. Original preset remains available.");
+    status(projectile ? "Copied effects and supported components to an aimed projectile." :
+      "Editing the original delivery and effects.");
   };
   el("newRecipe").onclick = () => {
-    custom = {school: distinct("school")[0], material: distinct("material")[0], delivery:"touch",
+    const shot = projectileDelivery("",distinct("material")[0]);
+    if (!shot) return status("Restore the projectile catalog to create an aimed spell.");
+    custom = {school: distinct("school")[0], material: distinct("material")[0], ...shot,
       effects:[], mod:[1,0,0,100,100], when:null, payload:null, target:"actor"};
     el("spellName").value = "";
     drawCustom();
@@ -2657,6 +3013,7 @@ const designer = (() => {
       host.appendChild(panel);
     });
     el("unpack").disabled = !draft.length;
+    el("originalDelivery").disabled = !draft.length;
     el("addLayer").disabled = !draft.length || draft.length >= 3;
     el("spellName").placeholder = draft.length ? records.get(draft[0][0]).name : "Name your spell";
     updatePreview();
@@ -2715,6 +3072,7 @@ const designer = (() => {
       records.clear();
       timedOnly.clear();
       library = rows[0][8] || null;
+      projectileFeatures = rows[0][7]?.[10] || {};
       knifeMask = rows[0][10] || 0;
       modKnives = rows[0][11] || [];
       bombChoices = rows[0][12] || [];

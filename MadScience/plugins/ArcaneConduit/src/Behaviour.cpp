@@ -1,7 +1,7 @@
 #include "Behaviour.h"
 
 #include "Config.h"
-#include "ElinRuntime.h"
+#include "ImportedSpellRuntime.h"
 #include "SpellGrid.h"
 #include "CraftPayload.h"
 #include "Targeting.h"
@@ -94,7 +94,7 @@ namespace ARC::Behaviour
 			if (IsConductorStreamSpell(a_spell)) return "Conductor Stream";
 			if (IsDragonBreathSpell(a_spell)) return "Dragon Breath";
 			if (IsElectricChargeSpell(a_spell)) return "Electric Charge";
-			if (IsElinSpell(a_spell) && std::string_view(ElinRuntime::ModeName(a_spell)) == "beam") return "Elin beam";
+			if (IsFluxSpell(a_spell) && std::string_view(FluxRuntime::ModeName(a_spell)) == "beam") return "Flux beam";
 			if (IsFlameLanceSpell(a_spell)) return "Flame Lance";
 			if (IsFlightSpell(a_spell)) return "Flight release tracking";
 			if (IsFloraSpell(a_spell)) return "Flora";
@@ -108,9 +108,9 @@ namespace ARC::Behaviour
 		[[nodiscard]] const char* SelfOwner(RE::SpellItem* a_spell)
 		{
 			using namespace Targeting;
-			if (IsElinSpell(a_spell)) {
-				const std::string_view mode = ElinRuntime::ModeName(a_spell);
-				if (mode == "ward" || mode == "cloak") return "Elin ward/cloak";
+			if (IsFluxSpell(a_spell)) {
+				const std::string_view mode = FluxRuntime::ModeName(a_spell);
+				if (mode == "ward" || mode == "cloak") return "Flux ward/cloak";
 			}
 			if (IsWardSpell(a_spell)) return "ward";
 			if (IsCloakSpell(a_spell)) return "cloak";
@@ -121,9 +121,9 @@ namespace ARC::Behaviour
 		[[nodiscard]] const char* PlaceOwner(RE::SpellItem* a_spell)
 		{
 			using namespace Targeting;
-			if (IsElinSpell(a_spell)) {
-				const std::string_view mode = ElinRuntime::ModeName(a_spell);
-				if (mode == "field" || mode == "bloom" || mode == "summon") return "Elin field/bloom/summon";
+			if (IsFluxSpell(a_spell)) {
+				const std::string_view mode = FluxRuntime::ModeName(a_spell);
+				if (mode == "field" || mode == "bloom" || mode == "summon") return "Flux field/bloom/summon";
 			}
 			if (IsGlyphSpell(a_spell)) return "glyph";
 			if (IsWatchRuneSpell(a_spell)) return "watch rune";
@@ -166,8 +166,8 @@ namespace ARC::Behaviour
 			Targeting::IsUmbraSpell(a_spell) || Targeting::IsCatchProjectileSpell(a_spell)) return Aura::None;
 		if (Targeting::IsWardSpell(a_spell) || Targeting::IsPrismSpell(a_spell)) return Aura::Ward;
 		if (Targeting::IsCloakSpell(a_spell)) return Aura::Cloak;
-		if (Targeting::IsElinSpell(a_spell)) {
-			const std::string_view mode = ElinRuntime::ModeName(a_spell);
+		if (Targeting::IsFluxSpell(a_spell)) {
+			const std::string_view mode = FluxRuntime::ModeName(a_spell);
 			if (mode == "ward") return Aura::Ward;
 			if (mode == "cloak") return Aura::Cloak;
 		}

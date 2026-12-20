@@ -20,7 +20,7 @@ This tool does the same for a custom rig, without a ragdoll:
   4. size the movement capsules (CharacterController, CharacterBumper, AlwaysOnCharacterBumper) from the
      same mesh: upright over the top-down footprint, radius = circle of the footprint's area, floor to top
      of the mesh, bumpers at vanilla's ratios. Copied donor capsules (a quadruped's lying bumper scaled up)
-     made 7.8 m invisible walls on the Elin golem (user report 2026-12-14). --keep-movement skips this.
+     made 7.8 m invisible walls on the Flux golem (user report 2026-12-14). --keep-movement skips this.
 
 The COM sphere stays as it is.
 

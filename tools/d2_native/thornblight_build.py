@@ -3,7 +3,7 @@ from creature_sf import BUILD, ROOT, HERE, PROFILES, export, assemble
 from pathlib import Path
 import argparse, json, re, struct, sys, shutil, hashlib
 sys.path.insert(0,str(HERE.parent))
-import elin_creature_stage as stage
+import summon_creature_stage as stage
 from plugin_doc import PluginDocument
 
 WORK = BUILD/'GraphBuild'

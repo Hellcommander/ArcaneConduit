@@ -1,4 +1,5 @@
 #include "Ratchet.h"
+#include "ImpactUnitRuntime.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "Muzzle.h"
@@ -54,6 +55,7 @@ namespace ARC::Ratchet
 			std::uint32_t              material{ 0 };
 			bool                       flying{ false };
 			bool                       payload{ false };
+			bool                       impact{ false };
 		};
 
 		std::vector<Unit> g_live;
@@ -153,7 +155,7 @@ namespace ARC::Ratchet
 					}
 				}
 			}
-			Triggers::ReportImpact();
+			if (!a_u.impact) Triggers::ReportImpact();
 		}
 
 		void TickHostiles(Unit& a_u, RE::Actor* a_caster, float a_damage)
@@ -175,13 +177,22 @@ namespace ARC::Ratchet
 		}
 	}
 
+	void ImpactAt(const ImpactUnits::Hit& hit)
+	{
+		if (!Enabled()) return;
+		const auto& cfg = Config::Get();
+		ImpactUnits::Place(hit, {cfg.RatchetRadius(), cfg.RatchetDamage(), cfg.RatchetDuration(),
+			cfg.RatchetArmTime(), cfg.RatchetTickInterval(), static_cast<unsigned int>(cfg.RatchetMaxLive())},
+			g_live, Dump, TickHostiles, "ratchet_spawn", "ratchet_loop", "ratchet_hit");
+	}
+
 	void BindMesh(RE::TESObjectREFR* a_ref)
 	{
 		if (!a_ref || g_live.empty()) {
 			return;
 		}
 		auto& unit = g_live.back();
-		if (unit.meshRef) {
+		if (unit.impact || unit.meshRef) {
 			return;
 		}
 		unit.meshRef = a_ref->GetFormID();

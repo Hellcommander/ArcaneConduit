@@ -272,7 +272,7 @@ def run_one(entry: dict, *, dry: bool, force: bool = False) -> str:
         _log(f"[dry]  {ident} ({kind})")
         return "dry"
 
-    # Unique Elin remesh: Cursor GenerateImage still only. Never start local SD.
+    # Unique Flux remesh: Cursor GenerateImage still only. Never start local SD.
     cursor_ref = _cursor_ref(entry) if entry.get("unique_mesh") else None
     if entry.get("unique_mesh") and not cursor_ref:
         _log(f"[skip] {ident} waiting for Cursor TRELLIS still (cursor_ref.ok)")
@@ -314,9 +314,9 @@ def run_one(entry: dict, *, dry: bool, force: bool = False) -> str:
     ref = cursor_ref if cursor_ref else (_job_dir(entry) / "input" / "reference.png")
     model_arg: Path | None = None
     reference_arg: Path | None = None
-    # School-hero clone is opt-in (`skip_generate`). Unique Elin remesh
+    # School-hero clone is opt-in (`skip_generate`). Unique Flux remesh
     # uses a Cursor still → TRELLIS only. MULTI_MESH kits split components
-    # after the unique Core exists. Elin Venus Maw is Flytrap (maw + vine +
+    # after the unique Core exists. Flux Venus Maw is Flytrap (maw + vine +
     # gas), not Vine Orb — Vine Orb is original Conduit.
     if entry.get("skip_generate") and not entry.get("unique_mesh"):
         job = _job_dir(entry)
@@ -1225,7 +1225,7 @@ def cmd_run(
     only: str | None,
     ident: str | None,
     prefix: str | None = None,
-    elin: bool = False,
+    flux: bool = False,
     dry: bool,
     force: bool = False,
 ) -> int:
@@ -1235,14 +1235,14 @@ def cmd_run(
         if not jobs:
             print(f"no job id {ident}", file=sys.stderr)
             return 2
-    if elin:
+    if flux:
         jobs = [
             j
             for j in jobs
-            if j.get("elin") or "_elin_" in str(j.get("id", ""))
+            if j.get("flux") or "_flux_" in str(j.get("id", ""))
         ]
         if not jobs:
-            print("no elin jobs", file=sys.stderr)
+            print("no flux jobs", file=sys.stderr)
             return 2
     if prefix:
         jobs = [j for j in jobs if str(j.get("id", "")).startswith(prefix)]
@@ -1259,12 +1259,12 @@ def cmd_run(
     # down so VRAM is free for SA3 / SD / the game. Single-job stops after
     # generate_mesh's finally (default KEEP off).
     prev_keep = os.environ.get("AAMT_TRELLIS_KEEP_SERVER")
-    # Cursor stills → TRELLIS-only. Keep TRELLIS warm across Elin unique jobs.
+    # Cursor stills → TRELLIS-only. Keep TRELLIS warm across Flux unique jobs.
     # Non-unique batches that still call local SD must not hold TRELLIS.
-    elin_cursor = bool(elin) and bool(jobs) and all(
-        j.get("unique_mesh") or j.get("elin") for j in jobs
+    flux_cursor = bool(flux) and bool(jobs) and all(
+        j.get("unique_mesh") or j.get("flux") for j in jobs
     )
-    will_sd = (not elin_cursor) and bool(jobs) and any(
+    will_sd = (not flux_cursor) and bool(jobs) and any(
         j.get("kind") == "flipbook"
         or (
             not j.get("unique_mesh")
@@ -1314,7 +1314,7 @@ def main() -> int:
     p_run.add_argument("--only", choices=("projectile", "fx", "flipbook", "weapon"))
     p_run.add_argument("--id", dest="ident")
     p_run.add_argument("--prefix", dest="prefix", help="run jobs whose id starts with this string")
-    p_run.add_argument("--elin", action="store_true", help="only Elin jobs (unique TRELLIS per spell)")
+    p_run.add_argument("--flux", action="store_true", help="only Flux jobs (unique TRELLIS per spell)")
     p_run.add_argument("--dry-run", action="store_true")
     p_run.add_argument("--force", action="store_true", help="regenerate even if the NIF already exists")
     args = ap.parse_args()
@@ -1326,7 +1326,7 @@ def main() -> int:
         only=args.only,
         ident=args.ident,
         prefix=getattr(args, "prefix", None),
-        elin=getattr(args, "elin", False),
+        flux=getattr(args, "flux", False),
         dry=args.dry_run,
         force=getattr(args, "force", False),
     )

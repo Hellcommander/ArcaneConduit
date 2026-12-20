@@ -74,7 +74,7 @@ vanilla mod slots receives only this opt-in slot if its wearable keywords match.
 The read-only DynamicAV `Arc_DAV_EssenceGearCostReduction` is a fraction
 (0 to 0.5) summed across worn equipment. Both hands and NPC casts use it
 when paying for a spell; it also reduces direct channel/charge payments for
-Dragon Breath, Flame Lance, Elin channels, Needle Shower, Flora and Wave.
+Dragon Breath, Flame Lance, Flux channels, Needle Shower, Flora and Wave.
 The discount multiplies the existing cast price and is independent of cell
 use, heat, spell strength, and raw essence spends. Construct upkeep and
 other non-casting resource drains retain their existing costs. The GetCastCost

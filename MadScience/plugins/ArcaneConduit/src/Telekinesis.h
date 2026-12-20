@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RE/N/NiPoint.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -35,11 +36,20 @@ namespace ARC::Telekinesis
 	// from mass, height and yank energy. A loadout swap dumps the leftover
 	// as a telekinetic shockwave, same as every other construct.
 
+	// Projectile fields keep a fixed world anchor and the incoming heading.
+	struct Impact
+	{
+		RE::NiPoint3 point;
+		RE::NiPoint3 velocity;
+		RE::Actor* victim;
+	};
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const Impact* impact = nullptr);
 
 	void Update(float a_seconds);
 

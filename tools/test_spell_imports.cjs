@@ -10,7 +10,7 @@ function section(a,b) {
 }
 const [database,input,output] = process.argv.slice(2);
 const read = file => JSON.parse(fs.readFileSync(file,"utf8"));
-const run = new Function("catalog","rows","assert",`
+const run = new Function("catalog","rows","assert","templates",`
   const document = {createElement:()=>({children:[],options:[],value:"",classList:{toggle(){}},
     add(o){this.options.push(o)},appendChild(c){this.children.push(c)},append(...items){this.children.push(...items)},
     set textContent(v){this.text=v;this.children=[]},get textContent(){return this.text}})};
@@ -20,7 +20,9 @@ const run = new Function("catalog","rows","assert",`
   ${section("  const records = new Map();",'  el("unpack").onclick')}
   ${section("      records.clear();",'      const select = el("schoolFilter");')}
   const recipes = [];
-  let elin = 0, bolts = 0, scratch = 0, grids = 0, cells = 0, transfers = 0;
+  let copied = 0, fieldsTested = 0;
+  let aimed = 0, detached = 0;
+  let flux = 0, bolts = 0, scratch = 0, grids = 0, cells = 0, transfers = 0;
   const fresh = () => ({school:rows[0][2],material:rows[0][5],effects:[[rows[0][4][0][0],11,0]],
     mod:[1,0,0,100,100],delivery:"touch",target:"actor",when:null,payload:null});
   function capture(name){
@@ -33,7 +35,7 @@ const run = new Function("catalog","rows","assert",`
     importGroup = family;
     for (const [i,entry] of entries.entries()) {
       importIndex = i;
-      if(entry.rune) elin++; else if(entry.recipe) scratch++; else grids++;
+      if(entry.rune) flux++; else if(entry.recipe) scratch++; else grids++;
       const sources = importSources(entry);
       assert(sources.length);
       for (const [j,src] of sources.entries()) {
@@ -46,6 +48,61 @@ const run = new Function("catalog","rows","assert",`
         const buttons = host.children.flatMap(row=>row.children).filter(c=>c.onclick);
         const click = prefix => buttons.find(b=>b.textContent.startsWith(prefix)).onclick();
         click("Replace draft");
+        assert.equal(custom.delivery,"aimed",entry.name || entry.rune);
+        if (entry.rune && records.get(src).mode==="S") assert.equal(custom.summon,entry.rune);
+        if (entry.rune && records.get(src).mode==="B" && entry.bolt[0]===2)
+          assert.equal(custom.motion[0],75);
+        assert(custom.record && !custom.pattern && !custom.behavior && !custom.shape && !custom.field);
+        if(entry.recipe && !src.record) {
+          assert(Object.hasOwn(projectileBodies,entry.name));
+          if (["RiftPair","Deluge","TidalWave","Pulse","Beam","Push","Pull"].includes(src.shape)) {
+            const expected=[src.shape,...src.tune.slice(1)];
+            assert.deepEqual(custom.impactShape,expected);
+            delete custom.impactShape;
+            const aimedHost=document.createElement();
+            importPicker(aimedHost);
+            const borrow=aimedHost.children.flatMap(row=>row.children).find(b=>b.textContent==="Use " + src.shape + " on impact");
+            assert(borrow,src.shape);
+            borrow.onclick();
+            assert.deepEqual(custom.impactShape,expected);
+          }
+          const template=templates.get(entry.name);
+          assert(!template.preset);
+          assert.deepEqual(template.recipe[2],JSON.parse(customRecipe())[2]);
+          el("spellName").value=template.recipe[0];
+          assert.deepEqual(JSON.parse(customRecipe()),template.recipe);
+          capture(template.recipe[0]);
+          el("spellName").value=entry.name;
+          assert(custom.record[0].endsWith(projectileBodies[entry.name][0]));
+          if(src.field) {
+            assert.equal(custom.target,src.field);
+            assert.equal(custom.effects[0][1]+custom.payload[0][1],src.effects[0][1]);
+            assert.deepEqual(custom.fieldTune,src.tune);
+          } else {
+            assert.deepEqual(custom.effects,src.effects);
+            assert.deepEqual(custom.when,src.when);
+            assert.deepEqual(custom.payload,src.when ? followEffects(src) : null);
+          }
+        }
+        capture(entry.name || entry.rune);
+        aimed++;
+        if(!src.record) click("Use original spell delivery");
+        if(entry.rune) {
+          const row=records.get(src);
+          const key=detachedShape();
+          if (["S","X","O"].includes(row.mode)) assert(!key);
+          else {
+            assert.equal(key,row.mode==="D" ? "Turret" : row.mode);
+            const original=custom;
+            custom=fresh();
+            click("Use standalone ");
+            assert.equal(custom.shape,key);
+            assert(!custom.pattern);
+            capture(entry.rune);
+            custom=original;
+            detached++;
+          }
+        }
         assert.equal(el("spellName").value, records.get(src)?.name || entry.name,el("craftStatus").textContent);
         capture(entry.name || entry.rune);
         if(entry.recipe) {
@@ -69,16 +126,80 @@ const run = new Function("catalog","rows","assert",`
           const actions=document.createElement();
           importedParts(actions,src);
           for (const action of actions.children) {
+            if (src.fieldTune) {
+              setTrigger([5,12,2,25,0]);
+              setFollowTarget("actor");
+              custom.payload=[[rowEffect(),40,0]];
+            }
             action.onclick();
             assert.match(el("craftStatus").textContent,/^Applied /);
             assert.deepEqual(custom.effects,fresh().effects);
+            if (src.fieldTune) {
+              const label=action.textContent;
+              const all=label==="Replace entire follow-up";
+              const field=all || label.endsWith(" field");
+              assert.deepEqual(custom.when,all || label==="Borrow trigger condition" ? src.when : [5,12,2,25,0]);
+              assert.deepEqual(custom.payload,all || label==="Replace follow-up effects" ?
+                followEffects(src) : [[rowEffect(),40,0]]);
+              assert.equal(custom.target,field ? src.target : "actor");
+              assert.deepEqual(custom.fieldTune,field ? src.fieldTune : undefined);
+            }
             capture(entry.name);
             transfers++;
           }
           if(src.record) assert.deepEqual(custom.record,src.record);
           if(src.flight) assert.deepEqual(custom.flight,src.flight);
-          if(src.fieldTune) assert.deepEqual(custom.when,[5,12,2,25,0]);
           if(src.behavior?.[0]==="Saw") assert.deepEqual(custom.behavior,src.behavior);
+          if(src.fieldTune) {
+            custom=fresh();
+            const before=customRecipe();
+            const stale=document.createElement();
+            importedParts(stale,{...src,payload:["MissingEffect",10,0]});
+            stale.children.find(b=>b.textContent==="Replace entire follow-up").onclick();
+            assert.equal(customRecipe(),before);
+            assert.match(el("craftStatus").textContent,/unavailable/);
+            click("Replace entire follow-up");
+            assert.deepEqual(custom.payload,followEffects(src));
+            assert.equal(custom.target,src.target);
+            capture(entry.name);
+            custom.payload[0][1]++;
+            assert.notEqual(custom.payload[0][1],followEffects(src)[0][1]);
+            custom=fresh();
+            custom.field="Storm";
+            custom.tune=["v",100,100];
+            const placed=document.createElement();
+            importedParts(placed,src);
+            placed.children.find(b=>b.textContent.endsWith("as placed field")).onclick();
+            assert.equal(custom.field,src.target);
+            assert.deepEqual(custom.tune,src.fieldTune);
+            assert.equal(custom.when,null);
+            capture(entry.name);
+            fieldsTested++;
+          }
+          custom=fresh();
+          click("Select effects for copying");
+          const expected=[...src.effects,...followEffects(src)];
+          for (const [index,effect] of expected.entries()) {
+            custom=fresh();
+            setTrigger([5,12,2,25,0]);
+            const picker=document.createElement();
+            effectPicker(picker,entry);
+            const controls=picker.children[0].children;
+            function choose(label,value) {
+              const select=controls.find(c=>c.textContent===label).children.find(c=>c.onchange);
+              select.value=String(value);
+              select.onchange();
+            }
+            choose("Effect to copy",index);
+            const destination=controls.find(c=>c.textContent==="Destination").children.find(c=>c.onchange);
+            choose("Destination",destination.options.find(o=>o.text.startsWith("Replace follow-up 1")).value);
+            controls.find(c=>c.textContent==="Copy effect").onclick();
+            assert.deepEqual(custom.payload,[effect]);
+            assert.deepEqual(custom.effects,fresh().effects);
+            capture(entry.name);
+            copied++;
+          }
+          donorSchool="";
         }
         if(entry.rune && records.get(src).mode==="B"){
           custom=fresh();
@@ -104,12 +225,22 @@ const run = new Function("catalog","rows","assert",`
       }
     }
   }
-  assert.deepEqual([elin,scratch,grids],[394,33,0]);
+  assert.deepEqual([flux,scratch,grids],[394,33,0]);
   assert(bolts>0);
   function rowEffect(){return rows[0][4][0][0]}
   assert(transfers>531);
-  console.log({elin,bolts,scratch,grids,cells,transfers,recipes:recipes.length});
+  // Lightning Rod moved to a placed field with an aimed variant.
+  assert.equal(fieldsTested,8);
+  assert.equal(templates.get("Lightning Rod").recipe[2].target,"LightningRod");
+  assert.equal(aimed,427);
+  assert.equal(detached,348);
+  console.log({flux,bolts,scratch,grids,cells,transfers,copied,fieldsTested,aimed,detached,recipes:recipes.length});
   return recipes;
 `);
-const recipes=run(read(path.join(dir,"catalog.json")),read(database),assert);
+const folder=path.join(__dirname,"../MadScience/plugins/ArcaneConduit/Templates");
+const templates=new Map(fs.readdirSync(folder).filter(f=>/^projectile_.*\.json$/.test(f)).map(f=>{
+  const doc=read(path.join(folder,f));
+  return [doc.name.replace(/ \(Projectile\)$/,""),doc.banks[doc.activeBank].cells[0]];
+}));
+const recipes=run(read(path.join(dir,"catalog.json")),read(database),assert,templates);
 fs.writeFileSync(output,JSON.stringify([...read(input),...recipes]));

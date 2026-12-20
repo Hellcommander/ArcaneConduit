@@ -4,7 +4,7 @@
 
 namespace ARC::SummonMotion
 {
-	// Elin's accuracy bonus increases bolt hit tolerance only on the marked foe.
+	// Flux's accuracy bonus increases bolt hit tolerance only on the marked foe.
 	constexpr float BoltRadius(float radius, bool guided)
 	{
 		return (radius + .57f) * (guided ? 1.2f : 1.f);
@@ -18,7 +18,7 @@ namespace ARC::SummonMotion
 
 	constexpr bool IsDeployment(std::string_view id)
 	{
-		return id == "Arc_Spell_ElinDeployTurret";
+		return id == "Arc_Spell_FluxDeployTurret";
 	}
 
 	// Gather above the marker before selecting prey. Stagger a group by

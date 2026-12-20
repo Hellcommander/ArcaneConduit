@@ -11,6 +11,7 @@
 #include "Anchorage.h"
 #include "Audio.h"
 #include "Config.h"
+#include "MaterialCatalog.h"
 #include "Construct.h"
 #include "Essence.h"
 #include "Field.h"
@@ -425,7 +426,7 @@ namespace ARC::DimRift
 			MakeImmune(a_from, a_victim->GetFormID(), cfg.DimRiftHitCooldown() * 2.0f);
 			MakeImmune(a_to, a_victim->GetFormID(), cfg.DimRiftHitCooldown() * 2.0f);
 			Remember(exit);
-			Triggers::RememberHit(exit);
+			if (a_from.spell) Triggers::RememberHit(exit);
 			Audio::Play(a_from.intake ? "d2_rfc_eject" : "rift_transfer", exit, false);
 			g_tickTravel += a_from.pos.GetDistance(exit);
 			return true;
@@ -486,7 +487,14 @@ namespace ARC::DimRift
 			Audio::Release(a_m.loopSound);
 			const auto& cfg = Config::Get();
 			const float leftover = a_m.charge.potential;
-			Construct::Dump(a_caster, a_m.pos, a_m.charge.arcane * 0.45f, leftover);
+			if (a_m.spell) {
+				Construct::Dump(a_caster, a_m.pos, a_m.charge.arcane * 0.45f, leftover);
+			} else {
+				// Preserve the impact material without sampling a later cast's modifiers.
+				auto charge = a_m.charge;
+				charge.arcane *= 0.45f;
+				Construct::Burst(a_caster, a_m.pos, charge);
+			}
 			if (auto* spell = a_m.spell ? RE::TESForm::LookupByID<RE::SpellItem>(a_m.spell) : nullptr) {
 				std::vector<RE::SpellItem*> payloads;
 				for (const auto id : a_m.payloads) {
@@ -508,8 +516,10 @@ namespace ARC::DimRift
 			VisualFx::OverlayBurst(a_m.pos, a_m.charge.material, 0.90f + (a_m.fracture ? 0.35f : 0.0f));
 			Audio::Play("rift_collapse", a_m.pos, false);
 			Remember(a_m.pos);
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_m.pos);
+			if (a_m.spell) {
+				Triggers::ReportImpact();
+				Triggers::RememberHit(a_m.pos);
+			}
 			a_m.remaining = 0.0f;
 			a_m.charge = {};
 		}
@@ -640,7 +650,7 @@ namespace ARC::DimRift
 						const float toll = a_m.intake ? std::min(80.0f, cfg.DimRiftBandwidth()) : 80.0f;
 						if (toll > 0.0f && TransferActor(a_m, *partner, actor, toll)) {
 							if (a_m.intake) a_m.accretion.Cross(true);
-							if (hostile) {
+							if (hostile && a_m.spell) {
 								Triggers::ReportImpact();
 							}
 							continue;
@@ -671,8 +681,10 @@ namespace ARC::DimRift
 						StaticMark::Mark(actor);
 					}
 					ApplyPayloads(caster, a_m, actor);
-					Triggers::ReportImpact();
-					Triggers::RememberHit(actor->GetPosition());
+					if (a_m.spell) {
+						Triggers::ReportImpact();
+						Triggers::RememberHit(actor->GetPosition());
+					}
 					Kinetics::Track(actor, caster);
 				}
 				MakeImmune(a_m, actor->GetFormID(), cfg.DimRiftHitCooldown());
@@ -778,7 +790,10 @@ namespace ARC::DimRift
 		}
 
 		const std::uint32_t room = static_cast<std::uint32_t>(cfg.DimRiftMaxLive() - g_mouths.size());
+		const auto traits = SpellForms::TraitsFor(a_spell);
 		const auto component = SpellForms::TuningFor(a_spell, 'Z').variant;
+		const bool impact = traits.tuning.projectileImpact;
+		if (impact && (!a_origin || (component != "RiftPair" && component != "DimRift"))) return false;
         const bool pairedComponent = component == "RiftPair" || component == "RiftCollapse";
         if (pairedComponent) a_hint = {};  // Recipe names cannot activate extra modifiers.
         const std::uint32_t want = std::min(pairedComponent ? 2u : std::max(1u, a_projectiles), room);
@@ -818,7 +833,7 @@ namespace ARC::DimRift
 			if (heading.Unitize() < 1.0f) {
 				const float yaw = a_caster->GetAngleZ(), pitch = a_caster->GetAngleX();
 				heading = { std::sin(yaw) * std::cos(pitch), std::cos(yaw) * std::cos(pitch), -std::sin(pitch) };
-				origin = muzzle + heading * (FromLegacyUnits(cfg.DimRiftRadius()) * 2.5f);
+				if (!impact) origin = muzzle + heading * (FromLegacyUnits(cfg.DimRiftRadius()) * 2.5f);
 			}
 		}
 		for (std::uint32_t i = 0; i < want; ++i) {
@@ -826,7 +841,7 @@ namespace ARC::DimRift
 			m.intake = accrete && i == 0;
 			m.outlet = accrete && i == 1;
 			m.caster = a_caster->GetFormID();
-			m.spell = a_spell->GetFormID();
+			m.spell = impact ? 0 : a_spell->GetFormID();  // Never fire the carrier through its own gate.
 			if (a_payloads) {
 				for (auto* payload : *a_payloads) {
 					if (payload && payload != a_spell) {
@@ -868,7 +883,15 @@ namespace ARC::DimRift
 			m.fracture = fracture;
 			m.mode = mode;
 			m.travel = Travel::ReadMotion(a_spell, a_payloads);
-			m.charge = Construct::Make(Construct::LastCost() / static_cast<float>(want), 40.0f);
+			if (impact) {
+				// The current cast's modifier stack may belong to another spell.
+				m.charge.arcane = traits.impactCost / static_cast<float>(want);
+				m.charge.material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u);
+				m.charge.durability = m.charge.maxDurability = std::max(1.f,
+					m.charge.arcane * cfg.ConstructDurabilityPerEssence() + 40.f * cfg.ConstructDurabilityPerMass());
+			} else {
+				m.charge = Construct::Make(Construct::LastCost() / static_cast<float>(want), 40.0f);
+			}
 			if (m.travel.spirally) {
 				m.charge.spirally = true;
 			}
@@ -880,7 +903,7 @@ namespace ARC::DimRift
 		}
 
 		if (const auto hazard = HazardFor(a_spell)) {
-			if (accrete) {
+			if (accrete || impact) {
 				(void)VmBridge::PlaceHazardAt(hazard, a_caster, origin);
 			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				(void)VmBridge::PlaceHazard(hazard, target);
@@ -888,9 +911,9 @@ namespace ARC::DimRift
 				(void)VmBridge::PlaceHazardAt(hazard, a_caster, g_mouths.empty() ? a_caster->GetPosition() : g_mouths.back().pos);
 			}
 		}
-		Construct::Spawn(a_caster, duration);
+		if (!impact) Construct::Spawn(a_caster, duration);
 		Audio::Play(accrete ? "d2_rfc_seed" : "rift_open", origin, false);
-		VisualFx::OverlayBurst(origin, Construct::LastMaterial(), 0.85f);
+		VisualFx::OverlayBurst(origin, impact ? FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u) : Construct::LastMaterial(), 0.85f);
 		Remember(origin);
 
 		if (cfg.Verbose()) {

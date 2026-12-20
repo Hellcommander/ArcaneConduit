@@ -72,33 +72,19 @@
   },
   "patterns": {
     "crystal": {
-      "delivery": "aimed",
-      "record": [
-        "Arc_Proj_Imported_d2_fx_em_crystal",
-        40,
-        36,
-        8,
-        "Arc_Expl_Imported_d2_fx_em_crystal",
-        4,
-        90,
-        "Arc_Proj_Imported_d2_fx_em_shard",
-        2,
-        12
+      "field": "CrystalShards",
+      "tune": [
+        "v",
+        100,
+        100
       ]
     },
     "spikes": {
-      "delivery": "aimed",
-      "record": [
-        "Arc_Proj_Imported_d2_fx_em_spike",
-        45,
-        35,
-        5,
-        "Arc_Expl_Imported_d2_fx_em_spike",
-        4,
-        90,
-        "Arc_Proj_Imported_d2_fx_em_spike",
-        4,
-        14
+      "field": "JaggedEarth",
+      "tune": [
+        "v",
+        100,
+        100
       ]
     },
     "sleet": {
@@ -109,34 +95,6 @@
         35,
         22,
         "Arc_Expl_Imported_d2_fx_wm_iceslab",
-        4,
-        90,
-        "Arc_Proj_Imported_d2_fx_wm_iceslab",
-        4,
-        6
-      ]
-    },
-    "dust": {
-      "mod": [
-        3,
-        0,
-        65,
-        55,
-        100
-      ],
-      "behavior": [
-        "Flight",
-        "Homing"
-      ]
-    },
-    "rod": {
-      "delivery": "aimed",
-      "record": [
-        "Arc_Proj_Imported_d2_fx_wm_lightningrod",
-        48,
-        36,
-        12,
-        "Arc_Expl_Imported_d2_fx_wm_fulgurite",
         0,
         0,
         "",
@@ -150,19 +108,35 @@
         25,
         0
       ],
-      "target": "Storm",
+      "target": "BlackIce",
       "fieldTune": [
         "v",
-        90,
-        120
+        100,
+        100
+      ]
+    },
+    "dust": {
+      "field": "DiamondDust",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "rod": {
+      "field": "LightningRod",
+      "tune": [
+        "v",
+        100,
+        100
       ]
     },
     "sheet": {
-      "field": "Storm",
+      "field": "SheetLightning",
       "tune": [
         "v",
-        140,
-        70
+        100,
+        100
       ]
     },
     "flask": {
@@ -197,7 +171,7 @@
       "material": "iron",
       "payload": "impact",
       "pattern": "crystal",
-      "description": "Fire a crystal that splits into four shards on impact."
+      "description": "Launch eight piercing shards around you. Crystal growths linger at hits and endpoints for two seconds."
     },
     "arendeth_earth_tremor": {
       "name": "Earth Tremor",
@@ -215,7 +189,7 @@
       "material": "iron",
       "payload": "impale",
       "pattern": "spikes",
-      "description": "Drive a stone spike into the target and scatter four more spikes on impact."
+      "description": "Raise eight arms of stone at the aimed point. Spikes slow intruders and cut them every 0.6 seconds for 4.2 seconds."
     },
     "arendeth_black_ice": {
       "name": "Black Ice",
@@ -224,7 +198,8 @@
       "material": "slush",
       "payload": "chill",
       "pattern": "sleet",
-      "description": "Launch a ball of sleet that chills its target and scatters four ice slabs."
+      "description": "Hurl sleet that fans into eight sliding ice trails. Enemies crossing the ice are chilled for two seconds.",
+      "followPayload": "chill"
     },
     "arendeth_diamond_dust": {
       "name": "Diamond Dust",
@@ -233,7 +208,7 @@
       "material": "slush",
       "payload": "ice",
       "pattern": "dust",
-      "description": "Release three slow, seeking frost shots that chill their targets."
+      "description": "Send drifting crystal clouds after nearby enemies for three seconds. Black Ice leaves Rime that doubles the needles."
     },
     "arendeth_lightning_rod": {
       "name": "Lightning Rod",
@@ -242,8 +217,7 @@
       "material": "plasma",
       "payload": "spark",
       "pattern": "rod",
-      "description": "Launch a lightning rod that calls down an electrical storm on impact.",
-      "followPayload": "spark"
+      "description": "Plant a rod at the aimed point for six seconds. It arcs to the closest exposed enemy, striking Soaked targets three times."
     },
     "arendeth_sheet_lightning": {
       "name": "Sheet Lightning",
@@ -252,7 +226,7 @@
       "material": "plasma",
       "payload": "bolt",
       "pattern": "sheet",
-      "description": "Sweep a wide area with a short electrical storm."
+      "description": "Spend Soaked on exposed enemies around you for up to five lightning strikes. Prepare targets with Flash Flood or Deluge."
     },
     "arendeth_gale_burst": {
       "name": "Gale Burst",

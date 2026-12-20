@@ -7,7 +7,7 @@ writes staged files. Nothing it reads is changed:
   * ArcaneConduit.ini          [Spells] (only for the legacy rune order),
                                [Elements] [Modifiers] [Triggers] [ShotPatch]
   * schools.json, behaviours.json (ArcaneConduit/MadScience/plugins/ArcaneConduit)
-  * spells/MagiTechModifiers.json, spells/ElinTames.json, spells/balance.json
+  * spells/MagiTechModifiers.json, spells/SummonTames.json, spells/balance.json
 
 Outputs (Build/Data/SFSE/Plugins/ArcaneConduit/SpellDB/):
 
@@ -451,7 +451,7 @@ def build_db(legacy_ini: Path) -> dict:
         "schools": schools_map,
         "input": load_json(PLUGIN_DIR / "behaviours.json"),
         "magitech": load_json(SPELLS_DIR / "MagiTechModifiers.json"),
-        "elinTames": load_json(SPELLS_DIR / "ElinTames.json"),
+        "fluxTames": load_json(SPELLS_DIR / "SummonTames.json"),
         "balance": load_json(SPELLS_DIR / "balance.json"),
     }
     # Index: every name a cell may carry today -> rune id. A name that more
@@ -484,7 +484,7 @@ def build_db(legacy_ini: Path) -> dict:
 # --------------------------------------------------------------------------
 
 TABLES = ("archetypes", "behaviors", "elements", "modifiers", "triggers", "shotpatch")
-DOCS = ("schools", "input", "magitech", "elinTames", "balance", "index", "materialDefaults", "legacyForms", "dynamicPresets")
+DOCS = ("schools", "input", "magitech", "fluxTames", "balance", "index", "materialDefaults", "legacyForms", "dynamicPresets")
 
 
 def chunks_of(db: dict) -> list[tuple[str, object, int]]:
@@ -642,7 +642,10 @@ def parity(db: dict, legacy_ini: Path) -> list[str]:
 
 def legacy_ini_path() -> Path:
     """The INI the player's saves were made with: the installed one if present."""
-    return DATA_INI if DATA_INI.is_file() else SRC_INI
+    # A staged rebuild must never import spell IDs belonging to an older installation.
+    if DATA_INI.is_file() and b"Arc_Behavior_Flux" in DATA_INI.read_bytes():
+        return DATA_INI
+    return SRC_INI
 
 
 # --------------------------------------------------------------------------

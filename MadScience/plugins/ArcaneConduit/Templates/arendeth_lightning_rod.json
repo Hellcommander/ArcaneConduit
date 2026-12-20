@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_lightning_rod",
   "name": "Lightning Rod",
-  "description": "Launch a lightning rod that calls down an electrical storm on impact.",
+  "description": "Plant a rod at the aimed point for six seconds. It arcs to the closest exposed enemy, striking Soaked targets three times.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -28,7 +28,7 @@
             {
               "school": "Voltaics",
               "material": "plasma",
-              "delivery": "aimed",
+              "delivery": "touch",
               "effects": [
                 [
                   "Arc_MGEF_Arc",
@@ -43,35 +43,14 @@
                 100,
                 100
               ],
-              "when": [
-                1,
-                1,
-                1,
-                25,
-                0
-              ],
-              "payload": [
-                "Arc_MGEF_Arc",
-                12,
-                0
-              ],
-              "target": "Storm",
-              "record": [
-                "Arc_Proj_Imported_d2_fx_wm_lightningrod",
-                48,
-                36,
-                12,
-                "Arc_Expl_Imported_d2_fx_wm_fulgurite",
-                0,
-                0,
-                "",
-                2,
-                0
-              ],
-              "fieldTune": [
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "LightningRod",
+              "tune": [
                 "v",
-                90,
-                120
+                100,
+                100
               ]
             }
           ]

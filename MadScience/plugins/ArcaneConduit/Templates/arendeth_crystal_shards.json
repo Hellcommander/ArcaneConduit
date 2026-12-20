@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_crystal_shards",
   "name": "Crystal Shards",
-  "description": "Fire a crystal that splits into four shards on impact.",
+  "description": "Launch eight piercing shards around you. Crystal growths linger at hits and endpoints for two seconds.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -28,7 +28,7 @@
             {
               "school": "Kinetics",
               "material": "iron",
-              "delivery": "aimed",
+              "delivery": "touch",
               "effects": [
                 [
                   "Arc_MGEF_Contact",
@@ -46,17 +46,11 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "record": [
-                "Arc_Proj_Imported_d2_fx_em_crystal",
-                40,
-                36,
-                8,
-                "Arc_Expl_Imported_d2_fx_em_crystal",
-                4,
-                90,
-                "Arc_Proj_Imported_d2_fx_em_shard",
-                2,
-                12
+              "field": "CrystalShards",
+              "tune": [
+                "v",
+                100,
+                100
               ]
             }
           ]

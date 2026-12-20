@@ -7,7 +7,7 @@ using namespace ARC::ConduitVisuals;
 int main()
 {
 	using namespace ARC::SummonMotion;
-	static_assert(IsDeployment("Arc_Spell_ElinDeployTurret") && !IsDeployment("Arc_Spell_ElinScannerDrone"));
+	static_assert(IsDeployment("Arc_Spell_FluxDeployTurret") && !IsDeployment("Arc_Spell_FluxScannerDrone"));
 	static_assert(Gather(0,1) == .32f && Gather(0,3)<Gather(1,3) && Gather(2,3)==.50f);
 	static_assert(Step(.05f,10.f,.1f)==.05f);
 	for (int fps : { 15, 30, 60, 144 }) {

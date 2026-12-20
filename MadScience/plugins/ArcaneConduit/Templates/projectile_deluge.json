@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_deluge",
+  "name": "Deluge (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Deluge.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidPoisonDisaster",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Deluge (Projectile)",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  12,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_Contact",
+                  12,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  35,
+                  2
+                ]
+              ],
+              "target": "Deluge",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_drd_floodslug",
+                32,
+                35,
+                12,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

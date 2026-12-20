@@ -178,11 +178,14 @@ namespace ARC::Portal
 				0.70f,
 				cfg.ChainMaxSpeed(),
 				a_inst.stack);
-			if (!Motion::Push(a_victim, dir * yank.speed * falloff * PullScale(a_inst.flavor))) {
+			if (!Motion::Push(a_victim, dir * yank.speed * falloff * PullScale(a_inst.flavor)) && a_inst.spell) {
 				(void)Motion::Yank(a_victim, a_caster, force);
 			}
-			Triggers::SampleTension(yank.speed);
-			Construct::StoreEnergy(yank.energy);
+			// A delayed projectile has no active cast or linked construct body.
+			if (a_inst.spell) {
+				Triggers::SampleTension(yank.speed);
+				Construct::StoreEnergy(yank.energy);
+			}
 			a_inst.energy += yank.energy * 0.15f;
 			a_inst.absorbed += Kinetics::MassOf(a_victim) * a_seconds;
 			Kinetics::Track(a_victim, a_caster);
@@ -241,8 +244,8 @@ namespace ARC::Portal
 					PullIn(a_inst, a_caster, victim, 0.20f);
 				}
 			}
-			Triggers::ReportImpact();
-			Construct::Wound(cfg.ConstructTriggerStress());
+			if (a_inst.spell) Triggers::ReportImpact();
+			if (a_inst.spell) Construct::Wound(cfg.ConstructTriggerStress());
 		}
 
 		// Spends potential and durability for a trigger. False if the hole
@@ -256,7 +259,7 @@ namespace ARC::Portal
 			}
 			a_inst.energy = std::max(0.0f, a_inst.energy - cost);
 			a_inst.durability -= cfg.PortalTriggerDrain();
-			Construct::Wound(cfg.ConstructTriggerStress());
+			if (a_inst.spell) Construct::Wound(cfg.ConstructTriggerStress());
 			return a_inst.durability > 0.0f;
 		}
 
@@ -266,7 +269,7 @@ namespace ARC::Portal
 			Audio::Release(a_inst.loopSound);
 			const float energy = a_full ? a_inst.energy : a_inst.energy * 0.12f;
 			if (!a_caster) {
-				Construct::Dump(Essence::PlayerActor(), a_inst.pos, 0.0f, energy);
+				if (a_inst.spell) Construct::Dump(Essence::PlayerActor(), a_inst.pos, 0.0f, energy);
 				a_inst.energy = 0.0f;
 				return;
 			}
@@ -307,7 +310,7 @@ namespace ARC::Portal
 			const bool pay = a_inst.sinceTick >= cfg.PortalTickInterval();
 			if (pay) {
 				a_inst.sinceTick = 0.0f;
-				Triggers::ReportImpact();
+				if (a_inst.spell) Triggers::ReportImpact();
 			}
 
 			for (auto* victim : caught) {
@@ -377,7 +380,7 @@ namespace ARC::Portal
 						ApplyPayloads(a_caster, a_inst, victim);
 					}
 				}
-				Triggers::ReportImpact();
+				if (a_inst.spell) Triggers::ReportImpact();
 				Audio::Play("portal_echo", a_inst.pos, false);
 			}
 
@@ -403,7 +406,7 @@ namespace ARC::Portal
 			}
 
 			if (a_inst.flavor == Flavor::kPlasma && pay) {
-				Construct::Wound(cfg.ConstructTriggerStress() * 0.25f);
+				if (a_inst.spell) Construct::Wound(cfg.ConstructTriggerStress() * 0.25f);
 			}
 
 			return a_inst.durability > 0.0f;
@@ -421,7 +424,7 @@ namespace ARC::Portal
 			Instance    inst;
 			inst.flavor = flavor;
 			inst.caster = a_caster->GetFormID();
-			inst.spell = a_spell->GetFormID();
+			inst.spell = a_spell ? a_spell->GetFormID() : 0;  // Impact portals never recast the projectile.
 			inst.stack = 1;
 			inst.pos = a_pos;
 			inst.radius = radius;
@@ -487,10 +490,11 @@ namespace ARC::Portal
 		const auto  stack = std::max<std::uint32_t>(1, a_projectiles);
 		const auto  chain = std::min<std::uint32_t>(stack, 3u);
 		const float share = static_cast<float>(stack) / static_cast<float>(chain);
-		const bool  air = Targeting::CombatTarget(a_caster) == nullptr;
-		auto        origin = a_impact ? *a_impact : Placement(a_caster, air);
-		const auto  dir = AimFlat(a_caster, origin);
 		const auto tuning = SpellForms::TuningFor(a_spell, 'P');
+		if (tuning.projectileImpact && !a_impact) return false;
+		const bool air = !a_impact && Targeting::CombatTarget(a_caster) == nullptr;
+		auto        origin = a_impact ? *a_impact : Placement(a_caster, air);
+		const auto  dir = chain > 1 ? AimFlat(a_caster, origin) : RE::NiPoint3{};
 		const auto* profile = tuning.variant.empty() ? SpellForms::ProfileEditorID(a_spell) : nullptr;
 		const auto flavor = Delivery::Resolve(tuning.variant, profile ? profile : "");
 		if (!flavor) return false;
@@ -506,11 +510,11 @@ namespace ARC::Portal
 				g_live.erase(g_live.begin());
 			}
 			auto pos = origin + (dir * (spacing * static_cast<float>(i)));
-			OpenOne(*flavor, duration, radius, a_caster, a_spell, pos, share, a_payloads);
+			OpenOne(*flavor, duration, radius, a_caster, tuning.projectileImpact ? nullptr : a_spell, pos, share, a_payloads);
 		}
 
 		if (const auto hazard = HazardFor(a_spell)) {
-			auto* anchor = Targeting::CombatTarget(a_caster);
+			auto* anchor = a_impact ? nullptr : Targeting::CombatTarget(a_caster);
 			if (anchor) {
 				(void)VmBridge::PlaceHazard(hazard, anchor);
 			} else {
@@ -518,7 +522,7 @@ namespace ARC::Portal
 			}
 		}
 
-		Construct::SpawnAt(a_caster, origin, duration);
+		if (!tuning.projectileImpact) Construct::SpawnAt(a_caster, origin, duration);
 		if (cfg.Verbose()) {
 			REX::DEBUG(
 				"[Portal] '{}' x{} chain {} for {:.1f}s.",
@@ -542,7 +546,7 @@ namespace ARC::Portal
 			auto* caster = inst.caster ? RE::TESForm::LookupByID<RE::Actor>(inst.caster) : nullptr;
 			if (!caster) {
 				Audio::Release(inst.loopSound);
-				Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, inst.energy);
+				if (inst.spell) Construct::Dump(Essence::PlayerActor(), inst.pos, 0.0f, inst.energy);
 				it = g_live.erase(it);
 				continue;
 			}

@@ -17,7 +17,7 @@ namespace ARC::SpellForms
         int count{};
         std::string instant, timed;
         std::unordered_map<std::uint32_t,int> hits;
-        void Prepare(const std::string& recipe, float life, float interval)
+        void Prepare(const std::string& recipe, float life, float interval, int repeats=1)
         {
             auto data = nlohmann::json::parse(recipe,nullptr,false);
             if (!data.is_array() || data.size()!=3 || !data[2].contains("field")) return;
@@ -41,6 +41,8 @@ namespace ARC::SpellForms
                 for (auto& p : pulses) p[1] = std::max(.01,p[1].get<double>() / count);
                 opts["effects"] = pulses;
                 instant = data.dump();
+                // Weather bonuses repeat only the instant portion of a pulse.
+                count *= repeats;
             } else count = 1;
         }
         int Next(std::uint32_t actor)
@@ -52,7 +54,10 @@ namespace ARC::SpellForms
 
     struct FieldContact {
         void Bind(RE::SpellItem* spell);
-        void Prepare(float life, float interval) { if (Bound()) ticks.Prepare(recipe,life,interval); }
+        void Prepare(float life, float interval, int repeats=1) {
+            if (!Bound()) return;
+            ticks.Prepare(recipe,life,interval,repeats);
+        }
         void Apply(RE::Actor* caster, RE::Actor* target);
         bool Bound() const { return !recipe.empty(); }
         float radius{1.f}, duration{1.f};

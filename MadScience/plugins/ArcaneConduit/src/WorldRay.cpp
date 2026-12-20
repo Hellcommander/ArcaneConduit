@@ -519,7 +519,7 @@ namespace ARC::WorldRay
 		bool         fromCamera = FLP::Emit::AimLook(a_actor, origin, dir) && dir.Unitize() > 0.0f;
 		if (!fromCamera) {
 			// Third person / no camera aim: the actor's own facing from eye height
-			// (same fallback as ElinRuntime AimFrom). Positions are metres; eyes ~1.6 m.
+			// (same fallback as FluxRuntime AimFrom). Positions are metres; eyes ~1.6 m.
 			const float yaw = a_actor->GetAngleZ();
 			const float pitch = a_actor->GetAngleX();
 			const float flat = std::cos(pitch);

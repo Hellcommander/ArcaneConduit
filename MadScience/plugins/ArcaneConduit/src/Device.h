@@ -13,6 +13,8 @@ namespace RE
 	class TESObjectREFR;
 }
 
+namespace ARC::SpellCraft { struct Traits; }
+
 namespace ARC::Device
 {
 	// Placeable and loitering deliveries. Three behaviours, one module:
@@ -49,6 +51,10 @@ namespace ARC::Device
 	// Recall Automate (virtual Rare) hangs on this family: a 4s intercept
 	// drone with a tangible shell that swallows hostile engine PROJs, then
 	// dumps the stored warhead on timer, shell break, or loadout swap.
+
+	// The delivery missile has already landed. Never retain its spell as a payload.
+	bool ImpactAt(RE::Actor* caster, const SpellCraft::Traits& traits,
+		const RE::NiPoint3& point, const RE::NiPoint3& velocity);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

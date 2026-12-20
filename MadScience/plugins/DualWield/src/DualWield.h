@@ -8,6 +8,7 @@
 namespace RE
 {
 	class Actor;
+    class PlayerCharacter;
 	class TBO_InstanceData;
 	class TESObjectWEAP;
 	namespace BSScript
@@ -78,7 +79,9 @@ namespace DW
 		void        SetHoldRight(bool a_on);
 		[[nodiscard]] bool PoseOn();
 		void        GunsShown(bool& a_right, bool& a_left);  // 3rd-person WEAPON / WeaponLeft hold a model
-		bool        Install();
+		bool        Install(bool enableBarrels);
+        unsigned PlateViews();
+        void TickPlate(RE::PlayerCharacter* player);
 		std::string Report();
 		bool        Test(float a_seconds, int a_mode);
 	}

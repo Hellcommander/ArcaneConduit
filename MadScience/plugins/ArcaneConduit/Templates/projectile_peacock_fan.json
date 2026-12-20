@@ -1,0 +1,73 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_peacock_fan",
+  "name": "Peacock Fan (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinKnifeArts",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Peacock Fan (Projectile)",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "alloy",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "motion": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_akn_knife_peacock",
+                40,
+                35,
+                10,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

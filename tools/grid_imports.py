@@ -13,14 +13,14 @@ def read(path):
 
 
 def imports():
-    profiles = read(root / "spells/ElinProfiles.json")
+    profiles = read(root / "spells/ImportedSpellProfiles.json")
     groups = {}
     for spell in read(root / "spells/catalog.json")["spells"]:
-        if spell.get("source") != "elin":
+        if spell.get("source") != "flux":
             continue
         key = spell["id"]
         profile = profiles["Arc_Spell_" + key]
-        groups.setdefault("Elin / " + spell["elin_system"], []).append({
+        groups.setdefault("Flux / " + spell["flux_system"], []).append({
             "rune": "form:" + key,
             "bolt": [2 if profile["homing"] else 1, 2 if profile["groundburst"] else 1,
                      profile["pierce"]]

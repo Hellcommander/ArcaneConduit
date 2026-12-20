@@ -74,7 +74,7 @@ def export(source,work):
 
 def assemble(source,work):
     sys.path.insert(0,str(HERE.parent))
-    import elin_creature_stage as stage
+    import summon_creature_stage as stage
     import kitten_part_merge
     actor,length,angle,head = PROFILES[source]
     base = work/'Actor'

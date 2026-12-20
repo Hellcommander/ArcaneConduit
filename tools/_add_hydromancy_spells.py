@@ -213,7 +213,7 @@ SPELLS = [
         "behaviors": ["hydro"],
         "material": "water",
         "hazard": "Arc_Hazd_Deluge",
-        "desc": "A catastrophic flood. Huge physical, knocks foes back, heavy Soak, wrings dripping Wet. Fatter wave than Tidal Wave — more mass, more shove. Extra emitters fatten the front, not count. Distinct from Elin Flash Flood (ported weather) and Tidal Wave (the controlled surge).",
+        "desc": "A catastrophic flood. Huge physical, knocks foes back, heavy Soak, wrings dripping Wet. Fatter wave than Tidal Wave — more mass, more shove. Extra emitters fatten the front, not count. Distinct from Flux Flash Flood (ported weather) and Tidal Wave (the controlled surge).",
         "life": 3.5,
     },
     {
@@ -279,7 +279,7 @@ SPELLS = [
         "behaviors": ["host"],
         "material": "water",
         "hazard": "Arc_Hazd_SummonWaterElemental",
-        "desc": "Bind a water elemental to fight beside you. Living GPU liquid construct (Host), not an NPC: split droplets keep MaterialID, siblings merge, death is DeathOf with no corpse. Eighty percent of leader damage bills the caster. Distinct from Living Colony (sludge Host) and Elin Summon Elemental.",
+        "desc": "Bind a water elemental to fight beside you. Living GPU liquid construct (Host), not an NPC: split droplets keep MaterialID, siblings merge, death is DeathOf with no corpse. Eighty percent of leader damage bills the caster. Distinct from Living Colony (sludge Host) and Flux Summon Elemental.",
         "life": 12.0,
     },
     {
@@ -327,7 +327,7 @@ SPELLS = [
         "behaviors": ["hydro"],
         "material": "mist",
         "hazard": "Arc_Hazd_FogBank",
-        "desc": "Dump a bank of mist at the aim point. Vision-control weather on GPU SPH, not Mistform (self dissolve) and not Elin Summon Fog. Extra emitters fatten the bank, not count.",
+        "desc": "Dump a bank of mist at the aim point. Vision-control weather on GPU SPH, not Mistform (self dissolve) and not Flux Summon Fog. Extra emitters fatten the bank, not count.",
         "life": 8.0,
     },
     {

@@ -653,7 +653,7 @@ namespace FLP::Seg
 			if (living) {
 				for (auto& rec : found) {
 					// A conjuration seal is a breakable visual, never actor tissue.
-					if (rec.group=="elinseal") {
+					if (rec.group=="fluxseal") {
 						rec.role=Role::Break;
 						rec.mode=BreakMode::Hide;
 						continue;

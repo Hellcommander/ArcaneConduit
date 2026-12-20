@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_earthquake",
   "name": "Earthquake",
-  "description": "Release a heavy pulse that briefly slows enemies.",
+  "description": "Send a ring of erupting stone ridges outward, damaging and slowing enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -51,9 +51,9 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "shape": "Pulse",
+              "field": "Earthquake",
               "tune": [
-                "p",
+                "v",
                 100,
                 100
               ]

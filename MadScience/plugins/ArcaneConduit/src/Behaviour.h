@@ -53,7 +53,7 @@ namespace ARC::Behaviour
 
 	void Load();
 
-	// Resolve author-defined defensive deliveries, including Elin profile modes.
+	// Resolve author-defined defensive deliveries, including Flux profile modes.
 	enum class Aura { None, Ward, Cloak };
 	[[nodiscard]] Aura AuraOf(RE::SpellItem* a_spell);
 

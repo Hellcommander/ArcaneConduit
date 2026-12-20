@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install a Cursor GenerateImage still as the TRELLIS reference for a job.
 
-  python ArcaneConduit/tools/install_cursor_ref.py --job proj_elin_... --src path/to.png
+  python ArcaneConduit/tools/install_cursor_ref.py --job proj_flux_... --src path/to.png
 """
 from __future__ import annotations
 

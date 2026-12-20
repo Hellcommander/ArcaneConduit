@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_thunderhead",
   "name": "Thunderhead",
-  "description": "Call down an electrical storm.",
+  "description": "Gather a storm above the aimed point. Lightning alternates between exposed enemies.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -46,7 +46,7 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "field": "Storm",
+              "field": "Thunderhead",
               "tune": [
                 "v",
                 100,

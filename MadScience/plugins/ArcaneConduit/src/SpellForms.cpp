@@ -368,15 +368,15 @@ namespace ARC::SpellForms
 				return true;
 			}
 			static const std::unordered_map<std::string, const char*> models{
-				{"Arc_Proj_Fireburst","proj_elin_element_fireball"},
+				{"Arc_Proj_Fireburst","proj_flux_element_fireball"},
 				{"Arc_Proj_MagitechShell","proj_magitech_shell"},
-				{"Arc_Proj_MyconidraThorn","proj_elin_druid_venomous_thorns"},
-				{"Arc_Expl_Bloom_Sm","fx_elin_element_fireball"},
+				{"Arc_Proj_MyconidraThorn","proj_flux_druid_venomous_thorns"},
+				{"Arc_Expl_Bloom_Sm","fx_flux_element_fireball"},
 				{"Arc_Expl_Bloom_Md","fx_groundburst"},
-				{"Arc_Expl_Bloom_Lg","fx_elin_fire_inferno_burst"},
+				{"Arc_Expl_Bloom_Lg","fx_flux_fire_inferno_burst"},
 				{"Arc_Expl_ThornImpact","fx_shardball"},
 				{"Arc_Expl_SporeBurst","fx_spore"},
-				{"Arc_Expl_SporeBurstDefensive","fx_elin_druid_fungal_spore"}
+				{"Arc_Expl_SporeBurstDefensive","fx_flux_druid_fungal_spore"}
 			};
 			const auto it = models.find(id);
 			if (it == models.end()) return false;
@@ -401,9 +401,11 @@ namespace ARC::SpellForms
 			data.flags.reset(Flag::kHitScan, Flag::kExplosion, Flag::kExplosionAltTrigger, Flag::kPenetratesGeometry);
 			data.explosionType = nullptr;
 			data.speed = speed * 70.0f;
-			data.range = reach * 70.0f;
+			const float orbitSeconds = std::clamp(v.value("orbit",0),0,20) * .1f;
+			// Reserve travel for the ring before the aimed leg begins.
+			data.range = (reach + orbitSeconds * (std::min)(speed,9.f)) * 70.0f;
 			data.gravity = gravity / 100.0f;
-			data.lifetime = reach / speed + 0.2f;
+			data.lifetime = reach / speed + 0.2f + orbitSeconds;
 			if (v.contains("impact")) {
 				auto* impact = RefForm(v.at("impact"), {RE::FormType::kEXPL});
 				if (!impact) return false;
@@ -558,6 +560,7 @@ namespace ARC::SpellForms
 				if (blast.contains("fragment")) {
 					auto* child = projectile(blast.at("fragment"));
 					auto fragment = body;
+					fragment.erase("orbit");
 					fragment["art"] = blast.at("fragment");
 					auto key = Variant(child, "proj", fragment);
 					if (key.empty()) return false;
@@ -768,7 +771,8 @@ namespace ARC::SpellForms
             slot.effectSeconds = LongestEffect(a_data);
 			if (a_data.contains("projectile") && a_data.at("projectile").is_object()) {
 				const auto& body = a_data.at("projectile");
-				slot.effectSeconds += body.value("reach", 60.0f) / std::max(5.0f, body.value("speed", 5.0f)) + 0.2f;
+				slot.effectSeconds += body.value("reach", 60.0f) / std::max(5.0f, body.value("speed", 5.0f)) +
+					0.2f + std::clamp(body.value("orbit",0),0,20) * .1f;
 			}
 			if (SFCF::DynamicForms::InEarlyRestore()) {
 				return true;  // only the id has to exist this early; no engine allocation
@@ -1608,6 +1612,19 @@ namespace ARC::SpellForms
         return it == g_byForm.end() ? SpellCraft::Traits{} : g_slots[it->second].traits;
     }
 
+    std::string_view ProjectileRecipe(RE::SpellItem* spell, const RE::TESForm* body)
+    {
+        const auto it = g_byForm.find(spell);
+        if (it == g_byForm.end() || !body || spell->listOfEffects.empty()) return {};
+        const auto& slot = g_slots[it->second];
+        if (slot.recipe.empty()) return {};
+        // A fragment can inherit the SPEL. Only the original PROJ owns the impact.
+        auto* effect = spell->listOfEffects[0];
+        if (!effect || !effect->effectSetting || Field<std::uint8_t>(effect->effectSetting, kMgefDelivery) != 2 ||
+            Field<RE::TESForm*>(effect->effectSetting, kMgefProjectile) != body) return {};
+        return slot.recipe;
+    }
+
     void SetPowerRule(PowerRule a_rule)
 	{
 		g_powerRule = std::move(a_rule);
@@ -1643,7 +1660,7 @@ namespace ARC::SpellForms
 		}
 		const auto edid = SFCF::EditorIDIndex::EditorIDOf(static_cast<std::uint32_t>(a_static->GetFormID()));
 		if (edid.empty() || !SpellDB::Form(SpellDB::FormRune(edid))) {
-			return a_static;  // not a catalog rune (vanilla payloads, Elin spells ...)
+			return a_static;  // not a catalog rune (vanilla payloads, Flux spells ...)
 		}
 		auto* runtime = Get(SpellDB::FormRune(edid), CastsAsStarbornPower(a_caster), a_scale);
 		return runtime ? runtime : a_static;

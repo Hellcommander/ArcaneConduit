@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_sheet_lightning",
   "name": "Sheet Lightning",
-  "description": "Sweep a wide area with a short electrical storm.",
+  "description": "Spend Soaked on exposed enemies around you for up to five lightning strikes. Prepare targets with Flash Flood or Deluge.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -46,11 +46,11 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "field": "Storm",
+              "field": "SheetLightning",
               "tune": [
                 "v",
-                140,
-                70
+                100,
+                100
               ]
             }
           ]

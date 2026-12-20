@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_flash_flood",
   "name": "Flash Flood",
-  "description": "Send a wave of cold water forward to slow enemies.",
+  "description": "Send a broad front of water forward, chilling and pushing enemies along its path.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -51,9 +51,9 @@
               "when": null,
               "payload": null,
               "target": "actor",
-              "shape": "TidalWave",
+              "field": "FlashFlood",
               "tune": [
-                "Y",
+                "v",
                 100,
                 100
               ]

@@ -1,4 +1,9 @@
 #include "Wave.h"
+#include "WaveDelivery.h"
+#include "WorldRay.h"
+#include "FrameBudget.h"
+#include "MaterialCatalog.h"
+#include "MaterialFx.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "Muzzle.h"
@@ -65,6 +70,9 @@ namespace ARC::Wave
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
 
+			bool impact{ false };
+			float impactLength{ 0.f };
+			std::uint32_t material{ 0 };
 			Kind  kind{ Kind::kBeam };
 			Force force{ Force::kNone };
 
@@ -322,6 +330,8 @@ namespace ARC::Wave
 
 		void ConvertLeftover(Front& a_front, RE::Actor* a_caster)
 		{
+			// The impact has already paid for its effect and has no live cast scope.
+			if (a_front.impact) return;
 			EnqueueHydraFronts(a_front, a_caster);
 			EnqueueClusterBombFronts(a_front, a_caster);
 			EnqueueForkingFronts(a_front, a_caster);
@@ -372,7 +382,7 @@ namespace ARC::Wave
 
 		void ApplyPayloads(RE::Actor* a_caster, const Front& a_front, RE::Actor* a_victim)
 		{
-			if (!a_caster || !a_victim->IsHostileToActor(a_caster)) {
+			if (a_front.impact || !a_caster || !a_victim->IsHostileToActor(a_caster)) {
 				return;
 			}
 			if (auto* spell = a_front.spell ?
@@ -385,6 +395,21 @@ namespace ARC::Wave
 					(void)VmBridge::CastSpell(a_caster, payload, a_victim);
 				}
 			}
+		}
+
+		// A collision can be at chest height while the actor reference is at
+		// the feet. Test both points and the head for the narrow impact lines.
+		[[nodiscard]] Closest BeamContact(const Front& front, RE::NiPoint3 pos, const RE::NiPoint3& tip)
+		{
+			auto best = ClosestOnSegment(pos, front.origin, tip);
+			if (front.impact) {
+				for (int i = 0; i < 2; ++i) {
+					pos.z += .8f;
+					const auto test = ClosestOnSegment(pos, front.origin, tip);
+					if (test.distance < best.distance) best = test;
+				}
+			}
+			return best;
 		}
 
 		void AimBeam(Front& a_front, RE::Actor* a_caster)
@@ -415,24 +440,24 @@ namespace ARC::Wave
 				return;
 			}
 
-			const float length = PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
+			const float length = a_front.impact ? a_front.impactLength : PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
 			const auto  muzzle = a_front.origin;
 			const auto  tip = muzzle + (a_front.dir * length);
 			const auto  midpoint = muzzle + (a_front.dir * (length * 0.5f));
 			const auto  nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				midpoint,
-				(length * 0.5f) + a_front.radius,
+				(length * 0.5f) + a_front.radius + (a_front.impact ? 1.6f : 0.f),
 				cfg.WaveHurtsCaster() ? nullptr : a_caster);
 
-			const float stop = cfg.WaveBeamStopRange();
-			const float thick = std::max(a_front.radius, 1.0f);
+			const float stop = a_front.impact ? FromLegacyUnits(cfg.WaveBeamStopRange()) : cfg.WaveBeamStopRange();
+			const float thick = std::max(a_front.radius, a_front.impact ? .001f : 1.f);
 
 			for (auto* victim : nearby) {
 				if (!victim) {
 					continue;
 				}
-				const auto hit = ClosestOnSegment(victim->GetPosition(), muzzle, tip);
+				const auto hit = BeamContact(a_front, victim->GetPosition(), tip);
 				if (hit.distance > a_front.radius) {
 					continue;
 				}
@@ -451,7 +476,7 @@ namespace ARC::Wave
 				const float mass = std::max(Kinetics::MassOf(victim), 1.0f);
 				const float speed = paid / mass;
 				const auto  vel = a_front.dir * (a_front.force == Force::kPull ? -speed : speed);
-				if (!Motion::Push(victim, vel)) {
+				if (!Motion::Push(victim, vel) && !a_front.impact) {
 					if (a_front.force == Force::kPull) {
 						(void)Motion::Yank(victim, a_caster, paid);
 					} else {
@@ -462,7 +487,7 @@ namespace ARC::Wave
 					}
 				}
 				Kinetics::Track(victim, a_caster);
-				Triggers::SampleSpeed(speed);
+				if (!a_front.impact) Triggers::SampleSpeed(speed);
 			}
 		}
 
@@ -474,13 +499,13 @@ namespace ARC::Wave
 		{
 			const auto& cfg = Config::Get();
 			const auto  muzzle = a_front.origin;
-			const float length = PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
+			const float length = a_front.impact ? a_front.impactLength : PlanetContext::Range(cfg.WaveBeamLength()) * a_front.reach;
 			const auto  tip = muzzle + (a_front.dir * length);
 			const auto  midpoint = muzzle + (a_front.dir * (length * 0.5f));
 			const auto  nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				midpoint,
-				(length * 0.5f) + a_front.radius,
+				(length * 0.5f) + a_front.radius + (a_front.impact ? 1.6f : 0.f),
 				cfg.WaveHurtsCaster() ? nullptr : a_caster);
 
 			const float damage = a_front.burns ?
@@ -494,7 +519,7 @@ namespace ARC::Wave
 				if (!victim) {
 					continue;
 				}
-				const auto hit = ClosestOnSegment(victim->GetPosition(), muzzle, tip);
+				const auto hit = BeamContact(a_front, victim->GetPosition(), tip);
 				if (hit.distance > a_front.radius) {
 					continue;
 				}
@@ -514,7 +539,7 @@ namespace ARC::Wave
 					a_elapsed);
 			}
 			if (lit > 0) {
-				Triggers::ReportImpact();
+				if (!a_front.impact) Triggers::ReportImpact();
 			}
 		}
 
@@ -526,8 +551,10 @@ namespace ARC::Wave
 			const auto& cfg = Config::Get();
 			const float was = a_front.radius;
 			const float speed = cfg.WavePulseSpeed() * a_front.pulseSpeed;
-			a_front.radius = std::min(a_front.radius + speed * a_seconds,
-				PlanetContext::Radius(cfg.WavePulseMaxRadius()) * a_front.reach);
+			const float limit = PlanetContext::Radius(cfg.WavePulseMaxRadius()) * a_front.reach;
+			a_front.radius = a_front.impact ?
+				Delivery::Sweep(was, a_front.startRadius, speed, a_seconds, limit) :
+				std::min(was + speed * a_seconds, limit);
 
 			{
 				auto radial = a_front.dir;
@@ -573,12 +600,17 @@ namespace ARC::Wave
 					a_front.energy * cfg.WaveEnergyToShove() * dilution,
 					1.0f,
 					20.0f);
-				(void)Motion::Shove(a_caster, victim, shove);
+				if (a_front.impact) {
+					const auto radial = Delivery::Direction(victim->GetPosition() - a_front.origin, a_front.dir);
+					(void)Motion::Push(victim, radial * (shove * cfg.MotionShoveSpeed()));
+				} else {
+					(void)Motion::Shove(a_caster, victim, shove);
+				}
 				Kinetics::Track(victim, a_caster);
 
 				// Once per shell. The front only passes through a body once.
 				MakeImmune(a_front, victim->GetFormID(), 3600.0f);
-				Triggers::ReportImpact();
+				if (!a_front.impact) Triggers::ReportImpact();
 
 				if (cfg.Verbose()) {
 					REX::DEBUG(
@@ -665,6 +697,53 @@ namespace ARC::Wave
 	{
 		Input::Watch(Input::kMouseLeft);
 		Input::Watch(Input::kGamepadRT);
+	}
+
+	bool ImpactAt(RE::Actor* caster, const SpellCraft::Traits& traits,
+		const RE::NiPoint3& point, const RE::NiPoint3& velocity)
+	{
+		const auto& cfg = Config::Get();
+		const auto& tuning = traits.tuning;
+		const auto mode = Delivery::Resolve(tuning.variant);
+		if (!caster || !cfg.WaveEnabled() || !tuning.projectileImpact ||
+			mode == Delivery::Kind::None || g_fronts.size() >= cfg.WaveMaxLive()) return false;
+
+		// No SPEL, channel, retargeting, or child modifiers from a later cast.
+		Front front;
+		front.impact = true;
+		front.caster = caster->GetFormID();
+		front.origin = point;
+		const auto offset = point - caster->GetPosition();
+		front.dir = Delivery::Direction(velocity, offset);
+		front.material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u);
+		if (mode == Delivery::Kind::Pulse) {
+			front.kind = Kind::kPulse;
+			front.energy = cfg.WavePulseEnergy();
+			front.reach = FromLegacyUnits(tuning.extent);
+			front.startRadius = FromLegacyUnits(cfg.WavePulseStartRadius());
+			front.pulseSpeed = FromLegacyUnits(tuning.secondary);
+			const float limit = PlanetContext::Radius(cfg.WavePulseMaxRadius()) * front.reach;
+			front.remaining = 1.f + limit / std::max(.001f, cfg.WavePulseSpeed() * front.pulseSpeed);
+		} else {
+			const bool pull = mode == Delivery::Kind::Pull;
+			TuneBeam(front, 1, pull, mode == Delivery::Kind::Push, mode == Delivery::Kind::Beam);
+			front.radius = FromLegacyUnits(front.radius) * tuning.secondary;
+			front.remaining = cfg.WaveBeamDuration() > 0.f ? cfg.WaveBeamDuration() :
+				std::max(cfg.WaveBeamMinDuration(), cfg.WaveBeamTickInterval());
+			const float reach = FromLegacyUnits(PlanetContext::Range(cfg.WaveBeamLength())) * tuning.extent;
+			float length = Delivery::Reach(mode, reach, offset.Length());
+			const auto ray = front.dir * (pull ? -1.f : 1.f);
+			if (WorldRay::Ready() && length > .01f) {
+				const auto block = WorldRay::CastFor(caster, point, point + ray * length);
+				if (block.hit) length = std::clamp(block.distance, 0.f, length);
+			}
+			front.impactLength = length;
+			if (pull) front.origin = point + ray * length;
+		}
+		front.life0 = front.remaining;
+		if (!FrameBudget::SkipCosmetic()) MaterialFx::EmitDebris(point, front.material, .55f);
+		g_fronts.push_back(std::move(front));
+		return true;
 	}
 
 	bool Fire(
@@ -963,12 +1042,12 @@ namespace ARC::Wave
 					if (cfg.Verbose()) {
 						REX::DEBUG("[Wave] beam starved; collapsing.");
 					}
-					Construct::Wound(cfg.ConstructTriggerStress());
+					if (!front.impact) Construct::Wound(cfg.ConstructTriggerStress());
 					it = g_fronts.erase(it);
 					continue;
 				}
 				front.sinceTick += a_seconds;
-				AimBeam(front, caster);
+				if (!front.impact) AimBeam(front, caster);
 				if (front.seeking && !front.channel) {
 					(void)Seeking::Tick(
 						caster,
