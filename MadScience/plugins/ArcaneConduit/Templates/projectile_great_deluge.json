@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_great_deluge",
+  "name": "Great Deluge (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Hydro Great Deluge.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidHydromancy",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Great Deluge (Projectile)",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  14,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Contact",
+                14,
+                0
+              ],
+              "target": "HydroGreatDeluge",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_hyd_waterfall",
+                34,
+                38,
+                14,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

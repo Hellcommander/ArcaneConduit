@@ -6,6 +6,31 @@
 
 namespace ARC::RecordMotion
 {
+    // Integrate a circular transverse offset as a velocity for the real missile.
+    // Transport the radial vector when homing changes the forward axis.
+    template<class V>
+    struct Helix {
+        V radial{}, lateral{};
+        V Step(V axis, float speed, float radius, float turns, float dt) {
+            lateral = {};
+            if (!(dt > 0 && speed > 0 && radius > 0 && turns > 0)) return lateral;
+            const auto dot = [](V a,V b) { return a.x*b.x+a.y*b.y+a.z*b.z; };
+            const float proj = dot(radial,axis);
+            V r{radial.x-axis.x*proj,radial.y-axis.y*proj,radial.z-axis.z*proj};
+            if (dot(r,r)<1e-6f)
+                r = std::abs(axis.z)<.9f ? V{-axis.y,axis.x,0.f} : V{axis.z,0.f,-axis.x};
+            const float inv = 1.f/std::sqrt(dot(r,r));
+            r = V{r.x*inv,r.y*inv,r.z*inv};
+            const V tangent{axis.y*r.z-axis.z*r.y,axis.z*r.x-axis.x*r.z,axis.x*r.y-axis.y*r.x};
+            const float omega = 6.2831853f*turns;
+            const float c = std::cos(omega*dt), sn = std::sin(omega*dt);
+            radial = V{r.x*c+tangent.x*sn,r.y*c+tangent.y*sn,r.z*c+tangent.z*sn};
+            const float scale = (std::min)(radius,.7f*speed/omega)/dt;
+            lateral = V{(radial.x-r.x)*scale,(radial.y-r.y)*scale,(radial.z-r.z)*scale};
+            return lateral;
+        }
+    };
+
     struct Settings {
         int homing{}, pierces{}, orbit{}, bounces{}; // %, extra actors, tenths of a second, walls
         constexpr bool Active() const { return homing || pierces || orbit || bounces; }

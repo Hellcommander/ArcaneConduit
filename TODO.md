@@ -1,18 +1,25 @@
 # Arcane Conduit — todos
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-20.
 
 ## Spellcrafting verification and next steps
 
 - [x] Verify the catalog and installed inputs. All 936 spells passed SpellCoverage.py --installed. SpellDB contains 540 reusable payloads and 246 patterns. Both staged and installed databases passed spell_db.py check and all four files matched byte for byte.
 - [x] Check Grid editing offline. Of 936 entries, 308 support profile switches, 521 support tuning only and 107 use direct or switch recipes. All entries are accounted for. The 521 still need review for independent component selection.
-- [x] Install 68 reusable projectile behaviors in Starfield and the Grid. Cograil and Star Spike act along the missile path. Turret, Mine and Drone use the first collision. The other 63 choices include hydromancy, portals, rifts, telekinesis, Abyssal effects, waves and devices.
-- [x] Verify 14,523 recipes through the native decoder, including 1,572 projectile recipes. Check 28 aimed templates and 378 trigger and delivery combinations offline.
-- [ ] In game, build a fresh aimed spell for each of the five latest behaviors. Compare straight, homing, orbiting, piercing and bouncing paths. Check path damage across long frames, one deployment per missile, no fragment duplicates, turret and drone expiry, and mine detonation at the hit point.
+- [x] Install 86 reusable projectile behaviors in Starfield and the Grid. Host, Well, Liquid and Slow Time use the collision point. Dash moves toward it and Imbue charges the next eligible weapon strike. Spirally steers the live missile. The seven choices are available from 64 preset profiles. Seraphim, Cherubim and Ophanim deploy on impact. Host of Chains, Catch Projectile, Burgeoning Growth, Extract, Regrow and Amalgam use the first missile collision. Calm and Frenzy affect living actors around the first collision. Cograil and Star Spike act along the missile path. Turret, Mine and Drone use the first collision. The other 63 choices include hydromancy, portals, rifts, telekinesis, Abyssal effects, waves and devices.
+- [x] Verify 17,644 recipes through the native decoder with staged and live databases, including 1,626 projectile test cases and 1,596 trigger and delivery combinations. Installed DLL 8e3fe2e408aa and Grid b52cfbf043a9. Preserve the 120 live dynamic presets when staging future builds (staged database has 33).
+- [ ] Test the seven new choices on aimed missiles in game. Check Host pursuit, Well pull, Liquid splash and stationary Slow Time after moving away. Check Dash clearance near walls and one Imbue charge on an eligible weapon hit. Compare Spirally alone, after orbit, while homing, and across pierces and bounces. Check for duplicate impact effects.
+- [x] Install 36 more weather and hydromancy projectiles. Split the first effect between hit and field, preserve timed effects and retain the remaining field effects.
+- [x] Install the 22 additional Baromancy projectile templates and verify all 29 wind fields.
+- [ ] Cast each Celestial component from a fresh aimed spell. Move away after the hit. Check that Seraphim acquires nearby hostiles, Cherubim binds and heals around the hit, and Ophanim orbits and pushes from that point. Check expiry, missed shots, and no duplicate constructs on bounce or pierce.
+- [ ] Check the six field components in game. Verify a single chain web, catch field or growth patch with piercing and bounce. Compare extraction and regrowth on plants near the hit and far from the caster. Confirm that Amalgam selects one nearby corpse, preserves loot and leaves an existing organism alone on a missed shot.
+- [ ] Test Frenzy followed by Calm on a crowd. Check aggression and assistance recovery, caster exclusion, and a single application on a bouncing or piercing hit. Compare a fresh spell with Crossfire and Misgive unpacked into projectiles.
+- [ ] Test Fog Bank and Rainfront at impact. Check the duration and magnitude on direct and nearby targets and verify that misses create no field.
+- [ ] In game, build a fresh aimed spell for Cograil, Star Spike, Turret, Mine and Drone individually. Compare straight, homing, orbiting, piercing and bouncing paths. Check path damage across long frames, one deployment per missile, no fragment duplicates, turret and drone expiry, and mine detonation at the hit point.
 - [ ] Check saved Grid recipes after reload. Verify that switching the flight or first impact choice preserves motion, summon slot and follow-up effects. Check that a miss never deploys a device.
 - [ ] Review the 521 tuning-only profiles by delivery family. Test swapping one component at a time on a fresh spell without inheriting the donor's identity. The six Riftcaller conversions are installed for gameplay checks below.
 - [ ] Verify portal delivery on a scratch spell and a modified preset. Compare destination, lifetime and cleanup before and after save/reload.
-- [x] Verify the installed projectile build against the staged files. SHA-256 prefixes are `a80b47f6d3a47df2` for MadScience.dll and `cc92970f222e8a6c` for Grid main.js. Confirm the loaded revision during the next MO2 playtest.
+- [x] Verify the installed projectile build against the staged files. SHA-256 prefixes are `bfa496e489f75026` for MadScience.dll and `fc97eb821d402317` for Grid main.js. Confirm the loaded revision during the next MO2 playtest.
 - [ ] In a modded test profile, craft, equip, cast and reload a scratch spell and an edited preset. Check dynamic IDs, effect values and isolation across saves. Review Agent Hub #11 and #12 with the results.
 - [ ] Check the shield at the left grip and forearm through guard, parry, bash and recoil with both melee and firearm loadouts. Track living ship room specialization under Agent Hub #4 and shark collision and facing under #3.
 
@@ -34,7 +41,8 @@ Last updated: 2026-12-19.
 - [x] Converted the [six Riftcaller templates](docs/TODO_D2R_Conversions.md#riftcaller-components). All 33 D2R templates now use SpellDB dynamic presets and editable Grid components.
 - [x] Fresh QASmoke run d2_riftcaller_20261219-071036 passed all 21 steps. All six templates applied and compiled. The test did not cast spells or load saves.
 - [ ] Verify previously saved grids, field timing, paired travel, collapse ownership and reload in Starfield.
-- [ ] Map [Venom Calling](docs/TODO_D2R_Conversions.md#venom-calling) sentries, pets and passives. Preserve original-only restrictions for Giant Raven, druidic boar, Thornbear and Spikecoat.
+- [x] Map [Venom Calling](docs/TODO_D2R_Conversions.md#venom-calling) sentries, pets and passives. Native sentry rules passed standalone tests.
+- [ ] Connect the three sentries to Grid casting, plant references and Arcane Decay. Verify in game before adding mobile pets and passives. Preserve original-only restrictions for Giant Raven, druidic boar, Thornbear and Spikecoat.
 - [ ] Track all [34 gameplay sources and seven references](docs/TODO_D2R_Conversions.md#conversion-queue). Keep resistance-cap and save-format research separate.
 
 ## Open - Thornblight native creatures

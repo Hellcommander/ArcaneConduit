@@ -1,4 +1,5 @@
 #include "Amalgam.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 #include "Air.h"
@@ -437,9 +438,9 @@ namespace ARC::Amalgam
 			return out;
 		}
 
-		void FoldBranch(Blend& a_blend)
+		void FoldBranch(Blend& a_blend, const FieldDelivery::Impact* impact = nullptr)
 		{
-			const auto overlay = Construct::LastMaterial();
+			const auto overlay = impact ? impact->material : Construct::LastMaterial();
 			if (overlay != 0 && overlay != 14 && overlay != a_blend.primary && a_blend.mass > 0.0f) {
 				const auto oc = CacheMat(overlay);
 				const float ow = a_blend.mass * 0.35f;
@@ -452,7 +453,7 @@ namespace ARC::Amalgam
 				a_blend.cache.seek = (a_blend.cache.seek * a_blend.mass + oc.seek * ow) / tw;
 				a_blend.instability += MaterialFx::MergeInstability(overlay, ow) * 0.04f;
 			}
-			ApplySchool(a_blend.cache, a_blend.instability, Construct::LastSchool());
+			ApplySchool(a_blend.cache, a_blend.instability, impact ? std::string_view(impact->traits.impactSchool) : Construct::LastSchool());
 			a_blend.instability = std::clamp(a_blend.instability, 0.25f, 1.45f);
 		}
 
@@ -1368,19 +1369,20 @@ namespace ARC::Amalgam
 			(void)VmBridge::DeleteConstruct(a_corpse);
 		}
 
-		void OverlayNodeMat(SimNode& a_node)
+		void OverlayNodeMat(SimNode& a_node, const FieldDelivery::Impact* impact)
 		{
 			Blend fold;
 			fold.primary = a_node.material;
 			fold.cache = a_node.mat;
 			fold.mass = a_node.mass;
-			FoldBranch(fold);
+			FoldBranch(fold, impact);
 			a_node.mat = fold.cache;
 		}
 
-		void BindCharge(SimNode& a_node, float a_forgeMul)
+		void BindCharge(SimNode& a_node, float a_forgeMul, const FieldDelivery::Impact* impact)
 		{
-			auto charge = Construct::Forge(a_forgeMul * a_node.mass);
+			const float mass = a_forgeMul * a_node.mass;
+			auto charge = impact ? FieldDelivery::Charge(impact->traits.impactCost, mass, a_node.material) : Construct::Forge(mass);
 			charge.material = a_node.material;
 			a_node.durability = charge.durability;
 			a_node.maxDurability = charge.maxDurability;
@@ -1411,31 +1413,32 @@ namespace ARC::Amalgam
 			}
 		}
 
-		[[nodiscard]] SimNode MakeBody(const Seed& a_seed, bool a_leader, std::uint32_t a_index, std::uint32_t a_count)
+		[[nodiscard]] SimNode MakeBody(const Seed& a_seed, bool a_leader, std::uint32_t a_index, std::uint32_t a_count, const FieldDelivery::Impact* impact = nullptr)
 		{
 			SimNode n;
 			n.id = g_nextId++;
 			n.pos = a_seed.pos;
-			n.pos.z += 24.0f;
+			n.pos.z += impact ? FromLegacyUnits(24.f) : 24.f;
 			if (a_count > 1) {
 				const float ang = (6.2831853f * static_cast<float>(a_index)) / static_cast<float>(a_count);
-				n.pos.x += std::cos(ang) * 52.0f;
-				n.pos.y += std::sin(ang) * 52.0f;
+				const float spread = impact ? FromLegacyUnits(52.f) : 52.f;
+				n.pos.x += std::cos(ang) * spread;
+				n.pos.y += std::sin(ang) * spread;
 			}
 			n.mass = a_seed.mass;
 			n.material = a_seed.material;
 			n.mat = CacheMat(a_seed.material);
 			n.temperatureC = n.mat.initialC;
-			OverlayNodeMat(n);
+			OverlayNodeMat(n, impact);
 			n.leader = a_leader;
 			n.gen = 0;
 			n.radius = RadiusOf(n);
 			return n;
 		}
 
-		void PushBody(SimNode a_node, float a_forgeMul)
+		void PushBody(SimNode a_node, float a_forgeMul, const FieldDelivery::Impact* impact = nullptr)
 		{
-			BindCharge(a_node, a_forgeMul);
+			BindCharge(a_node, a_forgeMul, impact);
 			BleedFx(MakeBleed(a_node, a_node.leader ? 0.85f : 0.55f));
 			MaterialFx::HitWorld(a_node.pos, a_node.material, 70.0f, 48.0f);
 			g_nodes.push_back(std::move(a_node));
@@ -1522,7 +1525,7 @@ namespace ARC::Amalgam
 			ActivateSwarm();
 		}
 
-		void AppendSwarm(const std::vector<Seed>& a_seeds, float a_forgeMul)
+		void AppendSwarm(const std::vector<Seed>& a_seeds, float a_forgeMul, const FieldDelivery::Impact* impact)
 		{
 			for (const auto& seed : a_seeds) {
 				if (g_nodes.size() >= kMaxNodes) {
@@ -1541,7 +1544,8 @@ namespace ARC::Amalgam
 						leader->mass = total;
 						leader->radius = RadiusOf(*leader);
 						if (auto it = g_charges.find(leader->id); it != g_charges.end()) {
-							auto extra = Construct::Forge(a_forgeMul * seed.mass);
+							const float mass = a_forgeMul * seed.mass;
+							auto extra = impact ? FieldDelivery::Charge(impact->traits.impactCost, mass, seed.material) : Construct::Forge(mass);
 							it->second.potential += extra.potential;
 							it->second.arcane += extra.arcane;
 							it->second.durability += extra.durability;
@@ -1553,8 +1557,8 @@ namespace ARC::Amalgam
 					continue;
 				}
 				PushBody(
-					MakeBody(seed, false, static_cast<std::uint32_t>(g_nodes.size()), 4),
-					a_forgeMul);
+					MakeBody(seed, false, static_cast<std::uint32_t>(g_nodes.size()), 4, impact),
+					a_forgeMul, impact);
 			}
 			g_bind.formInvuln = kFormInvuln;
 			RecalcPool();
@@ -1619,24 +1623,22 @@ namespace ARC::Amalgam
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell || !g_enabled) {
 			return false;
 		}
 
 		const bool mergeIn = !g_nodes.empty();
-		if (mergeIn) {
-			InvalidateWorker();
-		} else {
-			Collapse();
-		}
+		if (impact && mergeIn && g_bind.caster != a_caster->GetFormID()) return false;
+		if (!impact && !mergeIn) Collapse();
 
 		const auto budget = a_projectiles == 0
 			? 0u
 			: std::min(static_cast<std::uint32_t>(kMaxNodes), std::max(1u, a_projectiles));
-		const auto origin = Origin(a_caster);
-		const auto radius = EffectArea(a_spell) * SpellForms::TuningFor(a_spell, 'M').extent;
+		const auto origin = impact ? impact->point : Origin(a_caster);
+		const auto radius = (impact ? FromLegacyUnits(420.f) : EffectArea(a_spell)) * SpellForms::TuningFor(a_spell, 'M').extent;
 		std::vector<RE::Actor*> corpses;
 		if (budget > 0) {
 			corpses = Targeting::CorpsesNearPoint(a_caster, origin, radius);
@@ -1647,6 +1649,11 @@ namespace ARC::Amalgam
 				corpses.resize(budget);
 			}
 		}
+
+		// A stray hit must not rebind or move an existing organism.
+		if (impact && corpses.empty()) return false;
+		if (mergeIn) InvalidateWorker();
+		else if (impact) Collapse();
 
 		std::vector<Seed> seeds;
 		seeds.reserve(corpses.size());
@@ -1667,7 +1674,7 @@ namespace ARC::Amalgam
 		AppendPayloads(a_payloads);
 		g_bind.caster = a_caster->GetFormID();
 		g_bind.spell = a_spell->GetFormID();
-		g_bind.school = std::string{ Construct::LastSchool() };
+		g_bind.school = impact ? impact->traits.impactSchool : std::string{ Construct::LastSchool() };
 		AppendSchoolInnate(g_bind.school);
 
 		Blend blend{};
@@ -1681,9 +1688,13 @@ namespace ARC::Amalgam
 			blend.instability = g_bind.instability;
 			blend.donors = 0;
 		}
-		FoldBranch(blend);
+		FoldBranch(blend, impact);
 
-		const bool wantSwarm = DualCast::FusionRequested() && budget > 0;
+		const bool wantSwarm = !impact && DualCast::FusionRequested() && budget > 0;
+		const auto forge = [impact](float mass) {
+			return impact ? FieldDelivery::Charge(impact->traits.impactCost, mass, impact->material) : Construct::Forge(mass);
+		};
+		const float lift = impact ? FromLegacyUnits(24.f) : 24.f;
 		const float forgeMul = 16.0f * SpellForms::TuningFor(a_spell, 'M').secondary / (1.0f + 0.35f * static_cast<float>(std::max(1u, blend.donors) - 1));
 
 		if (mergeIn) {
@@ -1692,7 +1703,7 @@ namespace ARC::Amalgam
 			}
 			if (g_bind.swarm) {
 				if (!seeds.empty()) {
-					AppendSwarm(seeds, forgeMul);
+					AppendSwarm(seeds, forgeMul, impact);
 					g_bind.donors += blend.donors;
 				}
 				g_bind.instability = std::clamp(
@@ -1733,9 +1744,9 @@ namespace ARC::Amalgam
 					leader->mass = newMass;
 					leader->radius = RadiusOf(*leader);
 					leader->pos = blend.pos;
-					leader->pos.z += 24.0f;
+					leader->pos.z += lift;
 					if (auto it = g_charges.find(leader->id); it != g_charges.end()) {
-						auto extra = Construct::Forge(forgeMul * blend.mass);
+						auto extra = forge(forgeMul * blend.mass);
 						it->second.potential += extra.potential;
 						it->second.arcane += extra.arcane * 0.5f;
 						it->second.maxDurability += extra.maxDurability * 0.5f;
@@ -1807,7 +1818,7 @@ namespace ARC::Amalgam
 		SimNode n;
 		n.id = g_nextId++;
 		n.pos = blend.pos;
-		n.pos.z += 24.0f;
+		n.pos.z += lift;
 		n.mass = blend.mass;
 		n.material = blend.primary;
 		n.mat = blend.cache;
@@ -1815,7 +1826,7 @@ namespace ARC::Amalgam
 		n.leader = true;
 		n.gen = 0;
 		n.radius = RadiusOf(n);
-		auto charge = Construct::Forge(forgeMul * n.mass);
+		auto charge = forge(forgeMul * n.mass);
 		charge.material = n.material;
 		n.durability = charge.durability;
 		n.maxDurability = charge.maxDurability;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SwayDelivery.h"
+#include "RE/N/NiPoint.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -29,6 +31,10 @@ namespace ARC::Sway
 	// is never CastSpell'd (float DNA is AntiGravity 53).
 
 	[[nodiscard]] bool SpellTargetsOpen();
+
+	// A real missile collision is also a valid spell trigger for Frenzy.
+	bool ImpactAt(RE::Actor* caster, const RE::NiPoint3& point, Delivery::Kind kind,
+		float extent, float secondary);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

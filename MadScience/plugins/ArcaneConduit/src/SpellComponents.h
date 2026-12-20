@@ -1,4 +1,5 @@
 #pragma once
+#include "SpellLimits.h"
 #include <nlohmann/json.hpp>
 #include <cmath>
 #include <set>
@@ -49,7 +50,7 @@ namespace ARC::SpellComponents
 					!materials.contains(preset.at("material").get<std::string>())) return false;
 				auto fx = json::array(), kw = json::array();
 				for (const auto& e : payload) {
-					if (!e.is_array() || e.size() != 4 || !bounded(e[1], 200) || !bounded(e[2], 1400) ||
+					if (!e.is_array() || e.size() != 4 || !bounded(e[1], SpellLimits::magnitude) || !bounded(e[2], 1400) ||
 						!bounded(e[3], 60)) return false;
 					auto found = effects.find(e[0].get<std::string>());
 					if (found == effects.end()) return false;

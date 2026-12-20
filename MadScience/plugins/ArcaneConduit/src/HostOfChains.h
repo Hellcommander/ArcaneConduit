@@ -1,5 +1,7 @@
 #pragma once
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 #include "RE/N/NiPoint.h"
 
 #include <cstddef>
@@ -41,7 +43,8 @@ namespace ARC::HostOfChains
 		std::uint32_t                      a_projectiles = 1,
 		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
 		std::string_view                   a_hint = {},
-		const RE::NiPoint3*                a_origin = nullptr);
+		const RE::NiPoint3*                a_origin = nullptr,
+		const FieldDelivery::Impact* impact = nullptr);
 
 	// Dual-cast: Host of Chains is not the live primary, so it hangs on the
 	// flying delivery and Fire()s at that shot's impact / break (trigger

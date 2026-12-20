@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_storm_cell",
+  "name": "Storm Cell",
+  "description": "Roll a charged orb forward for three seconds. It arcs to two nearby enemies and strikes Soaked targets twice.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_storm_cell",
+          "recipe": [
+            "Storm Cell",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  22,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "StormCell",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

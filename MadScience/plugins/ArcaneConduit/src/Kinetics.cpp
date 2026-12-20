@@ -209,7 +209,7 @@ namespace ARC::Kinetics
 		return out;
 	}
 
-	void ApplyDamage(RE::Actor* a_victim, float a_damage)
+	static void Hit(RE::Actor* a_victim, float a_damage, bool physicalOnly)
 	{
 		if (!a_victim || a_damage <= 0.0f) {
 			return;
@@ -221,7 +221,7 @@ namespace ARC::Kinetics
 			NonLethal::Stun(a_victim, PlanetContext::Damage(a_damage));
 			return;
 		}
-		if (Rad::Active()) {
+		if (!physicalOnly && Rad::Active()) {
 			Rad::Irradiate(a_victim, PlanetContext::Damage(a_damage));
 			return;
 		}
@@ -242,7 +242,11 @@ namespace ARC::Kinetics
 			-PlanetContext::Damage(billed));
 	}
 
-	void Track(RE::Actor* a_body, RE::Actor* a_blame)
+	void ApplyDamage(RE::Actor* victim, float damage) { Hit(victim,damage,false); }
+
+    void ApplyPressure(RE::Actor* victim, float damage) { Hit(victim,damage,true); }
+
+    void Track(RE::Actor* a_body, RE::Actor* a_blame)
 	{
 		if (!a_body || !Config::Get().ImpactEnabled()) {
 			return;

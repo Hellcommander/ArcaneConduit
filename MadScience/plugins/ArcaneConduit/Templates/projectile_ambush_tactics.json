@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_ambush_tactics",
+  "name": "Ambush Tactics (Projectile)",
+  "description": "Fire an aimed projectile carrying Dazzle. On impact, release Thorn Ambush Tactics.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "QuillRatDruid",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Ambush Tactics (Projectile)",
+            [],
+            {
+              "school": "Vitalics",
+              "material": "gel",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Dazzle",
+                  5,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Dazzle",
+                5,
+                2
+              ],
+              "target": "ThornAmbushTactics",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_qr_bramble",
+                42,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

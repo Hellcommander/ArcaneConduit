@@ -1,4 +1,6 @@
 #include "Flora.h"
+#include "FieldImpact.h"
+#include "Util/FormLookup.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -349,7 +351,8 @@ namespace ARC::Flora
 			RE::SpellItem*                     a_spell,
 			const std::vector<RE::SpellItem*>* a_payloads,
 			std::uint32_t                      a_projectiles,
-			bool                               a_extract)
+			bool                               a_extract,
+			const FieldDelivery::Impact* impact = nullptr)
 		{
 			const auto& cfg = Config::Get();
 			if (g_zones.size() >= cfg.FloraMaxZones()) {
@@ -364,9 +367,11 @@ namespace ARC::Flora
 			Zone zone;
 			zone.caster = a_caster->GetFormID();
 			zone.spell = a_spell->GetFormID();
-			zone.pos = Placement(a_caster);
-			zone.remaining = cfg.FloraFieldDuration() * SpellForms::TuningFor(a_spell, 'Z').secondary;
-			zone.radius = PlanetContext::Radius(cfg.FloraFieldRadius() * SpellForms::TuningFor(a_spell, 'Z').extent * std::sqrt(emitters)) * scale;
+			zone.pos = impact ? impact->point : Placement(a_caster);
+			const auto tune = impact ? impact->traits.tuning : SpellForms::TuningFor(a_spell, 'Z');
+			zone.remaining = (a_extract ? cfg.FloraBeamDuration() : cfg.FloraFieldDuration()) * tune.secondary;
+			const float radius = impact ? FromLegacyUnits(cfg.FloraFieldRadius()) : cfg.FloraFieldRadius();
+			zone.radius = PlanetContext::Radius(radius * tune.extent * std::sqrt(emitters)) * scale;
 			zone.extract = a_extract;
 			CopyPayloads(zone.payloads, a_spell, a_payloads);
 
@@ -376,7 +381,7 @@ namespace ARC::Flora
 			auto& live = g_zones.back();
 			Audio::Play("field_open", live.pos, false);
 			live.loopSound = Audio::Play("field_loop", live.pos, true);
-			Construct::SpawnAt(a_caster, live.pos, live.remaining);
+			if (!impact) Construct::SpawnAt(a_caster, live.pos, live.remaining);
 
 			if (cfg.Verbose()) {
 				REX::DEBUG(
@@ -447,6 +452,18 @@ namespace ARC::Flora
 	{
 		Input::Watch(Input::kMouseLeft);
 		Input::Watch(Input::kGamepadRT);
+	}
+
+	bool ImpactAt(RE::Actor* caster, const FieldDelivery::Impact& impact, bool extract)
+	{
+		if (!caster || !Config::Get().FloraEnabled()) return false;
+		// Tick only the native plant effect. Casting the aimed carrier here
+		// would create more missiles with every plant and every tick.
+		auto* effect = SpellForms::Get(extract ? "form:Veinlance" : "form:Harvestbloom", false);
+		if (!effect) effect = SFCF::Forms::ByEditorID<RE::SpellItem>(
+			extract ? "Arc_Spell_Veinlance" : "Arc_Spell_Harvestbloom");
+		if (!effect || effect->GetDelivery() == RE::MagicSystem::Delivery::kAimed) return false;
+		return PlaceZone(caster, effect, nullptr, 1, extract, &impact);
 	}
 
 	bool Fire(

@@ -113,7 +113,8 @@ const test = new Function("assert","row", `
     capture();
   }
   const impact=panel.children[2].children[0].children.find(c=>c.onchange);
-  assert.equal(impact.options.length,69);
+  assert.equal(impact.options.length,87);
+  for (const key of ["Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime","AngelSeraph","AngelCherub","AngelOphanim","Calm","Frenzy","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"]) assert(impact.options.some(o=>o.value===key));
   for(const option of impact.options.slice(1)) {
     impact.value=option.value;
     impact.onchange();
@@ -134,7 +135,7 @@ const test = new Function("assert","row", `
     capture();
     custom.when=custom.payload=null;
   }
-  for (const bad of [["WaterBolt",49,100],["RiftPair",100,151],["SlowTime",100,100]]) {
+  for (const bad of [["WaterBolt",49,100],["RiftPair",100,151],["SlowTime",100,151],["Crossfire",100,100],["Calm",100,151]]) {
     custom.impactShape=bad;
     assert(customRecipeError(customRecipe()));
   }
@@ -162,7 +163,7 @@ const test = new Function("assert","row", `
   useKnife(custom);
   assert(!custom.impactShape);
   assert(!custom.record && !custom.summon && !custom.motion);
-  console.log("All 68 projectile behaviors, follow-ups, summon slots, combined motion, removal, borrowing and knife switch passed");
+  console.log("All 86 projectile behaviors, follow-ups, summon slots, combined motion, removal, borrowing and knife switch passed");
   return results;
 `);
 const recipes = test(assert,read(catalog)[0]);

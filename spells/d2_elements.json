@@ -68,6 +68,834 @@
         0,
         0
       ]
+    ],
+    "rainfront": [
+      [
+        "slow",
+        12,
+        0,
+        2
+      ]
+    ],
+    "freezing_fog": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ],
+      [
+        "slow",
+        35,
+        0,
+        3
+      ]
+    ],
+    "high_sun": [
+      [
+        "contact",
+        26,
+        0,
+        0
+      ]
+    ],
+    "solar_flare": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        70,
+        0,
+        2
+      ]
+    ],
+    "flash_freeze": [
+      [
+        "contact",
+        20,
+        0,
+        0
+      ],
+      [
+        "slow",
+        100,
+        0,
+        2
+      ]
+    ],
+    "storm_cell": [
+      [
+        "arc",
+        22,
+        0,
+        0
+      ]
+    ],
+    "sun_dog": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "heatstroke": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "whiteout": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ],
+      [
+        "slow",
+        45,
+        0,
+        3
+      ]
+    ],
+    "breaking_weather": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ]
+    ],
+    "weatherwise": [
+      [
+        "arc",
+        30,
+        0,
+        0
+      ]
+    ],
+    "eye_of_the_tempest": [
+      [
+        "arc",
+        48,
+        0,
+        0
+      ]
+    ],
+    "rain_shadow": [
+      [
+        "slow",
+        25,
+        0,
+        2
+      ]
+    ],
+    "heart_of_the_tempest": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "water_splash": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "water_bolt": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ]
+    ],
+    "geyser_burst": [
+      [
+        "contact",
+        26,
+        0,
+        0
+      ]
+    ],
+    "splash_step": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ]
+    ],
+    "water_jet": [
+      [
+        "contact",
+        26,
+        0,
+        0
+      ]
+    ],
+    "undertow": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ],
+      [
+        "slow",
+        95,
+        0,
+        2
+      ]
+    ],
+    "brine_skin": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "whirlpool_blast": [
+      [
+        "contact",
+        26,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ]
+    ],
+    "summon_water_elemental": [
+      [
+        "contact",
+        130,
+        0,
+        0
+      ],
+      [
+        "slow",
+        30,
+        0,
+        2
+      ]
+    ],
+    "waterfall_blast": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ]
+    ],
+    "fog_bank": [
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ],
+      [
+        "slow",
+        30,
+        0,
+        2
+      ]
+    ],
+    "great_deluge": [
+      [
+        "contact",
+        28,
+        0,
+        0
+      ]
+    ],
+    "summon_greater_water_elemental": [
+      [
+        "contact",
+        210,
+        0,
+        0
+      ],
+      [
+        "slow",
+        70,
+        0,
+        2
+      ]
+    ],
+    "soaked_ground": [
+      [
+        "slow",
+        30,
+        0,
+        2
+      ]
+    ],
+    "hydraulic_pressure": [
+      [
+        "contact",
+        2,
+        0,
+        0
+      ]
+    ],
+    "fluid_body": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "ebb_and_flow": [
+      [
+        "slow",
+        30,
+        0,
+        2
+      ]
+    ],
+    "hydromancy_mastery": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ]
+    ],
+    "mistform": [
+      [
+        "dazzle",
+        45,
+        0,
+        2
+      ]
+    ],
+    "deep_saturation": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ]
+    ],
+    "pressurized_core": [
+      [
+        "contact",
+        7,
+        0,
+        0
+      ]
+    ],
+    "tide_pact": [
+      [
+        "contact",
+        14,
+        0,
+        0
+      ]
+    ],
+    "air_slice": [
+      [
+        "contact",
+        20,
+        0,
+        0
+      ]
+    ],
+    "gust_push": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "cyclone_grip": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "wind_lance": [
+      [
+        "contact",
+        34,
+        0,
+        0
+      ]
+    ],
+    "mini_tornado": [
+      [
+        "contact",
+        72,
+        0,
+        0
+      ]
+    ],
+    "tempest": [
+      [
+        "contact",
+        50,
+        0,
+        0
+      ]
+    ],
+    "sky_collapse": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ]
+    ],
+    "zephyr_step": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "wind_veil": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "summon_air_elemental": [
+      [
+        "contact",
+        150,
+        0,
+        0
+      ]
+    ],
+    "calm_cell": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ]
+    ],
+    "living_gale": [
+      [
+        "contact",
+        64,
+        0,
+        0
+      ]
+    ],
+    "summon_storm_elemental": [
+      [
+        "arc",
+        280,
+        0,
+        0
+      ]
+    ],
+    "gale_claw": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "jetstream": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ]
+    ],
+    "inhale": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "shear_nova": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ]
+    ],
+    "needling_winds": [
+      [
+        "contact",
+        34,
+        0,
+        0
+      ]
+    ],
+    "uplift": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "slipstream": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ]
+    ],
+    "heart_of_the_gale": [
+      [
+        "contact",
+        60,
+        0,
+        0
+      ]
+    ],
+    "aerodynamic_flow": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "gale_instinct": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "stormborn_reflexes": [
+      [
+        "contact",
+        10,
+        0,
+        0
+      ]
+    ],
+    "unleash_momentum": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ]
+    ],
+    "pressure_mastery": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "shear_barrier": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "collapse_shear": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ]
+    ],
+    "baromancy_mastery": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "qr_thornbear": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_harrying_volley": [
+      [
+        "decay",
+        4,
+        0,
+        4
+      ]
+    ],
+    "qr_bristling_charge": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "slow",
+        30,
+        0,
+        4
+      ]
+    ],
+    "qr_goring_rush": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "decay",
+        4,
+        0,
+        4
+      ]
+    ],
+    "qr_driving_spine": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "decay",
+        4,
+        0,
+        4
+      ]
+    ],
+    "qr_bristle_burst": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "slow",
+        30,
+        0,
+        4
+      ]
+    ],
+    "qr_quill_storm": [
+      [
+        "em",
+        12,
+        0,
+        1
+      ],
+      [
+        "decay",
+        4,
+        0,
+        4
+      ]
+    ],
+    "qr_festering_barbs": [
+      [
+        "decay",
+        8,
+        0,
+        6
+      ],
+      [
+        "slow",
+        30,
+        0,
+        4
+      ]
+    ],
+    "qr_bramble_snare": [
+      [
+        "decay",
+        4,
+        0,
+        4
+      ],
+      [
+        "slow",
+        30,
+        0,
+        4
+      ]
+    ],
+    "qr_cowing_roar": [
+      [
+        "slow",
+        30,
+        0,
+        4
+      ],
+      [
+        "dazzle",
+        10,
+        0,
+        3
+      ]
+    ],
+    "qr_sporeburst_pod": [
+      [
+        "decay",
+        7,
+        0,
+        5
+      ],
+      [
+        "slow",
+        30,
+        0,
+        4
+      ]
+    ],
+    "qr_quillbloom": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "decay",
+        4,
+        0,
+        4
+      ]
+    ],
+    "qr_quill_pack": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_spring_the_ambush": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_barbed_hide": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_ambush_tactics": [
+      [
+        "dazzle",
+        10,
+        0,
+        2
+      ]
+    ],
+    "qr_alpha_of_the_pack": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_lie_in_wait": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_flank_the_prey": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_hold_them_off": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_split_quills": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "qr_stampede": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
     ]
   },
   "patterns": {
@@ -161,6 +989,702 @@
         100,
         100
       ]
+    },
+    "Rainfront": {
+      "field": "Rainfront",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "FreezingFog": {
+      "field": "FreezingFog",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HighSun": {
+      "field": "HighSun",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "SolarFlare": {
+      "field": "SolarFlare",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "WeatherFlashFreeze": {
+      "field": "WeatherFlashFreeze",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "StormCell": {
+      "field": "StormCell",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "SunDog": {
+      "field": "SunDog",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "Heatstroke": {
+      "field": "Heatstroke",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "Whiteout": {
+      "field": "Whiteout",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BreakingWeather": {
+      "field": "BreakingWeather",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "Weatherwise": {
+      "field": "Weatherwise",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "EyeOfTheTempest": {
+      "field": "EyeOfTheTempest",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "RainShadow": {
+      "field": "RainShadow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HeartOfTheTempest": {
+      "field": "HeartOfTheTempest",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroWaterSplash": {
+      "field": "HydroWaterSplash",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroWaterBolt": {
+      "field": "HydroWaterBolt",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroGeyserBurst": {
+      "field": "HydroGeyserBurst",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroSplashStep": {
+      "field": "HydroSplashStep",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroWaterJet": {
+      "field": "HydroWaterJet",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroUndertow": {
+      "field": "HydroUndertow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroBrineSkin": {
+      "field": "HydroBrineSkin",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroWhirlpoolBlast": {
+      "field": "HydroWhirlpoolBlast",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroSummonWaterElemental": {
+      "field": "HydroSummonWaterElemental",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroWaterfallBlast": {
+      "field": "HydroWaterfallBlast",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroFogBank": {
+      "field": "HydroFogBank",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroGreatDeluge": {
+      "field": "HydroGreatDeluge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroSummonGreaterWaterElemental": {
+      "field": "HydroSummonGreaterWaterElemental",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroSoakedGround": {
+      "field": "HydroSoakedGround",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroHydraulicPressure": {
+      "field": "HydroHydraulicPressure",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroFluidBody": {
+      "field": "HydroFluidBody",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroEbbandFlow": {
+      "field": "HydroEbbandFlow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroHydromancyMastery": {
+      "field": "HydroHydromancyMastery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroMistform": {
+      "field": "HydroMistform",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroDeepSaturation": {
+      "field": "HydroDeepSaturation",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroPressurizedCore": {
+      "field": "HydroPressurizedCore",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "HydroTidePact": {
+      "field": "HydroTidePact",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroAirSlice": {
+      "field": "BaroAirSlice",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroGustPush": {
+      "field": "BaroGustPush",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroCycloneGrip": {
+      "field": "BaroCycloneGrip",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroWindLance": {
+      "field": "BaroWindLance",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroMiniTornado": {
+      "field": "BaroMiniTornado",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroTempest": {
+      "field": "BaroTempest",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroSkyCollapse": {
+      "field": "BaroSkyCollapse",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroZephyrStep": {
+      "field": "BaroZephyrStep",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroWindVeil": {
+      "field": "BaroWindVeil",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroSummonAirElemental": {
+      "field": "BaroSummonAirElemental",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroCalmCell": {
+      "field": "BaroCalmCell",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroLivingGale": {
+      "field": "BaroLivingGale",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroSummonStormElemental": {
+      "field": "BaroSummonStormElemental",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroGaleClaw": {
+      "field": "BaroGaleClaw",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroJetstream": {
+      "field": "BaroJetstream",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroInhale": {
+      "field": "BaroInhale",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroShearNova": {
+      "field": "BaroShearNova",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroNeedlingWinds": {
+      "field": "BaroNeedlingWinds",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroUplift": {
+      "field": "BaroUplift",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroSlipstream": {
+      "field": "BaroSlipstream",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroHeartoftheGale": {
+      "field": "BaroHeartoftheGale",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroAerodynamicFlow": {
+      "field": "BaroAerodynamicFlow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroGaleInstinct": {
+      "field": "BaroGaleInstinct",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroStormbornReflexes": {
+      "field": "BaroStormbornReflexes",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroUnleashMomentum": {
+      "field": "BaroUnleashMomentum",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroPressureMastery": {
+      "field": "BaroPressureMastery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroShearBarrier": {
+      "field": "BaroShearBarrier",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroCollapseShear": {
+      "field": "BaroCollapseShear",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BaroBaromancyMastery": {
+      "field": "BaroBaromancyMastery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornThornbear": {
+      "field": "ThornThornbear",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornHarryingVolley": {
+      "field": "ThornHarryingVolley",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornBristlingCharge": {
+      "field": "ThornBristlingCharge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornGoringRush": {
+      "field": "ThornGoringRush",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornDrivingSpine": {
+      "field": "ThornDrivingSpine",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornBristleBurst": {
+      "field": "ThornBristleBurst",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornQuillStorm": {
+      "field": "ThornQuillStorm",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornFesteringBarbs": {
+      "field": "ThornFesteringBarbs",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornBrambleSnare": {
+      "field": "ThornBrambleSnare",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornCowingRoar": {
+      "field": "ThornCowingRoar",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornSporeburstPod": {
+      "field": "ThornSporeburstPod",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornQuillbloom": {
+      "field": "ThornQuillbloom",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornQuillPack": {
+      "field": "ThornQuillPack",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornSpringtheAmbush": {
+      "field": "ThornSpringtheAmbush",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornBarbedHide": {
+      "field": "ThornBarbedHide",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornAmbushTactics": {
+      "field": "ThornAmbushTactics",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornAlphaofthePack": {
+      "field": "ThornAlphaofthePack",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornLieinWait": {
+      "field": "ThornLieinWait",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornFlankthePrey": {
+      "field": "ThornFlankthePrey",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornHoldThemOff": {
+      "field": "ThornHoldThemOff",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornSplitQuills": {
+      "field": "ThornSplitQuills",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "ThornStampede": {
+      "field": "ThornStampede",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
     }
   },
   "presets": {
@@ -245,6 +1769,789 @@
       "pattern": "flask",
       "payload": "impact",
       "description": "Lob a heavy flask that breaks into four iron bomblets on impact."
+    },
+    "arendeth_rainfront": {
+      "name": "Rainfront",
+      "source": "DruidWeatherMagic",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "rainfront",
+      "pattern": "Rainfront",
+      "description": "Call down rain at the aimed point. Enemies become Soaked, priming Lightning Rod and Sheet Lightning."
+    },
+    "arendeth_freezing_fog": {
+      "name": "Freezing Fog",
+      "source": "DruidWeatherMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "payload": "freezing_fog",
+      "pattern": "FreezingFog",
+      "description": "Spread low frost and drifting fog. Build Rime for Diamond Dust or Flash Freeze."
+    },
+    "arendeth_high_sun": {
+      "name": "High Sun",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "high_sun",
+      "pattern": "HighSun",
+      "description": "Hang a miniature sun over the target area. Its rays scorch enemies and build Parched for Solar Flare."
+    },
+    "arendeth_solar_flare": {
+      "name": "Solar Flare",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "solar_flare",
+      "pattern": "SolarFlare",
+      "description": "Spend Parched on exposed enemies nearby. Dazzle them and unleash up to five searing bursts."
+    },
+    "arendeth_flash_freeze": {
+      "name": "Flash Freeze",
+      "source": "DruidWeatherMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "payload": "flash_freeze",
+      "pattern": "WeatherFlashFreeze",
+      "description": "Spend Rime on exposed enemies nearby. Slow them by 100% for two seconds and erupt in up to five frost bursts."
+    },
+    "arendeth_storm_cell": {
+      "name": "Storm Cell",
+      "source": "DruidWeatherMagic",
+      "school": "Voltaics",
+      "material": "plasma",
+      "payload": "storm_cell",
+      "pattern": "StormCell",
+      "description": "Roll a charged orb forward for three seconds. It arcs to two nearby enemies and strikes Soaked targets twice."
+    },
+    "arendeth_sun_dog": {
+      "name": "Sun Dog",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "sun_dog",
+      "pattern": "SunDog",
+      "description": "Hang a false sun over the aimed point for four seconds. Its motes strike the nearest exposed enemy twice if Parched."
+    },
+    "arendeth_heatstroke": {
+      "name": "Heatstroke",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "heatstroke",
+      "pattern": "Heatstroke",
+      "description": "Burn 4 health per second for eight seconds, stopping at 1 HP. Scorch and parch nearby enemies. New weather attacks gain 23% instant power and faster pulses."
+    },
+    "arendeth_whiteout": {
+      "name": "Whiteout",
+      "source": "DruidWeatherMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "payload": "whiteout",
+      "pattern": "Whiteout",
+      "description": "Raise a wide blizzard that builds Rime, slows enemies and batters them with shifting gusts."
+    },
+    "arendeth_breaking_weather": {
+      "name": "Breaking Weather",
+      "source": "DruidWeatherMagic",
+      "school": "Atmospherics",
+      "material": "mist",
+      "payload": "breaking_weather",
+      "pattern": "BreakingWeather",
+      "description": "For 30 seconds, automatically spend each full stack of ten Soaked, Rimed or Parched on exposed enemies nearby to trigger a burst."
+    },
+    "arendeth_weatherwise": {
+      "name": "Weatherwise",
+      "source": "DruidWeatherMagic",
+      "school": "Atmospherics",
+      "material": "mist",
+      "payload": "weatherwise",
+      "pattern": "Weatherwise",
+      "description": "For 30 seconds, empower new weather casts by 20% and arc to nearby enemies marked by rain, heat or frost every two seconds."
+    },
+    "arendeth_eye_of_the_tempest": {
+      "name": "Eye of the Tempest",
+      "source": "DruidWeatherMagic",
+      "school": "Voltaics",
+      "material": "plasma",
+      "payload": "eye_of_the_tempest",
+      "pattern": "EyeOfTheTempest",
+      "description": "Carry a storm for 16 seconds. Rain, sun and fog strike in turn, building Soaked, Parched and Rimed around you."
+    },
+    "arendeth_rain_shadow": {
+      "name": "Rain Shadow",
+      "source": "DruidWeatherMagic",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "rain_shadow",
+      "pattern": "RainShadow",
+      "description": "For ten seconds, mend 3 health per second and recover 23% of recent health loss, up to 25 extra health. Slow nearby enemies."
+    },
+    "arendeth_heart_of_the_tempest": {
+      "name": "Heart of the Tempest",
+      "source": "DruidWeatherMagic",
+      "school": "Atmospherics",
+      "material": "mist",
+      "payload": "heart_of_the_tempest",
+      "pattern": "HeartOfTheTempest",
+      "description": "For 30 seconds each nearby hostile death restores 4 health and 2 essence. The fallen release a burst against other enemies within five metres."
+    },
+    "arendeth_water_splash": {
+      "name": "Water Splash",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "water_splash",
+      "pattern": "HydroWaterSplash",
+      "description": "Fan out five jets that soak and knock enemies back."
+    },
+    "arendeth_water_bolt": {
+      "name": "Water Bolt",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "water_bolt",
+      "pattern": "HydroWaterBolt",
+      "description": "Launch a compressed orb that splashes and dazzles enemies at the first impact."
+    },
+    "arendeth_geyser_burst": {
+      "name": "Geyser Burst",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "geyser_burst",
+      "pattern": "HydroGeyserBurst",
+      "description": "Drive enemies upward. Pressure cuts build bleed from 20% of physical damage dealt and crack armor for five seconds."
+    },
+    "arendeth_splash_step": {
+      "name": "Splash Step",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "splash_step",
+      "pattern": "HydroSplashStep",
+      "description": "Surge toward the aimed point and splash around your landing."
+    },
+    "arendeth_water_jet": {
+      "name": "Water Jet",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "water_jet",
+      "pattern": "HydroWaterJet",
+      "description": "Pierce enemies with pressurized water. Hydraulic cuts build bleed from 30% of physical damage dealt."
+    },
+    "arendeth_undertow": {
+      "name": "Undertow",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "undertow",
+      "pattern": "HydroUndertow",
+      "description": "Drag exposed enemies inward and pin them with a strong slow."
+    },
+    "arendeth_brine_skin": {
+      "name": "Brine Skin",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "brine_skin",
+      "pattern": "HydroBrineSkin",
+      "description": "Recover part of incoming damage and cut nearby enemies when struck."
+    },
+    "arendeth_whirlpool_blast": {
+      "name": "Whirlpool Blast",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "whirlpool_blast",
+      "pattern": "HydroWhirlpoolBlast",
+      "description": "Draw enemies into a churning pool that soaks and dazes them."
+    },
+    "arendeth_summon_water_elemental": {
+      "name": "Summon Water Elemental",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "summon_water_elemental",
+      "pattern": "HydroSummonWaterElemental",
+      "description": "A water guardian follows you and shoots slowing pressure bolts at nearby enemies."
+    },
+    "arendeth_waterfall_blast": {
+      "name": "Waterfall Blast",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "waterfall_blast",
+      "pattern": "HydroWaterfallBlast",
+      "description": "The falling water forces pressure into open cuts, consuming them for up to six armor-bypassing ruptures. Without cuts, only the column hits."
+    },
+    "arendeth_fog_bank": {
+      "name": "Fog Bank",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "fog_bank",
+      "pattern": "HydroFogBank",
+      "description": "Mist soaks, slows and dazzles enemies in the bank."
+    },
+    "arendeth_great_deluge": {
+      "name": "Great Deluge",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "great_deluge",
+      "pattern": "HydroGreatDeluge",
+      "description": "Crash down at the aimed point and drive a ring of water outward."
+    },
+    "arendeth_summon_greater_water_elemental": {
+      "name": "Summon Greater Water Elemental",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "summon_greater_water_elemental",
+      "pattern": "HydroSummonGreaterWaterElemental",
+      "description": "A larger guardian follows you, slowing enemies and cracking their guard with heavy splashes."
+    },
+    "arendeth_soaked_ground": {
+      "name": "Soaked Ground",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "soaked_ground",
+      "pattern": "HydroSoakedGround",
+      "description": "Leave a soaking pool when casting Whirlpool Blast or Great Deluge."
+    },
+    "arendeth_hydraulic_pressure": {
+      "name": "Hydraulic Pressure",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "hydraulic_pressure",
+      "pattern": "HydroHydraulicPressure",
+      "description": "Strengthen new water attacks by 4% and add a pulse to their hits."
+    },
+    "arendeth_fluid_body": {
+      "name": "Fluid Body",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "fluid_body",
+      "pattern": "HydroFluidBody",
+      "description": "Recover part of incoming damage and repel nearby enemies when hurt."
+    },
+    "arendeth_ebb_and_flow": {
+      "name": "Ebb and Flow",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "ebb_and_flow",
+      "pattern": "HydroEbbandFlow",
+      "description": "Regenerate health and essence while sending out slowing ripples."
+    },
+    "arendeth_hydromancy_mastery": {
+      "name": "Hydromancy Mastery",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "hydromancy_mastery",
+      "pattern": "HydroHydromancyMastery",
+      "description": "Expand new water fields and strengthen their instant effects by 10%. Pulse against wet enemies."
+    },
+    "arendeth_mistform": {
+      "name": "Mistform",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "mistform",
+      "pattern": "HydroMistform",
+      "description": "Shroud yourself in mist. Splash Step and Geyser Burst leave lingering mist that soaks enemies."
+    },
+    "arendeth_deep_saturation": {
+      "name": "Deep Saturation",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "deep_saturation",
+      "pattern": "HydroDeepSaturation",
+      "description": "Strengthen the burst at twelve water stacks and add effects to the burst."
+    },
+    "arendeth_pressurized_core": {
+      "name": "Pressurized Core",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "pressurized_core",
+      "pattern": "HydroPressurizedCore",
+      "description": "Add physical cutting damage to each hydraulic rupture."
+    },
+    "arendeth_tide_pact": {
+      "name": "Tide Pact",
+      "source": "DruidHydromancy",
+      "school": "Hydromancy",
+      "material": "water",
+      "payload": "tide_pact",
+      "pattern": "HydroTidePact",
+      "description": "Launch a bonus water strike at the center of each placed Hydromancy spell."
+    },
+    "arendeth_air_slice": {
+      "name": "Air Slice",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroAirSlice",
+      "payload": "air_slice",
+      "description": "Slice through a line, opening cuts and building Shear and Momentum."
+    },
+    "arendeth_gust_push": {
+      "name": "Gust Push",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroGustPush",
+      "payload": "gust_push",
+      "description": "Carry enemies on a broad front. Driving them into obstacles adds impact damage."
+    },
+    "arendeth_cyclone_grip": {
+      "name": "Cyclone Grip",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroCycloneGrip",
+      "payload": "cyclone_grip",
+      "description": "Draw exposed enemies toward a spinning pressure core and build Shear."
+    },
+    "arendeth_wind_lance": {
+      "name": "Wind Lance",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroWindLance",
+      "payload": "wind_lance",
+      "description": "Pierce a line and spend Momentum on each pierced enemy for up to three extra strikes."
+    },
+    "arendeth_mini_tornado": {
+      "name": "Mini Tornado",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroMiniTornado",
+      "payload": "mini_tornado",
+      "description": "Scatter eight drifting vortices. Their overlapping winds cut and shear once per pulse."
+    },
+    "arendeth_tempest": {
+      "name": "Tempest",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroTempest",
+      "payload": "tempest",
+      "description": "Pull enemies in, then release a radial blast that builds two Shear."
+    },
+    "arendeth_sky_collapse": {
+      "name": "Sky Collapse",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroSkyCollapse",
+      "payload": "sky_collapse",
+      "description": "Implode the air at the aimed point. Each Shear stack adds a strike. Cracks armor."
+    },
+    "arendeth_zephyr_step": {
+      "name": "Zephyr Step",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroZephyrStep",
+      "payload": "zephyr_step",
+      "description": "Dash toward the aim point and release a gust where you land. Living Gale extends the step."
+    },
+    "arendeth_wind_veil": {
+      "name": "Wind Veil",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroWindVeil",
+      "payload": "wind_veil",
+      "description": "Recover 10% of incoming weapon damage and retaliate with a shearing gust."
+    },
+    "arendeth_summon_air_elemental": {
+      "name": "Summon Air Elemental",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroSummonAirElemental",
+      "payload": "summon_air_elemental",
+      "description": "Bind a mobile air guardian. It fires gusts that push and shear visible enemies."
+    },
+    "arendeth_calm_cell": {
+      "name": "Calm Cell",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroCalmCell",
+      "payload": "calm_cell",
+      "description": "Create a protective pressure cell. Repel nearby enemies and recover part of incoming weapon damage."
+    },
+    "arendeth_living_gale": {
+      "name": "Living Gale",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroLivingGale",
+      "payload": "living_gale",
+      "description": "Become a swirling wind body. Strengthen your wind kit and send out repeated shearing gusts."
+    },
+    "arendeth_summon_storm_elemental": {
+      "name": "Summon Storm Elemental",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroSummonStormElemental",
+      "payload": "summon_storm_elemental",
+      "description": "Replace the air guardian with a storm elemental. It discharges lightning and periodic novas."
+    },
+    "arendeth_gale_claw": {
+      "name": "Gale Claw",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroGaleClaw",
+      "payload": "gale_claw",
+      "description": "Rake a short arc, knock targets back and open one cut per three points of damage."
+    },
+    "arendeth_jetstream": {
+      "name": "Jetstream",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroJetstream",
+      "payload": "jetstream",
+      "description": "Rush into the first target, add two Momentum and recoil. Living Gale boosts the rush."
+    },
+    "arendeth_inhale": {
+      "name": "Inhale",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroInhale",
+      "payload": "inhale",
+      "description": "Drag exposed enemies inward and apply Shear."
+    },
+    "arendeth_shear_nova": {
+      "name": "Shear Nova",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroShearNova",
+      "payload": "shear_nova",
+      "description": "Launch an expanding ring of cutting wind. Each existing Shear adds two damage."
+    },
+    "arendeth_needling_winds": {
+      "name": "Needling Winds",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroNeedlingWinds",
+      "payload": "needling_winds",
+      "description": "Sweep ten piercing pressure needles across a cone, applying Shear once per enemy."
+    },
+    "arendeth_uplift": {
+      "name": "Uplift",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroUplift",
+      "payload": "uplift",
+      "description": "Hurl enemies up and away from the aimed point. A low ceiling increases impact damage."
+    },
+    "arendeth_slipstream": {
+      "name": "Slipstream",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroSlipstream",
+      "payload": "slipstream",
+      "description": "Quicken wind attacks, extend dashes and answer incoming weapon hits with an air pulse."
+    },
+    "arendeth_heart_of_the_gale": {
+      "name": "Heart of the Gale",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroHeartoftheGale",
+      "payload": "heart_of_the_gale",
+      "description": "Hold nearby enemies with shearing winds for two seconds, then break the cell outward."
+    },
+    "arendeth_aerodynamic_flow": {
+      "name": "Aerodynamic Flow",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroAerodynamicFlow",
+      "payload": "aerodynamic_flow",
+      "description": "Weapon hits build Momentum and return Essence while Wind Veil, Slipstream or Living Gale is active."
+    },
+    "arendeth_gale_instinct": {
+      "name": "Gale Instinct",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroGaleInstinct",
+      "payload": "gale_instinct",
+      "description": "Quicken new wind attacks and add a follow-up on the first hit of each attack."
+    },
+    "arendeth_stormborn_reflexes": {
+      "name": "Stormborn Reflexes",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroStormbornReflexes",
+      "payload": "stormborn_reflexes",
+      "description": "Recover a portion of weapon damage and counter with a short slowing gust."
+    },
+    "arendeth_unleash_momentum": {
+      "name": "Unleash Momentum",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroUnleashMomentum",
+      "payload": "unleash_momentum",
+      "description": "At six Momentum, release the stacks in an outward pressure burst and recover Essence."
+    },
+    "arendeth_pressure_mastery": {
+      "name": "Pressure Mastery",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroPressureMastery",
+      "payload": "pressure_mastery",
+      "description": "Weapon blows push enemies. Strengthen collision impacts and pressure bursts."
+    },
+    "arendeth_shear_barrier": {
+      "name": "Shear Barrier",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroShearBarrier",
+      "payload": "shear_barrier",
+      "description": "Recover 5% of weapon damage and apply Shear to attackers."
+    },
+    "arendeth_collapse_shear": {
+      "name": "Collapse Shear",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroCollapseShear",
+      "payload": "collapse_shear",
+      "description": "At five Shear, consume the stacks in a cutting burst that opens nearby wounds."
+    },
+    "arendeth_baromancy_mastery": {
+      "name": "Baromancy Mastery",
+      "source": "DruidBaromancy",
+      "school": "Atmospherics",
+      "material": "mist",
+      "pattern": "BaroBaromancyMastery",
+      "payload": "baromancy_mastery",
+      "description": "Extend wind reach and pressure by 10%. Add a strike against marked foes."
+    },
+    "arendeth_thornbear": {
+      "name": "Thornbear",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornThornbear",
+      "payload": "qr_thornbear",
+      "description": "Become a Thornbear. Return incoming blows with your chosen effects. Cast again to revert."
+    },
+    "arendeth_harrying_volley": {
+      "name": "Harrying Volley",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornHarryingVolley",
+      "payload": "qr_harrying_volley",
+      "description": "Hold in Thornbear form to fire venomous splitting quills."
+    },
+    "arendeth_bristling_charge": {
+      "name": "Bristling Charge",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornBristlingCharge",
+      "payload": "qr_bristling_charge",
+      "description": "Charge a target in Thornbear form and strike on arrival."
+    },
+    "arendeth_goring_rush": {
+      "name": "Goring Rush",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornGoringRush",
+      "payload": "qr_goring_rush",
+      "description": "Rush through a line of enemies in Thornbear form and throw them aside."
+    },
+    "arendeth_driving_spine": {
+      "name": "Driving Spine",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornDrivingSpine",
+      "payload": "qr_driving_spine",
+      "description": "Raise a spine wall in Thornbear form. Plant a nearby pod to shatter it."
+    },
+    "arendeth_bristle_burst": {
+      "name": "Bristle Burst",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornBristleBurst",
+      "payload": "qr_bristle_burst",
+      "description": "Launch a ring of repelling quills in Thornbear form."
+    },
+    "arendeth_quill_storm": {
+      "name": "Quill Storm",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornQuillStorm",
+      "payload": "qr_quill_storm",
+      "description": "Hold in Thornbear form to sweep a forward cone with quills."
+    },
+    "arendeth_festering_barbs": {
+      "name": "Festering Barbs",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornFesteringBarbs",
+      "payload": "qr_festering_barbs",
+      "description": "Mark enemies in Thornbear form to prolong and strengthen venom."
+    },
+    "arendeth_bramble_snare": {
+      "name": "Bramble Snare",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornBrambleSnare",
+      "payload": "qr_bramble_snare",
+      "description": "Scatter six snaring brambles at the aimed point."
+    },
+    "arendeth_cowing_roar": {
+      "name": "Cowing Roar",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornCowingRoar",
+      "payload": "qr_cowing_roar",
+      "description": "Daze and slow a group at the aimed point."
+    },
+    "arendeth_sporeburst_pod": {
+      "name": "Sporeburst Pod",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornSporeburstPod",
+      "payload": "qr_sporeburst_pod",
+      "description": "Leave a pod that releases venom when approached."
+    },
+    "arendeth_quillbloom": {
+      "name": "Quillbloom",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornQuillbloom",
+      "payload": "qr_quillbloom",
+      "description": "Plant a nest that erupts in a ring of quills."
+    },
+    "arendeth_quill_pack": {
+      "name": "Quill Pack",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornQuillPack",
+      "payload": "qr_quill_pack",
+      "description": "Hide a nest that releases three Spikecoats. Their darts carry added effects."
+    },
+    "arendeth_spring_the_ambush": {
+      "name": "Spring the Ambush",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornSpringtheAmbush",
+      "payload": "qr_spring_the_ambush",
+      "description": "Boost Thornblight attacks and speed for five seconds. Add effects to strikes."
+    },
+    "arendeth_barbed_hide": {
+      "name": "Barbed Hide",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornBarbedHide",
+      "payload": "qr_barbed_hide",
+      "description": "Harden Thornbear hide for 30 seconds and retaliate with added effects."
+    },
+    "arendeth_ambush_tactics": {
+      "name": "Ambush Tactics",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornAmbushTactics",
+      "payload": "qr_ambush_tactics",
+      "description": "Empower ambushes for 30 seconds with blinding critical hits."
+    },
+    "arendeth_alpha_of_the_pack": {
+      "name": "Alpha of the Pack",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornAlphaofthePack",
+      "payload": "qr_alpha_of_the_pack",
+      "description": "Bolster Spikecoat attacks and pack size for 30 seconds."
+    },
+    "arendeth_lie_in_wait": {
+      "name": "Lie in Wait",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornLieinWait",
+      "payload": "qr_lie_in_wait",
+      "description": "Station Spikecoats around the aimed point until prey approaches. Repeat to recall."
+    },
+    "arendeth_flank_the_prey": {
+      "name": "Flank the Prey",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornFlankthePrey",
+      "payload": "qr_flank_the_prey",
+      "description": "Send Spikecoats to opposite sides of prey. Repeat to recall."
+    },
+    "arendeth_hold_them_off": {
+      "name": "Hold Them Off",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornHoldThemOff",
+      "payload": "qr_hold_them_off",
+      "description": "Order Spikecoats to maintain firing distance. Repeat to recall."
+    },
+    "arendeth_split_quills": {
+      "name": "Split Quills",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornSplitQuills",
+      "payload": "qr_split_quills",
+      "description": "Split Thornbear projectiles into extra shards for 30 seconds."
+    },
+    "arendeth_stampede": {
+      "name": "Stampede",
+      "source": "QuillRatDruid",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "ThornStampede",
+      "payload": "qr_stampede",
+      "description": "Turn Thornbear charges into piercing rushes for 30 seconds."
     }
   }
 }

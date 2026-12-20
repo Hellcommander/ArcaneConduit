@@ -1,7 +1,14 @@
 // Included by Storm.cpp. Each cast owns its field budget, sampled terrain
 // and transient references. A late VM placement cannot attach to a new cast.
 #include "Disaster.h"
+#include "GaleForm.h"
+#include "RE/E/Events.h"
+#include "RE/T/TESObjectWEAP.h"
+#include <mutex>
+#include <atomic>
 #include "Wetness.h"
+#include "Util/FormLookup.h"
+#include "RE/A/ActorValueInfo.h"
 #include "RE/N/NiQuaternion.h"
 #include <array>
 
@@ -22,8 +29,12 @@ namespace ARC::Disaster {
     static std::unordered_map<RE::TESFormID,Mark> marks;
     struct Cast {
         std::unordered_map<RE::TESFormID,int> volley;
+        float pressure{};
+        Shelter shelter;
+        std::vector<RE::TESFormID> nearby;
         Plan plan;
         SpellForms::FieldContact contact;
+        std::vector<SpellForms::FieldContact> reactions;
         RE::TESFormID caster{}, cell{};
         std::uint64_t id{};
         Point origin{};
@@ -45,11 +56,39 @@ namespace ARC::Disaster {
         }
         return false;
     }
+    // Copy weapon events only. Spell dispatch and field mutation stay on the simulation clock.
+    struct WindBlow { RE::TESFormID source, victim; float damage; };
+    struct WindListener final : RE::BSTEventSink<RE::TESHitEvent> {
+        std::mutex mutex;
+        std::atomic_bool listening{};
+        std::vector<WindBlow> queue;
+        RE::BSEventNotifyControl ProcessEvent(const RE::TESHitEvent& event,
+                RE::BSTEventSource<RE::TESHitEvent>*) override {
+            if (listening.load() && event.usesHitData && event.cause && event.target &&
+                event.hitData.healthDamage>0 && event.hitData.weapon.object &&
+                event.hitData.weapon.object->As<RE::TESObjectWEAP>()) {
+                const std::scoped_lock lock{mutex};
+                if (queue.size()<96) queue.push_back({event.cause->GetFormID(),event.target->GetFormID(),event.hitData.healthDamage});
+            }
+            return RE::BSEventNotifyControl::kContinue;
+        }
+        void Clear() {
+            listening=false;
+            const std::scoped_lock lock{mutex};
+            queue.clear();
+        }
+    };
+    static WindListener windListener;
     static void Init() {
+        static bool registered=false;
+        if (!registered) if (auto* source=RE::TESHitEvent::GetEventSource()) {
+            source->RegisterSink(&windListener);
+            registered=true;
+        }
         Forms::RegisterOwner(owner,Model);
         Refs::RegisterTransientOwner(owner);
         SFCF::SaveSidecar::Register(owner,[]{return nlohmann::json{};},
-            [](const nlohmann::json*){active.clear(); marks.clear();});
+            [](const nlohmann::json*){GaleForm::Leave(); active.clear(); marks.clear(); windListener.Clear();});
     }
     static RE::TESObjectREFR* Marker(const Cast& c,const Lane& l) {
         auto* r=l.ref ? RE::TESForm::LookupByID<RE::TESObjectREFR>(l.ref) : nullptr;
@@ -57,15 +96,17 @@ namespace ARC::Disaster {
             Refs::Data(r)==c.id ? r : nullptr;
     }
     static void Release(const Cast& c) {
+        if (c.Type()==Kind::BGale && c.caster==0x14) GaleForm::Leave();
         for (const auto& l:c.lanes) if (auto* r=Marker(c,l)) (void)Refs::Remove(r);
     }
     static void Clear() {
         for (const auto& c:active) Release(c);
         active.clear();
         marks.clear();
+        windListener.Clear();
     }
     static void Place(RE::Actor* actor,const Cast& c) {
-        if (!Forms::Available()) return;
+        if (!Forms::Available() || (c.Type()==Kind::BGale && actor==Essence::PlayerActor())) return;
         const auto key=c.plan.pattern->mesh;
         auto* base=Forms::Find(owner,key);
         if (!base) {
@@ -82,7 +123,10 @@ namespace ARC::Disaster {
             s.usePosition=s.persistent=true;
             s.x=l.pos.x; s.y=l.pos.y; s.z=l.pos.z;
             s.rz=std::atan2(l.dir.x,l.dir.y)*360.f/tau;
-            s.scale=c.Type()==Kind::Rock ? 2.4f : c.Type()==Kind::Flood ? 1.55f : 1.2f;
+            s.scale=c.Type()==Kind::HPet ? .78f : c.Type()==Kind::HGiant ? 1.35f :
+                c.Type()==Kind::HVortex || c.Type()==Kind::HBank ? 4.f :
+                c.Type()==Kind::HGeyser || c.Type()==Kind::HFall ? 2.4f :
+                c.plan.pattern->WaterAura() ? .46f : c.Type()==Kind::Rain ? .43f : c.Type()==Kind::Sun ? 2.2f : c.Type()==Kind::Rock ? 2.4f : c.Type()==Kind::Flood ? 1.55f : 1.2f;
             (void)Refs::Place(owner,base,s,c.id,[id=c.id,i](RE::TESObjectREFR* r){
                 if (!r || Refs::Data(r)!=id) return;
                 for (auto& cast:active) if (cast.id==id) {
@@ -93,9 +137,10 @@ namespace ARC::Disaster {
             });
         }
     }
-    static void Draw(const Cast& c) {
+    static Point Bearing(float angle);
+    static void Draw(Cast& c) {
         const auto& p=c.plan;
-        const float t=std::min(1.f,p.elapsed/(c.Type()==Kind::Dust ? p.Due(p.steps) : p.travel));
+        const float t=std::min(1.f,p.elapsed/((c.Type()==Kind::Dust || c.Type()==Kind::Cell) ? p.Due(p.steps) : p.travel));
         const float a=p.done>=p.steps ? 1.f : std::clamp(t*p.steps-p.done,0.f,1.f);
         for (int i=0;i<p.lanes;++i) {
             const auto& l=c.lanes[i];
@@ -107,6 +152,68 @@ namespace ARC::Disaster {
             auto* root=data->data3D.get();
             auto world=root->world;
             world.translate=l.previous+(l.pos-l.previous)*a;
+            if (p.pattern->WindAura()) {
+                if (p.pattern->AirPet()) world.translate.z+=.12f+.09f*std::sin(p.elapsed*4.f);
+                else if (auto* caster=RE::TESForm::LookupByID<RE::Actor>(c.caster)) {
+                    if (c.Type()==Kind::BGale) {
+                        world.scale=1.14f;
+                        world.translate=caster->GetPosition()+Point{0,0,.04f+.035f*std::sin(4.f*p.elapsed)};
+                        RE::NiQuaternion q;
+                        q.FromAngleAxis(-caster->GetAngleZ()+p.elapsed*1.3f,Point{0,0,1});
+                        q.ToMatrix(world.rotate);
+                    } else {
+                        const float phase=p.elapsed*2.4f+int(c.Type())*2.4f;
+                        world.translate=caster->GetPosition()+Bearing(phase)*.72f+Point{0,0,1.f+.37f*std::sin(phase)};
+                    }
+                }
+            } else if (p.pattern->WaterAura()) {
+                auto* actor=RE::TESForm::LookupByID<RE::Actor>(c.caster);
+                if (actor) {
+                    const float angle=actor->GetAngleZ()+(c.Type()==Kind::HGiant ? -1.85f : 1.85f);
+                    const auto base=actor->GetPosition();
+                    if (p.pattern->Guardian()) {
+                        world.translate=world.translate+Point{0,0,.08f*std::sin(4.f*p.elapsed)};
+                    } else {
+                        const float phase=angle+p.elapsed*2.f+int(c.Type())*2.4f;
+                        world.translate=base+Point{std::sin(phase)*.78f,std::cos(phase)*.78f,1.f+.33f*std::sin(phase)};
+                    }
+                }
+            } else if (p.pattern->Water()) {
+                if (c.Type()==Kind::HGeyser) world.translate.z+=1.4f*std::sin(t*tau*.5f);
+                if (c.Type()==Kind::HFall) world.translate.z+=c.height*std::max(0.f,1.f-1.33f*t);
+                if (c.Type()==Kind::HStep) {
+                    auto* stepper=RE::TESForm::LookupByID<RE::Actor>(c.caster);
+                    if (stepper) world.translate=stepper->GetPosition()+Point{0,0,.4f};
+                }
+                if (c.Type()==Kind::HVortex || c.Type()==Kind::HPull) {
+                    RE::NiQuaternion q;
+                    q.FromAngleAxis(5.f*p.elapsed,Point{0,0,1});
+                    q.ToMatrix(world.rotate);
+                }
+            } else if (p.pattern->Aura() && !p.pattern->Tempest()) {
+                const auto* actor=RE::TESForm::LookupByID<RE::Actor>(c.caster);
+                if (actor) world.translate=actor->GetPosition()+Point{0,0,1.35f}+
+                    Point{std::sin(p.elapsed*3.f),std::cos(p.elapsed*3.f),.15f*std::sin(p.elapsed*5.f)}*.74f;
+            }
+            if (p.pattern->Tempest()) {
+                auto* actor=RE::TESForm::LookupByID<RE::Actor>(c.caster);
+                if (actor) {
+                    const float phase=p.elapsed*tau;
+                    auto offset=Point{std::sin(phase),std::cos(phase),0.f};
+                    if (c.Type()==Kind::Shadow) offset=Point{0,0,2.05f+.07f*std::sin(phase)};
+                    else if (c.Type()==Kind::Eye) offset=offset*1.45f+Point{0,0,1.15f+.42f*std::sin(phase)};
+                    else if (c.Type()==Kind::Heart) offset=offset*.7f+Point{0,0,1.2f+.14f*std::sin(phase*2)};
+                    else offset=offset*.84f+Point{0,0,1.6f};
+                    world.translate=actor->GetPosition()+offset;
+                }
+            }
+            if (c.Type()==Kind::Cell || c.Type()==Kind::Dog) world.translate.z+=.12f*std::sin(6.f*p.elapsed);
+            if (c.Type()==Kind::Rain) {
+                const float fall=std::fmod(p.elapsed*1.65f+.31f*i,1.f);
+                world.translate.z+=c.height*(1.f-fall*fall);
+            }
+            if (c.Type()==Kind::Fog) world.translate.z+=.15f*std::sin(p.elapsed*5.f+i);
+            if (c.Type()==Kind::Sun) world.translate.z+=.1f*std::sin(p.elapsed*4.f);
             if (c.Type()==Kind::Dust) world.translate.z+=.12f*std::sin(p.elapsed*6.f+i);
             if (c.Type()==Kind::Rod) world.translate.z-=.49f; // 0.82 m centred model at scale 1.2
             if (c.Type()==Kind::Sheet) world.translate.z+=.32f;
@@ -119,6 +226,11 @@ namespace ARC::Disaster {
                 world.translate.z+=.55f*(rise-1.f-sink);
                 if (c.Type()==Kind::Shards) world.translate.z+=.7f*std::sin(t*tau*.5f);
                 if (c.Type()==Kind::Jagged) world.translate.z+=.18f*std::sin(p.elapsed*tau/.6f+i*.3f);
+            }
+            if (p.pattern->Wind() && !p.pattern->AirPet() && c.Type()!=Kind::BGale) {
+                RE::NiQuaternion q;
+                q.FromAngleAxis(p.pattern->Aimed() ? p.elapsed*6.f : -std::atan2(l.dir.x,l.dir.y),Point{0,0,1});
+                q.ToMatrix(world.rotate);
             }
             if (c.Type()==Kind::Slide) {
                 RE::NiQuaternion q;
@@ -152,13 +264,13 @@ namespace ARC::Disaster {
     }
     static Point Bearing(float angle) { return {std::sin(angle),std::cos(angle),0.f}; }
     static float Lift(Kind k) {
-        return k==Kind::Dust ? 1.1f : k==Kind::Rod ? .9f : k==Kind::Slide ? .42f : k==Kind::Flood || k==Kind::Deluge ? .26f : .04f;
+        return k==Kind::Cell ? 1.25f : k==Kind::Dust ? 1.1f : k==Kind::Rod ? .9f : k==Kind::Slide ? .42f : k==Kind::Flood || k==Kind::Deluge ? .26f : .04f;
     }
     // Preview one sample for interpolation. Collision and effects are
     // committed only when the fixed simulation clock reaches that sample.
     static void Preview(Cast& c,RE::Actor* actor) {
         const auto& p=c.plan;
-        if (p.pattern->Overhead() || c.Type()==Kind::Rod || c.Type()==Kind::Sheet) return;
+        if (p.pattern->Wind() || p.pattern->Water() || p.pattern->Overhead() || (p.pattern->Weather() && c.Type()!=Kind::Dust && c.Type()!=Kind::Cell)) return;
         for (int i=0;i<p.lanes;++i) {
             auto& l=c.lanes[i];
             l.previous=l.pos;
@@ -174,22 +286,95 @@ namespace ARC::Disaster {
     }
     static bool Start(RE::Actor* actor,RE::SpellItem* spell,const Pattern& pattern,Point pos) {
         if (!SteelRain::Cell(actor) || actor->IsDead()) return false;
+        if (pattern.kind==Kind::BGale && actor==Essence::PlayerActor() && (GaleForm::thorn || CMT::IsMounted())) return false;
         Cast c;
         c.contact.Bind(spell);
         if (!c.contact.Bound()) return false;
-        c.plan.Set(pattern,c.contact.radius,c.contact.duration);
-        c.contact.Prepare(float(c.plan.Hits()),1.f,pattern.Repeats());
+        const bool hot=pattern.Weather() && !pattern.Aura() &&
+            std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==Kind::Heat;
+            });
+        const bool wise=pattern.kind!=Kind::Wise && (pattern.Weather() || pattern.kind==Kind::Slick) &&
+            std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==Kind::Wise;
+            });
+        const auto boosted=[&](Kind k) {
+            return pattern.Water() && !pattern.WaterAura() && std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==k;
+            });
+        };
+        const bool mastery=boosted(Kind::HMastery);
+        const auto windBuff=[&](Kind k) {
+            return pattern.Wind() && std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.Type()==k && old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor);
+            });
+        };
+        const bool form=windBuff(Kind::BGale);
+        const bool swift=windBuff(Kind::BSlip) || windBuff(Kind::BInstinct);
+        const bool skilled=windBuff(Kind::BMaster);
+        c.plan.Set(pattern,c.contact.radius*((mastery || skilled) ? 1.1f : 1.f),
+            c.contact.duration*((swift && !pattern.WindAura()) ? .85f : 1.f),hot);
+        const auto power=Power(hot,wise)*(mastery ? 1.1 : 1.)*(boosted(Kind::HPressure) ? 1.04 : 1.);
+        if (pattern.Water() || pattern.Wind()) c.pressure=float(c.contact.TakePressure()*power*
+            (skilled ? 1.1 : 1.)*(form && pattern.GaleKit() && !pattern.WindAura() ? 1.2 : 1.)/c.plan.Hits());
+        c.contact.Prepare(float(c.plan.Hits()),1.f,pattern.Repeats(),power);
+        if (pattern.Wind()) {
+            c.reactions.resize(6);
+            if (pattern.kind==Kind::BHeart) c.reactions[5].Reaction("Arc_MGEF_Slow",100,1);
+            for (int i=0;i<5;++i) c.reactions[i].Reaction("Arc_MGEF_Slow",6*(i+1),4);
+        }
+        if (pattern.kind==Kind::Breaking) {
+            c.reactions.resize(3);
+            c.reactions[0].Reaction("Arc_MGEF_Arc",12,0);
+            c.reactions[1].Reaction("Arc_MGEF_Dazzle",70,1);
+            c.reactions[2].Reaction("Arc_MGEF_Slow",100,2);
+        }
+        if (pattern.Aura()) {
+            pos=actor->GetPosition();
+            std::erase_if(active,[&](const Cast& old){
+                if (old.caster!=actor->GetFormID() || (old.Type()!=pattern.kind && !(pattern.AirPet() && old.plan.pattern->AirPet()))) return false;
+                Release(old);
+                return true;
+            });
+        }
         c.caster=actor->GetFormID();
         c.cell=SteelRain::Cell(actor);
         c.id=++serial;
         if (!Floor(actor,pos)) pos.z+=.08f;
         c.origin=pos;
+        if (pattern.kind==Kind::Shadow || pattern.kind==Kind::HFluid || pattern.kind==Kind::HBrine) {
+            const auto* av=RE::ActorValue::GetSingleton();
+            if (av && av->health) c.shelter.previous=actor->GetActorValue(*av->health);
+        }
+        if (pattern.kind==Kind::Heart)
+            for (auto* v:Targeting::HostilesInRange(actor,c.plan.reach))
+                if (SteelRain::Cell(v)==c.cell) c.nearby.push_back(v->GetFormID());
         const auto& p=c.plan;
         // Impact-triggered fans continue away from the caster even if they
         // turned after firing. Direct casts use their current heading.
         const auto offsetFromCaster=pos-actor->GetPosition();
         const float yaw=std::hypot(offsetFromCaster.x,offsetFromCaster.y)>.5f ?
             std::atan2(offsetFromCaster.x,offsetFromCaster.y) : actor->GetAngleZ();
+        if (c.Type()==Kind::BStep || c.Type()==Kind::BJet) {
+            auto dir=c.Type()==Kind::BJet ? Bearing(yaw) : pos-actor->GetPosition();
+            dir.z=0;
+            const float dist=dir.Unitize();
+            const float speed=(form ? 1.33f : 1.f)*(swift ? 1.15f : 1.f);
+            const auto chest=actor->GetPosition()+Point{0,0,.9f};
+            if (dist>.05f && Open(actor,chest,chest+dir*std::min(1.f,dist)))
+                (void)Motion::Push(actor,dir*(speed*(c.Type()==Kind::BJet ? 13.f : std::min(10.f,dist*2.f))));
+            pos=c.origin=actor->GetPosition();
+        }
+        if (c.Type()==Kind::HStep) {
+            auto dir=pos-actor->GetPosition();
+            const float length=dir.Unitize();
+            if (length>.1f) (void)Motion::Push(actor,dir*std::min(11.f,length*1.8f));
+        }
+        if (pattern.StormPatch() || c.Type()==Kind::Dog || c.Type()==Kind::HFall) {
+            const auto roof=WorldRay::CastFor(actor,pos+Point{0,0,.2f},pos+Point{0,0,5.f});
+            c.height=roof.hit ? std::clamp(roof.point.z-pos.z-.35f,.1f,5.f) : 5.f;
+            if (c.Type()==Kind::Sun || c.Type()==Kind::Dog) pos.z+=c.height;
+        }
         if (pattern.Overhead()) {
             const auto roof=WorldRay::CastFor(actor,pos+Point{0,0,.25f},pos+Point{0,0,8.f});
             const float gap=roof.hit ? roof.point.z-pos.z : 8.f;
@@ -202,21 +387,47 @@ namespace ARC::Disaster {
             auto& l=c.lanes[i];
             const float offset=i-(p.lanes-1)*.5f;
             const bool front=c.Type()==Kind::Flood;
-            l.dir=Bearing(yaw+((pattern.Ring() || pattern.Spokes()) ? tau*i/p.lanes : front ? 0.f : offset*.19f));
+            l.dir=Bearing(yaw+((pattern.Ring() || pattern.Spokes() || c.Type()==Kind::HSurge || c.Type()==Kind::BTwist) ? tau*i/p.lanes : front ? 0.f : offset*.19f));
             l.pos=pos;
+            if (pattern.StormPatch() && p.lanes>1) {
+                const Point up{0,0,.6f};
+                l.pos=pos+Bearing(i*2.39996323f)*(p.reach*.76f*std::sqrt((i+.5f)/p.lanes));
+                if (!Open(actor,pos+up,l.pos+up) || (WorldRay::Ready() && !Floor(actor,l.pos)))
+                    l.blocked=true;
+                if (!l.blocked && c.Type()==Kind::Rain) {
+                    const auto roof=WorldRay::CastFor(actor,l.pos+up,l.pos+Point{0,0,c.height+.35f});
+                    if (roof.hit) c.height=std::min(c.height,std::max(.1f,roof.point.z-l.pos.z-.35f));
+                }
+            }
             if (front) {
                 l.pos=l.pos+Bearing(yaw+tau*.25f)*(offset*1.15f);
                 const Point up{0,0,.4f};
                 if (!Open(actor,pos+up,l.pos+up)) l.blocked=true;
             }
-            if (!pattern.Overhead()) l.pos.z+=Lift(c.Type());
+            if (pattern.AirPet() || pattern.kind==Kind::BGale) l.pos=actor->GetPosition();
+            else if (pattern.Wind() || c.Type()==Kind::HSplash || c.Type()==Kind::HBolt || c.Type()==Kind::HJet) l.pos.z+=.9f;
+            else if (!pattern.Overhead()) l.pos.z+=Lift(c.Type());
             l.previous=l.pos;
         }
-        if (pattern.Weather()) {
-            const char* cue=c.Type()==Kind::Dust ? "d2_wm_diamonddust" :
+        if (pattern.Wind()) {
+            const auto sound=std::string("d2_brm_")+pattern.key;
+            Audio::Play(sound.c_str(),c.origin,false);
+        } else if (pattern.Water()) {
+            const auto sound=std::string("d2_hyd_")+pattern.key;
+            Audio::Play(sound.c_str(),c.origin,false);
+        } else if (pattern.Weather()) {
+            const char* cue=c.Type()==Kind::Wise ? "d2_wm_weatherwise" : c.Type()==Kind::Eye ? "d2_wm_eye" :
+                c.Type()==Kind::Shadow ? "d2_wm_rainshadow" : c.Type()==Kind::Heart ? "d2_wm_heart" :
+                c.Type()==Kind::Cell ? "d2_wm_stormcell" : c.Type()==Kind::Dog ? "d2_wm_sundog" :
+                c.Type()==Kind::Breaking ? "d2_wm_breaking" : c.Type()==Kind::White ? "d2_wm_whiteout" :
+                c.Type()==Kind::Heat ? "d2_wm_heatstroke" : c.Type()==Kind::Rain ? "d2_wm_rainfront" :
+                c.Type()==Kind::Fog ? "d2_wm_freezingfog" : c.Type()==Kind::Sun ? "d2_wm_highsun" :
+                c.Type()==Kind::Flare ? "d2_wm_flare" : c.Type()==Kind::Freeze ? "d2_wm_freeze" :
+                c.Type()==Kind::Dust ? "d2_wm_diamonddust" :
                 c.Type()==Kind::Rod ? "d2_wm_rod" : "d2_wm_sheet";
             Audio::Play(cue,c.origin,false);
         }
+        if (pattern.kind==Kind::BGale && actor==Essence::PlayerActor()) GaleForm::Enter(actor,c.plan.Life());
         active.push_back(std::move(c));
         Place(actor,active.back());
         Preview(active.back(),actor);
@@ -246,34 +457,271 @@ namespace ARC::Disaster {
         }
         Spray(to,{0,0,1},Mat::Slush,2.f);
     }
+    static void Scatter(Cast& c,RE::Actor* actor,int n) {
+        const auto& p=c.plan;
+        const bool rain=c.Type()==Kind::Rain, sun=c.Type()==Kind::Sun;
+        // Low-discrepancy disk samples keep the storm moving without a grid.
+        for (int j=0;j<((rain || c.Type()==Kind::White) ? 8 : 4);++j) {
+            const float index=float(n*8+j)+float(c.id%89);
+            const auto dir=Bearing(index*2.39996323f);
+            auto at=c.origin+dir*(p.reach*std::sqrt(std::fmod(index*.75487766f,1.f)));
+            const Point up{0,0,.65f};
+            if (!Open(actor,c.origin+up,at+up) || (WorldRay::Ready() && !Floor(actor,at))) continue;
+            if (rain) {
+                const auto top=Sky(actor,at+up);
+                Spray(at+(top-at)*.65f,{.06f,0,-1},Mat::Water,9.f,6);
+                Spray(at,dir*.5f+up,Mat::Mist,1.4f,4);
+            } else if (sun) {
+                const auto source=c.lanes[0].pos;
+                if (!Open(actor,source,at+up)) continue;
+                for (int k=1;k<=6;++k)
+                    Spray(source+(at-source)*(k/6.f),at-source,Mat::Ember,1.8f,2);
+            } else {
+                if (c.Type()==Kind::White) {
+                    const auto wind=Bearing(n*.33f);
+                    const auto top=Sky(actor,at+up);
+                    Spray(at+(top-at)*.45f,wind-Point{0,0,1},Mat::Ice,6.f,10);
+                    Spray(at+up,wind,Mat::Mist,4.f,16);
+                }
+                Spray(at+up,dir,Mat::Mist,1.6f,16);
+                Spray(at,up,Mat::Ice,1.25f,5);
+            }
+        }
+    }
+    static void StormPulse(Cast& c,RE::Actor* actor,int n) {
+        Scatter(c,actor,n);
+        if (!(n%2)) return;
+        const Point up{0,0,.85f};
+        const auto from=c.Type()==Kind::Sun ? c.lanes[0].pos : c.origin+up;
+        for (auto* v:Targeting::HostilesNearPoint(actor,c.origin,c.plan.reach+1.f)) {
+            if (SteelRain::Cell(v)!=c.cell) continue;
+            const auto pos=v->GetPosition();
+            if (pos.GetDistance(c.origin)>c.plan.reach || !Open(actor,from,pos+up,.5f)) continue;
+            auto& mark=marks[v->GetFormID()];
+            mark.cell=c.cell;
+            if (c.Type()==Kind::Rain) {
+                mark.AddWater(1);
+                Wetness::Splash(v,static_cast<unsigned>(Mat::Water),.08f);
+            } else if (c.Type()==Kind::White) {
+                mark.AddRime(1);
+                if (n%6==1) (void)Motion::Push(v,Bearing(n*.33f)*1.4f+Point{0,0,.22f});
+            } else if (c.Type()==Kind::Fog) mark.AddRime(1);
+            else mark.AddHeat(1);
+            c.contact.Apply(actor,v);
+        }
+    }
+    static void Burst(Kind kind,Point at,int n) {
+        const bool hot=kind==Kind::Flare;
+        const auto mat=hot ? Mat::Ember : Mat::Ice;
+        VisualFx::OverlayBurst(at,static_cast<unsigned>(mat),hot ? .9f : .62f);
+        for (int i=0;i<10;++i) {
+            auto dir=Bearing(i*tau/10.f+.42f*n);
+            if (hot) Spray(at,dir+Point{0,0,.2f},mat,4.f,4);
+            else Spray(at+dir*.5f-Point{0,0,.75f},Point{0,0,1}-dir*.3f,mat,3.f,4);
+        }
+    }
+    static void HeartPulse(Cast& c,RE::Actor* actor,const Point& center) {
+        // Remember only living hostiles from the preceding sample. A missing
+        // reference, a cell transition or a corpse already present earns nothing.
+        const auto living=Targeting::HostilesInRange(actor,c.plan.reach);
+        const Point up{0,0,.85f};
+        for (auto id:c.nearby) {
+            auto* fallen=RE::TESForm::LookupByID<RE::Actor>(id);
+            if (!fallen || !fallen->IsDead() || SteelRain::Cell(fallen)!=c.cell) continue;
+            const auto at=fallen->GetPosition();
+            if (at.GetDistance(center)>c.plan.reach) continue;
+            const auto* av=RE::ActorValue::GetSingleton();
+            if (av && av->health) actor->RestoreActorValue(*av->health,4.f);
+            Essence::RefillActive(actor,2.f);
+            const auto delta=center-at;
+            for (int i=0;i<12;++i) {
+                const float t=i/12.f;
+                Spray(at+delta*t+up*(1.f+std::sin(t*tau*.5f)),delta,Mat::Mist,2.f,4);
+            }
+            VisualFx::OverlayBurst(at+up,static_cast<unsigned>(Mat::Plasma),.65f);
+            for (auto* v:living) {
+                if (SteelRain::Cell(v)!=c.cell || v->GetPosition().GetDistance(at)>5.f ||
+                    !Open(actor,at+up,v->GetPosition()+up,.5f)) continue;
+                c.contact.Apply(actor,v);
+            }
+        }
+        c.nearby.clear();
+        for (auto* v:living)
+            if (!v->IsDead() && SteelRain::Cell(v)==c.cell) c.nearby.push_back(v->GetFormID());
+    }
+    static void TempestPulse(Cast& c,RE::Actor* actor,int n) {
+        const auto center=actor->GetPosition();
+        if (c.Type()==Kind::Heart) { HeartPulse(c,actor,center); return; }
+        const Point up{0,0,.85f};
+        const auto from=center+up;
+        const auto phase=c.Type()==Kind::Eye ? EyePhase(n) : c.Type();
+        if (phase==Kind::Shadow) {
+            const auto* av=RE::ActorValue::GetSingleton();
+            if (av && av->health) {
+                const auto refund=c.shelter.Refund(actor->GetActorValue(*av->health));
+                actor->RestoreActorValue(*av->health,1.5f+refund);
+                c.shelter.previous=actor->GetActorValue(*av->health);
+            }
+        }
+        const auto mat=phase==Kind::Sun ? Mat::Ember : phase==Kind::Fog ? Mat::Ice :
+            phase==Kind::Wise ? Mat::Plasma : Mat::Water;
+        for (int i=0;i<12;++i) {
+            const auto dir=Bearing(n*.41f+i*tau/12.f);
+            const float radius=phase==Kind::Shadow ? 1.05f : phase==Kind::Wise ? 1.5f :
+                c.plan.reach*(.25f+.14f*((i+n)%6));
+            auto at=from+dir*radius;
+            if (!Open(actor,from,at)) continue;
+            if (phase==Kind::Rain || phase==Kind::Shadow) {
+                const auto top=Sky(actor,at);
+                Spray(at+(top-at)*.4f,Point{0,0,-1},mat,5.f,6);
+            } else if (phase==Kind::Fog) {
+                Spray(at,dir,Mat::Mist,2.f,12);
+                Spray(at,Point{0,0,1},mat,1.6f,5);
+            } else Spray(at,Point{dir.y,-dir.x,.3f},mat,3.f,6);
+        }
+        for (auto* v:Targeting::HostilesInRange(actor,c.plan.reach)) {
+            if (SteelRain::Cell(v)!=c.cell) continue;
+            const auto id=v->GetFormID();
+            const auto at=v->GetPosition()+up;
+            if (!Open(actor,from,at,.5f)) continue;
+            if (phase==Kind::Wise) {
+                const auto it=marks.find(id);
+                if (it==marks.end() || it->second.cell!=c.cell ||
+                    !(it->second.soaked || it->second.rimed || it->second.parched)) continue;
+                Flash(from,at,unsigned(c.id+n+id),false);
+            } else if (c.Type()==Kind::Eye) {
+                auto& mark=marks[id];
+                mark.cell=c.cell;
+                if (phase==Kind::Rain) {
+                    mark.AddWater(1);
+                    Wetness::Splash(v,static_cast<unsigned>(Mat::Water),.08f);
+                } else if (phase==Kind::Fog) mark.AddRime(1);
+                else mark.AddHeat(1);
+                Spray(at,Point{0,0,1},mat,2.f,6);
+            }
+            c.contact.Apply(actor,v);
+        }
+    }
+    static void AuraPulse(Cast& c,RE::Actor* actor,int n) {
+        const bool heat=c.Type()==Kind::Heat;
+        const Point up{0,0,.9f};
+        const auto from=actor->GetPosition()+up;
+        if (heat) {
+            const auto* av=RE::ActorValue::GetSingleton();
+            if (av && av->health) {
+                const float payment=std::clamp(actor->GetActorValue(*av->health)-1.f,0.f,2.f);
+                if (payment>0.f) actor->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage,*av->health,-payment);
+            }
+            Spray(from,Bearing(n*.9f),Mat::Ember,2.f,8);
+        } else if (marks.empty()) return;
+        for (auto* v:Targeting::HostilesNearPoint(actor,actor->GetPosition(),c.plan.reach)) {
+            if (SteelRain::Cell(v)!=c.cell) continue;
+            const auto at=v->GetPosition()+up;
+            if (heat) {
+                if (!Open(actor,from,at,.5f)) continue;
+                auto& mark=marks[v->GetFormID()];
+                mark.cell=c.cell;
+                mark.AddHeat(1);
+                c.contact.Apply(actor,v);
+                continue;
+            }
+            auto it=marks.find(v->GetFormID());
+            if (it==marks.end() || it->second.cell!=c.cell) continue;
+            auto& m=it->second;
+            if (std::max({m.soaked,m.rimed,m.parched})<10 || !Open(actor,from,at,.5f)) continue;
+            for (auto k:{Kind::Sheet,Kind::Flare,Kind::Freeze}) {
+                if (!m.Break(k)) continue;
+                if (k==Kind::Sheet) {
+                    Flash(Sky(actor,at),at,unsigned(c.id+n),true);
+                    auto& shock=c.reactions[0];
+                    for (auto* other:Targeting::HostilesNearPoint(actor,v->GetPosition(),4.f)) {
+                        if (SteelRain::Cell(other)!=c.cell || !Open(actor,at,other->GetPosition()+up,.5f)) continue;
+                        shock.Rearm(other->GetFormID());
+                        shock.Apply(actor,other);
+                    }
+                } else {
+                    Burst(k,at,n);
+                    auto& control=c.reactions[k==Kind::Flare ? 1 : 2];
+                    control.Rearm(v->GetFormID());
+                    control.Apply(actor,v);
+                }
+                c.contact.Apply(actor,v);
+            }
+        }
+    }
+    static void Beacon(Cast& c,RE::Actor* actor,int n) {
+        const bool cell=c.Type()==Kind::Cell;
+        const auto& l=c.lanes[0];
+        if (l.blocked) return;
+        const auto from=l.pos;
+        const Point up{0,0,.85f};
+        Spray(from,{0,0,.4f},cell ? Mat::Mist : Mat::Ember,1.35f,10);
+        auto targets=Targeting::HostilesNearPoint(actor,from,c.plan.reach+1.f);
+        auto distance=[&](RE::Actor* v){return (v->GetPosition()+up-from).SqrLength();};
+        std::sort(targets.begin(),targets.end(),[&](auto* a,auto* b){return distance(a)<distance(b);});
+        int left=cell ? 2 : 1;
+        for (auto* v:targets) {
+            const auto at=v->GetPosition()+up;
+            if (SteelRain::Cell(v)!=c.cell || from.GetDistance(at)>c.plan.reach || !Open(actor,from,at,.5f)) continue;
+            const auto it=marks.find(v->GetFormID());
+            const WeatherMark empty{};
+            const WeatherMark& m=it==marks.end() ? empty : it->second;
+            const bool twice=cell ? m.Charge(Wetness::Of(v))>0 : m.parched>0;
+            for (int j=0;j<(twice ? 2 : 1);++j) {
+                if (cell) Flash(from,at,unsigned(c.id*7919+n*17+left*3+j),left==2 && j==0 && n%3==1);
+                else {
+                    const auto delta=at-from;
+                    const Point bend{-.07f*delta.y,.07f*delta.x,.35f};
+                    for (int i=0;i<=10;++i) {
+                        const float t=i*.1f;
+                        Spray(from+delta*t+bend*((j ? -1.f : 1.f)*std::sin(t*tau*.5f)),delta,Mat::Ember,2.f,3);
+                    }
+                }
+                c.contact.Apply(actor,v);
+            }
+            if (!--left) break;
+        }
+        if (cell) Preview(c,actor);
+    }
     static void WeatherStrike(Cast& c,RE::Actor* actor,int n) {
         const auto& p=c.plan;
+        if (p.pattern->Tempest()) { TempestPulse(c,actor,n); return; }
+        if (p.pattern->Aura()) { AuraPulse(c,actor,n); return; }
+        if (c.Type()==Kind::Cell || c.Type()==Kind::Dog) { Beacon(c,actor,n); return; }
+        if (p.pattern->StormPatch()) { StormPulse(c,actor,n); return; }
         const bool dust=c.Type()==Kind::Dust;
         const Point up{0,0,.9f};
         auto targets=Targeting::HostilesNearPoint(actor,c.origin,p.reach*(dust ? 2.f : 1.f)+2.f);
         std::erase_if(targets,[&](auto* v){return SteelRain::Cell(v)!=c.cell;});
         unsigned seed=static_cast<unsigned>(c.id*7919+n*127);
-        if (c.Type()==Kind::Sheet) {
+        if (p.pattern->Finisher()) {
             bool sound=true;
             for (auto* v:targets) {
                 const auto at=v->GetPosition()+up;
                 const auto id=v->GetFormID();
                 if (at.GetDistance(c.origin+up)>p.reach || !Open(actor,c.origin+up,at,.5f)) continue;
                 if (n==1) {
-                    const float wet=Wetness::Of(v);
+                    const float wet=c.Type()==Kind::Sheet ? Wetness::Of(v) : 0.f;
                     if (wet<.2f && !marks.contains(id)) continue;
                     auto& mark=marks[id];
                     mark.cell=c.cell;
-                    const int hits=mark.Spend(wet);
+                    const int hits=mark.Harvest(c.Type(),wet);
                     if (hits) c.volley.emplace(id,hits);
                 }
                 auto it=c.volley.find(id);
                 if (it==c.volley.end() || it->second<n) continue;
-                Flash(Sky(actor,at),at,++seed,sound);
+                if (c.Type()==Kind::Sheet) Flash(Sky(actor,at),at,++seed,sound);
+                else {
+                    if (sound) {
+                        auto& l=c.lanes[0];
+                        l.previous=l.pos=c.Type()==Kind::Freeze ? v->GetPosition()+Point{0,0,.22f} : at;
+                    }
+                    Burst(c.Type(),at,n);
+                }
                 sound=false;
                 c.contact.Apply(actor,v);
             }
-            Spray(c.origin,{0,0,1},Mat::Plasma,3.f,8);
+            if (c.Type()==Kind::Sheet) Spray(c.origin,{0,0,1},Mat::Plasma,3.f,8);
             return;
         }
         // Distribute clouds among enemies. A single actor gets at most one
@@ -311,9 +759,16 @@ namespace ARC::Disaster {
         if (dust) Preview(c,actor);
     }
 
+    #include "HydroFields.inl"
+    #include "GaleKit.inl"
+    #include "BaroFields.inl"
+
     static void Strike(Cast& c,RE::Actor* actor,int n) {
         const auto& p=c.plan;
         const auto k=c.Type();
+        if (p.pattern->GaleKit()) { GalePulse(c,actor,n); return; }
+        if (p.pattern->Wind()) { WindPulse(c,actor,n); return; }
+        if (p.pattern->Water()) { WaterPulse(c,actor,n); return; }
         if (p.pattern->Weather()) { WeatherStrike(c,actor,n); return; }
         const float now=p.Due(n);
         const Point up{0,0,.35f};
@@ -422,7 +877,7 @@ namespace ARC::Disaster {
                 auto& mark=marks[id];
                 mark.cell=c.cell;
                 if (water) mark.AddWater(k==Kind::Deluge ? 4 : 2);
-                else mark.rimeTime=5.f;
+                else mark.AddRime(1);
             }
             c.contact.Apply(actor,v);
             if (water || k==Kind::Slide || k==Kind::Rock)
@@ -431,21 +886,42 @@ namespace ARC::Disaster {
         Preview(c,actor);
     }
     static void Update(float dt) {
+        if (GaleForm::shifted) {
+            auto* player=Essence::PlayerActor();
+            const bool valid=player && std::any_of(active.begin(),active.end(),[&](const Cast& b) {
+                return b.Type()==Kind::BGale && b.caster==player->GetFormID() && b.cell==SteelRain::Cell(player);
+            });
+            if (!valid || !GaleForm::Tick(player,dt)) {
+                GaleForm::Leave();
+                std::erase_if(active,[](const Cast& b) {
+                    if (b.Type()!=Kind::BGale || b.caster!=0x14) return false;
+                    Release(b);
+                    return true;
+                });
+            }
+        }
+        WindWeaponEvents();
         for (auto it=marks.begin();it!=marks.end();) {
             auto* v=RE::TESForm::LookupByID<RE::Actor>(it->first);
+            if (v && !v->IsDead() && SteelRain::Cell(v)==it->second.cell) {
+                auto& h=it->second.hydraulic;
+                if (int amount=h.Bleed(dt)) PressureHit(v,float(amount)*.35f,h.cracked>0);
+            }
             if (!v || v->IsDead() || SteelRain::Cell(v)!=it->second.cell || !it->second.Age(dt))
                 it=marks.erase(it);
             else ++it;
         }
-        std::erase_if(active,[dt](Cast& c){
+        // Passive lookups must see stable casts until every simulation has ticked.
+        for (auto& c:active) {
             auto* actor=RE::TESForm::LookupByID<RE::Actor>(c.caster);
             if (actor && !actor->IsDead() && SteelRain::Cell(actor)==c.cell &&
                 c.plan.Advance(dt,[&](int n){Strike(c,actor,n);})) {
                 Draw(c);
-                return false;
+                continue;
             }
             Release(c);
-            return true;
-        });
+            c.plan.elapsed=c.plan.Life();
+        }
+        std::erase_if(active,[](const Cast& c){return c.plan.elapsed>=c.plan.Life();});
     }
 }

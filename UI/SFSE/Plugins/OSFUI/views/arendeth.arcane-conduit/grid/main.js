@@ -519,7 +519,7 @@ function gridNote() {
 function showOtherGrid() {
   const other = otherGrid();
   if (other < 0) {
-    document.getElementById("hint").textContent = "There is no second grid yet. Set one in Templates (F8).";
+    document.getElementById("hint").textContent = "There is no second grid yet. Set one in Templates (End).";
     return;
   }
   closePicker();
@@ -1251,8 +1251,12 @@ const designer = (() => {
     "Distance", "Tension", "Speed", "Construct breaks", "Held mass", "Potential", "Low durability"];
   const routes = {touch:"Conduit bolt", actor:"Target actor", self:"Self"};
   const timedOnly = new Set();
+  // Keep recipe and storage checks aligned with SpellLimits.h and spell_db.py.
+  let maxMagnitude = 100000;
+  let maxLayerPower = 10000;
+  let craftRank = "";
   const validEffect = ([id,m,t]) => t >= 0 && t <= 60 &&
-    ((m >= .01 && m <= 200) || (m === 0 && t > 0 && timedOnly.has(id)));
+    ((m >= .01 && m <= maxMagnitude) || (m === 0 && t > 0 && timedOnly.has(id)));
   const components = () => [...new Set([...records.values()].flatMap(r => r.effects.map(e => e[0])))].sort();
   const distinct = key => [...new Set([...records.values()].map(r => r[key]).filter(Boolean))].sort();
 
@@ -1260,6 +1264,93 @@ const designer = (() => {
   // These are independent projectile versions. The authored delivery remains
   // selectable for mechanics that require a simulation or a caster-bound aura.
   const projectileBodies = {
+    "Thornbear":["qr_bear_spike",42,40,0],
+    "Harrying Volley":["qr_bear_spike",42,40,0],
+    "Bristling Charge":["qr_bear_spike",42,40,0],
+    "Goring Rush":["qr_bear_spike",42,40,0],
+    "Driving Spine":["qr_bramble",42,40,0],
+    "Bristle Burst":["qr_bear_spike",42,40,0],
+    "Quill Storm":["qr_spikecoat_dart",65,40,0],
+    "Festering Barbs":["qr_quill_shard",42,40,0],
+    "Bramble Snare":["qr_bramble",42,40,0],
+    "Cowing Roar":["qr_bramble",42,40,0],
+    "Sporeburst Pod":["qr_bramble",42,40,0],
+    "Quillbloom":["qr_quill_shard",42,40,0],
+    "Quill Pack":["qr_spikecoat_dart",65,40,0],
+    "Spring the Ambush":["qr_bear_spike",42,40,0],
+    "Barbed Hide":["qr_bear_spike",42,40,0],
+    "Ambush Tactics":["qr_bramble",42,40,0],
+    "Alpha of the Pack":["qr_spikecoat_dart",65,40,0],
+    "Lie in Wait":["qr_spikecoat_dart",65,40,0],
+    "Flank the Prey":["qr_spikecoat_dart",65,40,0],
+    "Hold Them Off":["qr_spikecoat_dart",65,40,0],
+    "Split Quills":["qr_quill_shard",42,40,0],
+    "Stampede":["qr_bear_spike",42,40,0],
+    "Zephyr Step":["brm_swoosh",36,40,0],
+    "Wind Veil":["brm_cell_back",36,40,0],
+    "Summon Air Elemental":["brm_vortex_front",36,40,0],
+    "Calm Cell":["brm_cell_base",36,40,0],
+    "Living Gale":["brm_vortex_front",36,40,0],
+    "Summon Storm Elemental":["brm_skybolt",36,40,0],
+    "Gale Claw":["brm_swoosh",54,40,0],
+    "Jetstream":["brm_jet",54,40,0],
+    "Inhale":["brm_vortex_back",36,40,0],
+    "Shear Nova":["brm_cell_front",36,40,0],
+    "Needling Winds":["brm_needle",54,40,0],
+    "Uplift":["brm_vortex_front",36,40,0],
+    "Slipstream":["brm_jet",36,40,0],
+    "Heart of the Gale":["brm_cell_base",36,40,0],
+    "Aerodynamic Flow":["brm_leaf_green",36,40,0],
+    "Gale Instinct":["brm_leaf_amber",36,40,0],
+    "Stormborn Reflexes":["brm_skybolt",36,40,0],
+    "Unleash Momentum":["brm_cell_front",36,40,0],
+    "Pressure Mastery":["brm_lance",36,40,0],
+    "Shear Barrier":["brm_cell_back",36,40,0],
+    "Collapse Shear":["brm_vortex_back",36,40,0],
+    "Baromancy Mastery":["brm_leaf_green",36,40,0],
+    "Air Slice":["brm_swoosh",48,42,0],
+    "Cyclone Grip":["brm_vortex_back",36,35,0],
+    "Gust Push":["brm_jet",42,40,0],
+    "Mini Tornado":["brm_vortex_front",32,35,0],
+    "Sky Collapse":["brm_skybolt",50,45,0],
+    "Tempest":["brm_cell_front",40,40,0],
+    "Wind Lance":["brm_lance",55,50,0],
+    "Breaking Weather":["sel_stormorb",45,45,5],
+    "Eye of the Tempest":["sel_stormorb",45,45,5],
+    "Heart of the Tempest":["sel_stormorb",45,45,5],
+    "Storm Cell":["sel_stormorb",45,45,5],
+    "Weatherwise":["sel_stormorb",45,45,5],
+    "Rain Shadow":["hyd_drop_a",36,40,12],
+    "Rainfront":["hyd_drop_a",36,40,12],
+    "Sun Dog":["wm_sundog",44,45,0],
+    "Heatstroke":["wm_sundog",44,45,0],
+    "Solar Flare":["wm_sundog",44,45,0],
+    "High Sun":["wm_sundog",44,45,0],
+    "Whiteout":["wm_sleetball",38,40,10],
+    "Freezing Fog":["wm_sleetball",38,40,10],
+    "Flash Freeze":["wm_icicle",48,45,4],
+    "Brine Skin":["hyd_waterorb",40,40,4],
+    "Fluid Body":["hyd_waterorb",40,40,4],
+    "Pressurized Core":["hyd_waterorb",40,40,4],
+    "Water Bolt":["hyd_waterorb",40,40,4],
+    "Hydromancy Mastery":["hyd_waterorb",40,40,4],
+    "Water Jet":["hyd_jetlance",55,50,0],
+    "Hydraulic Pressure":["hyd_jetlance",55,50,0],
+    "Geyser Burst":["hyd_geyser",36,35,10],
+    "Waterfall Blast":["hyd_waterfall",34,38,14],
+    "Great Deluge":["hyd_waterfall",34,38,14],
+    "Tide Pact":["hyd_wavecrest",38,38,8],
+    "Ebb and Flow":["hyd_wavecrest",38,38,8],
+    "Splash Step":["hyd_wavecrest",38,38,8],
+    "Undertow":["hyd_whirlpool",36,35,4],
+    "Whirlpool Blast":["hyd_whirlpool",36,35,4],
+    "Deep Saturation":["hyd_droplets",35,35,12],
+    "Soaked Ground":["hyd_droplets",35,35,12],
+    "Water Splash":["hyd_droplets",35,35,12],
+    "Fog Bank":["hyd_droplets",35,35,12],
+    "Mistform":["hyd_droplets",35,35,12],
+    "Summon Water Elemental":["hyd_crown",34,40,10],
+    "Summon Greater Water Elemental":["hyd_crown",34,40,10],
     "Circle of Steel":["akn_crescent",38,35,8],
     "Hunting Blade":["akn_knife_hunt",42,45,5],
     "Peacock Fan":["akn_knife_peacock",40,35,10],
@@ -1293,6 +1384,8 @@ const designer = (() => {
     // Preset unpacking chooses an existing missile. Borrowing a component
     // alone leaves the custom spell's current projectile body untouched.
     const deviceBodies = {
+      AngelSeraph:["cm_starlance",50,45,0], AngelCherub:["swa_star_orb",36,40,0],
+      AngelOphanim:["dm_eclipsesun",38,40,0],
       Cograil:["sgm_needle",52,45,0], StarSpike:["cm_starlance",48,45,0],
       Mine:["ab_mine",32,35,18], Turret:["aat_shell",38,40,12], Drone:["ab_battery",42,40,5]
     };
@@ -1339,7 +1432,12 @@ const designer = (() => {
     const waves = Array.isArray(components) ? components.filter(k=>["Beam","Push","Pull","Pulse"].includes(k)) : [];
     const devices = Array.isArray(components) ? components.filter(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k)) : [];
     if (id==="form:FluxDeployTurret") devices.push("Turret");
-    return [...new Set([primary,...units,...waves,...devices])].filter(k=>Object.hasOwn(projectileFeatures.impacts || {},k))
+    // Keep Mine as Packmark's default and offer Frenzy separately.
+    const sway = Array.isArray(components) ? components.filter(k=>k==="Calm" || k==="Frenzy") : [];
+    const fields = Array.isArray(components) ? components.filter(k=>
+      ["AngelSeraph","AngelCherub","AngelOphanim","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"].includes(k)) : [];
+    const kinetic = Array.isArray(components) ? components.filter(k=>["Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime"].includes(k)) : [];
+    return [...new Set([primary,...units,...waves,...devices,...sway,...fields,...kinetic])].filter(k=>Object.hasOwn(projectileFeatures.impacts || {},k))
       .map(key=>[key,source.tune?.[1] ?? 100,source.tune?.[2] ?? 100]);
   }
   function projectileImpact(source, rune, parts) {
@@ -1350,7 +1448,7 @@ const designer = (() => {
     const [key,extent,secondary] = impact;
     return (projectileFeatures.impacts?.[key] || 0) * Math.max(1,extent/100)**2 * Math.max(1,secondary/100);
   }
-  const duringFlight = key => key==="Cograil" || key==="StarSpike";
+  const duringFlight = key => key==="Cograil" || key==="StarSpike" || key==="Spirally";
   function borrowImpact(row, impact) {
     if (impact) importPart(row,"Use " + impact[0] + (duringFlight(impact[0]) ? " during flight" : " on impact"),() => { custom.impactShape=[...impact]; });
   }
@@ -1624,14 +1722,14 @@ const designer = (() => {
     // between the direct hit and the field instead of applying it twice.
     if (next.field && !next.when) {
       const [first,...rest] = next.effects;
-      if (!first || first[2] || first[1] < .02 || rest.length > 2)
-        return "A field projectile needs an instant hit and at most two additional effects.";
+      if (!first || first[1] < .02 || rest.length > 2)
+        return "A field projectile needs a divisible first effect and at most two additional effects.";
       const hit = Math.round(first[1] * 50) / 100;
-      next.effects = [[first[0],hit,0]];
+      next.effects = [[first[0],hit,first[2]]];
       next.when = [1,1,1,25,0];
       next.target = next.field;
       next.fieldTune = [...next.tune];
-      next.payload = [[first[0],first[1]-hit,0],...rest];
+      next.payload = [[first[0],first[1]-hit,first[2]],...rest];
     }
     applyProjectileParts(next,projectileMotion(parts,next.mod,next.flight,bolt),rune,parts);
     for (const key of ["shape","shapeFlags","pattern","behavior","knife","field","tune","traits","flight"])
@@ -1978,9 +2076,11 @@ const designer = (() => {
       else delete custom.impactShape;
     });
     if (impact) {
-      const extentLabel = {Q:"Grab range %",U:"Reach %",b:"Reach %",D:"Range %",d:"Speed %"}[shapeMode(impact[0])] || "Radius %";
+      const extentLabel = ({Host:"Contact radius %",Liquid:"Splash speed %",Imbue:"Strength %",Dash:"Wake radius %"})[impact[0]] ||
+        {Q:"Grab range %",U:"Reach %",b:"Reach %",D:"Range %",d:"Speed %"}[shapeMode(impact[0])] || "Radius %";
       number(group,extentLabel,impact,1,50,150);
-      const secondary = projectileFeatures.units?.[impact[0]] || ({Y:"Soak",b:"Width",p:"Speed",D:"Hull",d:"Lifetime"}[shapeMode(impact[0])] || "Duration");
+      const secondary = ({Host:"Pursuit",Spirally:"Spin rate",Liquid:"Splash radius",CatchProjectile:"Hold time",Amalgam:"Forge strength"})[impact[0]] ||
+        projectileFeatures.units?.[impact[0]] || ({Y:"Soak",b:"Width",p:"Speed",D:"Hull",d:"Lifetime"}[shapeMode(impact[0])] || "Duration");
       number(group,secondary + " %",impact,2,50,150);
     }
   }
@@ -2138,12 +2238,13 @@ const designer = (() => {
   const partsKey = "arendeth.arcane-conduit.grid.parts.v1";
   const partLists = [...recordParts.map(p => p.saved), ...Object.values(triggerParts),
     ...motionParts.map(p => p.saved), ...savedProjectileParts,savedImpacts];
-  const partLimit = 64;
+  // One copy of each impact and trigger delivery already exceeds 64.
+  const partLimit = list => list === savedImpacts || list === triggerParts.deliveries ? 128 : 64;
   function rememberPart(list,values,label) {
     const key = JSON.stringify(values);
     list.delete(key);
     list.set(key,label);
-    if (list.size > partLimit) list.delete(list.keys().next().value);
+    if (list.size > partLimit(list)) list.delete(list.keys().next().value);
   }
   function restoreParts() {
     let groups;
@@ -2165,11 +2266,11 @@ const designer = (() => {
       ([target,t]) => id(target) && (["actor","self"].includes(target) ? t === null :
         Array.isArray(t) && t.length === 3 && t[0] === "v" && int(t[1],50,150) && int(t[2],50,150)),
       payload => payload.every(e => Array.isArray(e) && e.length === 3 && id(e[0]) &&
-        Number.isFinite(e[1]) && (e[1] === 0 ? e[2] > 0 : e[1] >= .01 && e[1] <= 200) && int(e[2],0,60))
+        Number.isFinite(e[1]) && (e[1] === 0 ? e[2] > 0 : e[1] >= .01 && e[1] <= 10000000) && int(e[2],0,60))
     ];
     groups.forEach((group,i) => {
       if (!Array.isArray(group)) return;
-      for (const tuple of group.slice(-partLimit)) {
+      for (const tuple of group.slice(-partLimit(partLists[i]))) {
         if (partLists[i] === savedImpacts) {
           if (Array.isArray(tuple) && tuple.length===3 && id(tuple[0]) &&
               int(tuple[1],50,150) && int(tuple[2],50,150)) rememberPart(savedImpacts,tuple,tuple);
@@ -2196,11 +2297,11 @@ const designer = (() => {
   }
   function saveParts(description, clearing = false) {
     try {
-      const groups = partLists.map(list => [...list.keys()].slice(-partLimit).map(key => JSON.parse(key)));
+      const groups = partLists.map(list => [...list.keys()].slice(-partLimit(list)).map(key => JSON.parse(key)));
       const raw = JSON.stringify(groups);
       if (raw.length > 512 * 1024) throw Error("Parts too large");
       window.localStorage.setItem(partsKey,raw);
-      status("Saved locally across characters. " + description + ". Keeps up to 64 per category.");
+      status("Saved locally across characters. " + description + ". Keeps 128 impacts, 128 deliveries and 64 per other category.");
     } catch (_) {
       status(clearing ? "Cleared this session only. Saved copies may return when the Grid reopens." :
         "Copied for this Grid session only. Local storage unavailable.");
@@ -2300,7 +2401,7 @@ const designer = (() => {
       toggle.textContent = "Duration only • Add magnitude";
       toggle.onclick = () => { effect[1] = 1; drawCustom(); };
       row.appendChild(toggle);
-    } else number(row, "Magnitude", effect, 1, 0.01, 200, true, updateCost);
+    } else number(row, "Magnitude", effect, 1, 0.01, maxMagnitude, true, updateCost);
     number(row, "Duration (s)", effect, 2, effect[1] === 0 ? 1 : 0, 60, false, updateCost);
     updateCost();
     row.appendChild(details);
@@ -2490,6 +2591,7 @@ const designer = (() => {
     host.hidden = !custom;
     if (!custom) return;
     host.textContent = "";
+    if (craftRank) line(host).textContent = craftRank + " / Magnitude limit " + maxMagnitude.toLocaleString();
     const base = line(host);
     const route = custom.bomb ? "bomb" : custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
@@ -2961,6 +3063,7 @@ const designer = (() => {
   function renderDraft() {
     const host = el("layers");
     host.textContent = "";
+    if (craftRank) line(host).textContent = craftRank + " / Power limit " + maxLayerPower.toLocaleString() + "%";
     draft.forEach((layer, i) => {
       const record = records.get(layer[0]);
       const panel = document.createElement("section");
@@ -2998,15 +3101,35 @@ const designer = (() => {
         slider.min = "25";
         slider.max = "200";
         slider.step = "5";
-        slider.value = layer[k];
+        // Keep the fine 25-200% slider. Allow exact late-game power above it.
+        slider.value = Math.min(200, layer[k]);
+        const exact = document.createElement("input");
+        if (k === 1) {
+          exact.type = "number";
+          exact.min = "25";
+          exact.max = String(maxLayerPower);
+          exact.step = "1";
+          exact.value = layer[k];
+          exact.title = "Power in percent (25 to " + maxLayerPower + ")";
+          exact.oninput = () => {
+            if (!Number.isFinite(exact.valueAsNumber)) return;
+            layer[k] = Math.max(25, Math.min(maxLayerPower, Math.round(exact.valueAsNumber)));
+            slider.value = Math.min(200, layer[k]);
+            value.textContent = title + " " + layer[k] + "%";
+            updatePreview();
+          };
+          exact.onchange = () => { exact.value = layer[k]; };
+        }
         const value = document.createElement("span");
         value.textContent = title + " " + layer[k] + "%";
         slider.oninput = () => {
           layer[k] = Number(slider.value);
+          if (k === 1) exact.value = layer[k];
           value.textContent = title + " " + layer[k] + "%";
           updatePreview();
         };
         label.append(value, slider);
+        if (k === 1) label.appendChild(exact);
         controls.appendChild(label);
       }
       panel.appendChild(controls);
@@ -3052,6 +3175,20 @@ const designer = (() => {
     status("Applying recipe…");
     osfui.action("craftApply", draft[0][0], recipe);
   };
+  osfui.data.on("craftProgress", raw => {
+    const [level, cycles, magnitude, power] = String(raw).split(",").map(Number);
+    if (![level,cycles,magnitude,power].every(Number.isSafeInteger) ||
+        magnitude < 100000 || magnitude > 10000000 || power < 10000 || power > 100000) return;
+    const rank = "Level " + level + " / NG+" + cycles;
+    if (rank === craftRank && magnitude === maxMagnitude && power === maxLayerPower) return;
+    maxMagnitude = magnitude;
+    maxLayerPower = power;
+    craftRank = rank;
+    if (records.size) {
+      if (custom) drawCustom();
+      else renderDraft();
+    }
+  });
   osfui.data.on("craftStatus", message => status(String(message || "")));
   osfui.data.on("craftCurrent", value => {
     const next = String(value || "");

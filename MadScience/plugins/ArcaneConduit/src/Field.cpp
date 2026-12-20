@@ -59,7 +59,7 @@ namespace ARC::Field
 			RE::NiPoint3               pos;
 			float                      radius{ 0.0f };
 			float                      compressionStart{ 0.0f };
-            bool tear{}, horizon{};
+            bool tear{}, horizon{}, impact{};
             SpellForms::FieldContact contact;
 			float                      remaining{ 0.0f };
 			// Time since the payload last ticked. Kept per zone rather than
@@ -386,38 +386,42 @@ namespace ARC::Field
 			if (g_zones.size() >= cfg.FieldMaxZones()) {
 				auto& oldest = g_zones.front();
 				auto* caster = oldest.caster ? RE::TESForm::LookupByID<RE::Actor>(oldest.caster) : nullptr;
-				Construct::Dump(caster, oldest.pos, 0.0f, 0.0f);
+				if (!oldest.impact) Construct::Dump(caster, oldest.pos, 0.0f, 0.0f);
 				g_zones.erase(g_zones.begin());
 			}
 
+			const auto traits = SpellForms::TraitsFor(a_spell);
+			const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Well";
 			Zone zone;
+			zone.impact = impact;
 			zone.caster = a_caster->GetFormID();
-			zone.spell = a_spell->GetFormID();
+			zone.spell = impact ? 0u : a_spell->GetFormID();
 			zone.pos = a_pos;
 			zone.contact.Bind(a_spell);
-            const auto& variant = SpellForms::TraitsFor(a_spell).tuning.variant;
+            const auto& variant = traits.tuning.variant;
             zone.tear = variant == "RiftSeed";
-            zone.horizon = variant == "EventHorizon";
+            zone.horizon = impact || variant == "EventHorizon";
             const auto tuning = SpellForms::TuningFor(a_spell, zone.contact.Bound() ? 'v' : 'F');
 			zone.remaining = (a_duration > 0.0f ? a_duration : cfg.FieldDuration()) * tuning.secondary;
 			zone.life0 = zone.remaining;
             zone.contact.Prepare(zone.life0, std::max(0.05f, cfg.FieldTickInterval()));
-			zone.material = Construct::LastMaterial();
-			zone.arcane = Construct::LastCost();
-			if (Hydra::Active()) {
+			zone.material = impact ? FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u) : Construct::LastMaterial();
+			zone.arcane = impact ? traits.impactCost : Construct::LastCost();
+			if (!impact && Hydra::Active()) {
 				zone.hydraGen = 1;
 			}
-			if (ClusterBomb::Active()) {
+			if (!impact && ClusterBomb::Active()) {
 				zone.clusterBombGen = 1;
 			}
-			if (Forking::Active()) {
+			if (!impact && Forking::Active()) {
 				zone.forkingGen = 1;
 			}
 
 			const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 			zone.radius = PlanetContext::Radius(cfg.FieldRadius() * tuning.extent * std::sqrt(emitters));
 
-			if (Targeting::IsWellSpell(a_spell)) {
+			if (impact) zone.radius = FromLegacyUnits(zone.radius);
+			if (impact || Targeting::IsWellSpell(a_spell)) {
 				zone.pull = PlanetContext::Impulse(cfg.FieldPull() * emitters);
 			}
 
@@ -429,7 +433,7 @@ namespace ARC::Field
 				}
 			}
 
-			if (const auto hazard = HazardFor(a_spell)) {
+			if (const auto hazard = impact ? 0u : HazardFor(a_spell)) {
 				// The hazard is the field you see: put it where the zone is (the aim
 				// marker, a combat target or the caster), not on the caster.
 				(void)VmBridge::PlaceHazardAt(hazard, a_caster, a_pos);
@@ -452,7 +456,7 @@ namespace ARC::Field
 					g_zones.back().pull);
 			}
 
-			Construct::SpawnAt(a_caster, live.pos, live.remaining);
+			if (!impact) Construct::SpawnAt(a_caster, live.pos, live.remaining);
 			return true;
 		}
 	}
@@ -539,7 +543,7 @@ namespace ARC::Field
                 using K = RiftVisuals::Kind;
                 RiftVisuals::Add(zone.tear ? K::Tear : zone.horizon ? K::Vortex : K::Pressure,
                     zone.pos + RE::NiPoint3{0,0,zone.tear ? 1.12f : zone.horizon ? 0.45f : 0.12f},
-                    FromLegacyUnits(zone.radius) * (zone.tear ? 0.28f : zone.horizon ? 0.48f : 1.f),
+                    (zone.impact ? zone.radius : FromLegacyUnits(zone.radius)) * (zone.tear ? 0.28f : zone.horizon ? 0.48f : 1.f),
                     zone.life0 - zone.remaining, zone.remaining, zone.tear ? RE::NiPoint3{} : RE::NiPoint3{0,0,1});
             }
 			if (zone.compressionStart > 0.0f) {

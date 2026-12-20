@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_whiteout",
+  "name": "Whiteout (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Whiteout.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Whiteout (Projectile)",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  45,
+                  3
+                ]
+              ],
+              "target": "Whiteout",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_wm_sleetball",
+                38,
+                40,
+                10,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

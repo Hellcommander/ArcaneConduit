@@ -1,5 +1,7 @@
 #pragma once
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -29,6 +31,8 @@ namespace ARC::Flora
 	// the native verb lands only on FLOR refs.
 
 	void Init();
+
+	bool ImpactAt(RE::Actor* caster, const FieldDelivery::Impact& impact, bool extract);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

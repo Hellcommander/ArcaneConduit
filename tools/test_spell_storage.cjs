@@ -22,7 +22,7 @@ const open = new Function("window","rows","field = \"SteelRain\"",`
   const effect = rows[0][4][0][0];
   custom = {delivery:"aimed",record:[body,45,35,80,blast,2,30,body,5,75],
     effects:[[effect,6,0]], when:[5,15,4,25,35],target:field,fieldTune:["v",110,125],
-    payload:[[effect,3,0],[effect,5,2]], mod:[1,0,0,100,100]};
+    payload:[[effect,100000,0],[effect,210.5,2]], mod:[1,0,0,100,100]};
   let buttons, menus;
   custom.impactShape=["RiftPair",120,135];
   custom.motion=[70,2,12,3];
@@ -73,8 +73,11 @@ const disasters = require("../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-condui
   .imports["D2R / DruidPoisonDisaster"];
 const imports = require("../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/grid/catalog.json").imports;
 const elements = [...imports["D2R / DruidEarthMagic"], ...imports["D2R / DruidWeatherMagic"]]
-  .filter(row => ["Crystal Shards","Jagged Earth","Black Ice","Diamond Dust","Lightning Rod","Sheet Lightning"].includes(row.name));
-assert.equal(elements.length,6);
+  .filter(row => ["Crystal Shards","Jagged Earth","Black Ice","Diamond Dust","Lightning Rod","Sheet Lightning","Rainfront","Freezing Fog","High Sun","Solar Flare","Flash Freeze","Storm Cell","Sun Dog","Heatstroke","Whiteout","Breaking Weather","Weatherwise","Eye of the Tempest","Rain Shadow","Heart of the Tempest"].includes(row.name));
+elements.push(...imports["D2R / DruidHydromancy"]);
+elements.push(...imports["D2R / DruidBaromancy"]);
+elements.push(...imports["D2R / QuillRatDruid"]);
+assert.equal(elements.length,93);
 for (const {recipe} of [...disasters,...elements]) {
   raw = undefined;
   const field = recipe.field || recipe.target;
@@ -120,6 +123,7 @@ assert.equal(open(browser,rows).options("Reuse Impact"),0);
 // A previous Grid release only wrote the first six lists.
 const bad = JSON.parse(good).slice(0,6);
 const invalid = [[10,10,201],[null,1,1],[0,10,"x"],[6,1,2,110,0],["self",["v",100,100]],[["x",1,-1]]];
+bad[5].push([["x",10000001,1]]);
 bad.forEach((group,i) => group.push(null,{},invalid[i]));
 raw = JSON.stringify(bad);
 assert.deepEqual(open(browser,rows).counts(),[1,1,1,1,1,1]);

@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_sporeburst_pod",
+  "name": "Sporeburst Pod",
+  "description": "Leave a pod that releases venom when approached.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "QuillRatDruid"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_sporeburst_pod",
+          "recipe": [
+            "Sporeburst Pod",
+            [],
+            {
+              "school": "Vitalics",
+              "material": "gel",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Decay",
+                  7,
+                  5
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  30,
+                  4
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "ThornSporeburstPod",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

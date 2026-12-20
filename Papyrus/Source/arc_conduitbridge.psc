@@ -158,6 +158,8 @@ Int Function GetGridHeight() Global Native
 ; Places a rune. Pass aiType = 0 to clear the cell. aiIndex selects which rune
 ; of that type, matching the order in ArcaneConduit.ini. Returns False when the
 ; coordinates are off-grid or aiIndex does not exist.
+Int Function DruidForm() Global Native
+String Function CraftProgress(Int aiLevel, Int aiUnity) Global Native
 Int Function CraftRefresh() Global Native
 String Function CraftChunk(Int aiIndex) Global Native
 String Function CraftCurrent() Global Native

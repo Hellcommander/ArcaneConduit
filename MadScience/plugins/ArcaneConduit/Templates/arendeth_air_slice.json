@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_air_slice",
+  "name": "Air Slice",
+  "description": "Slice through a line, opening cuts and building Shear and Momentum.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidBaromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_air_slice",
+          "recipe": [
+            "Air Slice",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  20,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "BaroAirSlice",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

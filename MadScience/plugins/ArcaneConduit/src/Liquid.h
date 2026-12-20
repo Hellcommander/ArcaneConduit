@@ -29,7 +29,7 @@ namespace ARC::Liquid
 
 	// One terminal contact. The caller owns projectile lifetime and Grid events.
 	void Spill(RE::Actor* caster, const RE::NiPoint3& point, std::uint32_t material,
-		std::string_view school, float mass, float energy, float radius);
+		std::string_view school, float mass, float energy, float radius, float speedScale = 1.f);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_high_sun",
+  "name": "High Sun",
+  "description": "Hang a miniature sun over the target area. Its rays scorch enemies and build Parched for Solar Flare.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_high_sun",
+          "recipe": [
+            "High Sun",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  26,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "HighSun",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

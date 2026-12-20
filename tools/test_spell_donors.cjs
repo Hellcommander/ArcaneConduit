@@ -232,6 +232,14 @@ const run = new Function("rows","assert","hail","disasters", `
     importedParts(row,source);
     row.children.find(b=>b.text.startsWith(prefix)).onclick();
   }
+  for (const {name,recipe} of disasters) {
+    if (recipe?.field?.startsWith("Thorn")) {
+      assert(projectileDelivery(name,recipe.material)?.record[0].startsWith("Arc_Proj_Imported_d2_fx_qr_"),name);
+    }
+    if (!recipe?.field?.startsWith("Baro")) continue;
+    const delivery=projectileDelivery(name,recipe.material);
+    assert(delivery?.record[0].startsWith("Arc_Proj_Imported_d2_fx_brm_"),name);
+  }
   const disasterKeys=[];
   for (const {recipe} of disasters) {
     if (!recipe.field) continue;
@@ -269,7 +277,7 @@ const run = new Function("rows","assert","hail","disasters", `
     drawCustom();
     save();
   }
-  assert.equal(new Set(disasterKeys).size,14);
+  assert.equal(new Set(disasterKeys).size,101);
   custom=structuredClone(hail);
   drawCustom();
   save();
@@ -355,8 +363,10 @@ for (const row of grid.imports["D2R / DruidEarthMagic"]) {
   if (["CrystalShards","JaggedEarth"].includes(row.recipe?.field)) disasters.push(row);
 }
 for (const row of grid.imports["D2R / DruidWeatherMagic"]) {
-  if (["DiamondDust","LightningRod","SheetLightning"].includes(row.recipe?.field)) disasters.push(row);
+  if (["DiamondDust","LightningRod","SheetLightning","Rainfront","FreezingFog","HighSun","SolarFlare","WeatherFlashFreeze","StormCell","SunDog","Heatstroke","Whiteout","BreakingWeather","Weatherwise","EyeOfTheTempest","RainShadow","HeartOfTheTempest"].includes(row.recipe?.field)) disasters.push(row);
 }
+assert.equal(grid.imports["D2R / DruidHydromancy"].length,22);
+disasters.push(...grid.imports["D2R / DruidHydromancy"], ...grid.imports["D2R / DruidBaromancy"], ...grid.imports["D2R / QuillRatDruid"]);
 const ice = grid.imports["D2R / DruidWeatherMagic"].find(row=>row.name==="Black Ice").recipe;
 assert.equal(ice.target,"BlackIce");
 disasters.push({recipe:{...disasters.find(row=>row.recipe?.field==="JaggedEarth").recipe,

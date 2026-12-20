@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_fog_bank",
+  "name": "Fog Bank",
+  "description": "Mist soaks, slows and dazzles enemies in the bank.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidHydromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_fog_bank",
+          "recipe": [
+            "Fog Bank",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Dazzle",
+                  45,
+                  2
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  30,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "HydroFogBank",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

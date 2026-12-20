@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_whirlpool_blast",
+  "name": "Whirlpool Blast",
+  "description": "Draw enemies into a churning pool that soaks and dazes them.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidHydromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_whirlpool_blast",
+          "recipe": [
+            "Whirlpool Blast",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  26,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  45,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "HydroWhirlpoolBlast",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

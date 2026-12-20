@@ -305,12 +305,12 @@ namespace ARC::Liquid
 			float                          a_energy,
 			const std::vector<RE::TESFormID>& a_payloads,
 			float                          a_instability = 0.0f,
-			float                          a_radius = 0.f, bool carrier = false)
+			float                          a_radius = 0.f, bool carrier = false, float speedScale = 1.f)
 		{
 			const auto& cfg = Config::Get();
 			const auto& d = FLP::Catalog::Get(a_mat);
 			float spread = std::max(0.20f, d.spread);
-			float speed = std::max(0.40f, d.speed);
+			float speed = std::max(0.40f, d.speed) * speedScale;
 			if (const auto* row = FindSchool(a_school)) {
 				spread *= row->spreadMul;
 				speed *= row->velMul;
@@ -441,11 +441,11 @@ namespace ARC::Liquid
 	}
 
 	void Spill(RE::Actor* caster, const RE::NiPoint3& point, std::uint32_t material,
-		std::string_view school, float mass, float energy, float radius)
+		std::string_view school, float mass, float energy, float radius, float speedScale)
 	{
 		if (!caster || !(mass > 0 && energy > 0 && radius > 0)) return;
 		FLP::Emit::MagicScope magicBorn;
-		SplashAt(caster, nullptr, point, material, school, mass, energy, {}, 0.f, radius, true);
+		SplashAt(caster, nullptr, point, material, school, mass, energy, {}, 0.f, radius, true, speedScale);
 	}
 
 	bool Fire(

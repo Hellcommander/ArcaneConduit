@@ -64,6 +64,7 @@ namespace ARC::Kinetics
 
 	// Negative health delta. Silently ignores non-positive damage.
 	void ApplyDamage(RE::Actor* a_victim, float a_damage);
+    void ApplyPressure(RE::Actor* a_victim, float a_damage);
 
 	// Starts watching a body that has just been given an impulse, so that
 	// whatever it hits can be charged for. Re-tracking an already-tracked body

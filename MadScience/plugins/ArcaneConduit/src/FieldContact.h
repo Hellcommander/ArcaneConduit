@@ -1,4 +1,5 @@
 #pragma once
+#include "SpellLimits.h"
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -17,7 +18,7 @@ namespace ARC::SpellForms
         int count{};
         std::string instant, timed;
         std::unordered_map<std::uint32_t,int> hits;
-        void Prepare(const std::string& recipe, float life, float interval, int repeats=1)
+        void Prepare(const std::string& recipe, float life, float interval, int repeats=1, double power=1.)
         {
             auto data = nlohmann::json::parse(recipe,nullptr,false);
             if (!data.is_array() || data.size()!=3 || !data[2].contains("field")) return;
@@ -38,7 +39,7 @@ namespace ARC::SpellForms
                 timed = data.dump();
             }
             if (!pulses.empty()) {
-                for (auto& p : pulses) p[1] = std::max(.01,p[1].get<double>() / count);
+                for (auto& p : pulses) p[1] = std::clamp(power*p[1].get<double>() / count,.01,SpellLimits::magnitude);
                 opts["effects"] = pulses;
                 instant = data.dump();
                 // Weather bonuses repeat only the instant portion of a pulse.
@@ -52,12 +53,46 @@ namespace ARC::SpellForms
         }
     };
 
-    struct FieldContact {
-        void Bind(RE::SpellItem* spell);
-        void Prepare(float life, float interval, int repeats=1) {
-            if (!Bound()) return;
-            ticks.Prepare(recipe,life,interval,repeats);
+    // Hydromancy routes contact through armor-aware kinetics. All other
+    // effects remain in the editable recipe and retain normal spell delivery.
+    inline double ExtractPressure(std::string& recipe) {
+        auto data=nlohmann::json::parse(recipe,nullptr,false);
+        if (!data.is_array() || data.size()!=3 || !data[2].contains("effects")) return 0.;
+        auto& effects=data[2]["effects"];
+        double pressure=0.;
+        for (auto it=effects.begin();it!=effects.end();) {
+            if ((*it)[0]=="Arc_MGEF_Contact" && (*it)[2]==0) {
+                pressure+=(*it)[1].get<double>();
+                it=effects.erase(it);
+            } else ++it;
         }
+        recipe=data.dump();
+        return pressure;
+    }
+    struct FieldContact {
+        double TakePressure() { return ExtractPressure(recipe); }
+        void Bind(RE::SpellItem* spell);
+        // Retain the authored quill delivery but use the complete edited effect list.
+        std::string EffectsOn(const std::string& delivery) const {
+            if (!Bound()) return delivery;
+            auto base=nlohmann::json::parse(delivery);
+            base.at(2)["effects"]=nlohmann::json::parse(recipe).at(2).at("effects");
+            return base.dump();
+        }
+        void Prepare(float life, float interval, int repeats=1, double power=1.) {
+            if (!Bound()) return;
+            ticks.Prepare(recipe,life,interval,repeats,power);
+        }
+        // Keep built-in reactions separate from the editable field payload.
+        void Reaction(const char* effect, int magnitude, int seconds) {
+            using json=nlohmann::json;
+            recipe=json::array({"Weather reaction",json::array(),json{
+                {"field","BreakingWeather"},{"school","Atmospherics"},{"material","mist"},
+                {"delivery","touch"},{"mod",{1,0,0,100,100}},{"target","actor"},{"when",nullptr},{"payload",nullptr},
+                {"effects",{{effect,magnitude,seconds}}}}}).dump();
+            Prepare(1.f,1.f);
+        }
+        void Rearm(std::uint32_t actor) { ticks.hits.erase(actor); }
         void Apply(RE::Actor* caster, RE::Actor* target);
         bool Bound() const { return !recipe.empty(); }
         float radius{1.f}, duration{1.f};

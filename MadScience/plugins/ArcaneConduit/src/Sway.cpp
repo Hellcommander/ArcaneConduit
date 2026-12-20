@@ -155,6 +155,20 @@ namespace ARC::Sway
 			return a_caster->GetPosition();
 		}
 
+		std::uint32_t ApplyCrowd(const std::vector<RE::Actor*>& caught, bool frenzy, float mag, float duration)
+		{
+			std::uint32_t landed = 0;
+			for (auto* victim : caught) {
+				if (!victim || victim->IsPlayerRef()) {
+					continue;
+				}
+				if (frenzy ? ApplyFrenzy(victim, mag, duration) : ApplyCalm(victim, mag, duration)) {
+					++landed;
+				}
+			}
+			return landed;
+		}
+
 		void RidePayloads(
 			RE::Actor*                         a_caster,
 			const std::vector<RE::Actor*>&     a_victims,
@@ -175,6 +189,15 @@ namespace ARC::Sway
 				}
 			}
 		}
+	}
+
+	bool ImpactAt(RE::Actor* caster, const RE::NiPoint3& point, Delivery::Kind kind,
+		float extent, float secondary)
+	{
+		if (!caster || kind == Delivery::Kind::None) return false;
+		const auto settings = Delivery::Tune(kind, extent, secondary);
+		const auto caught = Targeting::ActorsNearPoint(caster, point, FromLegacyUnits(settings.radiusUnits), caster);
+		return ApplyCrowd(caught, kind == Delivery::Kind::Frenzy, settings.aggression, settings.duration) != 0;
 	}
 
 	bool SpellTargetsOpen()
@@ -217,16 +240,7 @@ namespace ARC::Sway
 		const auto  origin = Origin(a_caster);
 		const auto  caught = Targeting::ActorsNearPoint(a_caster, origin, radius, a_caster);
 
-		std::uint32_t landed = 0;
-		for (auto* victim : caught) {
-			if (!victim || victim->IsPlayerRef()) {
-				continue;
-			}
-			if (frenzy ? ApplyFrenzy(victim, mag, duration) : ApplyCalm(victim, mag, duration)) {
-				++landed;
-			}
-		}
-
+		const auto landed = ApplyCrowd(caught, frenzy, mag, duration);
 		if (landed == 0) {
 			if (Config::Get().Verbose()) {
 				REX::DEBUG(

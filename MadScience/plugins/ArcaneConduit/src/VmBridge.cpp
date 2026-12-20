@@ -10,6 +10,8 @@
 #include "Anchorage.h"
 #include "NativeCast.h"
 #include "SpellCraft.h"
+#include "SpellLimits.h"
+#include "GaleForm.h"
 #include "SpellForms.h"
 #include "RiftDungeon.h"
 #include "Sway.h"
@@ -96,6 +98,7 @@
 #include <vector>
 #include "SFSE/API.h"
 
+namespace ARC::Thornblight { void NotifyBreak(unsigned); }
 namespace ARC::VmBridge
 {
 	namespace
@@ -883,6 +886,18 @@ namespace ARC::VmBridge
         // Papyrus accepts 128 strings. Scale the ASCII chunks with the catalog.
         std::size_t craftChunkSize = 1024;
 
+        std::int32_t NativeDruidForm(std::monostate)
+        {
+            return GaleForm::thorn.load() ? 1 : GaleForm::shifted.load() ? 2 : 0;
+        }
+
+        SpellLimits::Progress craftProgress;
+        RE::BSFixedString NativeCraftProgress(std::monostate, std::int32_t level, std::int32_t unity)
+        {
+            craftProgress = {level,unity};
+            return RE::BSFixedString{std::format("{},{},{},{}", level,unity,craftProgress.Magnitude(),craftProgress.Power()).c_str()};
+        }
+
         std::int32_t NativeCraftRefresh(std::monostate)
         {
             craftRows = SpellCraft::Catalog(KnifeCarrier::Carried(Essence::PlayerActor()), Brewing::CarriedBombs(Essence::PlayerActor()));
@@ -911,6 +926,8 @@ namespace ARC::VmBridge
 
         RE::BSFixedString NativeCraftApply(std::monostate, RE::BSFixedString rune, RE::BSFixedString recipe)
         {
+            if (!craftProgress.Allows(recipe.c_str()))
+                return RE::BSFixedString{ "Check recipe format and current level / Unity limits." };
             if (!SpellForms::CraftAvailable()) return RE::BSFixedString{ "SpellDB or runtime forms unavailable." };
             const auto& forms = Config::Get().Forms();
             if (std::string_view{ rune.c_str() } == "craft:new") {
@@ -1123,7 +1140,11 @@ namespace ARC::VmBridge
 
 		void NativeNotifyConstructBroken(std::monostate, RE::TESObjectREFR* a_ref)
 		{
-			Construct::OnBroken(a_ref);
+			if(a_ref && a_ref->GetBaseObject().get()==SFCF::Forms::ByEditorID("Arc_ACTI_DrivingSpine")){
+                Thornblight::NotifyBreak(a_ref->GetFormID());
+                return;
+            }
+            Construct::OnBroken(a_ref);
 		}
 
 		std::int32_t NativeGetPendingBranchCount(std::monostate)
@@ -2864,7 +2885,9 @@ namespace ARC::VmBridge
 
 		vm->BindNativeMethod(kScript, "GetGridWidth", &NativeGetGridWidth, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetGridHeight", &NativeGetGridHeight, std::nullopt, false);
-		vm->BindNativeMethod(kScript, "CraftRefresh", &NativeCraftRefresh, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "DruidForm", &NativeDruidForm, std::nullopt, false);
+        vm->BindNativeMethod(kScript, "CraftProgress", &NativeCraftProgress, std::nullopt, false);
+        vm->BindNativeMethod(kScript, "CraftRefresh", &NativeCraftRefresh, std::nullopt, false);
         vm->BindNativeMethod(kScript, "CraftChunk", &NativeCraftChunk, std::nullopt, false);
         vm->BindNativeMethod(kScript, "CraftApply", &NativeCraftApply, std::nullopt, false);
         vm->BindNativeMethod(kScript, "CraftCurrent", &NativeCraftCurrent, std::nullopt, false);

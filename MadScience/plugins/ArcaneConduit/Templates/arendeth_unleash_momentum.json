@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_unleash_momentum",
+  "name": "Unleash Momentum",
+  "description": "At six Momentum, release the stacks in an outward pressure burst and recover Essence.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidBaromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_unleash_momentum",
+          "recipe": [
+            "Unleash Momentum",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  32,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "BaroUnleashMomentum",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

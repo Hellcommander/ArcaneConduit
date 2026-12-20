@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_geyser_burst",
+  "name": "Geyser Burst",
+  "description": "Drive enemies upward. Pressure cuts build bleed from 20% of physical damage dealt and crack armor for five seconds.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidHydromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_geyser_burst",
+          "recipe": [
+            "Geyser Burst",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  26,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "HydroGeyserBurst",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

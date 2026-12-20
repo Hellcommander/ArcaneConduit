@@ -1,5 +1,6 @@
 // Link only SpellCraft.cpp. Minimal fake database and Config stand in for the
 // loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
+#include "../src/KineticDelivery.h"
 #include "../src/SpellCraft.h"
 #include "../src/FieldContact.h"
 #include "../src/Disaster.h"
@@ -9,6 +10,9 @@
 #include "../src/HorrorDelivery.h"
 #include "../src/WaveDelivery.h"
 #include "../src/DeviceDelivery.h"
+#include "../src/SwayDelivery.h"
+#include "../src/FieldDelivery.h"
+#include "../src/AngelDelivery.h"
 #include "../src/ImpactUnits.h"
 #include <algorithm>
 #include <cassert>
@@ -77,6 +81,12 @@ int main(int argc, char** argv)
     assert(Units::Find("CryoCrust")->instant && !Units::Find("RiftPair"));
     assert(Units::Tune({1,1,1,2,.5f,1},false,1,.5f).armTime==0.f);
     namespace Device = ARC::Device::Delivery;
+    namespace Sway = ARC::Sway::Delivery;
+    static_assert(Sway::Resolve("Crossfire")==Sway::Kind::None);
+    constexpr auto calm = Sway::Tune(Sway::Resolve("Calm"),.5f,1.5f);
+    constexpr auto frenzy = Sway::Tune(Sway::Resolve("Frenzy"),1.5f,.5f);
+    static_assert(calm.aggression==0 && calm.radiusUnits==190 && calm.duration==12);
+    static_assert(frenzy.aggression==3 && frenzy.radiusUnits==570 && frenzy.duration==4);
     assert(Device::InFlight(Device::Resolve("StarSpike")) && Device::InFlight(Device::Resolve("Cograil")));
     assert(!Device::InFlight(Device::Resolve("Mine")) && Device::Resolve("Tripcharge")==Device::Kind::None);
     assert(Device::Exposure(10.f,5.f,0.f,2.f)==.4f);
@@ -434,7 +444,13 @@ int main(int argc, char** argv)
                     assert(std::abs(t.extent * 100 - impact[1].get<int>()) < .001f);
                     assert(std::abs(t.secondary * 100 - impact[2].get<int>()) < .001f);
                     assert(restored->traits.impactMaterial == input[2]["material"]);
-                    assert(Device::Resolve(t.variant)!=Device::Kind::None ?
+                    assert(restored->traits.impactSchool == input[2]["school"]);
+                    assert(ARC::KineticDelivery::Mode(t.variant) ? t.mode==ARC::KineticDelivery::Mode(t.variant) :
+                           ARC::Angel::Delivery::Resolve(t.variant)!=ARC::Angel::Delivery::Kind::kNone ? t.mode=='Z' :
+                        ARC::FieldDelivery::Resolve(t.variant)!=ARC::FieldDelivery::Kind::None ?
+                        t.mode == (t.variant=="Amalgam" ? 'M' : 'Z') :
+                        Sway::Resolve(t.variant)!=Sway::Kind::None ? t.mode=='Z' :
+                        Device::Resolve(t.variant)!=Device::Kind::None ?
                         t.mode == (t.variant=="Turret" ? 'D' : t.variant=="Drone" ? 'd' : t.variant=="Mine" ? 'm' : 'Z') :
                         Wave::Resolve(t.variant)!=Wave::Kind::None ? t.mode == (t.variant == "Pulse" ? 'p' : 'b') :
                         Units::Find(t.variant) ? t.mode == (t.variant == "Lane" ? 'A' : 'Z') :
@@ -561,13 +577,35 @@ int main(int argc, char** argv)
     assert(json::parse(aimed->spec.projectile)["speed"]==30);
     assert(SpellCraft::Decode(aimed->encoded,1)->encoded==aimed->encoded);
     assert(std::abs(aimed->cost - 41.6f)<.001f);
+    for (const auto* key : {"Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime","AngelSeraph","AngelCherub","AngelOphanim","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"}) {
+        auto shot = native;
+        shot[2]["impactShape"] = {key,50,150};
+        shot[2]["motion"] = {100,3,20,5};
+        const auto cast = SpellCraft::Decode(shot.dump(),0);
+        assert(cast && cast->traits.tuning.projectileImpact && cast->traits.tuning.variant == key);
+        assert(cast->traits.impactSchool == shot[2]["school"] && cast->traits.impactCost > 0);
+        assert(cast->spec.keywords == aimed->spec.keywords && cast->follow.empty());
+        const auto pierced = SpellCraft::Decode(cast->traits.piercePayload,0);
+        assert(pierced && !pierced->traits.tuning.projectileImpact && pierced->spec.projectile.empty());
+        auto contact = json::parse(raw);
+        contact[2]["impactShape"] = {key,100,100};
+        assert(!SpellCraft::Decode(contact.dump(),0));
+    }
+    auto coat = native;
+    coat[2].erase("motion");
+    coat[2]["impactShape"] = {"Imbue",135,80};
+    const auto coated = SpellCraft::Decode(coat.dump(),0);
+    assert(coated && !coated->traits.motion.Active());
+    const auto strike = SpellCraft::Decode(coated->traits.piercePayload,0);
+    assert(strike && strike->spec.delivery=="actor" && strike->spec.projectile.empty());
+    assert(strike->follow.empty() && strike->spec.explosion.empty() && strike->traits.piercePayload.empty());
     auto gate=native;
     gate[2]["impactShape"]={"RiftPair",150,125};
     auto pair=SpellCraft::Decode(gate.dump(),0);
     assert(pair && pair->traits.tuning.projectileImpact && pair->traits.tuning.variant=="RiftPair");
     assert(pair->spec.keywords==aimed->spec.keywords && pair->follow.empty());
     assert(std::abs(pair->cost-aimed->cost-135.f)<.001f);
-    for (const auto& invalid : json::parse(R"([["SlowTime",100,100],["Fire",100,100],["Deluge",49,100],
+    for (const auto& invalid : json::parse(R"([["SlowTime",100,151],["Fire",100,100],["Deluge",49,100],
         ["FlashFreeze",100,151],["WaterBolt",99.5,100],["RiftPair"],null])")) {
         gate[2]["impactShape"]=invalid;
         assert(!SpellCraft::Decode(gate.dump(),0));
@@ -627,7 +665,14 @@ int main(int argc, char** argv)
     assert(low && low->spec.effects[0].magnitude == 0.25f);
     assert(std::abs(low->cost - 5.33f) < .001f);
     assert(SpellCraft::Decode(low->encoded, 1)->spec.effects[0].magnitude == 0.25f);
-    for (const double bad : {0.0, 0.001, -0.25, 200.001}) {
+    for (double mag : {210., 5000.25, 100000., 10000000.}) {
+        fractional[2]["effects"][0][1] = mag;
+        auto high = SpellCraft::Decode(fractional.dump(), 0);
+        assert(high && high->spec.effects[0].magnitude == mag);
+        auto restored = SpellCraft::Decode(high->encoded, 1);
+        assert(restored && restored->spec.effects[0].magnitude == mag);
+    }
+    for (const double bad : {0.0, 0.001, -0.25, 10000000.001}) {
         fractional[2]["effects"][0][1] = bad;
         assert(!SpellCraft::Decode(fractional.dump(), 0));
     }
@@ -741,6 +786,10 @@ int main(int argc, char** argv)
     assert(SpellCraft::RecipeRune(preset) == "Arc_Fire");
     assert(!SpellCraft::Decode(preset, 0)); // now Mend sits at index 0
     const auto old = SpellCraft::Decode(preset, 1);
+    auto boosted = SpellCraft::Decode(R"(["Preset",[["Arc_Fire",10000,100]]])", 1);
+    assert(boosted && boosted->cost == 1000);
+    assert(!SpellCraft::Decode(R"(["Preset",[["Arc_Fire",100001,100]]])", 1));
+    assert(!SpellCraft::Decode(R"(["Preset",[["Arc_Fire",100,201]]])", 1));
     assert(old && old->spec.spellEditorID == "Arc_Fire" && old->cost == 10);
     std::cout << "SpellCraftDecode: scratch identity, reordered catalog, costs, trigger child, validation and legacy preset passed\n";
 }

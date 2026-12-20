@@ -295,7 +295,7 @@ namespace ARC::DualCast
 			}
 			const auto& cfg = Config::Get();
 			// OSF menu bindings are user-configurable; label these as defaults.
-			std::string hint = "Conduit: F7 Spell Grid / F8 Templates (default keys)";
+			std::string hint = "Conduit: F7 Spell Grid / End Templates (default keys)";
 			if (cfg.DualCastEnabled() && Input::Installed()) {
 				const auto modifier = Input::Name(cfg.ModifierKey());
 				hint += "; " + modifier + "+" + Input::Name(cfg.SwitchKey()) + " swap";

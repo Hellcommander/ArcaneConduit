@@ -54,7 +54,7 @@ const run = new Function("catalog","rows","assert","templates",`
           assert.equal(custom.motion[0],75);
         assert(custom.record && !custom.pattern && !custom.behavior && !custom.shape && !custom.field);
         if(entry.recipe && !src.record) {
-          assert(Object.hasOwn(projectileBodies,entry.name));
+          assert(Object.hasOwn(projectileBodies,entry.name),entry.name);
           if (["RiftPair","Deluge","TidalWave","Pulse","Beam","Push","Pull"].includes(src.shape)) {
             const expected=[src.shape,...src.tune.slice(1)];
             assert.deepEqual(custom.impactShape,expected);
@@ -76,6 +76,9 @@ const run = new Function("catalog","rows","assert","templates",`
           assert(custom.record[0].endsWith(projectileBodies[entry.name][0]));
           if(src.field) {
             assert.equal(custom.target,src.field);
+            assert.equal(custom.effects[0][2],src.effects[0][2]);
+            assert.equal(custom.payload[0][2],src.effects[0][2]);
+            assert.deepEqual(custom.payload.slice(1),src.effects.slice(1));
             assert.equal(custom.effects[0][1]+custom.payload[0][1],src.effects[0][1]);
             assert.deepEqual(custom.fieldTune,src.tune);
           } else {
@@ -225,14 +228,14 @@ const run = new Function("catalog","rows","assert","templates",`
       }
     }
   }
-  assert.deepEqual([flux,scratch,grids],[394,33,0]);
+  assert.deepEqual([flux,scratch,grids],[394,120,0]);
   assert(bolts>0);
   function rowEffect(){return rows[0][4][0][0]}
   assert(transfers>531);
   // Lightning Rod moved to a placed field with an aimed variant.
   assert.equal(fieldsTested,8);
   assert.equal(templates.get("Lightning Rod").recipe[2].target,"LightningRod");
-  assert.equal(aimed,427);
+  assert.equal(aimed,514);
   assert.equal(detached,348);
   console.log({flux,bolts,scratch,grids,cells,transfers,copied,fieldsTested,aimed,detached,recipes:recipes.length});
   return recipes;

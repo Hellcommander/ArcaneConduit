@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_stormborn_reflexes",
+  "name": "Stormborn Reflexes (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Baro Stormborn Reflexes.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidBaromancy",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Stormborn Reflexes (Projectile)",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  5,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Contact",
+                5,
+                0
+              ],
+              "target": "BaroStormbornReflexes",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_brm_skybolt",
+                36,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

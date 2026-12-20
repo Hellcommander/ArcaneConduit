@@ -1,5 +1,7 @@
 #pragma once
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 #include "RE/N/NiPoint.h"
 
 #include <cstddef>
@@ -34,7 +36,8 @@ namespace ARC::SlowTime
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const FieldDelivery::Impact* impact = nullptr);
 
 	// 1 outside the bubble or when nothing is live. Flight and Motion multiply
 	// their step by this so a round that enters mid-flight actually crawls.

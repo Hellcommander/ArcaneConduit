@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_weatherwise",
+  "name": "Weatherwise",
+  "description": "For 30 seconds, empower new weather casts by 20% and arc to nearby enemies marked by rain, heat or frost every two seconds.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_weatherwise",
+          "recipe": [
+            "Weatherwise",
+            [],
+            {
+              "school": "Atmospherics",
+              "material": "mist",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  30,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "Weatherwise",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

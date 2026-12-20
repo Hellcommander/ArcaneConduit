@@ -53,6 +53,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstring>
@@ -139,6 +140,7 @@ namespace ARC::Audio
 		IUnknown*               g_reverbApo{ nullptr };
 		std::mutex              g_mutex;
 		std::unordered_map<std::string, Clip>    g_clips;
+		std::unordered_map<std::string, std::chrono::steady_clock::time_point> g_missing;
 		std::unordered_map<std::uint32_t, Voice> g_voices;
 		std::uint32_t           g_next{ 1 };
 		bool                    g_ready{ false };
@@ -1355,22 +1357,71 @@ namespace ARC::Audio
 			return &it->second;
 		}
 
-		[[nodiscard]] const char* EventOrFallback(const char* a_event)
+		// Use the normal decoder first so both loose overrides and virtual bank files work.
+		// Cache failed probes briefly to avoid eight codec attempts per repeated effect.
+		Clip* TryEvent(const char* name)
 		{
-			if (!a_event || !*a_event) {
-				return a_event;
+			const auto now = std::chrono::steady_clock::now();
+			auto miss = g_missing.find(name);
+			if (miss != g_missing.end() && now < miss->second) {
+				return nullptr;
 			}
-			if (LoadClip(a_event, false)) {
-				return a_event;
+			if (auto* clip = LoadClip(name, false)) {
+				g_missing.erase(name);
+				return clip;
 			}
-			const std::string_view e{ a_event };
-			if (e.starts_with("hydro_") && e.find("loop") != std::string_view::npos) {
-				return "field_loop";
+			if (g_missing.size() >= 2048) {
+				g_missing.clear();
 			}
-			if (e.starts_with("hydro_")) {
-				return "field_burst";
+			g_missing[name] = now + std::chrono::seconds(10);
+			return nullptr;
+		}
+
+		// Last resort when even the base bank is absent. One low, seamless
+		// hum and one short damped pulse, shared by all voices.
+		Clip MakeCue(bool loop)
+		{
+			Clip clip;
+			constexpr unsigned rate = 24000;
+			constexpr double tau = 6.283185307179586;
+			const unsigned frames = loop ? rate : rate / 5;
+			SetPcmFormat(clip.format, 1, rate, 16, false);
+			clip.pcm.resize(frames * sizeof(std::int16_t));
+			for (unsigned i = 0; i < frames; ++i) {
+				const double t = double(i) / rate;
+				const double x = double(i) / frames;
+				const double wave = loop ?
+					(0.7 + 0.2 * std::sin(tau * t)) * std::sin(tau * 110 * t) :
+					std::min(1.0, x * 40) * (1 - x) * (1 - x) * std::sin(tau * (320 - 110 * x) * t);
+				const auto sample = static_cast<std::int16_t>(wave * (loop ? 1600 : 4400));
+				std::memcpy(clip.pcm.data() + i * sizeof(sample), &sample, sizeof(sample));
 			}
-			return a_event;
+			return clip;
+		}
+
+		Clip* EventOrFallback(const char* name, bool loop)
+		{
+			if (auto* exact = TryEvent(name)) {
+				return exact;
+			}
+			const std::string_view event{ name };
+			if (event.starts_with("d2_")) {
+				std::string alternate{ event };
+				if (event.ends_with("_mono")) {
+					alternate.resize(alternate.size() - 5);
+				} else {
+					alternate += "_mono";
+				}
+				if (auto* variant = TryEvent(alternate.c_str())) {
+					return variant;
+				}
+			}
+			if (auto* base = TryEvent(loop ? "field_loop" : "field_burst")) {
+				return base;
+			}
+			static Clip hum = MakeCue(true);
+			static Clip pulse = MakeCue(false);
+			return loop ? &hum : &pulse;
 		}
 
 		void MergeTone(SpellTone& a_tone, const SpellTone& a_extra, std::uint32_t a_rate)
@@ -1409,8 +1460,7 @@ namespace ARC::Audio
 			if (!g_ready || !g_xaudio || !a_event || !*a_event) {
 				return 0;
 			}
-			const char* event = EventOrFallback(a_event);
-			auto*       clip = LoadClip(event);
+			auto* clip = EventOrFallback(a_event, a_loop);
 			if (!clip) {
 				return 0;
 			}
@@ -1439,7 +1489,7 @@ namespace ARC::Audio
 
 		auto callback = std::make_unique<VoiceCallback>();
 			IXAudio2SourceVoice* source = nullptr;
-			auto                 tone = ResolveSpellTone(clip->format.nSamplesPerSec, event);
+			auto                 tone = ResolveSpellTone(clip->format.nSamplesPerSec, a_event);
 			if (a_extra) {
 				MergeTone(tone, *a_extra, clip->format.nSamplesPerSec);
 			}
@@ -1710,6 +1760,7 @@ namespace ARC::Audio
 		std::lock_guard lock(g_mutex);
 		g_pending.clear();
 		g_clips.clear();
+		g_missing.clear();
 		if (g_reverb) {
 			g_reverb->DestroyVoice();
 			g_reverb = nullptr;

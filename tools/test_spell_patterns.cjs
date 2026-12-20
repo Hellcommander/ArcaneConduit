@@ -48,6 +48,34 @@ const exercise = new Function("rows","el","assert","catalog", `
     const waves = row.parts.filter(k=>["Beam","Push","Pull","Pulse"].includes(k));
     const device = id==="form:FluxDeployTurret" ? "Turret" :
       row.parts.find(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k));
+    const modes = {Host:"N",Well:"F",Spirally:"G",Liquid:"J",Imbue:"I",Dash:"K",SlowTime:"T"};
+    for (const key of row.parts.filter(k=>Object.hasOwn(modes,k))) {
+      const tuned = projectileImpacts({pattern:[id,row.parts],tune:[modes[key],65,140]});
+      assert.deepEqual(tuned.filter(v=>v[0]===key),[[key,65,140]],id);
+      assert.deepEqual(projectileImpact({shape:key,tune:[modes[key],75,125]}),[key,75,125],id);
+      assert.equal(projectileImpacts({},id).filter(v=>v[0]===key).length,1,id);
+      if (row.parts.length===1) assert.deepEqual(custom.impactShape,[key,100,100],id);
+    }
+    const field = row.parts.find(k=>["AngelSeraph","AngelCherub","AngelOphanim","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"].includes(k));
+    if (field?.startsWith("Angel")) {
+      const bodies = {AngelSeraph:"cm_starlance",AngelCherub:"swa_star_orb",AngelOphanim:"dm_eclipsesun"};
+      assert(custom.record[0].endsWith(bodies[field]),id);
+    }
+    if (field) {
+      const mode = field==="Amalgam" ? "M" : "Z";
+      assert.deepEqual(projectileImpact({shape:field,tune:[mode,65,140]}),[field,65,140]);
+      assert.deepEqual(projectileImpact({pattern:[id,row.parts],tune:[mode,145,55]}),[field,145,55],id);
+      assert.deepEqual(custom.impactShape,[field,100,100],id);
+      assert.equal(projectileImpacts({},id).filter(v=>v[0]===field).length,1,id);
+    }
+    const sway = row.parts.find(k=>k==="Calm" || k==="Frenzy");
+    if (sway) {
+      assert.deepEqual(projectileImpact({shape:sway,tune:["Z",80,135]}),[sway,80,135]);
+      const choices=projectileImpacts({pattern:[id,row.parts],tune:["Z",145,75]});
+      assert.deepEqual(choices.find(t=>t[0]===sway),[sway,145,75],id);
+      assert.deepEqual(custom.impactShape,[device || sway,100,100],id);
+      assert.equal(projectileImpacts({},id).filter(v=>v[0]===sway).length,1,id);
+    }
     if (device) {
       const mode = {Mine:"m",Drone:"d",Turret:"D"}[device] || "Z";
       assert.deepEqual(projectileImpact({shape:device,tune:[mode,85,130]}),[device,85,130]);

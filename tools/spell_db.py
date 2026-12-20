@@ -701,7 +701,7 @@ def authored_parts(db: dict, changes: dict) -> dict:
         for row in payload:
             if (not isinstance(row, list) or len(row) != 4 or not isinstance(row[0], str) or row[0] not in effects or
                     any(type(n) not in (int, float) or not 0 <= n <= limit
-                        for n, limit in zip(row[1:], (200, 1400, 60)))):
+                        for n, limit in zip(row[1:], (10_000_000, 1400, 60)))):
                 raise ValueError(f"Invalid effect in {key}")
     for key, pattern in doc["patterns"].items():
         if (not isinstance(pattern, list) or len(pattern) > 7 or

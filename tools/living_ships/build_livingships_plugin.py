@@ -28,6 +28,18 @@ from sfform import ARMA_IS_SKIN, KYWD_NONE, arma, armo, creature, kywd, race, st
 from sfplugin import Sub, build_tes4, iter_records, validate_plugin  # noqa: E402
 
 PLUGIN = "ArcaneConduit_LivingShips.esm"
+# Stable order shared with arc_shipgrowth.SignatureIndex, 813-81B and 81C-824.
+SIGNATURES = (
+	("Dragon", "Scale Foundry", "BiometalDragon_heart_core", "Grow polymer every 24 hours"),
+	("Whale", "Chorus Chamber", "SpaceWhale_songsac_cluster", "Heal yourself and followers aboard by 20% every 6 hours"),
+	("Leviathan", "Purification Basin", "Leviathan_purification_basin", "Filter antimicrobial every 12 hours"),
+	("Ceratotitan", "Resin Cradle", "Ceratotitan_drone_cradle", "Collect adhesive every 18 hours"),
+	("Horn", "Hive Forge", "Horn_hive_forge", "Collect two sealant every 12 hours"),
+	("Manta", "Tidal Resonator", "SpaceManta_song_sac", "Restore oxygen to yourself and followers aboard every 30 minutes"),
+	("FaunaScout", "Veil Gland", "SpaceManta_aether_heart", "Secrete biosuppressant every 24 hours"),
+	("FaunaGuard", "Carapace Kiln", "Ceratotitan_mandible_brace", "Harvest two membranes every 24 hours"),
+	("FaunaCare", "Culture Spire", "Horn_nexus_spire", "Grow three nutrient every 12 hours"),
+)
 DONOR_PLUGIN = "ArcaneConduit.esm"
 MASTERS = ["Starfield.esm"]
 FIRST_OBJECT_ID = 0x800
@@ -181,15 +193,47 @@ def main(argv: list[str] | None = None) -> int:
 		acti("Arc_Growth_BroodNest", 0x01000810, full="Membrane Nest",
 		     model=r"ArcaneConduit\Interiors\int_scBiometalDragon_egg_cluster.nif"),
 	]
+	for index, (family, title, stem, _) in enumerate(SIGNATURES):
+		organs.append(acti("Arc_Growth_" + family, 0x01000813 + index, full=title,
+		                   model=rf"ArcaneConduit\Interiors\int_sc{stem}.nif"))
 	from ship_usables import mesh_bounds
 	for organ in organs:
 		model_path = sfpaths.STAGE / "Meshes" / organ.sub(b"MODL").rstrip(b"\0").decode()
 		organ.set_sub(b"OBND", struct.pack("<6f", *mesh_bounds(model_path)))
-	for record in (link, manager, *organs):
+	from sfform import Form
+	def menu(local, edid, title, prompt, buttons):
+		f = Form("MESG", 0x01000000 + local, edid=edid)
+		f.string("DESC", prompt)
+		f.string("FULL", title)
+		f.u32("INAM", 0)
+		f.u32("DNAM", 1)
+		f.u32("BNAM", 0xFFFFFFFF)
+		for button in ("Cancel", *buttons):
+			f.string("ITXT", button)
+		return f.build()
+	styles = ("Original fittings", "Living veins", "Veins and ribs")
+	menus = [
+		menu(0x811, "Arc_Growth_RoomMenu", "Living ship | Room",
+		     "Choose fittings or an organ for this room. Each organ type shares a recovery time across the ship.",
+		     (*styles, "Heart - heal 25% every 6 hours", "Lung - recover 50% oxygen every 15 min",
+		      "Nest - harvest membrane daily", "Use ship default")),
+		menu(0x812, "Arc_Growth_ShipMenu", "Living ship | Ship default",
+		     "Choose a default for unassigned rooms. Reset all also removes every room override and organ.",
+		     (*styles, "Reset all to original fittings", "Reset all to veins", "Reset all to veins and ribs")),
+	]
+	for index, (family, title, _, effect) in enumerate(SIGNATURES):
+		menus.append(menu(0x81C + index, "Arc_Growth_RoomMenu_" + family, "Living ship | " + title,
+		                  title + " - " + effect + ". Shared across this vessel.",
+		                  (*styles, "Regenerative Heart", "Flux Lung", "Membrane Nest", "Use ship default", title)))
+	for record in (link, manager, *organs, *menus):
 		current = doc.by_edid()
 		if record.editor_id not in current:
 			assert all((v.form_id & 0xfff) != (record.form_id & 0xfff) for v in current.values())
 			inject_factory_records(doc, [record])
+		elif record in menus:
+			existing = current[record.editor_id]
+			existing.subs[:] = record.subs
+			existing.sync()
 		elif record in organs:
 			existing = current[record.editor_id]
 			assert existing.sub(b"MODL") == record.sub(b"MODL")

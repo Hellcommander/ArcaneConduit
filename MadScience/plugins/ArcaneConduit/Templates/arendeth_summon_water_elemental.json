@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_summon_water_elemental",
+  "name": "Summon Water Elemental",
+  "description": "A water guardian follows you and shoots slowing pressure bolts at nearby enemies.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidHydromancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_summon_water_elemental",
+          "recipe": [
+            "Summon Water Elemental",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  130,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  30,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "HydroSummonWaterElemental",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

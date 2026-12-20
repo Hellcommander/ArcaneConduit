@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_harrying_volley",
+  "name": "Harrying Volley (Projectile)",
+  "description": "Fire an aimed projectile carrying Decay. On impact, release Thorn Harrying Volley.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "QuillRatDruid",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Harrying Volley (Projectile)",
+            [],
+            {
+              "school": "Vitalics",
+              "material": "gel",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Decay",
+                  2,
+                  4
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Decay",
+                2,
+                4
+              ],
+              "target": "ThornHarryingVolley",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_qr_bear_spike",
+                42,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

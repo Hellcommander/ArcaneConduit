@@ -1,4 +1,5 @@
 #include "HostOfChains.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -1179,7 +1180,8 @@ namespace ARC::HostOfChains
 		std::uint32_t                      a_projectiles,
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
-		const RE::NiPoint3*                a_origin)
+		const RE::NiPoint3*                a_origin,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -1191,7 +1193,7 @@ namespace ARC::HostOfChains
 		const auto& cfg = Config::Get();
 		const auto  emitters = std::max<std::uint32_t>(1, a_projectiles);
 		const float fatten = std::sqrt(static_cast<float>(emitters)) *
-			LobbingGrenade::EnvPayloadMul();
+			(impact ? 1.f : LobbingGrenade::EnvPayloadMul());
 
 		while (g_webs.size() >= cfg.HostOfChainsMaxLive()) {
 			auto* oldest = g_webs.front().caster ?
@@ -1204,7 +1206,7 @@ namespace ARC::HostOfChains
 		const float reach = cfg.HostOfChainsRadius() * 2.0f * fatten;
 		const auto  origin = WhipOrigin(a_caster, a_origin, reach);
 
-		const float share = Construct::LastCost();
+		const float share = impact ? impact->traits.impactCost : Construct::LastCost();
 		const float fill = share > 0.0f ?
 			std::clamp(share / std::max(1.0f, cfg.HostOfChainsChargeRef()), 0.0f, 1.5f) :
 			0.5f;
@@ -1225,7 +1227,7 @@ namespace ARC::HostOfChains
 		web.crush = cfg.HostOfChainsCrush() * fatten;
 		web.pulse = cfg.HostOfChainsPulse() * fatten;
 		web.life = cfg.HostOfChainsTime() * SpellForms::TuningFor(a_spell, 'Z').secondary;
-		web.charge = Construct::Make(share, 8.0f * fatten);
+		web.charge = impact ? FieldDelivery::Charge(share, 8.0f, impact->material) : Construct::Make(share, 8.0f * fatten);
 		web.potential = share * 0.35f;
 		web.chainCharge = web.potential * 0.80f;
 		web.gravityTagged = web.charge.gravityMatrix;
@@ -1241,13 +1243,13 @@ namespace ARC::HostOfChains
 		web.life = std::clamp(web.life, 1.2f, 8.0f);
 		web.life0 = web.life;
 
-		Construct::Spawn(a_caster, web.life);
+		if (!impact) Construct::Spawn(a_caster, web.life);
 		Remember(origin);
 		g_webs.push_back(std::move(web));
 		auto& live = g_webs.back();
 		live.loopSound = Audio::Play("hostofchains_loop", live.pos, true);
 		Audio::Play("hostofchains_open", live.pos, false);
-		if (const auto hazard = HazardFor(a_spell)) {
+		if (const auto hazard = impact ? 0u : HazardFor(a_spell)) {
 			(void)VmBridge::PlaceTrackedHazardAt(hazard, a_caster, live.pos);
 		}
 		LatchHost(live, a_caster);

@@ -112,6 +112,9 @@ def check_ladders(source, constants, reach, vertices):
     master = nc.sfpaths.DATA/'Starfield.esm'
     ids = [int(x,16) for x in re.findall(r'bases\[\d+\] = (0x[0-9A-F]+)',source)]
     expected = {0x2D4:'Health',0x2D5:'Oxygen',0x55B0:'OrgUncommonMembrane'}
+    expected.update({0x55A6:'OrgExoticPolymer',0x55AB:'OrgUncommonAntimicrobial',
+                     0x55B1:'OrgRareAdhesive',0x55CC:'OrgCommonSealant',
+                     0x55B2:'OrgExoticBiosuppressant',0x777FD:'OrgCommonNutrient'})
     wanted = set(ids) | set(expected)
     entries = {e.form_id:e for e in load_index(master) if e.form_id in wanted}
     for fid,edid in expected.items():
@@ -165,8 +168,19 @@ def check_ladders(source, constants, reach, vertices):
 def check_organs(records):
     script = Path(__file__).resolve().parents[2]/'Papyrus/Source/arc_shipgrowth.psc'
     c = dict(re.findall(r'^float (\w+) = ([0-9.]+) Const',script.read_text(),re.M))
-    for i,(name,scale) in enumerate([('RegenHeart','HeartScale'),('FluxLung','LungScale'),
-                                     ('BroodNest','NestScale')],0x80E):
+    from build_livingships_plugin import SIGNATURES
+    checks=[(0x80E,'RegenHeart',c['HeartScale']),(0x80F,'FluxLung',c['LungScale']),
+            (0x810,'BroodNest',c['NestScale'])]
+    sizes=[.17,.20,.24,.28,.28,.36,.28,.20,.17]
+    assert len(SIGNATURES)==len(sizes)
+    for j,(family,title,stem,effect) in enumerate(SIGNATURES):
+        menu=records[0x81C+j]
+        buttons=[s.data.rstrip(b'\0').decode() for s in menu.subs if s.tag==b'ITXT']
+        assert len(buttons)==9 and buttons[7:]==['Use ship default',title]
+        assert effect.encode() in menu.sub(b'DESC')
+        assert stem.encode() in records[0x813+j].sub(b'MODL')
+        checks.append((0x813+j,family,sizes[j]))
+    for i,name,scale in checks:
         record = records[i]
         assert record.editor_id=='Arc_Growth_'+name and record.sub(b'FULL')
         model = STAGE/'Meshes'/record.sub(b'MODL').rstrip(b'\0').decode()
@@ -178,7 +192,7 @@ def check_organs(records):
                         for visible in (True,False)]
         assert np.allclose(struct.unpack('<6f',record.sub(b'OBND')),
                            np.r_[render.min(0),render.max(0)])
-        extent = np.vstack((render,proxy))*float(c[scale])
+        extent = np.vstack((render,proxy))*float(scale)
         clearance = float(c['OrganMount'])+float(c['FloorDrop'])-extent[:,2].max()
         lateral = float(c['RailOffset'])-abs(extent[:,0]).max()
         assert clearance>=2.05 and lateral>=1.20,(name,clearance,lateral)
@@ -202,15 +216,32 @@ def check():
     assert records[0x80C].editor_id=='Arc_GrowthOwner'
     assert b'arc_shipgrowth' in records[0x80D].sub(b'VMAD')
     check_organs(records)
+    common = ['Cancel','Original fittings','Living veins','Veins and ribs']
+    for local, extra in [(0x811,['Heart -','Lung -','Nest -','Use ship default']),
+                         (0x812,['Reset all to original','Reset all to veins','Reset all to veins and ribs'])]:
+        menu = records[local]
+        assert menu.sub(b'DNAM') == struct.pack('<I',1)
+        labels = [s.data.rstrip(b'\0').decode() for s in menu.subs if s.tag==b'ITXT']
+        assert labels[:4] == common and len(labels)==4+len(extra)
+        assert all(label.startswith(prefix) for label,prefix in zip(labels[4:],extra))
+        assert len(set(labels))==len(labels)
+    print('Room and ship menu button order verified')
     for name,link in [('arc_conduitcontroller','arc_shellguard'),('arc_shellguard','arc_shipgrowth'),
                       ('arc_shipgrowth','JoinSide'),('arc_shipgrowth','RenderLayout'),
                       ('arc_shipgrowth','JoinDecks'),('arc_shipgrowth','TraceLadder'),
                       ('arc_shipgrowth','UseOrgan'),('arc_shipgrowth','OnActivate'),
+                      ('arc_shipgrowth','ChoosingGrowth'),('arc_shipgrowth','Show'),
+                      ('arc_shipgrowth','SignatureIndex'),('arc_shipgrowth','UseSignature'),
                       ('arc_livingshell','arc_shipgrowth'),('arc_shipgrowth','OnPlayerModifiedShip')]:
         assert link.lower().encode() in (STAGE/'Scripts'/(name+'.pex')).read_bytes().lower(),name
     ships={r.form_id&4095 for r in iter_records(STAGE/'MadScience_Biometal.esm')
            if (r.editor_id or '').startswith('Arc_GBFM_Biometal') and 0x140<=r.form_id&4095<=0x15d}
     assert ships==set(range(0x140,0x15e))
+    names={r.form_id&4095:r.editor_id for r in iter_records(STAGE/'MadScience_Biometal.esm')
+           if r.form_id&4095 in ships}
+    families=['BiometalDragon','SpaceWhale','LeviathanBase','Ceratotitan']+['Horn']*2+['SpaceManta']*4+['Fauna']*14
+    for fid,family in enumerate(families,0x146):
+        assert names[fid].startswith('Arc_GBFM_BiometalShip_'+family),names[fid]
     print('Verified',len(ships),'presets, 3 render-only grafts, script links and plugin',errors)
 if __name__=='__main__':
     check()

@@ -1,8 +1,13 @@
 #include "SpellCraft.h"
+#include "SpellLimits.h"
 #include "TelekinesisDelivery.h"
 #include "HorrorDelivery.h"
 #include "WaveDelivery.h"
 #include "DeviceDelivery.h"
+#include "SwayDelivery.h"
+#include "FieldDelivery.h"
+#include "AngelDelivery.h"
+#include "KineticDelivery.h"
 #include "ImpactUnits.h"
 #include "Disaster.h"
 #include "SummonActors.h"
@@ -150,6 +155,10 @@ namespace ARC::SpellCraft
         char tuning;
         const char* keyword;
         bool SupportsImpact(std::string_view key) const {
+            if (KineticDelivery::Mode(key)) return true;
+            if (Angel::Delivery::Resolve(key) != Angel::Delivery::Kind::kNone) return true;
+            if (FieldDelivery::Resolve(key) != FieldDelivery::Kind::None) return true;
+            if (Sway::Delivery::Resolve(key) != Sway::Delivery::Kind::None) return true;
             if (ImpactUnits::Find(key)) return true;
             if (Device::Delivery::Resolve(key) != Device::Delivery::Kind::None) return true;
             if (Wave::Delivery::Resolve(key) != Wave::Delivery::Kind::None) return true;
@@ -358,7 +367,7 @@ namespace ARC::SpellCraft
             // Duration-only presets are valid only where the loaded archetype uses them.
             const double value = row[1].get<double>();
             const int duration = row[2].get<int>();
-            if (!std::isfinite(value) || value < 0 || value > 200 ||
+            if (!std::isfinite(value) || value < 0 || value > SpellLimits::magnitude ||
                 (value < 0.01 && (value != 0 || duration == 0))) return {};
             const auto known = std::ranges::any_of(forms, [&](const FormDef& form) {
                 const auto* spec = Lookup(form);
@@ -408,14 +417,6 @@ namespace ARC::SpellCraft
                 motion = {m[0].get<int>(),m[1].get<int>(),m[2].get<int>(),m[3].get<int>()};
                 result.cost += motion.Cost(result.cost);
                 if (motion.orbit) projectile["orbit"] = motion.orbit;
-                if (motion.pierces) {
-                    // Intermediate victims receive only the direct effects. No second
-                    // projectile, explosion, summon, trigger or cell modification.
-                    json hit{{"school",result.school},{"material",result.material},{"delivery","actor"},
-                        {"effects",effects},{"mod",{1,0,0,100,100}},{"when",nullptr}};
-                    result.traits.piercePayload = json::array({"Pierce",json::array(),hit}).dump();
-                    if (result.traits.piercePayload.size()>768) return {};
-                }
             }
             if (options.contains("summon")) {
                 const auto rune = options.at("summon").get<std::string>();
@@ -441,7 +442,15 @@ namespace ARC::SpellCraft
                 const float extent = std::max(1.f,t.extent);
                 result.traits.impactCost = it->second.cost * extent * extent * std::max(1.f,t.secondary);
                 result.traits.impactMaterial = result.material;
+                result.traits.impactSchool = result.school;
                 result.cost += result.traits.impactCost;
+            }
+            // A weapon coat, like a piercing hit, only carries direct effects.
+            if (result.traits.motion.pierces || result.traits.tuning.variant=="Imbue") {
+                json hit{{"school",result.school},{"material",result.material},{"delivery","actor"},
+                    {"effects",effects},{"mod",{1,0,0,100,100}},{"when",nullptr}};
+                result.traits.piercePayload = json::array({"Pierce",json::array(),hit}).dump();
+                if (result.traits.piercePayload.size()>768) return {};
             }
             result.spec.projectile = projectile.dump();
             result.spec.range = r[2].get<float>() * 70.0f;
@@ -810,7 +819,7 @@ namespace ARC::SpellCraft
                 donor = &*match;
             }
             for (int i : {1, 2}) {
-                if (!layer[i].is_number_integer() || layer[i] < 25 || layer[i] > 200) return {};
+                if (!layer[i].is_number_integer() || layer[i] < 25 || layer[i] > (i == 1 ? SpellLimits::powerPercent : 200)) return {};
             }
             const float potency = layer[1].get<int>() / 100.0f;
             const float time = layer[2].get<int>() / 100.0f;

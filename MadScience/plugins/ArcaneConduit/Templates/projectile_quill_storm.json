@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_quill_storm",
+  "name": "Quill Storm (Projectile)",
+  "description": "Fire an aimed projectile carrying EM. On impact, release Thorn Quill Storm.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "QuillRatDruid",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Quill Storm (Projectile)",
+            [],
+            {
+              "school": "Vitalics",
+              "material": "gel",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_EM",
+                  6,
+                  1
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_EM",
+                  6,
+                  1
+                ],
+                [
+                  "Arc_MGEF_Decay",
+                  4,
+                  4
+                ]
+              ],
+              "target": "ThornQuillStorm",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_qr_spikecoat_dart",
+                65,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

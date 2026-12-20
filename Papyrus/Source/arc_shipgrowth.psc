@@ -3,6 +3,52 @@ string ShellPlugin = "ArcaneConduit_LivingShips.esm" Const
 SpaceshipReference Vessel
 Actor Body
 bool Retired = false
+int Lineage = -1
+float SignatureReady = 0.0
+
+; Cache a positive match on the vessel so a shipyard rebuild keeps its lineage.
+int Function SignatureIndex()
+    If Lineage >= 0 || !Vessel || !Game.IsPluginInstalled("MadScience_Biometal.esm")
+        Return Lineage
+    EndIf
+    Form base = Vessel.GetBaseObject()
+    Form original = Vessel.GetLeveledSpaceshipBase()
+    int id = 0x146
+    While id <= 0x15D
+        Form templateShip = Game.GetFormFromFile(id, "MadScience_Biometal.esm")
+        If templateShip && (templateShip == original || templateShip == base)
+            If id <= 0x149
+                Lineage = id - 0x146
+            ElseIf id <= 0x14B
+                Lineage = 4
+            ElseIf id <= 0x14F
+                Lineage = 5
+            ElseIf id == 0x150 || id == 0x152 || id == 0x153 || id == 0x156 || id == 0x15A
+                Lineage = 6
+            ElseIf id == 0x151 || id == 0x159 || id == 0x15B || id == 0x15D
+                Lineage = 7
+            Else
+                Lineage = 8
+            EndIf
+            Return Lineage
+        EndIf
+        id += 1
+    EndWhile
+    Return -1
+EndFunction
+
+float Function SignatureScale(int family)
+    If family == 0 || family == 8
+        Return 0.17
+    ElseIf family == 1 || family == 7
+        Return 0.20
+    ElseIf family == 2
+        Return 0.24
+    ElseIf family == 5
+        Return 0.36
+    EndIf
+    Return 0.28
+EndFunction
 
 Keyword Function OwnerKey() Global
     Return Game.GetFormFromFile(0x80C, "ArcaneConduit_LivingShips.esm") as Keyword
@@ -86,6 +132,7 @@ ObjectReference[] Exceptions
 int[] RoomModes
 int KnownSections = 0
 float GrowthConfirm = 0.0
+bool ChoosingGrowth = false
 int PendingScope = 0
 ObjectReference PendingRoom
 Form ExtraRoomMarker
@@ -188,7 +235,7 @@ int Function Style(ObjectReference room)
 EndFunction
 
 Function SelectGrowth(Actor player)
-    If !Vessel || player.GetCurrentShipRef() != Vessel || player.IsInCombat() || player.GetFurnitureUsing()
+    If ChoosingGrowth || !Vessel || player.GetCurrentShipRef() != Vessel || player.IsInCombat() || player.GetFurnitureUsing()
         Return
     EndIf
     float pitch = player.GetAngleX()
@@ -221,32 +268,76 @@ Function SelectGrowth(Actor player)
         PendingRoom = target
         GrowthConfirm = now + 3.0
         If target
-            Debug.Notification("Crouch again to change this room's tissue or organ.")
+            Debug.Notification("Crouch again to open the room menu.")
         Else
-            Debug.Notification("Crouch again to remove room organs and cycle ship tissue.")
+            Debug.Notification("Crouch again to open ship defaults.")
         EndIf
         Return
     EndIf
     GrowthConfirm = 0.0
     PendingRoom = None
-    int mode = (GrowthMode + 1) % 3
+    Message picker = Game.GetFormFromFile(0x812, ShellPlugin) as Message
     If target
-        mode = (Style(target) + 1) % 6
+        picker = Game.GetFormFromFile(0x811, ShellPlugin) as Message
+        If SignatureIndex() >= 0
+            Message special = Game.GetFormFromFile(0x81C + Lineage, ShellPlugin) as Message
+            If special
+                picker = special
+            EndIf
+        EndIf
+    EndIf
+    If !picker
+        Debug.Notification("Living ship menu missing. Check the LivingShips plugin version.")
+        Return
+    EndIf
+    int revision = GrowthEpoch
+    ChoosingGrowth = true
+    int choice = picker.Show()
+    ChoosingGrowth = false
+    ; Show is latent. Do not apply a selection to a different room or rebuilt ship.
+    If choice <= 0 || Retired || revision != GrowthEpoch || !Vessel || player.GetCurrentShipRef() != Vessel || player.IsInCombat()
+        Return
+    EndIf
+    int mode = choice - 1
+    If scope == 2
+        If choice > 8 || !ValidRoom(target) || !target.IsInTrigger(player)
+            Return
+        EndIf
+        If choice == 8
+            If Lineage < 0
+                Return
+            EndIf
+            mode = 6
+        EndIf
         If !Exceptions
             Exceptions = new ObjectReference[0]
             RoomModes = new int[0]
         EndIf
         int slot = Exceptions.Find(target)
-        If slot < 0
+        If choice == 7
+            If slot >= 0
+                Exceptions.Remove(slot)
+                RoomModes.Remove(slot)
+                RefreshGrowth()
+            EndIf
+            Debug.Notification("This room now follows the ship default.")
+            Return
+        ElseIf slot < 0
             Exceptions.Add(target)
             RoomModes.Add(mode)
         Else
             RoomModes[slot] = mode
         EndIf
     Else
+        If choice > 6
+            Return
+        EndIf
+        If choice >= 4
+            mode -= 3
+            Exceptions = None
+            RoomModes = None
+        EndIf
         GrowthMode = mode
-        Exceptions = None
-        RoomModes = None
     EndIf
     If mode == 0
         Debug.Notification("Original ship fittings.")
@@ -258,6 +349,8 @@ Function SelectGrowth(Actor player)
         Debug.Notification("Recovery chamber. Activate the heart on the ceiling vein.")
     ElseIf mode == 4
         Debug.Notification("Respiration chamber. Activate the flux lung overhead.")
+    ElseIf mode == 6
+        Debug.Notification("Signature chamber grown. Activate the organ on the ceiling vein.")
     Else
         Debug.Notification("Brood chamber. Harvest membrane from the overhead nest.")
     EndIf
@@ -288,6 +381,90 @@ Function ReportRegrowth(float days)
     Debug.Notification("Regrowing. " + minutes + " game minutes remaining.")
 EndFunction
 
+bool Function Resonance(Actor recipient, ActorValue pool, float fraction)
+    If !recipient || recipient.IsDead() || recipient.IsDisabled() || recipient.IsInCombat() || recipient.GetCurrentShipRef() != Vessel
+        Return false
+    EndIf
+    If recipient.GetValuePercentage(pool) >= 1.0
+        Return false
+    EndIf
+    float previous = recipient.GetValue(pool)
+    recipient.RestoreValue(pool, recipient.GetBaseValue(pool) * fraction)
+    Return recipient.GetValue(pool) > previous
+EndFunction
+
+Function UseSignature(Actor player, float now)
+    If now < SignatureReady
+        ReportRegrowth(SignatureReady - now)
+        Return
+    EndIf
+    If Lineage == 1 || Lineage == 5
+        ActorValue pool = Game.GetFormFromFile(0x2D4, "Starfield.esm") as ActorValue
+        float fraction = 0.20
+        float hours = 6.0
+        If Lineage == 5
+            pool = Game.GetFormFromFile(0x2D5, "Starfield.esm") as ActorValue
+            fraction = 1.0
+            hours = 0.5
+        EndIf
+        If !pool
+            Return
+        EndIf
+        int helped = 0
+        If Resonance(player, pool, fraction)
+            helped += 1
+        EndIf
+        Actor[] party = Game.GetPlayerFollowers()
+        int i = 0
+        While party && i < party.Length
+            Actor ally = party[i]
+            If ally && ally != player && ally.IsPlayerTeammate() && party.Find(ally) == i && Resonance(ally, pool, fraction)
+                helped += 1
+            EndIf
+            i += 1
+        EndWhile
+        If helped > 0
+            SignatureReady = now + hours / 24.0
+            Debug.Notification("Resonance reached " + helped + " aboard.")
+        Else
+            Debug.Notification("No recovery needed. The chamber remains ready.")
+        EndIf
+        Return
+    EndIf
+    int product = 0
+    int amount = 1
+    float delay = 1.0
+    If Lineage == 0
+        product = 0x55A6
+    ElseIf Lineage == 2
+        product = 0x55AB
+        delay = 0.5
+    ElseIf Lineage == 3
+        product = 0x55B1
+        delay = 0.75
+    ElseIf Lineage == 4
+        product = 0x55CC
+        amount = 2
+        delay = 0.5
+    ElseIf Lineage == 6
+        product = 0x55B2
+    ElseIf Lineage == 7
+        product = 0x55B0
+        amount = 2
+    ElseIf Lineage == 8
+        product = 0x777FD
+        amount = 3
+        delay = 0.5
+    EndIf
+    If product
+        Form harvest = Game.GetFormFromFile(product, "Starfield.esm")
+        If harvest
+            SignatureReady = now + delay
+            player.AddItem(harvest, amount)
+        EndIf
+    EndIf
+EndFunction
+
 Function UseOrgan(ObjectReference piece, Actor player)
     If !Vessel || Retired || Growing || !Tissue || Tissue.Find(piece) < 0 || !ValidRoom(piece)
         Return
@@ -301,6 +478,10 @@ Function UseOrgan(ObjectReference piece, Actor player)
     EndIf
     float now = Utility.GetCurrentGameTime()
     Form base = piece.GetBaseObject()
+    If Lineage >= 0 && base == Game.GetFormFromFile(0x813 + Lineage, ShellPlugin)
+        UseSignature(player, now)
+        Return
+    EndIf
     If base == Game.GetFormFromFile(0x810, ShellPlugin)
         If now < NestReady
             ReportRegrowth(NestReady - now)
@@ -578,7 +759,10 @@ Function RenderLayout(HabTile[] tiles, Form vein, Form rib, int epoch)
     int i = 0
     While i < tiles.Length && epoch == GrowthEpoch
         HabTile hostBay = tiles[i]
-        If hostBay.organ >= 3 && hostBay.organ <= 5
+        If hostBay.organ == 6 && SignatureIndex() >= 0
+            Form specialty = Game.GetFormFromFile(0x813 + Lineage, ShellPlugin)
+            Graft(hostBay.room, specialty, hostBay.across - RailOffset, hostBay.along, OrganMount, 0.0, SignatureScale(Lineage), 180.0)
+        ElseIf hostBay.organ >= 3 && hostBay.organ <= 5
             float scaleFactor = HeartScale
             If hostBay.organ == 4
                 scaleFactor = LungScale
@@ -794,6 +978,7 @@ Event Actor.OnEnterSneaking(Actor akSender)
 EndEvent
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
+    ChoosingGrowth = false
     GrowthConfirm = 0.0
     RefreshGrowth()
 EndEvent

@@ -34,6 +34,8 @@ namespace ARC::Imbue
 	{
 		struct Coat
 		{
+			std::string recipe;
+			bool arming{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -172,6 +174,14 @@ namespace ARC::Imbue
 				return;
 			}
 
+			if (!g_coat.recipe.empty()) {
+				// Spend before casting so synchronous hit callbacks cannot reapply it.
+				g_coat.hitsLeft = 0;
+				g_coat.charge.arcane = 0.f;
+				if (auto* effect = SpellForms::Craft(g_coat.recipe, 0, a_caster, g_coat.hitRate))
+					(void)VmBridge::CastSpell(a_caster, effect, a_target);
+				return;
+			}
 			if (auto* brand = RE::TESForm::LookupByID<RE::SpellItem>(g_coat.spell)) {
 				(void)VmBridge::CastSpell(a_caster, brand, a_target);
 			}
@@ -205,7 +215,7 @@ namespace ARC::Imbue
 			}
 			auto* caster = g_coat.caster ? RE::TESForm::LookupByID<RE::Actor>(g_coat.caster) : nullptr;
 			const float leftover = g_coat.charge.arcane;
-			if (leftover > 0.0f) {
+			if (g_coat.recipe.empty() && leftover > 0.0f) {
 				const auto pos = caster ? caster->GetPosition() : RE::NiPoint3{};
 				Construct::Dump(caster, pos, leftover, 0.0f);
 			}
@@ -231,7 +241,7 @@ namespace ARC::Imbue
 				const RE::TESHitEvent& a_event,
 				RE::BSTEventSource<RE::TESHitEvent>* /*a_source*/) override
 			{
-				if (!g_live || g_coat.hitsLeft == 0) {
+				if (!g_live || g_coat.arming || g_coat.hitsLeft == 0) {
 					return RE::BSEventNotifyControl::kContinue;
 				}
 
@@ -253,7 +263,7 @@ namespace ARC::Imbue
 
 				const auto& cfg = Config::Get();
 				if (kind == CoatHit::Melee) {
-					const float range = cfg.ImbueMeleeRange();
+					const float range = g_coat.recipe.empty() ? cfg.ImbueMeleeRange() : FromLegacyUnits(cfg.ImbueMeleeRange());
 					if (range > 0.0f) {
 						const float distSq = caster->GetPosition().GetSquaredDistance(victim->GetPosition());
 						if (distSq > range * range) {
@@ -295,7 +305,10 @@ namespace ARC::Imbue
 		}
 
 		const std::uint32_t hits = std::max<std::uint32_t>(1, a_projectiles);
-		float window = SpellDuration(a_spell);
+		const auto traits = SpellForms::TraitsFor(a_spell);
+		const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Imbue";
+		if (impact && traits.piercePayload.empty()) return false;
+		float window = impact ? cfg.ImbueDuration() : SpellDuration(a_spell);
 		if (window <= 0.0f) {
 			window = cfg.ImbueDuration();
 		}
@@ -304,12 +317,14 @@ namespace ARC::Imbue
 
 		g_coat = {};
 		g_coat.caster = a_caster->GetFormID();
-		g_coat.spell = a_spell->GetFormID();
+		if (impact) g_coat.recipe = traits.piercePayload;
+		g_coat.arming = impact;
+		g_coat.spell = impact ? 0u : a_spell->GetFormID();
 		g_coat.hitRate = tuning.extent;
 		g_coat.hitsMax = hits;
 		g_coat.hitsLeft = hits;
 		g_coat.remaining = window;
-		g_coat.charge.arcane = Construct::LastCost();
+		g_coat.charge.arcane = impact ? traits.impactCost : Construct::LastCost();
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
 				if (payload && payload != a_spell) {
@@ -361,6 +376,7 @@ namespace ARC::Imbue
 			return;
 		}
 
+		g_coat.arming = false;
 		g_coat.remaining -= a_seconds;
 		Construct::TickLife(g_coat.charge, a_seconds, std::max(g_coat.remaining, 0.0f));
 		if (g_coat.remaining <= 0.0f || g_coat.hitsLeft == 0) {

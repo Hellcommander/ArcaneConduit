@@ -28,7 +28,8 @@ namespace ARC::Audio
 	void Shutdown();
 	void Update();
 
-	// Returns a playing-id (0 if the event is missing or audio is off).
+	// Returns a playing-id (0 on invalid input, disabled audio or playback failure).
+	// Missing clips use an alternate mix, a field sound or a generated cue.
 	// Looping voices stay alive until Stop/Release/StopAll.
 	std::uint32_t Play(const char* a_event, const RE::NiPoint3& a_pos, bool a_loop = false);
 

@@ -1,4 +1,5 @@
 #include "Host.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -42,6 +43,9 @@ namespace ARC::Host
 	{
 		struct Node
 		{
+			bool impact{};
+			RE::NiPoint3 anchor{};
+			float Distance(float value) const { return impact ? FromLegacyUnits(value) : value; }
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -74,7 +78,7 @@ namespace ARC::Host
 
 		[[nodiscard]] float RadiusOf(const Node& a_node)
 		{
-			return (48.0f + a_node.mass * 28.0f) * a_node.contactScale;
+			return a_node.Distance(48.0f + a_node.mass * 28.0f) * a_node.contactScale;
 		}
 
 		void ApplyPayloads(RE::Actor* a_caster, const Node& a_node, RE::Actor* a_victim)
@@ -164,7 +168,7 @@ namespace ARC::Host
 				if (node.mass <= 0.0f) {
 					continue;
 				}
-				if (node.pos.GetDistance(a_pos) > node.radius + 50.0f) {
+				if (node.pos.GetDistance(a_pos) > node.radius + node.Distance(50.f)) {
 					continue;
 				}
 				if (node.leader) {
@@ -195,7 +199,9 @@ namespace ARC::Host
 				if (a_event.usesHitData) {
 					damage = std::max(a_event.hitData.healthDamage, a_event.hitData.totalDamage);
 				}
-				TryHit(target->GetPosition(), damage);
+				auto* cause = a_event.cause.get();
+				if (!g_nodes.front().impact || !cause || cause->GetFormID() != g_nodes.front().caster)
+					TryHit(target->GetPosition(), damage);
 				return RE::BSEventNotifyControl::kContinue;
 			}
 		};
@@ -226,7 +232,8 @@ namespace ARC::Host
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell || !g_enabled) {
 			return false;
@@ -234,7 +241,7 @@ namespace ARC::Host
 
 		Collapse();
 
-		const auto mat = Construct::LastMaterial();
+		const auto mat = impact ? impact->material : Construct::LastMaterial();
 		const auto emitters = std::max(1u, a_projectiles);
 		auto       origin = a_caster->GetPosition();
 		origin.z += 40.0f;
@@ -243,6 +250,7 @@ namespace ARC::Host
 			origin.z += 20.0f;
 		}
 
+		if (impact) origin = impact->point;
 		std::vector<RE::TESFormID> payloadIDs;
 		if (a_payloads) {
 			for (auto* p : *a_payloads) {
@@ -256,10 +264,13 @@ namespace ARC::Host
 			static_cast<std::uint32_t>(kMaxNodes), 1u + (emitters > 1 ? emitters - 1 : 0));
 		const float massEach = std::max(0.55f, static_cast<float>(emitters) / static_cast<float>(nStart));
 
+		g_nodes.reserve(kMaxNodes);
 		for (std::uint32_t i = 0; i < nStart; ++i) {
 			Node n;
 			n.caster = a_caster->GetFormID();
-			n.spell = a_spell->GetFormID();
+			n.impact = impact != nullptr;
+			n.anchor = origin;
+			n.spell = impact ? 0u : a_spell->GetFormID();
 			n.contactScale = SpellForms::TuningFor(a_spell, 'N').extent;
 			n.pursuit = SpellForms::TuningFor(a_spell, 'N').secondary;
 			n.payloads = payloadIDs;
@@ -274,7 +285,7 @@ namespace ARC::Host
 				n.pos.y += std::sin(ang) * 48.0f;
 			}
 			n.radius = RadiusOf(n);
-			n.charge = Construct::Forge(16.0f * massEach);
+			n.charge = impact ? FieldDelivery::Charge(impact->traits.impactCost, 16.f * massEach, mat) : Construct::Forge(16.0f * massEach);
 			n.charge.material = mat;
 			g_nodes.push_back(std::move(n));
 		}
@@ -320,11 +331,14 @@ namespace ARC::Host
 			leader = &g_nodes.front();
 		}
 
-		auto* prey = Targeting::CombatTarget(caster);
+		auto* prey = leader->impact ? nullptr : Targeting::CombatTarget(caster);
 		if (!prey) {
-			prey = Targeting::NearestHostile(caster, 1800.0f);
+			if (leader->impact) {
+				const auto targets = Targeting::HostilesNearPoint(caster, leader->pos, FromLegacyUnits(1800.f));
+				if (!targets.empty()) prey = targets.front();
+			} else prey = Targeting::NearestHostile(caster, 1800.0f);
 		}
-		const auto seek = prey ? prey->GetPosition() : (caster->GetPosition() + RE::NiPoint3{ 0.0f, 200.0f, 0.0f });
+		const auto seek = prey ? prey->GetPosition() : leader->impact ? leader->anchor : (caster->GetPosition() + RE::NiPoint3{ 0.0f, 200.0f, 0.0f });
 
 		for (std::size_t i = 0; i < g_nodes.size(); ++i) {
 			if (g_nodes[i].mass <= 0.0f) {
@@ -334,7 +348,7 @@ namespace ARC::Host
 				if (g_nodes[j].mass <= 0.0f || g_nodes[i].material != g_nodes[j].material) {
 					continue;
 				}
-				if (g_nodes[i].pos.GetDistance(g_nodes[j].pos) > 58.0f) {
+				if (g_nodes[i].pos.GetDistance(g_nodes[j].pos) > g_nodes[i].Distance(58.f)) {
 					continue;
 				}
 				const bool keepI = g_nodes[i].leader || (!g_nodes[j].leader && g_nodes[i].mass >= g_nodes[j].mass);
@@ -375,11 +389,11 @@ namespace ARC::Host
 			auto dir = goal - node.pos;
 			dir.z *= 0.35f;
 			if (dir.Unitize() > 0.0f) {
-				node.vel = node.vel + (dir * (SeekSpeed(node.material) * node.pursuit * a_seconds));
+				node.vel = node.vel + (dir * (node.Distance(SeekSpeed(node.material)) * node.pursuit * a_seconds));
 			}
 			const float visc = std::clamp(FLP::Catalog::Viscosity(node.material), 0.05f, 1.0f);
 			node.vel = node.vel * std::exp(-1.6f * visc * a_seconds);
-			node.vel.z -= 40.0f * FLP::Catalog::Density(node.material) * a_seconds;
+			node.vel.z -= node.Distance(40.f) * FLP::Catalog::Density(node.material) * a_seconds;
 			node.pos = node.pos + (node.vel * a_seconds);
 
 			if (node.pulse >= 0.22f) {
@@ -391,7 +405,7 @@ namespace ARC::Host
 
 			const auto caught = Targeting::ActorsNearPoint(caster, node.pos, node.radius, caster);
 			for (auto* victim : caught) {
-				if (victim && !victim->IsDead()) {
+				if (victim && !victim->IsDead() && (!node.impact || victim->IsHostileToActor(caster))) {
 					Strike(node, caster, victim);
 				}
 			}

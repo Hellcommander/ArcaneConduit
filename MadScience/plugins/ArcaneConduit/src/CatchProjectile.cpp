@@ -1,4 +1,5 @@
 #include "CatchProjectile.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -486,7 +487,8 @@ namespace ARC::CatchProjectile
 		std::uint32_t                      a_projectiles,
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
-		const RE::NiPoint3*                a_origin)
+		const RE::NiPoint3*                a_origin,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -494,7 +496,7 @@ namespace ARC::CatchProjectile
 		if (!Enabled()) {
 			return false;
 		}
-		if (!Spells::TriggerBranch()) {
+		if (!impact && !Spells::TriggerBranch()) {
 			REX::WARN(
 				"[CatchProjectile] '{}' is a spell trigger: it only fires from a hanging branch, not a root tap.",
 				a_spell->GetFullName());
@@ -537,7 +539,7 @@ namespace ARC::CatchProjectile
 		field.pos = origin;
 		field.radius = std::clamp(radius, 0.5f, 6.0f);
 		field.holdDur = std::clamp(hold, 0.20f, 5.0f);
-		field.remaining = std::max(field.holdDur, cfg.FormLifeSeconds(a_spell));
+		field.remaining = impact ? field.holdDur + 0.6f : std::max(field.holdDur, cfg.FormLifeSeconds(a_spell));
 		if (field.remaining < 0.25f) {
 			field.remaining = field.holdDur + 0.6f;
 		}
@@ -549,7 +551,8 @@ namespace ARC::CatchProjectile
 			ContainsI(a_hint, "OnOverload") ||
 			ContainsI(cfg.CatchProjectileOverload(), "detonate");
 		field.maxHeld = cfg.CatchProjectileMaxCaught();
-		field.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
+		const float cost = impact ? impact->traits.impactCost : Construct::LastCost();
+		field.charge = impact ? FieldDelivery::Charge(cost, 8.f, impact->material) : Construct::Make(cost, 8.0f * fatten);
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
 				if (payload && payload != a_spell) {
@@ -564,7 +567,7 @@ namespace ARC::CatchProjectile
 			Essence::DrainOxygen(a_caster, o2);
 		}
 		(void)Overheat::Add(
-			std::max(1.0f, Construct::LastCost() * 0.05f),
+			std::max(1.0f, cost * 0.05f),
 			1.0f + cfg.CatchProjectileInstabilityGain(),
 			false);
 

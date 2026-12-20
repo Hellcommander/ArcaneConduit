@@ -1,4 +1,6 @@
 #pragma once
+#include <memory>
+#include "FieldContact.h"
 #include <algorithm>
 #include <cmath>
 #include <nlohmann/json.hpp>
@@ -6,6 +8,8 @@ namespace ARC::Thornblight {
 struct Tuning {
     float speed=1, power=1, size=1, cost=1;
     unsigned extra{};
+    std::shared_ptr<SpellForms::FieldContact> contact;
+    float duration=1, radius=1;
     bool split{},hide{},stampede{},hollow{};
     template<class Branch>
     static Tuning read(const Branch& root,bool bear) {

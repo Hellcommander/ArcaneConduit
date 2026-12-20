@@ -196,8 +196,80 @@ function renderTabs() {
   }
 }
 
+// Slot order in DruidHydromancy/dev/build_icons.py. The original sheet
+// includes a 16 px label above each icon and a 6 px gutter.
+const baroIcons = [
+  "arendeth_air_slice",
+  "arendeth_zephyr_step",
+  "arendeth_gust_push",
+  "arendeth_cyclone_grip",
+  "arendeth_wind_veil",
+  "arendeth_wind_lance",
+  "arendeth_mini_tornado",
+  "arendeth_summon_air_elemental",
+  "arendeth_tempest",
+  "arendeth_calm_cell",
+  "arendeth_sky_collapse",
+  "arendeth_living_gale",
+  "arendeth_summon_storm_elemental",
+  "arendeth_gale_claw",
+  "arendeth_jetstream",
+  "arendeth_inhale",
+  "arendeth_shear_nova",
+  "arendeth_needling_winds",
+  "arendeth_uplift",
+  "arendeth_slipstream",
+  "arendeth_heart_of_the_gale",
+  "arendeth_aerodynamic_flow",
+  "arendeth_gale_instinct",
+  "arendeth_stormborn_reflexes",
+  "arendeth_unleash_momentum",
+  "arendeth_pressure_mastery",
+  "arendeth_shear_barrier",
+  "arendeth_collapse_shear",
+  "arendeth_baromancy_mastery"
+];
+const hydroIcons = [
+  "arendeth_water_splash",
+  "arendeth_water_bolt",
+  "arendeth_geyser_burst",
+  "arendeth_splash_step",
+  "arendeth_water_jet",
+  "arendeth_undertow",
+  "arendeth_brine_skin",
+  "arendeth_whirlpool_blast",
+  "arendeth_summon_water_elemental",
+  "arendeth_waterfall_blast",
+  "arendeth_fog_bank",
+  "arendeth_great_deluge",
+  "arendeth_summon_greater_water_elemental",
+  "arendeth_soaked_ground",
+  "arendeth_hydraulic_pressure",
+  "arendeth_fluid_body",
+  "arendeth_ebb_and_flow",
+  "arendeth_hydromancy_mastery",
+  "arendeth_mistform",
+  "arendeth_deep_saturation",
+  "arendeth_pressurized_core",
+  "arendeth_tide_pact"
+];
 function addTemplateArt(parent, entry, large) {
   if (entry.source !== "mod" || !/^arendeth_[a-z0-9_]+$/.test(entry.id)) return;
+  const wind = baroIcons.indexOf(entry.id);
+  const index = wind >= 0 ? wind : hydroIcons.indexOf(entry.id);
+  const cols = wind >= 0 ? 10 : 11;
+  if (index >= 0) {
+    const icon = document.createElement("span");
+    const size = large ? 66 : 36;
+    const scale = size / 132;
+    icon.style.cssText = "float:left;pointer-events:none;border-radius:5px;margin-right:10px;display:block";
+    icon.style.width = icon.style.height = size + "px";
+    icon.style.backgroundImage = wind >= 0 ? "url(art/baromancy.png)" : "url(art/hydromancy.png)";
+    icon.style.backgroundSize = cols*138*scale+"px "+(wind >= 0 ? 444 : 296)*scale+"px";
+    icon.style.backgroundPosition = -(index%cols)*138*scale+"px "+(-(16+Math.floor(index/cols)*148)*scale)+"px";
+    parent.prepend(icon);
+    return;
+  }
   const img = document.createElement("img");
   img.alt = "";
   img.width = img.height = large ? 66 : 36;

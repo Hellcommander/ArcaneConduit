@@ -38,10 +38,86 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "SteelRain.inl"
 #include "Disaster.inl"
+namespace ARC::Thornblight {
+    using P=RE::NiPoint3;
+    bool Component(RE::Actor*,RE::SpellItem*,int,const P*);
+    using namespace Disaster;
+    static std::unordered_map<std::uint64_t,unsigned> props;
+    // Papyrus can report a destruction off the simulation thread.
+    static std::mutex breakLock;
+    static std::unordered_set<unsigned> broken;
+    void NotifyBreak(unsigned ref) {
+        std::scoped_lock lock(breakLock);
+        if(broken.size()<128)broken.insert(ref);
+    }
+    int WallState(std::uint64_t id) {
+        auto it=props.find(id);
+        if(it==props.end())return -1;
+        if(!it->second)return 0;
+        std::scoped_lock lock(breakLock);
+        return broken.erase(it->second)?2:1;
+    }
+    void StressWall(std::uint64_t id,float damage) {
+        auto it=props.find(id);
+        if(it==props.end()||!it->second)return;
+        auto* r=RE::TESForm::LookupByID<RE::TESObjectREFR>(it->second);
+        if(r && Refs::Data(r)==id)(void)VmBridge::DamageConstruct(r,damage);
+    }
+    void RemoveProp(std::uint64_t id) {
+        auto it=props.find(id);
+        if(it==props.end())return;
+        if(auto* r=RE::TESForm::LookupByID<RE::TESObjectREFR>(it->second); r && Refs::Data(r)==id)
+            (void)Refs::Remove(r,r->GetBaseObject().get()==SFCF::Forms::ByEditorID("Arc_ACTI_DrivingSpine"));
+        {std::scoped_lock lock(breakLock);broken.erase(it->second);}
+        props.erase(it);
+    }
+    std::uint64_t Prop(RE::Actor* actor,int skill,P pos) {
+        if(!Forms::Available())return 0;
+        const bool wall=skill==4;
+        const char* mesh=skill==8?"d2_fx_qr_bramble":Find("ThornQuillPack")->mesh;
+        auto* base=wall?SFCF::Forms::ByEditorID("Arc_ACTI_DrivingSpine"):Forms::Find(owner,mesh);
+        if(wall){
+            if(!base || base->GetFormType()!=RE::FormType::kACTI)return 0;
+        }else{
+            if(!base){
+                base=Forms::CreateNew(owner,RE::FormType::kSTAT,mesh,mesh);
+                if(!Model(base,mesh))return 0;
+            }
+            if(base->GetFormType()!=RE::FormType::kSTAT)return 0;
+            Forms::Touch(base);
+        }
+        Refs::Spot s;
+        s.at=actor;s.usePosition=s.persistent=true;
+        s.x=pos.x;s.y=pos.y;s.z=pos.z;s.rz=actor->GetAngleZ()*360.f/tau;s.scale=1.f;
+        const auto id=++serial;
+        props.emplace(id,0);
+        if(!Refs::Place(owner,base,s,id,[id,wall](RE::TESObjectREFR* r){
+            if(!r || Refs::Data(r)!=id){props.erase(id);return;}
+            if(auto it=props.find(id);it!=props.end())it->second=r->GetFormID();
+            else (void)Refs::Remove(r,wall);
+        })){props.erase(id);return 0;}
+        return id;
+    }
+    bool Ground(RE::Actor* actor,P& pos){return WorldRay::Ready() && Floor(actor,pos);}
+    bool ClearShot(RE::Actor* actor,P from,P to){return Open(actor,from,to,.6f);}
+    void Thorns(P at,int count,bool spores){
+        for(int i=0;i<count;i++){
+            auto dir=Bearing(tau*i/count);dir.z=.28f;
+            Spray(at+dir*.35f,dir,spores?Mat::Mist:Mat::Gel,spores?2.f:7.f,3);
+        }
+    }
+    void Dart(P from,P to){
+        P dir=to-from;
+        int steps=std::clamp(int(dir.Unitize()*1.5f),2,16);
+        for(int i=0;i<steps;i++)Spray(from+(to-from)*(float(i)/steps),dir,Mat::Gel,7.f,1);
+    }
+}
+
 
 namespace ARC::Storm
 {
@@ -558,9 +634,13 @@ namespace ARC::Storm
 		return g_fields.size() + SteelRain::active.size();
 	}
 
-	static bool AtCapacity()
+	static bool AtCapacity(bool incomingWeather=false)
 	{
-		return Count() + Disaster::active.size() >= MaxLive();
+		// Count() includes Hailstorm, Steel Rain and ordinary storms.
+		Disaster::FieldSlots slots{Count(),incomingWeather};
+		for (const auto& cast:Disaster::active) slots.Include(*cast.plan.pattern);
+		for (const auto& rain:SteelRain::active) slots.weather |= rain.hail;
+		return slots.Full(MaxLive());
 	}
 
 	bool Encloses(const RE::NiPoint3& a_pos)
@@ -683,7 +763,9 @@ namespace ARC::Storm
 		}
 		const auto variant = SpellForms::TuningFor(a_spell, 'v').variant;
 		if (const auto* pattern = Disaster::Find(variant)) {
-			if (AtCapacity()) return false;
+			if (pattern->Thorn()) return Thornblight::Component(a_caster,a_spell,
+                int(pattern->kind)-int(Disaster::Kind::Q0),Spells::TriggerBranch()?a_origin:nullptr);
+            if (!pattern->Aura() && AtCapacity(true)) return false;
 			auto point = a_caster->GetPosition();
 			if (Spells::TriggerBranch() && a_origin) point = *a_origin;
 			else if (pattern->Aimed() && !WorldRay::AimPoint(a_caster,45.f,point)) return false;
@@ -692,7 +774,7 @@ namespace ARC::Storm
 		// A placed field must use this cast's aim, never an earlier projectile hit.
 		if (variant == "Hailstorm" && !Spells::TriggerBranch()) {
 			RE::NiPoint3 point;
-			if (AtCapacity() || !WorldRay::AimPoint(a_caster, 45.f, point)) return false;
+			if (AtCapacity(true) || !WorldRay::AimPoint(a_caster, 45.f, point)) return false;
 			return SteelRain::Start(a_caster, a_spell, point, Construct::LastMaterial(), true);
 		}
 		if (!Spells::TriggerBranch()) {
@@ -704,7 +786,7 @@ namespace ARC::Storm
 
 		if (variant == "SteelRain" || variant == "Hailstorm") {
 			RE::NiPoint3 hit;
-			if (AtCapacity() || (!a_origin && !Triggers::LastHit(hit))) return false;
+			if (AtCapacity(variant == "Hailstorm") || (!a_origin && !Triggers::LastHit(hit))) return false;
 			return SteelRain::Start(a_caster, a_spell, a_origin ? *a_origin : hit, Construct::LastMaterial(), variant == "Hailstorm");
 		}
 		auto origin = a_caster->GetPosition();

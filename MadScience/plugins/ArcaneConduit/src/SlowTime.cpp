@@ -1,4 +1,5 @@
 #include "SlowTime.h"
+#include "FieldImpact.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 
@@ -30,6 +31,8 @@ namespace ARC::SlowTime
 	{
 		struct Bubble
 		{
+			bool anchored{};
+			RE::NiPoint3 center{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -71,7 +74,7 @@ namespace ARC::SlowTime
 			}
 			const auto leftover = Leftover();
 			const auto pos = a_caster ? a_caster->GetPosition() : RE::NiPoint3{};
-			Construct::Dump(a_caster, pos, 0.0f, leftover);
+			if (!g_bubble.anchored) Construct::Dump(a_caster, pos, 0.0f, leftover);
 			g_live = false;
 			g_bubble = {};
 			g_last.clear();
@@ -84,7 +87,9 @@ namespace ARC::SlowTime
 		void DilateWalk(RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			const auto  hostiles = Targeting::HostilesInRange(a_caster, g_bubble.radius);
+			const auto  hostiles = g_bubble.anchored ?
+				Targeting::HostilesNearPoint(a_caster, g_bubble.center, g_bubble.radius) :
+				Targeting::HostilesInRange(a_caster, g_bubble.radius);
 			std::unordered_set<RE::TESFormID> seen;
 			seen.reserve(hostiles.size());
 
@@ -112,7 +117,7 @@ namespace ARC::SlowTime
 					it->second = now;
 					continue;
 				}
-				if (moved < 0.5f) {
+				if (moved < (g_bubble.anchored ? FromLegacyUnits(.5f) : .5f)) {
 					it->second = now;
 					continue;
 				}
@@ -133,7 +138,9 @@ namespace ARC::SlowTime
 
 		void TickPayloads(RE::Actor* a_caster)
 		{
-			const auto hostiles = Targeting::HostilesInRange(a_caster, g_bubble.radius);
+			const auto hostiles = g_bubble.anchored ?
+				Targeting::HostilesNearPoint(a_caster, g_bubble.center, g_bubble.radius) :
+				Targeting::HostilesInRange(a_caster, g_bubble.radius);
 			if (hostiles.empty()) {
 				return;
 			}
@@ -164,7 +171,8 @@ namespace ARC::SlowTime
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -185,10 +193,12 @@ namespace ARC::SlowTime
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 		const float widen = std::sqrt(emitters);
 		g_bubble.caster = a_caster->GetFormID();
-		g_bubble.spell = a_spell->GetFormID();
+		g_bubble.anchored = impact != nullptr;
+		if (impact) g_bubble.center = impact->point;
+		g_bubble.spell = impact ? 0u : a_spell->GetFormID();
 		g_bubble.stack = std::max<std::uint32_t>(1, a_projectiles);
 		const auto tuning = SpellForms::TuningFor(a_spell, 'T');
-		g_bubble.radius = cfg.SlowTimeRadius() * widen * tuning.extent;
+		g_bubble.radius = (impact ? FromLegacyUnits(cfg.SlowTimeRadius()) : cfg.SlowTimeRadius()) * widen * tuning.extent;
 		g_bubble.scale = std::max(
 			cfg.SlowTimeMinScale(),
 			std::pow(cfg.SlowTimeScale(), widen));
@@ -208,7 +218,7 @@ namespace ARC::SlowTime
 		g_last.clear();
 
 		TickPayloads(a_caster);
-		Construct::Spawn(a_caster, g_bubble.life0);
+		if (!impact) Construct::Spawn(a_caster, g_bubble.life0);
 
 		if (cfg.Verbose()) {
 			REX::DEBUG(
@@ -232,7 +242,7 @@ namespace ARC::SlowTime
 		if (!caster) {
 			return 1.0f;
 		}
-		if (a_pos.GetDistance(caster->GetPosition()) > g_bubble.radius) {
+		if (a_pos.GetDistance(g_bubble.anchored ? g_bubble.center : caster->GetPosition()) > g_bubble.radius) {
 			return 1.0f;
 		}
 		return g_bubble.scale;
@@ -260,14 +270,14 @@ namespace ARC::SlowTime
 			if (cfg.Verbose()) {
 				REX::DEBUG("[SlowTime] starved; collapsing.");
 			}
-			Construct::Wound(cfg.ConstructTriggerStress());
+			if (!g_bubble.anchored) Construct::Wound(cfg.ConstructTriggerStress());
 			g_live = false;
 			g_bubble = {};
 			g_last.clear();
 			return;
 		}
 
-		const bool holding = cfg.SlowTimeHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
+		const bool holding = !g_bubble.anchored && cfg.SlowTimeHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
 		if (holding) {
 			const float holdTax = cfg.SlowTimeHoldEssencePerSecond() * a_seconds;
 			if (holdTax > 0.0f && !Essence::Spend(caster, holdTax)) {

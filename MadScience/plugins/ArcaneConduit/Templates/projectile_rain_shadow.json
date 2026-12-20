@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_rain_shadow",
+  "name": "Rain Shadow (Projectile)",
+  "description": "Fire an aimed projectile carrying Slow. On impact, release Rain Shadow.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Rain Shadow (Projectile)",
+            [],
+            {
+              "school": "Hydromancy",
+              "material": "water",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  12.5,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Slow",
+                12.5,
+                2
+              ],
+              "target": "RainShadow",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_hyd_drop_a",
+                36,
+                40,
+                12,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

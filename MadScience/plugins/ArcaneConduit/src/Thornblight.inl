@@ -1,12 +1,16 @@
 // Player-only temporary form. Never replaces the player's base record or inventory.
 #include "Audio.h"
+#include "RE/N/NiNode.h"
+#include <array>
 #include "SpellGrid.h"
 #include "WeaponRunes.h"
 #include "ThornTuning.h"
+#include "GaleForm.h"
 #include "Config.h"
 #include "Essence.h"
 #include "Mount.h"
-#include "RatSwarm.h"
+#include "SummonActors.h"
+#include "Motion.h"
 #include "SpellForms.h"
 #include "Targeting.h"
 #include "VmBridge.h"
@@ -35,7 +39,7 @@ struct Binding {
     unsigned serial{};
     bool repeating{};
 };
-struct Trap { Skill id; P pos; float life,wait; Tuning tuning; };
+struct Trap { Skill id; P pos; float life,wait; Tuning tuning; std::vector<std::uint64_t> props; bool burst{}; float bindLeft{3.f}; };
 struct Run {
     Skill id{Shift};
     P last{},end{};
@@ -49,9 +53,185 @@ static float duration{},left{},boost{},pulse{},guard{},lastHP{};
 static std::vector<Trap> traps;
 static Run run;
 static RE::TESObjectCELL* cell{};
-static RE::NiPointer<RE::NiAVObject> body;
-static float rest{};
 static unsigned shader{};
+using Contact=std::shared_ptr<SpellForms::FieldContact>;
+std::uint64_t Prop(RE::Actor*,int,P);
+void RemoveProp(std::uint64_t);
+int WallState(std::uint64_t);
+void StressWall(std::uint64_t,float);
+bool Ground(RE::Actor*,P&);
+bool ClearShot(RE::Actor*,P,P);
+void Thorns(P,int,bool);
+void Dart(P,P);
+// Both imported rigs use unit-scale leaf bones. Resolve on the current model
+// each time so a reload or race swap never leaves us with stale node pointers.
+struct QuillGrowth {
+    std::array<float,24> remaining{};
+    unsigned cursor{};
+    bool active{};
+    void Fire(unsigned n,unsigned count,float interval){
+        for(unsigned i=0;i<n;i++){
+            remaining[cursor]=interval+.09f+i*.035f;
+            cursor=(cursor+7)%count;
+        }
+        active=true;
+    }
+    void Tick(RE::Actor* actor,float dt,unsigned count,bool restore=false){
+        if(!active||!actor)return;
+        RE::NiPointer<RE::NiAVObject> root;
+        {const auto lock=actor->loadedData.LockRead();if(auto* data=*lock)root=data->data3D;}
+        if(!root)return;
+        static const auto boneNames=[](){
+            std::array<RE::BSFixedString,24> names{};
+            for(int i=0;i<24;i++){
+                char key[]="qr_quill_00";key[9]=char('0'+i/10);key[10]=char('0'+i%10);
+                names[i]=RE::BSFixedString{key};
+            }
+            return names;
+        }();
+        bool changed=false;
+        active=false;
+        for(unsigned i=0;i<count;i++){
+            auto& seconds=remaining[i];
+            if(seconds<=0)continue;
+            seconds=restore?0.f:std::max(0.f,seconds-dt);
+            active|=seconds>0;
+            auto* node=root->GetObjectByName(boneNames[i]);
+            if(!node)continue;
+            float x=1.f-std::min(1.f,seconds/.48f);
+            float scale=.045f+.955f*x*x*(3.f-2.f*x);
+            node->local.scale=scale;
+            node->world.scale=scale*(node->parent?node->parent->world.scale:1.f);
+            changed=true;
+        }
+        if(changed)actor->Set3DUpdateFlag(1u);
+    }
+};
+static QuillGrowth bearGrowth;
+struct Member { int ticket; float life,shot,bind; Tuning tuning; QuillGrowth growth; };
+static std::vector<Member> pack;
+enum Extra { Hide=Total,Tactics,Alpha,Wait,Flank,Hold,Split,Stampede,End };
+struct Buff {float life{};Contact contact;};
+static Buff buffs[End];
+static int order{};
+static P rally{};
+static float decision{},regrow{};
+static int quills=24;
+static std::unordered_map<unsigned,float> infected;
+static void Apply(const Contact& fx,RE::Actor* p,RE::Actor* t){
+    if(fx && t && !t->IsDead()){fx->Rearm(t->GetFormID());fx->Apply(p,t);}
+}
+static void Forget(Trap& trap){
+    for(auto prop:trap.props)RemoveProp(prop);
+    trap.props.clear();
+}
+static void ResetPack(){
+    for(auto& m:pack)SummonActors::live.Close(m.ticket);
+    pack.clear();order=0;decision=0;
+    for(auto& b:buffs)b={};
+    infected.clear();
+}
+static bool SpawnPack(RE::Actor* p,const Trap& trap){
+    auto* base=SFCF::Forms::ByEditorID("Arc_NPC_ACSpikecoat");
+    if(!base)return false;
+    const size_t limit=buffs[Alpha].life>0?10:6;
+    bool spawned=false;
+    for(int i=0;i<3;i++){
+        float a=i*2.0943951f;
+        auto pos=trap.pos+P{std::sin(a),std::cos(a),0}*1.1f;
+        if(!Ground(p,pos)||!ClearShot(p,trap.pos+P{0,0,.4f},pos+P{0,0,.4f}))pos=trap.pos;
+        pos.z+=.12f;
+        auto token=SummonActors::live.Open();
+        if(!token)break;
+        const float life=45.f*trap.tuning.duration;
+        if(!VmBridge::SpawnSummon(p,base->GetFormID(),token,pos,1.f,life)){
+            SummonActors::live.Close(token);continue;
+        }
+        while(pack.size()>=limit){
+            SummonActors::live.Close(pack.front().ticket);pack.erase(pack.begin());
+        }
+        pack.push_back({token,life,.18f*i,3.f,trap.tuning});
+        spawned=true;
+    }
+    return spawned;
+}
+static void Animate(RE::Actor* actor,const char* name){
+    (void)actor->NotifyAnimationGraphImpl(RE::BSFixedString{name});
+}
+static void TickPack(RE::Actor* p,float dt){
+    for(auto& m:pack)if(m.growth.active){
+        auto id=SummonActors::live.Actor(m.ticket);
+        if(id)m.growth.Tick(RE::TESForm::LookupByID<RE::Actor>(id),dt,16);
+    }
+    decision-=dt;
+    if(decision>0 || pack.empty())return;
+    const float elapsed=.25f-decision;decision=.25f;
+    if(order==Wait && !Targeting::HostilesNearPoint(p,rally,6.f).empty()){
+        Thorns(rally,9,false);order=Flank;buffs[Flank]=buffs[Wait];buffs[Wait]={};
+    }
+    auto* focus=order==Wait?nullptr:Targeting::NearestHostile(p,24.f);
+    unsigned index=0;
+    std::erase_if(pack,[&](Member& m){
+        auto& live=SummonActors::live;
+        auto id=live.Actor(m.ticket);
+        auto* body=id?RE::TESForm::LookupByID<RE::Actor>(id):nullptr;
+        if((m.life-=elapsed)<=0 || (!body && (m.bind-=elapsed)<=0) ||
+           (body && (body->IsDead() || body->parentCell!=p->parentCell))){
+            live.Close(m.ticket);return true;
+        }
+        if(!body)return false;
+        auto here=body->GetPosition();
+        auto* prey=focus;
+        if(!order || order==Hold){
+            float best=22.f;
+            for(auto* t:Targeting::HostilesNearPoint(p,here,best)){
+                float dist=here.GetDistance(t->GetPosition());
+                if(t!=body && dist<best){prey=t;best=dist;}
+            }
+        }
+        // A self order suppresses Papyrus Follow without targeting the owner or a teammate.
+        live.Target(m.ticket,order?id:prey?prey->GetFormID():0);
+        const float a=6.2831853f*index/std::max(1.f,float(pack.size()));
+        P offset{std::sin(a),std::cos(a),0};
+        P goal=order==Wait?rally+offset*2.8f:p->GetPosition()+offset*2.f;
+        if(prey){
+            auto pos=prey->GetPosition();
+            auto dir=pos-p->GetPosition();dir.z=0;dir.Unitize();
+            if(order==Flank)goal=pos+P{dir.y,-dir.x,0}*(index%2?3.f:-3.f)+offset;
+            else if(order==Hold){
+                auto away=here-pos;away.z=0;
+                float dist=away.Unitize();
+                if(here.GetDistance(p->GetPosition())<14.f)goal=dist<4.f?pos+away*6.f:dist>12.f?pos+away*10.f:here;
+            }else goal=pos+offset*3.f;
+        }
+        ++index;
+        P step=goal-here;step.z=0;
+        if(step.Unitize()>(order?1.f:4.f)){
+            auto next=here+step*1.f;
+            if(Ground(body,next)&&ClearShot(body,here+P{0,0,.45f},next+P{0,0,.45f}))
+                (void)Motion::Push(body,step*3.f);
+        }
+        m.shot-=elapsed;
+        if(!prey || m.shot>0 || !prey->IsHostileToActor(p))return false;
+        auto from=here+P{0,0,.55f},to=prey->GetPosition()+P{0,0,.8f};
+        if(from.GetDistance(to)>(order==Hold?12.f:18.f)*m.tuning.radius || !ClearShot(body,from,to))return false;
+        m.shot=(buffs[Alpha].life>0?.95f:1.25f)*(boost>0?.75f:1.f);
+        Animate(body,"FireSingleStart_Mouth1");
+        Dart(from,to);
+        Audio::Play("d2_qr_spikecoat_attack_mono",here);
+        auto raw=m.tuning.tune(keys[Storm].recipe);
+        if(m.tuning.contact)raw=m.tuning.contact->EffectsOn(raw);
+        auto* dart=SpellForms::Craft(raw,0,p,m.tuning.power*(buffs[Alpha].life>0?.65f:.42f));
+        if(dart && VmBridge::CastSpell(body,dart,prey)){
+            SpellForms::NoteCast(dart);
+            m.growth.Fire(3,16,.53f);
+        }
+
+        for(int i:{int(Alpha),order,int(Ambush),int(Tactics)})if(i)Apply(buffs[i].contact,p,prey);
+        return false;
+    });
+    if(pack.empty())order=0;
+}
 static void Mask(bool on) {
     if(masked==on)return;
     masked=on;
@@ -62,20 +242,20 @@ static void Mask(bool on) {
         k.repeating=false;
     }
 }
-static void Restore() {
-    if(body && std::abs(body->local.scale-rest*1.18f)<.0001f)body->local.scale=rest;
-    body=nullptr;
-}
 static void Leave(RE::Actor* p) {
+    bearGrowth.Tick(p,0.f,24,true);bearGrowth={};
+    GaleForm::thorn=false;
     Mask(false);
-    Restore();
     if(p && run.life>0)VmBridge::StopDash(p);
     if(p && shader)VmBridge::StopShader(shader,p);
     shader=0;run={};left=0;guard=0;
-    std::erase_if(traps,[](const Trap& t){return t.id==Wall;});
+    for(int i:{int(Shift),int(Hide),int(Split),int(Stampede)})buffs[i]={};
+    infected.clear();
+    std::erase_if(traps,[](Trap& t){if(t.id!=Wall)return false;Forget(t);return true;});
 }
 static void Clear() {
     Leave(Essence::PlayerActor());
+    ResetPack();for(auto& trap:traps)Forget(trap);
     traps.clear();cell=nullptr;ready=false;boost=pulse=0;
     for(auto& k:keys){k.cool=0;k.repeating=false;}
 }
@@ -111,32 +291,47 @@ static bool Blocked() {
 }
 static Tuning ReadGrid(){
     auto grid=Grid::Compile();
-    if(!grid.valid || grid.branches.empty() || grid.invalidRecipe ||
-       (Config::Get().EnforceCapacity() && grid.capacity>WeaponRunes::Capacity()))return {};
-    return Tuning::read(grid.branches.front(),left>0);
+    Tuning result;
+    if(grid.valid && !grid.branches.empty() && !grid.invalidRecipe &&
+       (!Config::Get().EnforceCapacity() || grid.capacity<=WeaponRunes::Capacity()))
+        result=Tuning::read(grid.branches.front(),left>0);
+    result.split|=buffs[Split].life>0;
+    result.hide|=buffs[Hide].life>0;
+    result.stampede|=buffs[Stampede].life>0;
+    return result;
 }
+static P Forward(RE::Actor*);
 static bool Hit(RE::Actor* p,Skill id,RE::Actor* t,const Tuning& tune){
     if(!t || t==p || t->IsDead() || (id<=Fester && left<=0))return false;
-    auto* s=SpellForms::Craft(tune.tune(keys[id].recipe),0,p,tune.power*(boost>0?1.35f:1.f));
+    if(id==Fester)infected[t->GetFormID()]=8.f*tune.duration;
+    auto raw=tune.tune(keys[id].recipe);
+    if(tune.contact)raw=tune.contact->EffectsOn(raw);
+    if(id!=Fester && infected.contains(t->GetFormID())){
+        auto doc=nlohmann::json::parse(raw);
+        for(auto& e:doc[2]["effects"])if(e[0]=="Arc_MGEF_Decay"){
+            e[1]=std::min(double(SpellLimits::magnitude),e[1].get<double>()*1.35);
+            e[2]=std::min(60,e[2].get<int>()*2);
+        }
+        raw=doc.dump();
+    }
+    static unsigned critical{};
+    const bool crit=buffs[Tactics].life>0 && ++critical%4==0;
+    auto* s=SpellForms::Craft(raw,0,p,tune.power*(boost>0?1.35f:1.f)*(crit?1.6f:1.f));
     if(!s || !VmBridge::CastSpell(p,s,t))return false;
-    SpellForms::NoteCast(s);return true;
+    SpellForms::NoteCast(s);
+    if(id==Rush||id==Burst||id==Volley){
+        auto dir=t->GetPosition()-p->GetPosition();dir.z=0;dir.Unitize();
+        if(id==Rush){auto f=Forward(p);P side{f.y,-f.x,0};dir=side*((dir.x*side.x+dir.y*side.y)<0?-1.f:1.f);}
+        (void)Motion::Push(t,dir*(id==Rush?6.f:id==Volley?1.f:3.f));
+    }
+    for(int i:{int(Tactics),int(Ambush)})Apply(buffs[i].contact,p,t);
+    if(id==Rush||id==Charge)Apply(buffs[Stampede].contact,p,t);
+    if(id==Storm||id==Burst||id==Volley||id==Wall)Apply(buffs[Split].contact,p,t);
+    return true;
 }
 static float HP(RE::Actor* p){
     auto a=RE::ActorValue::GetSingleton();
     return a && a->health?p->GetActorValue(*a->health):0.f;
-}
-static void UpdateBody(RE::Actor* p,float dt){
-    // Transient third-person scale follows 3D reloads. No saved actor-scale edit.
-    const auto lock=p->loadedData.LockRead();
-    auto* data=*lock;
-    auto* root=data?data->data3D.get():nullptr;
-    if(root!=body.get()){
-        Restore();
-        if(root && root->local.scale>0){
-            body=data->data3D;rest=root->local.scale;root->local.scale=rest*1.18f;
-        }
-    }
-    guard-=dt;
 }
 static P Forward(RE::Actor* p){
     float yaw=p->GetAngleZ();return {std::sin(yaw),std::cos(yaw),0.f};
@@ -197,34 +392,119 @@ static void Move(RE::Actor* p,float dt){
     run.last=pos;
     if(arrived || run.life<=0){VmBridge::StopDash(p);run={};}
 }
-static bool Use(RE::Actor* p,Skill id,const Tuning& tune){
+static bool Use(RE::Actor* p,Skill id,const Tuning& tune,const P* origin=nullptr){
     if(id==Shift){
-        left=duration;lastHP=HP(p);Mask(true);
+        if(GaleForm::shifted)return false;
+        GaleForm::thorn=true;
+        left=duration*tune.duration;lastHP=HP(p);Mask(true);
+        quills=24;regrow=0;
+        buffs[Shift]={left,tune.contact};
         shader=Config::Get().ConduitVisualShader("gel");
         if(shader)VmBridge::PlayShader(shader,p,left);
+        Thorns(p->GetPosition(),12,false);
         VmBridge::NotifyHud("Thornbear   1 Volley   2 Charge   3 Rush   4 Burst   5 Storm");
         return true;
     }
-    if(id==Charge || id==Rush)return Dash(p,id,tune);
-    if(id==Ambush){boost=5;return true;}
-    if(id==Pod||id==Bloom||id==Pack||id==Wall||id==Snare){
-        P pos{};
-        if(!WorldRay::Ready()||!WorldRay::AimPoint(p,22.f,pos))return false;
-        if((pos-p->GetPosition()).SqrLength()>529.f)return false;
-        if(traps.size()>=5)traps.erase(traps.begin());
-        traps.push_back({id,pos,id==Wall?16.f:id==Snare?6.f:30.f,id==Snare?0.f:.5f,tune});
+    if(id==Charge || id==Rush){
+        if(!Dash(p,id,tune))return false;
+        Animate(p,"MeleeAttackPowerStart_Head01");
+        Thorns(p->GetPosition(),6,false);
         return true;
     }
-    if(id==Volley)return Hit(p,id,Ahead(p,40.f),tune);
+    if(id==Ambush){
+        boost=5*tune.duration;buffs[Ambush]={boost,tune.contact};
+        Thorns(p->GetPosition(),9,true);return true;
+    }
+    if(id==Pod||id==Bloom||id==Pack||id==Wall||id==Snare||id==Fester||id==Roar){
+        P pos{};
+        if(origin)pos=*origin;
+        else if(!WorldRay::Ready()||!WorldRay::AimPoint(p,22.f*tune.radius,pos))return false;
+        if(pos.GetDistance(p->GetPosition())>23.f*tune.radius)return false;
+        if(id==Fester||id==Roar){
+            bool cast=false;
+            for(auto* v:Targeting::HostilesNearPoint(p,pos,6.f*tune.radius))cast|=Hit(p,id,v,tune);
+            if(cast)Thorns(pos,10,true);
+            return cast;
+        }
+        if(!Ground(p,pos))return false;
+        if(id==Wall){
+            if(p->GetPosition().GetDistance(pos)<1.5f)return false;
+            for(auto* actor:Targeting::ActorsNearPoint(p,pos,1.3f,p))
+                if(actor && !actor->IsDead())return false;
+            for(auto& old:traps)if(old.id==Wall && old.pos.GetDistance(pos)<1.6f)return false;
+        }
+        if(id==Pack && std::count_if(traps.begin(),traps.end(),[](const Trap& t){return t.id==Pack;})>=4)return false;
+        if(id==Pod)for(auto& t:traps)if(t.id==Wall && t.pos.GetDistance(pos)<=4.f){
+            t.burst=true;t.wait=0;
+        }
+        Trap trap{id,pos,(id==Wall?16.f:id==Snare?6.f:30.f)*tune.duration,id==Snare?0.f:.5f,tune};
+        if(id==Snare){
+            for(int i=0;i<6;i++){
+                P point=pos+P{std::sin(i*1.0472f),std::cos(i*1.0472f),0}*(2.f*tune.radius);
+                if(Ground(p,point))trap.props.push_back(Prop(p,id,point));
+            }
+        }else {
+            auto prop=Prop(p,id,pos);
+            if(id==Wall && !prop)return false;
+            trap.props.push_back(prop);
+        }
+        if(traps.size()>=8){Forget(traps.front());traps.erase(traps.begin());}
+        traps.push_back(std::move(trap));
+        Thorns(pos,6,id==Pod);
+        return true;
+    }
+    const int spent=id==Volley?1:6;
+    if(quills<spent)return false;
     unsigned count=0;
-    for(auto* t:Targeting::HostilesInRange(p,id==Storm?32.f:id==Burst?8.f:12.f)){
+    if(id==Volley)count=Hit(p,id,Ahead(p,40.f*tune.radius),tune)?1:0;
+    else for(auto* t:Targeting::HostilesInRange(p,(id==Storm?32.f:8.f)*tune.radius)){
         if(id==Storm){
             auto d=t->GetPosition()-p->GetPosition();d.Unitize();auto f=Forward(p);
             if(d.x*f.x+d.y*f.y<.4f)continue;
         }
-        if(Hit(p,id,t,tune)&&++count>=6)break;
+        if(Hit(p,id,t,tune)&&++count>=6+tune.extra)break;
+    }
+    if(count){
+        quills-=spent;
+        bearGrowth.Fire(spent,24,boost>0?.39f:.55f);
+        Animate(p,id==Burst?"FireSingleStart_Tail":"FireSingleStart_Mouth1");
+        if(id==Burst)Thorns(p->GetPosition()+P{0,0,.8f},12,false);
     }
     return count!=0;
+}
+bool Component(RE::Actor* p,RE::SpellItem* spell,int id,const P* origin){
+    if(!enabled||!p||p!=Essence::PlayerActor()||p->IsDead()||CMT::IsMounted()||
+       Blocked()||id<0||id>=End||!p->parentCell)return false;
+    if(p->parentCell!=cell){Clear();cell=p->parentCell;}
+    if(((id>=Volley&&id<=Fester)||id==Hide||id==Split||id==Stampede)&&left<=0)return false;
+    auto tune=ReadGrid();
+    auto fx=std::make_shared<SpellForms::FieldContact>();
+    fx->Bind(spell);
+    if(!fx->Bound())return false;
+    fx->Prepare(1,1);
+    tune.contact=fx;tune.radius=fx->radius;tune.duration=fx->duration;
+    if(id<Total){
+        if(id==Shift&&left>0){Leave(p);return true;}
+        auto& k=keys[id];
+        if(k.cool>0||!Use(p,static_cast<Skill>(id),tune,origin))return false;
+        k.cool=k.delay*(boost>0&&id!=Ambush?.75f:1.f);
+        Audio::Play(k.sound.c_str(),p->GetPosition());return true;
+    }
+    if(id>=Wait&&id<=Hold){
+        if(pack.empty())return false;
+        if(order==id){order=0;buffs[id]={};return true;}
+        if(id==Wait){
+            if(origin)rally=*origin;
+            else if(!WorldRay::AimPoint(p,22.f,rally))return false;
+            if(!Ground(p,rally)||rally.GetDistance(p->GetPosition())>23.f)return false;
+        }
+        if(order)buffs[order]={};
+        order=id;
+    }
+    if(id==Hide && buffs[id].life<=0){left+=20.f*tune.duration;buffs[Shift].life=left;}
+    buffs[id]={30.f*tune.duration,fx};
+    Thorns(p->GetPosition(),8,true);
+    return true;
 }
 static void Trigger(RE::Actor* p,Skill id){
     auto& k=keys[id];
@@ -245,25 +525,39 @@ static void Trigger(RE::Actor* p,Skill id){
 static void TickTraps(RE::Actor* p,float dt){
     for(auto& trap:traps){
         trap.life-=dt;trap.wait-=dt;
+        if(trap.id==Wall){
+            auto state=WallState(trap.props.front());
+            if(state<0 || (!state && (trap.bindLeft-=dt)<=0)){trap.life=0;continue;}
+            if(state==2){trap.burst=true;trap.wait=0;}
+            if(!state && !trap.burst)continue;
+            if(trap.burst){Forget(trap);trap.life=.01f;}
+        }
         if(trap.life<=0 || trap.wait>0)continue;
         trap.wait=.2f;
-        auto targets=Targeting::HostilesNearPoint(p,trap.pos,trap.id==Wall?2.f:3.5f);
-        if(targets.empty())continue;
+        auto targets=Targeting::HostilesNearPoint(p,trap.pos,(trap.burst?5.f:trap.id==Wall?2.f:3.5f)*trap.tuning.radius);
+        if(targets.empty()&&!trap.burst)continue;
         bool fired=false;
         if(trap.id==Pack){
-            auto* s=SFCF::Forms::ByEditorID<RE::SpellItem>("Arc_Spell_RatSwarm");
-            fired=s&&RatSwarm::Fire(p,s,2);
+            fired=SpawnPack(p,trap);
+            if(!fired)trap.wait=2.f;
         }else{
+            if(trap.id==Wall && !trap.burst){
+                unsigned pressing=0;
+                for(auto* t:targets)if(t && t->GetPosition().GetDistance(trap.pos)<1.6f)++pressing;
+                if(pressing)StressWall(trap.props.front(),std::min(3u,pressing)*(trap.tuning.hide?18.f:24.f));
+                trap.wait=1.4f;
+            }
             unsigned n=0;
             for(auto* t:targets){fired|=Hit(p,trap.id,t,trap.tuning);if(++n>=6)break;}
         }
-        if(fired){
+        if(fired||trap.burst){
+            Thorns(trap.pos,trap.burst?18:10,trap.id==Pod);
             Audio::Play(trap.id==Pack?"d2_qr_spikecoat_attack_mono":"d2_qr_burst_mono",trap.pos);
-            if(trap.id==Wall||trap.id==Snare)trap.wait=1.4f;
+            if(!trap.burst&&(trap.id==Wall||trap.id==Snare))trap.wait=1.4f;
             else trap.life=0;
         }
     }
-    std::erase_if(traps,[](const Trap& t){return t.life<=0;});
+    std::erase_if(traps,[](Trap& t){if(t.life>0)return false;Forget(t);return true;});
 }
 static void Update(float dt){
     if(!enabled)return;
@@ -282,11 +576,17 @@ static void Update(float dt){
             if(run.life>0){VmBridge::StopDash(p);run={};}
             return;
         }
+        for(auto& b:buffs)if(b.life>0 && (b.life-=elapsed)<=0)b={};
+        if(order && buffs[order].life<=0)order=0;
+        std::erase_if(infected,[elapsed](auto& entry){return (entry.second-=elapsed)<=0;});
         if(left>0){
+            bearGrowth.Tick(p,elapsed,24);
+            regrow+=elapsed*(boost>0?14.f:9.f);
+            if(regrow>=1.f){quills=std::min(24,quills+int(regrow));regrow-=int(regrow);}
             left-=elapsed;
             if(left<=0){Leave(p);VmBridge::NotifyHud("Thornbear expired");}
             else{
-                Mask(true);UpdateBody(p,elapsed);
+                Mask(true);guard-=elapsed;
                 auto hp=HP(p);
                 if(hp>0 && lastHP>hp){
                     const auto tune=ReadGrid();
@@ -294,7 +594,11 @@ static void Update(float dt){
                     if(a && a->health)p->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage,*a->health,(lastHP-hp)*(tune.hide?.4f:.25f));
                     if(guard<=0){
                         guard=tune.hide?.55f:1.f;
-                        if(auto* attacker=Targeting::NearestHostile(p,2.5f))Hit(p,Burst,attacker,tune);
+                        if(auto* attacker=Targeting::NearestHostile(p,2.5f)){
+                            Hit(p,Burst,attacker,tune);
+                            Apply(buffs[Shift].contact,p,attacker);
+                            Apply(buffs[Hide].contact,p,attacker);
+                        }
                     }
                 }
                 lastHP=HP(p);
@@ -313,6 +617,7 @@ static void Update(float dt){
         }
         ready=true;
         if(!traps.empty())TickTraps(p,elapsed);
+        if(!pack.empty())TickPack(p,elapsed);
     }
     Move(p,dt);
 }

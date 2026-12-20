@@ -1,6 +1,6 @@
 # D2R content references for Arcane Conduit
 
-2026-12-18 | 41 reference mods | 34 gameplay sources | 7 shared or research references
+2026-12-20 | 41 reference mods | 34 gameplay sources | 7 shared or research references
 
 Source root on this PC is `D:\games\Steam\steamapps\common\Diablo II Resurrected\D2RMM Custom 2.0.2\mods`. The folder names below are the exact scope. All 41 were found and checked against mod.json. Keep `tools/d2_references.py` in sync. Do not expand by author name.
 
@@ -24,12 +24,33 @@ Use the current SpellDB format and spell component system for every conversion. 
 
 | Priority | Work | Next verification |
 | --- | --- | --- |
-| 1 | [Natural Disasters](#natural-disasters) | Test the installed component presets and field and wave behaviors below. |
+| 1 | [Natural Disasters](#natural-disasters) | Test the installed fields in game, including custom effects and cleanup. |
 | 2 | [Knife Arts](#knife-arts-test-plan) | Test the nine installed component presets, 20 voxel patterns, Steel Rain and Razor Wake in game. |
 | 3 | [Thornblight](TODO_Thornblight.md) and SkillModifiers | Verify the two original rigs, form locks, modifier exclusions and shared casts. |
 | 4 | [Venom Calling](#venom-calling) | Implement finite sentries before mobile companions. Reuse the poison payload and test ownership. |
-| 5 | [Earth, weather, wind and alchemy](#earth-weather-wind-and-alchemy) | Test the nine installed presets in game. |
+| 5 | [Earth, weather, wind and alchemy](#earth-weather-wind-and-alchemy) | Check all 18 Weather spells alongside Earth, wind and alchemy. |
 | 6 | [Riftcaller](#riftcaller-components) | Correct delivery and verify all six original mechanics, concurrent casts and old saves. |
+| 7 | [Hydromancy](#hydromancy) | Test 22 installed components, pressure cuts, guardian targeting and Weather combinations. |
+
+### Late-game spell magnitudes
+
+- [x] Grid crafting starts at 100,000 magnitude and 10,000% layer Power. Each level after the first adds 1,000 magnitude and 10 percentage points. Each PlayerUnityTimesEntered adds 25,000 and 250 points. Recheck on catalog refresh and Apply. The decoder and storage accept up to 10,000,000 and 100,000% independently of the loading character. Existing spells do not gain damage automatically.
+- [ ] Check high-level and NG+ characters in game for Essence affordability, damage scaling, control effects and reload. The new limits leave existing spell costs and progression formulas in place.
+
+### D2RLoader port references
+
+For every school, compare the original design with both the D2RMM page and its D2RLoader implementation. Plugin sources live under the Diablo II Resurrected game folder in `mods/<plugin>`. The packaged manifests are under `D2RMM Custom 2.0.2/d2rloader/<package>`. Look for the rules emitted by mod.js and the plugin that reads them. Several pages share a plugin. A SealedAudio package identifies a sound bank only.
+
+| Page | Loader code to compare | Behavior to verify |
+| --- | --- | --- |
+| Hydromancy and Weather Magic | Weather, OnHit | Mark radius, refresh, harvest, threshold bursts and moving strikes |
+| Earth Magic and Natural Disasters | PetAI, AssetMerge, SkillTab4 | Living Stone and summon behavior, model selection and page layout |
+| Baromancy and Cindertusk | Baromancy, StrikeEvents for wind and OnHit for Cindertusk | Momentum, collisions and impact triggers |
+| Thornblight and Runecaster | FormCasting, Runecaster | Form restrictions and stone order |
+| Arcane Ballistics, Astral Magic, Chain Magic | Ballistics, Astral, ChainMagic | Projectile paths, delayed hits and repeat targets |
+| Sanguimancy and Spellwright | Sanguimancy, Spellwright | Blood spending, glyph order and expiration |
+
+- [ ] For each remaining port, record the active plugin version, rule rows and observed behavior before marking parity. Check the Soulash 2 abilities and extender triggers for the original intent wherever the page derives from that mod.
 
 ### Riftcaller components
 
@@ -62,20 +83,48 @@ Use `D:\games\Steam\steamapps\common\Diablo II Resurrected\D2RMM Custom 2.0.2\mo
 ### Earth, weather, wind and alchemy
 
 - [x] On December 19, staged nine conversions in `Build/D2Elements/Data`. All 27 dynamic D2R presets share a pack with the original 936 forms. Existing template IDs are unchanged. These nine were subsequently installed with Riftcaller.
-- [x] Ran pack and JSON parity, portable template comparisons, invalid component checks and native recipe decoding. Verified a custom Cryonics pulse and Lightning Rod's storm follow-up offline.
+- [x] Ran pack and JSON parity, portable template comparisons, invalid component checks and native recipe decoding. Verified a custom Cryonics pulse and Lightning Rod's earlier storm follow-up offline.
 - [ ] Verify in-game casting, essence costs, reload and effect ownership. Values are provisional Conduit tuning. Check progression, cross-skill bonuses and the source mechanics below.
 
 | Skill | Staged delivery | Remaining source behavior |
 | --- | --- | --- |
-| Crystal Shards | Aimed crystal with four fragments | Eight radial piercing crystals, half-damage growths for 2 s |
+| Crystal Shards | Eight radial piercing shards with 2 s growths on contact and at endpoints | Test terrain and growth hits. Instant damage shares one budget across contacts. Half-strength growths, Cracked and Resonance remain open |
 | Earth Tremor | Pulse with 17% slow for 5 s | Check attack speed, movement, rank scaling, 50% cap and curse stacking |
-| Jagged Earth | Spike impact with four fragments and slow | Eight arms at cursor, 4.2 s plus rank scaling, 0.6 s ticks |
-| Black Ice | Sleet impact with four ice slabs | Eight moving slicks, 2 s duration and nearby Rime |
-| Diamond Dust | Three slow homing frost shots | Up to seven clouds, 0.32 s needle interval for 3 s and double hits on Rimed enemies |
-| Lightning Rod | Aimed rod triggers Storm | Nearest target every 0.48 s for 6 s, triple bolts against Soaked targets |
-| Sheet Lightning | Wide electrical storm | Select visible Soaked targets, consume stacks and stagger one to five strikes |
+| Jagged Earth | Eight aimed spike arms, 4.2 s per patch, 0.6 s ticks and slow | Test slopes, pin, bleed and Cracked. Rank scaling pending |
+| Black Ice | Sleet impact sends eight sliding ice trails with 2 s patches | Verify chill on crossing. Direct contact marks Rime for five seconds. Check nearby spread |
+| Diamond Dust | Three to seven drifting ice clouds, 0.32 s interval over 3 s, double needles against Rimed targets | Check spread and balance |
+| Lightning Rod | Aimed rod strikes nearest exposed target every 0.48 s for 6 s, triple bolts against Soaked | Verify alignment and cover |
+| Sheet Lightning | Spend Soaked on exposed enemies for one to five staggered strikes | Verify indoor arcs and large groups |
+| Rainfront | Aimed downpour with Soaked stacks and wetness | Check cover, splashes and rain height |
+| Freezing Fog | Cold mist with Rimed stacks and slow | Verify terrain and overlap with Black Ice |
+| High Sun | Overhead sun with Parched stacks and damage | Verify ceiling clearance and rays |
+| Solar Flare | Spend Parched for up to five bursts with Dazzle | Accuracy loss substitutes for stun |
+| Flash Freeze | Spend Rimed for up to five frost bursts with 100% Slow | Check immobilization and boss resistance |
+| Storm Cell | Rolling orb arcs to two exposed targets every 0.24 s for 3 s, double hits against Soaked | Check movement at walls |
+| Sun Dog | Aimed false sun targets one enemy every 0.32 s for 4 s, double hits against Parched | Check ceiling alignment |
+| Heatstroke | Caster aura for 8 s, drains 4 HP/s down to 1, parches nearby enemies | New weather attacks gain 23% instant power and periodic weather pulses run 22% faster. General cast and movement bonuses pending |
+| Whiteout | 12 m blizzard with Rime, slow and shifting gusts | D2R stun and cast delay pending |
+| Breaking Weather | 30 s caster aura spends ten stacks per type for Thunderclap, Sunstroke or Hard Freeze | Timed replacement for passive. Dazzle and Slow approximate stun and freeze. Resistance piercing pending |
+| Weatherwise | 30 s aura, +20% instant magnitude on new weather casts, pulses against marked enemies every 2 s | D2R mastery and synergy combined at rank one |
+| Eye of the Tempest | 16 s moving storm cycling rain, sun and fog every 0.4 s | Verify visibility and heavy crowd performance |
+| Rain Shadow | 10 s shelter, 3 HP/s and 23% of net health loss restored up to 25 extra HP | General recovery approximates elemental resistance. Does not prevent lethal hits |
+| Heart of the Tempest | 30 s aura, observed nearby hostile deaths restore 4 HP and 2 essence, burst around the fallen | Polls every 0.2 s. Deaths between observations can be missed |
 | Gale Burst | Physical pulse | Compare radial hits and wind visuals against the HD source |
 | Cluster Flask | Lobbed carboy with four bomblets | Full-circle spread, 38% damage per bomblet and ingredient rules |
+
+Crystal Shards, Jagged Earth and Black Ice use the Druid field simulator. Each spoke follows ground samples and stops at gaps or obstructions. The moving tips use the original converted shard, spike and slab meshes. Procedural particles mark residual patches. Grid radius and lifetime scale independently. Timed payloads apply once per target. Check overlapping arms, low ceilings, moving targets and cleanup on cell change in game.
+
+Weather fields support direct casts and impact triggers. Diamond Dust uses radius for cloud count and assigns one cloud per exposed enemy each pulse. Black Ice supplies Rime. Flash Flood gives two Soaked stacks and Deluge gives four, capped at ten for five seconds. Ambient wetness at 20% or higher can supply charge. Sheet Lightning spends the greater charge and blocks ambient recharge for five seconds without drying the actor. Marks are transient. Instant bonuses repeat while timed effects apply once. Rank scaling and D2R skill synergies remain open.
+
+The installed weather fields use the converted icicle, lightning rod and fulgurite models. Regenerate their synthesized cues with `python tools/gen_druid_weather_audio.py <staging-audio-folder>`. Check positional playback in game.
+
+Rainfront, Freezing Fog and High Sun default to 8 m and 4.2 seconds. Scatter runs every 0.16 seconds and exposed hostiles gain one stack every 0.32 seconds. Each of the three types caps at ten and lasts five seconds after the most recent application. Solar Flare and Flash Freeze consume only the matching stacks. The field key WeatherFlashFreeze keeps the existing Hydro FlashFreeze delivery separate. The five templates share original D2R emblem and scene artwork. The rain droplets come from Hydromancy and the solar burst uses Darkness Magic's eclipse model. The other three models come from Weather Magic. All audio cues are synthesized.
+
+Offline tests passed for independent stack expiration, harvesting, mixed payloads and Grid reload. The five fields bring the total to 38 D2R presets. Check visuals, sound, targeting and save transitions in game.
+
+Storm Cell through Breaking Weather bring the installed total to 43 D2R templates. Storm Cell, Heatstroke and Breaking Weather use Sorceress Elementalist storm orb, firefly and storm node meshes. Sun Dog and Whiteout use the Weather Magic sun and hail bed. Recasting either aura replaces its previous instance. Impact triggers still anchor auras to the caster. Breaking Weather applies the editable payload to the marked target, with separate built-in shock splash (4 m), Dazzle (1 s) or Slow (2 s). Test stack consumption, simultaneous casters, health drain and frame rate in game.
+
+All 18 DruidWeatherMagic spells now have portable recipes. The four final auras join Heatstroke and Breaking Weather in a separate caster-bound group. Each refreshes its own instance, leaving all field slots available for placed and moving spells. While a Druid field or aura is active, the storm limit rises to at least six. Incoming Druid fields and Hailstorm can open that window even when the ordinary limit is full. Higher INI limits remain in effect. When the last qualifying spell ends, the configured limit applies to new casts and existing fields finish normally. Weatherwise and Heart replace passive skills with activatable components. Added effects target marked enemies for Weatherwise, exposed nearby hostiles for Eye and Rain Shadow, and surviving hostiles inside a 5 m burst for Heart. The four meshes use the Elementalist storm shard, Baromancy vortex, Hydromancy crown and Rathma heart. Gameplay verification, ranks, cooldowns and elemental resistance parity remain open.
 
 Edit `spells/d2_elements.json`, regenerate with `python tools/d2_components.py`, rebuild SpellDB and run `python tools/test_d2_elements.py <SpellDB-folder>`. The optional second argument writes decoder inputs outside the deployment folder.
 
@@ -87,21 +136,42 @@ Edit `spells/d2_elements.json`, regenerate with `python tools/d2_components.py`,
 - [ ] Load the packed preset and the portable template separately. Remix one component across schools, save, reload, then switch characters. Verify no stale references or overwritten edits.
 - [ ] Record the installed build and results for cost, targeting, allies, visuals, sound, tick timing and cleanup before marking gameplay complete.
 
+### Baromancy
+
+- [x] Compare Soulash 2 arendeth_baromancy (including Skybreaker) with DruidBaromancy 0.5.2 and the Weather, StrikeEvents and Baromancy plugin behavior. Reuse all twelve original HD wind effects, the Air and Storm Elemental models and 29 original icon tiles. Use synthesized wind cues.
+- [x] Air Slice and Wind Lance open physical cuts at one per five health lost. Waterfall Blast can spend them. Air Slice adds Shear and Momentum. Wind Lance spends Momentum on the pierced targets. Sky Collapse spends Shear at the aim point and weakens armor. Shear caps at five for four seconds. Momentum caps at six for eight seconds.
+- [x] Gust Push uses a traveling front, Cyclone Grip pulls inward, Mini Tornado scatters eight drifting vortices and Tempest pulls before pushing outward. Each supports main and follow-up custom payloads.
+- [ ] Test in game against doorways, slopes and moving groups. Slams predict a wall or nearby body in the push path, with a one-second cooldown. Verify actual collisions and stun timing. Check the 6% slow per Shear, 3% wind pressure bonus per Momentum, stack expiry, pressure wounds, layered effects and despawn.
+- [x] Convert the remaining 22 D2R entries as custom fields, with projectile art options. Both elemental guardians move with the caster. Storm replaces Air and discharges lightning at up to five enemies every fourth pulse. Their bodies use original DruidBaromancy/bodies meshes, albedo, normals and roughness. They are temporary constructs with targeting, without independent actor AI.
+- [x] Living Gale switches the player to Arc_Race_ACLivingGale for 25 seconds by default. Its skin uses the original air elemental surface fitted to the Fog Wisp movement rig. The nine number keys follow Soulash 2 entities/Living_Gale.json. Use 1 Gale Claw, 2 Jetstream, 3 Draft Step (Zephyr Step), 4 Inhale, 5 Shear Nova, 6 Needling Winds, 7 Uplift (Updraft), 8 Slipstream, 9 Heart of the Gale, 0 revert. Separate custom components work outside the form. The form strengthens them. Thornbear and Gale exclude one another.
+- [x] Adapt the eight passives into refreshable 30-second components. Aerodynamic Flow reads weapon damage events while Veil, Slipstream or Gale is active. Unleash Momentum and Collapse Shear spend full stacks. Pressure Mastery enhances impacts. Gale Instinct and Slipstream shorten wind attack travel. Defensive reactions refund portions of weapon damage after the hit.
+- [ ] Test switching race, equipment and camera restoration, input masking and the alternate kit in game. Check death, mounted state, doors, fast travel, menus, new games and a cold load while shifted. The static guardian and skinned player bodies use separate exports. Verify deformation, attack graph behavior, actual hit events, defensive balance, and expiry. Test Jetstream recoil, the Heart slow and overlapping stack bursts. Soulash missile deflection and forced movement use Starfield approximations.
+
+### Hydromancy
+
+- [x] Installed 13 active spells and nine refreshable aura adaptations in Starfield. All 22 have editable main and follow-up recipes. The converted assets include 14 original HD models and the original icon sheet. Procedural spray, jets, wakes and rings accompany 22 synthesized cues.
+- [x] Checked the Soulash 2 source in `data/mods/arendeth_hydromancy` and the D2R port in DruidHydromancy 0.4.1. Compare Water_Jet, Geyser_Burst, Waterfall_Blast and ability_stackers with the Weather plugin's Mark and Harvest rules. Water pressure cuts flesh. All innate damage is physical, including bleeding and ruptures. Slow and dazzle are control effects. Players can add elemental payloads separately.
+- [x] Water Jet and Geyser Burst build cuts from actual health lost at 30% and 20%, rounded down. Cuts bleed for eight seconds. The column of Waterfall Blast hits armor normally. Water forced into already open wounds spends them for one rupture per two cuts, minimum one and maximum six on wounded targets. Only the rupture bypasses armor. No cuts means no rupture. The D2R rule that 30 cuts burst automatically is separate.
+- [x] Water feeds the ten-stack Weather Soaked counter. Hydromancy also tracks twelve-stack saturation for six seconds. Spending Weather marks leaves saturation and wounds intact. Check the installed templates against the grid and SpellDB after regeneration.
+- [ ] Test Waterfall Blast on untouched, soaked-only, freshly cut and healed targets. Repeat immediately to check that spent wounds cannot detonate twice. Compare armor, cracked armor, immunity and nonlethal protection. Tune the damage curve and rank scaling.
+- [ ] Test Water Jet into Lightning Rod, Storm Cell and Breaking Weather. Add an unrelated effect to each delivery and follow-up. Check repeated hits, concurrent fields, aura refresh, cell changes and reload.
+- [ ] Check Splash Step against walls and slopes, the Undertow pull, Brine Skin refunds, fog visibility, mesh alignment, audio and cleanup. Both elementals currently follow and attack as 24-second constructs. Independent actor AI, health, aggro and progression remain open.
+
 ### Natural Disasters
 
-Source DruidPoisonDisaster 1.3.0. Edit `spells/d2_disasters.json`, regenerate with `python tools/d2_disasters.py`, then run `python tools/spell_db.py build` and `python tools/spell_db.py check`. Each packed key is `d2:arendeth_<skill_name>`. The template ID omits `d2:`.
+Source DruidPoisonDisaster 1.4.0. The D2R backport adds paired casts and impact effects to the 1.3.0 skills. Edit `spells/d2_disasters.json`, regenerate with `python tools/d2_disasters.py`, then run `python tools/spell_db.py build` and `python tools/spell_db.py check`. Each packed key is `d2:arendeth_<skill_name>`. The template ID omits `d2:`.
 
 | Skill | Component preset | Remaining source behavior to implement or verify |
 | --- | --- | --- |
-| Tremor | Stone damage field | Ground-following shard, jagged ground and damage over several seconds |
-| Landslide | Three piercing kinetic shots | 2–5 rolling boulders, terrain collision and knockback |
-| Flash Flood | Tidal Wave with chill | 4–9 waves in a front, knockback and brief chill |
-| Rockfall | Aimed boulder with gravel impact and slow | Drop from above, stun, knockback and 1 s cast delay |
-| Thunderhead | Storm with arc damage | Target placement, repeated strikes for 5 s + 0.2 s per level and 2 s delay |
-| Wildfire | Three piercing fire shots | 2–5 trails, burning ground, overlapping ticks and expiry |
-| Hailstorm | Storm with contact damage and slow | Repeated cold hits, chill refresh, falling hail art and 2 s delay |
-| Earthquake | Kinetic pulse with slow | Expanding ring, stun and 2 s delay |
-| Deluge | Radial water wave with chill | One hit per actor, knockback and 2 s delay |
+| Tremor | A line of stone spikes leaves damaging ground for 2 s per patch | Check clipping on stairs and repeated contacts |
+| Landslide | 2–5 rotating boulders with terrain checks and push | Check slopes and collision against narrow cover |
+| Flash Flood | 4–9 parallel water fronts with mist, push and chill | Check doorways, lateral gaps and terrain |
+| Rockfall | Aimed falling boulder, radial debris, push and slow | Check roof clearance. Stun and 1 s cast delay remain open |
+| Thunderhead | Skybolt and procedural arcs every 0.32 s over 5.2 s | Check cover, rank scaling and 2 s cast delay |
+| Wildfire | 2–5 flame trails leave burning ground for 2.52 s per patch | Check overlap, edge hits and cleanup |
+| Hailstorm | Aimed ice shard, impact burst and reusable Hailstorm field (installed, awaiting gameplay test) | Check floor and roof rays, cover, concurrent casts and visual timing. Chill applies once per actor. Refresh, rank scaling, synergies and 2 s cast delay remain open. |
+| Earthquake | Expanding ring of stone ridges, grit and slow | Check ring coverage. Stun and 2 s cast delay remain open |
+| Deluge | Expanding ring of wave crests with one push and chill per hostile | Check slopes and 2 s cast delay |
 | Weathered | Passive pending | 3% fire, cold and lightning resistance per rank, capped at 45% |
 
 - [x] On 2026-12-18, verified all nine recipes against the packed data and 18 original PNGs with `python tools/test_d2_disasters.py`. The offline SpellCraft decoder accepted each recipe before and after serialization. MSVC syntax checks passed for SpellDB.cpp and Templates.cpp.
@@ -110,9 +180,49 @@ Source DruidPoisonDisaster 1.3.0. Edit `spells/d2_disasters.json`, regenerate wi
 - [ ] Map the source synergy percentages independently of Conduit essence costs. Verify the minimum and maximum ranks.
 - [ ] Match original wave, scorch, quake and hail meshes to the deliveries. Test with multiple casters on slopes and indoors.
 
+#### D2R backport and live checks
+
+- [x] Installed the 1.4.0 backport in the D2RMM mod source and merged output. Both rulesets have 72 directed echo choices, 17 echo missiles and 18 default strike rules. Rockfall uses an elemental infusion at expiry. Run `node dev/check_disasters.cjs` from DruidPoisonDisaster with paired casts enabled.
+- [x] Rechecked all nine live Starfield recipe keys in the pack, fallback, templates and both Grid catalogs after installation. The offline decoder and Grid tests cover custom effects.
+- [ ] In D2R check the right-click picker, three-cast threshold, eight-second timeout, effect refresh, collision, client visuals and saved selections. In Starfield verify actual casts and reload independently.
+
+#### Reusing disaster fields
+
+The eight other active disasters now use named fields in [Disaster.h](../MadScience/plugins/ArcaneConduit/src/Disaster.h) and [Disaster.inl](../MadScience/plugins/ArcaneConduit/src/Disaster.inl). The original keys still resolve. The DLL, Grid, SpellDB and nine templates were installed on 2026-12-19. Existing saved recipes keep their old delivery.
+
+- In the DruidPoisonDisaster import group, use the placed field action to keep the current main effects. A projectile without a trigger offers **Add … on impact**. For a spell with an existing trigger, **Borrow … field** keeps its condition and follow-up effects. Use the effect picker to add or replace individual effects. Limits are six main effects and three follow-up effects.
+- Rockfall and Thunderhead use the aimed point. The rings start at the caster and the fans travel forward. On impact they start at the impact point. Radius and lifetime range from 50% to 150%. Extent controls the number of parallel fronts or projectiles in a fan. This is Conduit tuning, independent of D2R ranks.
+- A moving wave or rock delivers the payload once per hostile. Persistent patches share one cooldown and effect budget per hostile per cast. Instant effects split across the available hits. Timed effects apply once. Thunderhead alternates targets rather than applying the whole field budget to each target every strike.
+- The models are drd_floodwave, drd_wavecrest, drd_quakeridge, drd_slideboulder, drd_scorch, drd_stonespike, drd_boulder_fx and Baromancy's brm_skybolt. FLP supplies spray, mist, dust, embers and the arc renderer. Movement follows sampled paths with raycast collision checks.
+- Offline checks covered placed and triggered variants, additional effects, copying between spells, reopening Grid storage, native decoding and serialization, timing, budget limits and the installed model geometry. In-game checks remain open for visuals, target selection, movement, ownership, save changes and removal after expiry.
+
+#### Hailstorm custom casting
+
+The portable preset uses hail A for the projectile, B for the impact and C for the falling stone. At 100% lifetime the field drops ten stones in 3.08 seconds (77 frames at 25 Hz in DruidPoisonDisaster 1.3.0). Ten landings and the 1.35 m splash radius are Conduit tuning. A stone locks its landing point before falling. Procedural ice trails and slope-directed fragments are cosmetic.
+
+Choose Hailstorm under Placed field to use the main effects at the aimed point. For a projectile, use an impact trigger with Hailstorm as the follow-up. Add effects to the follow-up slots to put them on the falling stones. The opening hit is separate. The instant effect budget is divided across landings for each hostile. Timed effects apply on first contact. The preset leaves a third follow-up slot free.
+
+Offline checks cover the preset, a boulder carrying contact, slow and Arc, and the same mixed effects on a placed field. Verify in game that a dodged stone misses, a wall blocks splash and a second caster has an independent budget. The installed pack, JSON fallback, portable template and both Grid catalogs agree on the Hailstorm delivery.
+
 ### Venom Calling
 
-- [ ] Thorn Bloom fires 8 + level shots. Witherbloom fires 4 + level/3 long-poison bolts. Gas Spore releases a limited number of proximity rings. Verify targeting, exhaustion and cleanup.
+Mapped from DruidPoisonDisaster 1.3.0 `mod.js` (summon constants, SPIT, skill rows and MONSTERS). L is the positive skill level, divisions round down and unlearned skills grant nothing. Rig suffixes follow `d2_body_drd_`. Durations below are source frames. Use the editable `decay` payload (`Arc_MGEF_Decay`, DamageHealthPoison) from [catalog.json](../spells/catalog.json) for timed poison.
+
+| Skill | Rig | Capacity or attacks | Delivery |
+| --- | --- | --- | --- |
+| Thorn Bloom | thornbloom | 8 + L shots | Single thorn, 50 frames |
+| Gas Spore | gasspore | 3 + L/4 rings | One nearby hostile triggers a ring of min(10, 3 + L/4) clouds, 100 frames |
+| Witherbloom | witherbloom | 4 + L/3 bolts | Heavy poison bolt, 125 frames |
+| Larva Brood | larva | min(7, 2 + L/4) | Melee, 50 frames |
+| Itch Swarm | swarm | min(4, 1 + L/6) | Melee, 75 frames |
+| Serpent Guard | serpent | min(3, 1 + L/8) | Javelin with cloud trail, 75 frames |
+| Bog Toads | toad | min(4, 1 + L/6) | Knockback spit, 75 frames |
+| Venom Hulk | hulk | 1 | Melee and separate gas ring, 100 frames. PetAI rule uses enemy 2, maxdist 6, chance 20 and cooldown 150. Verify units before tuning. |
+
+Toxic Blood grants min(75, 10 + 3L)% poison resistance and min(75, 4L)% shorter poison duration. Blight Mastery gives summons +8L% poison. Keep personal poison damage (20% at rank one, +6 points per further rank) and min(30, 2L)% pierce separate from summon scaling.
+
+- [x] [Sentry rules](../MadScience/plugins/ArcaneConduit/src/VenomCalling.h) passed [VenomCallingTest.cpp](../MadScience/plugins/ArcaneConduit/tests/VenomCallingTest.cpp) under MSVC C++20 with /W4 /WX. All plants share min(5, 1 + L/5) slots per owner. Current port choices use incoming skill level, reject excess placements and select the nearest visible living hostile with actor ID breaking ties. Failed launches preserve charges. A successful ring spends one charge regardless of crowd size. Tests cover owner removal, reset and replacement during dispatch.
+- [ ] Bind the roster to the game. Resolve owner and plant references, check hostility and sight from the plant, and call TryFire on attack readiness. Emit the ring at the plant. Carry the original caster and recipe through impact even after the final launch. Release the plant on exhaustion, dismissal, death or unload and clear the roster on revert. Verify blocked shots, misses, mixed levels, simultaneous owners and save/reload in game.
 - [ ] Larva Brood summons 2–7 melee pets. Itch Swarm summons 1–4. Test follow distance, poison stacking and owner changes.
 - [ ] Serpent Guard summons 1–3 ranged attackers with cloud trails. Bog Toads summons 1–4 with knockback. Verify spacing and friendly fire.
 - [ ] Venom Hulk allows one companion with poisoned melee and a gas ring when surrounded. Test the crowd trigger separately from the attack.
@@ -122,7 +232,7 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ## Druid forms and companions
 
-- [ ] **QuillRatDruid** (1.44.0) | Use only the original Thornbear (`qr_thornbear`) and Spikecoat (`qr_spikecoat`) for the form and pack. Keep the authored nest and spine wall. Exclude classic Quill Bear (`qr_quill_bear`), Giant Quill, converted Quill Rat and scaled Spike Fiends. Finish Thornbear and Spikecoat graph bindings, charge, form keys and independent shared casts. Follow [the detailed checklist](TODO_Thornblight.md). Compare with `d2rloader/formcasting`.  
+- [ ] **QuillRatDruid** (1.44.1) | Use only the original Thornbear (`qr_thornbear`) and Spikecoat (`qr_spikecoat`) for the form and pack. Keep the authored nest and spine wall. Exclude classic Quill Bear (`qr_quill_bear`), Giant Quill, converted Quill Rat and scaled Spike Fiends. The 20 tree abilities and two additional modifiers have editable components. Quill Pack uses the Spikecoat NPC. Its seven race advisories are resolved. Driving Spine has a destructible Havok body and both quilled rigs have timed regrowth. Verify graph events, charge motion, form keys, shared casts and pack steering in game. Follow [the detailed checklist](TODO_Thornblight.md). Compare with `d2rloader/formcasting`.<br>
   17 briefs | 9 native models | 22 sounds
 - [ ] **DruidGiantRaven** (0.6.0) | Use the original 24-bone `rv_raven_ai` and its `rv_raven_glide` pose. Exclude `rv_giant_raven`, reshaped druidhawk and all resized game models. Map the raven rig, flight controls and aerial casts. Test landing and return to human form. Compare with `d2rloader/formcasting`.  
   15 briefs | 11 native models | 16 sounds
@@ -135,18 +245,18 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ## Druid elemental schools
 
-- [ ] **DruidEarthMagic** (0.4.1) | Extend the existing shard and tremor templates. Test impact fragments and ground alignment. Existing templates | Crystal Shards, Earth Tremor, Jagged Earth.  
+- [ ] **DruidEarthMagic** (0.4.3) | Extend the existing shard and tremor templates. Test impact fragments and ground alignment. Existing templates | Crystal Shards, Earth Tremor, Jagged Earth.<br>
   0 briefs | 10 native models | 19 sounds
-- [ ] **DruidWeatherMagic** (0.5.0) | Map weather areas and overlapping pulses. Verify indoor behavior and expiration. Compare with `d2rloader/weather`. Existing templates | Black Ice, Diamond Dust, Lightning Rod, Sheet Lightning.  
+- [ ] **DruidWeatherMagic** (0.5.0) | All 18 components installed. Check indoor behavior, overlapping fields, Hydromancy marks and expiration against `d2rloader/weather`.<br>
   18 briefs | 9 native models | 17 sounds
-- [ ] **DruidHydromancy** (0.4.1) | Map water projectiles and persistent fields. Verify hit timing, surface alignment and cleanup.  
+- [ ] **DruidHydromancy** (0.4.1) | [All 22 components installed](#hydromancy). Verify cuts, Weather interactions and guardians in game.<br>
   0 briefs | 14 native models | 13 sounds
-- [ ] **DruidBaromancy** (0.5.2) | Extract pressure and displacement rules. Test force direction and capped impulses. Compare with `d2rloader/baromancy`.  
+- [ ] **DruidBaromancy** (0.5.2) | [29 components and Living Gale](#baromancy). Verify transformation, original bodies, combat and restoration in game.<br>
   0 briefs | 12 native models | 13 sounds
 - [ ] **DruidCindertusk** (0.4.0) | Separate Cindertusk impacts from Wild Boar form abilities. Check fire effects and repeated hits.  
   0 briefs | 9 native models | 0 sounds
 
-- [ ] **DruidPoisonDisaster** (1.3.0) | Active Arendeth source. Keep all three existing template IDs. Verify Flash Flood sends 4 to 9 chilling waves with knockback, Wildfire fans out 2 to 5 piercing fire trails with burning ground, and Hailstorm repeatedly hits and chills with a two-second cast delay. Map the remaining poison skills and disaster interactions.
+- [ ] **DruidPoisonDisaster** (1.4.0) | Active Arendeth source. Preserve all nine disaster template IDs. Verify Flash Flood sends 4 to 9 chilling waves with knockback, Wildfire fans out 2 to 5 piercing fire trails with burning ground, and Hailstorm repeatedly hits and chills with a two-second cast delay. Map the remaining poison skills and disaster interactions.
   20 briefs | 27 native models | 0 sounds
   - [x] Checked all 27 installed NIF hashes against the native manifest. The pre-conversion comparison covered Hailstorm, Wildfire and Flash Flood. Recheck all nine after deployment.
   - [x] Staged nine dynamic presets and preserved the three previous IDs. All nine passed the offline SpellCraft decoder and serialization check on 2026-12-18. The staged ACDB passed the round trip and legacy order check. See [Natural Disasters](#natural-disasters) for gaps.

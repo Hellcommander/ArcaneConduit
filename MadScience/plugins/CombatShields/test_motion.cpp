@@ -11,12 +11,23 @@ int main(){
     V mount{.18f*c,-.18f*s,0};
     assert((worldAxis(m,0)*.18f-mount).norm2()<1e-10f);
  }
- for(float sight:{.22f,.30f,.38f}){
-    auto k=raiseKeys[16]; k.x+=.198f; k.z+=guardLift(sight);
-    auto a=solve(k,{-.2f,0,.15f},.271f,.24f);
-    assert(std::abs(sight-a.grip.z-.147f)<1e-5f);
+ const auto carry=Sight{}.place(raiseKeys[0]);
+ assert(carry.x<-.30f && carry.y>.41f && carry.z>-.09f && carry.z<-.06f);
+ for(float x:{-.065f,0.f,.055f}) for(float z:{.18f,.30f,.342f,.422f}){
+    const auto sight=Sight::project({x,0,z},{0,1,0});
+    const auto k=sight.place(raiseKeys[16]);
+    const auto low=sight.place(raiseKeys[0]);
+    assert(low.x==carry.x && low.z==carry.z);
+    for(auto shoulder:{V{-.2f,0,.15f},V{-.18f,.01f,.125f}}){
+        const auto arm=solve(k,shoulder,.271f,.24f);
+        const V pane=arm.grip+arm.right*.080f+arm.front*.169f+V{0,0,.215f};
+        assert(std::abs(pane.x-x)<1e-5f && std::abs(pane.z-z)<1e-5f);
+    }
  }
- assert(guardLift(-1)==.006f && guardLift(1)==.243f);
+ assert(Sight::project({0,0,.3f},{0,1,.5f}).z==.422f);
+ assert(Sight::project({0,0,.3f},{0,1,-.5f}).z==.18f);
+ assert(Sight::project({0,-3,1},{0,1,0}).z==Sight{}.z);
+ assert(Sight::project({},{1,0,0}).z==Sight{}.z);
  Track hit;
  for(int i=0;i<20;i++) hit.step(1.f/60,true,false,false);
  for(int i=0;i<16;i++){
@@ -24,6 +35,58 @@ int main(){
     assert(std::abs(k.x-impactKeys[i].x)<1e-5f);
  }
  for(int fps:{30,60,90,120,144}){
+    const float dt=1.f/fps;
+    for(bool held:{false,true}) for(auto move:{Strike::sweep,Strike::rise}){
+        Track anim;
+        for(int i=0;i<fps;i++) anim.step(dt,held,false,false);
+        const auto rest=anim.last;
+        auto prev=rest;
+        float peakZ=-1,peakX=-1,peakY=0,minX=0;
+        for(int i=0;i<fps;i++){
+            const auto k=anim.step(dt,held,i==0,false,move);
+            if(i==0) assert(k.x==rest.x && k.z==rest.z);
+            assert(std::abs(k.x-prev.x)<3.6f*dt && std::abs(k.z-prev.z)<3.6f*dt);
+            assert(std::abs(k.yaw-prev.yaw)<12.1f*dt);
+            peakZ=std::max(peakZ,k.z); peakX=std::max(peakX,k.x);
+            peakY=std::max(peakY,k.y); minX=std::min(minX,k.x);
+            const auto arm=solve(k,{-.2f,0,.15f},.271f,.24f);
+            assert(std::abs((arm.wrist-arm.elbow).norm2()-.24f*.24f)<1e-5f);
+            prev=k;
+        }
+        assert(peakY>.50f);
+        if(move==Strike::rise) assert(peakZ>.115f);
+        else assert(minX<-.41f && peakX>-.13f);
+        assert(prev.x==rest.x && prev.z==rest.z && prev.y==rest.y);
+    }
+    SightFilter filter;
+    filter.update({.05f,.42f},dt);
+    for(int i=0;i<fps;i++) {
+        const auto sight=filter.update({},dt);
+        assert(std::abs(sight.x-.05f*std::exp(-24.f*(i+1)*dt))<1e-5f);
+    }
+    for(auto action:{Strike::bash,Strike::rise,Strike::sweep}){
+        Track track;
+        CombatShields::RaiseMotion raised;
+        bool opened=false;
+        for(int i=0;i<fps*2;i++){
+            const bool held=i>0 && i<fps;
+            const auto k=Sight{}.place(track.step(dt,held,i==fps,false,action));
+            const auto arm=solve(k,{-.2f,0,.15f},.271f,.24f);
+            const CombatShields::Bash::Pose plate{arm.grip,arm.right,arm.front,{0,0,1}};
+            assert(plate.valid());
+            const bool guarding=raised.update("plate",held,plate,{});
+            if(guarding) opened=true;
+            if(!held) assert(!guarding);
+            if(i==fps/2) assert(guarding);
+            if(i==fps*2-1) assert(std::abs(arm.grip.z-carry.z)<1e-5f);
+        }
+        assert(opened);
+    }
+    Track dash;
+    for(int i=0;i<fps;i++) dash.step(dt,true,false,false,Strike::none,true);
+    assert(dash.last.y>.48f);
+    for(int i=0;i<fps;i++) dash.step(dt,true,false,false);
+    assert(dash.drive==0 && dash.last.y==raiseKeys[16].y);
     Track braced;
     for(int i=0;i<fps;i++) braced.step(1.f/fps,true,false,false);
     for(int i=0;i<fps;i++){

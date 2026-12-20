@@ -36,7 +36,7 @@ namespace ARC::SpellCraft
         int blastRadius{};
         int recordRadius{}, recordDamage{};
         RecordMotion::Settings motion;
-        std::string summon, piercePayload, impactMaterial;
+        std::string summon, piercePayload, impactMaterial, impactSchool;
         float impactCost{};
         int blastTargets{};
         int containment{};

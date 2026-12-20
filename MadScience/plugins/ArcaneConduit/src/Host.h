@@ -1,5 +1,7 @@
 #pragma once
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 #include "RE/N/NiPoint.h"
 
 #include <cstddef>
@@ -27,7 +29,8 @@ namespace ARC::Host
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const FieldDelivery::Impact* impact = nullptr);
 
 	void Update(float a_seconds);
 	void Install();

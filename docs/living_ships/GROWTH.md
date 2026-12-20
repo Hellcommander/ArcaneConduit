@@ -4,7 +4,9 @@
 
 Use the normal ship builder to install, rotate, replace or remove compatible modules. Enter the ship after the edit. The default style adds veins. The native hab still owns its workstations, inventory, doors, ladders, scripts and gameplay stats.
 
-Inside the native ship interior, look at least 55 degrees down and enter sneak twice within three seconds to cycle one room. Stand between the two crouches. The room cycle goes from original fittings to veins, ribs, recovery chamber, respiration chamber, brood chamber and back to original fittings. Look up instead to cycle the whole ship through the three basic styles. A ship-wide change removes individual specializations. The first crouch prompts for confirmation. These gestures are independent of the landed Shark's cabin and helm.
+Inside the native ship interior, look at least 55 degrees down and enter sneak twice within three seconds to open the room menu. Stand between the two crouches. Select original fittings, veins, ribs, a heart, a lung or a nest. Use ship default releases just this room's override.
+
+Look up and repeat the gesture to open ship defaults. The first three styles affect unassigned rooms and preserve custom rooms. Only Reset all removes every override and organ. Cancel leaves the ship unchanged. These gestures are independent of the landed Shark's cabin and helm. The menus require the matching plugin and script.
 
 A room override belongs to its trigger reference. Rebuilding the room can replace that reference and reset its style. If the native ship has no recognised trigger, the room gesture reports that condition. Veins, ribs and exterior pads have no Havok bodies. The interactive organs retain collision for targeting. Original fittings removes the added layer.
 
@@ -19,6 +21,26 @@ Activate the organ suspended from the port ceiling vein in the first bay of the 
 | Brood | Membrane Nest, 810 | Harvest one membrane | 24 hours |
 
 The models come from the Space Shark, Space Manta and Biometal Dragon. The offline geometry check measures about 2.07 m of headroom using the standard floor and the scaled render and proxy bounds. Test activation, collision scaling, furniture clearance, recovery at full and depleted values, duplicate use, save restoration and room removal in game. Custom layouts can overlap the fittings.
+
+## Signature chambers
+
+Look down and double-crouch in a recognised room. The final button selects the ship's signature chamber. Activate the organ on the ceiling vein. The ship keeps one recovery clock for this ability across all rooms, separate from the standard heart, lung and nest clocks. All intervals use game time.
+
+| Preset | Chamber | Effect | Interval |
+| --- | --- | --- | --- |
+| Biometal Dragon | Scale Foundry | 1 polymer | 24 hours |
+| Space Whale | Chorus Chamber | Restore up to 20% of base health for the player and followers aboard | 6 hours |
+| Leviathan | Purification Basin | 1 antimicrobial | 12 hours |
+| Ceratotitan | Resin Cradle | 1 adhesive | 18 hours |
+| Horn Ram, Scythe | Hive Forge | 2 sealant | 12 hours |
+| Space Manta, Scout, Guardian, Rift | Tidal Resonator | Restore up to base oxygen for the player and followers aboard | 30 minutes |
+| Fauna Viper, Stealth, Courser, Firefly, Spectre | Veil Gland | 1 biosuppressant | 24 hours |
+| Fauna Assault, Hullbreaker, Sentinel, Battery | Carapace Kiln | 2 membranes | 24 hours |
+| Fauna Architect, Engineer, Research, Standard, Carrier | Culture Spire | 3 nutrients | 12 hours |
+
+The Whale and Manta skip combatants and count each active teammate once. Their clocks start only when someone recovers. Ordinary crew outside the follower list are unaffected. The Fauna variants borrow the Manta aether heart, Ceratotitan mandible brace and Horn nexus spire respectively.
+
+The first positive match against the ship base or leveled base (146 through 15D in MadScience_Biometal.esm) stays on the vessel manager. A custom ship with no known base keeps the common menu. The signature activators use 813 through 81B and matching menus use 81C through 824. Test detection before and after shipyard changes, targeting of the suspended organs, multiple followers and shared cooldowns in game.
 
 ## Integration
 

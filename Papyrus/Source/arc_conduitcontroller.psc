@@ -113,12 +113,82 @@ String hiddenSpells = ""
 Int osfActionToken = 0
 Int osfRequestToken = 0
 Int osfHotkeyToken = 0
+; These references serialize with this quest instance, independently of native spell state.
+Race beforeDruidForm
+Race ownedDruidForm
+Int druidRetry = 0
+Bool druidSyncing = False
+Bool druidYielded = False
+
+Function SyncDruidForm(Bool forceExit = False)
+    If druidSyncing
+        Return
+    EndIf
+    Actor p = Game.GetPlayer()
+    If !p
+        Return
+    EndIf
+    druidSyncing = True
+    Int shape = 0
+    If !forceExit && useNative && !p.IsDead()
+        shape = arc_conduitbridge.DruidForm()
+    EndIf
+    If shape == 0
+        druidYielded = False
+    ElseIf druidYielded
+        druidSyncing = False
+        Return
+    EndIf
+    If shape != 0 || ownedDruidForm || beforeDruidForm || druidRetry > 0 || forceExit
+        Race bear = Game.GetFormFromFile(0x00000FD0, "ArcaneConduit.esm") as Race
+        Race gale = Game.GetFormFromFile(0x00000FD8, "ArcaneConduit.esm") as Race
+        Race current = p.GetRace()
+        Race wanted = None
+        If shape == 1
+            wanted = bear
+        ElseIf shape == 2
+            wanted = gale
+        EndIf
+        ; Another mod owns an unrelated race switch. Do not overwrite it on exit.
+        If ownedDruidForm && current != ownedDruidForm && current != beforeDruidForm && current != bear && current != gale
+            beforeDruidForm = None
+            ownedDruidForm = None
+            druidRetry = 0
+            wanted = None
+            druidYielded = True
+        EndIf
+        If wanted && current
+            If !ownedDruidForm && current != bear && current != gale
+                beforeDruidForm = current
+            EndIf
+            If wanted != ownedDruidForm || (current != wanted && druidRetry <= 0)
+                ownedDruidForm = wanted
+                druidRetry = 12
+                p.SetRace(wanted)
+            EndIf
+        ElseIf current && (current == bear || current == gale)
+            If forceExit || druidRetry <= 0 || current == ownedDruidForm
+                ownedDruidForm = None
+                druidRetry = 12
+                p.SetRace(beforeDruidForm)
+            EndIf
+        ElseIf druidRetry <= 0
+            ownedDruidForm = None
+            beforeDruidForm = None
+        EndIf
+    EndIf
+    If druidRetry > 0
+        druidRetry -= 1
+    EndIf
+    druidSyncing = False
+EndFunction
 
 ;======================================================================
 ;  LIFECYCLE
 ;======================================================================
 
 Event OnQuestInit()
+    StartTimer(0.25, 4817)
 	playerRef = Game.GetPlayer()
 	If playerRef == None
 		Log("OnQuestInit: no player yet; aborting setup.")
@@ -157,6 +227,8 @@ Event OnQuestInit()
 EndEvent
 
 Event OnQuestShutdown()
+    CancelTimer(4817)
+    SyncDruidForm(True)
 	UnbindOsfUi()
 	If playerRef != None
 		UnregisterForRemoteEvent(playerRef, "OnPlayerFireWeapon")
@@ -168,6 +240,9 @@ EndEvent
 ; OSF UI registrations are session-scoped and do not survive a save load.
 ; Restore the per-save layout before rebinding so the overlay reads live banks.
 Event Actor.OnPlayerLoadGame(Actor akSender)
+    druidSyncing = False
+    SyncDruidForm(True)
+    StartTimer(0.25, 4817)
 	StartTimer(4.0, 4805)
 	useNative = arc_conduitbridge.IsPluginActive()
 	If useNative
@@ -247,6 +322,11 @@ EndFunction
 ;======================================================================
 
 Event OnTimer(Int aiTimerID)
+    If aiTimerID == 4817
+        SyncDruidForm()
+        StartTimer(0.25, 4817)
+        Return
+    EndIf
 	If aiTimerID == 4805
 		arc_shellguard.Sweep(Game.GetPlayer())
 		Return
@@ -746,6 +826,7 @@ Function OnOSFUIViewAction(String actionName, String[] args)
     EndIf
 
     If actionName == "craftApply"
+        RefreshCraftProgress()
         OSFUI.SetViewString(OSF_MOD, "craftStatus", arc_conduitbridge.CraftApply(ArgAt(args, 0), ArgAt(args, 1)))
         PublishGrid()
         PublishBanks()
@@ -928,10 +1009,23 @@ Function PublishBanks()
 	OSFUI.SetViewInt(OSF_MOD, "storedBank", arc_conduitbridge.GetStoredLoadout())
 EndFunction
 
+Function RefreshCraftProgress()
+    Actor caster = Game.GetPlayer()
+    ActorValue unity = Game.GetFormFromFile(0x00219529, "Starfield.esm") as ActorValue
+    Int cycles = 0
+    If caster
+        If unity
+            cycles = caster.GetValue(unity) as Int
+        EndIf
+        OSFUI.SetViewString(OSF_MOD, "craftProgress", arc_conduitbridge.CraftProgress(caster.GetLevel(), cycles))
+    EndIf
+EndFunction
+
 Function PublishSpellCatalog()
     Int n
     Int i
     String[] rows
+    RefreshCraftProgress()
     n = arc_conduitbridge.CraftRefresh()
     If n <= 0 || n > 128
         OSFUI.SetViewString(OSF_MOD, "craftStatus", "Spell database unavailable or too large for this view.")

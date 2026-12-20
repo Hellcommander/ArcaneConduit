@@ -1,4 +1,5 @@
 #include "BurgeoningGrowth.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -854,7 +855,8 @@ namespace ARC::BurgeoningGrowth
 		std::uint32_t                      a_projectiles,
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
-		const RE::NiPoint3*                a_origin)
+		const RE::NiPoint3*                a_origin,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -862,7 +864,7 @@ namespace ARC::BurgeoningGrowth
 		if (!Enabled()) {
 			return false;
 		}
-		if (!Spells::TriggerBranch()) {
+		if (!impact && !Spells::TriggerBranch()) {
 			REX::WARN(
 				"[BurgeoningGrowth] '{}' is a spell trigger: it only fires from a hanging branch, not a root tap.",
 				a_spell->GetFullName());
@@ -872,7 +874,7 @@ namespace ARC::BurgeoningGrowth
 		const auto& cfg = Config::Get();
 		const auto  emitters = std::max<std::uint32_t>(1, a_projectiles);
 		const float fatten = std::sqrt(static_cast<float>(emitters)) *
-			LobbingGrenade::EnvPayloadMul();
+			(impact ? 1.f : LobbingGrenade::EnvPayloadMul());
 
 		while (g_patches.size() >= cfg.BurgeoningGrowthMaxLive()) {
 			auto* oldest = g_patches.front().caster ?
@@ -895,7 +897,7 @@ namespace ARC::BurgeoningGrowth
 			}
 		}
 
-		const float share = Construct::LastCost();
+		const float share = impact ? impact->traits.impactCost : Construct::LastCost();
 		const float fill = share > 0.0f ?
 			std::clamp(share / std::max(1.0f, cfg.BurgeoningGrowthChargeRef()), 0.0f, 1.5f) :
 			0.5f;
@@ -912,7 +914,7 @@ namespace ARC::BurgeoningGrowth
 		p.bind = cfg.BurgeoningGrowthBind();
 		p.bloomDmg = cfg.BurgeoningGrowthBloomDamage() * fatten;
 		p.life = cfg.BurgeoningGrowthTime() * SpellForms::TuningFor(a_spell, 'Z').secondary;
-		p.charge = Construct::Make(share, 6.0f * fatten);
+		p.charge = impact ? FieldDelivery::Charge(share, 6.0f, impact->material) : Construct::Make(share, 6.0f * fatten);
 		p.potential = share * 0.40f;
 		p.biomass = p.potential * cfg.BurgeoningGrowthNutrient();
 		p.magmaTagged = false;
@@ -930,13 +932,13 @@ namespace ARC::BurgeoningGrowth
 		p.life = std::clamp(p.life, 1.0f, 6.0f);
 		p.life0 = p.life;
 
-		Construct::Spawn(a_caster, p.life);
+		if (!impact) Construct::Spawn(a_caster, p.life);
 		Remember(origin);
 		g_patches.push_back(std::move(p));
 		auto& live = g_patches.back();
 		live.loopSound = Audio::Play("burgeoning_loop", live.pos, true);
 		Audio::Play("burgeoning_open", live.pos, false);
-		if (const auto hazard = HazardFor(a_spell)) {
+		if (const auto hazard = impact ? 0u : HazardFor(a_spell)) {
 			(void)VmBridge::PlaceTrackedHazardAt(hazard, a_caster, live.pos);
 		}
 		Paint(live, 0.14f);

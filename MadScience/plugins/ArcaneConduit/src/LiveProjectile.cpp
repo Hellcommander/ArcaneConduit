@@ -4,6 +4,12 @@
 #include "BoltGravity.h"
 #include "MaterialHeat.h"
 #include "MaterialCatalog.h"
+#include "KineticDelivery.h"
+#include "Host.h"
+#include "Field.h"
+#include "Imbue.h"
+#include "Boost.h"
+#include "SlowTime.h"
 #include "Liquid.h"
 #include "PlanetContext.h"
 #include "FusionLook.h"
@@ -21,6 +27,15 @@
 #include "Wave.h"
 #include "Device.h"
 #include "DeviceDelivery.h"
+#include "Sway.h"
+#include "FieldImpact.h"
+#include "Angel.h"
+#include "AngelDelivery.h"
+#include "HostOfChains.h"
+#include "CatchProjectile.h"
+#include "BurgeoningGrowth.h"
+#include "Flora.h"
+#include "Amalgam.h"
 #include "MaterialFx.h"
 #include "Audio.h"
 #include "ImpactUnitRuntime.h"
@@ -1945,6 +1960,8 @@ namespace ARC::LiveProjectile
 			RE::Projectile* instance{}; // identity only, resolve by ID on every tick
 			RecordMotion::Settings settings;
 			RecordMotion::Contacts contacts;
+			RecordMotion::Helix<RE::NiPoint3> spiral;
+			float radius{}, turns{};
 			FlightEffect effect;
 			Seeking::Guidance guidance;
 			RE::NiPoint3 launch{};
@@ -1971,9 +1988,15 @@ namespace ARC::LiveProjectile
 				});
 				trail = static_cast<std::size_t>(count) < cap;
 			}
-			if (!motion.Active() && !trail) return;
+			const bool spiral = traits.tuning.projectileImpact && traits.tuning.variant == "Spirally" && cfg.SpirallyEnabled();
+			if (!motion.Active() && !trail && !spiral) return;
 			auto& state = g_guidedRecords[proj->GetFormID()];
+			state = {};
 			state.instance = proj;
+			if (spiral) {
+				state.radius = cfg.SpirallyRadius() * traits.tuning.extent;
+				state.turns = cfg.SpirallySpinRate() * traits.tuning.secondary;
+			}
 			state.settings = motion;
 			if (trail) {
 				auto& effect = state.effect;
@@ -2000,11 +2023,11 @@ namespace ARC::LiveProjectile
 				}
 				++it;
 				if (s.effect.remaining > 0.f) SweepFlight(s.effect, proj, proj->GetPosition(), dt);
-				if (!s.settings.homing && s.orbitLeft<=0.f) continue;
+				if (!s.settings.homing && s.orbitLeft<=0.f && !s.turns) continue;
 				auto* ref=ResolveRefrHandle(proj->shooterHandle);
 				auto* caster=ref ? ref->As<RE::Actor>() : nullptr;
 				if (!caster) continue;
-				auto velocity=proj->velocity;
+				auto velocity=proj->velocity - s.spiral.lateral;
 				auto dir=velocity;
 				const float speed=dir.Unitize();
 				if (!(speed>.01f) || !std::isfinite(speed)) continue;
@@ -2017,8 +2040,14 @@ namespace ARC::LiveProjectile
 					dir=velocity;
 					dir.Unitize();
 				} else {
-					if (!Seeking::Tick(caster,proj->GetPosition(),dir,speed,(std::min)(dt,.1f),s.guidance,nullptr)) continue;
+					if (s.settings.homing && !Seeking::Tick(caster,proj->GetPosition(),dir,speed,
+						(std::min)(dt,.1f),s.guidance,nullptr) && !s.turns) continue;
 					velocity=dir*speed;
+					if (s.turns) {
+						velocity += s.spiral.Step(dir, speed, s.radius, s.turns, dt);
+						dir = velocity;
+						dir.Unitize();
+					}
 				}
 				proj->velocity=velocity;
 				proj->movementDirection=dir;
@@ -2057,6 +2086,7 @@ namespace ARC::LiveProjectile
 				} else {
 					if (s.contacts.reflected>=s.settings.bounces || !RecordMotion::Reflect(velocity,hit.normal)) return false;
 					++s.contacts.reflected;
+					s.spiral = {};
 				}
 				s.orbitLeft=0.f;
 				Seeking::Relock(s.guidance);
@@ -2121,6 +2151,45 @@ namespace ARC::LiveProjectile
 						(void)Telekinesis::Fire(caster,spell,1,nullptr,&impact);
 					} else if (traits.tuning.mode == 'P') {
 						(void)Portal::Fire(caster,spell,1,nullptr,&center);
+					} else if (const char mode = KineticDelivery::Mode(traits.tuning.variant)) {
+						const FieldDelivery::Impact impact{center, traits,
+							FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)};
+						const auto& cfg = Config::Get();
+						switch (mode) {
+						case 'N': (void)Host::Fire(caster, spell, 1, nullptr, &impact); break;
+						case 'K': (void)Boost::Fire(caster, spell, 1, nullptr, &impact); break;
+						case 'T': (void)SlowTime::Fire(caster, spell, 1, nullptr, &impact); break;
+						case 'I': (void)Imbue::Fire(caster, spell, 1, nullptr); break;
+						case 'F': (void)Field::AtPoint(caster, spell, center); break;
+						case 'J':
+							if (cfg.LiquidEnabled())
+								Liquid::Spill(caster, center, impact.material, traits.impactSchool, 1.f,
+									traits.impactCost, FromLegacyUnits(cfg.LiquidHitRadius()) * traits.tuning.secondary,
+									traits.tuning.extent);
+							break;
+						case 'G': break; // Spirally steers the missile in TickRecords.
+						}
+					} else if (Angel::Delivery::Resolve(traits.tuning.variant) != Angel::Delivery::Kind::kNone) {
+						const FieldDelivery::Impact impact{center, traits,
+							FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)};
+						(void)Angel::Fire(caster, spell, 1, nullptr, &impact);
+					} else if (const auto field = FieldDelivery::Resolve(traits.tuning.variant);
+						field != FieldDelivery::Kind::None) {
+						using Kind = FieldDelivery::Kind;
+						const FieldDelivery::Impact impact{center, traits,
+							FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)};
+						switch (field) {
+						case Kind::Chains: (void)HostOfChains::Fire(caster, spell, 1, nullptr, {}, &center, &impact); break;
+						case Kind::Catch: (void)CatchProjectile::Fire(caster, spell, 1, nullptr, {}, &center, &impact); break;
+						case Kind::Growth: (void)BurgeoningGrowth::Fire(caster, spell, 1, nullptr, {}, &center, &impact); break;
+						case Kind::Extract:
+						case Kind::Regrow: (void)Flora::ImpactAt(caster, impact, field == Kind::Extract); break;
+						case Kind::Amalgam: (void)Amalgam::Fire(caster, spell, 1, nullptr, &impact); break;
+						default: break;
+						}
+					} else if (const auto sway = Sway::Delivery::Resolve(traits.tuning.variant);
+						sway != Sway::Delivery::Kind::None) {
+						(void)Sway::ImpactAt(caster, center, sway, traits.tuning.extent, traits.tuning.secondary);
 					} else if (traits.tuning.mode == 'Z')
 						(void)DimRift::Fire(caster,spell,1,nullptr,{},&center);
 				}

@@ -82,9 +82,21 @@ def dynamic_presets():
 
 
 if __name__ == "__main__":
-    from import_arendeth_d2 import PLUGIN, encode
+    from import_arendeth_d2 import PLUGIN, encode, add
+    wind = AC / "assets/ArendethD2/DruidBaromancy/dev/icons_sheet.png"
+    add(AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art/baromancy.png",wind.read_bytes())
+    sheet = AC / "assets/ArendethD2/DruidHydromancy/dev/icons_sheet.png"
+    add(AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art/hydromancy.png",sheet.read_bytes())
     for uid, doc in (elements() | rifts()).items():
         path = PLUGIN / "Templates" / (uid + ".json")
+        if doc["tags"][1]=="DruidWeatherMagic":
+            art = AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art"
+            for style, suffix in (("emblem",""),("scene","_detail")):
+                source = AC / "assets/ArendethD2/SkillPageIcons/dev/art" / style / (uid[9:]+".png")
+                add(art / (uid+suffix+".png"), source.read_bytes())
+        if not path.exists():
+            add(path, encode(doc))
+            continue
         old = json.loads(path.read_bytes())
         if any(old[k] != doc[k] for k in ("id","name","tags")):
             raise ValueError(path)

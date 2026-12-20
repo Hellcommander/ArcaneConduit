@@ -1,4 +1,6 @@
 #include "Boost.h"
+#include "WorldRay.h"
+#include "FieldImpact.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
 
@@ -33,6 +35,7 @@ namespace ARC::Boost
 	{
 		struct Burst
 		{
+			bool impact{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -204,19 +207,20 @@ namespace ARC::Boost
 		void Slam(RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			if (!a_caster || cfg.BoostSlamHeight() <= 0.0f || !g_burst.dashed) {
+			const float height = g_burst.impact ? FromLegacyUnits(cfg.BoostSlamHeight()) : cfg.BoostSlamHeight();
+			if (!a_caster || height <= 0.0f || !g_burst.dashed) {
 				return;
 			}
 			const float drop = g_burst.startZ - a_caster->GetPosition().z;
-			if (drop < cfg.BoostSlamHeight()) {
+			if (drop < height) {
 				return;
 			}
 
-			const float scale = std::clamp(drop / cfg.BoostSlamHeight(), 1.0f, 3.0f);
+			const float scale = std::clamp(drop / height, 1.0f, 3.0f);
 			const float damage = std::min(
 				g_burst.energy * cfg.BoostEnergyToDamage() * scale,
 				cfg.BoostMaxDamage() * scale);
-			const auto hostiles = Targeting::HostilesInRange(a_caster, cfg.BoostSlamRadius());
+			const auto hostiles = Targeting::HostilesInRange(a_caster, (g_burst.impact ? FromLegacyUnits(cfg.BoostSlamRadius()) : cfg.BoostSlamRadius()));
 			Triggers::ReportImpact();
 			for (auto* victim : hostiles) {
 				if (!victim || victim->IsDead()) {
@@ -242,24 +246,35 @@ namespace ARC::Boost
 				Slam(a_caster);
 				SetBoosting(a_caster, false);
 				const auto leftover = g_burst.energy * std::max(g_burst.remaining, 0.0f);
-				Construct::Dump(a_caster, a_caster->GetPosition(), 0.0f, leftover);
+				if (!g_burst.impact) Construct::Dump(a_caster, a_caster->GetPosition(), 0.0f, leftover);
 			}
 			g_live = false;
 			g_burst = {};
 		}
 
-		void LaunchDash(RE::Actor* a_caster)
+		void LaunchDash(RE::Actor* a_caster, const FieldDelivery::Impact* impact)
 		{
 			const auto& cfg = Config::Get();
 			const auto  origin = a_caster->GetPosition();
 			g_burst.dir = Aim(a_caster);
 			const float damp = GravityDampen(a_caster);
 			const float thrust = AvOr(a_caster, g_thrust, 1.0f);
-			const float speed = std::max(
+			float speed = std::max(
 				1.0f,
 				cfg.BoostThrust() * thrust * damp * static_cast<float>(g_burst.stack));
-			const float range = PlanetContext::Range(cfg.BoostDashRange()) * damp *
+			float range = PlanetContext::Range(cfg.BoostDashRange()) * damp *
 				std::sqrt(static_cast<float>(g_burst.stack));
+			if (impact) {
+				g_burst.dir = impact->point - origin;
+				const float distance = g_burst.dir.Unitize();
+				range = std::min(FromLegacyUnits(range), distance - .65f);
+				if (!(range > .05f)) return;
+				const auto chest = origin + RE::NiPoint3{0.f, 0.f, .9f};
+				const auto wall = WorldRay::CastFor(a_caster, chest, chest + g_burst.dir * range);
+				if (wall.hit) range = std::min(range, wall.distance - .65f);
+				if (!(range > .05f)) return;
+				speed = FromLegacyUnits(speed);
+			}
 			const auto dest = origin + g_burst.dir * range;
 			if (VmBridge::DashCaster(a_caster, dest, speed)) {
 				g_burst.dashed = true;
@@ -295,7 +310,8 @@ namespace ARC::Boost
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -315,10 +331,12 @@ namespace ARC::Boost
 
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 		g_burst.caster = a_caster->GetFormID();
-		g_burst.spell = a_spell->GetFormID();
+		g_burst.impact = impact != nullptr;
+		g_burst.spell = impact ? 0u : a_spell->GetFormID();
 		g_burst.stack = std::max<std::uint32_t>(1, a_projectiles);
 		g_burst.energy = cfg.BoostPower() * emitters;
 		g_burst.wakeRadius = cfg.BoostWakeRadius() * SpellForms::TuningFor(a_spell, 'K').extent * std::sqrt(emitters);
+		if (impact) g_burst.wakeRadius = FromLegacyUnits(g_burst.wakeRadius);
 		g_burst.beamRange = PlanetContext::Range(cfg.BoostBeamRange()) * std::sqrt(emitters);
 		g_burst.beamRadius = cfg.BoostBeamRadius() * SpellForms::TuningFor(a_spell, 'K').extent;
 		g_burst.remaining = cfg.BoostDuration() * SpellForms::TuningFor(a_spell, 'K').secondary;
@@ -338,18 +356,18 @@ namespace ARC::Boost
 		}
 		g_live = true;
 
-		(void)VmBridge::CastSpell(a_caster, a_spell, a_caster);
+		if (!g_burst.impact) (void)VmBridge::CastSpell(a_caster, a_spell, a_caster);
 		SetBoosting(a_caster, true);
 
-		if (cfg.BoostHoldOnIronSights() && IronSights() && a_caster->IsPlayerRef()) {
+		if (!g_burst.impact && cfg.BoostHoldOnIronSights() && IronSights() && a_caster->IsPlayerRef()) {
 			g_burst.hovering = true;
 			TickBeam(a_caster);
 		} else {
-			LaunchDash(a_caster);
+			LaunchDash(a_caster, impact);
 			TickWake(a_caster);
 		}
 
-		Construct::Spawn(a_caster, g_burst.life0);
+		if (!g_burst.impact) Construct::Spawn(a_caster, g_burst.life0);
 		return true;
 	}
 
@@ -374,7 +392,7 @@ namespace ARC::Boost
 			if (cfg.Verbose()) {
 				REX::DEBUG("[Boost] starved; collapsing.");
 			}
-			Construct::Wound(cfg.ConstructTriggerStress());
+			if (!g_burst.impact) Construct::Wound(cfg.ConstructTriggerStress());
 			Dump(caster);
 			return;
 		}
@@ -382,7 +400,7 @@ namespace ARC::Boost
 		DrainFuel(caster, a_seconds);
 		g_burst.lastZ = caster->GetPosition().z;
 
-		const bool holding = cfg.BoostHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
+		const bool holding = !g_burst.impact && cfg.BoostHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
 		if (holding) {
 			const float holdTax = cfg.BoostHoldEssencePerSecond() * a_seconds;
 			if (holdTax > 0.0f && !Essence::Spend(caster, holdTax)) {
