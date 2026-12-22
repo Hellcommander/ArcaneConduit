@@ -12,7 +12,7 @@ namespace ARC::Portal::Delivery
 	[[nodiscard]] inline std::optional<Flavor> Resolve(std::string_view key, std::string_view profile)
 	{
 		if (!key.empty()) {
-			if (key == "ChaoticRift") return Flavor::kRift;
+			if (key == "Portal" || key == "ChaoticRift") return Flavor::kRift;
 			if (key == "VoidMaw") return Flavor::kVoid;
 			if (key == "TemporalFracture") return Flavor::kTemporal;
 			if (key == "PlasmaBreach") return Flavor::kPlasma;

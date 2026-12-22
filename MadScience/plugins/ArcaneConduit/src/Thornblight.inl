@@ -1,5 +1,7 @@
 // Player-only temporary form. Never replaces the player's base record or inventory.
+#include "PassiveStats.h"
 #include "Audio.h"
+#include "DynamicAV.h"
 #include "RE/N/NiNode.h"
 #include <array>
 #include "SpellGrid.h"
@@ -116,7 +118,27 @@ static Buff buffs[End];
 static int order{};
 static P rally{};
 static float decision{},regrow{};
-static int quills=24;
+namespace DAV=SFCF::DynamicAV;
+static DAV::Handle reserve{},rate{},wallStrength{},packPower{};
+static float fallbackQuills=24.f;
+static void DeclareStats(){
+    auto stat=[](const char* name,float initial,float low,float high,bool persist){
+        if(auto h=DAV::Find(name))return h;
+        DAV::Declaration a;
+        a.name=name;a.source="ArcaneConduit";a.defaultValue=initial;
+        a.minValue=low;a.maxValue=high;a.persist=persist;
+        return DAV::Declare(a)?DAV::Find(name):DAV::kNone;
+    };
+    reserve=stat("ArcThornQuills",0,0,24,false);
+    rate=stat("ArcThornRegrowth",9,0,120,true);
+    wallStrength=stat("ArcDrivingSpineStrength",1,.1f,20,true);
+    packPower=stat("ArcSpikecoatPower",1,.1f,10,true);
+}
+static float Quills(RE::Actor* p){return reserve?DAV::Get(p,reserve):fallbackQuills;}
+static void SetQuills(RE::Actor* p,float n){
+    fallbackQuills=std::clamp(n,0.f,24.f);
+    if(p && reserve)DAV::Set(p,reserve,fallbackQuills);
+}
 static std::unordered_map<unsigned,float> infected;
 static void Apply(const Contact& fx,RE::Actor* p,RE::Actor* t){
     if(fx && t && !t->IsDead()){fx->Rearm(t->GetFormID());fx->Apply(p,t);}
@@ -221,7 +243,7 @@ static void TickPack(RE::Actor* p,float dt){
         Audio::Play("d2_qr_spikecoat_attack_mono",here);
         auto raw=m.tuning.tune(keys[Storm].recipe);
         if(m.tuning.contact)raw=m.tuning.contact->EffectsOn(raw);
-        auto* dart=SpellForms::Craft(raw,0,p,m.tuning.power*(buffs[Alpha].life>0?.65f:.42f));
+        auto* dart=SpellForms::Craft(raw,0,p,m.tuning.power*(buffs[Alpha].life>0?.65f:.42f)*(packPower?DAV::Get(p,packPower):1.f));
         if(dart && VmBridge::CastSpell(body,dart,prey)){
             SpellForms::NoteCast(dart);
             m.growth.Fire(3,16,.53f);
@@ -244,6 +266,7 @@ static void Mask(bool on) {
 }
 static void Leave(RE::Actor* p) {
     bearGrowth.Tick(p,0.f,24,true);bearGrowth={};
+    if(left>0 || GaleForm::thorn)SetQuills(p,0);
     GaleForm::thorn=false;
     Mask(false);
     if(p && run.life>0)VmBridge::StopDash(p);
@@ -260,7 +283,7 @@ static void Clear() {
     for(auto& k:keys){k.cool=0;k.repeating=false;}
 }
 static void Init() {
-    Clear();enabled=false;
+    DeclareStats();Clear();enabled=false;
     auto path=std::filesystem::path(SFCF::Ini::FromPluginModule("ArcaneConduit.ini").Path()).parent_path()/"ArcaneConduit/Thornblight.json";
     std::ifstream file(path);
     if(!file)return;
@@ -397,7 +420,7 @@ static bool Use(RE::Actor* p,Skill id,const Tuning& tune,const P* origin=nullptr
         if(GaleForm::shifted)return false;
         GaleForm::thorn=true;
         left=duration*tune.duration;lastHP=HP(p);Mask(true);
-        quills=24;regrow=0;
+        SetQuills(p,24);regrow=0;
         buffs[Shift]={left,tune.contact};
         shader=Config::Get().ConduitVisualShader("gel");
         if(shader)VmBridge::PlayShader(shader,p,left);
@@ -454,7 +477,7 @@ static bool Use(RE::Actor* p,Skill id,const Tuning& tune,const P* origin=nullptr
         return true;
     }
     const int spent=id==Volley?1:6;
-    if(quills<spent)return false;
+    if(Quills(p)<spent)return false;
     unsigned count=0;
     if(id==Volley)count=Hit(p,id,Ahead(p,40.f*tune.radius),tune)?1:0;
     else for(auto* t:Targeting::HostilesInRange(p,(id==Storm?32.f:8.f)*tune.radius)){
@@ -465,7 +488,7 @@ static bool Use(RE::Actor* p,Skill id,const Tuning& tune,const P* origin=nullptr
         if(Hit(p,id,t,tune)&&++count>=6+tune.extra)break;
     }
     if(count){
-        quills-=spent;
+        SetQuills(p,Quills(p)-spent);
         bearGrowth.Fire(spent,24,boost>0?.39f:.55f);
         Animate(p,id==Burst?"FireSingleStart_Tail":"FireSingleStart_Mouth1");
         if(id==Burst)Thorns(p->GetPosition()+P{0,0,.8f},12,false);
@@ -487,6 +510,18 @@ bool Component(RE::Actor* p,RE::SpellItem* spell,int id,const P* origin){
         if(id==Shift&&left>0){Leave(p);return true;}
         auto& k=keys[id];
         if(k.cool>0||!Use(p,static_cast<Skill>(id),tune,origin))return false;
+        auto mask=SpellForms::TraitsFor(spell).passives;
+        for(int i=Passive::Q14;i<=Passive::Q16;++i){
+            int rank=Passive::Rank(p,mask,i);
+            int slot=Hide+i-Passive::Q14;
+            if(!rank || buffs[slot].life>0)continue;
+            const auto& r=Passive::rules[i];
+            auto extra=std::make_shared<SpellForms::FieldContact>();
+            extra->Reaction(r.effect,int(std::round(r.magnitude*(1.f+.05f*(rank-1)))),r.seconds);
+            float scale=Passive::Lifetime(rank);
+            if(slot==Hide){left+=20.f*scale;buffs[Shift].life=left;}
+            buffs[slot]={30.f*scale,extra};
+        }
         k.cool=k.delay*(boost>0&&id!=Ambush?.75f:1.f);
         Audio::Play(k.sound.c_str(),p->GetPosition());return true;
     }
@@ -544,7 +579,7 @@ static void TickTraps(RE::Actor* p,float dt){
             if(trap.id==Wall && !trap.burst){
                 unsigned pressing=0;
                 for(auto* t:targets)if(t && t->GetPosition().GetDistance(trap.pos)<1.6f)++pressing;
-                if(pressing)StressWall(trap.props.front(),std::min(3u,pressing)*(trap.tuning.hide?18.f:24.f));
+                if(pressing)StressWall(trap.props.front(),std::min(3u,pressing)*(trap.tuning.hide?18.f:24.f)/std::max(.1f,wallStrength?DAV::Get(p,wallStrength):1.f));
                 trap.wait=1.4f;
             }
             unsigned n=0;
@@ -580,9 +615,13 @@ static void Update(float dt){
         if(order && buffs[order].life<=0)order=0;
         std::erase_if(infected,[elapsed](auto& entry){return (entry.second-=elapsed)<=0;});
         if(left>0){
-            bearGrowth.Tick(p,elapsed,24);
-            regrow+=elapsed*(boost>0?14.f:9.f);
-            if(regrow>=1.f){quills=std::min(24,quills+int(regrow));regrow-=int(regrow);}
+            float growth=rate?DAV::Get(p,rate):9.f;
+            bearGrowth.Tick(p,elapsed*growth/9.f,24);
+            regrow+=elapsed*growth*(boost>0?14.f/9.f:1.f);
+            if(regrow>=1.f){
+                if(Quills(p)<24)SetQuills(p,Quills(p)+int(regrow));
+                regrow-=int(regrow);
+            }
             left-=elapsed;
             if(left<=0){Leave(p);VmBridge::NotifyHud("Thornbear expired");}
             else{

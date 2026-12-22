@@ -4,6 +4,7 @@
 #include "ArcPath.h"
 #include "Audio.h"
 #include "Config.h"
+#include "FieldImpact.h"
 #include "Construct.h"
 #include "DevouringChaos.h"
 #include "Essence.h"
@@ -106,6 +107,7 @@ namespace ARC::ElectricOrb
 			std::uint32_t              chainLeft{ 0 };
 			std::uint32_t              loopSound{ 0 };
 			bool                       hitDischarge{ false };
+			bool                       missilePulse{};
 			bool                       empFired{ false };
 			// FLP-shed plate fragment: contact physics + shell electric only.
 			// Never runs Arc / Nova / Pulse / Chain / EMP.
@@ -700,9 +702,11 @@ namespace ARC::ElectricOrb
 
 			if (a_caster && faction == HitFaction::kEnemy) {
 				Kinetics::Track(a_victim, a_caster);
-				Triggers::ReportImpact();
-				Triggers::RememberHit(a_victim->GetPosition());
-				Remember(a_victim->GetPosition());
+				if (!a_orb.missilePulse) {
+					Triggers::ReportImpact();
+					Triggers::RememberHit(a_victim->GetPosition());
+					Remember(a_victim->GetPosition());
+				}
 			}
 			MakeImmune(a_orb, a_victim->GetFormID(), cfg.ElectricHitCooldown());
 
@@ -1279,6 +1283,22 @@ namespace ARC::ElectricOrb
 			cache.emplace(key, resolved);
 			return resolved;
 		}
+	}
+
+	void PulseAt(RE::Actor* caster, const RE::NiPoint3& point, float extent, float& charge, bool collapse)
+	{
+		if (!caster || !Enabled() || charge<=0.f) return;
+		const auto& cfg = Config::Get();
+		Orb pulse{};
+		pulse.missilePulse = true;
+		pulse.caster = caster->GetFormID();
+		pulse.pos = point;
+		// Hurt converts units to damage. Give a full capacitor one arc's
+		// worth of energy per configured target, capped at four.
+		pulse.capacity = static_cast<float>(std::clamp(cfg.ElectricArcCount(),1u,4u));
+		pulse.units = charge * pulse.capacity;
+		RadialDump(pulse,caster,FromLegacyUnits(cfg.ElectricArcRange())*.55f*extent,collapse ? 1.f : .28f,collapse);
+		charge = pulse.units / pulse.capacity;
 	}
 
 	bool Fire(

@@ -20,6 +20,8 @@ namespace ARC::VineOrb
 	// detach after the shell is half gone. Final pop dumps the rest.
 	// Art: TRELLIS = intact Core exterior only; Shell/Brew/Vine authored.
 
+	void Latch(RE::Actor* caster, RE::Actor* victim, float durationScale);
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,

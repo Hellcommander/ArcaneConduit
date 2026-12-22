@@ -33,6 +33,12 @@ namespace ARC::Sway
 	[[nodiscard]] bool SpellTargetsOpen();
 
 	// A real missile collision is also a valid spell trigger for Frenzy.
+    // A Soul Rend hold is single-target. Replacing it with another sway
+    // effect invalidates the old spell's authority to command that actor.
+    bool BindMind(RE::Actor* actor, std::uint64_t cast, float duration);
+    bool MindBound(std::uint32_t actor, std::uint64_t cast);
+    void ReleaseMind(std::uint32_t actor, std::uint64_t cast);
+
 	bool ImpactAt(RE::Actor* caster, const RE::NiPoint3& point, Delivery::Kind kind,
 		float extent, float secondary);
 

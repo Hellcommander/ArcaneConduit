@@ -105,6 +105,8 @@ namespace SWP
 		std::string levelActorValue{ "Arc_AV_BiometalLevel" };
 		std::vector<int> rankAtLevels{ 5, 10, 15, 20 };
 		int         maxLevel{ 20 };
+		int         levelsPerUnity{ 2 };
+		float       xpBonusPerUnity{ 0.10f };
 
 		bool  growFromCombat{ true };
 		float xpPerLevel{ 120.0f };

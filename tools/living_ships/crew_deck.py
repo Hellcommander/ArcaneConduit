@@ -16,7 +16,7 @@ def points():
 def model(prop):
     return rf'ArcaneConduit\Interiors\int_scSpaceShark_use_{prop}.nif'
 
-def records():
+def records(family='Shark'):
     import sfpaths, ship_usables
     from index import load_index, read_record
     from sfform import from_record
@@ -26,10 +26,19 @@ def records():
     for fid,prop,*_ in STATIONS:
         kind=ship_usables.role('use_'+prop)
         name=model(prop)
+        if family!='Shark':
+            hull,first={'Dragon':('scBiometalDragon',0x82A),'Whale':('scSpaceWhale',0x832),
+                        'Leviathan':('scLeviathanBase',0x83A),
+                        'HornRam':('scHornRam',0x84A),
+                        'MantaGuardian':('scSpaceManta',0x862),
+                        'MantaRift':('scSpaceManta',0x86A),
+                        'Ceratotitan':('scCeratotitan',0x842)}[family]
+            name=name.replace('scSpaceShark',hull)
+            fid+=first-0x806
         template=read_record(master,index[ship_usables.TEMPLATES[kind].lower()])
-        rec=ship_usables.furn(template,edid='Arc_Shark_'+prop,form_id=0x01000000+fid,
-            model=name,bounds=ship_usables.mesh_bounds(sfpaths.DATA/'Meshes'/name),
-            kind=kind,full='Shark '+ship_usables.LABELS[kind],zstring=zstring,from_record=from_record)
+        rec=ship_usables.furn(template,edid='Arc_'+family+'_'+prop,form_id=0x01000000+fid,
+            model=name,bounds=ship_usables.mesh_bounds((sfpaths.STAGE if family!='Shark' else sfpaths.DATA)/'Meshes'/name),
+            kind=kind,full=family+' '+ship_usables.LABELS[kind],zstring=zstring,from_record=from_record)
         # No test-cell exit teleport. Preserve native research workstation VMAD.
         rec.subs[:]=[s for s in rec.subs if s.tag!=b'VMAD' or b'arc_shipfurniture' not in s.data]
         import struct

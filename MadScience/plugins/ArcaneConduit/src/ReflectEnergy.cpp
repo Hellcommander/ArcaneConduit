@@ -3,6 +3,7 @@
 #include "ArcPath.h"
 #include "Audio.h"
 #include "Config.h"
+#include "FieldImpact.h"
 #include "Construct.h"
 #include "DimRift.h"
 #include "EnergyLeach.h"
@@ -679,7 +680,8 @@ namespace ARC::ReflectEnergy
 		std::uint32_t                      a_projectiles,
 		const std::vector<RE::SpellItem*>* a_payloads,
 		std::string_view                   a_hint,
-		const RE::NiPoint3*                a_origin)
+		const RE::NiPoint3*                a_origin,
+		const FieldDelivery::Impact*       impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -687,7 +689,7 @@ namespace ARC::ReflectEnergy
 		if (!Enabled()) {
 			return false;
 		}
-		if (!Spells::TriggerBranch()) {
+		if (!impact && !Spells::TriggerBranch()) {
 			REX::WARN(
 				"[ReflectEnergy] '{}' is a spell trigger: it only fires from a hanging branch, not a root tap.",
 				a_spell->GetFullName());
@@ -716,7 +718,8 @@ namespace ARC::ReflectEnergy
 			}
 		}
 
-		float radius = cfg.ReflectEnergyRadius() * fatten;
+		const float cost = impact ? impact->traits.impactCost : Construct::LastCost();
+		float radius = cfg.ReflectEnergyRadius() * fatten * (impact ? impact->traits.tuning.extent : 1.f);
 		if (GravityMatrix::Encloses(origin)) {
 			radius *= 1.30f;
 		}
@@ -725,7 +728,7 @@ namespace ARC::ReflectEnergy
 		field.caster = a_caster->GetFormID();
 		field.pos = origin;
 		field.radius = std::clamp(radius, 0.5f, 4.0f);
-		field.remaining = std::max(0.80f, cfg.FormLifeSeconds(a_spell));
+		field.remaining = impact ? 2.f * impact->traits.tuning.secondary : std::max(0.80f, cfg.FormLifeSeconds(a_spell));
 		if (field.remaining < 0.80f) {
 			field.remaining = 2.0f;
 		}
@@ -741,7 +744,7 @@ namespace ARC::ReflectEnergy
 			field.mode = Mode::kChaos;
 		}
 		field.maxPending = cfg.ReflectEnergyMaxPending();
-		field.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
+		field.charge = impact ? FieldDelivery::Charge(cost,8.f,impact->material) : Construct::Make(cost, 8.0f * fatten);
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
 				if (payload && payload != a_spell) {
@@ -759,7 +762,7 @@ namespace ARC::ReflectEnergy
 			Essence::DrainOxygen(a_caster, o2);
 		}
 		(void)Overheat::Add(
-			std::max(1.0f, Construct::LastCost() * 0.05f),
+			std::max(1.0f, cost * 0.05f),
 			1.0f + cfg.ReflectEnergyInstabilityGain(),
 			false);
 

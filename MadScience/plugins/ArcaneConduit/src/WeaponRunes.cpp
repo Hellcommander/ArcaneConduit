@@ -80,7 +80,11 @@ namespace ARC::WeaponRunes
     }
 
     bool IsCaster(RE::TESObjectWEAP* weapon) {
+        // The original Conduit has the workbench association, but no
+        // KW_MagitechCaster. Retyping replaces Anim* slots only, so the
+        // association survives on a crafted pistol and after reload.
         return weapon && (weapon->HasKeywordString(Targeting::kMagitechCasterKeyword) ||
+            weapon->HasKeywordString("ma_Arc_Conduit") ||
             weapon == SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(Config::Get().ConduitWeapon()));
     }
 

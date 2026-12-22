@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_starfire_lance",
+  "name": "Starfire Lance",
+  "description": "Pierce and dazzle enemies in the lance's path.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_starfire_lance",
+          "recipe": [
+            "Starfire Lance",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  34,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  0,
+                  3
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_starlance",
+                75,
+                60,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                3,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

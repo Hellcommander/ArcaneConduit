@@ -3,6 +3,9 @@
 using Kit = ConduitClone::WeaponForm;
 std::atomic<Kit> g_requestedKit{ Kit::Standard };
 Kit g_visibleKit = Kit::Standard;
+std::atomic<Kit> g_requestedLeft{ Kit::Standard };
+Kit g_visibleLeft = Kit::Standard;
+Arc7::Motion g_sling[2];
 float g_indexAngle = 0.f;
 float g_indexLeft = 0.f;
 float g_recoilAge = 1.f;
@@ -54,11 +57,12 @@ struct KitRig
     // The actor root can survive a weapon rebuild or workbench refit.
     // Retain the frame for identity only, never write a pose through it.
     RE::NiPointer<RE::NiAVObject> frame{};
-    static RE::NiAVObject* Frame(RE::NiAVObject* root)
+    static RE::NiAVObject* Frame(RE::NiAVObject* root, bool left=false)
     {
         static const RE::BSFixedString weapon{"Weapon"};
         static const RE::BSFixedString stockFrame{"ArcStock_frame"};
-        auto* hand = root ? root->GetObjectByName(weapon) : nullptr;
+        static const RE::BSFixedString off{"WeaponLeft"};
+        auto* hand = root ? root->GetObjectByName(left ? off : weapon) : nullptr;
         return hand ? hand->GetObjectByName(stockFrame) : nullptr;
     }
     RE::NiPoint3 tip{};
@@ -70,16 +74,18 @@ struct KitRig
         moving.clear();
         frame = RE::NiPointer<RE::NiAVObject>{};
     }
-    void Bind(RE::NiAVObject* root, Kit form)
+    void Bind(RE::NiAVObject* root, Kit form, bool left=false)
     {
         Clear();
-        frame = RE::NiPointer<RE::NiAVObject>(Frame(root));
+        frame = RE::NiPointer<RE::NiAVObject>(Frame(root,left));
         if (!root || form == Kit::Standard) return;
-        const char* group = form == Kit::SMG ? "ArcKit_smg" :
+        const char* group = form == Kit::Sling ? "ArcKit_sling" :
+            form == Kit::SMG ? "ArcKit_smg" :
             form == Kit::Launcher ? "ArcKit_launcher" :
             form == Kit::Bow ? "ArcKit_bow" : "ArcKit_forearm";
         static const RE::BSFixedString handName{"Weapon"};
-        auto* hand = root->GetObjectByName(handName);
+        static const RE::BSFixedString off{"WeaponLeft"};
+        auto* hand = root->GetObjectByName(left ? off : handName);
         if (!hand) return;
         auto* kit = hand->GetObjectByName(RE::BSFixedString{group});
         if (!kit || !kit->parent) return;
@@ -114,7 +120,7 @@ struct KitRig
                 if (ch && ch->GetAsNiNode()) moving.emplace_back(ch.get());
         REX::INFO("[ConduitVisuals] bound {} over {} stock groups",group,stock.size());
     }
-    void Tick(Kit form, float recoil, float draw)
+    void Tick(Kit form, float recoil, float draw, bool left=false)
     {
         if (moving.empty()) return;
         for (auto& p : stock) p.Show(false);
@@ -127,7 +133,32 @@ struct KitRig
             auto& p = moving[i];
             auto& pose = p.object->local;
             const auto name = NodeName(p.object.get());
-            if (name.ends_with("_Cycle")) {
+            if (form == Kit::Sling) {
+                const auto& m = g_sling[left];
+                const auto cycle = Arc7::Sample(m.age, m.equippedTime);
+                const float pull = cycle.pull;
+                const float hover = .0028f*std::sin(m.phase)*cycle.crystal;
+                const float handed = left ? -1.f : 1.f;
+                if (name.ends_with("_Gem") || name.ends_with("_Halo")) {
+                    pose.translate.z = p.position.z + hover;
+                    pose.translate.y = p.position.y - pull;
+                    pose.scale = p.scale * (.001f + .999f*cycle.crystal);
+                    const float spin = handed*(m.phase + cycle.spin);
+                    p.Turn(name.ends_with("_Gem") ? spin : -2.f*spin,{0,0,1});
+                } else if (name.ends_with("_CordA") || name.ends_with("_CordB")) {
+                    const float sign = name.ends_with("_CordA") ? 1.f : -1.f;
+                    const float half = .036f + cycle.spread - sign*hover;
+                    pose.translate.z = p.position.z + sign*cycle.spread;
+                    pose.scale = p.scale*std::hypot(half,pull)/.036f;
+                    p.Turn(-sign*std::atan2(pull,half),{1,0,0});
+                } else if (name.ends_with("_Piston")) {
+                    pose.translate.y = p.position.y + cycle.piston;
+                } else if (name.ends_with("_Carousel")) {
+                    p.Turn(handed*m.angle,{0,1,0});
+                } else if (name.ends_with("_Upper") || name.ends_with("_Lower")) {
+                    pose.translate.z = p.position.z + (name.ends_with("_Upper") ? cycle.spread : -cycle.spread);
+                }
+            } else if (name.ends_with("_Cycle")) {
                 const float offset = form == Kit::Forearm ? arm :
                     -.019f*KitStroke(age,.028f,.112f) + .002f*KitStroke(age-.11f,.014f,.046f);
                 pose.translate.y = p.position.y + offset;
@@ -173,7 +204,7 @@ struct KitRig
         moving[1].object->local.translate = muzzle;
     }
 };
-KitRig g_bodyKit, g_viewKit;
+KitRig g_bodyKit, g_viewKit, g_leftBody, g_leftView;
 float g_bowDraw = 0.f;
 float g_releaseDraw = 0.f;
 void ResetKitMotion()
@@ -186,6 +217,9 @@ void ClearKits()
 {
     g_bodyKit.Clear();
     g_viewKit.Clear();
+    g_leftBody.Clear();
+    g_leftView.Clear();
+    g_visibleLeft = Kit::Standard;
     g_visibleKit = Kit::Standard;
     ResetKitMotion();
     g_kitFired = false;
@@ -220,6 +254,10 @@ void DriveKits(float dt)
         }
         draw = g_bowDraw;
     }
+    g_sling[0].Tick(dt,Arc7::shots[0].load(),g_visibleKit == Kit::Sling);
+    g_sling[1].Tick(dt,Arc7::shots[1].load(),g_visibleLeft == Kit::Sling);
+    g_leftBody.Tick(g_visibleLeft,0,0,true);
+    g_leftView.Tick(g_visibleLeft,0,0,true);
     g_bodyKit.Tick(g_visibleKit,kick,draw);
     g_viewKit.Tick(g_visibleKit,kick,draw);
 }

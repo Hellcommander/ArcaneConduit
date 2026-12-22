@@ -10,6 +10,8 @@ namespace RE
 	class SpellItem;
 }
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 namespace ARC::RatSwarm
 {
 	// Arc_Behavior_RatSwarm — conjuration delivery (Osmotics). Root tap Fire()s
@@ -26,7 +28,8 @@ namespace ARC::RatSwarm
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const FieldDelivery::Impact*       impact = nullptr);
 
 	void Update(float a_seconds);
 

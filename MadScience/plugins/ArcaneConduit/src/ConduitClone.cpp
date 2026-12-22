@@ -1,6 +1,9 @@
 #include "ConduitClone.h"
+#include "WeaponRunes.h"
+#include "../../DualWield/src/DualWield.h"
 #include "Conduit.h"
 #include "ConduitRecipes.h"
+#include "Arc7Mods.h"
 #include "ConduitRefit.h"
 #include "ModAssembly.h"
 #include "RE/B/BGSConstructibleObject.h"
@@ -941,18 +944,25 @@ namespace ARC::ConduitClone
 
 	WeaponForm EquippedForm(RE::Actor* a_actor)
 	{
+		return HandForm(a_actor, WeaponRunes::IsLeft());
+	}
+
+	WeaponForm HandForm(RE::Actor* a_actor, bool left)
+	{
 		auto form = WeaponForm::Standard;
 		if (!a_actor) return form;
 		a_actor->ForEachEquippedItem([&](const RE::BGSInventoryItem& item) {
+			if ((DW::Native::HandOf(item.flags.underlying()) == 1) != left)
+				return RE::BSContainer::ForEachResult::kContinue;
 			auto* weapon = item.object && item.IsEquipped() ? item.object->As<RE::TESObjectWEAP>() : nullptr;
 			if (!weapon || (IdOf(weapon) >> 24) != 0xFF ||
-				!weapon->HasKeywordString(Targeting::kMagitechCasterKeyword)) {
+				!WeaponRunes::IsCaster(weapon)) {
 				return RE::BSContainer::ForEachResult::kContinue;
 			}
 			const auto data = SFCF::DynamicForms::Data(weapon);
 			const auto value = data.find("conduitWeaponForm");
 			if (value == data.end() || !value->is_number_unsigned() ||
-				value->get<std::uint64_t>() > static_cast<std::uint64_t>(WeaponForm::Bow)) {
+				value->get<std::uint64_t>() > static_cast<std::uint64_t>(WeaponForm::Sling)) {
 				return RE::BSContainer::ForEachResult::kContinue;
 			}
 			form = static_cast<WeaponForm>(value->get<std::uint32_t>());
@@ -983,9 +993,33 @@ namespace ARC::ConduitClone
 		std::uint64_t g_recipePlayer{};
 		bool g_writable = true;
 
+		// Keep the Conduit receiver and its spell parts. APPR uses the engine
+		// heap vector, unlike KWDA. Never touch a shared template buffer.
+		bool PistolMods(RE::TESObjectWEAP* weapon, RE::TESObjectWEAP* base, RE::TESObjectWEAP* donor, bool enable)
+		{
+			if (!weapon || !base || !donor || weapon == base || weapon == donor) return false;
+			auto& points = weapon->attachParents;
+			auto& original = base->attachParents;
+			auto& pistol = donor->attachParents;
+			if ((points.data() && (points.data() == original.data() || points.data() == pistol.data())) ||
+			    original.empty() || pistol.empty()) return false;
+			auto& tags = static_cast<RE::BGSKeywordForm*>(weapon)->keywords;
+			auto& stock = static_cast<RE::BGSKeywordForm*>(base)->keywords;
+			auto& eon = static_cast<RE::BGSKeywordForm*>(donor)->keywords;
+			if (tags.data() == stock.data() || tags.data() == eon.data() ||
+			    !Arc7::Classify(tags, enable ? eon : stock, EdidOf, enable)) return false;
+			for (auto* kw : original) (void)points.AddKeyword(kw);
+			for (auto* kw : pistol) {
+				if (!EdidOf(kw).starts_with("ap_gun_") || original.HasKeyword(kw)) continue;
+				if (enable) (void)points.AddKeyword(kw);
+				else (void)points.RemoveKeyword(kw);
+			}
+			return true;
+		}
+
 		// WEAP components are copied once per engine object. Reset only
 		// the fields a build can override, including the derived firing delay.
-		bool ResetCustom(RE::TESObjectWEAP* weapon, RE::TESObjectWEAP* base, bool early)
+		bool ResetCustom(RE::TESObjectWEAP* weapon, RE::TESObjectWEAP* base, bool early, bool sling)
 		{
 			if (!weapon || !base || weapon == base || (IdOf(base) >> 24) == 0xFF) return false;
 			auto* src = At<void*>(base, kWeaponData);
@@ -998,6 +1032,8 @@ namespace ARC::ConduitClone
 				if (from && to && from != to) At<float>(to, field.off) = At<float>(from, field.off);
 			}
 			if (!early) {
+				if (!sling && weapon->HasKeywordString("ma_Eon") && !base->HasKeywordString("ma_Eon") &&
+				    !PistolMods(weapon, base, SFCF::Forms::ByEditorID<RE::TESObjectWEAP>("Eon"), false)) return false;
 				SetName(weapon, NameOf(base));
 				if (GripOf(weapon) != GripOf(base)) (void)Retype(weapon, base, base, false);
 			}
@@ -1499,16 +1535,23 @@ namespace ARC::ConduitClone
 		const std::string baseID = form == WeaponForm::Forearm ? "Arc_Weap_MagitechStaff" : config.ConduitWeapon();
 		auto* base = SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(baseID);
 		auto* ammo = SFCF::Forms::ByEditorID<RE::TESBoundObject>(config.EssenceAmmo());
-		if (!player || !base || !ammo || !base->HasKeywordString(Targeting::kMagitechCasterKeyword)) {
-			return "Conduit crafting is unavailable.";
-		}
+		if (!player) return "Conduit crafting needs a loaded player.";
+		if (!base) return std::format("Missing Conduit weapon {}.", baseID);
+		if (!ammo) return std::format("Missing fuse cells {}.", config.EssenceAmmo());
+		if (!WeaponRunes::IsCaster(base)) return "The weapon has no Conduit caster association.";
 		const auto before = Essence::CellCount(player);
 		if (before < cost) return std::format("Requires {} fuse cells. You have {}.", cost, before);
 
 		CraftSpec spec;
 		spec.base = baseID;
 		spec.weaponForm = form;
-		if (form == WeaponForm::SMG) {
+		if (form == WeaponForm::Sling) {
+			auto* pistol = SFCF::Forms::ByEditorID<RE::TESObjectWEAP>("Eon");
+			if (!pistol || !pistol->HasKeywordString("AnimGripPistol") || (g_retypeParts & 7) != 7)
+				return "The ARC-7 pistol animation donor is unavailable.";
+			spec.typeDonor = "Eon";
+			spec.balance = false;
+		} else if (form == WeaponForm::SMG) {
 			if (!SFCF::Forms::ByEditorID<RE::TESObjectWEAP>("Grendel")) return "The SMG animation donor is unavailable.";
 			spec.typeDonor = "Grendel";
 			spec.balance = false;
@@ -1535,6 +1578,21 @@ namespace ARC::ConduitClone
 		transfer.recipe = recipe;
 		if ((source && !Inspect(player, source, &transfer.original).Eligible()) || !QuoteMods(transfer))
 			return "Cannot resolve every saved mod or its exact recipe. Nothing spent.";
+		if (form == WeaponForm::Sling) {
+			const auto old = source && SFCF::DynamicForms::IsDynamic(source) ?
+				SFCF::DynamicForms::Data(source) : json::object();
+			const bool reuse = old.contains("conduitWeaponForm") &&
+				old["conduitWeaponForm"] == static_cast<unsigned>(WeaponForm::Sling);
+			if (!reuse) {
+				// Charge the mined MISC item (000788D6). Its CVPA points
+				// to the IRES component, which is not an inventory stack.
+				auto* ore = SFCF::Forms::ByEditorID<RE::TESBoundObject>("InorgUniqueCaelumite");
+				if (!ore) return "Cannot resolve Caelumite for the ARC-7 forks. Nothing spent.";
+				auto& count = transfer.due[IdOf(ore)];
+				if (count > 999998) return "ARC-7 ingredient count too large.";
+				count += 2;
+			}
+		}
 		json receipt{ {"v",2}, {"owner",PlayerID()}, {"recipe",recipe}, {"cells",cost},
 			{"source", PersistentSource(source, transfer.original)},
 			{"ammo",std::string(Config::Get().EssenceAmmo())}, {"paid",json::object()} };
@@ -1549,7 +1607,7 @@ namespace ARC::ConduitClone
 			receipt["paid"][key] = count;
 			const auto need = count + (item == ammo ? cost : 0u);
 			const auto have = MaterialCount(player, item);
-			if (have < need) return std::format("Saved mods require {} x {}. You have {}. Nothing spent.",
+			if (have < need) return std::format("This build requires {} x {}. You have {}. Nothing spent.",
 				need, EdidOf(item), have);
 		}
 		if (asynchronous && !Recipes::ValidReceipt(receipt, PlayerID()))
@@ -1620,7 +1678,8 @@ namespace ARC::ConduitClone
 			// another holder may still reference it until the next save scan.
 			if (Inspect(player, weapon).copies != 1 || !RemoveOne(player, source)) {
 				if (RemoveOne(player, weapon)) {
-					return refund(cost) ? "Refit cancelled. Original retained and cells refunded." :
+					const bool restored = ReturnInputs(player, debited);
+					return refund(cost) && restored ? "Refit cancelled. Original retained and materials refunded." :
 						"Refit cancelled. Check fuse cell count.";
 				}
 				REX::WARN("[ConduitClone] Could not verify refit rollback for {:08X}.", IdOf(weapon));
@@ -1770,7 +1829,7 @@ namespace ARC::ConduitClone
 			return nullptr;
 		}
 		Pin(clone);
-		if (a_spec.conduitCapacity > 0 && !ResetCustom(clone, base, false)) {
+		if (a_spec.conduitCapacity > 0 && !ResetCustom(clone, base, false, a_spec.weaponForm == WeaponForm::Sling)) {
 			(void)SFCF::DynamicForms::Dispose(clone);
 			return nullptr;
 		}
@@ -1787,6 +1846,11 @@ namespace ARC::ConduitClone
 			if (!stats.is_object()) {
 				stats = json::object();
 			}
+		}
+		if (a_spec.weaponForm == WeaponForm::Sling && !PistolMods(clone, base, donor, true)) {
+			REX::WARN("[ConduitClone] ARC-7 pistol slots unavailable, cancelling craft.");
+			(void)SFCF::DynamicForms::Dispose(clone);
+			return nullptr;
 		}
 		if (a_spec.stats.is_object()) {
 			for (const auto& [k, v] : a_spec.stats.items()) {
@@ -1865,7 +1929,8 @@ namespace ARC::ConduitClone
 			if (a_data.contains("conduitCustomCapacity") || a_data.contains("conduitReverted")) {
 				auto* base = SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(a_data.value("base", std::string{ kBaseEditorID }));
 				const bool early = SFCF::DynamicForms::InEarlyRestore();
-				if (!ResetCustom(a_form->As<RE::TESObjectWEAP>(), base, early)) {
+				if (!ResetCustom(a_form->As<RE::TESObjectWEAP>(), base, early,
+				        a_data.value("conduitWeaponForm", 0u) == static_cast<unsigned>(WeaponForm::Sling))) {
 					// Do not drop an inventory binding during a partial restore.
 					REX::WARN("[ConduitClone] base unavailable for {:08X}, retaining binding.", IdOf(a_form));
 					return true;
@@ -1881,6 +1946,9 @@ namespace ARC::ConduitClone
 					if (donor && base && GripOf(a_form->As<RE::TESObjectWEAP>()) != GripOf(donor)) {
 						(void)Retype(a_form->As<RE::TESObjectWEAP>(), donor, base, false);
 					}
+					if (type == "Eon" && a_data.value("conduitWeaponForm", 0u) == static_cast<unsigned>(WeaponForm::Sling) &&
+					    !PistolMods(a_form->As<RE::TESObjectWEAP>(), base, donor, true))
+						REX::WARN("[ConduitClone] ARC-7 {:08X} pistol slots unavailable on restore.", IdOf(a_form));
 				}
 			}
 			// Plain stores: also in the early restore, before the save's

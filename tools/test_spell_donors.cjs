@@ -233,6 +233,12 @@ const run = new Function("rows","assert","hail","disasters", `
     row.children.find(b=>b.text.startsWith(prefix)).onclick();
   }
   for (const {name,recipe} of disasters) {
+    if (recipe?.field?.startsWith("Venom")) {
+      assert(projectileDelivery(name,recipe.material)?.record[0].startsWith("Arc_Proj_Imported_d2_fx_drd_"),name);
+    }
+    if (recipe?.field?.startsWith("Cinder")) {
+      assert(projectileDelivery(name,recipe.material)?.record[0].startsWith("Arc_Proj_Imported_d2_fx_ctk_"),name);
+    }
     if (recipe?.field?.startsWith("Thorn")) {
       assert(projectileDelivery(name,recipe.material)?.record[0].startsWith("Arc_Proj_Imported_d2_fx_qr_"),name);
     }
@@ -240,10 +246,79 @@ const run = new Function("rows","assert","hail","disasters", `
     const delivery=projectileDelivery(name,recipe.material);
     assert(delivery?.record[0].startsWith("Arc_Proj_Imported_d2_fx_brm_"),name);
   }
+  const allMods=new Set();
+  for (const rules of Object.values(projectileFeatures.passives)) {
+    assert.equal(new Set(rules.map(r=>r[0])).size,rules.length);
+    rules.forEach(row=>allMods.add(row[0]));
+  }
+  assert.equal(allMods.size,228);
+  const base={school:"Atmospherics",material:"mist",delivery:"touch",effects:[["Arc_MGEF_Contact",24,0],
+    ["Arc_MGEF_Slow",17,3]],mod:[1,0,0,100,100],when:null,target:"actor",payload:null};
+  for (const delivery of [{knife:"skewer"},{shape:"RiftPair",tune:["Z",100,100]}]) {
+    custom={...structuredClone(base),...delivery};
+    custom.passives=passiveRows(custom).map(r=>r[0]);
+    assert(custom.passives.length);
+    drawCustom();
+    save();
+  }
+  for (const key of Object.keys(projectileFeatures.impacts)) {
+    if (!projectileFeatures.passives[key]) continue;
+    custom=structuredClone(hail);
+    setTrigger(null);
+    custom.impactShape=[key,100,100];
+    custom.passives=passiveRows(custom).map(r=>r[0]);
+    drawCustom();
+    save();
+  }
+  for (const id of Object.keys(rows[0][8].projectiles).filter(k=>k.startsWith("Arc_Proj_Imported_d2_fx_akn_"))) {
+    custom=structuredClone(hail);
+    setTrigger(null);
+    custom.record[0]=id;
+    custom.passives=["KnifeJuggler"];
+    drawCustom();
+    assert.deepEqual(JSON.parse(customRecipe())[2].passives,custom.passives);
+    save();
+  }
   const disasterKeys=[];
   for (const {recipe} of disasters) {
     if (!recipe.field) continue;
     disasterKeys.push(recipe.field);
+    const passives=passiveRows(recipe).map(row=>row[0]);
+    if (passives.length) {
+      custom={...structuredClone(recipe),passives};
+      drawCustom();
+      assert.deepEqual(JSON.parse(customRecipe())[2].passives,passives);
+      save();
+      custom=structuredClone(hail);
+      setTrigger(null);
+      useImported(recipe,"Add ");
+      custom.passives=passives;
+      custom.payload.push(["Arc_MGEF_Arc",9,0]);
+      drawCustom();
+      assert.deepEqual(JSON.parse(customRecipe())[2].passives,passives);
+      save();
+      setFollowTarget("actor");
+      assert(!JSON.parse(customRecipe())[2].passives);
+    }
+    if (venomSummons.has(recipe.field)) {
+      for (const mods of [1,2,3]) {
+        custom={...structuredClone(recipe),venomMods:mods};
+        assert.equal(venomTags(custom),3);
+        drawCustom();
+        save();
+        custom=structuredClone(hail);
+        setTrigger(null);
+        useImported(recipe,"Add ");
+        custom.venomMods=mods;
+        drawCustom();
+        save();
+        custom.payload=[["Arc_MGEF_Arc",9,0]];
+        assert.equal(venomTags(custom),1);
+        assert.equal(JSON.parse(customRecipe())[2].venomMods || 0,mods&1);
+        setFollowTarget("actor");
+        assert(!JSON.parse(customRecipe())[2].venomMods);
+      }
+    }
     custom=structuredClone(recipe);
     drawCustom();
     save();
@@ -277,7 +352,8 @@ const run = new Function("rows","assert","hail","disasters", `
     drawCustom();
     save();
   }
-  assert.equal(new Set(disasterKeys).size,101);
+  assert.equal(new Set(disasterKeys).size,185);
+  assert.equal(disasterKeys.filter(key=>key.startsWith("Venom")).length,10);
   custom=structuredClone(hail);
   drawCustom();
   save();
@@ -334,6 +410,13 @@ const run = new Function("rows","assert","hail","disasters", `
   const original=customRecipe();
   for (const key of Object.keys(fieldCosts)) {
     setFollowTarget(key);
+    if (passiveRows(custom).length) {
+      custom.passives=passiveRows(custom).map(r=>r[0]);
+      custom.payload=structuredClone(base.effects);
+      drawCustom();
+      save();
+      delete custom.passives;
+    }
     for (const size of [50,100,150]) {
       custom.fieldTune=["v",size,200-size];
       for (const payload of [
@@ -367,6 +450,11 @@ for (const row of grid.imports["D2R / DruidWeatherMagic"]) {
 }
 assert.equal(grid.imports["D2R / DruidHydromancy"].length,22);
 disasters.push(...grid.imports["D2R / DruidHydromancy"], ...grid.imports["D2R / DruidBaromancy"], ...grid.imports["D2R / QuillRatDruid"]);
+assert.equal(grid.imports["D2R / DruidCindertusk"].length,18);
+disasters.push(...grid.imports["D2R / DruidCindertusk"]);
+assert.equal(grid.imports["D2R / AmazonArcaneBallistics"].length,28);
+disasters.push(...grid.imports["D2R / NecromancerAcidMagic"]);
+disasters.push(...grid.imports["D2R / AmazonArcaneBallistics"],...grid.imports["D2R / AssassinAstralMagic"]);
 const ice = grid.imports["D2R / DruidWeatherMagic"].find(row=>row.name==="Black Ice").recipe;
 assert.equal(ice.target,"BlackIce");
 disasters.push({recipe:{...disasters.find(row=>row.recipe?.field==="JaggedEarth").recipe,

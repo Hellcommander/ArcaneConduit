@@ -1,4 +1,5 @@
 #include "DevouringChaos.h"
+#include "ModifierImpact.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -59,6 +60,8 @@ namespace ARC::DevouringChaos
 
 		struct Node
 		{
+			bool record{};
+			float radiusScale{1.f};
 			RE::TESFormID caster{ 0 };
 			RE::NiPoint3  pos{};
 			float         chaos{ 0.0f };
@@ -290,7 +293,7 @@ namespace ARC::DevouringChaos
 			if (a_node.stage == Stage::Hungry) {
 				return;
 			}
-			const float radius = BaseRadius() * RadiusMul(a_node.stage);
+			const float radius = BaseRadius() * a_node.radiusScale * RadiusMul(a_node.stage);
 			float taken = Flight::DevourNear(a_node.pos, radius);
 			if (a_node.stage == Stage::Monstrous || a_node.stage == Stage::Collapse) {
 				taken += Field::DevourNear(a_node.pos, radius);
@@ -300,7 +303,7 @@ namespace ARC::DevouringChaos
 			}
 			Gain(a_node, ChargeGain(), taken);
 			HeatConsume(1);
-			if (Wants(Condition::Absorb)) {
+			if (!a_node.record && Wants(Condition::Absorb)) {
 				Triggers::ReportImpact();
 			}
 		}
@@ -314,7 +317,7 @@ namespace ARC::DevouringChaos
 				return;
 			}
 
-			const float radius = BaseRadius() * RadiusMul(a_node.stage);
+			const float radius = BaseRadius() * a_node.radiusScale * RadiusMul(a_node.stage);
 			const float consumeR = radius * 0.28f;
 			const float pull = PullStrength() * PullMul(a_node.stage);
 			const float dot = DotPerSecond(a_node.stage) * a_seconds;
@@ -349,7 +352,7 @@ namespace ARC::DevouringChaos
 					a_node.eaten.insert(actor->GetFormID());
 					Gain(a_node, ChargeGain(), bite);
 					HeatConsume(1);
-					if (Wants(Condition::Absorb)) {
+					if (!a_node.record && Wants(Condition::Absorb)) {
 						Triggers::ReportImpact();
 					}
 				}
@@ -391,7 +394,7 @@ namespace ARC::DevouringChaos
 			auto* caster = a_node.caster ?
 				RE::TESForm::LookupByID<RE::Actor>(a_node.caster) :
 				Essence::PlayerActor();
-			const float radius = BaseRadius() * 1.15f;
+			const float radius = BaseRadius() * a_node.radiusScale * 1.15f;
 			const float friendlyR = radius * 0.70f;
 			const float yield = a_node.potential + a_node.chaos * 4.0f + a_node.arcane * 0.35f;
 			const float damage = std::min(420.0f, std::max(24.0f, yield * 0.12f));
@@ -401,7 +404,7 @@ namespace ARC::DevouringChaos
 			MaterialFx::HitWorld(a_node.pos, mat, radius * 0.45f, yield);
 			Audio::Release(a_node.loopSound);
 			Audio::Play("rift_collapse", a_node.pos, false);
-			Triggers::RememberHit(a_node.pos);
+			if (!a_node.record) Triggers::RememberHit(a_node.pos);
 
 			if (caster) {
 				const auto bodies = Targeting::ActorsNearPoint(caster, a_node.pos, radius, nullptr);
@@ -649,22 +652,23 @@ namespace ARC::DevouringChaos
 		Audio::Play("rift_open", a_pos, false);
 	}
 
-	bool OpenField(
+	static bool PlaceField(
 		RE::Actor*          a_caster,
 		const RE::NiPoint3& a_pos,
 		float               a_arcane,
 		float               a_potential,
 		Condition           a_condition,
 		std::uint32_t       a_material,
-		bool                a_node)
+		bool                a_node,
+		const FieldDelivery::Impact* hit)
 	{
 		if (!Enabled() || !a_caster) {
 			return false;
 		}
-		if (!ConditionAllowed(a_condition) && a_condition != Condition::Absorb) {
+		if (!hit && !ConditionAllowed(a_condition) && a_condition != Condition::Absorb) {
 			return false;
 		}
-		if (!a_node && RecentlyOpened(a_pos)) {
+		if (!hit && !a_node && RecentlyOpened(a_pos)) {
 			return true;
 		}
 		if (g_fields.size() >= MaxLive()) {
@@ -673,11 +677,12 @@ namespace ARC::DevouringChaos
 
 		const float tax = std::max(0.0f, a_arcane) *
 			Config::Get().DevouringChaosArcaneCostMul();
-		if (tax > 0.0f) {
+		if (!hit && tax > 0.0f) {
 			(void)Essence::Spend(a_caster, tax);
 		}
 
 		Node node;
+		node.record = hit != nullptr;
 		node.caster = a_caster->GetFormID();
 		node.pos = a_pos;
 		node.arcane = std::max(0.0f, a_arcane);
@@ -694,18 +699,43 @@ namespace ARC::DevouringChaos
 			node.chaos *= 0.40f;
 			node.node = true;
 		}
-		node.material = VoidMat(a_material ? a_material : Construct::LastMaterial());
+		if (hit) {
+			node.remaining *= hit->traits.tuning.secondary;
+			node.radiusScale = FromLegacyUnits(hit->traits.tuning.extent);
+		}
+		node.material = VoidMat((hit || a_material) ? a_material : Construct::LastMaterial());
 		node.stage = StageOf(node.chaos);
 		node.loopSound = Audio::Play("rift_loop", a_pos, true);
 		g_fields.push_back(std::move(node));
 
 		if (!a_node) {
-			MarkOpened(a_pos);
+			if (!hit) MarkOpened(a_pos);
 		}
-		Announce(a_pos);
+		if (hit) {
+			VisualFx::OverlayBurst(a_pos, VoidMat(hit->material), 1.20f);
+			Audio::Play("rift_open", a_pos, false);
+		} else Announce(a_pos);
 		Triggers::RememberHit(a_pos);
 		HeatConsume(1);
 		return true;
+	}
+
+	bool OpenField(
+		RE::Actor*          a_caster,
+		const RE::NiPoint3& a_pos,
+		float               a_arcane,
+		float               a_potential,
+		Condition           a_condition,
+		std::uint32_t       a_material,
+		bool                a_node)
+	{
+		return PlaceField(a_caster, a_pos, a_arcane, a_potential, a_condition, a_material, a_node, nullptr);
+	}
+
+	void ImpactAt(RE::Actor* caster, const FieldDelivery::Impact& hit)
+	{
+		(void)PlaceField(caster, hit.point, hit.traits.impactCost, 0.f, Condition::Impact,
+			hit.material, false, &hit);
 	}
 
 	void Attach(RE::TESFormID a_id)

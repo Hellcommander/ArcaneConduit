@@ -373,6 +373,28 @@ namespace ARC::Groundburst
 		return false;
 	}
 
+	// A pierce can precede the first terrain contact. Check the individual
+	// unprocessed contact and use the missile's material and tuning.
+	bool RecordContact(RE::Actor* caster, RE::Projectile* proj, std::uint32_t material, float extent, float energyScale)
+	{
+		if (!caster || !proj || !Enabled()) return false;
+		const auto& cfg = Config::Get();
+		for (const auto& hit : proj->impacts) {
+			if (hit.processed || (hit.collidee && hit.collidee==proj->shooterHandle)) continue;
+			auto* ref = ResolveRefrHandle(hit.collidee);
+			if (ref && ref->As<RE::Actor>()) continue;
+			if (!TerrainLayer(hit.collisionLayer.get()) && !(hit.normal.z>.35f)) continue;
+			const auto point=hit.location.position;
+			if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+			const float radius=ClampMetres(cfg.GroundburstRadius()*extent);
+			const float energy=std::clamp(proj->damage,18.f,80.f)*energyScale/std::max(1e-6f,cfg.ChainEnergyToDamage());
+			BurstAt(caster,point,energy,material,radius,1.f,false);
+			SeedResidue(caster,point,material,radius);
+			return true;
+		}
+		return false;
+	}
+
 	bool TryBurst(
 		RE::Actor*               a_caster,
 		const RE::NiPoint3&      a_pos,

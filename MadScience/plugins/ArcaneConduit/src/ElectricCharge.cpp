@@ -5,6 +5,7 @@
 #include "Audio.h"
 #include "BurgeoningGrowth.h"
 #include "Config.h"
+#include "FieldImpact.h"
 #include "Construct.h"
 #include "DevouringChaos.h"
 #include "GravityMatrix.h"
@@ -14,6 +15,7 @@
 #include "PendingEssence.h"
 #include "Havok.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "ConduitVisuals.h"
 #include "Kinetics.h"
 #include "LobbingGrenade.h"
@@ -738,20 +740,25 @@ namespace ARC::ElectricCharge
 				cfg.ElectricChargeTime(),
 				cfg.ElectricChargeTimeMin(),
 				cfg.ElectricChargeTimeMax());
-			if (a_caster && a_caster->IsPlayerRef() && AttackHeld()) {
+			if (a_caster && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster)) && Mouth::Held(a_caster->GetFormID(),AttackHeld())) {
 				a_p.holdTime += a_dt;
-				ConduitVisuals::ReportCharge(a_p.holdTime / std::max(.05f, chargeTime));
+				if(a_caster->IsPlayerRef()) ConduitVisuals::ReportCharge(a_p.holdTime / std::max(.05f, chargeTime));
 				const float span = std::max(0.05f, maxC - 1.0f);
 				a_p.chargeLevel = std::clamp(1.0f + (a_p.holdTime / chargeTime) * span, 1.0f, maxC);
 				const float heat = cfg.ElectricChargeInstabilityPerSecond() * a_p.chargeLevel * a_dt;
-				(void)Overheat::Add(heat, 1.0f, false);
-				if (a_p.chargeLevel > cfg.ElectricChargeOvercharge()) {
+				if (a_caster->IsPlayerRef()) (void)Overheat::Add(heat, 1.0f, false);
+				if (a_caster->IsPlayerRef() && a_p.chargeLevel > cfg.ElectricChargeOvercharge()) {
 					const float over = a_p.chargeLevel - cfg.ElectricChargeOvercharge();
 					(void)Overheat::Add(
 						cfg.ElectricChargeOverchargePenalty() * over * a_dt, 1.0f, false);
 				}
 				const float o2 = cfg.ElectricChargeOxygenCost() * a_p.chargeLevel * a_dt;
-				if (o2 > 0.0f) {
+				if (Mouth::Ship(a_caster)) {
+                    if(!Essence::Spend(a_caster,cfg.ChannelEssencePerSecond()*a_dt)){
+                        Release(a_p,a_caster);
+                        return;
+                    }
+                } else if (o2 > 0.0f) {
 					Essence::DrainOxygen(a_caster, o2);
 				}
 				PaintCorona(a_p, a_caster, a_dt);
@@ -870,6 +877,31 @@ namespace ARC::ElectricCharge
 		Input::Watch(Input::kGamepadRT);
 	}
 
+	// Start at the collision even when the shooter has changed targets.
+	void ImpactAt(RE::Actor* caster, RE::Actor* struck, const FieldDelivery::Impact& impact)
+	{
+		if (!caster || !Enabled()) return;
+		const auto& cfg = Config::Get();
+		const auto& tuning = impact.traits.tuning;
+		Packet packet{};
+		packet.caster = caster->GetFormID();
+		packet.pos = impact.point;
+		packet.material = impact.material ? impact.material : kPlasma;
+		packet.chargeLevel = std::clamp(cfg.ElectricChargeLevel()*tuning.secondary,.5f,cfg.ElectricChargeMax());
+		packet.chainRange = cfg.ElectricChargeChainRange()*tuning.extent;
+		packet.hops = cfg.ElectricChargeChainCount();
+		packet.damage = cfg.ElectricChargeBaseDamage()*packet.chargeLevel;
+		// Leave the spell slot empty. The missile already delivers the direct MGEFs.
+		if (!struck || struck==caster || struck->IsDead() || !struck->IsHostileToActor(caster))
+			struck = ArcPath::SelectTarget(caster,impact.point,packet.chainRange,caster);
+		if (!struck) {
+			VisualFx::OverlayBurst(impact.point,packet.material,.4f);
+			return;
+		}
+		StrikeVictim(packet,caster,struck,impact.point,packet.damage,1.f,packet.caster ^ struck->GetFormID());
+		ChainFrom(packet,caster,ChestOf(struck),struck,packet.damage);
+	}
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
@@ -885,7 +917,7 @@ namespace ARC::ElectricCharge
 			return false;
 		}
 
-		const bool immediate = a_origin != nullptr || !a_caster->IsPlayerRef();
+		const bool immediate = a_origin != nullptr || !(a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
 		if (!immediate) {
 			for (auto& live : g_packets) {
 				if (live.phase == Phase::kCharging && live.caster == a_caster->GetFormID()) {
@@ -916,7 +948,7 @@ namespace ARC::ElectricCharge
 		}
 
 		const auto& cfg = Config::Get();
-		(void)Overheat::Add(
+		if(!Mouth::Ship(a_caster)) (void)Overheat::Add(
 			std::max(1.0f, Construct::LastCost() * 0.05f * g_packets.back().chargeLevel),
 			1.0f + cfg.ElectricChargeInstabilityGain(),
 			false);

@@ -696,7 +696,7 @@ def authored_parts(db: dict, changes: dict) -> dict:
     effects = {a["key"] for a in db["archetypes"]}
     flags = {b["key"] for b in db["behaviors"]}
     for key, payload in doc["payloads"].items():
-        if not isinstance(payload, list) or not 1 <= len(payload) <= 6:
+        if not isinstance(payload, list) or not 1 <= len(payload) <= 12:
             raise ValueError(f"Invalid effect count in {key}")
         for row in payload:
             if (not isinstance(row, list) or len(row) != 4 or not isinstance(row[0], str) or row[0] not in effects or

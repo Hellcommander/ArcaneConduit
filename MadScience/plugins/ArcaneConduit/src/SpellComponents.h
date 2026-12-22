@@ -44,7 +44,7 @@ namespace ARC::SpellComponents
 				const auto& preset = presets.at(rune);
 				const auto& payload = payloads.at(preset.at("payload").get<std::string>());
 				const auto& pattern = patterns.at(preset.at("pattern").get<std::string>());
-				if (preset.size() != 4 || !payload.is_array() || payload.empty() || payload.size() > 6 ||
+				if (preset.size() != 4 || !payload.is_array() || payload.empty() || payload.size() > SpellLimits::effectsPerStage ||
 					!pattern.is_array() || pattern.size() > 7 ||
 					!schools.contains(preset.at("school").get<std::string>()) ||
 					!materials.contains(preset.at("material").get<std::string>())) return false;

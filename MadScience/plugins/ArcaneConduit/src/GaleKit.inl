@@ -1,5 +1,35 @@
 // Included inside ARC::Disaster, after HydroFields. Uses the same physical wound ledger.
-static void WindStrike(Cast& c,RE::Actor* a,RE::Actor* v,int shear,int momentum,float cutRate=0,float bonus=0);
+static float WindPower(const Cast& c,const WindMarks& w) {
+    return c.pressure*(1.f+(.03f+.05f*c.Amp(Passive::BaroUnleashMomentumAmp))*w.momentum);
+}
+static void WindSupport(Cast& c,RE::Actor* a,RE::Actor* v,Mark& m,Point dir,float power,bool nativePush=false) {
+    auto& w=m.wind;
+    const int spark=c.On(Passive::BaroMomentumSparkAmp);
+    const int shear=c.On(Passive::BaroShearTickAmp);
+    w.Add(shear+int(spark && (shear || w.shear)),spark);
+    if (shear || spark) {
+        if (m.soaked) Spray(v->GetPosition(),dir,Mat::Mist,3.f,6);
+        m.WindSpray(shear+spark);
+    }
+    if (c.Mod(Passive::BaroCollapseShearAmp) && w.shear && m.hydraulic.Cut(2*w.shear,false))
+        PressureHit(v,power*6.f,true,true);
+    const int shove=c.On(Passive::BaroShearEdgeAmp)+c.On(Passive::BaroOverbreezeAmp);
+    const float impact=.2f*c.Amp(Passive::BaroWallCollisionAmp)+.1f*c.Amp(Passive::BaroLightCollisionAmp);
+    if (nativePush || (!shove && !impact) || v->IsDead()) return;
+    const Point up{0,0,.9f};
+    const auto at=v->GetPosition()+up;
+    if (dir.Unitize()<.1f) dir=Bearing(a->GetAngleZ());
+    const auto end=at+dir*1.45f;
+    if (!Motion::Push(v,dir*(2.f+1.5f*shove)+Point{0,0,.35f}) || !impact || w.slam>0) return;
+    bool slam=!Open(a,at,end);
+    if (!slam) for (auto* other:Targeting::HostilesNearPoint(a,end,2.f))
+        if (other!=v && SteelRain::Cell(other)==c.cell && (other->GetPosition()+up).GetDistance(end)<.76f) { slam=true; break; }
+    if (slam) {
+        w.slam=1.f;
+        PressureHit(v,power*impact,m.hydraulic.cracked>0);
+        Spray(at,dir,Mat::Sand,3.f,8);
+    }
+}
 static void WindAfter(Cast& c,RE::Actor* a,RE::Actor* v,bool first) {
     if (v->IsDead()) return;
     const auto id=v->GetFormID();
@@ -35,18 +65,20 @@ static void WindAfter(Cast& c,RE::Actor* a,RE::Actor* v,bool first) {
         }
     }
 }
-static void WindStrike(Cast& c,RE::Actor* a,RE::Actor* v,int shear,int momentum,float cutRate,float bonus) {
+static void WindStrike(Cast& c,RE::Actor* a,RE::Actor* v,int shear,int momentum,float cutRate=0,float bonus=0) {
     if (v->IsDead()) return;
     const auto id=v->GetFormID();
-    auto& m=marks[id]; m.cell=c.cell;
+    auto& m=marks[id]; if (m.cell!=c.cell) m={}; m.cell=c.cell;
     auto& w=m.wind;
     const bool first=c.volley[id]++==0;
-    const float power=c.pressure*(1.f+.03f*w.momentum)+bonus;
+    const float power=WindPower(c,w)+bonus;
     w.Add(shear,momentum);
+    WindSupport(c,a,v,m,v->GetPosition()-a->GetPosition(),power);
+    if (v->IsDead()) return;
     const float dealt=PressureHit(v,power,m.hydraulic.cracked>0);
     if (cutRate>0 && dealt>0 && m.hydraulic.Cut(Hydraulic::Wounds(dealt,cutRate),false))
         PressureHit(v,power*6,true,true);
-    if (shear && !v->IsDead()) {
+    if (w.shear && (shear || c.Mod(Passive::BaroShearTickAmp) || c.Mod(Passive::BaroMomentumSparkAmp)) && !v->IsDead()) {
         auto& slow=c.reactions[w.shear-1];
         slow.Rearm(id);
         slow.Apply(a,v);
@@ -55,10 +87,13 @@ static void WindStrike(Cast& c,RE::Actor* a,RE::Actor* v,int shear,int momentum,
     WindAfter(c,a,v,first);
 }
 static void WindWeaponEvents() {
-    windListener.listening=std::any_of(active.begin(),active.end(),[](const Cast& c){return c.plan.pattern->WindAura();});
+    windListener.listening=std::any_of(active.begin(),active.end(),[](const Cast& c){return c.plan.pattern->WindAura() || c.plan.pattern->Blessing() || c.plan.pattern->ToxicAura() || c.Type()==Kind::ACAura;});
     std::vector<WindBlow> hits;
     { const std::scoped_lock lock{windListener.mutex}; hits.swap(windListener.queue); }
     if (hits.empty()) return;
+    CinderWeapons(hits);
+    VenomWeapons(hits);
+    AcidThorns(hits);
     const Point up{0,0,.9f};
     for (auto& c:active) {
         if (!c.plan.pattern->WindAura()) continue;
@@ -178,7 +213,9 @@ static void GalePulse(Cast& c,RE::Actor* a,int n) {
         if ((claw || needles || jet) && dot<(claw ? .45f : needles ? .79f : .5f)) continue;
         if ((nova || needles || claw) && dist>r*t+.25f) continue;
         if (dist<.1f) d=f;
-        if (jet) { l.blocked=true; (void)Motion::Push(a,f*(-5.f)); }
+        const bool stopJet=jet && c.pierces<=0;
+        if (jet && !stopJet) --c.pierces;
+        if (stopJet) { l.blocked=true; (void)Motion::Push(a,f*(-5.f)); }
         if (k==Kind::BInhale && dist>.6f) (void)Motion::Push(v,d*(-std::min(8.f,dist*2.f)));
         if (claw || nova || step || calm || (heart && n==p.steps)) (void)Motion::Push(v,d*5.f+up);
         float bonus=nova ? 2.f*marks[id].wind.shear : 0.f;
@@ -192,6 +229,6 @@ static void GalePulse(Cast& c,RE::Actor* a,int n) {
         }
         WindStrike(c,a,v,jet || step || calm ? 0 : nova ? 2 : 1,jet ? 2 : step ? 1 : 0,
                    claw ? 1.f/3.f : nova ? .2f : 0.f,bonus);
-        if (jet) break;
+        if (stopJet) break;
     }
 }

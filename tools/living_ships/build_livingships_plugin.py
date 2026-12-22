@@ -9,6 +9,11 @@ master; the builder fails if a grafted subrecord still points at an ArcaneCondui
     python build_livingships_plugin.py --stage        # Build/Data/ArcaneConduit_LivingShips.esm
 Then (game closed): install the loose actor files, then
     python ../anim_textdata.py --stage --source <staged esm> --archive "ArcaneConduit_LivingShips - Main.ba2" --no-models
+    python -B pack_actor_skins.py
+Run pack_actor_skins.py after fitting growth and mouth anchors and after any animation archive rebuild.
+Regenerate the designer skin with motion_skin.py once the matching loose models and geometry are installed.
+For the fresh-cell living_hull_skeleton_check run, validate the returned actor data with
+    node ../../MadScience/test/LivingSkeleton.cjs <run-directory>/result.json
 """
 from __future__ import annotations
 
@@ -64,7 +69,9 @@ NEW_EDIDS = (KW_EDID, ARMA_EDID, SKIN_EDID, RACE_EDID, NPC_EDID, SHELL_EDID)
 DONORS = {RACE_EDID: "Arc_Race_Hydromeycel", ARMA_EDID: "Arc_ARMA_HydromeycelBody", NPC_EDID: "Arc_NPC_HydromeycelMistCrawler"}
 
 
-def factory_records() -> list:
+def factory_records(actor=ACTOR, title="Space Shark") -> list:
+	def path(value):
+		return value.replace(ACTOR, actor)
 	n = [0x01000800]
 
 	def next_id() -> int:
@@ -77,17 +84,17 @@ def factory_records() -> list:
 	          color=(40, 200, 210, 0))
 	recs.append(kw)
 	race_id = next_id()
-	a = arma(ARMA_EDID, next_id(), race=race_id, model=SKIN_NIF, flags=ARMA_IS_SKIN)
+	a = arma(path(ARMA_EDID), next_id(), race=race_id, model=path(SKIN_NIF), flags=ARMA_IS_SKIN)
 	recs.append(a)
-	skin = armo(SKIN_EDID, next_id(), race=race_id, full="Space Shark Hide", addons=[(0, a.form_id)])
+	skin = armo(path(SKIN_EDID), next_id(), race=race_id, full=title+" Hide", addons=[(0, a.form_id)])
 	recs.append(skin)
-	recs.append(race(RACE_EDID, race_id, full="Space Shark", desc="Living Biometal ship: a steel-cyan hunter.",
-	                 skeleton=SKELETON, rig=RIG, animations=ANIMS, anim_graph=GRAPH, skin=skin.form_id,
+	recs.append(race(path(RACE_EDID), race_id, full=title, desc="Living Biometal ship: " + title,
+	                 skeleton=path(SKELETON), rig=path(RIG), animations=path(ANIMS), anim_graph=path(GRAPH), skin=skin.form_id,
 	                 keywords=[kw.form_id], male_height=1.0, female_height=1.0))
-	recs.append(creature(NPC_EDID, next_id(), race=race_id, full="Space Shark", level=30, calc_min=10,
+	recs.append(creature(path(NPC_EDID), next_id(), race=race_id, full=title, level=30, calc_min=10,
 	                     calc_max=80, xp_offset=0, health=2000, action_points=100, height=1.0, aggression=0,
 	                     confidence=4, energy=50, keywords=[kw.form_id], respawn=False))
-	recs.append(stat(SHELL_EDID, next_id(), model=SHELL_NIF))
+	recs.append(stat(path(SHELL_EDID), next_id(), model=path(SHELL_NIF)))
 	return recs
 
 
@@ -108,6 +115,59 @@ def donor_self_refs(recs, donor_ids: set[int]) -> list[str]:
 	return out
 
 
+def graft_body(recs, donor):
+	graft(recs[RACE_EDID], donor[DONORS[RACE_EDID]],
+	      keep=(b"EDID", b"FULL", b"DESC", b"WNAM", b"KSIZ", b"KWDA", b"ANAM", b"NAM5", b"NAM6", b"DNAM"),
+	      drop=(b"SGNM", b"SAPT", b"SRAF"))
+	graft(recs[ARMA_EDID], donor[DONORS[ARMA_EDID]], keep=(b"EDID", b"RNAM", b"MOD2"))
+	graft(recs[NPC_EDID], donor[DONORS[NPC_EDID]],
+	      keep=(b"EDID", b"ACBS", b"RNAM", b"AIDT", b"KSIZ", b"KWDA", b"FULL", b"DNAM", b"NAM6", b"NAM4"),
+	      drop=(b"ECOR", b"DPLT", b"ZNAM", b"INAM", b"SPLO"))
+
+
+def unity_eggs(doc):
+	"""Keep companion bodies separate from usable hulls and their shell scripts."""
+	from copy import deepcopy
+	from build import build_vmad
+	from sfform import Form, misc
+	def prompt(local, edid, text, labels):
+		f = Form("MESG", 0x01000000 + local, edid=edid)
+		f.string("DESC", text)
+		f.string("FULL", "Living Ship | Unity Egg")
+		f.u32("INAM", 0)
+		f.u32("DNAM", 1)
+		f.u32("BNAM", 0xFFFFFFFF)
+		for label in labels:
+			f.string("ITXT", label)
+		return f.build()
+	items = [
+		misc("Arc_UnityShipEgg", 0x0100087C, full="Living Ship Egg",
+		     model=r"ArcaneConduit\Interiors\int_scBiometalDragon_egg_cluster.nif"),
+		prompt(0x87D, "Arc_EggSeal", "Store the home ship's memories for the next universe? The egg automatically remembers new growth, mutations and living designs. Its current body stays here.",
+		       ("Cancel", "Seal a Unity egg")),
+		prompt(0x87E, "Arc_EggChoose", "Choose a travelling form or hatch it as your home ship. Hatching requires open terrain with 100 metres clear ahead.",
+		       ("Cancel", "Next living ship", "Follow or rest", "Hatch as home ship", "Seal current ship")),
+		kywd("Arc_EggEscortLink", 0x0100087F, type=KYWD_NONE)]
+	originals = {r.form_id & 0xfff:r for r in doc.by_edid().values()}
+	for index, source in enumerate((0x804,0x828,0x830,0x838,0x840,0x848,0x850,0x855,0x85B,0x860,0x868)):
+		npc = deepcopy(originals[source])
+		assert npc.signature == b"NPC_"
+		npc.form_id = 0x01000880 + index
+		npc.set_sub(b"EDID", f"Arc_EggEscort_{index}\0".encode())
+		npc.set_sub(b"VMAD", build_vmad("arc_eggescort", []))
+		items.append(npc)
+	inject_factory_records(doc,items)
+	for local,item in enumerate(items,0x87C):
+		record = doc.by_edid()[item.editor_id]
+		assert record.form_id & 0xfff == local
+		if local == 0x87D:
+			record.set_sub(b"DESC", item.sub(b"DESC"))
+		if local >= 0x880:
+			# A companion must never be found by the usable living hull keyword.
+			record.set_sub(b"KWDA", struct.pack("<I", doc.by_edid()["Arc_EggEscortLink"].form_id))
+			record.set_sub(b"KSIZ", struct.pack("<I", 1))
+
+
 def main(argv: list[str] | None = None) -> int:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--plan", action="store_true")
@@ -123,7 +183,14 @@ def main(argv: list[str] | None = None) -> int:
 		print(f"{args.donor}: needs {absent} as templates", file=sys.stderr)
 		return 1
 	have = PluginDocument.load(args.out).by_edid() if args.out.is_file() else {}
-	missing = [e for e in NEW_EDIDS if e not in have]
+	linked = (("Dragon", "Biometal Dragon", 0x825), ("Whale", "Space Whale", 0x82D),
+	          ("Leviathan", "Leviathan", 0x835), ("Ceratotitan", "Ceratotitan", 0x83D),
+	          ("HornRam", "Horn Ram", 0x845), ("HornScythe", "Horn Scythe", 0x84D),
+	          ("Manta", "Space Manta", 0x852),
+	          ("MantaScout", "Manta Scout", 0x858), ("MantaGuardian", "Manta Guardian", 0x85D),
+	          ("MantaRift", "Manta Rift", 0x865))
+	linked_ids = [e.replace(ACTOR, "Living"+family) for family, _, _ in linked for e in NEW_EDIDS[1:]]
+	missing = [e for e in (*NEW_EDIDS, *linked_ids, "Arc_STAT_LeviathanCollider") if e not in have]
 	print(f"{args.out}: " + (f"{len(have)} EditorIDs" if have else "not staged yet"))
 	print("to add: " + (", ".join(missing) or "nothing (already present)"))
 	if not args.stage:
@@ -134,13 +201,7 @@ def main(argv: list[str] | None = None) -> int:
 		                                description="Living ship creature bodies (small master)", is_esm=True, small=True))
 	doc = PluginDocument.load(args.out)
 	recs = {r.editor_id: r for r in factory_records()}
-	graft(recs[RACE_EDID], donor[DONORS[RACE_EDID]],
-	      keep=(b"EDID", b"FULL", b"DESC", b"WNAM", b"KSIZ", b"KWDA", b"ANAM", b"NAM5", b"NAM6", b"DNAM"),
-	      drop=(b"SGNM", b"SAPT", b"SRAF"))
-	graft(recs[ARMA_EDID], donor[DONORS[ARMA_EDID]], keep=(b"EDID", b"RNAM", b"MOD2"))
-	graft(recs[NPC_EDID], donor[DONORS[NPC_EDID]],
-	      keep=(b"EDID", b"ACBS", b"RNAM", b"AIDT", b"KSIZ", b"KWDA", b"FULL", b"DNAM", b"NAM6", b"NAM4"),
-	      drop=(b"ECOR", b"DPLT", b"ZNAM", b"INAM", b"SPLO"))
+	graft_body(recs, donor)
 	donor_ids = {r.form_id & 0xFFFFFF for r in iter_records(args.donor)}
 	bad = donor_self_refs(list(recs.values()), donor_ids)
 	if bad:
@@ -225,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
 		menus.append(menu(0x81C + index, "Arc_Growth_RoomMenu_" + family, "Living ship | " + title,
 		                  title + " - " + effect + ". Shared across this vessel.",
 		                  (*styles, "Regenerative Heart", "Flux Lung", "Membrane Nest", "Use ship default", title)))
-	for record in (link, manager, *organs, *menus):
+	for record in sorted((link, manager, *organs, *menus), key=lambda r: r.form_id):
 		current = doc.by_edid()
 		if record.editor_id not in current:
 			assert all((v.form_id & 0xfff) != (record.form_id & 0xfff) for v in current.values())
@@ -239,6 +300,90 @@ def main(argv: list[str] | None = None) -> int:
 			assert existing.sub(b"MODL") == record.sub(b"MODL")
 			existing.set_sub(b"OBND", record.sub(b"OBND"))
 		assert doc.by_edid()[record.editor_id].form_id & 0xfff == record.form_id & 0xfff
+	# Include the existing keyword so the injector remaps both KWDA arrays.
+	for family, title, first in linked:
+		# Preserve the published 0x857 collider between the original Manta and Scout.
+		if first == 0x858:
+			edid = "Arc_STAT_LeviathanCollider"
+			if edid not in doc.by_edid():
+				inject_factory_records(doc, [stat(edid, 0x01000857, model=r"ArcaneConduit\LivingShips\LeviathanCollider.nif")])
+			assert doc.by_edid()[edid].form_id & 0xfff == 0x857
+		body = factory_records("Living"+family, title)
+		ids = [r.editor_id for r in body[1:]]
+		graft_body(dict(zip(NEW_EDIDS, body)), donor)
+		assert not donor_self_refs(body, donor_ids)
+		inject_factory_records(doc, body)
+		for local, edid in enumerate(ids, first):
+			assert doc.by_edid()[edid].form_id & 0xfff == local
+		npc = doc.by_edid()[ids[3]]
+		if npc.sub(b"VMAD") is None:
+			npc.subs.insert(1, Sub(b"VMAD", build_vmad(SHELL_SCRIPT, [])))
+			npc.sync()
+		if family in ("HornScythe", "Manta", "MantaScout"):
+			continue
+		for station in records(family):
+			if station.editor_id not in doc.by_edid():
+				inject_factory_records(doc, [station])
+			assert doc.by_edid()[station.editor_id].form_id & 0xfff == station.form_id & 0xfff
+	# StarPower_Self and Artifact_Power with a self-delivered script effect.
+	# Keep the vanilla power animation keyword but no Sense Star Stuff effects.
+	from sfform import mgef, spel
+	effect = mgef("Arc_MGEF_LivingBond", 0x0100086D, full="Living Ship Bond",
+	              desc="Reach your living ship.", archetype=1, casting_type=1,
+	              delivery_type=0, dual_casting_scale=1., flags=0x1000)
+	effect.subs.insert(1, Sub(b"VMAD", build_vmad("arc_bondpower", [])))
+	effect.sync()
+	power = spel("Arc_Power_LivingBond", 0x0100086E, full="Living Ship Bond",
+	             desc="Communicate with your bonded home ship and direct its movements.",
+	             effect=effect.form_id, duration=1, keywords=[0x2C5A61,0x1EC4E4,0x1FD3D3],
+	             equip_type=0x13F43, delivery=0, spit_flags=0x80001)
+	bond = [effect, power,
+	        menu(0x86F, "Arc_Bond_Field", "Living Ship Bond", "Choose a surface order.",
+	             ("Come", "Follow", "Stay", "Defend", "Hunt", "Scout", "Return", "Possess", "Care")),
+	        menu(0x870, "Arc_Bond_Cabin", "Living Ship Bond", "Choose a command.",
+	             ("Gravity", "Explore", "Hover", "Land", "Camera", "Feed", "Living ship designer", "Abilities", "Listen")),
+	        menu(0x871, "Arc_Bond_Care", "Living Ship Bond", "Care and abilities.",
+	             ("Listen", "Feed one nutrient", "Cabin growth", "Gravity drive", "Scout", "Equip bond", "Release control", "Living ship designer"))]
+	designer = menu(0x872, "Arc_Bond_Designer", "Living ship designer",
+	                "Choose a replacement graft layout. The full spatial editor requires OSF UI. Cabin furnishings are preserved.",
+	                ("Explorer - two fins and boost vein", "Guardian - relay, lens and heart", "Restore automatic growth"))
+	bond.append(designer)
+	current = doc.by_edid()
+	# The small master stores FE-prefixed IDs. Preserve already remapped
+	# effect links and refresh only the menu text on incremental builds.
+	inject_factory_records(doc, bond)
+	for local, r in enumerate(bond, 0x86D):
+		assert doc.by_edid()[r.editor_id].form_id & 0xfff == local
+		if local >= 0x86F and r.editor_id in current:
+			old = current[r.editor_id]
+			old.subs[:] = r.subs
+			old.sync()
+	# Reuse installed Conduit materials. Keep the render-only geometry and
+	# replace both the shader path and its corresponding MaterialID.
+	from material_links import material_id
+	from growth import nc, SKINS
+	for palette, shade in enumerate(("cryonics", "pyrolysis", "vitalics")):
+		mat = rf"Materials\ArcaneConduit\weap_conduit_tint_{shade}.mat"
+		assert (sfpaths.STAGE / mat).exists() or (sfpaths.DATA / mat).exists()
+		for index, stem in enumerate(SKINS):
+			local = 0x873 + palette * 3 + index
+			name = f"Design_{shade}_{stem}"
+			model = rf"ArcaneConduit\LivingShips\{name}.nif"
+			mesh = sfpaths.STAGE / "Meshes" / model
+			n = nc.NifFile((mesh.parent / f"Growth_{stem}.nif").read_bytes())
+			for tag, block in n.blocks:
+				if tag == "BSLightingShaderProperty":
+					struct.pack_into("<I",block,0,n.string(mat))
+				elif tag == "NiIntegerExtraData" and n.strings[struct.unpack_from("<I",block)[0]]=="MaterialID":
+					struct.pack_into("<I",block,4,material_id(mat))
+			payload = n.encode()
+			if not mesh.exists() or mesh.read_bytes()!=payload:
+				mesh.write_bytes(payload)
+			edid = "Arc_Growth_" + name
+			if edid not in doc.by_edid():
+				inject_factory_records(doc,[stat(edid,0x01000000+local,model=model)])
+			assert doc.by_edid()[edid].form_id & 0xfff == local
+	unity_eggs(doc)
 	dest = doc.save(args.out)
 	errs = validate_plugin(dest)
 	print(f"staged {dest} ({dest.stat().st_size} bytes), added {added}; validate: {errs or 'ok'}")

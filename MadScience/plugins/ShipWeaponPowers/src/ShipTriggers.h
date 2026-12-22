@@ -18,7 +18,7 @@ namespace SWP::ShipTriggers
 	// Returns true only if a hook was actually installed.
 	bool Install();
 
-	bool OnShipWeaponFire(const FireEvent& a_event);
+	bool OnShipWeaponFire(const FireEvent& a_event, bool prepaid = false);
 
 	// Construct secondaries keep firing at the last hostile while you fly.
 	void TickSecondaries();

@@ -1,5 +1,6 @@
 #include "Triggers.h"
 #include "WeaponRunes.h"
+#include "Arc7Motion.h"
 #include "Conduit.h"
 
 #include "ChargeMode.h"
@@ -201,7 +202,7 @@ namespace ARC::Triggers
             --g_lastAmmo;
             WeaponRunes::LeftScope scope(left);
             g_gunFired = true;
-            (void)Spells::Cast();
+            if (Spells::Cast()) Arc7::Fire(true);
             Essence::RebateEnergyCell(a_player);
         }
         // Discard unmatched native observations (e.g. a cell count changed back).
@@ -227,6 +228,7 @@ namespace ARC::Triggers
 				}
 				ChargeMode::LatchShot();
 				const bool cast = Spells::Cast();
+				if (cast) Arc7::Fire(false);
 				ChargeMode::EndShot();
 				ChargeMode::AfterCast(cast);
 				PlaceAim::AfterCast(cast);

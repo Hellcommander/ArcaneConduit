@@ -5,6 +5,30 @@
 #include "VmBridge.h"
 #include "WorldRay.h"
 #include "XenoMaster.h"
+#include <format>
+#include <map>
+#include <set>
+#include <nlohmann/json.hpp>
+
+namespace ARC::XenoMaster
+{
+    void DeclareReserved(const std::string& list, std::uint32_t id)
+    {
+        // Declare seeds as well as updating the active lists. DynamicAV restores
+        // declared seeds when starting a game or switching to another save.
+        static std::map<std::string, std::set<std::string>> seeds;
+        for (const auto& name : { std::string("ArcXMReserved"), list + ".Reserved" }) {
+            auto& forms = seeds[name];
+            if (!forms.insert(std::format("0x{:08X}", id)).second) continue;
+            nlohmann::json row = { {"name", name}, {"forms", forms} };
+            nlohmann::json doc = { {"lists", nlohmann::json::array({row})} };
+            SFCF::DynamicAV::DeclareJson(doc.dump(), "ArcaneConduit");
+            SFCF::DynamicAV::ListAdd(name, id);
+        }
+    }
+}
+
+#include "DynamicAV.h"
 
 #include "Util/Bus.h"
 #include "Util/BusPlan.h"
@@ -47,7 +71,12 @@ namespace ARC::XenoBrain
 		constexpr float kLaneWidth = 1.2f;     // m: another xeno this close to the line of fire blocks it
 
 		// Per-species rules. Plain data: the worker reads it, never TES forms.
-		struct Profile
+		namespace DAV=SFCF::DynamicAV;
+        DAV::Handle attackRate{},nerve{};
+        float Stat(RE::Actor* actor,DAV::Handle h){
+            return h?std::clamp(DAV::Get(actor,h),.25f,4.f):1.f;
+        }
+        struct Profile
 		{
 			const char* tag;
 			const char* keyword;
@@ -393,9 +422,9 @@ namespace ARC::XenoBrain
 				const bool took = a_actor->NotifyAnimationGraphImpl(RE::BSFixedString(p.fireEvent));
 				if (++a_state.shotsInBurst >= p.burst) {
 					a_state.shotsInBurst = 0;
-					a_state.cool = p.shotCool + p.burstPause;
+					a_state.cool = (p.shotCool + p.burstPause)/Stat(a_actor,attackRate);
 				} else {
-					a_state.cool = p.shotCool;
+					a_state.cool = p.shotCool/Stat(a_actor,attackRate);
 				}
 				PublishAction(id, *d, a_species, took);
 			} else if (d->action == Action::kCast) {
@@ -430,7 +459,16 @@ namespace ARC::XenoBrain
 	}
 
 	void Init()
-	{
+    {
+        auto declare=[](const char* name){
+            if(auto h=DAV::Find(name))return h;
+            DAV::Declaration stat;
+            stat.name=name;stat.defaultValue=1;stat.minValue=.25f;stat.maxValue=4;
+            stat.source="ArcaneConduit";
+            return DAV::Declare(stat)?DAV::Find(name):DAV::kNone;
+        };
+        attackRate=declare("ArcXenoAttackRate");
+        nerve=declare("ArcXenoResolve");
 		for (auto& e : g_xm) {
 			XenoMaster::Inject(e.tag, e.list, e.keyword, e.npc, e.injected);
 		}
@@ -486,7 +524,7 @@ namespace ARC::XenoBrain
 				if (av && av->health) {
 					const float base = actor->GetPermanentActorValue(*av->health);
 					if (base > 0.0f) {
-						x.health = std::clamp(actor->GetActorValue(*av->health) / base, 0.0f, 1.0f);
+						x.health = std::clamp(actor->GetActorValue(*av->health) / base * Stat(actor,nerve), 0.0f, 1.0f);
 					}
 				}
 				x.lineClear = true;

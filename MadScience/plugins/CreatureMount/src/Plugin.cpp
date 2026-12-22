@@ -1,4 +1,7 @@
 #include "LivingHull.h"
+#include "LivingDesigner.h"
+#include "Emitter.h"
+#include "GraftImpact.h"
 #include "Config.h"
 #include "Mount.h"
 
@@ -47,6 +50,8 @@ namespace CMT
 				const float seconds = std::min(elapsed, 1.0f / 20.0f);
 				Update(seconds);
 				Living::Tick(seconds);
+				Designer::Tick();
+                Designer::Emit::Tick(seconds);
 			}, "TASK CreatureMount");
 		}
 	}
@@ -65,6 +70,9 @@ namespace CMT
 
 		Install();
 		RegisterPhysicsTick();
+        Living::InstallSurfaceCamera();
+        Designer::Emit::Install();
+        Designer::Impact::install();
 	}
 
 	void HandleSFSEMessage(std::uint32_t a_type, void*)
@@ -73,6 +81,7 @@ namespace CMT
 		    a_type == SFSE::MessagingInterface::kPostLoadGame) {
 			Clear();
 			Living::Reset();
+			Designer::Clear();
 		}
 	}
 }

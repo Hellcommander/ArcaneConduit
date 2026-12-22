@@ -14,6 +14,8 @@ const exercise = new Function("rows","el","assert","catalog", `
   const drawCustom = () => {};
   ${section("  const records = new Map();","  function control(")}
   ${section("  function recordError(", "  function recordPicker(")}
+  ${section("  function passiveRows(", "  function passiveControls(")}
+  ${section("  function venomTags(", "  function venomControls(")}
   ${section("  function customRecipe()","  function priceCustom()")}
   ${section('  el("unpack").onclick', '  el("newRecipe").onclick')}
   ${section("      records.clear();","      const select = el(\"schoolFilter\");")}
@@ -26,6 +28,20 @@ const exercise = new Function("rows","el","assert","catalog", `
   assert.deepEqual(clone,bolt);
   clone[3] = 0;
   assert.equal(bolt[3],2);
+  assert.deepEqual(projectileImpact({shape:"L",tune:["L",80,120]}),["Bloom",80,120]);
+  for (const payload of ["Shadowphase","Bloom","Chain"]) {
+    const mixed=projectileImpacts({pattern:["mixed",["Magitech","LobbingGrenade",payload]]});
+    assert.deepEqual(mixed,[[payload,100,100],["LobbingGrenade",100,100]]);
+  }
+  const modifierKeys = ["GravityMatrix","DevouringChaos","EnergyLeach","Shrinkwarp","ChargedRunes","Wildmagic","Shadowphase","Bloom","ClusterBomb","Hydra","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","ElectricCharge","ReflectEnergy","Chain","Stun","Irradiate","DragonBreath","FlameLance","VineOrb","ColdSpiral","Groundburst","Mortar","Meteorite","LobbingGrenade","Splitter","ChaosBalls","NeedleShower","Twining","RatSwarm","Embed","Cluster","Portal"];
+  const weatherKeys = ["Storm","SteelRain","Hailstorm","MiniTwister","MagneticTwister","ShadowVortex"];
+  for (const field of weatherKeys) {
+    const source = {field,tune:["v",80,130],when:null};
+    assert.deepEqual(projectileImpacts(source),[[field,80,130]]);
+    // A legacy conversion already put the field in the follow-up slot.
+    source.when=[1,1,1,25,0];
+    assert.deepEqual(projectileImpacts(source),[]);
+  }
   const recipes = [];
   let converted = 0, adjustable = 0, additional = 0;
   const modes = {};
@@ -36,6 +52,20 @@ const exercise = new Function("rows","el","assert","catalog", `
     el("unpack").onclick();
     assert.equal(custom.delivery,"aimed",id);
     assert(library.projectiles[custom.record[0]]);
+    if (row.parts.includes("Spiral")) assert.deepEqual(custom.impactShape,["Spirally",100,100],id);
+    for (const key of ["Air","CellG"]) if (row.parts.includes(key)) {
+      assert.deepEqual(custom[key],[100,8],id);
+      assert.equal(custom.cellImpact,true,id);
+    }
+    for (const [primary,partner] of [["Forking","Shadowphase"],["Bloom","Cluster"],["Field","Ward"]]) {
+      if (row.parts.includes(primary) && row.parts.includes(partner)) {
+        assert.deepEqual(custom.impactShape,[primary,100,100],id);
+        assert.deepEqual(custom.paired,[partner,100,100],id);
+      }
+    }
+    const additions=projectileImpacts({},id).slice(1).filter(([key])=>projectileFeatures.contacts.includes(key)).slice(0,2);
+    assert.deepEqual(custom.contacts || [],additions,id);
+    if (id==="form:Clockgrind") assert.deepEqual(custom.contacts,[["Embed",100,100]]);
     const abyss = row.parts.find(k=>"Tendril Maw Eye Mass Weave Wraith Seed Flesh Rift Parasite Flytrap".split(" ").includes(k));
     if (abyss) {
       assert.deepEqual(custom.impactShape,[abyss,100,100],id);
@@ -48,12 +78,26 @@ const exercise = new Function("rows","el","assert","catalog", `
     const waves = row.parts.filter(k=>["Beam","Push","Pull","Pulse"].includes(k));
     const device = id==="form:FluxDeployTurret" ? "Turret" :
       row.parts.find(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k));
-    const modes = {Host:"N",Well:"F",Spirally:"G",Liquid:"J",Imbue:"I",Dash:"K",SlowTime:"T"};
+    for (const key of row.parts.filter(k=>modifierKeys.includes(k))) {
+      assert.equal(projectileImpacts({},id).filter(v=>v[0]===key).length,1,id);
+      const tuned = projectileImpacts({pattern:[id,row.parts],tune:["j",70,135]});
+      assert.deepEqual(tuned.filter(v=>v[0]===key),[[key,70,135]],id);
+      if (row.parts.length===1 && key!=="Portal") assert.deepEqual(custom.impactShape,[key,100,100],id);
+    }
+    for (const key of row.parts.filter(k=>weatherKeys.includes(k))) {
+      const choices = projectileImpacts({pattern:[id,row.parts],tune:["v",65,140]});
+      assert.deepEqual(choices.filter(v=>v[0]===key),[[key,65,140]],id);
+      assert.equal(projectileImpacts({},id).filter(v=>v[0]===key).length,1,id);
+      if (row.parts.length===1) assert.deepEqual(custom.impactShape,[key,100,100],id);
+    }
+    const modes = {Field:"F",Cloak:"C",Ward:"W",Repair:"R",Host:"N",Well:"F",Spirally:"G",Liquid:"J",Imbue:"I",Dash:"K",SlowTime:"T"};
     for (const key of row.parts.filter(k=>Object.hasOwn(modes,k))) {
       const tuned = projectileImpacts({pattern:[id,row.parts],tune:[modes[key],65,140]});
       assert.deepEqual(tuned.filter(v=>v[0]===key),[[key,65,140]],id);
       assert.deepEqual(projectileImpact({shape:key,tune:[modes[key],75,125]}),[key,75,125],id);
       assert.equal(projectileImpacts({},id).filter(v=>v[0]===key).length,1,id);
+      if (["Field","Ward","Cloak","Repair"].includes(key))
+        assert.deepEqual(projectileImpact({shape:modes[key],tune:[modes[key],75,125]}),[key,75,125],id);
       if (row.parts.length===1) assert.deepEqual(custom.impactShape,[key,100,100],id);
     }
     const field = row.parts.find(k=>["AngelSeraph","AngelCherub","AngelOphanim","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"].includes(k));
@@ -73,7 +117,7 @@ const exercise = new Function("rows","el","assert","catalog", `
       assert.deepEqual(projectileImpact({shape:sway,tune:["Z",80,135]}),[sway,80,135]);
       const choices=projectileImpacts({pattern:[id,row.parts],tune:["Z",145,75]});
       assert.deepEqual(choices.find(t=>t[0]===sway),[sway,145,75],id);
-      assert.deepEqual(custom.impactShape,[device || sway,100,100],id);
+      assert([custom.impactShape,...additions].some(([key])=>key===sway),id);
       assert.equal(projectileImpacts({},id).filter(v=>v[0]===sway).length,1,id);
     }
     if (device) {
@@ -92,7 +136,7 @@ const exercise = new Function("rows","el","assert","catalog", `
       const tuned = projectileImpacts({pattern:[id,row.parts],tune:[mode,80,145]});
       assert.deepEqual(tuned.find(t=>t[0]===wave),[wave,80,145],id);
       assert.deepEqual(projectileImpact({shape:wave,tune:[mode,90,130]}),[wave,90,130]);
-      if (!placed && !grasp && !abyss) assert.deepEqual(custom.impactShape,[waves[0],100,100],id);
+      assert([custom.impactShape,...additions].some(([key])=>key===wave),id);
     }
     if (placed) {
       const tuned = projectileImpacts({pattern:[id,row.parts],tune:["Z",75,125]});
@@ -113,7 +157,7 @@ const exercise = new Function("rows","el","assert","catalog", `
     assert.equal(customRecipeError(customRecipe()),"",id);
     const [,speed,reach,gravity] = custom.record;
     const effectsPrice=custom.effects.reduce((s,e)=>s+effectCost(e),0);
-    recipes.push([customRecipe(),"",effectsPrice + impactPrice(custom.impactShape) + motionPrice(custom.motion,effectsPrice) +
+    recipes.push([customRecipe(),"",effectsPrice + (custom.Air ? cellPrice("Air") : 0) + (custom.CellG ? cellPrice("CellG") : 0) + impactPrice(custom.impactShape) + impactPrice(custom.paired) + additions.reduce((sum,c)=>sum+impactPrice(c),0) + motionPrice(custom.motion,effectsPrice) +
       (projectileFeatures.summons?.[custom.summon] || 0) +
       5 + speed*.2 + reach*.15 + Math.abs(100-gravity)*.03]);
     el("originalDelivery").onclick();

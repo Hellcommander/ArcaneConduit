@@ -3,7 +3,7 @@
   "version": 1,
   "id": "projectile_circle_of_steel",
   "name": "Circle of Steel (Projectile)",
-  "description": "Fire an aimed projectile carrying Contact.",
+  "description": "Fire an aimed projectile carrying Contact. On first impact, release Needle Shower.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -46,6 +46,11 @@
               "when": null,
               "payload": null,
               "target": "actor",
+              "impactShape": [
+                "NeedleShower",
+                100,
+                100
+              ],
               "motion": [
                 0,
                 1,

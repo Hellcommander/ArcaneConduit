@@ -51,6 +51,8 @@ namespace ARC::ArcPath
 
 	// Solve + Draw + Flash. Returns false if the frame arc budget is spent.
 	bool DrawBolt(const Spec& a_spec);
+	// Return the exact budgeted geometry to gameplay callers that need it.
+	bool DrawBolt(const Spec& a_spec, Strike& a_result);
 
 	// Conductive-biased hop pick. Prefers wet/shock-ready hostiles near aim.
 	[[nodiscard]] RE::Actor* SelectTarget(

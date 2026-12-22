@@ -1,4 +1,6 @@
 #include "Shadowphase.h"
+#include "ModifierImpact.h"
+#include "ProjectileModifiers.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -53,6 +55,11 @@ namespace ARC::Shadowphase
 
 		struct Rider
 		{
+			bool record{};
+			std::uint32_t owner{}, material{};
+			float Span() const {
+				return record ? ProjectileModifiers::PhaseSpan(period, duty, in) : period;
+			}
 			float         timer{ 0.0f };
 			float         period{ 0.18f };
 			float         duty{ 0.35f };
@@ -141,12 +148,12 @@ namespace ARC::Shadowphase
 			}
 		}
 
-		void PulseIn(const RE::NiPoint3& a_pos)
+		void PulseIn(const RE::NiPoint3& a_pos, std::uint32_t material)
 		{
 			if (!Config::Get().ShadowphasePhaseInPulse()) {
 				return;
 			}
-			VisualFx::OverlayBurst(a_pos, Construct::LastMaterial(), 0.28f);
+			VisualFx::OverlayBurst(a_pos, material, 0.28f);
 		}
 
 		void TetherIn(RE::Actor* a_caster, const RE::NiPoint3& a_pos)
@@ -172,7 +179,7 @@ namespace ARC::Shadowphase
 			++a_r.swaps;
 			if (a_r.in) {
 				a_r.everIn = true;
-				PulseIn(a_pos);
+				PulseIn(a_pos, a_r.record ? a_r.material : Construct::LastMaterial());
 				TetherIn(a_caster, a_pos);
 			}
 			const float per = Config::Get().ShadowphaseInstabilityPerSecond();
@@ -279,7 +286,8 @@ namespace ARC::Shadowphase
 		}
 		std::vector<RE::TESFormID> done;
 		done.reserve(g_live.size());
-		for (auto& [id, rider] : g_live) {
+		for (auto it = g_live.begin(); it != g_live.end();) {
+			auto& [id, rider] = *it++;
 			if (id >= 0xC5000001 && id <= 0xC5FFFFFF) {
 				for (auto& [victim, cool] : rider.cool) {
 					cool.remaining -= a_seconds;
@@ -304,16 +312,18 @@ namespace ARC::Shadowphase
 			const float stepped = speed * a_seconds;
 			if (!Tick(id, a_seconds, pos, dir, stepped)) {
 				auto* caster = ShooterOf(proj);
-				OnExpire(id, caster, pos);
+				// OnExpire removes the rider. Advance the iterator before erasing it.
+				if (rider.record) done.push_back(id);
+				else OnExpire(id, caster, pos);
 				(void)proj->TurnOff(caster, true);
-				done.push_back(id);
 				continue;
 			}
-			if (Wildmagic::Active() && !rider.in) {
+			if (!rider.record && Wildmagic::Active() && !rider.in) {
 				proj->data.location = pos;
 			}
 			proj->velocity = dir * std::max(speed, 0.015f);
 			proj->movementDirection = dir;
+			if (rider.record) continue; // Tick already advanced the contact cooldown.
 			for (auto& [victim, cool] : rider.cool) {
 				cool.remaining -= a_seconds;
 			}
@@ -447,6 +457,26 @@ namespace ARC::Shadowphase
 		g_live[a_id] = MakeRider();
 	}
 
+	void AttachRecord(std::uint32_t id, std::uint32_t owner, const FieldDelivery::Impact& launch)
+	{
+		Attach(id);
+		if (auto* rider = Find(id)) {
+			rider->record = true;
+			rider->material = launch.material;
+			rider->owner = owner;
+			const auto& tune = launch.traits.tuning;
+			rider->period = std::clamp(rider->period / tune.extent, .08f, .60f);
+			rider->duty = std::clamp(rider->duty * tune.secondary, .25f, .75f);
+			rider->everIn = rider->in = Rand01() < rider->duty;
+			rider->timer = Rand01() * rider->Span();
+		}
+	}
+
+	void ForgetRecord(std::uint32_t id)
+	{
+		if (const auto* rider = Find(id); rider && rider->record) g_live.erase(id);
+	}
+
 	bool Has(RE::TESFormID a_id)
 	{
 		return Find(a_id) != nullptr;
@@ -530,16 +560,17 @@ namespace ARC::Shadowphase
 			}
 		}
 		rider->timer += a_dt;
-		while (rider->timer >= rider->period) {
-			rider->timer -= rider->period;
-			Toggle(*rider, a_pos, Essence::PlayerActor());
+		while (rider->timer >= rider->Span()) {
+			rider->timer -= rider->Span();
+			auto* owner = rider->owner ? RE::TESForm::LookupByID<RE::Actor>(rider->owner) : Essence::PlayerActor();
+			Toggle(*rider, a_pos, owner);
 			const auto maxSwaps = std::clamp(Config::Get().ShadowphaseMaxCount(), 4u, 20u);
 			if (rider->swaps >= maxSwaps) {
 				rider->expired = true;
 				return false;
 			}
 		}
-		if (Wildmagic::Active()) {
+		if (!rider->record && Wildmagic::Active()) {
 			const float mag = (rider->in ? 8.0f : 22.0f) * a_dt;
 			a_pos.x += SignedNoise() * mag;
 			a_pos.y += SignedNoise() * mag;
@@ -562,7 +593,7 @@ namespace ARC::Shadowphase
 			cool.remaining -= a_dt;
 		}
 		if (rider->in) {
-			VisualFx::OverlayBurst(a_pos, Construct::LastMaterial(), 0.06f);
+			VisualFx::OverlayBurst(a_pos, rider->record ? rider->material : Construct::LastMaterial(), 0.06f);
 		}
 		return !rider->expired;
 	}
@@ -604,7 +635,7 @@ namespace ARC::Shadowphase
 		}
 
 		const auto wall = ParseWall(Config::Get().ShadowphaseWall());
-		if (wall == Wall::Embed) {
+		if (!rider->record && wall == Wall::Embed) {
 			StickInPlace(a_proj);
 			return true;
 		}

@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ctk_ember_bellow",
+  "name": "Ember Bellow",
+  "description": "Project sixteen spokes of embers and repel nearby enemies.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidCindertusk"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ctk_ember_bellow",
+          "recipe": [
+            "Ember Bellow",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  22,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  55,
+                  2
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "CinderEmberBellow",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

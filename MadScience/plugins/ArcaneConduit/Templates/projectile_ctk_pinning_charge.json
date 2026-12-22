@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_ctk_pinning_charge",
+  "name": "Pinning Charge (Projectile)",
+  "description": "Fire an aimed projectile carrying Contact. On impact, release Cinder Pinning Charge.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidCindertusk",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Pinning Charge (Projectile)",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  15,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_Contact",
+                  15,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  100,
+                  2
+                ]
+              ],
+              "target": "CinderPinningCharge",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_ctk_tusk_shard",
+                55,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

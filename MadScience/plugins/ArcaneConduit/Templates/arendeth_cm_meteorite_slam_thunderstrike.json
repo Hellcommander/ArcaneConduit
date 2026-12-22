@@ -1,0 +1,77 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_meteorite_slam_thunderstrike",
+  "name": "Meteorite Slam Thunderstrike",
+  "description": "Call down a storm meteor. Impact scatters 2 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_meteorite_slam_thunderstrike",
+          "recipe": [
+            "Meteorite Slam Thunderstrike",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  26,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Arc",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_storm",
+                38,
+                55,
+                90,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_storm",
+                2,
+                48,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_storm",
+                3,
+                18
+              ],
+              "impactShape": [
+                "ElectricCharge",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

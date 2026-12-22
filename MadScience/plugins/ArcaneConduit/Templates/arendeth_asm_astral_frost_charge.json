@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_asm_astral_frost_charge",
+  "name": "Astral Frost Charge",
+  "description": "Spend a wisp to dash through up to six enemies and gain Residue.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinAstralMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_asm_astral_frost_charge",
+          "recipe": [
+            "Astral Frost Charge",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  25,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "AstralCharge",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #include "GravityMatrix.h"
+#include "ModifierImpact.h"
 
 #include "Audio.h"
 #include "Config.h"
@@ -58,6 +59,7 @@ namespace ARC::GravityMatrix
 
 		struct Node
 		{
+			bool record{};
 			RE::TESFormID caster{ 0 };
 			RE::NiPoint3  pos{};
 			float         potential{ 0.0f };
@@ -274,7 +276,7 @@ namespace ARC::GravityMatrix
 
 		[[nodiscard]] float NodeRadius(const Node& a_node)
 		{
-			return a_node.radius > 1.0f ? a_node.radius : BaseRadius();
+			return a_node.radius > 0.0f ? a_node.radius : BaseRadius();
 		}
 
 		[[nodiscard]] float Resist(float a_mass)
@@ -304,7 +306,7 @@ namespace ARC::GravityMatrix
 			MaterialFx::HitWorld(a_node.pos, mat, radius * 0.30f, leftover);
 			Audio::Release(a_node.loopSound);
 			Audio::Play("rift_collapse", a_node.pos, false);
-			Triggers::RememberHit(a_node.pos);
+			if (!a_node.record) Triggers::RememberHit(a_node.pos);
 
 			if (caster) {
 				const auto bodies = Targeting::ActorsNearPoint(caster, a_node.pos, radius, nullptr);
@@ -701,7 +703,7 @@ namespace ARC::GravityMatrix
 		Audio::Play("field_open", a_pos, false);
 	}
 
-	bool OpenField(
+	static bool PlaceField(
 		RE::Actor*          a_caster,
 		const RE::NiPoint3& a_pos,
 		float               a_arcane,
@@ -709,15 +711,16 @@ namespace ARC::GravityMatrix
 		Condition           a_condition,
 		std::uint32_t       a_material,
 		bool                a_follow,
-		std::uint32_t       a_volley)
+		std::uint32_t       a_volley,
+		const FieldDelivery::Impact* hit)
 	{
 		if (!Enabled() || !a_caster) {
 			return false;
 		}
-		if (!a_follow && !ConditionAllowed(a_condition)) {
+		if (!hit && !a_follow && !ConditionAllowed(a_condition)) {
 			return false;
 		}
-		if (!a_follow && RecentlyOpened(a_pos)) {
+		if (!hit && !a_follow && RecentlyOpened(a_pos)) {
 			return true;
 		}
 		if (g_fields.size() >= MaxLive()) {
@@ -726,11 +729,12 @@ namespace ARC::GravityMatrix
 
 		const float tax = std::max(0.0f, a_arcane) *
 			Config::Get().GravityMatrixEnergyCostMul();
-		if (tax > 0.0f && !a_follow) {
+		if (!hit && tax > 0.0f && !a_follow) {
 			(void)Essence::Spend(a_caster, tax);
 		}
 
 		Node node;
+		node.record = hit != nullptr;
 		node.caster = a_caster->GetFormID();
 		node.pos = a_pos;
 		node.arcane = std::max(0.0f, a_arcane);
@@ -745,19 +749,43 @@ namespace ARC::GravityMatrix
 			node.follow = true;
 		}
 		node.volley = a_volley;
+		if (hit) node.remaining *= hit->traits.tuning.secondary;
 		node.life0 = node.remaining;
 		node.radius = std::clamp(BaseRadius() * TierMul(node.arcane), 100.0f, 1200.0f);
+		if (hit) node.radius = FromLegacyUnits(node.radius) * hit->traits.tuning.extent;
 		node.material = IronMat(a_material);
 		node.loopSound = Audio::Play("field_loop", a_pos, true);
 		g_fields.push_back(std::move(node));
 
 		if (!a_follow) {
-			MarkOpened(a_pos);
-			Announce(a_pos);
+			if (!hit) MarkOpened(a_pos);
+			if (hit) {
+				VisualFx::OverlayBurst(a_pos, hit->material, 1.10f);
+				Audio::Play("field_open", a_pos, false);
+			} else Announce(a_pos);
 			Triggers::RememberHit(a_pos);
 			HeatWork(6.0f);
 		}
 		return true;
+	}
+
+	bool OpenField(
+		RE::Actor*          a_caster,
+		const RE::NiPoint3& a_pos,
+		float               a_arcane,
+		float               a_potential,
+		Condition           a_condition,
+		std::uint32_t       a_material,
+		bool                a_follow,
+		std::uint32_t       a_volley)
+	{
+		return PlaceField(a_caster, a_pos, a_arcane, a_potential, a_condition, a_material, a_follow, a_volley, nullptr);
+	}
+
+	void ImpactAt(RE::Actor* caster, const FieldDelivery::Impact& hit)
+	{
+		(void)PlaceField(caster, hit.point, hit.traits.impactCost, 0.f, Condition::Impact,
+			hit.material, false, 0u, &hit);
 	}
 
 	void Follow(

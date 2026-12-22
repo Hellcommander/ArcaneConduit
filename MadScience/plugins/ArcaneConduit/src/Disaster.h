@@ -5,13 +5,45 @@
 #include <string_view>
 
 namespace ARC::Disaster {
-    enum class Kind { Flood, Deluge, Quake, Slide, Fire, Tremor, Rock, Thunder, Shards, Jagged, Slick, Dust, Rod, Sheet, Rain, Fog, Sun, Flare, Freeze, Cell, Dog, Heat, White, Breaking, Wise, Eye, Shadow, Heart, HSplash, HBolt, HGeyser, HStep, HJet, HPull, HBrine, HVortex, HPet, HFall, HBank, HSurge, HGiant, HGround, HPressure, HFluid, HEbb, HMastery, HVeil, HDeep, HCore, HPact, BSlice, BGust, BGrip, BLance, BTwist, BBurst, BSky, BStep, BVeil, BAir, BCalm, BGale, BStorm, BClaw, BJet, BInhale, BNova, BNeedles, BLift, BSlip, BHeart, BFlow, BInstinct, BReflex, BUnleash, BPressure, BBarrier, BCollapse, BMaster, Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17, Q18, Q19, Q20, Q21 };
+    enum class Kind { Flood, Deluge, Quake, Slide, Fire, Tremor, Rock, Thunder, Shards, Jagged, Slick, Dust, Rod, Sheet, Rain, Fog, Sun, Flare, Freeze, Cell, Dog, Heat, White, Breaking, Wise, Eye, Shadow, Heart, HSplash, HBolt, HGeyser, HStep, HJet, HPull, HBrine, HVortex, HPet, HFall, HBank, HSurge, HGiant, HGround, HPressure, HFluid, HEbb, HMastery, HVeil, HDeep, HCore, HPact, BSlice, BGust, BGrip, BLance, BTwist, BBurst, BSky, BStep, BVeil, BAir, BCalm, BGale, BStorm, BClaw, BJet, BInhale, BNova, BNeedles, BLift, BSlip, BHeart, BFlow, BInstinct, BReflex, BUnleash, BPressure, BBarrier, BCollapse, BMaster, Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17, Q18, Q19, Q20, Q21, CCharge, CBristle, CGore, CImpact, CHide, CBellow, CPin, CInstinct, CSpirit, CDoze, CEcho, CQuake, CThunder, CMaster, CDire, CHerd, CCalling, CBlast, VThorn, VGas, VWither, VLarva, VSwarm, VSerpent, VToad, VHulk, VBlood, VMaster, ABArrow, ABVolley, ABStatic, ABBurst, ABMag, ABRail, ABBeam, ABLance, ABAstral, ABVoid, ABDraw, ABCoil, ABPulse, ABMortar, ABBallista, ABCannon, ABBattery, ABTwin, ABTri, ABSnare, ABMine, ABFlare, ABSing, ABClock, ABInfArc, ABInfIce, ABInfStar, ABInfVoid, ASFrostline, ASRiftchain, ASCollapse, ASSwarm, ASSwap, ASMantle, ASCrystal, ASDischarge, ASCharge, ASCage, ASBarrier, ASOmega, ASRend, ACDart, ACGag, ACMelt, ACHemo, ACCryo, ACEtch, ACSpray, ACPool, ACReaction, ACTotal, ACNeutral, ACAura, ACWard, ACStep, ACCharge };
     struct Pattern {
         Kind kind;
         const char* key;
         const char* mesh;
         int cost;
         float reach, seconds;
+        bool Acid() const { return kind>=Kind::ACDart && kind<=Kind::ACCharge; }
+        bool AcidRay() const { return kind>=Kind::ACDart && kind<=Kind::ACSpray; }
+        bool AcidSelf() const { return kind>=Kind::ACWard && kind<=Kind::ACCharge; }
+        bool Astral() const { return kind>=Kind::ASFrostline && kind<=Kind::ASRend; }
+        bool AstralRay() const { return kind>=Kind::ASFrostline && kind<=Kind::ASCollapse; }
+        bool AstralAura() const { return kind==Kind::ASMantle || kind==Kind::ASBarrier || kind==Kind::ASCrystal || kind==Kind::ASOmega; }
+        bool Ballistic() const { return kind>=Kind::ABArrow && kind<=Kind::ABInfVoid; }
+        bool Arrow() const { return kind>=Kind::ABArrow && kind<=Kind::ABDraw; }
+        bool Turret() const { return kind>=Kind::ABCoil && kind<=Kind::ABTri; }
+        bool Trap() const { return kind>=Kind::ABSnare && kind<=Kind::ABSing; }
+        bool Infusion() const { return kind>=Kind::ABClock && kind<=Kind::ABInfVoid; }
+        bool Venom() const { return kind>=Kind::VThorn && kind<=Kind::VMaster; }
+        bool Plant() const { return kind>=Kind::VThorn && kind<=Kind::VWither; }
+        bool VenomSummon() const { return Venom() && !ToxicAura(); }
+        bool ToxicAura() const { return kind==Kind::VBlood || kind==Kind::VMaster; }
+        const char* VenomShot() const {
+            switch (kind) {
+                case Kind::VThorn: return "d2_fx_drd_thorn";
+                case Kind::VWither: return "d2_fx_drd_witherseed";
+                case Kind::VSerpent: return "d2_fx_drd_venomjav";
+                case Kind::VToad: return "d2_fx_drd_venomglob";
+                default: return nullptr;
+            }
+        }
+        bool Cinder() const { return kind>=Kind::CCharge && kind<=Kind::CBlast; }
+        bool Boar() const { return kind==Kind::CSpirit || kind==Kind::CDire || kind==Kind::CHerd; }
+        bool Blessing() const {
+            return kind==Kind::CBristle || kind==Kind::CImpact || kind==Kind::CHide ||
+                kind==Kind::CInstinct || kind==Kind::CEcho || kind==Kind::CThunder ||
+                kind==Kind::CMaster || kind==Kind::CCalling;
+        }
+        bool Rush() const { return kind==Kind::CCharge || kind==Kind::CPin || kind==Kind::CDoze; }
         bool Thorn() const { return kind>=Kind::Q0 && kind<=Kind::Q21; }
         bool Wind() const { return kind>=Kind::BSlice && kind<=Kind::BMaster; }
         bool GaleKit() const { return kind>=Kind::BStep && kind<=Kind::BMaster; }
@@ -28,15 +60,15 @@ namespace ARC::Disaster {
                 kind==Kind::HFall || kind==Kind::HBank || kind==Kind::HSurge;
         }
         bool Tempest() const { return kind==Kind::Eye || kind==Kind::Wise || kind==Kind::Shadow || kind==Kind::Heart; }
-        bool Aura() const { return WindAura() || WaterAura() || Tempest() || kind==Kind::Heat || kind==Kind::Breaking; }
+        bool Aura() const { return AcidSelf() || kind==Kind::ACAura || AstralAura() || Infusion() || (Venom() && !Plant()) || Blessing() || Boar() || WindAura() || WaterAura() || Tempest() || kind==Kind::Heat || kind==Kind::Breaking; }
         bool StormPatch() const { return kind==Kind::White || kind==Kind::Rain || kind==Kind::Fog || kind==Kind::Sun; }
         bool Finisher() const { return kind==Kind::Sheet || kind==Kind::Flare || kind==Kind::Freeze; }
-        bool Weather() const { return (!Water() && !Wind() && Aura()) || kind==Kind::Cell || kind==Kind::Dog || StormPatch() || Finisher() || kind==Kind::Dust || kind==Kind::Rod; }
+        bool Weather() const { return (!Acid() && !Astral() && !Ballistic() && !Venom() && !Cinder() && !Water() && !Wind() && Aura()) || kind==Kind::Cell || kind==Kind::Dog || StormPatch() || Finisher() || kind==Kind::Dust || kind==Kind::Rod; }
         int Repeats() const { return WindAura() ? 128 : Wind() ? 6 : Water() ? 128 : kind==Kind::Breaking || kind==Kind::Heart ? 1000 : kind==Kind::Cell || kind==Kind::Dog || kind==Kind::Dust ? 2 : kind==Kind::Rod ? 3 : Finisher() ? 5 : 1; }
         bool Spokes() const { return kind==Kind::Shards || kind==Kind::Jagged || kind==Kind::Slick; }
         float Interval() const { return kind==Kind::Jagged ? .6f : kind==Kind::Shards ? 1.f : .36f; }
         bool Overhead() const { return kind==Kind::Rock || kind==Kind::Thunder; }
-        bool Aimed() const { return kind==Kind::BStep || kind==Kind::BLift || kind==Kind::BGrip || kind==Kind::BTwist || kind==Kind::BBurst || kind==Kind::BSky || WaterPoint() || kind==Kind::Dog || StormPatch() || Overhead() || kind==Kind::Rod || kind==Kind::Jagged || kind==Kind::Slick; }
+        bool Aimed() const { return (Acid() && !AcidRay() && !Aura()) || kind==Kind::ASCage || kind==Kind::ASRend || kind==Kind::ASSwap || kind==Kind::ASCharge || kind==Kind::ASSwarm || Turret() || Trap() || Plant() || kind==Kind::CQuake || kind==Kind::BStep || kind==Kind::BLift || kind==Kind::BGrip || kind==Kind::BTwist || kind==Kind::BBurst || kind==Kind::BSky || WaterPoint() || kind==Kind::Dog || StormPatch() || Overhead() || kind==Kind::Rod || kind==Kind::Jagged || kind==Kind::Slick; }
         bool Ring() const { return kind==Kind::Deluge || kind==Kind::Quake; }
         bool Trail() const { return Spokes() || kind==Kind::Fire || kind==Kind::Tremor; }
     };
@@ -141,7 +173,91 @@ namespace ARC::Disaster {
         {Kind::Q18,"ThornFlankthePrey","d2_fx_qr_spikecoat_dart",8,6.f,1.f},
         {Kind::Q19,"ThornHoldThemOff","d2_fx_qr_spikecoat_dart",8,6.f,1.f},
         {Kind::Q20,"ThornSplitQuills","d2_fx_qr_quill_shard",8,6.f,1.f},
-        {Kind::Q21,"ThornStampede","d2_fx_qr_bear_spike",8,6.f,1.f}
+        {Kind::Q21,"ThornStampede","d2_fx_qr_bear_spike",8,6.f,1.f},
+        {Kind::CCharge,"CinderBoarCharge","d2_fx_ctk_hoof_crater",11,10.f,0.55f},
+        {Kind::CBristle,"CinderBristle","d2_fx_ctk_tusk_shard",15,7.f,14.f},
+        {Kind::CGore,"CinderTuskGore","d2_fx_ctk_tusk_shard",9,3.f,0.4f},
+        {Kind::CImpact,"CinderImpact","d2_fx_ctk_hoof_crater",12,6.f,25.f},
+        {Kind::CHide,"CinderThickHide","d2_fx_ctk_ember_chunk",14,8.f,25.f},
+        {Kind::CBellow,"CinderEmberBellow","d2_fx_ctk_ember_crescent",19,7.f,0.8f},
+        {Kind::CPin,"CinderPinningCharge","d2_fx_ctk_tusk_shard",20,12.f,0.65f},
+        {Kind::CInstinct,"CinderHerdInstinct","d2_fx_ctk_ember_chunk",14,8.f,25.f},
+        {Kind::CSpirit,"CinderSpiritBoar","d2_body_ctk_spirit_boar",20,12.f,24.f},
+        {Kind::CDoze,"CinderBulldoze","d2_fx_ctk_hoof_crater",22,15.f,0.85f},
+        {Kind::CEcho,"CinderPrimalEcho","d2_body_ctk_ember_runt",18,10.f,25.f},
+        {Kind::CQuake,"CinderCinderQuake","d2_fx_ctk_quake_rim",26,8.f,1.1f},
+        {Kind::CThunder,"CinderRollingThunder","d2_fx_ctk_quake_rim",17,8.f,25.f},
+        {Kind::CMaster,"CinderBoarMastery","d2_fx_ctk_ember_crescent",20,8.f,25.f},
+        {Kind::CDire,"CinderDireBoar","d2_body_ctk_dire_boar",28,14.f,28.f},
+        {Kind::CHerd,"CinderCalloftheHerd","d2_body_ctk_cinder_sow",42,14.f,25.f},
+        {Kind::CCalling,"CinderHerdCalling","d2_body_ctk_ember_runt",21,10.f,25.f},
+        {Kind::CBlast,"CinderDetonateHerd","d2_fx_ctk_ember_chunk",30,8.f,3.f},
+        {Kind::VThorn,"VenomThornBloom","d2_body_drd_thornbloom",12,16.f,60.f},
+        {Kind::VGas,"VenomGasSpore","d2_body_drd_gasspore",16,5.f,60.f},
+        {Kind::VWither,"VenomWitherbloom","d2_body_drd_witherbloom",22,20.f,60.f},
+        {Kind::VLarva,"VenomLarvaBrood","d2_body_drd_larva",10,11.f,28.f},
+        {Kind::VSwarm,"VenomItchSwarm","d2_body_drd_swarm",15,12.f,30.f},
+        {Kind::VSerpent,"VenomSerpentGuard","d2_body_drd_serpent",20,17.f,32.f},
+        {Kind::VToad,"VenomBogToads","d2_body_drd_toad",22,15.f,32.f},
+        {Kind::VHulk,"VenomVenomHulk","d2_body_drd_hulk",38,14.f,40.f},
+        {Kind::VBlood,"VenomToxicBlood","d2_fx_drd_venomglob",14,9.f,35.f},
+        {Kind::VMaster,"VenomBlightMastery","d2_fx_drd_witherseed",25,18.f,35.f},
+        {Kind::ABArrow,"BallisticArrow","d2_fx_ab_arrow",9,28.f,0.55f},
+        {Kind::ABVolley,"BallisticVolley","d2_fx_ab_arrow",10,26.f,0.55f},
+        {Kind::ABStatic,"BallisticStatic","d2_fx_ab_arrow",11,32.f,0.55f},
+        {Kind::ABBurst,"BallisticBurst","d2_fx_ab_arrow",12,30.f,3.6f},
+        {Kind::ABMag,"BallisticMag","d2_fx_ab_shell",13,30.f,0.6f},
+        {Kind::ABRail,"BallisticRail","d2_fx_ab_arrow",14,45.f,0.4f},
+        {Kind::ABBeam,"BallisticBeam","d2_fx_ab_arrow",15,38.f,0.4f},
+        {Kind::ABLance,"BallisticLance","d2_fx_ab_arrow",16,38.f,0.45f},
+        {Kind::ABAstral,"BallisticAstral","d2_fx_ab_arrow",17,35.f,0.55f},
+        {Kind::ABVoid,"BallisticVoid","d2_fx_ab_arrow",18,42.f,0.45f},
+        {Kind::ABDraw,"BallisticDraw","d2_fx_ab_arrow",19,30.f,0.55f},
+        {Kind::ABCoil,"BallisticCoil","d2_body_ab_coil",19,16.f,16.f},
+        {Kind::ABPulse,"BallisticPulse","d2_body_ab_pulsecoil",20,6.f,16.f},
+        {Kind::ABMortar,"BallisticMortar","d2_body_ab_mortar",21,22.f,18.f},
+        {Kind::ABBallista,"BallisticBallista","d2_body_ab_ballista",22,28.f,18.f},
+        {Kind::ABCannon,"BallisticCannon","d2_body_ab_cannon",23,24.f,20.f},
+        {Kind::ABBattery,"BallisticBattery","d2_body_ab_battery",24,7.f,18.f},
+        {Kind::ABTwin,"BallisticTwin","d2_body_ab_coil",25,15.f,14.f},
+        {Kind::ABTri,"BallisticTri","d2_body_ab_coil",26,14.f,14.f},
+        {Kind::ABSnare,"BallisticSnare","d2_body_ab_snare",27,4.f,25.f},
+        {Kind::ABMine,"BallisticMine","d2_body_ab_mine",28,5.f,30.f},
+        {Kind::ABFlare,"BallisticFlare","d2_body_ab_flare",29,6.f,30.f},
+        {Kind::ABSing,"BallisticSing","d2_body_ab_singularity",19,7.f,30.f},
+        {Kind::ABClock,"BallisticClock","d2_fx_ab_coil",20,24.f,12.f},
+        {Kind::ABInfArc,"BallisticInfArc","d2_fx_ab_arrow",21,24.f,20.f},
+        {Kind::ABInfIce,"BallisticInfIce","d2_fx_ab_arrow",22,24.f,20.f},
+        {Kind::ABInfStar,"BallisticInfStar","d2_fx_ab_arrow",23,24.f,20.f},
+        {Kind::ABInfVoid,"BallisticInfVoid","d2_fx_ab_arrow",24,24.f,20.f},
+        {Kind::ASFrostline,"AstralFrostline","d2_fx_asm_lance",10,26.f,0.55f},
+        {Kind::ASRiftchain,"AstralRiftchain","d2_fx_asm_shard_s",12,23.f,0.65f},
+        {Kind::ASCollapse,"AstralCollapse","d2_fx_asm_shard",14,18.f,0.8f},
+        {Kind::ASSwarm,"AstralSwarm","d2_body_asm_wisp",16,12.f,30.0f},
+        {Kind::ASSwap,"AstralSwap","d2_fx_asm_chip_a",18,4.f,0.6f},
+        {Kind::ASMantle,"AstralMantle","d2_fx_asm_mantleplate",20,4.f,12.0f},
+        {Kind::ASCrystal,"AstralCrystal","d2_body_asm_crystal",22,6.f,32.0f},
+        {Kind::ASDischarge,"AstralDischarge","d2_fx_asm_chip_b",24,8.f,0.75f},
+        {Kind::ASCharge,"AstralCharge","d2_fx_asm_lance",26,18.f,3.6f},
+        {Kind::ASCage,"AstralCage","d2_fx_asm_cagebar",28,3.f,8.0f},
+        {Kind::ASBarrier,"AstralBarrier","d2_fx_asm_shard_s",30,6.f,10.0f},
+        {Kind::ASOmega,"AstralOmega","d2_body_asm_omega",32,16.f,40.0f},
+        {Kind::ASRend,"AstralRend","d2_fx_asm_soulgem",34,10.f,1.5f},
+        {Kind::ACDart,"AcidDart","d2_fx_acd_dart",10,24.f,0.55f},
+        {Kind::ACGag,"AcidGag","d2_fx_acd_gob",16,20.f,0.6f},
+        {Kind::ACMelt,"AcidMelt","d2_fx_acd_meltglob",16,22.f,0.65f},
+        {Kind::ACHemo,"AcidHemo","d2_fx_acd_hemoglob",21,22.f,0.65f},
+        {Kind::ACCryo,"AcidCryo","d2_fx_acd_glass_a",18,20.f,0.6f},
+        {Kind::ACEtch,"AcidEtch","d2_fx_acd_etch",16,26.f,0.55f},
+        {Kind::ACSpray,"AcidSpray","d2_fx_acd_spraydrop",22,13.f,0.55f},
+        {Kind::ACPool,"AcidPool","d2_fx_acd_sludge",19,4.f,4.0f},
+        {Kind::ACReaction,"AcidReaction","d2_fx_acd_flask",22,5.f,0.65f},
+        {Kind::ACTotal,"AcidTotal","d2_fx_acd_crown",32,3.f,0.75f},
+        {Kind::ACNeutral,"AcidNeutral","d2_fx_acd_salt_a",12,4.f,0.35f},
+        {Kind::ACAura,"AcidAura","d2_fx_acd_bubbles",26,4.f,8.0f},
+        {Kind::ACWard,"AcidWard","d2_fx_acd_salt_b",12,2.f,8.0f},
+        {Kind::ACStep,"AcidStep","d2_fx_acd_glass_b",14,4.f,2.0f},
+        {Kind::ACCharge,"AcidCharge","d2_fx_acd_glass_c",8,1.f,0.5f},
     };
     // Derived on each admission. Expiration never cancels a running spell.
     struct FieldSlots {
@@ -202,6 +318,13 @@ namespace ARC::Disaster {
             saturation-=12;
             return true;
         }
+        // Waterfall can only harvest wounds that were open before this hit.
+        int Wound(int n,bool waterfall) {
+            if (!waterfall) return Cut(n,false);
+            const int hits=Cut(0,true);
+            if (n>0) Cut(std::min(n,29),false);
+            return hits;
+        }
         int Cut(int n,bool harvest) {
             if (n) { if (!cuts) bleedClock=0; cuts+=n; wound=8.f; }
             if (!cuts || (!harvest && cuts<30)) return 0;
@@ -240,6 +363,28 @@ namespace ARC::Disaster {
         WindMarks wind;
         Hydraulic hydraulic;
         int soaked{}, rimed{}, parched{};
+        int embers{};
+        float burning{}, burnClock{};
+        void Kindle(int stacks,float seconds) {
+            if (stacks<=0) return;
+            embers=std::min(20,embers+stacks);
+            burning=std::max(burning,seconds);
+            AddHeat(stacks);
+        }
+        int ConsumeBurn() {
+            const int left=embers*int(burning+burnClock+.0001f);
+            embers=0; burning=burnClock=0;
+            return left;
+        }
+        int Burn(float dt) {
+            if (!embers || dt<=0) return 0;
+            burnClock+=std::min(burning,dt);
+            const int ticks=int(burnClock+.0001f);
+            burnClock-=ticks;
+            const int amount=embers*ticks;
+            if ((burning-=dt)<=0) ConsumeBurn();
+            return amount;
+        }
         float hotTime{};
         void AddRime(int n) { rimed=std::min(10,rimed+n); rimeTime=5.f; }
         void AddHeat(int n) { parched=std::min(10,parched+n); hotTime=5.f; }
@@ -260,6 +405,24 @@ namespace ARC::Disaster {
         }
         float wetTime{}, rimeTime{}, spentTime{};
         void AddWater(int n) { soaked=std::min(10,soaked+n); wetTime=5.f; }
+        int Saturation() const { return std::max(soaked,hydraulic.saturation); }
+        int Riptide(int incoming) {
+            const int stacks=std::min(12,Saturation()+incoming);
+            if (stacks) {
+                hydraulic.saturation=0;
+                hydraulic.wet=wetTime=0;
+                soaked=0;
+                spentTime=5.f;
+            }
+            return stacks;
+        }
+        // A cold front catches extra spray. A warm front turns spray into mist.
+        void WindSpray(int stacks) {
+            if (!stacks || !soaked) return;
+            if (rimed) AddRime(1);
+            if (parched) --parched;
+            wetTime=std::max(wetTime,2.f);
+        }
         int Charge(float wet) const {
             const int ambient=spentTime>0 || !(wet>=.2f) ? 0 : int(std::min(1.f,wet)*10.f);
             return std::max(soaked,ambient);
@@ -276,7 +439,7 @@ namespace ARC::Disaster {
             if ((hotTime-=dt)<=0) parched=0;
             spentTime-=dt;
             const bool gust=wind.Age(dt);
-            return hydraulic.Age(dt) || gust || soaked || parched || rimeTime>0 || spentTime>0;
+            return hydraulic.Age(dt) || embers || gust || soaked || parched || rimeTime>0 || spentTime>0;
         }
     };
 
@@ -291,6 +454,7 @@ namespace ARC::Disaster {
         int Total() const { return steps+tail; }
         float Fraction(int step) const { return std::clamp(float(step)/steps,0.f,1.f); }
         int Hits() const {
+            if (pattern->Acid()) return pattern->kind==Kind::ACPool || pattern->kind==Kind::ACAura ? steps : 1;
             if (pattern->Wind()) {
                 switch (pattern->kind) {
                     case Kind::BAir: case Kind::BStorm: case Kind::BGale: case Kind::BHeart:
@@ -323,7 +487,26 @@ namespace ARC::Disaster {
             // Keep pulse boundaries exact even after a missed frame.
             tail=p.Spokes() ? int(std::ceil(linger/.1f-.0001f)) : linger>0 ? int(std::round(linger/.12f)) : 0;
             cadence=0.f;
-            if (p.Wind()) {
+            if (p.Acid()) {
+                lanes=p.kind==Kind::ACSpray ? 5 : p.kind==Kind::ACPool ? 6 : p.Aura() ? 3 : 1;
+                cadence=p.AcidRay() ? .025f : p.kind==Kind::ACPool ? .5f : p.kind==Kind::ACAura ? 1.f : .05f;
+            } else if (p.Astral()) {
+                lanes=p.kind==Kind::ASCollapse ? 5 : p.kind==Kind::ASCage || p.kind==Kind::ASSwap ||
+                    p.kind==Kind::ASDischarge ? 8 : p.kind==Kind::ASMantle || p.kind==Kind::ASBarrier ? 4 : 1;
+                cadence=p.AstralRay() ? .025f : .1f;
+            } else if (p.Ballistic()) {
+                lanes=p.kind==Kind::ABVolley ? 5 : p.kind==Kind::ABTwin ? 2 :
+                    p.kind==Kind::ABTri || p.kind==Kind::ABAstral ? 3 : 1;
+                cadence=p.Arrow() ? .025f : .1f;
+            } else if (p.Venom()) {
+                cadence=.1f;
+            } else if (p.Cinder()) {
+                if (p.Boar() || p.Blessing()) {
+                    lanes=p.kind==Kind::CHerd ? 6 : 1;
+                    cadence=.20f;
+                } else if (p.kind==Kind::CBlast) steps=15;
+                else steps=std::clamp(int(std::ceil(reach/.5f)),10,96);
+            } else if (p.Wind()) {
                 lanes=p.kind==Kind::BTwist ? 8 : 1;
                 if (p.WindAura()) cadence=p.AirPet() ? 1.f : p.kind==Kind::BHeart ? .4f : p.kind==Kind::BGale ? 2.f : .5f;
                 else if (p.kind==Kind::BTwist || p.kind==Kind::BGrip) cadence=p.kind==Kind::BTwist ? .5f : .4f;

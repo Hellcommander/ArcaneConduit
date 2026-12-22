@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RE/N/NiPoint.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -30,7 +31,8 @@ namespace ARC::Repair
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
+		const RE::NiPoint3* impact = nullptr);
 
 	void Update(float a_seconds);
 

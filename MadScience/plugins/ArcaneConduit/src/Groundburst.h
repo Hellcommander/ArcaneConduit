@@ -63,6 +63,8 @@ namespace ARC::Groundburst
 
 	// Terrain dump. Returns true when the parent shot was converted (caller
 	// should cancel travel / skip leftover Burst).
+	bool RecordContact(RE::Actor* caster, RE::Projectile* proj, std::uint32_t material, float extent, float energyScale);
+
 	bool TryBurst(
 		RE::Actor*               a_caster,
 		const RE::NiPoint3&      a_pos,

@@ -424,6 +424,7 @@ namespace DW
 					// The mirrored off-hand shot: fire the LEFT pistol.
 					auto* weapon = ARC::WeaponRunes::Weapon(true);
                     if (!weapon) weapon = DW::Offhand();
+                    ARC::WeaponRunes::LeftScope firingHand(weapon);
                     const auto before = ARC::Essence::CellCount(a_actor);
                     reinterpret_cast<FireFn>(g_base + kFireHandRva)(a_actor, 1, 0);
                     const auto after = ARC::Essence::CellCount(a_actor);

@@ -233,7 +233,7 @@ namespace ARC::Glyph
 			cfg.FormLifeSeconds(a_spell) : cfg.GlyphDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.GlyphArmTime();
-		unit.flying = cfg.GlyphFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.GlyphFlying();
 		unit.payload = cfg.GlyphPayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.GlyphLaunchHeight();
@@ -262,7 +262,7 @@ namespace ARC::Glyph
 		if (!unit.flying) {
 			// Where the player aims (world ray), then the combat target, then a point along the aim.
 			RE::NiPoint3 aimed;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(aimed)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(aimed)) {
 				unit.pos = aimed;  // the two-pull aim marker
 			} else if (a_caster->IsPlayerRef() &&
 				WorldRay::AimPoint(a_caster, cfg.GlyphPlaceRange() * 1.5f, aimed)) {

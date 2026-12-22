@@ -233,7 +233,7 @@ namespace ARC::Lattice
 			cfg.FormLifeSeconds(a_spell) : cfg.LatticeDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.LatticeArmTime();
-		unit.flying = cfg.LatticeFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.LatticeFlying();
 		unit.payload = cfg.LatticePayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.LatticeLaunchHeight();
@@ -262,7 +262,7 @@ namespace ARC::Lattice
 		if (!unit.flying) {
 			// Where the player aims (world ray), then the combat target, then a point along the aim.
 			RE::NiPoint3 aimed;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(aimed)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(aimed)) {
 				unit.pos = aimed;  // the two-pull aim marker
 			} else if (a_caster->IsPlayerRef() &&
 				WorldRay::AimPoint(a_caster, cfg.LatticePlaceRange() * 1.5f, aimed)) {

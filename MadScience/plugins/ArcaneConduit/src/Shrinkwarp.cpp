@@ -1,4 +1,8 @@
 #include "Shrinkwarp.h"
+#include "SpellForms.h"
+#include "SpellCraft.h"
+#include "WorldRay.h"
+#include "MaterialCatalog.h"
 
 #include "Audio.h"
 #include "BurgeoningGrowth.h"
@@ -10,6 +14,8 @@
 #include "Essence.h"
 #include "HostOfChains.h"
 #include "Input.h"
+#include "MouthInput.h"
+#include "Muzzle.h"
 #include "Kinetics.h"
 #include "Overheat.h"
 #include "Shadowphase.h"
@@ -60,6 +66,7 @@ namespace ARC::Shrinkwarp
 
 		struct Tunnel
 		{
+			bool record{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -309,7 +316,7 @@ namespace ARC::Shrinkwarp
 			const auto pos = a_caster->GetPosition();
 			g_lastImpact = pos;
 			g_haveImpact = true;
-			Triggers::ReportImpact();
+			if (!a_t.record) Triggers::ReportImpact();
 			VisualFx::OverlayBurst(pos, a_t.material, 0.70f);
 			Audio::Play("portal_snap", pos, false);
 			const float radius = cfg.ShrinkwarpExitBurstRadius() * a_t.fatten;
@@ -325,7 +332,7 @@ namespace ARC::Shrinkwarp
 					Kinetics::ApplyDamage(victim, damage);
 				}
 			}
-			Construct::Dump(a_caster, pos, 0.0f, a_t.potential);
+			if (!a_t.record) Construct::Dump(a_caster, pos, 0.0f, a_t.potential);
 			a_t.potential = 0.0f;
 		}
 
@@ -358,7 +365,8 @@ namespace ARC::Shrinkwarp
 			if (give <= 0.05f) {
 				return;
 			}
-			Essence::Set(a_caster, std::min(Essence::Max(), Essence::Get(a_caster) + give));
+            if(Mouth::Ship(a_caster)) Mouth::Refund(a_caster,give);
+			else Essence::Set(a_caster, std::min(Essence::Max(), Essence::Get(a_caster) + give));
 		}
 
 		void EndTunnel(Tunnel& a_t, RE::Actor* a_caster, bool a_burst, bool a_interrupt)
@@ -433,12 +441,15 @@ namespace ARC::Shrinkwarp
 		}
 		const auto& cfg = Config::Get();
 		const float fatten = std::sqrt(static_cast<float>(std::max(1u, a_projectiles)));
-		const auto  mode = ParseMode(cfg.ShrinkwarpMode(), a_hint);
+		const auto tuning = SpellForms::TuningFor(a_spell, 'j');
+		const bool record = tuning.projectileImpact && tuning.variant == "Shrinkwarp";
+		if (record && !a_origin) return false;
+		const auto mode = record ? Mode::kDash : ParseMode(cfg.ShrinkwarpMode(), a_hint);
 		const bool  dump = a_origin != nullptr || ContainsI(a_hint, "OnImpact") ||
 			ContainsI(a_hint, "OnBreak") || ContainsI(a_hint, "OnTimer") ||
-			!a_caster->IsPlayerRef();
-		const bool hold = cfg.ShrinkwarpHoldToChannel() && a_caster->IsPlayerRef() && !dump;
-		const bool fused = DualCast::FusionRequested() || ContainsI(a_hint, "dual");
+			!(a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
+		const bool hold = cfg.ShrinkwarpHoldToChannel() && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster)) && !dump;
+		const bool fused = !record && (DualCast::FusionRequested() || ContainsI(a_hint, "dual"));
 
 		if (hold && mode != Mode::kDash) {
 			if (auto* live = FindLive(a_caster->GetFormID())) {
@@ -458,11 +469,16 @@ namespace ARC::Shrinkwarp
 
 		Tunnel t;
 		t.caster = a_caster->GetFormID();
-		t.spell = a_spell->GetFormID();
+		t.record = record;
+		t.spell = record ? 0u : a_spell->GetFormID();
 		t.mode = dump && mode == Mode::kTunnel ? Mode::kDash : mode;
 		t.fatten = fatten;
 		t.origin = a_caster->GetPosition();
 		t.dir = Facing(a_caster);
+        if(Mouth::Ship(a_caster)){
+            RE::NiPoint3 muzzle;
+            if(!Muzzle::Mouth(a_caster,muzzle,t.dir)) return false;
+        }
 		if (t.dir.Unitize() <= 0.0f) {
 			t.dir = RE::NiPoint3{ 0.0f, 1.0f, 0.0f };
 		}
@@ -472,7 +488,7 @@ namespace ARC::Shrinkwarp
 				t.dir = aim;
 			}
 		}
-		if (t.chaos || Wildmagic::Active() || ContainsI(a_hint, "chaos")) {
+		if (!record && (t.chaos || Wildmagic::Active() || ContainsI(a_hint, "chaos"))) {
 			t.chaos = true;
 			t.dir.x += ((static_cast<int>(a_caster->GetFormID()) % 7) - 3) * 0.04f;
 			t.dir.y += ((static_cast<int>(a_spell->GetFormID()) % 5) - 2) * 0.04f;
@@ -514,14 +530,25 @@ namespace ARC::Shrinkwarp
 			t.length = 0.0f;
 			t.speed = 0.0f;
 		}
+		if (record) {
+			// Stop short of both the missile hit and obstructions on a curved shot.
+			t.length = std::min(t.length * tuning.extent, t.origin.GetDistance(*a_origin) - .65f);
+			if (!(t.length > .11f)) return false;
+			const auto chest = ChestOf(a_caster);
+			const auto wall = WorldRay::CastFor(a_caster, chest, chest + t.dir * t.length);
+			if (wall.hit) t.length = std::min(t.length, wall.distance - .65f);
+			if (!(t.length > .11f)) return false;
+			t.speed *= tuning.secondary;
+		}
 		if (t.mode == Mode::kDash) {
 			t.remaining = std::min(t.remaining, t.length / std::max(t.speed, 0.015f) + 0.35f);
 			t.channel = false;
 		}
 		t.exit = t.origin + t.dir * t.length;
-		t.potential = Construct::LastCost() * 0.20f * fatten;
+		t.potential = record ? 0.f : Construct::LastCost() * 0.20f * fatten;
 		t.material = static_cast<std::uint32_t>(FLP::Emit::Material::Mist);
 
+		if (record) t.material = FLP::Catalog::Lookup(SpellForms::TraitsFor(a_spell).impactMaterial).value_or(t.material);
 		ApplyScale(a_caster, t);
 		if (t.mode != Mode::kShrink && t.length > 0.11f) {
 			LaunchAlong(a_caster, t, t.exit);
@@ -529,7 +556,7 @@ namespace ARC::Shrinkwarp
 		t.loopSound = Audio::Play("portal_loop", ChestOf(a_caster), true);
 		Audio::Play("portal_open", ChestOf(a_caster), false);
 		VisualFx::OverlayBurst(ChestOf(a_caster), t.material, 0.45f);
-		Construct::Spawn(a_caster, t.remaining);
+		if (!record) Construct::Spawn(a_caster, t.remaining);
 		g_live.push_back(std::move(t));
 		if (cfg.Verbose()) {
 			REX::DEBUG(
@@ -664,7 +691,7 @@ namespace ARC::Shrinkwarp
 				if (cfg.Verbose()) {
 					REX::DEBUG("[Shrinkwarp] starved; collapsing.");
 				}
-				Construct::Wound(cfg.ConstructTriggerStress());
+				if (!it->record) Construct::Wound(cfg.ConstructTriggerStress());
 				EndTunnel(*it, caster, false, true);
 				it = g_live.erase(it);
 				continue;
@@ -674,11 +701,11 @@ namespace ARC::Shrinkwarp
 				it->potential += tax * 0.20f;
 			}
 			const float inst = cfg.ShrinkwarpInstabilityPerSecond() * dualI * a_seconds;
-			if (inst > 0.0f) {
+			if (inst > 0.0f && !Mouth::Ship(caster)) {
 				(void)Overheat::Add(inst, 1.0f + cfg.ShrinkwarpInstabilityGain(), false);
 			}
 			const float o2 = cfg.ShrinkwarpOxygenCost() * a_seconds;
-			if (o2 > 0.0f) {
+			if (o2 > 0.0f && !Mouth::Ship(caster)) {
 				Essence::DrainOxygen(caster, o2);
 			}
 
@@ -740,7 +767,7 @@ namespace ARC::Shrinkwarp
 			bool end = false;
 			bool burst = false;
 			if (it->channel) {
-				const bool held = ChannelHeld();
+				const bool held = Mouth::Held(it->caster,ChannelHeld());
 				if ((!held && it->elapsed >= cfg.ShrinkwarpMinDuration()) ||
 				    it->elapsed >= it->remaining) {
 					end = true;

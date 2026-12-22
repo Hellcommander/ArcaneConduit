@@ -12,6 +12,7 @@
 namespace RE
 {
 	class TESObjectREFR;
+	class TESForm;
 }
 
 namespace SWP::ShipEntity
@@ -73,7 +74,15 @@ namespace SWP::ShipEntity
 	void Install();
 	void Update(float a_seconds);
 	void Clear();
-	void Flush();
+	void Flush(bool syncEggs = true);
+	std::vector<std::string> UnityEgg(int action, RE::TESObjectREFR* ship, int preset,
+		const std::vector<std::string>& fields, RE::TESForm* leveled=nullptr);
+	void InstallEggHulls();
+	std::vector<int> StorageStep(RE::TESObjectREFR* ship,std::string_view token,
+		RE::TESObjectREFR* destination,bool empty,bool fallback);
+	void RegisterLockers(RE::TESObjectREFR* ship,const std::vector<RE::TESObjectREFR*>& refs);
+	RE::TESForm* HatchBase(std::string_view token);
+	RE::TESForm* OriginalHull(RE::TESForm* form);
 	void Restore();
 
 	// Bind (or create) a living hull for this ship REFR. Null if not biometal
@@ -88,6 +97,7 @@ namespace SWP::ShipEntity
 	void CommitShot(RE::TESObjectREFR* a_ship, const ShotCompile& a_shot);
 
 	void NotifyHull(RE::TESObjectREFR* a_ship, float a_hullPercent);
+    void BioImpact(RE::TESObjectREFR* target,float damage,float shieldFactor);
 	void LeechToHull(RE::TESObjectREFR* a_ship, float a_amount);
 
 	void SetLungPressure(RE::TESObjectREFR* a_ship, float a_pressure);
@@ -111,6 +121,7 @@ namespace SWP::ShipEntity
 	[[nodiscard]] int      Rank(RE::TESObjectREFR* a_ship);
 	[[nodiscard]] float    Xp(RE::TESObjectREFR* a_ship);
 	[[nodiscard]] float    XpNeed(RE::TESObjectREFR* a_ship);
+	std::vector<float>     BondState(RE::TESObjectREFR* ship, int action);
 	bool                   GrantGrowth(RE::TESObjectREFR* a_ship, float a_xp);
 	bool                   PulseKick(RE::TESObjectREFR* a_ship);
 

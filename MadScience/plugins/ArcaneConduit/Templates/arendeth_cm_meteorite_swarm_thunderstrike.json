@@ -1,0 +1,84 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_meteorite_swarm_thunderstrike",
+  "name": "Meteorite Swarm Thunderstrike",
+  "description": "Call down a shower of storm meteors. Impact scatters 4 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_meteorite_swarm_thunderstrike",
+          "recipe": [
+            "Meteorite Swarm Thunderstrike",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  20,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Arc",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_storm",
+                42,
+                55,
+                70,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_storm",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_storm",
+                3,
+                12
+              ],
+              "impactShape": [
+                "Splitter",
+                100,
+                100
+              ],
+              "contacts": [
+                [
+                  "ElectricCharge",
+                  100,
+                  100
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

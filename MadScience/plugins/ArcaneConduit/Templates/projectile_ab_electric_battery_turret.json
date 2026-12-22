@@ -1,0 +1,89 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_ab_electric_battery_turret",
+  "name": "Electric Battery Turret (Projectile)",
+  "description": "On impact, pull nearby enemies into the battery.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AmazonArcaneBallistics",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Electric Battery Turret (Projectile)",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  5.0,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                [
+                  "Arc_MGEF_Arc",
+                  5.0,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  25,
+                  2
+                ]
+              ],
+              "target": "BallisticBattery",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_ab_battery",
+                55,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

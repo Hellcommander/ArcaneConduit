@@ -1,0 +1,72 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_asteroid_drop_molten_descent",
+  "name": "Asteroid Drop Molten Descent",
+  "description": "Call down a molten meteor. Impact scatters 3 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_asteroid_drop_molten_descent",
+          "recipe": [
+            "Asteroid Drop Molten Descent",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  40,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_molten",
+                32,
+                55,
+                135,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_molten",
+                3,
+                65,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_molten",
+                5,
+                32
+              ],
+              "impactShape": [
+                "Meteorite",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

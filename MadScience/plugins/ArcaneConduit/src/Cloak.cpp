@@ -1,4 +1,5 @@
 #include "Cloak.h"
+#include "FieldContact.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 
@@ -28,6 +29,7 @@ namespace ARC::Cloak
 	{
 		struct Shroud
 		{
+			SpellForms::FieldContact contact;
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -67,7 +69,7 @@ namespace ARC::Cloak
 			}
 			const auto leftover = Leftover();
 			const auto pos = a_caster ? a_caster->GetPosition() : RE::NiPoint3{};
-			Construct::Dump(a_caster, pos, 0.0f, leftover);
+			if (!g_shroud.contact.Bound()) Construct::Dump(a_caster, pos, 0.0f, leftover);
 			g_live = false;
 			g_shroud = {};
 		}
@@ -80,7 +82,7 @@ namespace ARC::Cloak
 				return;
 			}
 
-			Triggers::ReportImpact();
+			if (!g_shroud.contact.Bound()) Triggers::ReportImpact();
 
 			const float raw = g_shroud.energy * cfg.CloakEnergyToDamage() * a_elapsed;
 			const float damage = std::min(raw, cfg.CloakMaxDamage());
@@ -96,7 +98,9 @@ namespace ARC::Cloak
 				if (damage > 0.0f) {
 					Kinetics::ApplyDamage(victim, damage);
 				}
-				if (spell) {
+				if (g_shroud.contact.Bound()) {
+					g_shroud.contact.Apply(a_caster, victim);
+				} else if (spell) {
 					(void)VmBridge::CastSpell(a_caster, spell, victim);
 				}
 				for (const auto id : g_shroud.payloads) {
@@ -132,13 +136,20 @@ namespace ARC::Cloak
 
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 		g_shroud.caster = a_caster->GetFormID();
-		g_shroud.spell = a_spell->GetFormID();
+		const auto traits = SpellForms::TraitsFor(a_spell);
+		const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Cloak";
+		g_shroud.spell = impact ? 0u : a_spell->GetFormID();
 		g_shroud.stack = std::max<std::uint32_t>(1, a_projectiles);
 		const auto tuning = SpellForms::TuningFor(a_spell, 'C');
 		g_shroud.radius = cfg.CloakRadius() * tuning.extent * std::sqrt(emitters);
 		g_shroud.energy = cfg.CloakPower() * emitters;
 		g_shroud.remaining = cfg.CloakDuration() * tuning.secondary;
 		g_shroud.life0 = g_shroud.remaining;
+		if (impact) {
+			g_shroud.radius = FromLegacyUnits(g_shroud.radius);
+			g_shroud.contact.BindActorEffects(traits.piercePayload);
+			g_shroud.contact.Prepare(g_shroud.life0, cfg.CloakTickInterval());
+		}
 		g_shroud.sinceTick = 0.0f;
 		g_shroud.payloads.clear();
 		if (a_payloads) {
@@ -151,7 +162,7 @@ namespace ARC::Cloak
 		g_live = true;
 
 		TickPayloads(a_caster, cfg.CloakTickInterval());
-		Construct::Spawn(a_caster, g_shroud.life0);
+		if (!g_shroud.contact.Bound()) Construct::Spawn(a_caster, g_shroud.life0);
 
 		if (cfg.Verbose()) {
 			REX::DEBUG(
@@ -184,13 +195,13 @@ namespace ARC::Cloak
 			if (cfg.Verbose()) {
 				REX::DEBUG("[Cloak] starved; collapsing.");
 			}
-			Construct::Wound(cfg.ConstructTriggerStress());
+			if (!g_shroud.contact.Bound()) Construct::Wound(cfg.ConstructTriggerStress());
 			g_live = false;
 			g_shroud = {};
 			return;
 		}
 
-		const bool holding = cfg.CloakHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
+		const bool holding = !g_shroud.contact.Bound() && cfg.CloakHoldOnIronSights() && IronSights() && caster->IsPlayerRef();
 		if (holding) {
 			const float holdTax = cfg.CloakHoldEssencePerSecond() * a_seconds;
 			if (holdTax > 0.0f && !Essence::Spend(caster, holdTax)) {

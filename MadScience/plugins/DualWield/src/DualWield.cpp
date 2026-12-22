@@ -1,4 +1,5 @@
 #include "DualWield.h"
+#include "Arc7Arms.h"
 #include "../../ArcaneConduit/src/Parts.h"
 #include "../../CombatShields/Field.h"
 #include "../../CombatShields/Motion.h"
@@ -1378,6 +1379,9 @@ namespace DW
 				auto*      ui = RE::UI::GetSingleton();
 				const bool loading = !ui || ui->IsMenuOpen(RE::BSFixedString{ "LoadingMenu" }) || ui->IsMenuOpen(RE::BSFixedString{ "MainMenu" });
 				const bool akimbo = pistols && g_leftReal && g_reload == Reload::kIdle && !loading;
+				ARC::Arc7::occupiedLeft.store(hands.left != nullptr);
+				ARC::Arc7::drawn.store(ARC::Arc7::visible.load() && !loading && WeaponDrawn(player) && g_reload == Reload::kIdle &&
+				    !player->IsDead() && !MenuOpen());
 				Akimbo::SetWanted(akimbo);
 				Akimbo::SetHoldRight(pistols && g_mirrored);
 				bool shownRight = false, shownLeft = false;

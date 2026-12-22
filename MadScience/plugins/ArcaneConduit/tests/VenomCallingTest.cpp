@@ -6,6 +6,17 @@ using namespace ARC::VenomCalling;
 
 int main()
 {
+    static_assert(Count(Brood::Larva,1)==2 && Count(Brood::Larva,25)==7);
+    static_assert(Count(Brood::Toad,18)==4 && Count(Brood::Swarm,6)==2);
+    static_assert(Count(Brood::Serpent,16)==3 && Count(Brood::Hulk,40)==1);
+    static_assert(Resistance(0)==0 && Resistance(1)==13 && Resistance(30)==75);
+    static_assert(Shorten(5)==20 && Shorten(20)==75 && Pierce(16)==30);
+    assert(std::abs(PoisonFactor(0,false,75)-.25f)<.001f);
+    assert(std::abs(PoisonFactor(5,false,20)-1.26f)<.001f);
+    assert(AcidFactor(100,0,false)==0.f && AcidFactor(0,0,false)==1.f);
+    assert(AcidFactor(100,10,false)>0 && AcidFactor(100,10,true)>.69f);
+    assert(PoisonFactor(0,false,100)==0 && AcidFactor(0,10,false)>1.f);
+    assert(std::abs(Mastery(1,true)-1.20f)<.001f);
     static_assert(PlantLimit(0) == 0 && PlantLimit(4) == 1 && PlantLimit(5) == 2);
     static_assert(PlantLimit(19) == 4 && PlantLimit(20) == 5 && PlantLimit(60) == 5);
     static_assert(Charges(Plant::Witherbloom, 2) == 4 && Charges(Plant::Witherbloom, 3) == 5);

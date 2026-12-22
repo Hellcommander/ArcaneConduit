@@ -96,6 +96,8 @@ namespace SFCF::DynamicAV
 	bool                Set(RE::TESObjectREFR* a_ref, Handle a_handle, float a_value);     // base value
 	bool                Mod(RE::TESObjectREFR* a_ref, Handle a_handle, float a_delta);     // permanent modifier
 	bool                Damage(RE::TESObjectREFR* a_ref, Handle a_handle, float a_amount); // a_amount > 0
+	// Check and debit within one stored-value write. Output is unchanged on failure.
+	[[nodiscard]] bool TrySpendStored(RE::TESObjectREFR* ref, Handle handle, float amount, float& before);
 	bool                Restore(RE::TESObjectREFR* a_ref, Handle a_handle, float a_amount);
 
 	// --- registration ------------------------------------------------------

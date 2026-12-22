@@ -41,6 +41,30 @@ def anchors(tris):
 def sized(name):
     return struct.pack('<I',len(name))+name.encode('ascii')
 
+def mouth(tris,world):
+    # Project the bite plane onto the forward skin. The median hull ray can
+    # land on a dorsal sail or even the tail of a curved creature.
+    def joint(name):
+        return ACTOR_FRAME.T@world[name][1]
+    center=joint('Head').copy()
+    if 'Jaw' in world:
+        center=.65*joint('Jaw')+.35*center
+    elif 'Mandible_L' in world and 'Mandible_R' in world:
+        center=(joint('Mandible_L')+joint('Mandible_R'))*.5
+    front=tris[:,:,1].max()+1
+    offsets=np.array([0,-.1,.1,-.25,.25,-.5,.5,-1,1])
+    rays=np.tile(center,(len(offsets),1))
+    rays[:,1]=front
+    rays[:,2]+=offsets
+    distances=first_hits(tris,rays,np.tile([0.,-1.,0.],(len(rays),1)))
+    for p,d in zip(rays,distances):
+        if np.isfinite(d) and front-d>=center[1]-.25:
+            p[1]=front-d+.15
+            return p
+    # Open jaws have no front surface on the midline.
+    center[1]+=.25
+    return center
+
 def fit(raw,tris,animated=False):
     n=nc.NifFile(raw)
     world=node_world(n)
@@ -69,18 +93,25 @@ def fit(raw,tris,animated=False):
             total+=1
     assert cursor==len(data)
     targets={}
-    for label,pos,rot in anchors(tris):
+    points=list(anchors(tris))
+    if animated:
+        points.append(('Living_MouthCast',mouth(tris,world),np.eye(3)))
+    for label,pos,rot in points:
         parent=''
         if animated:
             pos,rot=ACTOR_FRAME@pos,ACTOR_FRAME@rot
-            parent=min((k for k in world if k.startswith('Core_')),key=lambda k:np.linalg.norm(world[k][1]-pos))
+            spine=[k for k in world if k.startswith('Core_')] or [k for k in world if k.startswith('Spine_')]
+            parent=min(spine,key=lambda k:np.linalg.norm(world[k][1]-pos))
+            if label=='Living_MouthCast':
+                parent='Jaw' if 'Jaw' in world else 'Head'
         targets[label]=(pos,rot)
         pi,pt,pr=world[parent] if animated else (0,np.zeros(3),np.eye(3))
         local=pr.T@(pos-pt)
         basis=pr.T@rot
         q=Rotation.from_matrix(basis).as_quat()
-        kept+=sized(parent)+sized('P-'+label)+struct.pack('<8f',q[3],*q[:3],*local,1.)
-        total+=1
+        if label.startswith('Growth_'):
+            kept+=sized(parent)+sized('P-'+label)+struct.pack('<8f',q[3],*q[:3],*local,1.)
+            total+=1
         if label in world:
             idx=world[label][0]
             for j,(k,b) in enumerate(n.blocks):
@@ -158,23 +189,34 @@ def tissue(name):
         assert start>=4.
     return result
 
+def bodies():
+    rigs=sorted(STAGE.glob('Meshes/actors/Living*/CharacterAssets/skeleton.nif'))
+    assert len(rigs)>=11
+    return rigs
+
+def surface(path):
+    actor=path.parents[1]
+    mesh=actor/'Mesh'/(actor.name+'_Body')/(actor.name+'_Body.nif')
+    n=nc.NifFile(mesh.read_bytes())
+    def skin(data):
+        name=n.strings[struct.unpack_from('<i',data)[0]].split('_Part')[0]
+        return name in ('View_Front','LivingShark_Body') or name.startswith('sc')
+    n.blocks=[(k,b) for k,b in n.blocks if k!='BSGeometry' or skin(b)]
+    return nc.nif_triangles(n,render=True)[0]@ACTOR_FRAME.T
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--stage',action='store_true')
+    ap.add_argument('--actors-only',action='store_true')
     args=ap.parse_args()
     pending={}
-    for path in sorted(ART.glob('hull_*.nif'))+[STAGE/SKELETON]:
-        actor=path==STAGE/SKELETON
-        n=nc.NifFile((STAGE/BODY if actor else path).read_bytes())
-        if actor:
-            n.blocks=[(k,b) for k,b in n.blocks if k!='BSGeometry' or n.strings[struct.unpack_from('<i',b)[0]] in ('View_Front','LivingShark_Body')]
-        tri=nc.nif_triangles(n,render=True)[0]
-        if actor:
-            tri=tri@ACTOR_FRAME.T
+    for path in ([] if args.actors_only else sorted(ART.glob('hull_*.nif')))+bodies():
+        actor=path.name.lower()=='skeleton.nif'
+        tri=surface(path) if actor else nc.nif_triangles(nc.NifFile(path.read_bytes()),render=True)[0]
         pending[path]=fit(path.read_bytes(),tri,actor)
         assert fit(pending[path],tri,actor)==pending[path],path
     print(len(pending),'meshes,',len(pending)*6,'growth anchors')
-    for name in SKINS:
+    for name in (() if args.actors_only else SKINS):
         pending[ART/'LivingShips'/f'Growth_{name}.nif']=tissue(name)
     changed=0
     for path,data in pending.items():

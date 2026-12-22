@@ -1,6 +1,7 @@
 #include "ChainTether.h"
 
 #include "Config.h"
+#include "FieldImpact.h"
 #include "Kinetics.h"
 #include "Motion.h"
 #include "Targeting.h"
@@ -50,7 +51,9 @@ namespace ARC::ChainTether
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact*       impact,
+		RE::Actor*                         struck)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -60,13 +63,24 @@ namespace ARC::ChainTether
 		const auto  chains = std::max<std::uint32_t>(1, a_projectiles);
 		// Extra projectiles reach further as well as pulling harder, so a
 		// multi-chain cast is wider *and* stronger rather than one or the other.
-		const auto maxLinks = std::max<std::uint32_t>(1, cfg.ChainMaxLinks()) + (chains - 1);
+		const auto maxLinks = impact ?
+			std::clamp(static_cast<unsigned>(cfg.ChainMaxLinks()*impact->traits.tuning.secondary+.5f),1u,12u) :
+			std::max<std::uint32_t>(1, cfg.ChainMaxLinks()) + (chains - 1);
 
 		std::vector<RE::Actor*> chain;
 		chain.reserve(maxLinks);
 
 		// Prefer the thing the player is already shooting, then the nearest body.
-		if (auto* combat = Targeting::CombatTarget(a_caster)) {
+		const float reach = impact ? FromLegacyUnits(cfg.ChainJumpRange())*impact->traits.tuning.extent : cfg.ChainJumpRange();
+		if (impact) {
+			if (struck && struck!=a_caster && !struck->IsDead() && struck->IsHostileToActor(a_caster))
+				chain.push_back(struck);
+			else {
+				const auto nearby = Targeting::HostilesNearPoint(a_caster,impact->point,reach);
+				if (nearby.empty()) return false;
+				chain.push_back(nearby.front());
+			}
+		} else if (auto* combat = Targeting::CombatTarget(a_caster)) {
 			const float dist = a_caster->GetPosition().GetDistance(combat->GetPosition());
 			if (dist <= cfg.ChainHookRange() && combat->IsHostileToActor(a_caster) && !combat->IsDead()) {
 				chain.push_back(combat);
@@ -85,7 +99,12 @@ namespace ARC::ChainTether
 		}
 
 		while (chain.size() < maxLinks) {
-			auto* next = Targeting::NearestHostile(chain.back(), cfg.ChainJumpRange(), &chain);
+			RE::Actor* next = nullptr;
+			if (impact) {
+				for (auto* actor : Targeting::HostilesNearPoint(a_caster,chain.back()->GetPosition(),reach)) {
+					if (std::find(chain.begin(),chain.end(),actor)==chain.end()) { next=actor; break; }
+				}
+			} else next = Targeting::NearestHostile(chain.back(),reach,&chain);
 			if (!next) {
 				break;
 			}
@@ -95,7 +114,7 @@ namespace ARC::ChainTether
 		bool any = false;
 		for (std::size_t i = 0; i < chain.size(); ++i) {
 			auto* victim = chain[i];
-			if (VmBridge::CastSpell(a_caster, a_spell, victim)) {
+			if ((impact && victim==struck) || VmBridge::CastSpell(a_caster, a_spell, victim)) {
 				any = true;
 			}
 
@@ -158,7 +177,7 @@ namespace ARC::ChainTether
 		// The hooks outlive the cast: this is what makes the chain a two-stage
 		// weapon rather than a one-shot shove.
 		Tether::Attach(a_caster, chain, chains);
-		Triggers::ReportImpact();
+		if (!impact) Triggers::ReportImpact();
 
 		if (cfg.Verbose()) {
 			REX::DEBUG("[Chain] hooked {} target(s) with {} chain(s).", chain.size(), chains);

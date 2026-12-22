@@ -10,6 +10,7 @@ namespace RE
 
 namespace ARC::Muzzle
 {
+    bool Mouth(RE::Actor*, RE::NiPoint3& origin, RE::NiPoint3& direction);
 	[[nodiscard]] RE::NiAVObject* ViewModel(RE::Actor* player);
 
 	// Where a cast leaves the caster's gun: the world position of the

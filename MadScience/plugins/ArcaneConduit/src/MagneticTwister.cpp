@@ -1,5 +1,8 @@
 #include "MagneticTwister.h"
 #include "FieldContact.h"
+#include "FieldImpact.h"
+#include "MaterialCatalog.h"
+#include "SpellForms.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -449,7 +452,7 @@ namespace ARC::MagneticTwister
 			}
 			tag.life = std::max(tag.life, a_t.magLife);
 			tag.stacks = std::min(tag.stacks + a_dt * 2.0f, 6.0f);
-			if (fresh) {
+			if (fresh && !a_t.contact.projectile) {
 				Triggers::RememberHit(a_victim->GetPosition());
 			}
 		}
@@ -503,7 +506,7 @@ namespace ARC::MagneticTwister
 					pulseU);
 			}
 
-			if (a_caster && (a_t.chaosTagged || DevouringChaos::Active() || DevouringChaos::Armed())) {
+			if (a_caster && (a_t.chaosTagged || (!a_t.contact.projectile && (DevouringChaos::Active() || DevouringChaos::Armed())))) {
 				(void)DevouringChaos::OpenField(
 					a_caster,
 					a_t.pos,
@@ -513,10 +516,12 @@ namespace ARC::MagneticTwister
 					a_t.material,
 					false);
 			}
-			Construct::Dump(a_caster, a_t.pos, a_t.charge.arcane, a_t.potential);
-			Remember(a_t.pos);
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_t.pos);
+			if (!a_t.contact.projectile) {
+				Construct::Dump(a_caster, a_t.pos, a_t.charge.arcane, a_t.potential);
+				Remember(a_t.pos);
+				Triggers::ReportImpact();
+				Triggers::RememberHit(a_t.pos);
+			}
 			a_t.life = 0.0f;
 			a_t.potential = 0.0f;
 			a_t.tagged.clear();
@@ -600,7 +605,7 @@ namespace ARC::MagneticTwister
 				};
 			}
 
-			if (a_t.chaosTagged || Wildmagic::Active()) {
+			if (a_t.chaosTagged || (!a_t.contact.projectile && (Wildmagic::Active()))) {
 				a_t.polarityAcc += a_dt;
 				if (a_t.polarityAcc >= 1.15f) {
 					a_t.polarityAcc = 0.0f;
@@ -732,7 +737,7 @@ namespace ARC::MagneticTwister
 						Essence::Set(a_caster, next);
 						(void)Overheat::Add(harvested * a_t.harvestInst, 1.0f, false);
 					}
-					if (a_t.charge.energyLeach || EnergyLeach::Live()) {
+					if (a_t.charge.energyLeach || (!a_t.contact.projectile && (EnergyLeach::Live()))) {
 						(void)EnergyLeach::OnHit(
 							a_caster, victim, victim->GetPosition(), 0.0f, &a_t.charge);
 					}
@@ -785,8 +790,12 @@ namespace ARC::MagneticTwister
 		{
 			const auto& cfg = Config::Get();
 			const auto  emitters = std::max<std::uint32_t>(1, a_projectiles);
+			const auto traits = SpellForms::TraitsFor(a_spell);
+			const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "MagneticTwister";
+			if (impact && !a_origin) return false;
+			const float cost = impact ? traits.impactCost : Construct::LastCost();
 			const float fatten = std::sqrt(static_cast<float>(emitters)) *
-				LobbingGrenade::EnvPayloadMul();
+				(impact ? 1.f : LobbingGrenade::EnvPayloadMul());
 
 			while (g_live.size() >= cfg.MagneticTwisterMaxLive()) {
 				auto* oldest = g_live.front().caster ?
@@ -801,7 +810,7 @@ namespace ARC::MagneticTwister
 
 			Twister t;
 			t.caster = a_caster->GetFormID();
-			t.spell = a_spell->GetFormID();
+			t.spell = impact ? 0u : a_spell->GetFormID();
 			t.pos = origin;
 			t.center = origin;
 			t.dir = Facing(a_caster);
@@ -824,17 +833,18 @@ namespace ARC::MagneticTwister
 			t.sweepR = std::max(1.3f, t.radius * 0.38f);
 			t.life = t.contact.Bound() ? cfg.MagneticTwisterDuration() * t.contact.duration :
 				std::max(cfg.MagneticTwisterDuration(), cfg.FormLifeSeconds(a_spell));
-			t.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
-			t.potential = Construct::LastCost() * 0.30f;
+			t.charge = impact ? FieldDelivery::Charge(cost, 8.0f * fatten,
+				FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)) : Construct::Make(cost, 8.0f * fatten);
+			t.potential = cost * 0.30f;
 			t.material = t.charge.material ?
 				t.charge.material :
 				static_cast<std::uint32_t>(FLP::Emit::Material::Iron);
 			t.universal = cfg.MagneticTwisterUniversal() || ContainsI(a_hint, "universal");
 			TagPayloads(t, a_payloads);
-			if (Twining::Active() || Twining::Armed()) {
+			if (!impact && (Twining::Active() || Twining::Armed())) {
 				t.twin = true;
 			}
-			t.mode = ParseMode(cfg.MagneticTwisterMode(), a_hint, t.orbitTagged);
+			t.mode = impact ? Mode::kField : ParseMode(cfg.MagneticTwisterMode(), a_hint, t.orbitTagged);
 			if (t.mode == Mode::kOrbit) {
 				if (auto* prey = Targeting::CombatTarget(a_caster)) {
 					t.host = prey->GetFormID();
@@ -899,7 +909,8 @@ namespace ARC::MagneticTwister
 			Essence::DrainOxygen(a_caster, o2);
 		}
 		(void)Overheat::Add(
-			std::max(1.0f, Construct::LastCost() * 0.06f),
+			std::max(1.0f, (SpellForms::TuningFor(a_spell, 'v').projectileImpact ?
+				SpellForms::TraitsFor(a_spell).impactCost : Construct::LastCost()) * 0.06f),
 			1.0f + cfg.MagneticTwisterInstabilityGain(),
 			false);
 

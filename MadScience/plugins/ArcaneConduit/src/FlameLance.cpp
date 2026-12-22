@@ -1,4 +1,6 @@
 #include "FlameLance.h"
+#include "WeaveSpatial.h"
+#include "WorldRay.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -10,6 +12,7 @@
 #include "Groundburst.h"
 #include "Havok.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "ConduitVisuals.h"
 #include "Kinetics.h"
 #include "MaterialFx.h"
@@ -79,6 +82,8 @@ namespace ARC::FlameLance
 			float flightAge{ 0.0f };
 			float travelled{ 0.0f };
 			float sinceTrail{ 0.0f };
+			unsigned samples{};
+			bool sawBody{};
 			float spawnZ{ 0.0f };
 
 			std::uint32_t      material{ 21 };
@@ -175,7 +180,7 @@ namespace ARC::FlameLance
 			}
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += Config::Get().FlameLanceLaunchHeight() * 0.5f;
+				aim.z += FromLegacyUnits(Config::Get().FlameLanceLaunchHeight()) * 0.5f;
 				dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -210,7 +215,9 @@ namespace ARC::FlameLance
 
 		[[nodiscard]] float Kinetic(const Spear& a_spear)
 		{
-			return 0.5f * a_spear.mass * a_spear.speed * a_spear.speed;
+			// Keep the original impact coefficients in authored speed units.
+			const float speed = a_spear.speed * kLegacyUnitsPerMetre;
+			return 0.5f * a_spear.mass * speed * speed;
 		}
 
 		[[nodiscard]] float ConductivityMul(std::uint32_t a_mat)
@@ -313,8 +320,8 @@ namespace ARC::FlameLance
 			const auto flame = FlameOf(a_spear.material);
 			FLP::Emit::FuelScope fuel(flame.fuel);
 
-			const auto tip = a_spear.pos + (a_spear.dir * (80.0f + a_frac * 140.0f));
-			const auto mid = a_spear.pos + (a_spear.dir * (40.0f + a_frac * 70.0f));
+			const auto tip = a_spear.pos + (a_spear.dir * (FromLegacyUnits(80.0f + a_frac * 140.0f)));
+			const auto mid = a_spear.pos + (a_spear.dir * (FromLegacyUnits(40.0f + a_frac * 70.0f)));
 			const auto count = static_cast<std::uint32_t>(
 				std::clamp(3.0f + a_frac * 10.0f, 3.0f, 14.0f)) * a_spear.stack;
 
@@ -392,7 +399,7 @@ namespace ARC::FlameLance
 
 			auto pt = a_spear.pos;
 			if (fractured) {
-				pt = pt + (right * (jit(rng) * 22.0f * (0.5f + tone.instability)));
+				pt = pt + (right * (jit(rng) * FromLegacyUnits(22.0f * (0.5f + tone.instability))));
 			}
 
 			const auto flame = FlameOf(a_spear.material);
@@ -511,11 +518,11 @@ namespace ARC::FlameLance
 			}
 
 			if (mid == static_cast<std::uint32_t>(M::Tar)) {
-				const float hop = 50.0f + tone.instability * 70.0f;
+				const float hop = FromLegacyUnits(50.0f + tone.instability * 70.0f);
 				RE::NiPoint3 offset{
 					a_pos.x + a_spear.dir.y * hop,
 					a_pos.y - a_spear.dir.x * hop,
-					a_pos.z + 24.0f
+					a_pos.z + FromLegacyUnits(24.0f)
 				};
 				(void)FLP::Emit::EmitAt(
 					offset.x,
@@ -572,7 +579,7 @@ namespace ARC::FlameLance
 			const auto& cfg = Config::Get();
 			const float energy = Kinetic(a_spear) + a_spear.charge.potential;
 			const float radius = PlanetContext::Range(
-				cfg.FlameLanceImpactRadius() * (0.55f + ChargeFraction(a_spear) * 0.75f));
+				FromLegacyUnits(cfg.FlameLanceImpactRadius()) * (0.55f + ChargeFraction(a_spear) * 0.75f));
 
 			VisualFx::OverlayBurst(
 				a_spear.pos,
@@ -714,18 +721,18 @@ namespace ARC::FlameLance
 
 			a_spear.phase = Phase::kThrown;
 			a_spear.pos = a_caster->GetPosition();
-			a_spear.pos.z += cfg.FlameLanceLaunchHeight();
+			a_spear.pos.z += FromLegacyUnits(cfg.FlameLanceLaunchHeight());
 			a_spear.pos = Muzzle::From(a_caster, a_spear.pos);
 			a_spear.dir = AimFrom(a_caster, a_spear.pos);
-			a_spear.speed = cfg.FlameLanceThrowSpeed() * (0.45f + 0.55f * frac) *
+			a_spear.speed = FromLegacyUnits(cfg.FlameLanceThrowSpeed()) * (0.45f + 0.55f * frac) *
 			                static_cast<float>(std::max(1u, a_spear.stack));
 			a_spear.mass = cfg.FlameLanceMass() * (0.75f + 0.50f * frac);
-			a_spear.radius = cfg.FlameLanceHitRadius();
+			a_spear.radius = FromLegacyUnits(cfg.FlameLanceHitRadius());
 			a_spear.flightAge = 0.0f;
 			a_spear.travelled = 0.0f;
 			a_spear.spawnZ = a_spear.pos.z;
 
-			(void)Overheat::Add(
+			if(!Mouth::Ship(a_caster)) (void)Overheat::Add(
 				cfg.FlameLanceInstabilityGain() * (0.35f + frac) * static_cast<float>(a_spear.stack),
 				1.0f,
 				false);
@@ -750,7 +757,7 @@ namespace ARC::FlameLance
 			const auto& cfg = Config::Get();
 			a_spear.chargeAge += a_seconds;
 			a_spear.pos = a_caster->GetPosition();
-			a_spear.pos.z += cfg.FlameLanceLaunchHeight();
+			a_spear.pos.z += FromLegacyUnits(cfg.FlameLanceLaunchHeight());
 			a_spear.pos = Muzzle::From(a_caster, a_spear.pos);
 			a_spear.dir = AimFrom(a_caster, a_spear.pos);
 
@@ -766,7 +773,7 @@ namespace ARC::FlameLance
 			}
 
 			a_spear.charge.potential += cfg.FlameLancePotentialPerSecond() * a_seconds;
-			(void)Overheat::Add(
+			if(!Mouth::Ship(a_caster)) (void)Overheat::Add(
 				cfg.FlameLanceInstabilityGain() * a_seconds * 0.35f,
 				1.0f,
 				false);
@@ -783,7 +790,7 @@ namespace ARC::FlameLance
 				return;
 			}
 
-			const bool held = AttackHeld() || a_spear.chargeAge < cfg.FlameLanceChargeGrace();
+			const bool held = Mouth::Held(a_caster->GetFormID(),AttackHeld() || a_spear.chargeAge < cfg.FlameLanceChargeGrace());
 			if (!held && a_spear.chargeAge >= cfg.FlameLanceMinCharge()) {
 				Release(a_spear, a_caster);
 			}
@@ -810,21 +817,77 @@ namespace ARC::FlameLance
 				a_spear.dir,
 				a_seconds,
 				a_spear.mass,
-				cfg.FlameLanceLaunchHeight() * 0.5f,
+				FromLegacyUnits(cfg.FlameLanceLaunchHeight()) * 0.5f,
 				&a_spear.charge.arcane,
 				a_spear.helix,
 				a_spear.charge.wild,
 				a_spear.charge.seeking,
 				a_spear.travel);
 
-			const float step = a_spear.speed * a_seconds;
-			a_spear.pos = a_spear.pos + (a_spear.dir * step);
-			a_spear.travelled += step;
+			const auto from = a_spear.pos;
+			const float remaining = std::max(0.f, PlanetContext::Range(FromLegacyUnits(cfg.FlameLanceRange())) - a_spear.travelled);
+			const float step = std::clamp(a_spear.speed * a_seconds, 0.f, remaining);
+			const auto end = from + a_spear.dir * step;
+			a_spear.pos = end;
 
 			// Mild gravity so the spear arcs like a thrown lance.
 			a_spear.dir.z -= cfg.FlameLanceGravity() * a_seconds / std::max(1.0f, a_spear.speed);
 			(void)a_spear.dir.Unitize();
 
+			std::vector<WeaveSpatial::Contact> contacts;
+			if (a_caster && step > 0 && a_spear.speed >= FromLegacyUnits(cfg.FlameLanceMinSpeed())) {
+				const auto nearby = Targeting::ActorsNearPoint(a_caster, (from + end) * 0.5f,
+					a_spear.radius + step * 0.5f + WeaveSpatial::torsoOffset, cfg.FlameLanceHurtsCaster() ? nullptr : a_caster);
+				// The ray includes unclassified physics bodies. Record it for
+				// comparison, never turn its absence into a confirmed clear route.
+				const bool sample = cfg.Verbose() && !a_spear.sawBody && a_spear.samples < 128;
+				if (sample) {
+					const auto ray = WorldRay::CastFor(a_caster, from, end);
+					a_spear.sawBody = ray.hit;
+					if (++a_spear.samples <= 3 || ray.hit || !ray.queried) {
+						REX::INFO("[WeaveLance] step={} t={:.4f} from=({:.3f},{:.3f},{:.3f}) to=({:.3f},{:.3f},{:.3f}) r={:.3f} world={} distance={:.4f} body={:X}",
+							a_spear.samples, a_spear.flightAge, from.x, from.y, from.z, end.x, end.y, end.z,
+							a_spear.radius, ray.hit ? "body" : ray.queried ? "clear" : "unknown", ray.distance, ray.body);
+					}
+					if (!ray.queried) a_spear.samples = 128;
+				}
+				for (auto* victim : nearby) {
+					if (!victim || victim->IsDead()) {
+						continue;
+					}
+					if (const auto it = a_spear.immuneUntil.find(victim->GetFormID());
+					    it != a_spear.immuneUntil.end() && a_spear.flightAge < it->second) {
+						continue;
+					}
+					const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), from, end,
+						a_spear.radius, a_spear.radius);
+					if (sample) {
+						const auto check = WeaveSpatial::Validate(WeaveSpatial::Torso(victim->GetPosition()),
+							from, end, a_spear.radius, hit);
+						if (check == WeaveSpatial::Check::Missed || check == WeaveSpatial::Check::Phantom ||
+							check == WeaveSpatial::Check::WrongTime)
+							REX::WARN("[WeaveLance] mismatch={} target={:X} entry={:.6f}",
+								static_cast<int>(check), victim->GetFormID(), hit.enter);
+					}
+					if (hit.Hit()) contacts.push_back({ hit.enter, victim->GetFormID() });
+				}
+				std::sort(contacts.begin(), contacts.end());
+			}
+
+			bool stopped = false;
+			for (const auto& hit : contacts) {
+				auto* victim = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!victim || victim->IsDead()) continue;
+				a_spear.pos = from + (end - from) * static_cast<float>(hit.time);
+				StrikeActor(a_spear, a_caster, victim);
+				if (!a_spear.piercing) {
+					stopped = true;
+					break;
+				}
+				a_spear.speed *= 0.82f;
+			}
+			if (!stopped) a_spear.pos = end;
+			a_spear.travelled += from.GetDistance(a_spear.pos);
 			a_spear.sinceTrail += a_seconds;
 			if (a_spear.sinceTrail >= cfg.FlameLanceTrailInterval()) {
 				EmitTrail(a_spear);
@@ -835,49 +898,9 @@ namespace ARC::FlameLance
 				ChargedRunes::SetPosition(a_spear.runeId, a_spear.pos);
 			}
 
-			const float maxRange = PlanetContext::Range(cfg.FlameLanceRange());
-			if (a_spear.travelled >= maxRange || a_spear.speed < cfg.FlameLanceMinSpeed()) {
-				const bool grounded = a_spear.pos.z <= a_spear.spawnZ - cfg.FlameLanceGroundDrop();
+			if (stopped || !a_caster || step >= remaining || a_spear.speed < FromLegacyUnits(cfg.FlameLanceMinSpeed())) {
+				const bool grounded = !stopped && a_spear.pos.z <= a_spear.spawnZ - FromLegacyUnits(cfg.FlameLanceGroundDrop());
 				EndSpear(a_spear, a_caster, true, grounded);
-				a_spear.speed = 0.0f;
-				return;
-			}
-
-			if (!a_caster) {
-				const bool grounded = a_spear.pos.z <= a_spear.spawnZ - cfg.FlameLanceGroundDrop();
-				EndSpear(a_spear, nullptr, true, grounded);
-				a_spear.speed = 0.0f;
-				return;
-			}
-
-			const auto nearby = Targeting::ActorsNearPoint(
-				a_caster,
-				a_spear.pos,
-				a_spear.radius + step,
-				cfg.FlameLanceHurtsCaster() ? nullptr : a_caster);
-
-			bool hit = false;
-			for (auto* victim : nearby) {
-				if (!victim || victim->IsDead()) {
-					continue;
-				}
-				if (const auto it = a_spear.immuneUntil.find(victim->GetFormID());
-				    it != a_spear.immuneUntil.end() && a_spear.flightAge < it->second) {
-					continue;
-				}
-				if (victim->GetPosition().GetDistance(a_spear.pos) > a_spear.radius) {
-					continue;
-				}
-				StrikeActor(a_spear, a_caster, victim);
-				hit = true;
-				if (!a_spear.piercing) {
-					break;
-				}
-				a_spear.speed *= 0.82f;
-			}
-
-			if (hit && !a_spear.piercing) {
-				EndSpear(a_spear, a_caster, true, false);
 				a_spear.speed = 0.0f;
 			}
 		}
@@ -930,9 +953,9 @@ namespace ARC::FlameLance
 		if (a_caster->IsPlayerRef()) spear.refundable.Record(PendingEssence::Claim());
 		spear.stack = std::max(1u, a_projectiles);
 		spear.mass = cfg.FlameLanceMass();
-		spear.radius = cfg.FlameLanceHitRadius();
+		spear.radius = FromLegacyUnits(cfg.FlameLanceHitRadius());
 		spear.pos = a_caster->GetPosition();
-		spear.pos.z += cfg.FlameLanceLaunchHeight();
+		spear.pos.z += FromLegacyUnits(cfg.FlameLanceLaunchHeight());
 		spear.pos = Muzzle::From(a_caster, spear.pos);
 		spear.dir = AimFrom(a_caster, spear.pos);
 		spear.piercing = Piercing::Active() ||
@@ -979,7 +1002,7 @@ namespace ARC::FlameLance
 
 		g_spears.push_back(std::move(spear));
 
-		if (!cfg.FlameLanceHoldToCharge() || !a_caster->IsPlayerRef()) {
+		if (!cfg.FlameLanceHoldToCharge() || !(a_caster->IsPlayerRef() || Mouth::Ship(a_caster))) {
 			Release(g_spears.back(), a_caster);
 		}
 		return true;
@@ -1001,7 +1024,7 @@ namespace ARC::FlameLance
 				continue;
 			}
 
-			if (Overheat::ShutDown()) {
+			if (!Mouth::Ship(caster) && Overheat::ShutDown()) {
 				EndSpear(spear, caster, true, false);
 				it = g_spears.erase(it);
 				continue;

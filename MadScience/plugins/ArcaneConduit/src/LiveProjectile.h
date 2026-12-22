@@ -29,8 +29,8 @@ namespace ARC::LiveProjectile
 	// applied to the collidee from a sidecar when ProcessImpacts runs. The
 	// Havok collision object is not touched.
 
-	// Vtable hooks on IsGrenadeProjectile (0x131), ProcessImpacts (0x13A),
-	// and InitializeImpl (0x154). Deliberately not UpdateImpl (0x139):
+	// Vtable hooks on IsGrenadeProjectile (0x131), ProcessImpacts (0x13B),
+	// and InitializeImpl (0x155). Deliberately not UpdateImpl (0x13A):
 	// EchoIntercept already owns that slot on MissileProjectile.
 	void Install();
 
@@ -90,7 +90,8 @@ namespace ARC::LiveProjectile
 	// to the next one within half a second. False when there is no round to
 	// carry them (the caller then falls back to applying on a picked target).
 	// An engaged result means this recipe owns its delivery, even on a miss.
-	[[nodiscard]] std::optional<bool> CastWithTraits(RE::Actor* caster, RE::SpellItem* spell);
+	void CosmicSelf(RE::Actor* caster, RE::SpellItem* spell);
+    [[nodiscard]] std::optional<bool> CastWithTraits(RE::Actor* caster, RE::SpellItem* spell);
 	[[nodiscard]] std::optional<bool> FireVolley(const std::vector<RE::SpellItem*>& spells, RE::Actor* caster,
 		std::uint32_t emitters, const ShotPatchDef& shot);
 	bool CarryOnBolt(const std::vector<RE::SpellItem*>& a_spells, RE::Actor* a_caster);

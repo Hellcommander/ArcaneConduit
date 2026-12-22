@@ -100,10 +100,54 @@ EndFunction
 ; Optional proof path for the hunter only. Do not change ownership or board
 ; automatically when binding a ship the player already owns.
 Actor Function BindShark(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x804, 18.0)
+EndFunction
+
+Actor Function BindDragon(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x828, 60.0)
+EndFunction
+
+Actor Function BindWhale(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x830, 48.0)
+EndFunction
+
+Actor Function BindLeviathan(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x838, 36.0)
+EndFunction
+
+Actor Function BindCeratotitan(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x840, 18.0)
+EndFunction
+
+Actor Function BindHornScythe(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x850, 18.0)
+EndFunction
+
+Actor Function BindManta(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x855, 24.0)
+EndFunction
+
+Actor Function BindMantaScout(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x85B, 24.0)
+EndFunction
+
+Actor Function BindMantaGuardian(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x860, 30.0)
+EndFunction
+
+Actor Function BindMantaRift(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x868, 30.0)
+EndFunction
+
+Actor Function BindHornRam(SpaceshipReference vessel) global
+    Return BindCreature(vessel, 0x848, 18.0)
+EndFunction
+
+Actor Function BindCreature(SpaceshipReference vessel, int actorID, float clearance) global
     If !vessel || !vessel.IsLanded() || !vessel.Is3DLoaded()
         Return None
     EndIf
-    Form base = Game.GetFormFromFile(0x804, "ArcaneConduit_LivingShips.esm")
+    Form base = Game.GetFormFromFile(actorID, "ArcaneConduit_LivingShips.esm")
     Keyword species = Game.GetFormFromFile(0x800, "ArcaneConduit_LivingShips.esm") as Keyword
     If !base || !species
         Return None
@@ -112,7 +156,7 @@ Actor Function BindShark(SpaceshipReference vessel) global
     If existing && !existing.IsDeleted() && !existing.IsDead()
         Return existing
     EndIf
-    If vessel.GetDistance(Game.GetPlayer()) < 18.0
+    If vessel.GetDistance(Game.GetPlayer()) < clearance
         Return None
     EndIf
     arc_livingshell body = vessel.PlaceAtMe(base, 1, true, false, true, None, None, false) as arc_livingshell
@@ -128,17 +172,79 @@ Actor Function BindShark(SpaceshipReference vessel) global
 EndFunction
 
 Actor Function SpawnLivingShark() global
-    Form hunter = Game.GetFormFromFile(0x141, "MadScience_Biometal.esm")
-    If !hunter
+    Return SpawnLivingBody(0x141, 0x804, 18.0)
+EndFunction
+
+Actor Function SpawnLivingDragon() global
+    Return SpawnLivingBody(0x146, 0x828, 60.0)
+EndFunction
+
+Actor Function SpawnLivingWhale() global
+    Return SpawnLivingBody(0x147, 0x830, 48.0)
+EndFunction
+
+Actor Function SpawnLivingLeviathan() global
+    Return SpawnLivingBody(0x148, 0x838, 36.0)
+EndFunction
+
+Actor Function SpawnLivingCeratotitan() global
+    Return SpawnLivingBody(0x149, 0x840, 18.0)
+EndFunction
+
+Actor Function SpawnLivingHornScythe() global
+    Return SpawnLivingBody(0x14B, 0x850, 18.0)
+EndFunction
+
+Actor Function SpawnLivingManta() global
+    Return SpawnLivingBody(0x14C, 0x855, 24.0)
+EndFunction
+
+Actor Function SpawnLivingMantaScout() global
+    Return SpawnLivingBody(0x14D, 0x85B, 24.0)
+EndFunction
+
+Actor Function SpawnLivingMantaGuardian() global
+    Return SpawnLivingBody(0x14E, 0x860, 30.0)
+EndFunction
+
+Actor Function SpawnLivingMantaRift() global
+    Return SpawnLivingBody(0x14F, 0x868, 30.0)
+EndFunction
+
+Actor Function SpawnLivingHornRam() global
+    Return SpawnLivingBody(0x14A, 0x848, 18.0)
+EndFunction
+
+Actor Function SpawnLivingBody(int templateID, int actorID, float clearance) global
+    Form preset = Game.GetFormFromFile(templateID, "MadScience_Biometal.esm")
+    If !preset
         Return None
     EndIf
-    SpaceshipReference ship = SpawnAt(hunter, 70.0, true)
+    SpaceshipReference ship = SpawnAt(preset, 70.0, true)
+    ; ResetHomeShip can rebuild the reference after PlaceShipAtMe first reports landed.
+    If !ship
+        Return None
+    EndIf
+    Utility.Wait(6.0)
     int attempts = 0
-    While ship && attempts < 60 && (!ship.Is3DLoaded() || !ship.IsLanded())
+    int stable = 0
+    While attempts < 80 && stable < 8
         Utility.Wait(0.25)
+        SpaceshipReference home = Game.GetPlayerHomeSpaceShip()
+        If home && home == ship && home.Is3DLoaded() && home.IsLanded() && !home.IsDisabled()
+            stable += 1
+        Else
+            stable = 0
+            If home && (home.GetBaseObject() == preset || home.GetLeveledSpaceshipBase() == preset)
+                ship = home
+            EndIf
+        EndIf
         attempts += 1
     EndWhile
-    Return BindShark(ship)
+    If stable < 8
+        Return None
+    EndIf
+    Return BindCreature(ship, actorID, clearance)
 EndFunction
 
 ; Commands 2 launch, 3 recall, 4 stow, 5 cockpit, 6/7 cabin perches.

@@ -4,6 +4,15 @@
 
 namespace SWP::ResourceDrain
 {
+    void InstallShipPower();
+    void ClearParts();
+    bool IsSurfaceBond(RE::TESObjectREFR* ship);
+    bool SpendShipPower(RE::TESObjectREFR* ship, float cost);
+    void RefundShipPower(RE::TESObjectREFR* ship, float cost);
+    bool RegisterPart(RE::TESObjectREFR* ship, RE::TESObjectREFR* part);
+    enum class MountMatch { Unregistered, Owned, Other };
+    MountMatch MatchPart(RE::TESObjectREFR* ship, const void* module, std::uint32_t& reference);
+    float SurfaceShot(RE::TESObjectREFR* ship, RE::TESForm* weapon, int group=0, RE::TESObjectREFR* target=nullptr);
 	// Resolves the star-power cost for this shot (binding override or global default).
 	[[nodiscard]] float ResolveCost(const WeaponBinding& a_binding, const RequirementsConfig& a_req);
 

@@ -233,7 +233,7 @@ namespace ARC::WatchRune
 			cfg.FormLifeSeconds(a_spell) : cfg.WatchRuneDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.WatchRuneArmTime();
-		unit.flying = cfg.WatchRuneFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.WatchRuneFlying();
 		unit.payload = cfg.WatchRunePayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.WatchRuneLaunchHeight();
@@ -262,7 +262,7 @@ namespace ARC::WatchRune
 		if (!unit.flying) {
 			// Where the player aims (world ray), then the combat target, then a point along the aim.
 			RE::NiPoint3 aimed;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(aimed)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(aimed)) {
 				unit.pos = aimed;  // the two-pull aim marker
 			} else if (a_caster->IsPlayerRef() &&
 				WorldRay::AimPoint(a_caster, cfg.WatchRunePlaceRange() * 1.5f, aimed)) {

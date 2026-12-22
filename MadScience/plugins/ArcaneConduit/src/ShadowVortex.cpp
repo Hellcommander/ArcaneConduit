@@ -1,5 +1,8 @@
 #include "ShadowVortex.h"
 #include "FieldContact.h"
+#include "FieldImpact.h"
+#include "MaterialCatalog.h"
+#include "SpellForms.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -317,7 +320,7 @@ namespace ARC::ShadowVortex
 			RestoreAll(a_v);
 			VisualFx::OverlayBurst(a_v.pos, a_v.material, 0.70f);
 			Audio::Play("rift_collapse", a_v.pos, false);
-			if (a_caster && (a_v.chaosTagged || DevouringChaos::Active() || DevouringChaos::Armed())) {
+			if (a_caster && (a_v.chaosTagged || (!a_v.contact.projectile && (DevouringChaos::Active() || DevouringChaos::Armed())))) {
 				(void)DevouringChaos::OpenField(
 					a_caster,
 					a_v.pos,
@@ -327,10 +330,12 @@ namespace ARC::ShadowVortex
 					a_v.material,
 					false);
 			}
-			Construct::Dump(a_caster, a_v.pos, a_v.charge.arcane, a_v.potential);
-			Remember(a_v.pos);
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_v.pos);
+			if (!a_v.contact.projectile) {
+				Construct::Dump(a_caster, a_v.pos, a_v.charge.arcane, a_v.potential);
+				Remember(a_v.pos);
+				Triggers::ReportImpact();
+				Triggers::RememberHit(a_v.pos);
+			}
 			a_v.life = 0.0f;
 			a_v.potential = 0.0f;
 		}
@@ -403,7 +408,7 @@ namespace ARC::ShadowVortex
 				};
 			}
 
-			if (a_v.chaosTagged || Wildmagic::Active()) {
+			if (a_v.chaosTagged || (!a_v.contact.projectile && (Wildmagic::Active()))) {
 				const float mag = 0.4f * a_dt;  // m/s drift
 				a_v.pos.x += SignedNoise(a_v.age, 0.21f) * mag;
 				a_v.pos.y += SignedNoise(a_v.age, 1.07f) * mag;
@@ -483,7 +488,7 @@ namespace ARC::ShadowVortex
 					a_v.contact.Apply(a_caster, victim);
 					Kinetics::ApplyDamage(victim, capped);
 					MaterialFx::Wound(victim, capped * 0.70f, a_v.material);
-					if (a_v.charge.energyLeach || EnergyLeach::Live()) {
+					if (a_v.charge.energyLeach || (!a_v.contact.projectile && (EnergyLeach::Live()))) {
 						(void)EnergyLeach::OnHit(
 							a_caster, victim, victim->GetPosition(), 0.0f, &a_v.charge);
 					}
@@ -541,8 +546,12 @@ namespace ARC::ShadowVortex
 		{
 			const auto& cfg = Config::Get();
 			const auto  emitters = std::max<std::uint32_t>(1, a_projectiles);
+			const auto traits = SpellForms::TraitsFor(a_spell);
+			const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "ShadowVortex";
+			if (impact && !a_origin) return false;
+			const float cost = impact ? traits.impactCost : Construct::LastCost();
 			const float fatten = std::sqrt(static_cast<float>(emitters)) *
-				LobbingGrenade::EnvPayloadMul();
+				(impact ? 1.f : LobbingGrenade::EnvPayloadMul());
 
 			while (g_vortices.size() >= cfg.ShadowVortexMaxLive()) {
 				auto* oldest = g_vortices.front().caster ?
@@ -557,7 +566,7 @@ namespace ARC::ShadowVortex
 
 			Vortex v;
 			v.caster = a_caster->GetFormID();
-			v.spell = a_spell->GetFormID();
+			v.spell = impact ? 0u : a_spell->GetFormID();
 			v.pos = origin;
 			v.center = origin;
 			v.dir = Facing(a_caster);
@@ -577,16 +586,17 @@ namespace ARC::ShadowVortex
 			v.orbitR = std::max(2.0f, v.radius * 0.45f);
 			v.life = v.contact.Bound() ? cfg.ShadowVortexTime() * v.contact.duration :
 				std::max(cfg.ShadowVortexTime(), cfg.FormLifeSeconds(a_spell));
-			v.charge = Construct::Make(Construct::LastCost(), 8.0f * fatten);
-			v.potential = Construct::LastCost() * 0.30f;
+			v.charge = impact ? FieldDelivery::Charge(cost, 8.0f * fatten,
+				FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)) : Construct::Make(cost, 8.0f * fatten);
+			v.potential = cost * 0.30f;
 			v.material = v.charge.material ?
 				v.charge.material :
 				static_cast<std::uint32_t>(FLP::Emit::Material::Mist);
 			TagPayloads(v, a_payloads);
-			if (Twining::Active() || Twining::Armed()) {
+			if (!impact && (Twining::Active() || Twining::Armed())) {
 				v.twin = true;
 			}
-			v.anchor = ParseAnchor(cfg.ShadowVortexAnchor(), a_hint, v.orbitTagged);
+			v.anchor = impact ? Anchor::kField : ParseAnchor(cfg.ShadowVortexAnchor(), a_hint, v.orbitTagged);
 			if (v.anchor == Anchor::kOrbit) {
 				if (auto* prey = Targeting::CombatTarget(a_caster)) {
 					v.host = prey->GetFormID();
@@ -652,7 +662,8 @@ namespace ARC::ShadowVortex
 			Essence::DrainOxygen(a_caster, o2);
 		}
 		(void)Overheat::Add(
-			std::max(1.0f, Construct::LastCost() * 0.06f),
+			std::max(1.0f, (SpellForms::TuningFor(a_spell, 'v').projectileImpact ?
+				SpellForms::TraitsFor(a_spell).impactCost : Construct::LastCost()) * 0.06f),
 			1.0f + cfg.ShadowVortexInstabilityGain(),
 			false);
 

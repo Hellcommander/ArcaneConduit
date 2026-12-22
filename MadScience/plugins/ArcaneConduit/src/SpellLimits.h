@@ -5,6 +5,8 @@
 namespace ARC::SpellLimits
 {
     // Absolute transport bounds are independent of the character loading a save.
+    inline constexpr std::size_t effectsPerStage = 12;
+    inline constexpr std::size_t recipeBytes = 4096;
     inline constexpr double magnitude = 10000000.;
     inline constexpr int powerPercent = 100000;
     struct Progress {

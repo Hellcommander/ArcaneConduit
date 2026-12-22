@@ -1,4 +1,5 @@
 #include "MagmaOrb.h"
+#include "WeaveSpatial.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -252,7 +253,7 @@ namespace ARC::MagmaOrb
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += Config::Get().MagmaLaunchHeight() * 0.35f;
+				aim.z += FromLegacyUnits(Config::Get().MagmaLaunchHeight()) * 0.35f;
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -596,7 +597,7 @@ namespace ARC::MagmaOrb
 				shard.loopSound = 0;
 				shard.immune.clear();
 				shard.mass = std::max(8.0f, a_orb.mass * 0.18f);
-				shard.radius = std::max(10.0f, a_orb.radius * 0.35f);
+				shard.radius = std::max(FromLegacyUnits(10.0f), a_orb.radius * 0.35f);
 				shard.remaining = std::min(a_orb.remaining, cfg.MagmaLifetime() * 0.40f);
 				shard.dir = RandomCone(a_orb.dir, 0.95f, rng);
 				shard.speed = std::sqrt(std::max(1.0f, (2.0f * share) / shard.mass)) *
@@ -656,13 +657,13 @@ namespace ARC::MagmaOrb
 				child.twineId = 0;
 				child.immune.clear();
 				child.mass = std::max(12.0f, a_orb.mass * strength);
-				child.radius = std::max(14.0f, a_orb.radius * std::sqrt(strength));
+				child.radius = std::max(FromLegacyUnits(14.0f), a_orb.radius * std::sqrt(strength));
 				child.remaining = std::max(0.40f, a_orb.remaining * strength);
-				child.speed = std::max(80.0f, a_orb.speed * std::sqrt(strength));
+				child.speed = std::max(FromLegacyUnits(80.0f), a_orb.speed * std::sqrt(strength));
 				child.coreFill = std::max(0.20f, a_orb.coreFill * strength);
 				const auto mut = Hydra::MutateHead(a_orb.charge.material, spawned, a_orb.hydraGen);
 				child.speed *= mut.speedMul;
-				child.radius = std::max(12.0f, child.radius * mut.radiusMul);
+				child.radius = std::max(FromLegacyUnits(12.0f), child.radius * mut.radiusMul);
 				child.charge.durability *= mut.durabilityMul;
 				child.charge.maxDurability = child.charge.durability;
 				if (mut.material) {
@@ -729,9 +730,9 @@ namespace ARC::MagmaOrb
 				child.twineId = 0;
 				child.immune.clear();
 				child.mass = std::max(10.0f, a_orb.mass * even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(even));
 				child.remaining = std::max(0.30f, a_orb.remaining * even);
-				child.speed = std::max(80.0f, a_orb.speed * speedShare);
+				child.speed = std::max(FromLegacyUnits(80.0f), a_orb.speed * speedShare);
 				child.coreFill = std::max(0.20f, a_orb.coreFill * even);
 				child.dir = dir;
 				child.pos = a_orb.pos + dir * (child.radius * 2.0f);
@@ -785,9 +786,9 @@ namespace ARC::MagmaOrb
 				child.twineId = 0;
 				child.immune.clear();
 				child.mass = std::max(10.0f, a_orb.mass * share.even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(share.even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(share.even));
 				child.remaining = std::max(0.25f, a_orb.remaining * share.even);
-				child.speed = std::max(80.0f, a_orb.speed * share.speedShare);
+				child.speed = std::max(FromLegacyUnits(80.0f), a_orb.speed * share.speedShare);
 				child.coreFill = std::max(0.18f, a_orb.coreFill * share.even);
 				child.dir = dir;
 				child.pos = a_orb.pos + dir * (child.radius * 1.6f);
@@ -865,9 +866,9 @@ namespace ARC::MagmaOrb
 				child.twineId = 0;
 				child.immune.clear();
 				child.mass = std::max(10.0f, a_orb.mass * share.even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(share.even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(share.even));
 				child.remaining = std::max(0.25f, a_orb.remaining * share.even);
-				child.speed = std::max(80.0f, a_orb.speed * share.speedShare);
+				child.speed = std::max(FromLegacyUnits(80.0f), a_orb.speed * share.speedShare);
 				child.coreFill = std::max(0.18f, a_orb.coreFill * share.even);
 				child.dir = dir;
 				child.pos = a_orb.pos + dir * (child.radius * 1.6f);
@@ -915,7 +916,7 @@ namespace ARC::MagmaOrb
 		void FireNova(const Orb& a_orb, RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			const float radius = PlanetContext::Radius(cfg.MagmaNovaRadius()) * a_orb.novaMul;
+			const float radius = PlanetContext::Radius(FromLegacyUnits(cfg.MagmaNovaRadius())) * a_orb.novaMul;
 			const float energy = Stored(a_orb);
 			const auto  nearby = Targeting::ActorsNearPoint(
 				a_caster,
@@ -1059,7 +1060,7 @@ namespace ARC::MagmaOrb
 			// Outer hull: ½mv² impact plus searing iron/ember shell contact.
 			// Heat is its own term so it is not lost under the kinetic cap.
 			const float cap = cfg.MagmaMaxDamage();
-			const float kinetic = std::min(energy * cfg.MagmaEnergyToDamage(), cap * 0.72f);
+			const float kinetic = std::min(energy * kLegacyUnitsPerMetre * kLegacyUnitsPerMetre * cfg.MagmaEnergyToDamage(), cap * 0.72f);
 			const float shell = std::min(
 				cfg.MagmaShellHeat() * a_orb.heatMul * VisualScale(a_orb) *
 					(a_orb.cracked ? cfg.MagmaHeatCrackedMul() : 1.0f),
@@ -1128,7 +1129,7 @@ namespace ARC::MagmaOrb
 		void HeatField(Orb& a_orb, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			const float radius = PlanetContext::Radius(cfg.MagmaHeatFieldRadius()) *
+			const float radius = PlanetContext::Radius(FromLegacyUnits(cfg.MagmaHeatFieldRadius())) *
 			                     VisualScale(a_orb) *
 			                     (a_orb.cracked ? 1.35f : 1.0f);
 			const float dps = a_orb.heatDOT * a_orb.heatMul *
@@ -1176,9 +1177,9 @@ namespace ARC::MagmaOrb
 			orb.center = a_origin;
 			orb.spawnZ = a_origin.z;
 			orb.mass = cfg.MagmaMass() * fatten;
-			orb.radius = cfg.MagmaRadius() * fatten;
+			orb.radius = FromLegacyUnits(cfg.MagmaRadius()) * fatten;
 			orb.remaining = cfg.FormLifeSeconds(a_spell) + Spirally::ExtraLife();
-			orb.speed = cfg.MagmaSpeed();
+			orb.speed = FromLegacyUnits(cfg.MagmaSpeed());
 			orb.heatDOT = cfg.MagmaHeatDOT();
 			orb.coreFill = cfg.MagmaCoreFill() * fatten;
 			orb.heatMul = 1.0f;
@@ -1328,9 +1329,9 @@ namespace ARC::MagmaOrb
 
 		const float paid = Construct::LastCost();
 		auto        origin = a_caster->GetPosition();
-		origin.z += cfg.MagmaLaunchHeight();
+		origin.z += FromLegacyUnits(cfg.MagmaLaunchHeight());
 		origin = Muzzle::From(a_caster, origin);
-		origin = origin + (AimFrom(a_caster, origin) * (cfg.MagmaRadius() * 1.6f));
+		origin = origin + (AimFrom(a_caster, origin) * (FromLegacyUnits(cfg.MagmaRadius()) * 1.6f));
 		const auto heading = AimFrom(a_caster, origin);
 
 		auto launch = [&](float a_share) {
@@ -1433,6 +1434,7 @@ namespace ARC::MagmaOrb
 				continue;
 			}
 
+			const float startRadius = orb.radius * VisualScale(orb);
 			orb.age += a_seconds;
 			orb.remaining -= a_seconds;
 			for (auto& entry : orb.immune) {
@@ -1487,6 +1489,7 @@ namespace ARC::MagmaOrb
 				continue;
 			}
 
+			const auto was = orb.pos;
 			const bool twined = orb.twineId != 0;
 			const bool twineLeader = twined && Twining::IsLeader(orb.twineId);
 			if (twined && twineLeader) {
@@ -1510,7 +1513,7 @@ namespace ARC::MagmaOrb
 					a_seconds,
 					cfg.FlightHomingTurnRate(),
 					cfg.FlightHomingRange(),
-					cfg.MagmaLaunchHeight(),
+					FromLegacyUnits(cfg.MagmaLaunchHeight()),
 					Travel::ChargeMul(orb.charge.arcane, orb.mass),
 					&orb.charge.arcane);
 			}
@@ -1524,7 +1527,7 @@ namespace ARC::MagmaOrb
 					orb.charge.gravityVolley);
 			}
 
-			orb.speed = std::max(40.0f, orb.speed * (1.0f - cfg.MagmaDrag() * a_seconds));
+			orb.speed = std::max(FromLegacyUnits(40.0f), orb.speed * (1.0f - cfg.MagmaDrag() * a_seconds));
 			if (!twined || twineLeader) {
 				if (LobbingGrenade::OwnsGravity(orb.grenade)) {
 					if (LobbingGrenade::Tick(
@@ -1539,13 +1542,12 @@ namespace ARC::MagmaOrb
 						continue;
 					}
 				} else {
-					orb.dir.z -= (cfg.MagmaGravity() / std::max(orb.speed, 1.0f)) * a_seconds;
+					orb.dir.z -= (FromLegacyUnits(cfg.MagmaGravity()) / std::max(orb.speed, 1.0f)) * a_seconds;
 					if (orb.dir.Unitize() <= 0.0f) {
 						orb.dir = { 0.0f, 0.0f, -1.0f };
 					}
 				}
 			}
-			const auto was = orb.pos;
 			if (twined) {
 				if (twineLeader) {
 					if (orb.charge.spirally || orb.spin) {
@@ -1610,16 +1612,23 @@ namespace ARC::MagmaOrb
 				}
 			}
 
+			const auto end = orb.pos;
+			const float radius = orb.radius * VisualScale(orb);
 			const auto nearby = Targeting::ActorsNearPoint(
-				caster,
-				orb.pos,
-				orb.radius * VisualScale(orb),
+				caster, (was + end) * 0.5f, std::max(startRadius, radius) + was.GetDistance(end) * 0.5f + WeaveSpatial::torsoOffset,
 				cfg.MagmaHurtsCaster() ? nullptr : caster);
-			bool ruptured = false;
+			std::vector<WeaveSpatial::Contact> contacts;
 			for (auto* victim : nearby) {
-				if (!victim || IsImmune(orb, victim->GetFormID())) {
-					continue;
-				}
+				if (!victim || IsImmune(orb, victim->GetFormID())) continue;
+				const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), was, end, startRadius, radius);
+				if (hit.Hit()) contacts.push_back({ hit.enter, victim->GetFormID() });
+			}
+			std::sort(contacts.begin(), contacts.end());
+			bool ruptured = false;
+			for (const auto& hit : contacts) {
+				auto* victim = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!victim || victim->IsDead() || IsImmune(orb, hit.id)) continue;
+				orb.pos = was + (end - was) * static_cast<float>(hit.time);
 				Strike(orb, caster, victim);
 				if (!Construct::Alive(orb.charge)) {
 					ruptured = true;
@@ -1631,6 +1640,7 @@ namespace ARC::MagmaOrb
 					break;
 				}
 			}
+			if (!ruptured) orb.pos = end;
 			if (ruptured) {
 				it = g_orbs.erase(it);
 				continue;

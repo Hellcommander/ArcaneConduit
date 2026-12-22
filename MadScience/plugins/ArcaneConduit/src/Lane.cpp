@@ -230,7 +230,7 @@ namespace ARC::Lane
 		unit.remaining = cfg.FormLifeSeconds(a_spell) >= 0.25f ?
 			cfg.FormLifeSeconds(a_spell) : cfg.LaneDuration();
 		unit.armLeft = cfg.LaneArmTime();
-		unit.flying = cfg.LaneFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.LaneFlying();
 		unit.payload = cfg.LanePayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.LaneLaunchHeight();
@@ -259,7 +259,7 @@ namespace ARC::Lane
 
 		if (!unit.flying) {
 			RE::NiPoint3 marked;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(marked)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(marked)) {
 				unit.pos = marked;
 			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				unit.pos = target->GetPosition();

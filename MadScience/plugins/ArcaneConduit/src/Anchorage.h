@@ -64,7 +64,7 @@ namespace ARC::Anchorage
 	// Extra misfire percent on crafted-spell ship weapons during Chaos.
 	[[nodiscard]] float InstabilityExtra();
 
-	// Lore gate: only Starborn may enter the Chaos system. True when
+	// Only the rift shortcut checks Unity, artifact power ranks,
 	// bRequireStarborn=0, the actor has sStarbornKeyword, or holds a perk whose
 	// EDID matches sStarbornPerkFilter (same rule as ShipWeaponPowers).
 	[[nodiscard]] bool IsStarborn(RE::Actor* a_actor);

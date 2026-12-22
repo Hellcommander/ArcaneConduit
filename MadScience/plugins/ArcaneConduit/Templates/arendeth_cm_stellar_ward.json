@@ -1,0 +1,58 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_stellar_ward",
+  "name": "Stellar Ward",
+  "description": "Self-cast cosmic technique. Swap Mend for your own caster effects.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_stellar_ward",
+          "recipe": [
+            "Stellar Ward",
+            [],
+            {
+              "school": "Vitalics",
+              "material": "gel",
+              "delivery": "self",
+              "effects": [
+                [
+                  "Arc_MGEF_Mend",
+                  1,
+                  12
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "passives": [
+                "CosmicStellarWard"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

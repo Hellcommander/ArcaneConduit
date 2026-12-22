@@ -8,10 +8,12 @@
 namespace RE
 {
 	class Actor;
+	class TESObjectREFR;
 }
 
 namespace CMT
 {
+	int SurfaceStep(RE::Actor*, RE::TESObjectREFR*, RE::TESObjectREFR*, int, float);
 	void Install();
 	void Update(float a_seconds);
 	void Clear();

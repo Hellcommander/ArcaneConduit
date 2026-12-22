@@ -1,9 +1,11 @@
+#include "PassiveStats.h"
 #include "RiftVisuals.h"
 #include "RiftTransform.h"
 #include "WorldRay.h"
 #include "DimRift.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
+#include "FieldContact.h"
 #include "RiftAccretion.h"
 #include "RiftDetonation.h"
 #include "Muzzle.h"
@@ -72,6 +74,11 @@ namespace ARC::DimRift
             bool tracked{};
             RE::NiPoint3 previousChest{};
 			RiftAccretion accretion{};
+            float growth{1.f};
+            SpellForms::FieldContact horizon;
+            int masteryRank{};
+            float transitBonus{};
+            float nextSlow{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -559,7 +566,7 @@ namespace ARC::DimRift
                     a_m.tracked = false;
                 }
 				if (a_m.remaining <= 0.0f && partner->remaining > 0.0f) {
-					const float extra = a_m.accretion.Extend();
+					const float extra = a_m.accretion.Extend()*a_m.growth;
 					a_m.remaining += extra;
 					partner->remaining += extra;
 				}
@@ -600,7 +607,7 @@ namespace ARC::DimRift
 
 			// A white hole only ejects. The outer accretion band pulls
 			// hostiles but never expands the damage or transfer volume.
-			const float reach = a_m.intake && partner ? a_m.accretion.Reach(a_m.radius) : a_m.radius;
+			const float reach = a_m.intake && partner ? a_m.radius+(a_m.accretion.Reach(a_m.radius)-a_m.radius)*a_m.growth : a_m.radius;
 			const auto nearby = Targeting::ActorsNearPoint(
 				caster,
 				a_m.pos,
@@ -622,7 +629,11 @@ namespace ARC::DimRift
 				                      actor->boolFlags.all(RE::Actor::BOOL_FLAGS::kIsCommandedActor);
 
 				if (a_m.intake && (isCaster || friendly || !hostile)) continue;
-				float gScale = a_m.gravity;
+				if (hostile && a_m.intake && a_m.horizon.Bound() && a_m.age>=a_m.nextSlow) {
+                    a_m.horizon.Rearm(actor->GetFormID());
+                    a_m.horizon.Apply(caster,actor);
+                }
+                float gScale = a_m.gravity;
 				if (a_m.well) {
 					gScale *= cfg.DimRiftWellGravityMult();
 				}
@@ -649,7 +660,18 @@ namespace ARC::DimRift
 					if (!isCaster || cfg.DimRiftTransfersCaster()) {
 						const float toll = a_m.intake ? std::min(80.0f, cfg.DimRiftBandwidth()) : 80.0f;
 						if (toll > 0.0f && TransferActor(a_m, *partner, actor, toll)) {
-							if (a_m.intake) a_m.accretion.Cross(true);
+							if (a_m.intake) {
+                                a_m.accretion.Cross(true);
+                                if (hostile) {
+                                    // A successful transit bypasses the normal damage tick.
+                                    // Resolve the outgoing bonuses once at the exit.
+                                    const float extra=partner->transitBonus;
+                                    if (extra>0)
+                                        Kinetics::ApplyDamage(actor,std::min(cfg.DimRiftMaxDamage(),
+                                            18.f*cfg.DimRiftEnergyToDamage()*extra*Passive::Vulnerability(actor)));
+                                    Passive::MarkTarget(actor,a_m.masteryRank);
+                                }
+                            }
 							if (hostile && a_m.spell) {
 								Triggers::ReportImpact();
 							}
@@ -674,7 +696,7 @@ namespace ARC::DimRift
 					energy * cfg.DimRiftEnergyToDamage() * dmgScale * a_m.dmgMul,
 					cfg.DimRiftMaxDamage() * dmgScale * a_m.dmgMul);
 				if (damage > 0.5f) {
-					Kinetics::ApplyDamage(actor, damage);
+					Kinetics::ApplyDamage(actor, damage*Passive::Vulnerability(actor));
 				}
 				if (hostile) {
 					if (a_m.voltLatch) {
@@ -689,6 +711,7 @@ namespace ARC::DimRift
 				}
 				MakeImmune(a_m, actor->GetFormID(), cfg.DimRiftHitCooldown());
 			}
+            if (a_m.horizon.Bound() && a_m.age>=a_m.nextSlow) a_m.nextSlow=a_m.age+.8f;
 
 			if (cfg.DimRiftEssencePerSecond() > 0.0f) {
 				(void)Essence::Spend(caster, cfg.DimRiftEssencePerSecond() * a_seconds);
@@ -897,6 +920,16 @@ namespace ARC::DimRift
 			}
 			TagPayloads(m, a_spell, a_payloads);
 			ApplySynergy(m);
+            const auto mask=traits.passives;
+            m.masteryRank=Passive::Rank(a_caster,mask,Passive::RiftMastery);
+            float lens=std::min(1.5f,.03f*Passive::Rank(a_caster,mask,Passive::Lens));
+            m.radius*=1.f+lens;
+            const auto multiplier=Passive::Mastery(a_caster,mask)*(m.intake || !lens ? 1.f : 1.2f+lens);
+            m.transitBonus=std::max(0.f,multiplier-1.f);
+            m.dmgMul*=multiplier;
+            m.growth+=std::min(2.f,.05f*Passive::Rank(a_caster,mask,Passive::Accretion));
+            if (int rank=Passive::Rank(a_caster,mask,Passive::Horizon))
+                m.horizon.Reaction("Arc_MGEF_Slow",Passive::Slow(rank),1);
 			m.loopSound = (i == 0) ? Audio::Play("rift_loop", m.pos, true) : 0;
 			LatchGravity(m, a_caster);
 			g_mouths.push_back(std::move(m));
@@ -947,13 +980,13 @@ namespace ARC::DimRift
 	bool DetonateOrOpen(RE::Actor* caster, const RE::NiPoint3& strike, RE::SpellItem* component)
     {
         if (!caster || !Config::Get().DimRiftEnabled()) return false;
-        if (DetonateOwned(caster)) return true;
+        if (DetonateOwned(caster,component ? Passive::Mastery(caster,SpellForms::TraitsFor(component).passives) : 1.f)) return true;
         // Older impact chains can still seed a pair. Direct Collapse never seeds.
         auto* form = component ? component : SFCF::Forms::ByEditorID<RE::SpellItem>("Arc_Spell_DimensionalRift");
         return form && Fire(caster, form, 2, nullptr, component ? "" : "Dimensional Rift +Singularity Chain", &strike);
     }
 
-    bool DetonateOwned(RE::Actor* caster)
+    bool DetonateOwned(RE::Actor* caster,float mastery)
     {
 		if (!caster || !Config::Get().DimRiftEnabled()) return false;
 		const auto owner = caster->GetFormID();
@@ -985,7 +1018,7 @@ namespace ARC::DimRift
 			if (!victim || victim == caster || victim->IsDead() ||
 			    victim->boolFlags.all(RE::Actor::BOOL_FLAGS::kIsCommandedActor) ||
 			    !(caster->IsHostileToActor(victim) || victim->IsHostileToActor(caster))) continue;
-			Kinetics::ApplyDamage(victim, std::min(28.0f * power, Config::Get().DimRiftMaxDamage()));
+			Kinetics::ApplyDamage(victim, std::min(28.0f * power * mastery * Passive::Vulnerability(victim), Config::Get().DimRiftMaxDamage()));
 		}
 		return true;
 	}
@@ -1066,9 +1099,16 @@ namespace ARC::DimRift
                 burst.radius*(0.25f+0.75f*left/duration),burst.age,left,burst.axis);
         }
         std::erase_if(g_implosions, [](const Implosion& burst){ return burst.age >= 1.4f; });
+        bool nearOutlet=false;
         for (auto& m : g_mouths) {
-			TickMouth(m, a_seconds);
-		}
+            TickMouth(m, a_seconds);
+            if (m.outlet && m.caster==0x14 && m.remaining>0 && m.horizon.Bound()) {
+                auto* player=RE::TESForm::LookupByID<RE::Actor>(m.caster);
+                if (player && !player->IsDead() && player->GetPosition().GetDistance(m.pos)<=4.f)
+                    nearOutlet=true;
+            }
+        }
+        if (nearOutlet!=Passive::outlet.load()) Passive::RefreshNative(nearOutlet);
 		g_mouths.erase(
 			std::remove_if(
 				g_mouths.begin(),
@@ -1144,6 +1184,7 @@ namespace ARC::DimRift
 
 	void Clear()
 	{
+        if (Passive::outlet.load()) Passive::RefreshNative(false);
 		for (auto& m : g_mouths) {
 			Audio::Release(m.loopSound);
 		}

@@ -324,6 +324,16 @@ class HabKit:
     tag: str = field(default="")  # EditorID stem for the cloned PKIN/CELL
 
 
+# These three temporary refs belong to the aft shelf. Reuse their IDs and
+# wall links so ship-builder substitutions remove the whole set together.
+AFT_FIXTURES = {
+    # donor ref: (expected base, replacement, x, y, yaw in radians)
+    0x145749: (0x6AEC6, 0x28B37E, 1.15, -1.96, 0.0),  # industrial toilet
+    0x145740: (0x6CC9F, 0xCC45B, 1.15, -1.96, 0.0),   # ship toilet seat
+    0x14574F: (0x6CC9F, 0x27D679, 1.58, -2.00, math.pi),  # roll
+}
+AFT_HAB = "Arc_GBFM_Hab_Biometal_Aft"
+
 HAB_KITS: tuple[HabKit, ...] = (
     # ---- Void Shark (0x100-0x102: FormIDs kept from the first build) ----
     HabKit(
@@ -343,7 +353,8 @@ HAB_KITS: tuple[HabKit, ...] = (
     ),
     HabKit(
         HAB_STORAGE, "Arc_GBFM_Hab_VoidShark_Gill", "Void Shark Gill Storage",
-        "1L storage cavity. Walkable Stroud pack-in; no gill prop yet.",
+        "Aft storage with a compact toilet. Twin bunks in the Brood Berth.",
+        tag="VoidSharkGill",
     ),
     # ---- Space Shark (0x103-0x105) ----
     HabKit(
@@ -371,7 +382,7 @@ HAB_KITS: tuple[HabKit, ...] = (
     ),
     HabKit(
         HAB_STORAGE, "Arc_GBFM_Hab_SpaceShark_Nexus", "Space Shark Sensory Nexus",
-        "1L storage cavity with the pilot-bond organ (Interiors/scSpaceShark_interior_cockpit.png).",
+        "Aft storage with a pilot-bond organ and toilet. Twin bunks in the Brood Berth.",
         places=(
             Place("int_scSpaceShark_pilot_organ", (-1.05, 0.5, FLOOR_Z), (0.0, 0.0, 90.0)),
             Place("int_scSpaceShark_wall_rib", (1.6, 0.5, FLOOR_Z), (0.0, 0.0, 180.0), 0.95),
@@ -753,7 +764,7 @@ def _clone_interior(
     places = _layout_places(src, kit, stat_ids)
     if places is None:
         places = [pl for pl in kit.places if pl.stem in stat_ids]
-    if not places:
+    if not places and kit.donor != HAB_STORAGE:
         return None
     link = _linked_interior(hab_rec)
     if link is None:
@@ -800,11 +811,22 @@ def _clone_interior(
     for r in persistent + temporary:
         mapping[r.form_id] = take_ref()
 
+    fixtures = AFT_FIXTURES if kit.donor == HAB_STORAGE else {}
+    if fixtures.keys() - {r.form_id for r in temporary}:
+        raise ValueError(f"{kit.tag}: missing aft shelf references")
+
     def clone_ref(r):
         rec = from_record(r, edid="", form_id=mapping[r.form_id])
         rec.subs[:] = [s for s in rec.subs if s.tag != b"EDID" or r.sub(b"EDID")]
         _blank_lstrings(rec)
         _remap(rec, mapping)
+        if r.form_id in fixtures:
+            old, new, x, y, yaw = fixtures[r.form_id]
+            if r.sub(b"NAME") != _u32(old) or new not in src.by_fid:
+                raise ValueError(f"Unexpected aft fixture {r.form_id:08X}")
+            rec.set_sub(b"NAME", _u32(new))
+            rec.set_sub(b"DATA", struct.pack("<6f", x, y, -1.25, 0, 0, yaw))
+            rec.sync()
         return rec
 
     cell = from_record(donor_cell, edid=f"Arc_PackIn{kit.tag}IntStorageCell", form_id=cell_id)
@@ -830,7 +852,7 @@ def _clone_interior(
     return [pkin], (cell, kept_p, kept_t), pkin_id
 
 
-def build(*, dry_run: bool = False) -> int:
+def build(*, dry_run: bool = False, plugin_only: bool = False) -> int:
     if not REGISTRY.is_file():
         print(f"missing registry: {REGISTRY}")
         return 1
@@ -896,8 +918,9 @@ def build(*, dry_run: bool = False) -> int:
         next_ref += 1
         return fid
 
-    hab_obj = ID_HAB
-    for kit in HAB_KITS:
+    # Allocate the new Gill interior last to preserve existing PKIN/CELL/REFR IDs.
+    for index, kit in sorted(enumerate(HAB_KITS), key=lambda row: row[1].edid.endswith("_Gill")):
+        hab_obj = ID_HAB + index
         if hab_obj >= BLOCK_END["hab"]:
             print("hab block overflow")
             return 1
@@ -916,7 +939,16 @@ def build(*, dry_run: bool = False) -> int:
         if interior is not None:
             records.extend(interior[0])
             cells.append(interior[1])
-        hab_obj += 1
+    # Non-shark species share the Gill floor plan but have their own module name.
+    hab_obj = ID_HAB + len(HAB_KITS)
+    if hab_obj >= BLOCK_END["hab"]:
+        raise ValueError("No hab slot for aft storage")
+    gill = next(r for r in records if r.form_id == ids["Arc_GBFM_Hab_VoidShark_Gill"])
+    ids[AFT_HAB] = _fid(hab_obj)
+    records.append(from_record(gill, edid=AFT_HAB, form_id=ids[AFT_HAB],
+                               full="Biometal Aft Storage",
+                               desc="Aft storage with a toilet. Twin compact bunks in berthing."))
+    hab_obj += 1
     if hab_obj < BLOCK_END["hab"]:
         print(f"  reserved  {_fid(hab_obj):08X}-{_fid(BLOCK_END['hab'] - 1):08X}  hab kit (other lines)")
 
@@ -949,7 +981,7 @@ def build(*, dry_run: bool = False) -> int:
         obj += 1
 
     # One prefab per OTHER_MODULES head: the head on the Cap05 fore-top slot,
-    # the Narcissus's own vanilla habs (these families have no hab kits yet).
+    # the existing twin berths and the shared aft facilities.
     # EditorIDs carry "Biometal": ShipWeaponPowers' IsBiometalHull matches it.
     heads = [(sid, full) for sid, full, head in OTHER_MODULES if head]
     if obj > ID_OTHER_SHIP:
@@ -967,9 +999,10 @@ def build(*, dry_run: bool = False) -> int:
         fid = _fid(oid)
         rec = from_record(
             src_ship, edid=edid, form_id=fid, full=f"{name} (prefab)",
-            desc=f"{_hull_m(ship_id):g} m {name} head on Stroud Cap05 fore-top; vanilla Narcissus habs.",
+            desc=f"{_hull_m(ship_id):g} m {name} head on Stroud Cap05 fore-top; twin bunks and aft toilet.",
         )
         rec.payload = patch_buo4_form(rec.payload, BUO4_STRUCT_FORE, target)
+        rec.payload = patch_buo4_form(rec.payload, BUO4_HAB_STORAGE, ids[AFT_HAB])
         rec._subs = None
         print(f"  GBFM  {fid:08X}  {edid}  (BUO4 +{BUO4_STRUCT_FORE}->{target:08X})")
         records.append(rec)
@@ -1027,6 +1060,9 @@ def build(*, dry_run: bool = False) -> int:
         return 1
     print(f"validation OK  {summary}")
 
+    if plugin_only:
+        return 0
+
     for ship_id, edid in gbfm_map.items():
         if ship_id in meshes:
             meshes[ship_id]["gbfmEditorId"] = edid
@@ -1053,7 +1089,9 @@ def build(*, dry_run: bool = False) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true")
-    return build(dry_run=ap.parse_args().dry_run)
+    ap.add_argument("--plugin-only", action="store_true", help="Skip registry writes")
+    args = ap.parse_args()
+    return build(dry_run=args.dry_run, plugin_only=args.plugin_only)
 
 
 if __name__ == "__main__":

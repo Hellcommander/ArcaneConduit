@@ -1,0 +1,15 @@
+{
+  "id": "living",
+  "title": "Living hull",
+  "description": "Seated pilot telemetry from the biometal creature.",
+  "entry": "index.html",
+  "mod": "arendeth.arcane-conduit",
+  "hub": false,
+  "kind": "hud",
+  "width": 1920,
+  "height": 1080,
+  "transparent": true,
+  "capturesInput": false,
+  "pausesGame": false,
+  "permissions": {"nativeBridge": true, "filesystem": false, "network": false}
+}

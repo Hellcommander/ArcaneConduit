@@ -1006,6 +1006,7 @@ function hydrateCells(values) {
 const designer = (() => {
   const el = id => document.getElementById(id);
   const records = new Map();
+  const effectsPerStage = 12, recipeBytes = 4096;
   let equipped = "";
   let draft = [];
   let target = 0;
@@ -1016,6 +1017,25 @@ const designer = (() => {
   let custom = null;
   let knifeMask = 0, modKnives = [], bombChoices = [];
   const previousDraft = new WeakMap();
+  function astralDraft() {
+    return {school:"Pyrolysis", material:"ember", delivery:"touch", effects:[],
+      mod:[1,0,0,100,100], astral:[1,100,100,100,100,0,0]};
+  }
+  function astralQuote(spec) {
+    const a = spec.astral, lo=[1,50,75,75,0,0,0], hi=[1,150,125,150,200,1,1];
+    if (projectileFeatures.astral!==1 || !Array.isArray(a) || a.length!==7 ||
+        a.some((v,i)=>!Number.isInteger(v) || v<lo[i] || v>hi[i]) ||
+        spec.school!=="Pyrolysis" || spec.material!=="ember" || spec.delivery!=="touch" ||
+        JSON.stringify(spec.mod)!=="[1,0,0,100,100]" || JSON.stringify(spec.effects)!=="[]" ||
+        Object.keys(spec).length!==6)
+      return {error:"Restore the Astral Fire components or select a different delivery."};
+    const [,speed,width,separation,spin]=a;
+    const gap=(45*separation-30*width)/50;
+    if (gap<12) return {error:"Increase separation or reduce width to leave a 12 cm gap."};
+    const extra=[speed,width,width,separation,spin].reduce((sum,v)=>sum+Math.max(0,v-100),0);
+    return {error:"",cost:32+Math.ceil(extra/10),gap,speed:speed*.16};
+  }
+
   function bombQuote(slot) {
     const row = bombChoices.find(b => b[0] === slot[0]);
     if (!row) return {error:"Carry the selected bomb and reopen the grid to refresh stacks."};
@@ -1043,7 +1063,7 @@ const designer = (() => {
     return options;
   }
   function useKnife(recipe) {
-    for (const k of ["record","motion","summon","impactShape","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
+    for (const k of ["record","motion","summon","impactShape","paired","contacts","cellImpact","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
       delete recipe[k];
     recipe.delivery = "touch";
     recipe.knife = "skewer";
@@ -1264,6 +1284,90 @@ const designer = (() => {
   // These are independent projectile versions. The authored delivery remains
   // selectable for mechanics that require a simulation or a caster-bound aura.
   const projectileBodies = {
+    "Acid Dart":["acd_dart",45,40,0],
+    "Acid Gag":["acd_gob",45,40,0],
+    "Armor Melt":["acd_meltglob",45,40,0],
+    "Hemolysis":["acd_hemoglob",45,40,0],
+    "Cryothermic Catalyst":["acd_glass_a",45,40,0],
+    "Etch":["acd_etch",45,40,0],
+    "Thermotoxic Spray":["acd_spraydrop",45,40,0],
+    "Acid Pool":["acd_sludge",45,40,0],
+    "Volatile Reaction":["acd_flask",45,40,0],
+    "Total Dissolution":["acd_crown",45,40,0],
+    "Neutralize":["acd_salt_a",45,40,0],
+    "Fuming Aura":["acd_bubbles",45,40,0],
+    "Alembic Ward":["acd_salt_b",45,40,0],
+    "Vitriol Step":["acd_glass_b",45,40,0],
+    "Catalysis":["acd_glass_c",45,40,0],
+    "Astral Frostline":["asm_lance",55,40,0],
+    "Astral Riftchain":["asm_shard_s",55,40,0],
+    "Astral Collapse":["asm_shard",55,40,0],
+    "Summon Astral Wisp Swarm":["asm_soulgem",55,40,0],
+    "Wisp Powered Swap":["asm_chip_a",55,40,0],
+    "Astral Mantle":["asm_mantleplate",55,40,0],
+    "Astral Recrystallization":["asm_soulgem",55,40,0],
+    "Astral Discharge":["asm_chip_b",55,40,0],
+    "Astral Frost Charge":["asm_lance",55,40,0],
+    "Astral Crystal Cage":["asm_cagebar",55,40,0],
+    "Astral Windstorm Barrier":["asm_shard_s",55,40,0],
+    "Omega Astral Wisp":["asm_soulgem",55,40,0],
+    "Astral Soul Rend":["asm_soulgem",55,40,0],
+    "Arc Arrow":["ab_arrow",55,40,0],
+    "Arc Beam":["ab_arrow",55,40,0],
+    "Arc Bolt Volley":["ab_arrow",55,40,0],
+    "Arc Flare Trap":["ab_flare",55,40,0],
+    "Astral Volley":["ab_arrow",55,40,0],
+    "Ballistic Infusion Arcane":["ab_arrow",55,40,0],
+    "Ballistic Infusion Astral":["ab_arrow",55,40,0],
+    "Ballistic Infusion Frost":["ab_arrow",55,40,0],
+    "Ballistic Infusion Void":["ab_arrow",55,40,0],
+    "Coil Turret":["ab_coil",55,40,0],
+    "Electric Battery Turret":["ab_battery",55,40,0],
+    "Electric Mine":["ab_mine",55,40,0],
+    "Electric Rail Shot":["ab_arrow",55,40,0],
+    "Electric Singularity Trap":["ab_singularity",55,40,0],
+    "Electric Snare Trap":["ab_snare",55,40,0],
+    "Mag-Charged Shot":["ab_shell",55,40,0],
+    "Magnetic Snare Arrow":["ab_arrow",55,40,0],
+    "Pulse Coil":["ab_pulsecoil",55,40,0],
+    "Rail Ballista":["ab_ballista",55,40,0],
+    "Shatterfrost Lance":["ab_arrow",55,40,0],
+    "Static Shot":["ab_arrow",55,40,0],
+    "Storm Burst Arrow":["ab_shell",55,40,0],
+    "Storm Cannon":["ab_cannon",55,40,0],
+    "Tesla Mortar":["ab_mortar",55,40,0],
+    "Tri-Node Deployment":["ab_coil",55,40,0],
+    "Turret Overclock":["ab_coil",55,40,0],
+    "Twin Coil Deployment":["ab_coil",55,40,0],
+    "Void Piercer":["ab_arrow",55,40,0],
+    "Thorn Bloom":["drd_thorn",55,40,0],
+    "Gas Spore":["drd_venomglob",34,40,0],
+    "Witherbloom":["drd_witherseed",34,40,0],
+    "Larva Brood":["drd_witherseed",34,40,0],
+    "Itch Swarm":["drd_venomglob",34,40,0],
+    "Serpent Guard":["drd_venomjav",46,40,0],
+    "Bog Toads":["drd_venomglob",34,40,0],
+    "Venom Hulk":["drd_venomglob",34,40,0],
+    "Toxic Blood":["drd_venomglob",34,40,0],
+    "Blight Mastery":["drd_venomjav",46,40,0],
+    "Boar Charge":["ctk_hoof_crater",40,40,0],
+    "Boar Mastery":["ctk_ember_crescent",42,40,0],
+    "Bristle":["ctk_tusk_shard",55,40,0],
+    "Bulldoze":["ctk_hoof_crater",40,40,0],
+    "Call of the Herd":["ctk_ember_crescent",42,40,0],
+    "Cinder Quake":["ctk_quake_rim",35,40,0],
+    "Detonate Herd":["ctk_ember_chunk",42,40,0],
+    "Dire Boar":["ctk_ember_crescent",42,40,0],
+    "Ember Bellow":["ctk_ember_crescent",42,40,0],
+    "Herd Calling":["ctk_ember_crescent",42,40,0],
+    "Herd Instinct":["ctk_ember_chunk",42,40,0],
+    "Impact":["ctk_hoof_crater",40,40,0],
+    "Pinning Charge":["ctk_tusk_shard",55,40,0],
+    "Primal Echo":["ctk_ember_crescent",42,40,0],
+    "Rolling Thunder":["ctk_quake_rim",35,40,0],
+    "Spirit Boar":["ctk_ember_crescent",42,40,0],
+    "Thick Hide":["ctk_ember_chunk",42,40,0],
+    "Tusk Gore":["ctk_tusk_shard",55,40,0],
     "Thornbear":["qr_bear_spike",42,40,0],
     "Harrying Volley":["qr_bear_spike",42,40,0],
     "Bristling Charge":["qr_bear_spike",42,40,0],
@@ -1427,18 +1531,41 @@ const designer = (() => {
     const component = Array.isArray(components) && components.find(k =>
       Object.hasOwn(projectileFeatures.impacts || {},k) && typeof shapeModes !== "undefined" && ["Q","U"].includes(shapeModes[k]));
     // Preserve existing telekinesis and Abyssal defaults on mixed donors.
-    const primary = source.shape || component || (id === "form:DimensionalRift" ? "DimRift" : id.replace(/^form:/,""));
+    const standalone = ({F:"Field",C:"Cloak",W:"Ward",R:"Repair",L:"Bloom"})[source.shape];
+    const primary = standalone || source.shape || component || (id === "form:DimensionalRift" ? "DimRift" : id.replace(/^form:/,""));
     const units = Array.isArray(components) ? components.filter(k=>Object.hasOwn(projectileFeatures.units || {},k)) : [];
     const waves = Array.isArray(components) ? components.filter(k=>["Beam","Push","Pull","Pulse"].includes(k)) : [];
     const devices = Array.isArray(components) ? components.filter(k=>["Cograil","StarSpike","Turret","Mine","Drone"].includes(k)) : [];
     if (id==="form:FluxDeployTurret") devices.push("Turret");
-    // Keep Mine as Packmark's default and offer Frenzy separately.
+    // Keep Mine as Packmark's primary and apply Frenzy on contact.
     const sway = Array.isArray(components) ? components.filter(k=>k==="Calm" || k==="Frenzy") : [];
     const fields = Array.isArray(components) ? components.filter(k=>
       ["AngelSeraph","AngelCherub","AngelOphanim","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"].includes(k)) : [];
     const kinetic = Array.isArray(components) ? components.filter(k=>["Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime"].includes(k)) : [];
-    return [...new Set([primary,...units,...waves,...devices,...sway,...fields,...kinetic])].filter(k=>Object.hasOwn(projectileFeatures.impacts || {},k))
+    const auras = Array.isArray(components) ? components.filter(k=>["Field","Cloak","Ward","Repair"].includes(k)) : [];
+    const weather = Array.isArray(components) ? components.filter(k=>
+      ["Storm","SteelRain","Hailstorm","MiniTwister","MagneticTwister","ShadowVortex"].includes(k)) : [];
+    // Converting a placed field already moved it to the follow-up slot.
+    // Borrowing it separately should leave the current follow-up intact.
+    if (source.field && !source.when) weather.push(source.field);
+    const modifiers = Array.isArray(components) ? components.filter(k=>
+      ["GravityMatrix","DevouringChaos","EnergyLeach","Shrinkwarp","ChargedRunes","Wildmagic","Shadowphase","Bloom","ClusterBomb","Hydra","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","ElectricCharge","ReflectEnergy","Chain","Stun","Irradiate"].includes(k)) : [];
+    // Existing mixed grenade imports keep their selected payload first.
+    const ballistics = Array.isArray(components) ? components.filter(k=>
+      ["DragonBreath","FlameLance","VineOrb","ColdSpiral","Groundburst","Mortar","Meteorite","LobbingGrenade"].includes(k)) : [];
+    // Named portals and existing mixed modes keep priority over the generic component.
+    const groups = Array.isArray(components) ? components.filter(k=>
+      ["Splitter","ChaosBalls","NeedleShower","Twining","RatSwarm","Embed","Cluster","Portal"].includes(k)) : [];
+    const spiral = Array.isArray(components) && components.includes("Spiral") ? ["Spirally"] : [];
+    const choices = [...new Set([primary,...units,...waves,...devices,...sway,...fields,...kinetic,...auras,...weather,...modifiers,...ballistics,...groups,...spiral])].filter(k=>Object.hasOwn(projectileFeatures.impacts || {},k))
       .map(key=>[key,source.tune?.[1] ?? 100,source.tune?.[2] ?? 100]);
+    // Reserve the primary slot for a behavior that cannot run as a contact.
+    // Keep relative priority within each group and explicit standalone picks.
+    if (!source.shape && projectileFeatures.contacts) {
+      const index=choices.findIndex(([key])=>!projectileFeatures.contacts.includes(key));
+      if (index>0) choices.unshift(...choices.splice(index,1));
+    }
+    return choices;
   }
   function projectileImpact(source, rune, parts) {
     return projectileImpacts(source,rune,parts)[0];
@@ -1448,14 +1575,55 @@ const designer = (() => {
     const [key,extent,secondary] = impact;
     return (projectileFeatures.impacts?.[key] || 0) * Math.max(1,extent/100)**2 * Math.max(1,secondary/100);
   }
-  const duringFlight = key => key==="Cograil" || key==="StarSpike" || key==="Spirally";
+  const duringFlight = key => key==="Cograil" || key==="StarSpike" || key==="Spirally" || key==="ChargedRunes" || key==="Shadowphase" || ["Bloom","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","DragonBreath","FlameLance","VineOrb","ColdSpiral","Mortar","Meteorite","LobbingGrenade","Splitter","Twining","ChaosBalls"].includes(key);
+  function pairPartner(key) {
+    const pairs=projectileFeatures.pairs || {};
+    return pairs[key] || Object.keys(pairs).find(base=>pairs[base]===key);
+  }
+  function pairImpact(recipe, companion) {
+    const current=recipe.impactShape;
+    if (!current || !companion || pairPartner(current[0])!==companion[0]) return;
+    if (projectileFeatures.pairs[current[0]]) recipe.paired=[...companion];
+    else {
+      recipe.paired=[...current];
+      recipe.impactShape=[...companion];
+    }
+  }
+  function selectImpact(impact) {
+    if (impact?.[0]!==custom.impactShape?.[0]) delete custom.paired;
+    if (!impact) { delete custom.impactShape; return; }
+    custom.impactShape=[...impact];
+    if (custom.contacts) {
+      custom.contacts=custom.contacts.filter(c=>c[0]!==impact[0]);
+      if (!custom.contacts.length) delete custom.contacts;
+    }
+  }
   function borrowImpact(row, impact) {
-    if (impact) importPart(row,"Use " + impact[0] + (duringFlight(impact[0]) ? " during flight" : " on impact"),() => { custom.impactShape=[...impact]; });
+    if (impact && pairPartner(custom.impactShape?.[0])===impact[0])
+      importPart(row,"Pair with " + impact[0],() => { pairImpact(custom,impact); });
+    if (impact && projectileFeatures.contacts?.includes(impact[0]) && custom.impactShape?.[0]!==impact[0] &&
+        (custom.contacts?.length || 0)<2 && !custom.contacts?.some(c=>c[0]===impact[0]))
+      importPart(row,"Add " + impact[0] + " on impact",() => {
+        (custom.contacts ||= []).push([...impact]);
+      });
+    if (impact) importPart(row,"Use " + impact[0] + (duringFlight(impact[0]) ? " during flight" : " on impact"),() => { selectImpact(impact); });
   }
   function applyProjectileParts(next, motion, rune, parts) {
-    const impact = projectileImpact(next,rune,parts);
-    if (impact) next.impactShape=impact;
+    const [impact,...others] = projectileImpacts(next,rune,parts);
+    if (impact) {
+      next.impactShape=impact;
+      pairImpact(next,others.find(([key])=>key===pairPartner(impact[0])));
+    }
+    const contacts=others.filter(c=>projectileFeatures.contacts?.includes(c[0])).slice(0,2);
+    if (contacts.length) next.contacts=contacts;
     if (projectileFeatures.motion !== 1) return;
+    const profile = next.pattern?.[1] || (rune && typeof records !== "undefined" && records.get(rune)?.parts) || parts;
+    if (projectileFeatures.cellImpact && Array.isArray(profile)) {
+      for (const key of ["Air","CellG"]) if (profile.includes(key) && !next[key]) {
+        next[key] = [100,8];
+        next.cellImpact = true;
+      }
+    }
     if (motion.some(Boolean)) next.motion = motion;
     if (rune && Object.hasOwn(projectileFeatures.summons,rune)) next.summon = rune;
   }
@@ -1494,6 +1662,7 @@ const designer = (() => {
     select.onchange = () => { change(select.value); if (redraw) drawCustom(); };
     label.appendChild(select);
     host.appendChild(label);
+    return label;
   }
 
   function number(host, title, tuple, index, min, max, fractional = false, update = () => {}) {
@@ -1608,11 +1777,22 @@ const designer = (() => {
       number(row,"Duration (s)",custom[key],1,1,60,false,update);
       update();
       row.appendChild(price);
-      componentAction(row,"Remove " + label.toLowerCase(),() => { delete custom[key]; });
+      componentAction(row,"Remove " + label.toLowerCase(),() => {
+        delete custom[key];
+        if (!custom.Air && !custom.CellG) delete custom.cellImpact;
+      });
     }
     if (custom.Air || custom.CellG) {
       const note = document.createElement("span");
-      note.textContent = "Affects the whole cell on cast. Gravity changes apply indoors. Recasting resets the timer.";
+      if (custom.record && projectileFeatures.cellImpact)
+        control(actions,"Cell effects",custom.cellImpact ? "hit" : "cast",
+          [["cast","On cast"],["hit","First impact"]],value => {
+            if (value === "hit") custom.cellImpact = true;
+            else delete custom.cellImpact;
+          });
+      note.textContent = custom.record && custom.cellImpact ?
+        "First impact in your cell affects the whole cell. Gravity changes apply indoors." :
+        "Affects the whole cell on cast. Gravity changes apply indoors. Recasting resets the timer.";
       actions.appendChild(note);
     }
   }
@@ -1620,7 +1800,7 @@ const designer = (() => {
     if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
         custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
       return "Reset triggers, cell changes and projectile settings before using a placed field.";
-    for (const key of ["shape","shapeFlags","pattern","behavior","knife","record","motion","summon","impactShape"]) delete custom[key];
+    for (const key of ["shape","shapeFlags","pattern","behavior","knife","record","motion","summon","impactShape","paired","contacts","cellImpact"]) delete custom[key];
     custom.delivery = "touch";
     custom.field = field;
     custom.tune = [...tune];
@@ -1659,8 +1839,8 @@ const designer = (() => {
         importPart(row,"Use follow-up field " + label,() => setFollowTarget(field));
       else if (custom.record)
         importPart(row,"Add impact field " + label,() => {
-          if (!donor.effects.length || donor.effects.length > 3 || !donor.effects.every(validEffect))
-            return "Choose up to three valid follow-up effects.";
+          if (!donor.effects.length || donor.effects.length > effectsPerStage || !donor.effects.every(validEffect))
+            return "Choose up to 12 valid follow-up effects.";
           setTrigger([1,1,1,25,0]);
           setFollowTarget(field);
           custom.payload = donor.effects.map(e => [...e]);
@@ -1680,7 +1860,7 @@ const designer = (() => {
     const pieces = individualDeliveries(donor);
     const key = donor.parts[0];
     if (donor.parts.length === 1 && cellCosts[key] && !custom[key] && !custom.pattern?.[1].includes(key))
-      componentAction(line(host),"Add " + donor.name + " on cast (+" + cellCosts[key] + ")",
+      componentAction(line(host),"Add " + donor.name + (custom.record && custom.cellImpact ? " on impact (+" : " on cast (+") + cellCosts[key] + ")",
         () => { custom[key] = [100,8]; });
     if (pieces.length) {
       const separate = line(host);
@@ -1722,14 +1902,20 @@ const designer = (() => {
     // between the direct hit and the field instead of applying it twice.
     if (next.field && !next.when) {
       const [first,...rest] = next.effects;
-      if (!first || first[1] < .02 || rest.length > 2)
-        return "A field projectile needs a divisible first effect and at most two additional effects.";
+      if (!first || first[1] < .02 || rest.length >= effectsPerStage)
+        return "A field projectile needs a divisible first effect and at most 12 effects total.";
       const hit = Math.round(first[1] * 50) / 100;
       next.effects = [[first[0],hit,first[2]]];
       next.when = [1,1,1,25,0];
       next.target = next.field;
       next.fieldTune = [...next.tune];
       next.payload = [[first[0],first[1]-hit,first[2]],...rest];
+      // The flask makes contact. Its contents stay intact for acid resistance
+      // and caster-only buffs, including when the first row is a heal.
+      if (next.target.startsWith("Acid")) {
+        next.effects = [["Arc_MGEF_Contact",1,0]];
+        next.payload = [first,...rest];
+      }
     }
     applyProjectileParts(next,projectileMotion(parts,next.mod,next.flight,bolt),rune,parts);
     for (const key of ["shape","shapeFlags","pattern","behavior","knife","field","tune","traits","flight"])
@@ -1747,7 +1933,7 @@ const designer = (() => {
     if (next.when) next.payload = followEffects(next);
     const before = custom, oldName = el("spellName").value;
     if (deliveryOnly) {
-      for (const key of ["effects","school","material","when","target","payload","fieldTune","Air","CellG"]) {
+      for (const key of ["effects","school","material","when","target","payload","fieldTune","Air","CellG","cellImpact"]) {
         delete next[key];
         if (before[key] !== undefined) next[key] = before[key];
       }
@@ -1789,7 +1975,7 @@ const designer = (() => {
       const label = partName(source.field);
       if (!custom.when) {
         importPart(actions,"Use " + label + " as placed field",() => placeField(source.field,source.tune));
-        if (custom.record && source.effects.length <= 3) {
+        if (custom.record && source.effects.length <= effectsPerStage) {
           importPart(actions,"Add " + label + " on impact",() => {
             setTrigger([1,1,1,25,0]);
             setFollowTarget(source.field);
@@ -1808,7 +1994,7 @@ const designer = (() => {
       const effects = followEffects(source);
       function borrowPayload() {
         const known = new Set(components());
-        if (!effects.length || effects.length > 3 || !effects.every(e => known.has(e[0]) && validEffect(e)))
+        if (!effects.length || effects.length > effectsPerStage || !effects.every(e => known.has(e[0]) && validEffect(e)))
           return "The follow-up effects are unavailable.";
         custom.payload = effects.map(e => [...e]);
       }
@@ -1831,6 +2017,8 @@ const designer = (() => {
     if (source.record && custom.record) {
       if (source.impactShape && Object.hasOwn(projectileFeatures.impacts || {},source.impactShape[0]))
         borrowImpact(actions,source.impactShape);
+      if (source.paired) borrowImpact(actions,source.paired);
+      for (const extra of source.contacts || []) borrowImpact(actions,extra);
       importPart(actions,"Borrow projectile body",() => { custom.record[0] = source.record[0]; });
       for (const part of recordParts) {
         if (!source.record[part.slots[0]]) continue;
@@ -1879,12 +2067,13 @@ const designer = (() => {
     if (!source) return;
     const live = typeof source === "string" ? records.get(source) : null;
     const actions = line(host);
-    if (!source.record)
+    const cosmicSelf=source.delivery==="self" && source.passives?.some(id=>id.startsWith("Cosmic"));
+    if (!source.record && !cosmicSelf)
       componentAction(actions,"Replace draft with projectile effects",() => editImport(entry,source,false,true));
-    componentAction(actions,source.record ? "Replace draft with projectile" : "Use original spell delivery",
+    componentAction(actions,cosmicSelf ? "Replace draft with self spell" : source.record ? "Replace draft with projectile" : "Use original spell delivery",
       () => editImport(entry,source,false));
     if (entry.recipe) {
-      if (!source.record && custom.record) {
+      if (!source.record && !cosmicSelf && custom.record) {
         for (const impact of projectileImpacts(source)) borrowImpact(actions,impact);
         borrowMotion(actions,projectileMotion(source.behavior,source.mod,source.flight));
         const shot = projectileDelivery(entry.name,source.material);
@@ -1913,7 +2102,7 @@ const designer = (() => {
     for (const effect of effects) {
       if (!validEffect(effect)) continue;
       componentAction(actions,"Add " + effectName(effect[0]) + " (" + effect[1] + ", " + effect[2] + " s)",() => {
-        if (!components().includes(effect[0]) || custom.effects.length >= 6)
+        if (!components().includes(effect[0]) || custom.effects.length >= effectsPerStage)
           return status("Check the effect catalog and available slots.");
         custom.effects.push([...effect]);
         const error = customRecipeError(customRecipe());
@@ -1966,8 +2155,8 @@ const designer = (() => {
       effects.forEach((e, i) => slots.push(["Replace " + name + " " + (i + 1) +
         " / " + effectName(e[0]), effects, i]));
     }
-    destinations("main", custom.effects, 6);
-    if (custom.when) destinations("follow-up", custom.payload, 3);
+    destinations("main", custom.effects, effectsPerStage);
+    if (custom.when) destinations("follow-up", custom.payload, effectsPerStage);
     const copy = document.createElement("button");
     let slot = slots.findIndex(([, effects, index]) => index === effects.length);
     let source = Math.max(0, choices.findIndex(c => c[2] === donorId));
@@ -2072,16 +2261,49 @@ const designer = (() => {
     const impact = custom.impactShape;
     const group = line(host);
     control(group,"Flight or first impact",impact?.[0] || "",[["","None"],...effects],key=>{
-      if (key) custom.impactShape=[key,100,100];
-      else delete custom.impactShape;
+      selectImpact(key ? [key,100,100] : null);
     });
     if (impact) {
-      const extentLabel = ({Host:"Contact radius %",Liquid:"Splash speed %",Imbue:"Strength %",Dash:"Wake radius %"})[impact[0]] ||
+      const extentLabel = ({Splitter:"Split angle %",ChaosBalls:"Scatter %",NeedleShower:"Needle spread %",Twining:"Pair radius %",RatSwarm:"Swarm size %",Embed:"Grind radius %",Cluster:"Cluster spread %",Portal:"Portal radius %",DragonBreath:"Cone width %",FlameLance:"Burst radius %",VineOrb:"Vine reach %",ColdSpiral:"Spiral radius %",Groundburst:"Terrain radius %",Mortar:"Apex height %",Meteorite:"Crater radius %",LobbingGrenade:"Launch angle %",ElectricOrb:"Pulse radius %",ElectricCharge:"Jump range %",ReflectEnergy:"Intercept radius %",Chain:"Link range %",Stun:"EM radius %",Irradiate:"Exposure radius %",ClusterBomb:"Spread %",Hydra:"Seek range %",Forking:"Spread %",Flail:"Chain length %",LightningOrb:"Arc reach %",Shadowphase:"Phase rate %",Shrinkwarp:"Range %",Ward:"Absorption %",Host:"Contact radius %",Liquid:"Splash speed %",Imbue:"Strength %",Dash:"Wake radius %"})[impact[0]] ||
         {Q:"Grab range %",U:"Reach %",b:"Reach %",D:"Range %",d:"Speed %"}[shapeMode(impact[0])] || "Radius %";
       number(group,extentLabel,impact,1,50,150);
-      const secondary = ({Host:"Pursuit",Spirally:"Spin rate",Liquid:"Splash radius",CatchProjectile:"Hold time",Amalgam:"Forge strength"})[impact[0]] ||
+      const secondary = ({Splitter:"Split distance",ChaosBalls:"Ball count",NeedleShower:"Needle count",Twining:"Twist rate",RatSwarm:"Swarm lifetime",Embed:"Embed duration",Cluster:"Fragment count",Portal:"Portal duration",DragonBreath:"Heat",FlameLance:"Combustion",VineOrb:"Constrict time",ColdSpiral:"Spin rate",Groundburst:"Burst energy",Mortar:"Splash radius",Meteorite:"Shard count",LobbingGrenade:"Fuse time",ElectricOrb:"Pulse rate",ElectricCharge:"Charge level",ReflectEnergy:"Field duration",Chain:"Link count",Stun:"EM damage",Irradiate:"Radiation dose",Bloom:"Fuel lifetime",ClusterBomb:"Fragment count",Hydra:"Head count",Forking:"Branch count",Saw:"Spin",LightningOrb:"Arc rate",MagmaOrb:"Pool duration",Flail:"Swing speed",Shadowphase:"Solid time",Shrinkwarp:"Speed",Wildmagic:"Mutation chance multiplier",ChargedRunes:"Charge rate",Host:"Pursuit",Spirally:"Spin rate",Liquid:"Splash radius",CatchProjectile:"Hold time",Amalgam:"Forge strength"})[impact[0]] ||
         projectileFeatures.units?.[impact[0]] || ({Y:"Soak",b:"Width",p:"Speed",D:"Hull",d:"Lifetime"}[shapeMode(impact[0])] || "Duration");
       number(group,secondary + " %",impact,2,50,150);
+    }
+    const partner=pairPartner(impact?.[0]);
+    if (partner) {
+      const row=line(host);
+      control(row,"Paired behavior",custom.paired?.[0] || "",[["","None"],
+        [partner,partner+" (+"+pretty(projectileFeatures.impacts[partner])+")"]],key=>{
+          if (key) pairImpact(custom,[key,100,100]);
+          else delete custom.paired;
+        });
+      if (custom.paired) {
+        const labels={Shadowphase:["Phase rate %","Solid time %"],Cluster:["Cluster spread %","Fragment count %"],
+          Ward:["Absorption %","Ward window %"]}[partner];
+        if (labels) labels.forEach((label,i)=>number(row,label,custom.paired,i+1,50,150));
+      }
+    }
+    if (!projectileFeatures.contacts?.length) return;
+    const extra = custom.contacts || [];
+    for (let i=0; i<Math.min(2,extra.length+1); ++i) {
+      const row=line(host), current=extra[i];
+      const choices=effects.filter(([key])=>projectileFeatures.contacts.includes(key) &&
+        key!==impact?.[0] && !extra.some(([id],j)=>j!==i && key===id));
+      control(row,"Additional impact " + (i+1),current?.[0] || "",[["","None"],...choices],key=>{
+        if (key) extra[i]=[key,100,100];
+        else extra.splice(i,1);
+        if (extra.length) custom.contacts=extra;
+        else delete custom.contacts;
+      });
+      if (current) {
+        const key=current[0];
+        number(row,["Push","Pull","Pulse","Beam"].includes(key) ? "Reach %" : "Radius %",current,1,50,150);
+        const label=({Push:"Width",Pull:"Width",Beam:"Width",Pulse:"Speed",Stun:"EM dose",Irradiate:"Dose",
+          ElectricCharge:"Strength",Wildmagic:"Mutation chance"})[key] || "Duration";
+        number(row,label+" %",current,2,50,150);
+      }
     }
   }
   function recordPicker(host, r) {
@@ -2097,6 +2319,14 @@ const designer = (() => {
         copied.push(part.name);
       }
       if (projectileFeatures.motion === 1) {
+        if (custom.paired) {
+          rememberPart(savedImpacts,custom.paired,[...custom.paired]);
+          copied.push(custom.paired[0]);
+        }
+        for (const extra of custom.contacts || []) {
+          rememberPart(savedImpacts,extra,[...extra]);
+          copied.push(extra[0]);
+        }
         if (custom.impactShape && Object.hasOwn(projectileFeatures.impacts || {},custom.impactShape[0])) {
           rememberPart(savedImpacts,custom.impactShape,[...custom.impactShape]);
           copied.push("Impact behavior");
@@ -2112,7 +2342,12 @@ const designer = (() => {
     const impacts = [...savedImpacts].filter(([,v]) => Object.hasOwn(projectileFeatures.impacts || {},v[0]));
     if (impacts.length) control(row,"Reuse Impact","",[["","Keep current"],
       ...impacts.map(([key,[id,r,s]])=>[key,id + " (" + r + "% / " + s + "%)"])],key=>{
-      if (savedImpacts.has(key)) custom.impactShape=[...savedImpacts.get(key)];
+      if (savedImpacts.has(key)) selectImpact(savedImpacts.get(key));
+    });
+    const compatible=impacts.filter(([,v])=>v[0]===pairPartner(custom.impactShape?.[0]));
+    if (compatible.length) control(row,"Reuse paired behavior","",[["","Keep current"],
+      ...compatible.map(([key,[id,r,s]])=>[key,id+" ("+r+"% / "+s+"%)"])],key=>{
+      if (savedImpacts.has(key)) pairImpact(custom,savedImpacts.get(key));
     });
     if (projectileFeatures.motion === 1) savedProjectileParts.forEach((list,i)=>{
       const choices=[["","Keep current"]];
@@ -2161,8 +2396,198 @@ const designer = (() => {
     label.push(energy + "% energy");
     return label.join(", ");
   }
-  const deliveryLabel = ([target,tune]) => tune ? partName(target) + " / " + tune[1] +
-    "% radius, " + tune[2] + "% lifetime" : partName(target);
+  // Tags are inferred from the delivery and its own effect list.
+  let passiveProgress="";
+  const passiveRanks=new Map();
+  function updatePassiveRanks(columns) {
+    const next=columns.join(",");
+    if (next===passiveProgress) return false;
+    passiveProgress=next;
+    passiveRanks.clear();
+    for (const pair of columns.slice(2)) {
+      const [id,n]=pair.split("=");
+      const rank=Number(n),limit=Number(columns[id==="Venom" ? 1 : 0]);
+      if (id && Number.isSafeInteger(rank) && Number.isSafeInteger(limit) && rank>=0 && rank<=limit)
+        passiveRanks.set(id,rank ? " [Rank "+rank+"/"+limit+"]" : " [Disabled]");
+    }
+    return true;
+  }
+  function passiveRows(spec) {
+    const key=spec.when && spec.fieldTune ? spec.target : spec.knife ? "Knife" : spec.field || spec.shape ||
+      spec.impactShape?.[0] || (spec.record?.[0]?.startsWith("Arc_Proj_Imported_d2_fx_akn_") ? "Knife" : "");
+    const tag=spec.when && spec.fieldTune ? key : spec.record?.[0]?.startsWith("Arc_Proj_Imported_d2_fx_cm_")
+      ? "Cosmic" : spec.delivery==="self" ? "CosmicSelf" : key;
+    return projectileFeatures.passives?.[tag] || [];
+  }
+  function chosenPassives(spec) {
+    return passiveRows(spec).filter(([id])=>Array.isArray(spec.passives) && spec.passives.includes(id));
+  }
+  function normalizePassives(spec) {
+    const ids=chosenPassives(spec).map(row=>row[0]);
+    if (ids.length) spec.passives=ids;
+    else delete spec.passives;
+  }
+  function passiveCost(spec) {
+    return chosenPassives(spec).reduce((sum,row)=>sum+row[3],0);
+  }
+  const pressureArt = {
+    TuskFarChargeAmp: ["ctk_spirit_boar_idle", "+2 range."],
+    TuskMomentumBuildAmp: ["ctk_spirit_boar_idle", "+8% damage and 1 extra Momentum."],
+    TuskHeavyTusksAmp: ["ctk_spirit_boar_idle", "+1 knockback, and knocked-back enemies take 20% more collision damage."],
+    TuskGoreAmp: ["ctk_spirit_boar_idle", "Applies 1 Gored and bleeding."],
+    TuskCinderTusksAmp: ["ctk_spirit_boar_idle", "Convert pressure into a four-second Cinder burn."],
+    TuskRunUpAmp: ["ctk_spirit_boar_idle", "More damage the further you travel before you hit."],
+    TuskAllocBoarAmp: ["ctk_spirit_boar_idle", "Recruit a Spirit Boar on the first hit. Up to four active Spirit Boars."],
+    TuskHerdPressureAmp: ["ctk_spirit_boar_idle", "More damage for every Spirit Boar nearby, and +5% damage."],
+    TuskOverrunAmp: ["ctk_spirit_boar_idle", "Trade pressure damage for Momentum. Overrides Cinder Tusks."],
+    StormCinderReachAmp: ["wm_boltstreak", "Extend storm reach by two metres."],
+    StormBankedCoalsAmp: ["wm_clear", "Recover two oxygen after placing the storm."],
+    StormSearingHeatAmp: ["wm_corona", "Ignite the target for seven seconds."],
+    StormWiderStormAmp: ["wm_eyewall", "Extend the storm radius by one metre."],
+    StormLingeringStormAmp: ["wm_fogbank", "Extend the storm by two seconds."],
+    StormSmolderingAmp: ["wm_dropglint", "Convert half of instant Contact and Arc damage to Cinders. Twenty stacks erupt."],
+    StormEmberFuryAmp: ["wm_boltheavy", "Deals 20% more damage to burning targets."],
+    StormAshtoBreathAmp: ["wm_cloudglow", "Consume remaining Cinder burn to heal."],
+    StormQuickenedStormAmp: ["wm_forks", "Reduce time between storm pulses by 20%."],
+    StormPyroclasmAmp: ["wm_corona", "Add half your effective rank in damage over the field budget."],
+    AcidCorrosiveCoatingAmp: ["acd_pits", "Add melting acid and an extra Corrosion stack. Each stack lowers armor against pressure by two."],
+    AcidFumingMixtureAmp: ["acd_fumes", "Add a separate poison exposure of two per second for four seconds."],
+    AcidUnleashCatalysisAmp: ["acd_glints", "Deal 2 extra damage per Catalysis stack on the caster."],
+    AcidCatalystAmp: ["acd_bubblepool", "Turn half the hit into Corrosion stacks."],
+    AcidVolatileCatalystAmp: ["acd_sludgepool", "Consume existing Corrosion for a shove, then apply fresh stacks."],
+    AcidRunawayReactionAmp: ["acd_pits", "Spend existing Corrosion to increase vulnerability."],
+    AcidNeutralizingSaltsAmp: ["acd_wardglass", "Gain four acid resistance while the delivery is active."],
+    AcidResidualPoolAmp: ["acd_bubblepool", "Leave 3 short-lived acid puddles at the impact."],
+    AcidLungBurnAmp: ["acd_fumes", "Drain four oxygen."],
+    AcidAcidarasBrandAmp: ["acd_glints", "Lower acid resistance by 60% for ten seconds. Convert 60% of melt damage into Rime."],
+    AcidAquaRegiaAmp: ["acd_sludgepool", "Increase reach by one metre and apply two extra Corrosion stacks."],
+    AcidFleshSolventAmp: ["acd_wardglass", "Consume open pressure cuts and heal a quarter of one bleed tick."],
+    AcidAlkaliCrashAmp: ["acd_bubblepool", "Spend remaining Fume Kiss or Fuming Mixture poison in one hit."],
+    AcidOleumAmp: ["acd_fumes", "Extend melting and venom constructs by three seconds."],
+    AcidFumeKissAmp: ["acd_fumes", "A whiff of poison on the acid hit."],
+    AcidEtchReachAmp: ["acd_glints", "The jet stretches. +1 range."],
+    AcidStingAmp: ["acd_fumes", "Drain two oxygen."],
+    AcidQuickPourAmp: ["acd_glints", "Shorten water and acid delivery time or pulse intervals by 15%, or reduce the initial summon delay."],
+    AcidSplashbackAmp: ["acd_sludgepool", "The jet kicks the target back 1 tile."],
+    AcidDripAmp: ["acd_bubblepool", "Extend melting and venom constructs by one second."],
+    AcidDiluteAmp: ["acd_wardglass", "Recover one oxygen on cast."],
+    AcidMagicMastery: ["acd_glints", "Gain 10% acid power, reach, aim tolerance, Catalysis duration and ward strength."],
+    AcidChainReaction: ["acd_fumes", "On death, pass remaining fume or spray poison to one visible hostile within 6 m."],
+    AcidCatalyticBurst: ["acd_glints", "30% chance to launch an extra acid dart on contact."],
+    AcidLingeringCorrosion: ["acd_sludgepool", "Double melting, silence, ward and sustained field time. Neutralize blocks new fumes for 2 seconds."],
+    AcidCorrosiveExposure: ["acd_pits", "Pierce 10 points of acid resistance."],
+    AcidTissueDegradation: ["acd_fumes", "Add 0.5 damage per open pressure cut before consumption."],
+    AcidCorrosivePrimer: ["acd_bubblepool", "25% chance to add another layer of melting Corrosion."],
+    AcidLabSafety: ["acd_wardglass", "While deployed, resist 20% acid and heal 10% of acid damage taken."],
+    AcidChemicalRecycling: ["acd_wardglass", "Recover 6 oxygen per Corrosion layer consumed and refund 10% of base field essence on deployment."],
+    AcidCatalyticWake: ["acd_glints", "15% chance to gain an extra Catalysis stack."],
+    AcidaraReagent: ["acd_pits", "Gain 12% acid damage and pierce 15 points of acid resistance."],
+    AcidWeakUnleashAmp: ["acd_glints", "Deal 1 extra damage per stack"],
+    HydroPinprickBleedAmp: ["hyd_streak", "Trade 33% of base pressure for cuts based on damage dealt."],
+    HydroDewfallAmp: ["hyd_drop", "Apply one extra Soak stack."],
+    HydroWaterPowerAmp: ["hyd_burst", "Add half your effective rank as physical pressure."],
+    HydroHydraulicLacerationAmp: ["hyd_streak", "Open two cuts and pierce with Water Bolt."],
+    HydroSoakedGroundAmp: ["hyd_ripple", "Apply two extra Soak stacks for lightning and pressure."],
+    HydroCrushingCurrentAmp: ["hyd_wavefront", "Shove and gain two pressure per wet stack."],
+    HydroSaturationBurstAmp: ["hyd_burst", "Gain two pressure per wet stack, including rain."],
+    HydroUndertowSupportAmp: ["hyd_swirl", "Pull with two units of force."],
+    HydroFlowSwapAmp: ["hyd_spray", "Carry the water payload to two nearby visible foes per cast."],
+    HydroMistguardAmp: ["hyd_mist", "Recover up to five more health after a hit while warded."],
+    HydroHydrostaticSustainAmp: ["hyd_drop", "Extend the field or summon by one second."],
+    HydroTidalExpansionAmp: ["hyd_ripple", "Expand the affected area by one metre."],
+    HydroBrineThornsAmp: ["hyd_brine", "Return six physical pressure on ward retaliation."],
+    HydroRiptideDetonationAmp: ["hyd_burst", "Spend wet stacks for a stronger one-second dazzle."],
+    HydroMaelstromSocketAmp: ["hyd_swirl", "Pull with three units of force and widen the area."],
+    HydroLightPullAmp: ["hyd_swirl", "Pull with one unit of force."],
+    HydroSprayAmp: ["hyd_spray", "Push with one unit of force."],
+    HydroRivuletAmp: ["hyd_streak", "Extend reach by one metre."],
+    HydroEddyAmp: ["hyd_spray", "Carry the water payload to one nearby visible foe per cast."],
+    HydroSlowCurrentAmp: ["hyd_wavefront", "Shorten the delivery by 0.1 seconds."],
+    HydroSoakLingerAmp: ["hyd_mist", "Extend Soak and water constructs by one second."],
+    HydroTricklePowerAmp: ["hyd_drop", "Add 0.15 pressure per effective rank."],
+    BaroShearEdgeAmp: ["brm_crescent", "Add a shove to the air strike."],
+    BaroWallCollisionAmp: ["brm_grit", "Add 20% pressure on a detected wall or body slam."],
+    BaroLightCollisionAmp: ["brm_grit", "Add 10% pressure on a detected wall or body slam."],
+    BaroUnleashMomentumAmp: ["brm_momentumsigil", "Gain 5% pressure per Momentum stack."],
+    BaroShearTickAmp: ["brm_shearsigil", "Add Shear and stir spray on wet targets."],
+    BaroSustainedCellAmp: ["brm_calmband", "Extend the cell or construct by two seconds."],
+    BaroLingerDraftAmp: ["brm_billow", "Extend the wind field by one second."],
+    BaroGaleReachAmp: ["brm_streaks", "Extend reach by two metres."],
+    BaroDraftReachAmp: ["brm_streaks", "Extend reach by one metre."],
+    BaroQuickCutAmp: ["brm_crescent", "Shorten delivery by 0.1 seconds."],
+    BaroMomentumSparkAmp: ["brm_momentumsigil", "Add Momentum and reinforce active Shear."],
+    BaroLightPierceAmp: ["brm_rake", "Pierce one additional target."],
+    BaroCollapseShearAmp: ["brm_shearsigil", "Open two cuts per Shear stack."],
+    BaroOverpressureAmp: ["brm_galering", "Increase physical air pressure by 20%."],
+    BaroOverbreezeAmp: ["brm_shearwake", "Add knockback to air strikes."],
+    BaroPierceWindsAmp: ["brm_rake", "Pierce two additional targets."],
+  };
+  function passiveControls(host) {
+    normalizePassives(custom);
+    let row;
+    passiveRows(custom).forEach(([id,label,tag,price],i)=>{
+      if (!(i%2)) row=line(host);
+      const fieldLabel=control(row,tag+" / "+label+" (+"+price+")"+(passiveRanks.get(id)||""),custom.passives?.includes(id)?"1":"0",
+        [["0","Off"],["1","On"]],v=>{
+          const ids=new Set(custom.passives);
+          if (v==="1") {
+            // One displacement tier per axis and one trigger per echo.
+            for (const family of [
+              ["CosmicMoltenDescentAmp","CosmicAstralInfusionAmp","CosmicCryoCometAmp","CosmicThunderstrikeAmp","CosmicVoidfallAmp"],
+              ["AstralChargeAmp","AstralCharge5Amp","AstralBackstepAmp"],
+              ["AstralSidestepAmp","AstralSidestep2Amp","AstralSidestep3Amp","AstralSidestep4Amp"],
+              ["AstralChallengerIAmp","AstralChallengerIIAmp"],
+              ["AstralEchoAmp","AstralOverdrawnAmp"]
+            ]) if (family.includes(id)) family.forEach(other=>ids.delete(other));
+            ids.add(id);
+          } else ids.delete(id);
+          custom.passives=[...ids];
+          normalizePassives(custom);
+        });
+      if (pressureArt[id] && fieldLabel) {
+        const [art,description]=pressureArt[id];
+        const icon=document.createElement("img");
+        icon.src="pressure/"+art+".png";
+        icon.alt="";
+        icon.width=icon.height=24;
+        icon.style.cssText="vertical-align:middle;margin-right:6px;object-fit:contain";
+        fieldLabel.insertBefore(icon,fieldLabel.firstChild);
+        fieldLabel.title=description;
+        const detail=document.createElement("small");
+        detail.textContent=(id.startsWith("Acid") ? "Adds melting acid. " : "")+description;
+        detail.style.cssText="display:block;white-space:normal;line-height:1.25;color:#b6dce7";
+        fieldLabel.appendChild(detail);
+      }
+    });
+  }
+  const venomSummons = new Set(["VenomThornBloom","VenomGasSpore","VenomWitherbloom","VenomLarvaBrood","VenomItchSwarm","VenomSerpentGuard","VenomBogToads","VenomVenomHulk"]);
+  function venomTags(spec) {
+    const field=spec.field || (spec.when && spec.fieldTune && spec.target);
+    if (!venomSummons.has(field)) return 0;
+    const effects=spec.field ? spec.effects : spec.payload;
+    const poison=effects?.[0]==="Arc_MGEF_Decay" || effects?.some(e=>e?.[0]==="Arc_MGEF_Decay");
+    return poison ? 3 : 1;
+  }
+  function venomCost(spec) {
+    const mods=(spec.venomMods || 0)&venomTags(spec);
+    return (mods&1 ? 14 : 0)+(mods&2 ? 25 : 0);
+  }
+  function venomControls(host) {
+    const tags=venomTags(custom);
+    if (custom.venomMods) custom.venomMods&=tags;
+    if (!custom.venomMods) delete custom.venomMods;
+    if (!tags) return;
+    const row=line(host);
+    row.title="Toxic Blood guards the caster while the summon lasts. Blight Mastery boosts only Decay. Matching buffs use the stronger rank.";
+    for (const [bit,label] of [[1,"Venom summon / Toxic Blood (+14)"],[2,"Poison / Blight Mastery (+25)"]]) {
+      if (tags&bit) control(row,label+(passiveRanks.get("Venom")||""),String((custom.venomMods&bit) ? 1 : 0),[["0","Off"],["1","On"]],v=>{
+        const mask=custom.venomMods || 0;
+        custom.venomMods=v==="1" ? mask|bit : mask&~bit;
+      });
+    }
+  }
+  const deliveryLabel = ([target,tune,mods,both]) => tune ? partName(target) + " / " + tune[1] +
+    "% radius, " + tune[2] + "% lifetime" + (Array.isArray(mods) ? " / "+mods.join(", ")+(both&1 ? " / Toxic Blood" : "")+(both&2 ? " / Blight Mastery" : "") : (mods&1 ? " / Toxic Blood" : "") + (mods&2 ? " / Blight Mastery" : "")) : partName(target);
   const payloadLabel = payload => payload.map(([id,m,t]) =>
     effectName(id) + " (" + m + ", " + (t ? t + " s" : "instant") + ")").join(" + ");
 
@@ -2239,7 +2664,7 @@ const designer = (() => {
   const partLists = [...recordParts.map(p => p.saved), ...Object.values(triggerParts),
     ...motionParts.map(p => p.saved), ...savedProjectileParts,savedImpacts];
   // One copy of each impact and trigger delivery already exceeds 64.
-  const partLimit = list => list === savedImpacts || list === triggerParts.deliveries ? 128 : 64;
+  const partLimit = list => list === triggerParts.deliveries ? 256 : list === savedImpacts ? 128 : 64;
   function rememberPart(list,values,label) {
     const key = JSON.stringify(values);
     list.delete(key);
@@ -2263,7 +2688,7 @@ const designer = (() => {
       ([n,a,key]) => int(n,1,4) && int(a,0,90) && id(key),
       ([k,d,n,t,e]) => int(k,1,14) && int(d,1,300) && int(n,1,[5,8].includes(k)?8:1) &&
         int(t,1,[6,14].includes(k)?100:10000) && int(e,0,100),
-      ([target,t]) => id(target) && (["actor","self"].includes(target) ? t === null :
+      ([target,t,mods,both]) => (both===undefined || (Array.isArray(mods) && venomSummons.has(target) && int(both,1,3))) && (mods===undefined || (Array.isArray(mods) && Array.isArray(t) && mods.length>0 && mods.length<=512 && mods.every(id) && new Set(mods).size===mods.length) || (venomSummons.has(target) && int(mods,1,3))) && id(target) && (["actor","self"].includes(target) ? t === null :
         Array.isArray(t) && t.length === 3 && t[0] === "v" && int(t[1],50,150) && int(t[2],50,150)),
       payload => payload.every(e => Array.isArray(e) && e.length === 3 && id(e[0]) &&
         Number.isFinite(e[1]) && (e[1] === 0 ? e[2] > 0 : e[1] >= .01 && e[1] <= 10000000) && int(e[2],0,60))
@@ -2288,8 +2713,8 @@ const designer = (() => {
           if (validMotion(part,tuple)) rememberPart(part.saved,tuple,part.label(tuple));
           continue;
         }
-        if (!Array.isArray(tuple) || !(i === 5 ? int(tuple.length,1,3) :
-            tuple.length === [3,3,3,5,2][i]) || !validators[i](tuple)) continue;
+        if (!Array.isArray(tuple) || !(i === 5 ? int(tuple.length,1,effectsPerStage) :
+            (i===4 && (tuple.length===3 || tuple.length===4)) || tuple.length === [3,3,3,5,2][i]) || !validators[i](tuple)) continue;
         const label = i < 3 ? tuple : [triggerLabel,deliveryLabel,payloadLabel][i-3](tuple);
         partLists[i].set(JSON.stringify(tuple),label);
       }
@@ -2301,7 +2726,7 @@ const designer = (() => {
       const raw = JSON.stringify(groups);
       if (raw.length > 512 * 1024) throw Error("Parts too large");
       window.localStorage.setItem(partsKey,raw);
-      status("Saved locally across characters. " + description + ". Keeps 128 impacts, 128 deliveries and 64 per other category.");
+      status("Saved locally across characters. " + description + ". Keeps 128 impacts, 256 deliveries and 64 per other category.");
     } catch (_) {
       status(clearing ? "Cleared this session only. Saved copies may return when the Grid reopens." :
         "Copied for this Grid session only. Local storage unavailable.");
@@ -2346,7 +2771,10 @@ const designer = (() => {
     if (custom.when) componentAction(row, "Copy trigger parts", () => {
       const {when,target,fieldTune,payload} = custom;
       rememberPart(conditions,when,triggerLabel(when));
-      rememberPart(deliveries,[target,fieldTune],deliveryLabel([target,fieldTune]));
+      const part=[target,fieldTune];
+      if (fieldTune && chosenPassives(custom).length) part.push(chosenPassives(custom).map(r=>r[0]));
+      if (custom.venomMods) part.push(custom.venomMods);
+      rememberPart(deliveries,part,deliveryLabel(part));
       rememberPart(effects,payload,payloadLabel(payload));
       saveParts("Condition, delivery and effects");
     });
@@ -2363,7 +2791,9 @@ const designer = (() => {
     }
     menu("Reuse condition", conditions, setTrigger);
     if (!custom.when) return;
-    menu("Reuse delivery", deliveries, ([target,tune]) => {
+    menu("Reuse delivery", deliveries, ([target,tune,mods,both]) => {
+      if (Array.isArray(mods)) custom.passives=mods.slice(); else delete custom.passives;
+      if (both || (mods && !Array.isArray(mods))) custom.venomMods=both || mods; else delete custom.venomMods;
       setFollowTarget(target);
       if (tune) custom.fieldTune = tune;
     });
@@ -2445,18 +2875,42 @@ const designer = (() => {
   }
 
   function customRecipe() {
-    const name = el("spellName").value.trim() || "Custom spell";
+    const name = el("spellName").value.trim() || (custom.astral ? "Astral Fire" : "Custom spell");
     const payload = custom.payload?.length === 1 ? custom.payload[0] : custom.payload;
-    return JSON.stringify([name, [], { ...custom, payload }]);
+    const out={ ...custom, payload };
+    if (!out.record || !(out.Air || out.CellG)) delete out.cellImpact;
+    normalizePassives(out);
+    if (out.venomMods) out.venomMods&=venomTags(custom);
+    if (!out.venomMods) delete out.venomMods;
+    return JSON.stringify([name, [], out]);
   }
 
   function customRecipeError(recipe) {
+    if (custom.astral) return astralQuote(custom).error;
+    if (custom.effects?.length > effectsPerStage || custom.payload?.length > effectsPerStage)
+      return "Use up to 12 main effects and 12 follow-up effects.";
     const impactShape = custom.impactShape;
     if (impactShape !== undefined && (custom.delivery !== "aimed" || !Array.isArray(impactShape) ||
         impactShape.length !== 3 || typeof impactShape[0] !== "string" ||
         !Object.hasOwn(projectileFeatures.impacts || {},impactShape[0]) ||
         impactShape.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150)))
       return "Select an available projectile impact behavior and set both percentages between 50 and 150.";
+    const paired=custom.paired;
+    if (paired!==undefined && (!impactShape || !Array.isArray(paired) || paired.length!==3 ||
+        typeof paired[0]!=="string" || projectileFeatures.pairs?.[impactShape[0]]!==paired[0] ||
+        paired.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150)))
+      return "Choose a compatible paired behavior and set both percentages between 50 and 150.";
+    if (custom.contacts !== undefined) {
+      const seen=new Set([impactShape?.[0]]);
+      if (custom.delivery!=="aimed" || !Array.isArray(custom.contacts) || !custom.contacts.length || custom.contacts.length>2)
+        return "Choose up to two additional effects on an aimed projectile.";
+      for (const c of custom.contacts) {
+        if (!Array.isArray(c) || c.length!==3 || !projectileFeatures.contacts?.includes(c[0]) || seen.has(c[0]) ||
+            c.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150))
+          return "Choose distinct additional impacts with both percentages between 50 and 150.";
+        seen.add(c[0]);
+      }
+    }
     if ((custom.motion || custom.summon) && (custom.delivery !== "aimed" || projectileFeatures.motion !== 1))
       return "Projectile components require aimed delivery and an updated runtime.";
     if (custom.motion && (!Array.isArray(custom.motion) || custom.motion.length !== 4 ||
@@ -2517,7 +2971,7 @@ const designer = (() => {
     if (/[\x00-\x1f]/.test(name) || encoder.encode(name).length > 96) {
       return "Use a shorter spell name without control characters.";
     }
-    return encoder.encode(recipe).length > 768 ? "This recipe is too large. Shorten the name or remove an effect." : "";
+    return encoder.encode(recipe).length > recipeBytes ? "This recipe is too large. Shorten the name or remove an effect." : "";
   }
 
   const defaultTraits = () => ({ range: 100, hitscan: 0, containment: 0, blast: null });
@@ -2525,6 +2979,14 @@ const designer = (() => {
   const effectCost = effect => (4 + effect[1] * .4) * (1 + effect[2] * .15);
 
   function priceCustom() {
+    if (custom.astral) {
+      const q = astralQuote(custom);
+      el("balance").textContent = q.error || q.cost + " Essence | " + pretty(q.speed) +
+        " m/s | " + pretty(q.gap) + " cm clear gap";
+      el("craftApply").disabled = !!q.error || !osfui.available();
+      el("craftApply").title = q.error;
+      return;
+    }
     if (custom.bomb) {
       const q = bombQuote(custom.bomb);
       el("balance").textContent = (q.cost ? q.cost + " essence | Rank " + q.required +
@@ -2550,7 +3012,7 @@ const designer = (() => {
       const [,speed,reach,gravity,impact,count,angle,,radius,damage] = custom.record;
       const projectile = 5 + speed * .2 + reach * .15 + Math.abs(100-gravity) * .03;
       const explosion = (impact ? 4 : 0) + count*2 + angle*.02 + damage*(.08+.015*radius);
-      const extras = impactPrice(custom.impactShape) + motionPrice(custom.motion,effects) + (projectileFeatures.summons?.[custom.summon] || 0);
+      const extras = impactPrice(custom.impactShape) + impactPrice(custom.paired) + (custom.contacts || []).reduce((sum,c)=>sum+impactPrice(c),0) + motionPrice(custom.motion,effects) + (projectileFeatures.summons?.[custom.summon] || 0);
       delivery += projectile + explosion + extras;
       el("nativePoints").textContent = "Effects " + pretty(effects) + " | Projectile " + pretty(projectile) +
         " | Projectile components " + pretty(extras) + " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
@@ -2558,11 +3020,13 @@ const designer = (() => {
     if (custom.cargo) delivery += cargoCost(custom.cargo, custom.mod);
     let cost = (effects + blast + delivery + behaviorCost()) * tuningFactor(custom.tune);
     for (const key of Object.keys(cellLabels)) if (custom[key] && cellCosts[key]) cost += cellPrice(key);
+    if (!custom.fieldTune) cost+=passiveCost(custom);
+    if (custom.field) cost+=venomCost(custom);
     let capacity = 0;
     let heat = 1 + load * .3;
     if (custom.when) {
       const follow = (custom.payload.reduce((sum, effect) => sum + effectCost(effect), 0) +
-        (fieldCosts[custom.target] || 0)) * tuningFactor(custom.fieldTune);
+        (fieldCosts[custom.target] || 0)) * tuningFactor(custom.fieldTune)+venomCost(custom)+(custom.fieldTune ? passiveCost(custom) : 0);
       const repeats = custom.when[2];
       cost += follow * repeats * 1.15;
       capacity = 40 + 20 * repeats + Math.ceil(follow * .5);
@@ -2593,13 +3057,20 @@ const designer = (() => {
     host.textContent = "";
     if (craftRank) line(host).textContent = craftRank + " / Magnitude limit " + maxMagnitude.toLocaleString();
     const base = line(host);
-    const route = custom.bomb ? "bomb" : custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
+    const route = custom.astral ? "astral" : custom.bomb ? "bomb" : custom.field ? "field" : custom.knife ? "knife" : custom.traits?.hitscan ? "hitscan" : custom.delivery;
     const routeChoices = [...Object.entries(routes), ["hitscan", "Hitscan (highest points)"]];
     if (library) routeChoices.push(["aimed","Aimed projectile (PROJ)"]);
     if (knifeMask || custom.knife) routeChoices.push(["knife","Hollow voxel knife"]);
     if (Object.keys(fieldCosts).length) routeChoices.push(["field","Placed field"]);
+    if (projectileFeatures.astral===1 || custom.astral) routeChoices.push(["astral","Astral Fire"]);
     routeChoices.push(["bomb","Alchemy / bomb stack"]);
     control(base, "Delivery", route, routeChoices, v => {
+      if (v === "astral") {
+        const draft = custom;
+        custom = astralDraft();
+        previousDraft.set(custom,draft);
+        return;
+      }
       if (v === "bomb") {
         const draft = custom;
         custom = {school:draft.school, material:draft.material, delivery:"touch", effects:[],
@@ -2607,7 +3078,7 @@ const designer = (() => {
         previousDraft.set(custom,draft);
         return;
       }
-      if (custom.bomb) {
+      if (custom.bomb || custom.astral) {
         custom = previousDraft.get(custom) || {school:custom.school, material:custom.material,
           delivery:"touch", effects:[], mod:[1,0,0,100,100]};
       }
@@ -2620,7 +3091,7 @@ const designer = (() => {
       if (v === "knife") return useKnife(custom);
       if (custom.knife) { delete custom.knife; delete custom.cargo; }
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
-      else { delete custom.record; delete custom.motion; delete custom.summon; delete custom.impactShape; }
+      else { delete custom.paired; delete custom.contacts; delete custom.cellImpact; delete custom.record; delete custom.motion; delete custom.summon; delete custom.impactShape; }
       custom.delivery = v === "hitscan" ? "actor" : v;
       if (v !== "touch") { delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
       if (v === "hitscan") {
@@ -2634,6 +3105,23 @@ const designer = (() => {
         if (v !== "touch") delete custom.traits;
       }
     });
+    if (custom.astral) {
+      const a=custom.astral;
+      const tune=(row,label,index,choices)=>control(row,label,a[index],
+        choices.map(v=>[String(v),v+"%"]),v=>{a[index]=Number(v);});
+      const geometry=line(host);
+      tune(geometry,"Speed",1,[50,75,100,125,150]);
+      tune(geometry,"Lobe width",2,[75,90,100,110,125]);
+      tune(geometry,"Separation",3,[75,90,100,125,150]);
+      const modes=line(host);
+      tune(modes,"Rotation",4,[0,50,100,150,200]);
+      control(modes,"Leading side",a[5],[["0","Cryonic"],["1","Ember"]],v=>{a[5]=Number(v);});
+      control(modes,"Light",a[6],[["0","Smooth glow"],["1","Radiant pulses"]],v=>{a[6]=Number(v);});
+      line(host).textContent="Cryonic Flame takes heat from surfaces. Astral Ember returns stored heat. Light uses 35% of collected heat. Use this form alone on the grid.";
+      el("addLayer").disabled=true;
+      priceCustom();
+      return;
+    }
     if (custom.bomb) {
       const choices = bombChoices.map(([id,name,n,tier]) => [id,name + " x" + n + " | Tier " + tier]);
       if (!choices.some(([id]) => id === custom.bomb[0]))
@@ -2833,6 +3321,8 @@ const designer = (() => {
     }
     importPicker(host);
     effectPicker(host, catalog.imports?.[importGroup]?.[importIndex]);
+    passiveControls(host);
+    venomControls(host);
     if (!custom.field) cellControls(host);
     custom.effects.forEach((_, i) => effectRow(host, custom.effects, i, "Effect"));
     if (custom.field) {
@@ -2894,7 +3384,7 @@ const designer = (() => {
     if (!custom.field) drawTrigger(host);
     manageParts(host);
     el("spellName").placeholder = "Name your spell";
-    el("addLayer").disabled = custom.effects.length >= 6;
+    el("addLayer").disabled = custom.effects.length >= effectsPerStage;
     priceCustom();
   }
 
@@ -2933,9 +3423,9 @@ const designer = (() => {
       const addFollow = document.createElement("button");
       addFollow.id = "addFollowEffect";
       addFollow.textContent = "+ Add follow-up effect";
-      addFollow.disabled = custom.payload.length >= 3;
+      addFollow.disabled = custom.payload.length >= effectsPerStage;
       addFollow.onclick = () => {
-        if (custom.payload.length >= 3) return;
+        if (custom.payload.length >= effectsPerStage) return;
         custom.payload.push([components()[0], 10, 0]);
         drawCustom();
       };
@@ -2952,7 +3442,7 @@ const designer = (() => {
       records.get(id).effects.map(([effect, magnitude, seconds]) => [
         effect, Number((magnitude * strength / 100).toFixed(5)), seconds > 0 ? Math.max(1, Math.round(seconds * time / 100)) : 0
       ]));
-    if (effects.length > 6 || effects.some(e => !validEffect(e))) {
+    if (effects.length > effectsPerStage || effects.some(e => !validEffect(e))) {
       status("These values exceed the component editor limits. Use preset controls to preserve them.");
       return;
     }
@@ -3163,7 +3653,7 @@ const designer = (() => {
   el("revertRecipe").onclick = () => { reset(); status("Restored the equipped recipe."); };
   el("craftApply").onclick = () => {
     if (custom) {
-      if ((!custom.bomb && !custom.effects.length) || !osfui.available()) return;
+      if ((!custom.bomb && !custom.astral && !custom.effects.length) || !osfui.available()) return;
       const recipe = customRecipe();
       const error = customRecipeError(recipe);
       if (error) { status(error); return; }
@@ -3176,11 +3666,12 @@ const designer = (() => {
     osfui.action("craftApply", draft[0][0], recipe);
   };
   osfui.data.on("craftProgress", raw => {
-    const [level, cycles, magnitude, power] = String(raw).split(",").map(Number);
+    const columns=String(raw).split(",");
+    const [level, cycles, magnitude, power] = columns.slice(0,4).map(Number);
     if (![level,cycles,magnitude,power].every(Number.isSafeInteger) ||
         magnitude < 100000 || magnitude > 10000000 || power < 10000 || power > 100000) return;
     const rank = "Level " + level + " / NG+" + cycles;
-    if (rank === craftRank && magnitude === maxMagnitude && power === maxLayerPower) return;
+    if (!updatePassiveRanks(columns.slice(4)) && rank === craftRank && magnitude === maxMagnitude && power === maxLayerPower) return;
     maxMagnitude = magnitude;
     maxLayerPower = power;
     craftRank = rank;
@@ -3319,7 +3810,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "Launches spell-filled grenades that release their payload on impact.",
     "Casts custom Spell Grid spells with Starborn power tags.",
     "Fires smaller, compressed spells in quick succession at reduced strength.",
-    "Energy arrows leave damaging spell trails and burst on impact."
+    "Energy arrows leave damaging spell trails and burst on impact.",
+    "Two Caelumite anchors tension the energy filaments. ARC-7 refits reuse them. Bombs launch at 120 m/s and drop with local gravity. Save a grid per hand under Dual Wield."
   ];
   const inputs = ["gunDamage", "gunRate", "gunReload", "gunCapacity"].map(byId);
   const select = byId("gunRecipes");

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Util/FormLookup.h"
+#include "DynamicAV.h"
 #include "Util/Ini.h"
 
 #include "RE/B/BGSKeyword.h"
@@ -16,6 +17,8 @@
 
 namespace ARC::XenoMaster
 {
+    void DeclareReserved(const std::string& list, std::uint32_t id);
+
 	// The creature-side keywords Xeno Master tests on a modded creature (see Inject).
 	inline void TagNPC(const std::string& a_npcEditorID)
 	{
@@ -80,7 +83,23 @@ namespace ARC::XenoMaster
 			return;
 		}
 
-		auto indexOf = [](RE::BGSListForm* a_list, RE::TESForm* a_form) -> std::ptrdiff_t {
+        // Reserved lists identify their species on disk. Consume only that
+        // exact marker before exposing the typed, empty slots to Xeno Master.
+        for (unsigned i = 2; i < 6 && i < ours->arrayOfForms.size(); ++i) {
+            auto* entry = ours->arrayOfForms[i];
+            auto* slot = entry ? entry->As<RE::BGSListForm>() : nullptr;
+            if (!slot) continue;
+            auto& forms = slot->arrayOfForms;
+            // Preserve equipment added by another plugin alongside the marker.
+            for (auto it = forms.begin(); it != forms.end(); ++it) {
+                if (*it == species) {
+                    forms.erase(it);
+                    break;
+                }
+            }
+            if (forms.empty()) DeclareReserved(a_xmList, slot->GetFormID());
+        }
+        auto indexOf = [](RE::BGSListForm* a_list, RE::TESForm* a_form) -> std::ptrdiff_t {
 			for (std::uint32_t i = 0; i < a_list->arrayOfForms.size(); ++i) {
 				if (a_list->arrayOfForms[i] == a_form) {
 					return static_cast<std::ptrdiff_t>(i);

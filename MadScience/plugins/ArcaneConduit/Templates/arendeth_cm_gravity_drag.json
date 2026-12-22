@@ -1,0 +1,72 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_gravity_drag",
+  "name": "Gravity Drag",
+  "description": "The Soulash amplifier's gravitational drag as a standalone missile.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_gravity_drag",
+          "recipe": [
+            "Gravity Drag",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  30,
+                  4
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_voidchip",
+                46,
+                35,
+                10,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "impactShape": [
+                "Pull",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

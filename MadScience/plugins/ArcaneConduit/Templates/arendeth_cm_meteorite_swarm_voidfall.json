@@ -1,0 +1,84 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_meteorite_swarm_voidfall",
+  "name": "Meteorite Swarm Voidfall",
+  "description": "Call down a shower of void meteors. Impact scatters 4 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_meteorite_swarm_voidfall",
+          "recipe": [
+            "Meteorite Swarm Voidfall",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  20,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  40,
+                  4
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_void",
+                42,
+                55,
+                70,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_void",
+                4,
+                90,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_void",
+                3,
+                12
+              ],
+              "impactShape": [
+                "Splitter",
+                100,
+                100
+              ],
+              "contacts": [
+                [
+                  "Pull",
+                  100,
+                  100
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

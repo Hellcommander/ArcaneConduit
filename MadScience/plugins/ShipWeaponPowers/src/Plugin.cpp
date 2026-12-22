@@ -1,4 +1,5 @@
 #include "Config.h"
+#include "ResourceDrain.h"
 #include "NovaDriftOption.h"
 #include "ShipEntity.h"
 #include "ShipTriggers.h"
@@ -24,6 +25,7 @@ namespace SWP
 	{
 		auto& cfg = Config::Get();
 		cfg.Load();
+		ResourceDrain::InstallShipPower();
 
 		REX::INFO("ShipWeaponPowers on game version {}", SFCF::Memory::ModuleVersionString());
 
@@ -87,6 +89,7 @@ namespace SWP
 		using MT = SFSE::MessagingInterface;
 		switch (a_type) {
 		case MT::kPreLoadGame:
+			ResourceDrain::ClearParts();
 			ShipEntity::Clear();
 			VoidSquid::Clear();
 			break;

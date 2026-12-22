@@ -1,3 +1,4 @@
+#include "WeaponRunes.h"
 #include "Imbue.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
@@ -126,7 +127,7 @@ namespace ARC::Imbue
 				return true;
 			}
 			auto* weap = a_form ? a_form->As<RE::TESObjectWEAP>() : nullptr;
-			return weap && weap->HasKeywordString(Targeting::kMagitechCasterKeyword);
+			return WeaponRunes::IsCaster(weap);
 		}
 
 		[[nodiscard]] CoatHit ClassifyHit(const RE::TESHitEvent& a_event, RE::Actor* a_caster)

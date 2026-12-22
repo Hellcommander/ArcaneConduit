@@ -1,4 +1,10 @@
 #include "LivingHull.h"
+#include "../../ArcaneConduit/src/Input.h"
+#include "../../ArcaneConduit/src/Spells.h"
+#include "Atmosphere.h"
+#include "LivingDesigner.h"
+#include "DynamicAV.h"
+#include "../../ArcaneConduit/src/WorldRay.h"
 #include "Mount.h"
 
 #include "Config.h"
@@ -1204,10 +1210,130 @@ namespace CMT
 		CombatSink   g_combat;
 	}
 
+    // One bounded update from the shell controller. No retained game pointers.
+    // 1 helm, 2 follow, 3 hover, 4 return, 5 set down, 6 set down with pilot.
+    int SurfaceStep(RE::Actor* body, RE::TESObjectREFR* deck, RE::TESObjectREFR* home,
+                    int mode, float dt)
+    {
+        const bool chase = (mode & 0x100) != 0;
+        mode &= ~0x100;
+        auto* p = Player();
+        if (!p || !body || !deck || !home || mode < 1 || mode > 12 ||
+            !std::isfinite(dt)) return -1;
+        if (BlockingMenu()) return 0;
+        dt = std::clamp(dt, 0.f, .12f);
+        const auto pos = body->GetPosition();
+        const auto pilot = p->GetPosition();
+        // 10 and 11 are helm ticks with prepaid boost and failed-spend cooldown.
+        const bool drive = mode == 12;
+        const bool helm = mode == 1 || mode == 10 || mode == 11 || drive;
+        if(!Living::SurfaceMotion(body,home,helm,chase && (helm || mode==6 || mode==7))) return -1;
+        int guns = 0;
+        const bool aboard = helm || mode == 6;
+        const bool landing = mode == 5 || mode == 6;
+        bool requestBoost = false;
+        int lift = 0;
+        RE::NiPoint3 step{};
+        if (helm || mode == 7) {
+            XINPUT_STATE pad{};
+            ::XInputGetState(0, &pad);
+            const auto held = [&](int key, WORD button) {
+                return (::GetAsyncKeyState(key) & 0x8000) != 0 || (pad.Gamepad.wButtons & button) != 0;
+            };
+            if (helm) {
+                if (held(VK_NUMPAD1, XINPUT_GAMEPAD_DPAD_LEFT)) guns = 8;
+                else if (held(VK_NUMPAD2, XINPUT_GAMEPAD_DPAD_RIGHT)) guns = 16;
+                else if (held(VK_NUMPAD3, XINPUT_GAMEPAD_RIGHT_SHOULDER)) guns = 24;
+            }
+            lift = int(held('R', XINPUT_GAMEPAD_DPAD_UP)) - int(held('F', XINPUT_GAMEPAD_DPAD_DOWN));
+            const bool precision = held('X', XINPUT_GAMEPAD_LEFT_SHOULDER);
+            const bool boost = helm && !precision && held(VK_SHIFT, XINPUT_GAMEPAD_LEFT_THUMB);
+            step = WishDelta(p, dt);
+            const auto length = step.Length();
+            if (length > .0001f) {
+                const float speed = drive ? (precision ? 3.f : 11.f) : Atmosphere::speed(boost && mode == 10, precision);
+                const float thrust = precision ? 1.f : 1.f + .10f * Designer::Bonus(home,2);
+                step *= speed * thrust * dt / length;
+                requestBoost = boost && mode == 1;
+            }
+        } else if (mode == 2 || mode == 4 || mode == 8 || mode == 9) {
+            // For pursuit the caller supplies its validated hostile target as the waypoint.
+            step = (mode == 8 ? deck->GetPosition() : mode == 4 ? home->GetPosition() : pilot) - pos;
+            step.z = 0.f;
+            const float d = step.Length();
+            const float stop = mode == 4 ? 0.f : mode == 8 ? 12.f : 22.f;
+            if (mode == 9 && d <= stop + .1f) return 3;
+            if (mode == 4 && d < .25f) return 2;
+            if (d > stop) step *= std::min(d - stop, 7.f * dt) / d;
+            else step = {};
+        }
+        auto next = pos + step;
+        if (drive) {
+            // Advance in short footfalls. Reject the entire tick on a cliff or wall.
+            const int count = std::max(1, int(std::ceil(step.Length() / .4f)));
+            const auto stride = step * (1.f / count);
+            next = pos;
+            for (int i=0; i<count; ++i) {
+                auto from = next;
+                from.z += .85f;
+                const auto above = from + stride;
+                if (stride.Length() > .001f && ARC::WorldRay::CastFor(body,from,above).hit) return guns;
+                auto below = above;
+                below.z -= 1.8f;
+                const auto foot = ARC::WorldRay::CastFor(body,above,below);
+                const float rise = .90f - foot.distance;
+                if (!foot.hit || !Atmosphere::driveable(rise,foot.normal.z,stride.Length())) return guns;
+                next += stride;
+                next.z += rise;
+            }
+            if ((next-pos).Length() > .001f) {
+                body->SetPosition(next,true);
+                p->SetPosition(pilot+(next-pos),true);
+            }
+            return guns;
+        }
+        // Sweep the path as well as checking the destination at boost speed.
+        if (step.Length() > .001f && ARC::WorldRay::CastFor(body, pos, next).hit)
+            next = pos;
+        auto from = next;
+        from.z += .35f;
+        auto to = from;
+        to.z -= Atmosphere::probe;
+        const auto floor = ARC::WorldRay::CastFor(body, from, to);
+        if (!floor.hit || !std::isfinite(floor.distance) || floor.distance < 0 ||
+            floor.distance > Atmosphere::probe) return -2;
+        const float clearance = floor.distance - .35f;
+        if (landing && !Atmosphere::safeLanding(floor.normal.z)) return -2;
+        if (landing && std::abs(clearance - .05f) < .06f) return 1;
+        if (!landing && clearance < Atmosphere::hover - .5f) next = pos;
+        const int command = helm || mode == 7 || mode == 3 ? lift : -1;
+        next.z += Atmosphere::vertical(clearance, command, landing, dt);
+        if (next.z > pos.z && ARC::WorldRay::CastFor(body, pos, next).hit) return -2;
+        const auto shift = next - pos;
+        if (shift.Length() > .001f) {
+            body->SetPosition(next, true);
+            // Papyrus moves the static deck after this call.
+            if (aboard) p->SetPosition(pilot + shift, true);
+        }
+        return guns + (requestBoost && (next.x != pos.x || next.y != pos.y) ? 4 : 0);
+    }
+
 	void Install()
 	{
 		if (g_installed) {
 			return;
+		}
+        ARC::Input::Watch(0x52); // DIK_NUMPAD0
+		SFCF::DynamicAV::Declaration reserve;
+		reserve.name = "Arc_DAV_LivingShipBoost";
+		reserve.source = "CreatureMount";
+		reserve.defaultValue = reserve.maxValue = 100.f;
+		reserve.minValue = 0.f;
+		reserve.regenRate = 5.f;
+		reserve.regenDelay = 3.f;
+		std::string error;
+		if (!SFCF::DynamicAV::Declare(reserve, &error)) {
+			REX::WARN("[CreatureMount] Boost reserve: {}", error);
 		}
 		if (auto* src = RE::TESActivateEvent::GetEventSource()) {
 			src->RegisterSink(&g_activate);
@@ -1247,6 +1373,11 @@ namespace CMT
 
 	void Update(float a_seconds)
 	{
+        static bool held=false;
+        const bool down=ARC::Input::Live() && ARC::Input::Held(0x52);
+        if((down || held) && (BlockingMenu() || !Living::CastMouth(a_seconds,down && !held,down)))
+            ARC::Spells::CancelMouth();
+        held=down;
 		if (!Cfg().enabled) {
 			return;
 		}

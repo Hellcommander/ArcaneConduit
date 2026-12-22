@@ -3,6 +3,7 @@
 
 #include "Audio.h"
 #include "Config.h"
+#include "FieldImpact.h"
 #include "Construct.h"
 #include "EnergyLeach.h"
 #include "Kinetics.h"
@@ -249,7 +250,7 @@ namespace ARC::RatSwarm
 			}
 			Audio::Play("ratswarm_bite", a_rat.pos, false);
 			VisualFx::OverlayBurst(a_rat.pos, a_rat.charge.material, 0.14f);
-			Triggers::ReportImpact();
+			if (a_rat.spell) Triggers::ReportImpact();
 		}
 	}
 
@@ -257,7 +258,8 @@ namespace ARC::RatSwarm
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>* a_payloads)
+		const std::vector<RE::SpellItem*>* a_payloads,
+		const FieldDelivery::Impact*       impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -270,10 +272,14 @@ namespace ARC::RatSwarm
 		const std::uint32_t emitters = std::max<std::uint32_t>(1, a_projectiles);
 		const auto&         mode = cfg.RatSwarmCastMode();
 		const float         fatten = std::sqrt(static_cast<float>(emitters));
-		const std::uint32_t count = std::max<std::uint32_t>(
+		const std::uint32_t requested = std::max<std::uint32_t>(
 			1u,
 			static_cast<std::uint32_t>(std::lround(static_cast<float>(BaseCount(mode)) * fatten)));
-		const float share = Construct::LastCost() / static_cast<float>(count);
+		if (!cfg.RatSwarmMaxLive()) return false;
+		const auto count=std::clamp<std::uint32_t>(impact ?
+			static_cast<std::uint32_t>(std::lround(requested*impact->traits.tuning.extent)) : requested,
+			1u,static_cast<std::uint32_t>(cfg.RatSwarmMaxLive()));
+		const float share = (impact ? impact->traits.impactCost : Construct::LastCost()) / static_cast<float>(count);
 
 		while (g_live.size() + count > cfg.RatSwarmMaxLive()) {
 			DropOldest();
@@ -281,13 +287,13 @@ namespace ARC::RatSwarm
 
 		auto       origin = a_caster->GetPosition();
 		origin.z += cfg.RatSwarmLaunchHeight();
-		origin = Muzzle::From(a_caster, origin);
+		origin = impact ? impact->point + RE::NiPoint3{0,0,.15f} : Muzzle::From(a_caster, origin);
 		const auto heading = AimFrom(a_caster, origin);
 		const float spread = SpreadFor(mode);
 		const float speed = cfg.RatSwarmSpeed() *
 			((mode == "stream" || mode == "focused") ? 1.20f : 1.0f);
 		const float radius = cfg.RatSwarmRadius();
-		const float life = cfg.FormLifeSeconds(a_spell) >= 0.25f ?
+		const float life = impact ? cfg.RatSwarmLife()*impact->traits.tuning.secondary : cfg.FormLifeSeconds(a_spell) >= 0.25f ?
 			cfg.FormLifeSeconds(a_spell) :
 			cfg.RatSwarmLife();
 		const float mass = cfg.RatSwarmMass();
@@ -296,12 +302,12 @@ namespace ARC::RatSwarm
 			(void)VmBridge::PlaceHazardAt(hazard, a_caster, origin);
 		}
 		Audio::Play("ratswarm_spawn", origin, false);
-		VisualFx::OverlayBurst(origin, Construct::LastMaterial(), 0.55f);
+		VisualFx::OverlayBurst(origin, impact ? impact->material : Construct::LastMaterial(), 0.55f);
 
 		for (std::uint32_t i = 0; i < count; ++i) {
 			Rat rat;
 			rat.caster = a_caster->GetFormID();
-			rat.spell = a_spell->GetFormID();
+			rat.spell = impact ? 0u : a_spell->GetFormID(); // Bites never relaunch the carrier.
 			rat.pos = origin;
 			rat.dir = heading;
 			rat.speed = speed;
@@ -309,7 +315,7 @@ namespace ARC::RatSwarm
 			rat.remaining = life;
 			rat.life0 = life;
 			rat.mass = mass;
-			rat.charge = Construct::Make(share, mass);
+			rat.charge = impact ? FieldDelivery::Charge(share,mass,impact->material) : Construct::Make(share, mass);
 			if (a_payloads) {
 				for (auto* payload : *a_payloads) {
 					if (payload && payload != a_spell) {
@@ -320,7 +326,7 @@ namespace ARC::RatSwarm
 					}
 				}
 			}
-			if (EnergyLeach::Active()) {
+			if (!impact && EnergyLeach::Active()) {
 				rat.charge.energyLeach = true;
 			}
 

@@ -190,12 +190,20 @@ namespace ARC::SteelRain {
         r.material=hail ? ice : material;
         r.radius=3.5f*r.contact.radius;
         r.sequence=Sequence(r.contact.duration,hail);
+        r.contact.elemental=hail;
+        if (!hail) {
+            int rank=Passive::Rank(caster,SpellForms::TraitsFor(spell).passives,Passive::KnifeJuggler);
+            r.sequence.duration/=Passive::Speed(rank);
+            if (Passive::Catch(rank)) ++r.sequence.count;
+        }
         // Exact integer ratio avoids rounding up one extra tick.
-        r.contact.Prepare(static_cast<float>(r.sequence.count),1.f);
+        const bool wise=hail && Passive::Rank(caster,SpellForms::TraitsFor(spell).passives,Passive::Wise);
+        r.contact.Prepare(static_cast<float>(r.sequence.count),1.f,1,wise ? 1.2 : 1.);
         Aim(r,caster);
         active.push_back(std::move(r));
         Place(caster,active.back());
         if (!hail) Audio::Play("d2_akn_rain",pos,false);
+        else Disaster::Attach(caster,spell);
         return true;
     }
 

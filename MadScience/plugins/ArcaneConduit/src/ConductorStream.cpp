@@ -1,4 +1,5 @@
 #include "ConductorStream.h"
+#include "WeaveSpatial.h"
 #include "Muzzle.h"
 
 #include "ArcPath.h"
@@ -7,6 +8,7 @@
 #include "Construct.h"
 #include "Essence.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "Havok.h"
 #include "EnergyLeach.h"
 #include "Kinetics.h"
@@ -59,31 +61,11 @@ namespace ARC::ConductorStream
 
 		std::vector<Stream> g_streams;
 
-		struct Closest
-		{
-			float distance{ 0.0f };
-			float along{ 0.0f };
-		};
-
-		[[nodiscard]] Closest ClosestOnSegment(
-			const RE::NiPoint3& a_point,
-			const RE::NiPoint3& a_from,
-			const RE::NiPoint3& a_to)
-		{
-			const auto  span = a_to - a_from;
-			const float lenSq = span.SqrLength();
-			if (lenSq <= 0.0001f) {
-				return { a_point.GetDistance(a_from), 0.0f };
-			}
-			const float t = std::clamp((a_point - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-			return { a_point.GetDistance(a_from + (span * t)), t };
-		}
-
 		[[nodiscard]] RE::NiPoint3 AimFrom(RE::Actor* a_caster, const RE::NiPoint3& a_origin)
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += Config::Get().ConductorLaunchHeight();
+				aim.z += FromLegacyUnits(Config::Get().ConductorLaunchHeight());
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -158,7 +140,7 @@ namespace ARC::ConductorStream
 		{
 			const auto& cfg = Config::Get();
 			auto        muzzle = a_caster->GetPosition();
-			muzzle.z += cfg.ConductorLaunchHeight();
+			muzzle.z += FromLegacyUnits(cfg.ConductorLaunchHeight());
 			muzzle = Muzzle::From(a_caster, muzzle);
 			a_stream.origin = muzzle;
 			a_stream.dir = AimFrom(a_caster, muzzle);
@@ -221,7 +203,7 @@ namespace ARC::ConductorStream
 				return;
 			}
 			a_stream.novaSpent = true;
-			const float radius = PlanetContext::Range(cfg.ConductorNovaRadius());
+			const float radius = PlanetContext::Range(FromLegacyUnits(cfg.ConductorNovaRadius()));
 			const float novaDmg = std::min(
 				a_baseDamage * cfg.ConductorNovaDamage() * ArcPath::DamageMul(a_mat, a_instability),
 				cfg.ConductorMaxDamage());
@@ -263,12 +245,12 @@ namespace ARC::ConductorStream
 		{
 			const auto&     cfg = Config::Get();
 			const auto      muzzle = a_stream.origin;
-			const float     length = PlanetContext::Range(cfg.ConductorLength());
+			const float     length = PlanetContext::Range(FromLegacyUnits(cfg.ConductorLength()));
 			const auto      tip = muzzle + (a_stream.dir * length);
 			const auto      midpoint = muzzle + (a_stream.dir * (length * 0.5f));
 			RE::Actor*      exclude = cfg.ConductorHurtsCaster() ? nullptr : a_caster;
 			const auto      nearby = Targeting::ActorsNearPoint(
-				a_caster, midpoint, (length * 0.5f) + a_stream.radius, exclude);
+				a_caster, midpoint, (length * 0.5f) + a_stream.radius + WeaveSpatial::torsoOffset, exclude);
 
 			const std::uint32_t mat = ArcPath::ActiveMaterial();
 			const float         instability = Overheat::Fraction();
@@ -281,20 +263,19 @@ namespace ARC::ConductorStream
 			// Primary cascade bolt (muzzle → tip). Tip may snap to a preferred
 			// primary when one sits on the aim segment.
 			RE::NiPoint3 drawTip = tip;
-			RE::Actor*   preferred = nullptr;
-			float        preferredAlong = 2.0f;
+			double       preferredAlong = 2.0;
+			RE::TESFormID preferredID{};
 			for (auto* victim : nearby) {
 				if (!victim || victim->IsDead() || !victim->IsHostileToActor(a_caster)) {
 					continue;
 				}
-				const auto hit = ClosestOnSegment(victim->GetPosition(), muzzle, tip);
-				if (hit.distance > a_stream.radius) {
-					continue;
-				}
-				if (hit.along < preferredAlong) {
-					preferredAlong = hit.along;
-					preferred = victim;
-					drawTip = victim->GetPosition();
+				const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), muzzle, tip,
+					a_stream.radius, a_stream.radius);
+				if (hit.Hit() && (hit.enter < preferredAlong ||
+					(hit.enter == preferredAlong && victim->GetFormID() < preferredID))) {
+					preferredAlong = hit.enter;
+					preferredID = victim->GetFormID();
+					drawTip = WeaveSpatial::Torso(victim->GetPosition());
 				}
 			}
 
@@ -307,53 +288,35 @@ namespace ARC::ConductorStream
 			primary.instability = instability;
 			primary.seed = static_cast<std::uint32_t>(a_stream.elapsed * 7919.0f) ^
 			               (a_stream.caster * 2654435761u);
-			(void)ArcPath::DrawBolt(primary);
-
-			struct Hit
-			{
-				RE::Actor* actor{ nullptr };
-				float      along{ 0.0f };
-			};
-			std::vector<Hit> hits;
-			hits.reserve(nearby.size());
-			for (auto* victim : nearby) {
-				if (!victim || victim->IsDead()) {
-					continue;
-				}
-				const auto hit = ClosestOnSegment(victim->GetPosition(), muzzle, tip);
-				if (hit.distance > a_stream.radius) {
-					continue;
-				}
-				hits.push_back({ victim, hit.along });
+			// The aim line chooses an endpoint only. Hit the solved trunk once per
+			// actor, even at a joint. Short decorative branches carry no charge.
+			ArcPath::Strike arc;
+			if (!ArcPath::DrawBolt(primary, arc) || arc.points.size() < 2) return;
+			float pathReach = 0.f;
+			for (const auto& point : arc.points)
+				pathReach = std::max(pathReach, midpoint.GetDistance(point));
+			const auto candidates = Targeting::ActorsNearPoint(
+				a_caster, midpoint, pathReach + a_stream.radius + WeaveSpatial::torsoOffset, exclude);
+			std::vector<WeaveSpatial::Contact> hits;
+			for (auto* victim : candidates) {
+				if (!victim || victim->IsDead()) continue;
+				const double time = WeaveSpatial::PathEntry(WeaveSpatial::Torso(victim->GetPosition()), arc.points, a_stream.radius);
+				if (time >= 0) hits.push_back({ time, victim->GetFormID() });
 			}
-			std::sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) {
-				return a.along < b.along;
-			});
+			std::sort(hits.begin(), hits.end());
 
 			std::unordered_set<RE::TESFormID> lit;
 			std::vector<std::uint32_t>        ignore;
 			RE::NiPoint3                     chainFrom = drawTip;
-			RE::Actor*                       last = preferred;
+			RE::Actor*                       last = nullptr;
 			std::size_t                      primaryHits = 0;
 			for (const auto& hit : hits) {
-				if (!hit.actor) {
-					continue;
-				}
-				const bool drew = hit.actor != preferred;
-				Strike(
-					a_caster,
-					a_stream,
-					hit.actor,
-					damage,
-					muzzle,
-					mat,
-					instability,
-					1.0f,
-					drew);
-				lit.insert(hit.actor->GetFormID());
-				ignore.push_back(hit.actor->GetFormID());
-				chainFrom = hit.actor->GetPosition();
-				last = hit.actor;
+				auto* actor = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!actor || actor->IsDead() || !lit.insert(hit.id).second) continue;
+				Strike(a_caster, a_stream, actor, damage, muzzle, mat, instability, 1.0f, false);
+				ignore.push_back(hit.id);
+				chainFrom = actor->GetPosition();
+				last = actor;
 				++primaryHits;
 			}
 
@@ -371,7 +334,7 @@ namespace ARC::ConductorStream
 				0.0f,
 				8.0f));
 			float       hopDmg = damage * cfg.ConductorHopDamage();
-			const float hopReach = PlanetContext::Range(cfg.ConductorHopReach()) * hopMul;
+			const float hopReach = PlanetContext::Range(FromLegacyUnits(cfg.ConductorHopReach())) * hopMul;
 			for (std::uint32_t hop = 0; hop < maxHops; ++hop) {
 				if (hopDmg <= 0.5f) {
 					break;
@@ -452,14 +415,14 @@ namespace ARC::ConductorStream
 			return false;
 		}
 
-		const bool channel = cfg.ConductorHoldToChannel() && a_caster->IsPlayerRef();
+		const bool channel = cfg.ConductorHoldToChannel() && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
 		if (channel) {
 			if (auto* live = FindChannel(a_caster->GetFormID())) {
 				live->spell = a_spell->GetFormID();
 				live->sinceFire = 0.0f;
 				live->stack = std::max(1u, a_projectiles);
 				live->power = cfg.ConductorPower() * static_cast<float>(live->stack);
-				live->radius = cfg.ConductorRadius();
+				live->radius = FromLegacyUnits(cfg.ConductorRadius());
 				CopyPayloads(*live, a_spell, a_payloads);
 				return true;
 			}
@@ -478,7 +441,7 @@ namespace ARC::ConductorStream
 		stream.channel = channel;
 		stream.stack = std::max(1u, a_projectiles);
 		stream.power = cfg.ConductorPower() * static_cast<float>(stream.stack);
-		stream.radius = cfg.ConductorRadius();
+		stream.radius = FromLegacyUnits(cfg.ConductorRadius());
 		stream.remaining = cfg.ConductorDuration();
 		AimStream(stream, a_caster);
 		CopyPayloads(stream, a_spell, a_payloads);
@@ -493,7 +456,7 @@ namespace ARC::ConductorStream
 				stream.power,
 				stream.stack,
 				channel ? " hold" : "",
-				cfg.ConductorLength());
+				FromLegacyUnits(cfg.ConductorLength()));
 		}
 
 		g_streams.push_back(std::move(stream));
@@ -519,7 +482,7 @@ namespace ARC::ConductorStream
 				stream.elapsed += a_seconds;
 				stream.sinceFire += a_seconds;
 				const float maxLife = cfg.ConductorDuration();
-				const bool  held = ChannelStillHeld(stream);
+				const bool  held = Mouth::Held(stream.caster,ChannelStillHeld(stream));
 				if ((!held && stream.elapsed >= cfg.ConductorMinDuration()) ||
 				    (maxLife > 0.0f && stream.elapsed >= maxLife)) {
 					EndStream(stream, caster);

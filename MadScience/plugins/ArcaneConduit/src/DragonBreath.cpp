@@ -1,4 +1,5 @@
 #include "DragonBreath.h"
+#include "WeaveSpatial.h"
 #include "Muzzle.h"
 
 #include "Audio.h"
@@ -22,6 +23,7 @@
 #include "Travel.h"
 #include "Field.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "ConduitVisuals.h"
 #include "Kinetics.h"
 #include "MaterialFx.h"
@@ -152,11 +154,11 @@ namespace ARC::DragonBreath
 		[[nodiscard]] float JetRange()
 		{
 			const auto& cfg = Config::Get();
-			float       range = PlanetContext::Range(cfg.DragonBreathRange());
+			float       range = PlanetContext::Range(FromLegacyUnits(cfg.DragonBreathRange()));
 			if (InVacuum()) {
 				range *= cfg.DragonBreathVacuumRangeMul();
 			}
-			return (std::max)(120.0f, range);
+			return (std::max)(FromLegacyUnits(120.0f), range);
 		}
 
 		void BillHeat(Breath& a_breath, float a_seconds, float a_mul)
@@ -264,7 +266,7 @@ namespace ARC::DragonBreath
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += Config::Get().DragonBreathLaunchHeight() * 0.5f;
+				aim.z += FromLegacyUnits(Config::Get().DragonBreathLaunchHeight()) * 0.5f;
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -401,26 +403,6 @@ namespace ARC::DragonBreath
 			a_p.immune.push_back({ a_id, a_seconds });
 		}
 
-		struct Closest
-		{
-			float distance{ 0.0f };
-			float along{ 0.0f };
-		};
-
-		[[nodiscard]] Closest ClosestOnSegment(
-			const RE::NiPoint3& a_point,
-			const RE::NiPoint3& a_from,
-			const RE::NiPoint3& a_to)
-		{
-			const auto  span = a_to - a_from;
-			const float lenSq = span.SqrLength();
-			if (lenSq <= 0.0001f) {
-				return { a_point.GetDistance(a_from), 0.0f };
-			}
-			const float t = std::clamp((a_point - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-			return { a_point.GetDistance(a_from + (span * t)), t };
-		}
-
 		void PlaceLinger(Breath& a_breath, RE::Actor* a_caster, const RE::NiPoint3& a_pos)
 		{
 			const auto& cfg = Config::Get();
@@ -429,7 +411,7 @@ namespace ARC::DragonBreath
 			if (!vacuum && cfg.DragonBreathPuddleMass() > 0.0f) {
 				SurfaceFlow::Seed(a_caster, a_pos, mat, cfg.DragonBreathPuddleMass());
 			}
-			MaterialFx::HitWorld(a_pos, mat, cfg.DragonBreathLingerRadius(), a_breath.charge.potential);
+			MaterialFx::HitWorld(a_pos, mat, FromLegacyUnits(cfg.DragonBreathLingerRadius()), a_breath.charge.potential);
 			VisualFx::Overlay(a_pos, a_breath.dir, mat, 18u, 1.35f, 0.18f);
 			VisualFx::OverlayBurst(a_pos, mat, 0.55f);
 
@@ -505,7 +487,7 @@ namespace ARC::DragonBreath
 			}
 			const float falloff = Falloff(
 				a_breath,
-				a_victim->GetPosition(),
+				WeaveSpatial::Torso(a_victim->GetPosition()),
 				JetRange(),
 				cfg.DragonBreathConeSpread());
 			const float scale = DamageScale(faction);
@@ -562,6 +544,22 @@ namespace ARC::DragonBreath
 			}
 		}
 
+		// Both the spray and its continuous heat field stop at the advancing
+		// front. Individual particles remain responsible for the trailing burst.
+		float JetSpeed(const Breath& breath)
+		{
+			const auto& cfg = Config::Get();
+			const float pressure = std::clamp(breath.chargeAge / std::max(0.2f, cfg.DragonBreathMaxCharge()),
+				0.35f, 1.0f);
+			return FromLegacyUnits(cfg.DragonBreathSpeed()) * (0.55f + 0.45f * pressure) *
+				(breath.burst ? cfg.DragonBreathBurstSpeedMul() : 1.0f);
+		}
+
+		float JetFront(const Breath& breath)
+		{
+			return std::min(JetRange(), breath.emitAge * JetSpeed(breath));
+		}
+
 		void SprayVisual(Breath& a_breath, RE::Actor* a_caster, float a_intensity)
 		{
 			const auto& cfg = Config::Get();
@@ -577,7 +575,7 @@ namespace ARC::DragonBreath
 			const float life = InVacuum() ? 0.10f : 0.18f;
 			VisualFx::Overlay(a_breath.muzzle, a_breath.dir, mat, count, speed, life);
 
-			const float range = JetRange();
+			const float range = JetFront(a_breath);
 			const auto  along = (std::max)(1u, count / 3u);
 			for (int i = 1; i <= 4; ++i) {
 				const float t = static_cast<float>(i) / 5.0f;
@@ -604,10 +602,10 @@ namespace ARC::DragonBreath
 				mark.remaining -= a_seconds;
 			}
 
-			const float range = JetRange();
+			const float range = JetFront(a_breath);
 			const float spread = cfg.DragonBreathConeSpread();
 			const float coreHalf = spread * cfg.DragonBreathCoreSpreadMul();
-			const float tipR = range * std::tan(spread) + 80.0f;
+			const float tipR = range * std::tan(spread) + FromLegacyUnits(80.0f);
 			const auto  mid = a_breath.muzzle + (a_breath.dir * (range * 0.5f));
 			const auto  nearby = Targeting::ActorsNearPoint(
 				a_caster,
@@ -624,20 +622,20 @@ namespace ARC::DragonBreath
 					continue;
 				}
 				auto toHit = victim->GetPosition() - a_breath.muzzle;
-				toHit.z += 40.0f;
+				toHit.z += FromLegacyUnits(40.0f);
 				const float along = toHit.Dot(a_breath.dir);
-				if (along < 20.0f || along > range) {
+				if (along < FromLegacyUnits(20.0f) || along > range) {
 					continue;
 				}
 				const auto  radial = toHit - (a_breath.dir * along);
 				const float dist = radial.Length();
-				const float coneR = 36.0f + along * std::tan(spread);
+				const float coneR = FromLegacyUnits(36.0f) + along * std::tan(spread);
 				if (dist > coneR) {
 					continue;
 				}
 				const float angle = std::atan2(dist, along);
 				const bool  core = angle <= coreHalf;
-				const float falloff = Falloff(a_breath, victim->GetPosition(), range, spread);
+				const float falloff = Falloff(a_breath, a_breath.muzzle + toHit, JetRange(), spread);
 				if (falloff <= 0.02f) {
 					continue;
 				}
@@ -694,13 +692,7 @@ namespace ARC::DragonBreath
 		void SpawnParticles(Breath& a_breath, std::uint32_t a_count)
 		{
 			const auto& cfg = Config::Get();
-			const float pressure = std::clamp(
-				a_breath.chargeAge / (std::max)(0.2f, cfg.DragonBreathMaxCharge()),
-				0.35f,
-				1.0f);
-			const float speed = cfg.DragonBreathSpeed() *
-			                    (0.55f + 0.45f * pressure) *
-			                    (a_breath.burst ? cfg.DragonBreathBurstSpeedMul() : 1.0f);
+			const float speed = JetSpeed(a_breath);
 			float       life = JetRange() / (std::max)(1.0f, speed);
 			if (InVacuum()) {
 				life *= cfg.DragonBreathVacuumPersistMul();
@@ -726,7 +718,7 @@ namespace ARC::DragonBreath
 					p.dir = RandomCone(a_heading, cfg.DragonBreathConeSpread(), g_rng);
 					p.mass = mass * a_massMul;
 					p.speed = speed * jitter(g_rng);
-					p.radius = cfg.DragonBreathRadius() * std::sqrt(a_massMul);
+					p.radius = FromLegacyUnits(cfg.DragonBreathRadius()) * std::sqrt(a_massMul);
 					p.remaining = life;
 					a_breath.particles.push_back(std::move(p));
 				}
@@ -838,7 +830,7 @@ namespace ARC::DragonBreath
 		{
 			const auto& cfg = Config::Get();
 			a_breath.muzzle = a_caster->GetPosition();
-			a_breath.muzzle.z += cfg.DragonBreathLaunchHeight();
+			a_breath.muzzle.z += FromLegacyUnits(cfg.DragonBreathLaunchHeight());
 			a_breath.muzzle = Muzzle::From(a_caster, a_breath.muzzle);
 			a_breath.dir = AimFrom(a_caster, a_breath.muzzle);
 			a_breath.chargeAge += a_seconds;
@@ -878,14 +870,14 @@ namespace ARC::DragonBreath
 					1.0f));
 			}
 
-			const bool player = a_caster->IsPlayerRef();
+			const bool player = (a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
 			const bool hold = cfg.DragonBreathHoldToCharge() && player;
 			if (!hold) {
 				BeginEmit(a_breath, a_caster, true);
 				return;
 			}
 
-			const bool held = HoldingCast() || a_breath.chargeAge < cfg.DragonBreathChargeGrace();
+			const bool held = Mouth::Held(a_caster->GetFormID(),HoldingCast() || a_breath.chargeAge < cfg.DragonBreathChargeGrace());
 			if (!held) {
 				BeginEmit(a_breath, a_caster, true);
 				return;
@@ -924,7 +916,7 @@ namespace ARC::DragonBreath
 					p.dir,
 					a_seconds,
 					p.mass,
-					cfg.DragonBreathLaunchHeight(),
+					FromLegacyUnits(cfg.DragonBreathLaunchHeight()),
 					&a_breath.charge.arcane,
 					p.helix,
 					a_breath.charge.wild,
@@ -932,7 +924,7 @@ namespace ARC::DragonBreath
 					a_breath.travel);
 
 				p.speed *= std::exp(-cfg.DragonBreathDrag() * a_seconds);
-				const auto from = p.pos;
+				auto from = p.pos;
 				if (a_breath.charge.spirally) {
 					(void)Spirally::Tick(
 						a_caster,
@@ -944,8 +936,10 @@ namespace ARC::DragonBreath
 						&a_breath.charge.arcane,
 						p.mass,
 						a_breath.charge.wild);
-					(void)DimRift::Warp(p.pos, p.dir, p.speed, p.mass, a_seconds);
-				} else if (!DimRift::Warp(p.pos, p.dir, p.speed, p.mass, a_seconds)) {
+					if (DimRift::Warp(p.pos, p.dir, p.speed, p.mass, a_seconds)) from = p.pos;
+				} else if (DimRift::Warp(p.pos, p.dir, p.speed, p.mass, a_seconds)) {
+					from = p.pos;
+				} else {
 					p.pos = p.pos + (p.dir * (p.speed * a_seconds));
 				}
 				p.originDist = a_breath.muzzle.GetDistance(p.pos);
@@ -959,24 +953,25 @@ namespace ARC::DragonBreath
 				const auto  nearby = Targeting::ActorsNearPoint(
 					a_caster,
 					midpoint,
-					p.radius + (stepped * 0.5f),
+					p.radius + (stepped * 0.5f) + WeaveSpatial::torsoOffset,
 					cfg.DragonBreathHurtsCaster() ? nullptr : a_caster);
 
 				RE::Actor* struck = nullptr;
-				float      first = 2.0f;
+				double     first = 2.0;
 				for (auto* victim : nearby) {
 					if (!victim || victim->IsDead() || IsImmune(p, victim->GetFormID())) {
 						continue;
 					}
-					const auto hit = ClosestOnSegment(victim->GetPosition(), from, p.pos);
-					if (hit.distance <= p.radius && hit.along < first) {
-						first = hit.along;
+					const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), from, p.pos, p.radius, p.radius);
+					if (hit.Hit() && (hit.enter < first ||
+						(hit.enter == first && struck && victim->GetFormID() < struck->GetFormID()))) {
+						first = hit.enter;
 						struck = victim;
 					}
 				}
 
 				if (struck) {
-					p.pos = from + ((p.pos - from) * first);
+					p.pos = from + ((p.pos - from) * static_cast<float>(first));
 					Strike(a_breath, p, a_caster, struck);
 					if (!Construct::Alive(a_breath.charge)) {
 						CollapseBreath(a_breath, a_caster, false);
@@ -994,7 +989,7 @@ namespace ARC::DragonBreath
 		{
 			const auto& cfg = Config::Get();
 			a_breath.muzzle = a_caster->GetPosition();
-			a_breath.muzzle.z += cfg.DragonBreathLaunchHeight();
+			a_breath.muzzle.z += FromLegacyUnits(cfg.DragonBreathLaunchHeight());
 			a_breath.muzzle = Muzzle::From(a_caster, a_breath.muzzle);
 			a_breath.dir = AimFrom(a_caster, a_breath.muzzle);
 			a_breath.emitAge += a_seconds;
@@ -1006,8 +1001,8 @@ namespace ARC::DragonBreath
 				return;
 			}
 
-			const bool player = a_caster->IsPlayerRef();
-			const bool held = !player || HoldingCast() ||
+			const bool player = (a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
+			const bool held = !player || Mouth::Held(a_caster->GetFormID(),HoldingCast()) ||
 			                  a_breath.emitAge < cfg.DragonBreathChargeGrace();
 
 			if (cfg.DragonBreathSustainEssence() > 0.0f && !a_breath.burst) {
@@ -1103,7 +1098,7 @@ namespace ARC::DragonBreath
 		if (a_caster->IsPlayerRef()) breath.refundable.Record(PendingEssence::Claim());
 		breath.emitters = std::max(1u, a_projectiles);
 		breath.muzzle = a_caster->GetPosition();
-		breath.muzzle.z += cfg.DragonBreathLaunchHeight();
+		breath.muzzle.z += FromLegacyUnits(cfg.DragonBreathLaunchHeight());
 		breath.muzzle = Muzzle::From(a_caster, breath.muzzle);
 		breath.dir = AimFrom(a_caster, breath.muzzle);
 		breath.charge = Construct::Make(Construct::LastCost(), cfg.DragonBreathMass() * 8.0f);

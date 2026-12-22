@@ -1,5 +1,8 @@
 #include "Brewing.h"
 #include "Muzzle.h"
+#include "Arc7Motion.h"
+#include "PlanetContext.h"
+#include "ConduitClone.h"
 #include "WorldRay.h"
 #include "VisualFx.h"
 #include "Targeting.h"
@@ -1262,6 +1265,15 @@ namespace ARC::Brewing
             RE::TESFormID caster, target, bomb, explosion;
             RE::NiPoint3 start;
             float age, duration, height, nextPaint;
+            bool sling{};
+            RE::NiPoint3 releaseAim{}, last{};
+            float localG{};
+            RE::NiPoint3 Position(RE::NiPoint3 targetPoint,float t) const {
+                if (!sling) return BombCarrier::Path(start,targetPoint,t,height);
+                auto p=start+(releaseAim-start)*t;
+                p.z-=Arc7::Drop(t*duration,localG);
+                return p;
+            }
         };
         std::vector<Throw> throws;
         int Stock(RE::Actor* actor, RE::TESObjectWEAP* bomb)
@@ -1286,7 +1298,18 @@ namespace ARC::Brewing
                 if (target && caster->parentCell && target->parentCell==caster->parentCell &&
                     !target->IsDead() && (caster->IsHostileToActor(target) || target->IsHostileToActor(caster))) {
                     const auto end=target->GetPosition()+RE::NiPoint3{0,0,0.95f};
-                    if (shot.age<shot.duration) {
+                    if (shot.sling) {
+                        // Sample the whole segment even if this frame spans the flight.
+                        const auto point=shot.Position(end,std::min(1.f,shot.age/shot.duration));
+                        const auto hit=WorldRay::CastFor(caster,shot.last,point);
+                        const auto contact=hit.hit ? hit.point : point;
+                        VisualFx::Overlay(contact,{0,0,1},7u,2,0.19f,0.045f);
+                        shot.last=point;
+                        if (!hit.hit && shot.age<shot.duration) return false;
+                        // A moving target can dodge. Never move the explosion to
+                        // an actor outside contact range or behind new cover.
+                        if (contact.GetDistance(end)>.85f) return true;
+                    } else if (shot.age<shot.duration) {
                         if (shot.age>=shot.nextPaint) {
                             const auto p=BombCarrier::Path(shot.start,end,shot.age/shot.duration,shot.height);
                             VisualFx::Overlay(p,{0,0,1},7u,2,0.4f,0.10f);
@@ -1351,10 +1374,14 @@ namespace ARC::Brewing
         const auto end=target->GetPosition()+RE::NiPoint3{0,0,0.95f};
         const float distance=start.GetDistance(end);
         if (!(distance>=2.f && distance<=45.f)) return false;
-        const float height=BombCarrier::Height(mode,distance);
+        const bool sling=ConduitClone::EquippedForm(actor)==ConduitClone::WeaponForm::Sling;
+        const float height=sling ? 0.f : BombCarrier::Height(mode,distance);
+        const float duration=sling ? distance/Arc7::speed : std::max(.14f,distance/(height>0?15.f:28.f));
+        Throw flight{actor->GetFormID(),target->GetFormID(),bomb->GetFormID(),blast->GetFormID(),
+            start,0.f,duration,height,0.f,sling,end,start,sling ? PlanetContext::LocalGravity() : 0.f};
         auto prev=start;
         for (int i=1;i<=12;i++) {
-            const auto p=BombCarrier::Path(start,end,i/12.f,height);
+            const auto p=flight.Position(end,i/12.f);
             auto hit=WorldRay::CastFor(actor,prev,p);
             if (hit.hit && hit.point.GetDistance(end)>0.85f) return false;
             prev=p;
@@ -1365,9 +1392,10 @@ namespace ARC::Brewing
             if (spent>0) Give(actor,bomb,spent);
             return false;
         }
-        for (int i=0;i<units;i++) throws.push_back({actor->GetFormID(),target->GetFormID(),
-            bomb->GetFormID(),blast->GetFormID(),start,-0.18f*i,
-            std::max(0.14f,distance/(height>0?15.f:28.f)),height,0.f});
+        for (int i=0;i<units;i++) {
+            flight.age=-.18f*i;
+            throws.push_back(flight);
+        }
         return true;
     }
 

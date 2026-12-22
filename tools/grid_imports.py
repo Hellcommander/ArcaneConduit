@@ -14,7 +14,8 @@ def read(path):
 
 def imports():
     profiles = read(root / "spells/ImportedSpellProfiles.json")
-    groups = {}
+    from d2_cosmic import starters
+    groups = {'Conduit / Starter missiles': starters(read(root / 'spells/catalog.json'))}
     for spell in read(root / "spells/catalog.json")["spells"]:
         if spell.get("source") != "flux":
             continue

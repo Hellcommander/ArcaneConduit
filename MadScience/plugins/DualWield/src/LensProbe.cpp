@@ -30,6 +30,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#include "REL/Relocation.h"
+#include "../../ArcaneConduit/src/ProjectileHooks.h"
 #include <d3d12.h>
 
 #include <atomic>
@@ -428,12 +430,19 @@ namespace DW::Lens
 				++found;
 			}
 		}
-		if (found != 1) {
-			REX::WARN("[DualWield] lens probe: {} calls to the menu-view adder found (expected 1); not hooked.", found);
-			return false;
-		}
-		g_orig = reinterpret_cast<AddMenuViewsFn>(REL::GetTrampoline().write_call<5>(site, reinterpret_cast<std::uintptr_t>(&AddMenuViewsHook)));
-		g_hooked = true;
+		if (!found) {
+            // Patched destination, same 1.16.244 argument load and result store.
+            site=g_base+0x8402D7;
+            constexpr unsigned char before[]={0x48,0x8b,0x0d,0xa9,0x98,0x79,0x05};
+            constexpr unsigned char after[]={0x88,0x85,0xb0,0,0,0};
+            if (std::memcmp(reinterpret_cast<void*>(site-7),before,sizeof(before)) ||
+                std::memcmp(reinterpret_cast<void*>(site+5),after,sizeof(after))) return false;
+        } else if (found!=1) return false;
+        const auto next=ARC::ProjectileHooks::predecessor(site);
+        if (!next || next==reinterpret_cast<std::uintptr_t>(&AddMenuViewsHook)) return false;
+        g_orig=reinterpret_cast<AddMenuViewsFn>(next);
+        REL::GetTrampoline().write_call<5>(site,reinterpret_cast<std::uintptr_t>(&AddMenuViewsHook));
+        g_hooked = true;
 		REX::INFO("[DualWield] lens probe: view-list hook at {:#x}.", site - g_base);
 		(void)InstallGpuProbe();
 		return true;

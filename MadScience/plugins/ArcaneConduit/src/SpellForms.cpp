@@ -1,3 +1,4 @@
+#include "PassiveStats.h"
 #include "SpellForms.h"
 #include "Mortar.h"
 #include "Portal.h"
@@ -390,7 +391,11 @@ namespace ARC::SpellForms
 			auto* proj = form ? form->As<RE::BGSProjectile>() : nullptr;
 			if (!proj || !v.is_object()) return false;
 			const float speed = v.value("speed", 0.0f), reach = v.value("reach", 0.0f), gravity = v.value("gravity", -1.0f);
-			if (!(speed >= 5 && speed <= 75 && reach >= 5 && reach <= 60 && gravity >= 0 && gravity <= 200)) return false;
+			const bool ship = v.value("shipBattery",false);
+			if (ship) {
+				if (!(speed>0 && speed<=5000 && reach>0 && reach<=10000 && gravity==0) ||
+				    v.contains("impact") || v.contains("orbit")) return false;
+			} else if (!(speed >= 5 && speed <= 75 && reach >= 5 && reach <= 60 && gravity >= 0 && gravity <= 200)) return false;
 			if (!ApplyRecordArt(form, v)) return false;
 			static_assert(offsetof(RE::BGSProjectile, data) == 0x130);
 			auto& data = proj->data;
@@ -400,6 +405,15 @@ namespace ARC::SpellForms
 			data.type = static_cast<RE::BGSProjectileData::Type>(0);
 			data.flags.reset(Flag::kHitScan, Flag::kExplosion, Flag::kExplosionAltTrigger, Flag::kPenetratesGeometry);
 			data.explosionType = nullptr;
+			if (ship) {
+				data.flags.reset(Flag::kSeeksTarget, Flag::kCanPickUp);
+				data.speed = speed;
+				data.range = reach;
+				data.gravity = 0.f;
+				data.lifetime = reach/speed + .5f;
+				data.collisionRadius = .08f;
+				return true;
+			}
 			data.speed = speed * 70.0f;
 			const float orbitSeconds = std::clamp(v.value("orbit",0),0,20) * .1f;
 			// Reserve travel for the ring before the aimed leg begins.
@@ -481,7 +495,7 @@ namespace ARC::SpellForms
 			if (auto* have = SFCF::DynamicForms::Find(kOwner, key)) {
 				// Restore indexes all children before applying their payloads. Restore
 				// absolute fields on demand, never multiply an existing hazard scale.
-				if (a_v.contains("art") &&
+				if (a_v.contains("art") && !a_v.value("shipBattery",false) &&
 					((a_kind == "proj" && !ApplyProjVariant(have, a_v)) ||
 					 (a_kind == "expl" && !ApplyExplVariant(have, a_v)))) return {};
 				return key;
@@ -854,7 +868,7 @@ namespace ARC::SpellForms
 			const auto& fx = (it != a_data.end() && it->is_array()) ? *it : json::array();
 			auto&       list = a_spell->listOfEffects;
 			if (fresh) {
-				if ((fx.empty() && !a_data.value("materialOnly", false)) || fx.size() > 6 || list.size() > fx.size()) return false;
+				if ((fx.empty() && !a_data.value("materialOnly", false)) || fx.size() > SpellLimits::effectsPerStage || list.size() > fx.size()) return false;
 				while (list.size() < fx.size()) {
 					const auto n = list.size();
 					const auto& row = fx[n];
@@ -1556,7 +1570,62 @@ namespace ARC::SpellForms
         if (!built) return nullptr;
         const bool power = CastsAsStarbornPower(caster);
         scale = QuantizeScale(scale);
-        const auto key = std::format("craft:v{}:{}:{}:{}", built->spec.spellEditorID.empty() ? 2 : 1, built->encoded, power, std::lround(scale * 100));
+        auto key = std::format("craft:v{}:{}:{}:{}", built->spec.spellEditorID.empty() ? 2 : 1, built->encoded, power, std::lround(scale * 100));
+        if (built->spec.delivery=="aimed") {
+            if (!built->traits.cosmicBody.empty()) {
+                using namespace Passive;
+                auto& t=built->traits;
+                t.cosmicRecipe=built->encoded;
+                t.recordDamage=int(t.recordDamage*scale);
+                auto rank=[&](int i){ return Rank(caster,t.passives,i); };
+                auto body=json::parse(built->spec.projectile);
+                int inflation=rank(CosmicInflationAmp), reach=rank(CosmicStarReachAmp);
+                t.cosmicReach=std::min(60,t.cosmicReach+2*inflation+reach);
+                // Replace only the matching Cosmic family. Preserve custom EXPL and fragment donors.
+                if (t.cosmicBody.starts_with("meteor_")) {
+                    std::string skin;
+                    if (rank(CosmicMoltenDescentAmp)) skin="molten";
+                    else if (rank(CosmicVoidfallAmp) || rank(CosmicCryoCometAmp)) skin="void";
+                    else if (rank(CosmicThunderstrikeAmp)) skin="storm";
+                    else if (rank(CosmicAstralInfusionAmp)) skin="stone";
+                    if (!skin.empty()) {
+                        t.cosmicBody="meteor_"+skin;
+                        body["base"]="Arc_Proj_Imported_d2_fx_cm_"+t.cosmicBody;
+                        if (!built->spec.explosion.empty()) {
+                            auto blast=json::parse(built->spec.explosion);
+                            for (auto field:{"base","fragment"}) {
+                                std::string prefix=std::string_view(field)=="base" ?
+                                    "Arc_Expl_Imported_d2_fx_cm_crater_rim_" : "Arc_Proj_Imported_d2_fx_cm_chunk_";
+                                if (blast.value(field,std::string{}).starts_with(prefix)) blast[field]=prefix+skin;
+                            }
+                            built->spec.explosion=blast.dump();
+                        }
+                        key+="#skin"+skin;
+                    }
+                }
+                body["reach"]=t.cosmicReach;
+                built->spec.range=t.cosmicReach*70.f;
+                if (t.recordRadius) t.recordRadius+=std::min(8,2*inflation);
+                auto charge=AV::Find("ArcCosmicCharge");
+                float stacks=caster && charge ? AV::Get(caster,charge) : 0.f;
+                float bonus=.02f*stacks+.10f*rank(CosmicMastery)+.05f*rank(CosmicKineticHarvest)+
+                    .08f*rank(CosmicFallingSky)+.03f*(reach+rank(CosmicQuickFallAmp));
+                for (auto& e:built->spec.effects)
+                    if (e.mgef=="Arc_MGEF_Contact" || e.mgef=="Arc_MGEF_Arc" || e.mgef=="Arc_MGEF_EM") {
+                        e.magnitude*=1.f+bonus;
+                        if (rank(CosmicThunderstrikeAmp) && &e==&built->spec.effects.front()) e.mgef="Arc_MGEF_Arc";
+                    }
+                t.recordDamage=int(t.recordDamage*(1.f+bonus));
+                built->spec.projectile=body.dump();
+                key+=std::format("#cosmic{}:{}:{}:{}",t.cosmicReach,t.recordRadius,bonus,rank(CosmicThunderstrikeAmp));
+            }
+            if (int rank=Passive::Rank(caster,built->traits.passives,Passive::KnifeJuggler)) {
+                auto body=json::parse(built->spec.projectile);
+                body["speed"]=std::min(75.f,body.at("speed").get<float>()*Passive::Speed(rank));
+                built->spec.projectile=body.dump();
+                key+=std::format("#juggle{}",rank);
+            }
+        }
         auto* result = Acquire(key, built->spec, power, scale);
         if (!result || result->listOfEffects.size() != built->spec.effects.size()) return nullptr;
         auto& slot = SlotFor(result);
@@ -1573,18 +1642,36 @@ namespace ARC::SpellForms
         if (it == g_byForm.end()) return;
         const auto& slot = g_slots[it->second];
         if (slot.traits.tuning.mode != 'v' || slot.key.empty()) return;
-        recipe = slot.recipe;
+        // A missile field may reuse only the actor effects. Its original recipe
+        // also contains projectile motion, explosions and independent follow-ups.
+        projectile = slot.traits.tuning.projectileImpact;
+        recipe = projectile ? slot.traits.piercePayload : slot.recipe;
         radius = slot.traits.tuning.extent;
         duration = slot.traits.tuning.secondary;
     }
 
     void FieldContact::Apply(RE::Actor* caster, RE::Actor* target)
     {
-        if (!Bound() || !caster || !target || target == caster || target->IsDead()) return;
+        if (!Bound() || !caster || !target || (!selfPayload && target == caster) || target->IsDead()) return;
         const auto tick = ticks.Next(target->GetFormID());
         if (!tick) return;
         const auto deliver = [&](Cached& cached,const std::string& text) {
             if (text.empty()) return;
+            const auto vulnerability=Passive::Vulnerability(target);
+            if (elemental || vulnerability>1.f) {
+                auto guard=Passive::guards.find(target->GetFormID());
+                const auto factor=vulnerability*(elemental && guard!=Passive::guards.end() ? 1.f-guard->second.discount : 1.f);
+                if (factor!=1.f) {
+                    auto reduced=nlohmann::json::parse(text);
+                    for (auto& e:reduced[2]["effects"])
+                        if (e[0]=="Arc_MGEF_Contact" || e[0]=="Arc_MGEF_Arc")
+                            e[1]=std::clamp(e[1].get<double>()*factor,.01,SpellLimits::magnitude);
+                    if (auto* form=Craft(reduced.dump(),0,caster)) {
+                        (void)VmBridge::CastSpell(caster,form,target);
+                        return;
+                    }
+                }
+            }
             auto it = g_byForm.find(cached.form);
             if (it == g_byForm.end() || g_slots[it->second].key != cached.key) {
                 cached.form = Craft(text,0,caster);
@@ -1686,6 +1773,18 @@ namespace ARC::SpellForms
 		if (const auto it = g_byForm.find(a_spell); it != g_byForm.end()) {
 			Hold(g_slots[it->second]);
 		}
+	}
+
+	RE::TESForm* ShipMissile(std::string_view art,float speed,float range)
+	{
+		if (!SFCF::DynamicForms::Available() || SFCF::DynamicForms::InEarlyRestore()) return nullptr;
+		auto* base = RefForm(json("Arc_Proj_MyconidraThorn"), {RE::FormType::kPROJ});
+		if (!base) return nullptr;
+		json payload{{"shipBattery",true},{"art",std::string(art)},{"speed",speed},{"reach",range},{"gravity",0}};
+		const auto key=Variant(base,"proj",payload);
+		auto* result=key.empty()?nullptr:SFCF::DynamicForms::Find(kOwner,key);
+		if (result) SFCF::DynamicForms::Touch(result);
+		return result;
 	}
 
 	RE::TESForm* HazardVariant(RE::TESForm* a_base, float a_scale)

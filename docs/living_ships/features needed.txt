@@ -1,0 +1,234 @@
+This gives us the original vision for the Living Ship Designer. I'll use it as the design reference going forward, incorporating the additional systems we've developed since then.
+
+The important distinction is that the Living Ship Designer is effectively a combination of a spacecraft builder, creature anatomy editor and biological evolution system. The living ship remains a creature, with its bonded vessel providing compatibility with Starfield's conventional ship systems.
+
+I've compared the original draft against the current implementation and its existing TODO.
+1. Current implementation compared with the original draft
+Feature	Current status
+Independent Living Ship Designer	✅ Implemented
+XYZ rotation, offsets, scaling and pivot controls	✅ Implemented
+Advanced selection, copying, axis locking and deck controls	✅ Implemented
+Growth nodes on all eleven species	✅ Implemented
+Data-driven module catalogue	✅ 23 module definitions
+Biological, mechanical and hybrid module support	✅ Implemented
+Growth nodes on every catalogue module	✅ Implemented with single outlets
+Multiple typed growth nodes per module	🟡 Remaining
+DynamicAV installation and operating costs	✅ Implemented
+Individual weapon resource and ammunition bindings	✅ Implemented
+Biological plasma, venom and bone-spike emitters	✅ Implemented
+Planetary low-power weapon operation	✅ Implemented
+Weapon assignment and power management interface	🟡 Remaining
+Comprehensive biological flight check	🟡 Basic validation exists
+Full biological equivalents of conventional ship modules	🟡 Partially implemented
+Direct installation of owned mechanical ship parts	🟡 Existing equipment linking
+Functional interior chamber construction	🟡 Existing cabin foundation
+Whole-body appearance customization	🟡 Individual graft coloration exists
+Progressive mechanical assimilation	⬜ Planned
+Species-specific evolution trees	⬜ Planned
+Organ damage, destruction and regeneration	⬜ Planned
+The implemented features still require in-game verification.
+2. Additional systems developed since the draft
+We've also expanded the concept considerably beyond the original proposal.
+System	Additional functionality
+Atmospheric flight	Planetary exploration and atmospheric movement
+Ground movement	Ground-based travel for suitable species
+Biological feeding	Consuming animal, human and robotic corpses
+Resource recovery	Converting consumed material into ship resources and recovering inventory
+Magical abilities	Mouth-mounted spellcasting with SpellGrid selection
+Ship essence	Large regenerating reserves supplied by ship power and stamina
+Advanced spellcasting	Charged, channelled and placement spells
+Progression	Individual ship levels and New Game Plus scaling
+Fleet integration	Living creature identity with bonded home-ship references
+Multiple living ships	Stored identities and morphing between living ships
+Unity inheritance	Living ship eggs carrying progression, mutations and memories
+Designer inheritance	Automatic preservation of living ship designs
+Conventional ship inheritance	Preservation of bonded shipbuilder layouts
+Storage inheritance	Cargo and interior storage preservation through Unity
+These systems should all be accessible or represented through the expanded designer where appropriate.
+3. Revised Living Ship Designer menu
+I would retain the original menu structure and extend it with the systems we've added.
+LIVING SHIP DESIGNER
+│
+├── Body
+│   ├── Skeleton and Structural Growth
+│   ├── Head and Mandibles
+│   ├── Horns and Natural Weapons
+│   ├── Limbs and Landing Anatomy
+│   ├── Wings and Fins
+│   ├── Tails and Tentacles
+│   └── Carapace
+│
+├── Internal Organs
+│   ├── Neural Cortex
+│   ├── Fusion Hearts
+│   ├── Metabolism and Digestion
+│   ├── Fuel Reservoirs
+│   ├── Grav Organs
+│   ├── Essence Reservoirs
+│   └── Regeneration
+│
+├── Propulsion
+│   ├── Space Flight
+│   ├── Atmospheric Flight
+│   ├── Ground Movement
+│   ├── Aquatic Movement
+│   └── Boost and Maneuvering
+│
+├── Weapons
+│   ├── Biological Weapons
+│   ├── Mechanical Weapons
+│   ├── Hybrid Weapons
+│   ├── Melee and Bite Attacks
+│   ├── Mouth Spellcasting
+│   ├── Weapon Groups
+│   ├── Ammunition
+│   └── Power and Resource Assignment
+│
+├── Defence
+│   ├── Armour
+│   ├── Living Shields
+│   ├── Mechanical Shields
+│   ├── Countermeasures
+│   └── Tissue Repair
+│
+├── Interior
+│   ├── Living Chambers
+│   ├── Crew Quarters
+│   ├── Workshops
+│   ├── Medical Chambers
+│   ├── Cargo and Storage
+│   ├── Connecting Passages
+│   ├── Boarding and Docking
+│   └── Interior Facilities
+│
+├── Equipment
+│   ├── Conventional Ship Modules
+│   ├── Growth Nodes
+│   ├── Sensors
+│   ├── Communications
+│   └── Utility Equipment
+│
+├── Appearance
+│   ├── Skin and Scales
+│   ├── Colours and Patterns
+│   ├── Bioluminescence
+│   ├── Growth Style
+│   └── Mechanical Assimilation
+│
+├── Evolution
+│   ├── Ship Level and Experience
+│   ├── Species Traits
+│   ├── Mutations
+│   ├── Inherited Traits
+│   ├── Assimilation
+│   └── Maturation
+│
+├── Resources
+│   ├── Power Generation
+│   ├── Biological Reserves
+│   ├── Essence Conversion
+│   ├── Metabolic Demand
+│   ├── Weapon Consumption
+│   └── Resource Priorities
+│
+├── Fleet and Inheritance
+│   ├── Living Ship Selection
+│   ├── Home Ship
+│   ├── Living Ship Eggs
+│   ├── Stored Designs
+│   └── Unity Inheritance
+│
+└── Biological Check
+    ├── Anatomy
+    ├── Structural Integrity
+    ├── Movement Modes
+    ├── Resource Balance
+    ├── Weapon Function
+    ├── Interior Accessibility
+    └── Ship Compatibility
+4. The most important remaining improvement — growth nodes
+The current implementation supports parent-child attachment through logical inlets and outlets. I would expand that into the original draft's multiple typed growth-node system.
+
+For example, a single biological shoulder could support the following arrangement.
+Biometal Dragon
+ └── Left Shoulder
+      ├── Structural Node
+      │    └── Reinforced Carapace
+      │         ├── Weapon Node
+      │         │    └── Conventional Particle Cannon
+      │         │         ├── Electrical Node
+      │         │         │    └── Power Capacitor
+      │         │         └── Vascular Node
+      │         │              └── Cooling Gland
+      │         └── Defensive Node
+      │              └── Living Shield Membrane
+      │
+      ├── Vascular Node
+      │    └── Plasma Reservoir
+      │
+      ├── Neural Node
+      │    └── Targeting Symbiote
+      │
+      └── Propulsion Node
+           └── Atmospheric Stabilizer Fin
+Every installed component would retain at least one usable growth outlet, including mechanical equipment.
+Node type	Function
+Structural	Physical attachment and load support
+Vascular	Biological resources and regeneration
+Neural	Control signals, targeting and coordination
+Electrical	Mechanical power distribution
+Weapon	Weapon mounting and firing direction
+Interior	Walkable connections
+Propulsion	Engines, wings and movement organs
+Defensive	Armour, shields and countermeasures
+Arcane	Essence transfer and spellcasting organs
+Universal	General-purpose attachment
+The existing option to disable node restrictions should continue to work for unconventional designs.
+5. Mechanical assimilation and hybrid evolution
+This is one of the strongest ideas from the original draft, particularly given your Transcendence mod inspiration.
+
+A conventional weapon could progressively become part of the creature.
+Growth stage	Appearance	Gameplay effect
+Installed	Visible manufactured weapon	Ordinary weapon operation
+Bonded	Tendrils connecting to its mounting point	Access to ship power resources
+Integrated	Vascular tissue surrounding the housing	Improved cooling and efficiency
+Assimilated	Organic armour and connected nerves	Biological regeneration and targeting bonuses
+Evolved	Distinct hybrid weapon anatomy	Optional specialized hybrid abilities
+The same progression could apply to other equipment.
+Original module	Possible evolved module
+Laser cannon	Bioelectric beam emitter
+Ballistic cannon	Accelerated bone-spike launcher
+Missile launcher	Living projectile brood chamber
+Particle cannon	Plasma gland
+EM suppressor	Neural disruption organ
+Shield generator	Reinforced bioelectric membrane
+Reactor	Symbiotic fusion heart
+Cargo hold	Armoured storage sac
+Grav drive	Gravitic organ
+Engine	Biomechanical propulsion gland
+Sensor array	Sensory cluster
+Habitat	Living chamber
+Fuel tank	Metabolic reservoir
+I would make the final evolution optional so players can preserve the original functionality and appearance of their favourite conventional or mod-added equipment.
+
+Assimilation progress, growth stages and evolved forms should also become part of the automatically updated living ship egg.
+6. Revised implementation priorities
+Given what is already implemented, I would update the original twelve-phase roadmap to the following.
+Priority	Remaining work
+1	Multiple typed growth nodes, branching attachments and migration of existing designs
+2	Expanded designer categories, catalogue filtering and module information
+3	Weapon group assignment, ammunition selection and DynamicAV resource management UI
+4	Species-aware biological flight and anatomy checks
+5	Functional biological equivalents for conventional ship systems
+6	Direct installation and removal of owned conventional and mod-added ship parts
+7	Progressive assimilation and hybrid evolution
+8	Functional interior construction and connected chambers
+9	Whole-body customization, materials and bioluminescence
+10	Organ damage, regeneration, feeding and maturation
+11	Species evolution trees, mutations and inherited abilities
+12	Complete designer, fleet and Unity inheritance integration and gameplay verification
+The existing project already tracks much of this work in the [Living Ship TODO](D:/games/Steam/steamapps/common/Starfield/ArcaneConduit/docs/living_ships/TODO.md). The current implementation is documented in the [Living Ship Designer documentation](D:/games/Steam/steamapps/common/Starfield/ArcaneConduit/docs/living_ships/DESIGNER.md), with module definitions in [LivingModules.json](D:/games/Steam/steamapps/common/Starfield/ArcaneConduit/MadScience/LivingModules.json).
+
+My recommendation is to tackle multiple typed growth nodes and branching attachments next. That provides the foundation for complex anatomy, mechanical assimilation, interconnected organs, more elaborate weapon installations and functional interior construction. It would also remove one of the biggest limitations of the current single-outlet design.
+
+I've treated your pasted draft as the original design reference. I haven't changed the source files or installed anything during this review.

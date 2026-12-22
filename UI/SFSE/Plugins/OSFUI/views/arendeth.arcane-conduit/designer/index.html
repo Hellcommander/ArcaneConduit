@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Living ship designer</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><b class="mark">◈</b><div><small>ARCANE CONDUIT &nbsp; / &nbsp; LIVING SHIP DESIGNER</small><h1 id="name">Waiting for bond</h1></div>
+<div class="spacer"></div><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="opts">Options</button><button id="check" disabled>Biological check</button><button id="cancel">Cancel</button><button id="save" class="primary" disabled>Apply design</button></header>
+<main>
+<aside id="parts"><input id="alias" maxlength="24" placeholder="Creature call sign" aria-label="Creature call sign"><small>MODULE CATALOGUE</small>
+<div id="filters">
+<div class="category"><button id="prev" aria-label="Previous category">‹</button><select id="category" aria-label="Module category"></select><button id="next" aria-label="Next category">›</button></div>
+<input id="query" type="search" maxlength="80" aria-label="Search modules" placeholder="Search parts, traits, resources">
+<div class="pair"><select id="origin" aria-label="Module family"><option value="">All origins</option><option>Biological</option><option>Mechanical</option><option>Hybrid</option></select>
+<select id="sort" aria-label="Sort modules"><option value="">Catalogue</option><option value="name">Name A–Z</option><option value="ports">Most outlets</option></select></div>
+<select id="target" aria-label="Attachment target"></select>
+<div class="results"><label><input type="checkbox" id="available"> Sources ready</label><small id="matches"></small><button id="resetFilters">Clear</button></div>
+</div>
+<div id="library"></div><small>INSTALLATION COST / AVAILABLE</small><p id="bill"></p>
+<small id="total">INSTALLED</small>
+<input type="search" id="installed" maxlength="80" aria-label="Find installed graft" placeholder="Find graft by name, # or socket">
+<div id="list"></div>
+<div class="tail"><small>LINKED SHIP</small><p id="stats"></p><button id="clear">Reset to natural growth</button></div></aside>
+<section><canvas width="938" height="730"></canvas><div class="overlay"><span id="view">ORBIT</span> <button id="home">Fit</button> <button id="top">Top</button> <button id="side">Side</button> <button id="focus">Focus</button></div>
+<div id="readout"></div><div id="pop" hidden></div><div id="deck"><button id="down">R −</button> <span id="height"></span> <button id="up">F +</button> <button id="slice">Slice off</button></div></section>
+<aside id="inspector"><small>SELECTED GRAFT</small><h2 id="title">Choose a graft</h2><div id="fields"></div><div class="tail"><small>SHIP EFFECTS</small><p id="summary"></p></div></aside>
+</main>
+<footer><span id="status"></span><span class="spacer"></span>Drag to orbit · Wheel to zoom · Right-click to pick · H controls</footer>
+<div id="settings" hidden><small>DESIGNER OPTIONS</small><h2>Tools and limits</h2><div id="config"></div><button id="done" class="primary">Done</button></div>
+<dialog id="review" aria-labelledby="reviewTitle">
+<small id="reviewSpecies"></small><h2 id="reviewTitle">Biological check</h2>
+<p id="reviewCounts"></p><div id="findings"></div>
+<small id="snapshot">Reserves measured when the designer opened</small>
+<div class="row"><button id="refresh">Refresh readings</button><button id="back">Back to design</button><button class="primary" id="confirm">Apply design</button></div>
+</dialog>
+<script src="../../shared/osfui.js"></script><script src="hulls.js"></script><script src="motionSkin.js"></script><script src="motionSurface.js"></script><script src="main.js"></script></body></html>

@@ -139,6 +139,9 @@ namespace ARC::SpellForms
 	// (5 % steps, cached per step). nullptr when it is not a HAZD or copies fail.
 	[[nodiscard]] RE::TESForm* HazardVariant(RE::TESForm* a_base, float a_scale);
 
+    // Dedicated missile copies. Flight dimensions are in metres and seconds.
+    RE::TESForm* ShipMissile(std::string_view art,float speed,float range);
+
 	// Slots in use / pool target size.
 	[[nodiscard]] std::size_t Count();
 	[[nodiscard]] std::size_t Capacity();

@@ -1,13 +1,56 @@
 # Arcane Conduit — todos
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-21.
+
+## Weave projectiles and Astral Fire
+
+[Implementation and test record](docs/AstralFire-Status.md) · [Detailed WF backlog and acceptance tests](docs/ArcaneConduit-AstralFire-AstraCodex-ImplementationPlan.md)
+
+- [x] Stage the first shared sweep and dedicated arc/flame changes. Retained DLL DA581865B4A8. Offline tests passed. No live install in this pass.
+- [ ] WF-A01–A06 — Finish the native and dynamic recipe audit, migration count, baseline profiles and verified muzzle observations.
+- [ ] WF-B01–B08 — Verify actor tracks, actual mesh poses, world and shield obstruction, curved paths, continuation after contact and single damage authority. Check legacy units across generic Flight callers.
+- [ ] WF-C01–C05 — Run the Flame Lance probe, controlled sidestep and occlusion matrix. Extend evidence beyond point proxies to independent scene replay.
+- [ ] WF-D01–D05 — Bind the tested offline ledger to persistent local patches and measured environment inputs. Verify phase mass, stress, and actor effects.
+- [ ] WF-E01–E07 — Bind Astral Fire's two moving fields and emitter to native visuals after the collision gate. Verify the gap, crystal state, lighting and expiration.
+- [ ] WF-F01–F07 — Integrate SpellDB, scratch recipes, Grid pricing, fusion, persistence, weapon profiles and compatibility.
+- [ ] WF-H01–H07 — Extend verified shapes to growing arc branches, crystal fractures and cross-spell interactions. Test procedural and native deliveries separately.
+- [ ] WF-G01–G05 — Complete engine regression, 120 FPS profiling, cleanup, rollback and release evidence before rollout.
 
 ## Spellcrafting verification and next steps
 
+- [x] Added independent paired tuning for Forking + Shadowphase, Bloom + Cluster and Field + Ward on aimed missiles. Seven presets now unpack both components. Installed MadScience 3b2e4c367ec8 and Grid 0fb145ffc5e2. Verified 16,106 recipes including 1,791 projectile cases. Separate VenomThornBloom import discrepancy remains.
+
+- [ ] Test Quantum Wave phase and nonrecursive forks, Impact Shatter and Ricochet Burst fragments, plus Borderseal, Bulkhead Seal, Wide Ward and Claimed Deck for field placement and caster protection in Starfield.
+
+- [x] Added two independently priced first-impact slots with 14 compatible effects. Preserved additional components across 65 mixed presets including five triples. Installed MadScience 28eea6bdab37 and Grid 137125e3dbff. Verified 16,100 recipes including 1,785 projectile cases. Separate VenomThornBloom import discrepancy remains.
+
+- [ ] In Starfield check Clockgrind, Shackle, Chaos Bolt, Magnetic Pin and Singularity Pulse. Verify extra impacts fire once across Splitter children and repeated bounces. Other combinations needing two primary flight or spell handlers remain separate choices.
+
+- [x] Preserve Spiral as Spirally missile steering for Razor Disk and Quantum Spindle. Stillair and Wellflip unpack with first-impact cell reductions. Custom aimed spells can switch both reductions together between cast and impact. Installed MadScience 91a1061428d8 and Grid 9e9d78c4036d. Verified 16,086 editor recipes including 1,771 projectile cases. Separate VenomThornBloom import mismatch reproduced on the previous Grid.
+
+- [ ] Check helix flight, misses, indoor gravity, air restoration and first contact across Splitter children and ricochets in Starfield.
+
+- [x] Convert Splitter, Chaos Balls, Needle Shower, Twining, Rat Swarm, Embed, Cluster and Portal across 35 profiles. Retained all five named portal variants. Installed MadScience d49dfcafa580, Grid f84d380f2e00 and Circle of Steel 01cedd01be89. Verified 16,082 recipes excluding the import suite, including 1,767 projectile cases and 1,988 trigger cases. Preserved 148 dynamic presets.
+
+- [ ] Test Splitter distance and one shared follow-up, Twining phase, Chaos Balls ricochets, delayed needles, Rat Swarm bites, embedded damage on moving targets, Cluster fragments and all portal variants with real projectiles.
+
+- [x] Convert Dragon Breath, Flame Lance, Vine Orb, Cold Spiral, Groundburst, Mortar, Meteorite and Lobbing Grenade across 27 profiles. Verified 16,058 recipes excluding the import suite, 1,743 projectile cases, 1,988 trigger combinations and all 128 combinations of the eight behaviors with four flight options. Installed Grid 9b09f64a822d. Verified all eight names and costs in live DLL 6b0c8e15227d. Preserved 148 dynamic presets.
+- [ ] Test the eight components in Starfield. Check terrain after a pierce, grenade fuse versus collision, release from orbit, constriction, flame trail, crater and nonrecursive shard launches. Check a separate follow-up fires once.
+
+- [x] Add Electric Orb, Electric Charge, Reflect Energy, Chain, Stun and Irradiate to the Grid for 20 profiles. Installed MadScience e0f3f5d67dc8 and Grid bcec7390cd24. Verified 16,034 editor recipes excluding the import suite, including 1,719 projectile cases and 1,988 trigger combinations. Preserved 148 live dynamic presets.
+- [ ] Test orb pulses and EMP, conductive jumps, parry timing, reelable links, EM and radiation on real hits with pierce and bounce. Verify a follow-up fires only once.
+- [ ] Reconcile the existing Venom Thorn Bloom import and projectile template (Contact vs Decay) and recheck the DruidPoisonDisaster index order and vc projectile templates before rerunning the complete import suite.
+
+- [ ] Test the eight missile behaviors in game. Check child launch positions and direction after impact, confirm Forking fires once, and check the tether and swept hits with homing, orbit, pierce and bounce enabled.
+
 - [x] Verify the catalog and installed inputs. All 936 spells passed SpellCoverage.py --installed. SpellDB contains 540 reusable payloads and 246 patterns. Both staged and installed databases passed spell_db.py check and all four files matched byte for byte.
 - [x] Check Grid editing offline. Of 936 entries, 308 support profile switches, 521 support tuning only and 107 use direct or switch recipes. All entries are accounted for. The 521 still need review for independent component selection.
-- [x] Install 86 reusable projectile behaviors in Starfield and the Grid. Host, Well, Liquid and Slow Time use the collision point. Dash moves toward it and Imbue charges the next eligible weapon strike. Spirally steers the live missile. The seven choices are available from 64 preset profiles. Seraphim, Cherubim and Ophanim deploy on impact. Host of Chains, Catch Projectile, Burgeoning Growth, Extract, Regrow and Amalgam use the first missile collision. Calm and Frenzy affect living actors around the first collision. Cograil and Star Spike act along the missile path. Turret, Mine and Drone use the first collision. The other 63 choices include hydromancy, portals, rifts, telekinesis, Abyssal effects, waves and devices.
-- [x] Verify 17,644 recipes through the native decoder with staged and live databases, including 1,626 projectile test cases and 1,596 trigger and delivery combinations. Installed DLL 8e3fe2e408aa and Grid b52cfbf043a9. Preserve the 120 live dynamic presets when staging future builds (staged database has 33).
+- [x] Install 133 reusable projectile behaviors in Starfield and the Grid. Across 68 preset profiles, Bloom decays in flight, Saw cuts along the path, Flail tethers the missile, Lightning Orb arcs, and Magma Orb cracks and leaves a hot pool. Cluster Bomb and Hydra release aimed children on contact. Forking branches in flight or at the first hit. Charged Runes and Shadowphase track missiles in flight. Gravity Matrix, Devouring Chaos, Energy Leach, Shrinkwarp and Wildmagic use the first valid collision. Storm, Steel Rain, Hailstorm, Mini Twister, Magnetic Twister and Shadow Vortex deploy at the first missile hit and leave the follow-up slot available. Field and Repair stay at the hit point. Cloak and Ward activate on the caster after a hit. Host, Well, Liquid and Slow Time use the collision point. Dash moves toward it and Imbue charges the next eligible weapon strike. Spirally steers the live missile. The seven choices are available from 64 preset profiles. Seraphim, Cherubim and Ophanim deploy on impact. Host of Chains, Catch Projectile, Burgeoning Growth, Extract, Regrow and Amalgam use the first missile collision. Calm and Frenzy affect living actors around the first collision. Cograil and Star Spike act along the missile path. Turret, Mine and Drone use the first collision. The other 63 choices include hydromancy, portals, rifts, telekinesis, Abyssal effects, waves and devices.
+- [x] Previous eight-component batch verified 18,352 recipes against the then-live database, including 1,701 projectile cases and 1,848 trigger and delivery combinations. Grid now retains 256 saved deliveries. Installed merged DLL b257d4ef85b3 and Grid 74e9b92eb5d4 with the Razor Wake projectile template. That build used 138 dynamic presets.
+- [x] Add 18 Cindertusk imports and their aimed versions. Check 532 Grid imports and 133 projectile templates.
+- [ ] Verify the seven modifier components in game. Compare Matrix and Chaos field size and expiry, Leach energy and slow, Shrinkwarp clearance, and Wildmagic mutation frequency. Check rune charge in orbit, remote discharge, and expiry. Check that phased contacts spend no pierces or bounces and the first solid hit fires the follow-up once.
+- [ ] Cast all six storm and vortex choices in game. Check first-hit placement with a miss, piercing and bouncing. Verify a separate follow-up fires once, fields expire without a second impact, and changing aim leaves rain centered on the hit.
+- [ ] Test Field and Repair placement on moving targets and scenery. Check Cloak follows the caster, Ward redirects hostile effects, and a miss grants neither. Verify one activation through pierces and bounces, timed effects on reentry and healing radius. Check Cindertusk follow-ups at the missile collision.
 - [ ] Test the seven new choices on aimed missiles in game. Check Host pursuit, Well pull, Liquid splash and stationary Slow Time after moving away. Check Dash clearance near walls and one Imbue charge on an eligible weapon hit. Compare Spirally alone, after orbit, while homing, and across pierces and bounces. Check for duplicate impact effects.
 - [x] Install 36 more weather and hydromancy projectiles. Split the first effect between hit and field, preserve timed effects and retain the remaining field effects.
 - [x] Install the 22 additional Baromancy projectile templates and verify all 29 wind fields.
@@ -43,6 +86,8 @@ Last updated: 2026-12-20.
 - [ ] Verify previously saved grids, field timing, paired travel, collapse ownership and reload in Starfield.
 - [x] Map [Venom Calling](docs/TODO_D2R_Conversions.md#venom-calling) sentries, pets and passives. Native sentry rules passed standalone tests.
 - [ ] Connect the three sentries to Grid casting, plant references and Arcane Decay. Verify in game before adding mobile pets and passives. Preserve original-only restrictions for Giant Raven, druidic boar, Thornbear and Spikecoat.
+- [x] Installed [Acid Magic](docs/TODO_D2R_Conversions.md#acid-magic) with 15 components, 22 amplifiers and all 11 Soulash 2 passives. Custom spell and projectile recipes passed offline checks. The shared catalog now uses 199 of 512 modifier slots.
+- [ ] Finish Acid Gag alert suppression and verify speech, casting, custom spell interactions and save recovery in game. Preserve independent detection by other enemies.
 - [ ] Track all [34 gameplay sources and seven references](docs/TODO_D2R_Conversions.md#conversion-queue). Keep resistance-cap and save-format research separate.
 
 ## Open - Thornblight native creatures
@@ -296,23 +341,16 @@ Do not bump the template schema to v2 just to add a field. Optional v1 objects (
 
 ## Ideas
 
-- [ ] **Biometal ships as living animals you pilot from inside** (user, 2026-12-08). The goal: true space
-  creatures, living beings that happen to be ships, not ships dressed as animals. Creatures can already be ridden
-  (CreatureMount, the kitten's ride mode). Go further for the Biometal ships: each ship is a real creature with its
-  own skeleton and bones (a rig, not a static hull), animated (breathing, flexing fins/wings, turning its head
-  toward targets, reacting to hits), and the player steps inside it and flies it from an inner cockpit.
-  - Decided (user, 2026-12-08): it stays a **real ship**. The ship records stay the source of truth, so the game's
-    ship UI (ship builder, ship status, cargo, crew, the ship menu) keeps tracking and showing it to the player.
-    It is **also a real creature with a skeleton and bones**, not just an animated mesh: several Biometal designs
-    are segmented (linked body sections), and those segments only move as intended when each one rides its own
-    bone. So: ship records for the game's ship systems and UI, plus a creature body (own rig, bones per segment)
-    that is driven from the ship's state.
+- [ ] **Biometal living ships** - Follow the [living ship checklist](docs/living_ships/TODO.md) for implementation and in-game checks.
+  - The living ship is a creature with innate gravity control and its own Designer. The bonded ship supplies vanilla fleet, home ship, cargo and crew references. Verify these references across swaps and Unity hatching.
+  - [x] Implement lower-deck passenger movement, shared group planning through SFCoreFixes Jobs, passenger events, cached geometry and background Biological Check.
+  - [ ] Verify [passenger movement](docs/living_ships/DESIGNER.md#live-passenger-movement) and Designer responsiveness in Starfield. Test both worker and synchronous paths.
+  - [ ] Finish species rigs and segment animation for breathing, fin and wing movement, head tracking and hit reactions. Verify piloting from inside each creature.
   - Our own UI on top (user, 2026-12-08): while a pilot sits in the seat, show extra creature panels alongside the
     game's ship UI (e.g. the animal's mood/hunger/stamina, segment damage, bone/limb state), through the mod's own
     UI (OSF UI web views, like the F7/F8 Arcane Conduit menus). Shown only while seated; the game's ship UI stays.
   - The Robo-Kitten can mount it too (a seat or perch inside, like its creature riding).
-  - Open questions: how the ship's module parts map onto one skinned, animated body; interior: walkable
-    inside of the animal (see the Biometal interiors pipeline); collision while it moves.
+  - [ ] Verify graft alignment on animated body segments, walkable interior clearance and collision during movement.
   - Builds on: [Biometal ships are organic modules], Astra's creature skeleton work (own bones, mount points,
     armor slots), creature_scaffold.py, CreatureMount seats.
 - **Robo-Kitten modular armor and equipment** (ChatGPT chat advice, 2026-12-10; user: add to plans; not built): pieces by body area, proposed attachment nodes, five armor families, utility modules, seven material tiers, build order. Full text and the points to check against the installed rig and the Mk marks: docs/ROBO_KITTEN.md, "Modular armor and equipment".

@@ -1,4 +1,5 @@
 #include "../../CreatureMount/src/LivingHull.h"
+#include "../../CreatureMount/src/LivingDesigner.h"
 #include "ShipTriggers.h"
 
 #include "ActorBridge.h"
@@ -8,6 +9,7 @@
 #include "PowersBridge.h"
 #include "Requirements.h"
 #include "ResourceDrain.h"
+#include "SurfaceBattery.h"
 #include "Scaling.h"
 #include "ShipEntity.h"
 #include "StatProfile.h"
@@ -310,7 +312,22 @@ namespace SWP::ShipTriggers
 			bool        skipOriginal = false;
 			if (cfg.Enabled()) {
 				const auto fireEvent = BuildFireEventFromInstance(a_weapon);
-				if (PlayerOwnsThisShot(fireEvent) && OnShipWeaponFire(fireEvent) && cfg.ReplaceNormalFire()) {
+				const auto* module = a_weapon ? *reinterpret_cast<void**>(static_cast<std::byte*>(a_weapon)+kModulePtr) : nullptr;
+				// Match the actual mounted reference, never just a model also carried by NPCs.
+				std::uint32_t reference{};
+				const auto match = ResourceDrain::MatchPart(fireEvent.shipRef,module,reference);
+				const bool bonded = fireEvent.weaponForm && match==ResourceDrain::MountMatch::Owned;
+				if (bonded) {
+					// The planetary helm launches one low-power round via SurfaceShot.
+					// Never add a second native projectile or charge for it.
+					if (!fireEvent.shipRef->IsInSpace(true)) return;
+					const auto binding=cfg.BindingFor(fireEvent.weaponForm->GetFormID());
+					auto result=CMT::Designer::FireGun(fireEvent.shipRef,
+						Battery::cost(binding ? binding->shipPowerCost : 0.f,false),reference,fireEvent.weaponForm->GetFormID(),0,fireEvent.target);
+					if(result!=CMT::Designer::FireResult::Conventional) return;
+				}
+				const bool mapped = match==ResourceDrain::MountMatch::Unregistered && PlayerOwnsThisShot(fireEvent);
+				if ((bonded || mapped) && OnShipWeaponFire(fireEvent,bonded) && cfg.ReplaceNormalFire()) {
 					skipOriginal = true;
 				}
 			}
@@ -372,10 +389,12 @@ namespace SWP::ShipTriggers
 		}
 	}
 
-	bool OnShipWeaponFire(const FireEvent& a_event)
+	bool OnShipWeaponFire(const FireEvent& a_event, bool prepaid)
 	{
 		FireEvent event = a_event;
 		ActorBridge::EnrichFireEvent(event);
+		// Includes the fallback WeaponFiredEvent and scripted organ casts.
+		if (ResourceDrain::IsSurfaceBond(event.shipRef)) return false;
 		if (event.shipRef) CMT::Living::Fire(event.shipRef->GetFormID());
 
 		if (event.shipRef && event.target) {
@@ -463,7 +482,10 @@ namespace SWP::ShipTriggers
 			}
 		}
 
+		const float extra = prepaid ? 0.f : binding->shipPowerCost;
+		if (extra > 0.f && !ResourceDrain::SpendShipPower(event.shipRef,extra)) return false;
 		if (!ResourceDrain::Apply(event, *binding, cfg.Requirements())) {
+			if (extra > 0.f) ResourceDrain::RefundShipPower(event.shipRef,extra);
 			return false;
 		}
 
@@ -529,6 +551,7 @@ namespace SWP::ShipTriggers
 				static_cast<unsigned>(compile.weaponClass));
 			return true;
 		}
+		if (extra > 0.f) ResourceDrain::RefundShipPower(event.shipRef,extra);
 		return false;
 	}
 
@@ -544,7 +567,7 @@ namespace SWP::ShipTriggers
 			installed = TryInstallFireProbe() || installed;
 		}
 
-		if (cfg.UseWeaponFiredEventFallback()) {
+		if (!g_probeInstalled && cfg.UseWeaponFiredEventFallback()) {
 			installed = InstallWeaponFiredEventSink() || installed;
 		}
 

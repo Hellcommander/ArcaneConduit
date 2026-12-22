@@ -533,7 +533,6 @@ def main(argv: list[str] | None = None) -> int:
             data, hidden = nif_proxy.hide_proxy(data)
             unproxied += bool(hidden)
             if root == "CombatShields":
-                import re
                 for ref in re.findall(rb"[a-f0-9]{20}\\[a-f0-9]{20}",data):
                     mesh=Path("geometries")/(ref.decode("ascii")+".mesh")
                     (src_tree/mesh).parent.mkdir(parents=True,exist_ok=True)

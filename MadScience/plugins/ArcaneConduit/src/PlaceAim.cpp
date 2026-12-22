@@ -179,6 +179,7 @@ namespace ARC::PlaceAim
 
 	bool TakePoint(RE::NiPoint3& a_out)
 	{
+        if(mouthPoint){a_out=*mouthPoint;return true;}
 		if (!g_confirming) {
 			return false;
 		}

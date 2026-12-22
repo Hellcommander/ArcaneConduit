@@ -13,11 +13,11 @@ function section(start,end) {
   return grid.slice(a,b);
 }
 const api = new Function("library",[
-  "const projectileFeatures={motion:1,summons:{},impacts:{Beam:24,Push:14,Pull:15,Pulse:20,RiftPair:48,Deluge:32,TidalWave:24}};",
+  "const projectileFeatures={motion:1,summons:{},impacts:{Beam:24,Push:14,Pull:15,Pulse:20,RiftPair:48,Deluge:32,TidalWave:24,Bloom:18,ClusterBomb:24,Hydra:36,Forking:22,Saw:18,LightningOrb:26,MagmaOrb:28,Flail:20,NeedleShower:26}};",
   section("  const projectileBodies =", "  function presetDelivery("),
   section("  function convertProjectile(", "  function editImport("),
   section("  function recordError(", "  function recordPicker("),
-  "return {projectileBodies,projectileDelivery,convertProjectile,recordError};"
+  "return {duringFlight,projectileBodies,projectileDelivery,convertProjectile,recordError};"
 ].join("\n"))(library);
 const generated = [];
 for (const file of fs.readdirSync(templates).filter(f=>/^arendeth_.*\.json$/.test(f))) {
@@ -38,7 +38,7 @@ for (const file of fs.readdirSync(templates).filter(f=>/^arendeth_.*\.json$/.tes
   doc.tags.push("Projectile");
   doc.description = "Fire an aimed projectile carrying " +
     spec.effects.map(e=>e[0].replace(/^Arc_MGEF_/,"")).join(" and ") + "." +
-    (spec.impactShape ? " On first impact, release " + spec.impactShape[0].replace(/([a-z])([A-Z])/g,"$1 $2") + "." : "") +
+    (spec.impactShape ? (api.duringFlight(spec.impactShape[0]) ? " During flight, use " : " On first impact, release ") + spec.impactShape[0].replace(/([a-z])([A-Z])/g,"$1 $2") + "." : "") +
     (spec.when ? " On impact, release " + spec.target.replace(/([a-z])([A-Z])/g,"$1 $2") + "." : "");
   assert(Buffer.byteLength(JSON.stringify(cell.recipe)) <= 768);
   generated.push(doc);

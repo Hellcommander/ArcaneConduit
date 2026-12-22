@@ -896,6 +896,768 @@
         0,
         0
       ]
+    ],
+    "ctk_boar_charge": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "ctk_bristle": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "ctk_tusk_gore": [
+      [
+        "contact",
+        25,
+        0,
+        0
+      ]
+    ],
+    "ctk_impact": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "ctk_thick_hide": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "ctk_ember_bellow": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        55,
+        0,
+        2
+      ]
+    ],
+    "ctk_pinning_charge": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ],
+      [
+        "slow",
+        100,
+        0,
+        2
+      ]
+    ],
+    "ctk_herd_instinct": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "ctk_spirit_boar": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "ctk_bulldoze": [
+      [
+        "contact",
+        34,
+        0,
+        0
+      ]
+    ],
+    "ctk_primal_echo": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "ctk_cinder_quake": [
+      [
+        "contact",
+        38,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        55,
+        0,
+        2
+      ]
+    ],
+    "ctk_rolling_thunder": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "ctk_boar_mastery": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "ctk_dire_boar": [
+      [
+        "contact",
+        21,
+        0,
+        0
+      ]
+    ],
+    "ctk_call_of_the_herd": [
+      [
+        "contact",
+        10,
+        0,
+        0
+      ]
+    ],
+    "ctk_herd_calling": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ]
+    ],
+    "ctk_detonate_herd": [
+      [
+        "contact",
+        48,
+        0,
+        0
+      ]
+    ],
+    "vc_thorn_bloom": [
+      [
+        "decay",
+        8,
+        0,
+        2
+      ]
+    ],
+    "vc_gas_spore": [
+      [
+        "decay",
+        6,
+        0,
+        4
+      ]
+    ],
+    "vc_witherbloom": [
+      [
+        "decay",
+        12,
+        0,
+        5
+      ]
+    ],
+    "vc_larva_brood": [
+      [
+        "decay",
+        5,
+        0,
+        2
+      ]
+    ],
+    "vc_itch_swarm": [
+      [
+        "decay",
+        6,
+        0,
+        3
+      ]
+    ],
+    "vc_serpent_guard": [
+      [
+        "decay",
+        9,
+        0,
+        3
+      ]
+    ],
+    "vc_bog_toads": [
+      [
+        "decay",
+        9,
+        0,
+        3
+      ]
+    ],
+    "vc_venom_hulk": [
+      [
+        "decay",
+        14,
+        0,
+        4
+      ]
+    ],
+    "vc_toxic_blood": [
+      [
+        "decay",
+        6,
+        0,
+        3
+      ]
+    ],
+    "vc_blight_mastery": [
+      [
+        "decay",
+        5,
+        0,
+        3
+      ]
+    ],
+    "ab_arc_arrow": [
+      [
+        "arc",
+        24,
+        0,
+        0
+      ]
+    ],
+    "ab_arc_bolt_volley": [
+      [
+        "arc",
+        17,
+        0,
+        0
+      ]
+    ],
+    "ab_static_shot": [
+      [
+        "arc",
+        21,
+        0,
+        0
+      ]
+    ],
+    "ab_storm_burst_arrow": [
+      [
+        "arc",
+        9,
+        0,
+        0
+      ]
+    ],
+    "ab_mag_charged_shot": [
+      [
+        "arc",
+        38,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        75,
+        0,
+        1
+      ]
+    ],
+    "ab_electric_rail_shot": [
+      [
+        "arc",
+        42,
+        0,
+        0
+      ]
+    ],
+    "ab_arc_beam": [
+      [
+        "arc",
+        34,
+        0,
+        0
+      ]
+    ],
+    "ab_shatterfrost_lance": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ],
+      [
+        "slow",
+        45,
+        0,
+        3
+      ]
+    ],
+    "ab_astral_volley": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ],
+      [
+        "decay",
+        4,
+        0,
+        3
+      ]
+    ],
+    "ab_void_piercer": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ]
+    ],
+    "ab_magnetic_snare_arrow": [
+      [
+        "arc",
+        19,
+        0,
+        0
+      ],
+      [
+        "slow",
+        65,
+        0,
+        3
+      ]
+    ],
+    "ab_coil_turret": [
+      [
+        "arc",
+        12,
+        0,
+        0
+      ]
+    ],
+    "ab_pulse_coil": [
+      [
+        "arc",
+        10,
+        0,
+        0
+      ]
+    ],
+    "ab_tesla_mortar": [
+      [
+        "arc",
+        26,
+        0,
+        0
+      ]
+    ],
+    "ab_rail_ballista": [
+      [
+        "arc",
+        28,
+        0,
+        0
+      ]
+    ],
+    "ab_storm_cannon": [
+      [
+        "arc",
+        35,
+        0,
+        0
+      ]
+    ],
+    "ab_electric_battery_turret": [
+      [
+        "arc",
+        10,
+        0,
+        0
+      ],
+      [
+        "slow",
+        25,
+        0,
+        2
+      ]
+    ],
+    "ab_twin_coil_deployment": [
+      [
+        "arc",
+        10,
+        0,
+        0
+      ]
+    ],
+    "ab_tri_node_deployment": [
+      [
+        "arc",
+        9,
+        0,
+        0
+      ]
+    ],
+    "ab_electric_snare_trap": [
+      [
+        "arc",
+        16,
+        0,
+        0
+      ],
+      [
+        "slow",
+        95,
+        0,
+        4
+      ]
+    ],
+    "ab_electric_mine": [
+      [
+        "arc",
+        46,
+        0,
+        0
+      ]
+    ],
+    "ab_arc_flare_trap": [
+      [
+        "arc",
+        14,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        55,
+        0,
+        2
+      ]
+    ],
+    "ab_electric_singularity_trap": [
+      [
+        "arc",
+        10,
+        0,
+        0
+      ]
+    ],
+    "ab_turret_overclock": [
+      [
+        "arc",
+        5,
+        0,
+        0
+      ]
+    ],
+    "ab_ballistic_infusion_arcane": [
+      [
+        "arc",
+        9,
+        0,
+        0
+      ]
+    ],
+    "ab_ballistic_infusion_frost": [
+      [
+        "slow",
+        35,
+        0,
+        3
+      ]
+    ],
+    "ab_ballistic_infusion_astral": [
+      [
+        "decay",
+        5,
+        0,
+        3
+      ]
+    ],
+    "ab_ballistic_infusion_void": [
+      [
+        "contact",
+        9,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_frostline": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_riftchain": [
+      [
+        "contact",
+        22,
+        0,
+        0
+      ],
+      [
+        "slow",
+        40,
+        0,
+        2
+      ]
+    ],
+    "asm_astral_collapse": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ],
+      [
+        "slow",
+        40,
+        0,
+        2
+      ]
+    ],
+    "asm_summon_astral_wisp_swarm": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "asm_wisp_powered_swap": [
+      [
+        "contact",
+        26,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        75,
+        0,
+        3
+      ]
+    ],
+    "asm_astral_mantle": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_recrystallization": [
+      [
+        "contact",
+        13,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_discharge": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_frost_charge": [
+      [
+        "contact",
+        25,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_crystal_cage": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ],
+      [
+        "slow",
+        95,
+        0,
+        2
+      ]
+    ],
+    "asm_astral_windstorm_barrier": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "asm_omega_astral_wisp": [
+      [
+        "contact",
+        21,
+        0,
+        0
+      ]
+    ],
+    "asm_astral_soul_rend": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        75,
+        0,
+        3
+      ]
+    ],
+    "acd_acid_dart": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "acd_acid_gag": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ],
+    "acd_armor_melt": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "acd_hemolysis": [
+      [
+        "contact",
+        7,
+        0,
+        0
+      ]
+    ],
+    "acd_cryothermic_catalyst": [
+      [
+        "contact",
+        3,
+        0,
+        0
+      ]
+    ],
+    "acd_etch": [
+      [
+        "contact",
+        7,
+        0,
+        0
+      ]
+    ],
+    "acd_thermotoxic_spray": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "acd_acid_pool": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ]
+    ],
+    "acd_volatile_reaction": [
+      [
+        "contact",
+        11,
+        0,
+        0
+      ]
+    ],
+    "acd_total_dissolution": [
+      [
+        "contact",
+        23,
+        0,
+        0
+      ]
+    ],
+    "acd_neutralize": [
+      [
+        "contact",
+        1,
+        0,
+        0
+      ]
+    ],
+    "acd_fuming_aura": [
+      [
+        "contact",
+        40,
+        0,
+        0
+      ]
+    ],
+    "acd_alembic_ward": [
+      [
+        "mend",
+        1,
+        0,
+        0
+      ]
+    ],
+    "acd_vitriol_step": [
+      [
+        "mend",
+        1,
+        0,
+        0
+      ]
+    ],
+    "acd_catalysis": [
+      [
+        "mend",
+        1,
+        0,
+        0
+      ]
     ]
   },
   "patterns": {
@@ -1680,6 +2442,678 @@
     },
     "ThornStampede": {
       "field": "ThornStampede",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderBoarCharge": {
+      "field": "CinderBoarCharge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderBristle": {
+      "field": "CinderBristle",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderTuskGore": {
+      "field": "CinderTuskGore",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderImpact": {
+      "field": "CinderImpact",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderThickHide": {
+      "field": "CinderThickHide",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderEmberBellow": {
+      "field": "CinderEmberBellow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderPinningCharge": {
+      "field": "CinderPinningCharge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderHerdInstinct": {
+      "field": "CinderHerdInstinct",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderSpiritBoar": {
+      "field": "CinderSpiritBoar",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderBulldoze": {
+      "field": "CinderBulldoze",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderPrimalEcho": {
+      "field": "CinderPrimalEcho",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderCinderQuake": {
+      "field": "CinderCinderQuake",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderRollingThunder": {
+      "field": "CinderRollingThunder",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderBoarMastery": {
+      "field": "CinderBoarMastery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderDireBoar": {
+      "field": "CinderDireBoar",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderCalloftheHerd": {
+      "field": "CinderCalloftheHerd",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderHerdCalling": {
+      "field": "CinderHerdCalling",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CinderDetonateHerd": {
+      "field": "CinderDetonateHerd",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomThornBloom": {
+      "field": "VenomThornBloom",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomGasSpore": {
+      "field": "VenomGasSpore",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomWitherbloom": {
+      "field": "VenomWitherbloom",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomLarvaBrood": {
+      "field": "VenomLarvaBrood",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomItchSwarm": {
+      "field": "VenomItchSwarm",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomSerpentGuard": {
+      "field": "VenomSerpentGuard",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomBogToads": {
+      "field": "VenomBogToads",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomVenomHulk": {
+      "field": "VenomVenomHulk",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomToxicBlood": {
+      "field": "VenomToxicBlood",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VenomBlightMastery": {
+      "field": "VenomBlightMastery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticArrow": {
+      "field": "BallisticArrow",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticVolley": {
+      "field": "BallisticVolley",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticStatic": {
+      "field": "BallisticStatic",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticBurst": {
+      "field": "BallisticBurst",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticMag": {
+      "field": "BallisticMag",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticRail": {
+      "field": "BallisticRail",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticBeam": {
+      "field": "BallisticBeam",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticLance": {
+      "field": "BallisticLance",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticAstral": {
+      "field": "BallisticAstral",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticVoid": {
+      "field": "BallisticVoid",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticDraw": {
+      "field": "BallisticDraw",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticCoil": {
+      "field": "BallisticCoil",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticPulse": {
+      "field": "BallisticPulse",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticMortar": {
+      "field": "BallisticMortar",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticBallista": {
+      "field": "BallisticBallista",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticCannon": {
+      "field": "BallisticCannon",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticBattery": {
+      "field": "BallisticBattery",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticTwin": {
+      "field": "BallisticTwin",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticTri": {
+      "field": "BallisticTri",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticSnare": {
+      "field": "BallisticSnare",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticMine": {
+      "field": "BallisticMine",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticFlare": {
+      "field": "BallisticFlare",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticSing": {
+      "field": "BallisticSing",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticClock": {
+      "field": "BallisticClock",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticInfArc": {
+      "field": "BallisticInfArc",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticInfIce": {
+      "field": "BallisticInfIce",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticInfStar": {
+      "field": "BallisticInfStar",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticInfVoid": {
+      "field": "BallisticInfVoid",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralFrostline": {
+      "field": "AstralFrostline",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralRiftchain": {
+      "field": "AstralRiftchain",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralCollapse": {
+      "field": "AstralCollapse",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralSwarm": {
+      "field": "AstralSwarm",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralSwap": {
+      "field": "AstralSwap",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralMantle": {
+      "field": "AstralMantle",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralCrystal": {
+      "field": "AstralCrystal",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralDischarge": {
+      "field": "AstralDischarge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralCharge": {
+      "field": "AstralCharge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralCage": {
+      "field": "AstralCage",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralBarrier": {
+      "field": "AstralBarrier",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralOmega": {
+      "field": "AstralOmega",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralRend": {
+      "field": "AstralRend",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidDart": {
+      "field": "AcidDart",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidGag": {
+      "field": "AcidGag",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidMelt": {
+      "field": "AcidMelt",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidHemo": {
+      "field": "AcidHemo",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidCryo": {
+      "field": "AcidCryo",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidEtch": {
+      "field": "AcidEtch",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidSpray": {
+      "field": "AcidSpray",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidPool": {
+      "field": "AcidPool",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidReaction": {
+      "field": "AcidReaction",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidTotal": {
+      "field": "AcidTotal",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidNeutral": {
+      "field": "AcidNeutral",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidAura": {
+      "field": "AcidAura",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidWard": {
+      "field": "AcidWard",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidStep": {
+      "field": "AcidStep",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AcidCharge": {
+      "field": "AcidCharge",
       "tune": [
         "v",
         100,
@@ -2552,6 +3986,762 @@
       "pattern": "ThornStampede",
       "payload": "qr_stampede",
       "description": "Turn Thornbear charges into piercing rushes for 30 seconds."
+    },
+    "arendeth_ctk_boar_charge": {
+      "name": "Boar Charge",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderBoarCharge",
+      "payload": "ctk_boar_charge",
+      "description": "Rush forward and bowl enemies aside. Build Momentum."
+    },
+    "arendeth_ctk_bristle": {
+      "name": "Bristle",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderBristle",
+      "payload": "ctk_bristle",
+      "description": "Build Momentum, mend wounds and retaliate against nearby weapon attackers."
+    },
+    "arendeth_ctk_tusk_gore": {
+      "name": "Tusk Gore",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderTuskGore",
+      "payload": "ctk_tusk_gore",
+      "description": "Gore enemies in a short cone. Four Gored stacks rupture the wound."
+    },
+    "arendeth_ctk_impact": {
+      "name": "Impact",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderImpact",
+      "payload": "ctk_impact",
+      "description": "Strengthen charges and add a crushing impact to their hits."
+    },
+    "arendeth_ctk_thick_hide": {
+      "name": "Thick Hide",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderThickHide",
+      "payload": "ctk_thick_hide",
+      "description": "Recover part of weapon damage and retaliate against close attackers."
+    },
+    "arendeth_ctk_ember_bellow": {
+      "name": "Ember Bellow",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderEmberBellow",
+      "payload": "ctk_ember_bellow",
+      "description": "Project sixteen spokes of embers and repel nearby enemies."
+    },
+    "arendeth_ctk_pinning_charge": {
+      "name": "Pinning Charge",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderPinningCharge",
+      "payload": "ctk_pinning_charge",
+      "description": "Rush to the first enemy, pin it and apply two Gored stacks."
+    },
+    "arendeth_ctk_herd_instinct": {
+      "name": "Herd Instinct",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderHerdInstinct",
+      "payload": "ctk_herd_instinct",
+      "description": "Strengthen boar attacks and add a searing tusk hit."
+    },
+    "arendeth_ctk_spirit_boar": {
+      "name": "Spirit Boar",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderSpiritBoar",
+      "payload": "ctk_spirit_boar",
+      "description": "Call a spirit boar to pursue nearby enemies and gore them."
+    },
+    "arendeth_ctk_bulldoze": {
+      "name": "Bulldoze",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderBulldoze",
+      "payload": "ctk_bulldoze",
+      "description": "Drive through a line of enemies and build two Momentum."
+    },
+    "arendeth_ctk_primal_echo": {
+      "name": "Primal Echo",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderPrimalEcho",
+      "payload": "ctk_primal_echo",
+      "description": "Charges and quakes can call an Ember Runt to lunge at the enemy."
+    },
+    "arendeth_ctk_cinder_quake": {
+      "name": "Cinder Quake",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderCinderQuake",
+      "payload": "ctk_cinder_quake",
+      "description": "Fracture the ground at the aim point, staggering enemies with an expanding ring."
+    },
+    "arendeth_ctk_rolling_thunder": {
+      "name": "Rolling Thunder",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderRollingThunder",
+      "payload": "ctk_rolling_thunder",
+      "description": "Strengthen Momentum and Rampage, recovering Essence on a Rampage."
+    },
+    "arendeth_ctk_boar_mastery": {
+      "name": "Boar Mastery",
+      "source": "DruidCindertusk",
+      "school": "Kinetics",
+      "material": "iron",
+      "pattern": "CinderBoarMastery",
+      "payload": "ctk_boar_mastery",
+      "description": "Empower Cindertusk impacts and add a secondary hit."
+    },
+    "arendeth_ctk_dire_boar": {
+      "name": "Dire Boar",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderDireBoar",
+      "payload": "ctk_dire_boar",
+      "description": "Call a heavy boar that bellows when surrounded."
+    },
+    "arendeth_ctk_call_of_the_herd": {
+      "name": "Call of the Herd",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderCalloftheHerd",
+      "payload": "ctk_call_of_the_herd",
+      "description": "Call three spirit boars and three cinder sows in a fan."
+    },
+    "arendeth_ctk_herd_calling": {
+      "name": "Herd Calling",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderHerdCalling",
+      "payload": "ctk_herd_calling",
+      "description": "Goring or detonating the herd can call a charging Ember Runt."
+    },
+    "arendeth_ctk_detonate_herd": {
+      "name": "Detonate Herd",
+      "source": "DruidCindertusk",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "CinderDetonateHerd",
+      "payload": "ctk_detonate_herd",
+      "description": "Prime your temporary boars in range. After a fuse each bursts into eight shards and is consumed."
+    },
+    "arendeth_vc_thorn_bloom": {
+      "name": "Thorn Bloom",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomThornBloom",
+      "payload": "vc_thorn_bloom",
+      "description": "Plant a sentry that fires 8 plus rank thorns at visible hostiles."
+    },
+    "arendeth_vc_gas_spore": {
+      "name": "Gas Spore",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomGasSpore",
+      "payload": "vc_gas_spore",
+      "description": "Plant a proximity spore. Each triggered cloud ring consumes one charge."
+    },
+    "arendeth_vc_witherbloom": {
+      "name": "Witherbloom",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomWitherbloom",
+      "payload": "vc_witherbloom",
+      "description": "Plant a sentry that spits heavy wither seeds from a finite reserve."
+    },
+    "arendeth_vc_larva_brood": {
+      "name": "Larva Brood",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomLarvaBrood",
+      "payload": "vc_larva_brood",
+      "description": "Call a brood of two to seven larvae to bite nearby hostiles."
+    },
+    "arendeth_vc_itch_swarm": {
+      "name": "Itch Swarm",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomItchSwarm",
+      "payload": "vc_itch_swarm",
+      "description": "Send one to four orbiting swarms to harry nearby enemies."
+    },
+    "arendeth_vc_serpent_guard": {
+      "name": "Serpent Guard",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomSerpentGuard",
+      "payload": "vc_serpent_guard",
+      "description": "Call up to three guards that throw venom javelins with a toxic wake."
+    },
+    "arendeth_vc_bog_toads": {
+      "name": "Bog Toads",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomBogToads",
+      "payload": "vc_bog_toads",
+      "description": "Call up to four hopping toads that spit globules and knock enemies back."
+    },
+    "arendeth_vc_venom_hulk": {
+      "name": "Venom Hulk",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomVenomHulk",
+      "payload": "vc_venom_hulk",
+      "description": "Summon one hulk. It strikes in melee and can vent gas when surrounded."
+    },
+    "arendeth_vc_toxic_blood": {
+      "name": "Toxic Blood",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomToxicBlood",
+      "payload": "vc_toxic_blood",
+      "description": "Reduce incoming Venom Calling poison strength and duration. Retaliate against nearby weapon attackers."
+    },
+    "arendeth_vc_blight_mastery": {
+      "name": "Blight Mastery",
+      "source": "DruidPoisonDisaster",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "VenomBlightMastery",
+      "payload": "vc_blight_mastery",
+      "description": "Strengthen summoned poison and pierce venom resistance. Weapon hits deliver a personal poison payload."
+    },
+    "arendeth_ab_arc_arrow": {
+      "name": "Arc Arrow",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticArrow",
+      "payload": "ab_arc_arrow",
+      "description": "A charged arrow that builds Shock."
+    },
+    "arendeth_ab_arc_bolt_volley": {
+      "name": "Arc Bolt Volley",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticVolley",
+      "payload": "ab_arc_bolt_volley",
+      "description": "Fan five piercing bolts through the line."
+    },
+    "arendeth_ab_static_shot": {
+      "name": "Static Shot",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticStatic",
+      "payload": "ab_static_shot",
+      "description": "Expose an enemy to double coil fire for five seconds."
+    },
+    "arendeth_ab_storm_burst_arrow": {
+      "name": "Storm Burst Arrow",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticBurst",
+      "payload": "ab_storm_burst_arrow",
+      "description": "Leave a three-second storm where the arrow lands."
+    },
+    "arendeth_ab_mag_charged_shot": {
+      "name": "Mag-Charged Shot",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticMag",
+      "payload": "ab_mag_charged_shot",
+      "description": "Detonate a magnetic shell in a wide flash."
+    },
+    "arendeth_ab_electric_rail_shot": {
+      "name": "Electric Rail Shot",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticRail",
+      "payload": "ab_electric_rail_shot",
+      "description": "Pierce and knock back enemies along the rail."
+    },
+    "arendeth_ab_arc_beam": {
+      "name": "Arc Beam",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticBeam",
+      "payload": "ab_arc_beam",
+      "description": "Conduct a straight piercing line."
+    },
+    "arendeth_ab_shatterfrost_lance": {
+      "name": "Shatterfrost Lance",
+      "source": "AmazonArcaneBallistics",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "BallisticLance",
+      "payload": "ab_shatterfrost_lance",
+      "description": "Pierce and chill a line of enemies."
+    },
+    "arendeth_ab_astral_volley": {
+      "name": "Astral Volley",
+      "source": "AmazonArcaneBallistics",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "BallisticAstral",
+      "payload": "ab_astral_volley",
+      "description": "Fire three burning astral arrows."
+    },
+    "arendeth_ab_void_piercer": {
+      "name": "Void Piercer",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticVoid",
+      "payload": "ab_void_piercer",
+      "description": "Expose every enemy pierced by a void shaft."
+    },
+    "arendeth_ab_magnetic_snare_arrow": {
+      "name": "Magnetic Snare Arrow",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticDraw",
+      "payload": "ab_magnetic_snare_arrow",
+      "description": "Draw enemies into a snare on impact."
+    },
+    "arendeth_ab_coil_turret": {
+      "name": "Coil Turret",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticCoil",
+      "payload": "ab_coil_turret",
+      "description": "Track and zap the nearest visible hostile."
+    },
+    "arendeth_ab_pulse_coil": {
+      "name": "Pulse Coil",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticPulse",
+      "payload": "ab_pulse_coil",
+      "description": "Emit radial knockback pulses."
+    },
+    "arendeth_ab_tesla_mortar": {
+      "name": "Tesla Mortar",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticMortar",
+      "payload": "ab_tesla_mortar",
+      "description": "Bombard clusters with a high arcing discharge."
+    },
+    "arendeth_ab_rail_ballista": {
+      "name": "Rail Ballista",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticBallista",
+      "payload": "ab_rail_ballista",
+      "description": "Send a piercing discharge through a line of targets."
+    },
+    "arendeth_ab_storm_cannon": {
+      "name": "Storm Cannon",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticCannon",
+      "payload": "ab_storm_cannon",
+      "description": "Expose enemies in a wide storm blast."
+    },
+    "arendeth_ab_electric_battery_turret": {
+      "name": "Electric Battery Turret",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticBattery",
+      "payload": "ab_electric_battery_turret",
+      "description": "Pull nearby enemies into the battery."
+    },
+    "arendeth_ab_twin_coil_deployment": {
+      "name": "Twin Coil Deployment",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticTwin",
+      "payload": "ab_twin_coil_deployment",
+      "description": "Deploy two independently tracking coils."
+    },
+    "arendeth_ab_tri_node_deployment": {
+      "name": "Tri-Node Deployment",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticTri",
+      "payload": "ab_tri_node_deployment",
+      "description": "Build a triangle of three tracking coils."
+    },
+    "arendeth_ab_electric_snare_trap": {
+      "name": "Electric Snare Trap",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticSnare",
+      "payload": "ab_electric_snare_trap",
+      "description": "Spring once to bind nearby hostiles."
+    },
+    "arendeth_ab_electric_mine": {
+      "name": "Electric Mine",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticMine",
+      "payload": "ab_electric_mine",
+      "description": "Burst on proximity and add two Shock."
+    },
+    "arendeth_ab_arc_flare_trap": {
+      "name": "Arc Flare Trap",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticFlare",
+      "payload": "ab_arc_flare_trap",
+      "description": "Flash on proximity and add three Shock."
+    },
+    "arendeth_ab_electric_singularity_trap": {
+      "name": "Electric Singularity Trap",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticSing",
+      "payload": "ab_electric_singularity_trap",
+      "description": "Trigger a four-second implosion storm."
+    },
+    "arendeth_ab_turret_overclock": {
+      "name": "Turret Overclock",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticClock",
+      "payload": "ab_turret_overclock",
+      "description": "Accelerate your turrets and add an extra payload to their hits."
+    },
+    "arendeth_ab_ballistic_infusion_arcane": {
+      "name": "Ballistic Infusion Arcane",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticInfArc",
+      "payload": "ab_ballistic_infusion_arcane",
+      "description": "Add an electric payload to ballistic hits."
+    },
+    "arendeth_ab_ballistic_infusion_frost": {
+      "name": "Ballistic Infusion Frost",
+      "source": "AmazonArcaneBallistics",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "BallisticInfIce",
+      "payload": "ab_ballistic_infusion_frost",
+      "description": "Add a chilling payload to ballistic hits."
+    },
+    "arendeth_ab_ballistic_infusion_astral": {
+      "name": "Ballistic Infusion Astral",
+      "source": "AmazonArcaneBallistics",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "pattern": "BallisticInfStar",
+      "payload": "ab_ballistic_infusion_astral",
+      "description": "Add a burning payload to ballistic hits."
+    },
+    "arendeth_ab_ballistic_infusion_void": {
+      "name": "Ballistic Infusion Void",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticInfVoid",
+      "payload": "ab_ballistic_infusion_void",
+      "description": "Add a void payload to ballistic hits."
+    },
+    "arendeth_asm_astral_frostline": {
+      "name": "Astral Frostline",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralFrostline",
+      "payload": "asm_astral_frostline",
+      "description": "Pierce a line and build Frostburn."
+    },
+    "arendeth_asm_astral_riftchain": {
+      "name": "Astral Riftchain",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralRiftchain",
+      "payload": "asm_astral_riftchain",
+      "description": "Lash a line and shove enemies aside."
+    },
+    "arendeth_asm_astral_collapse": {
+      "name": "Astral Collapse",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralCollapse",
+      "payload": "asm_astral_collapse",
+      "description": "Fan five waves. Stored Fatigue adds strikes."
+    },
+    "arendeth_asm_summon_astral_wisp_swarm": {
+      "name": "Summon Astral Wisp Swarm",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralSwarm",
+      "payload": "asm_summon_astral_wisp_swarm",
+      "description": "Call an orbiting wisp that fires at visible enemies. Spend it on Swap or Frost Charge."
+    },
+    "arendeth_asm_wisp_powered_swap": {
+      "name": "Wisp Powered Swap",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralSwap",
+      "payload": "asm_wisp_powered_swap",
+      "description": "Spend a wisp to trade places with a nearby foe at the aim point. Gain one Residue."
+    },
+    "arendeth_asm_astral_mantle": {
+      "name": "Astral Mantle",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralMantle",
+      "payload": "asm_astral_mantle",
+      "description": "Orbit with crystal plates, boost astral casting and strike nearby foes."
+    },
+    "arendeth_asm_astral_recrystallization": {
+      "name": "Astral Recrystallization",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralCrystal",
+      "payload": "asm_astral_recrystallization",
+      "description": "Spend one Residue to summon a crystal wisp with a frost aura."
+    },
+    "arendeth_asm_astral_discharge": {
+      "name": "Astral Discharge",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralDischarge",
+      "payload": "asm_astral_discharge",
+      "description": "Spend Fatigue in a radial burst and sidestep."
+    },
+    "arendeth_asm_astral_frost_charge": {
+      "name": "Astral Frost Charge",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralCharge",
+      "payload": "asm_astral_frost_charge",
+      "description": "Spend a wisp to dash through up to six enemies and gain Residue."
+    },
+    "arendeth_asm_astral_crystal_cage": {
+      "name": "Astral Crystal Cage",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralCage",
+      "payload": "asm_astral_crystal_cage",
+      "description": "Spend one Residue to trap foes in a ring of eight cutting crystals."
+    },
+    "arendeth_asm_astral_windstorm_barrier": {
+      "name": "Astral Windstorm Barrier",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralBarrier",
+      "payload": "asm_astral_windstorm_barrier",
+      "description": "Repel nearby foes and pulse frost every two seconds."
+    },
+    "arendeth_asm_omega_astral_wisp": {
+      "name": "Omega Astral Wisp",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralOmega",
+      "payload": "asm_omega_astral_wisp",
+      "description": "Spend one Residue to call a wisp cycling piercing, displacement and blast attacks."
+    },
+    "arendeth_asm_astral_soul_rend": {
+      "name": "Astral Soul Rend",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralRend",
+      "payload": "asm_astral_soul_rend",
+      "description": "Chain through up to five foes, building Frostburn and Corruption."
+    },
+    "arendeth_acd_acid_dart": {
+      "name": "Acid Dart",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidDart",
+      "payload": "acd_acid_dart",
+      "description": "Fire a dart that applies one Corrosion stack."
+    },
+    "arendeth_acd_acid_gag": {
+      "name": "Acid Gag",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidGag",
+      "payload": "acd_acid_gag",
+      "description": "Choke the target with a stagger and deal one extra acid damage per Corrosion stack."
+    },
+    "arendeth_acd_armor_melt": {
+      "name": "Armor Melt",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidMelt",
+      "payload": "acd_armor_melt",
+      "description": "Expose the target and add one Corrosion stack."
+    },
+    "arendeth_acd_hemolysis": {
+      "name": "Hemolysis",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidHemo",
+      "payload": "acd_hemolysis",
+      "description": "Consume open cuts and recover two percent of the melting hit as health."
+    },
+    "arendeth_acd_cryothermic_catalyst": {
+      "name": "Cryothermic Catalyst",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidCryo",
+      "payload": "acd_cryothermic_catalyst",
+      "description": "Drain oxygen and build Rime with a chance for a critical reaction."
+    },
+    "arendeth_acd_etch": {
+      "name": "Etch",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidEtch",
+      "payload": "acd_etch",
+      "description": "Pierce and expose foes in a line."
+    },
+    "arendeth_acd_thermotoxic_spray": {
+      "name": "Thermotoxic Spray",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidSpray",
+      "payload": "acd_thermotoxic_spray",
+      "description": "Fan five piercing jets that burn, cut, chill and poison separately from melting."
+    },
+    "arendeth_acd_acid_pool": {
+      "name": "Acid Pool",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidPool",
+      "payload": "acd_acid_pool",
+      "description": "Scatter six puddles that melt enemies twice per second."
+    },
+    "arendeth_acd_volatile_reaction": {
+      "name": "Volatile Reaction",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidReaction",
+      "payload": "acd_volatile_reaction",
+      "description": "Detonate a flask after a short fuse, exposing foes in the blast."
+    },
+    "arendeth_acd_total_dissolution": {
+      "name": "Total Dissolution",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidTotal",
+      "payload": "acd_total_dissolution",
+      "description": "Dissolve an area with three Corrosion stacks and Vulnerable."
+    },
+    "arendeth_acd_neutralize": {
+      "name": "Neutralize",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidNeutral",
+      "payload": "acd_neutralize",
+      "description": "Clear tracked fume and spray poison and deal one true damage. Corrosion remains."
+    },
+    "arendeth_acd_fuming_aura": {
+      "name": "Fuming Aura",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidAura",
+      "payload": "acd_fuming_aura",
+      "description": "Pulse melting fumes around yourself each second and expose nearby enemies."
+    },
+    "arendeth_acd_alembic_ward": {
+      "name": "Alembic Ward",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidWard",
+      "payload": "acd_alembic_ward",
+      "description": "Gain ten acid resistance for eight seconds."
+    },
+    "arendeth_acd_vitriol_step": {
+      "name": "Vitriol Step",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidStep",
+      "payload": "acd_vitriol_step",
+      "description": "Dash forward and gain twenty acid resistance for two seconds."
+    },
+    "arendeth_acd_catalysis": {
+      "name": "Catalysis",
+      "source": "NecromancerAcidMagic",
+      "school": "Vitalics",
+      "material": "gel",
+      "pattern": "AcidCharge",
+      "payload": "acd_catalysis",
+      "description": "Store one Catalysis charge for eight seconds, up to five."
     }
   }
 }

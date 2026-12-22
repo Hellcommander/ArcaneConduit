@@ -18,6 +18,7 @@ new Function("assert","shapes", `
   const drawCustom = () => {};
   ${section("  const records = new Map();","  function control(")}
   ${section("  function componentAction(","  function effectRow(")}
+  ${section("  function passiveRows(", "  function passiveCost(")}
   ${section("  function customRecipe()", "  function priceCustom()")}
   function actions() {
     const route = "touch", host = [], line = () => ({appendChild: b => host.push(b)});

@@ -29,6 +29,7 @@
 #include "Groundburst.h"
 #include "Havok.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "Kinetics.h"
 #include "MaterialFx.h"
 #include "Overheat.h"
@@ -706,7 +707,7 @@ namespace ARC::FluxRuntime
 				a_shot.remaining = 0.0f;
 				return;
 			}
-			if (!AttackHeld()) {
+			if (!Mouth::Held(caster->GetFormID(),AttackHeld())) {
 				a_shot.remaining = 0.0f;
 				PlaceResidue(spell, caster);
 				return;
@@ -1100,7 +1101,7 @@ namespace ARC::FluxRuntime
 		{
 			using enum SummonActors::Order;
 			auto focus=owner->GetPosition();
-			const bool placed=owner->IsPlayerRef() && PlaceAim::TakePoint(focus);
+			const bool placed=(owner->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(focus);
 			float best=(placed ? 4.f : 24.f) * (order == Detonate ? 1.f : tuning.extent);
 			Shot* selected=nullptr;
 			for (auto& shot : g_live) {
@@ -1162,7 +1163,7 @@ namespace ARC::FluxRuntime
 		{
 			// Summons gather above the aim marker when one was confirmed (PlaceAim).
 			RE::NiPoint3 base = impact ? *impact : a_caster->GetPosition();
-			const bool marked = impact || (a_caster->IsPlayerRef() && PlaceAim::TakePoint(base));
+			const bool marked = impact || ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(base));
 			const auto origin = base + RE::NiPoint3{ 0.0f, 0.0f, 1.15f };
 			const auto heading = AimFrom(a_caster, origin);
 			std::uint32_t count = std::max<std::uint32_t>(1, a_profile.summons);

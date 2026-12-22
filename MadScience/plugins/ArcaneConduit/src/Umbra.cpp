@@ -231,7 +231,7 @@ namespace ARC::Umbra
 			cfg.FormLifeSeconds(a_spell) : cfg.UmbraDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.UmbraArmTime();
-		unit.flying = cfg.UmbraFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.UmbraFlying();
 		unit.payload = cfg.UmbraPayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.UmbraLaunchHeight();
@@ -259,7 +259,7 @@ namespace ARC::Umbra
 
 		if (!unit.flying) {
 			RE::NiPoint3 marked;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(marked)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(marked)) {
 				unit.pos = marked;
 			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				unit.pos = target->GetPosition();

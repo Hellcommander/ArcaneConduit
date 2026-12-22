@@ -1,5 +1,7 @@
 #include "ConduitVisuals.h"
 #include "ConduitClone.h"
+#include "Arc7Motion.h"
+#include "Arc7Arms.h"
 #include "RE/B/BSFixedString.h"
 #include "ChargeMode.h"
 #include "AsterMotion.h"
@@ -278,7 +280,8 @@ namespace ARC::ConduitVisuals
 		// Update to find the gun's nodes again.
 		void RefreshEquip()
 		{
-			g_requestedKit.store(ConduitClone::EquippedForm(Essence::PlayerActor()));
+			g_requestedKit.store(ConduitClone::HandForm(Essence::PlayerActor(), false));
+			g_requestedLeft.store(ConduitClone::HandForm(Essence::PlayerActor(), true));
 			g_equipped.store(Conduit::Equipped());
 			g_rescans.store(static_cast<int>(std::size(kRescanDelays)));
 		}
@@ -735,16 +738,22 @@ namespace ARC::ConduitVisuals
 				return;
 			}
 			const auto kit = g_requestedKit.load();
-			const bool changed = kit != g_visibleKit;
+			const auto off = g_requestedLeft.load() == Kit::Sling ? Kit::Sling : Kit::Standard;
+			const bool changed = kit != g_visibleKit || off != g_visibleLeft;
 			auto* separateView = view != body ? view : nullptr;
-			bool scan = changed || root != g_nodesRoot || body != g_bodyRoot;
+			const bool drawn=(reinterpret_cast<const std::uint8_t*>(a_player)[0xFC]&7)>=3;
+            static bool wasDrawn=false;
+            bool scan = changed || root != g_nodesRoot || body != g_bodyRoot || drawn!=wasDrawn;
+            wasDrawn=drawn;
 			// Detect a late 3D replacement even after the equip rescans finish.
 			// An unchanged attachment must not restart the hand blend or drum.
 			g_frameCheckLeft -= a_seconds;
 			if (!scan && g_frameCheckLeft <= 0.f) {
 				g_frameCheckLeft = .25f;
 				scan = KitRig::Frame(body) != g_bodyKit.frame.get() ||
-				       KitRig::Frame(separateView) != g_viewKit.frame.get();
+				       KitRig::Frame(separateView) != g_viewKit.frame.get() ||
+				       (off == Kit::Sling && (KitRig::Frame(body,true) != g_leftBody.frame.get() ||
+				         KitRig::Frame(separateView,true) != g_leftView.frame.get()));
 			}
 			if (const int left = g_rescans.load(); left > 0) {
 				g_rescanLeft -= a_seconds;
@@ -756,20 +765,25 @@ namespace ARC::ConduitVisuals
 				}
 			}
 			if (scan) {
-				if (changed) {
+				if (kit != g_visibleKit) {
 					ResetKitMotion();
 				}
 				g_visibleKit = kit;
+				g_visibleLeft = off;
 				g_bodyRoot = body;
 				g_frameCheckLeft = .25f;
 				// A previous view can become the new body. Restore both before
 				// either one captures a new baseline from the shared subtree.
 				g_bodyKit.Clear();
 				g_viewKit.Clear();
+				g_leftBody.Clear();
+				g_leftView.Clear();
+				g_leftBody.Bind(body,off,true);
+				g_leftView.Bind(separateView,off,true);
 				g_bodyKit.Bind(body,kit);
 				g_viewKit.Bind(separateView,kit);
-				KitHands::body.Bind(!g_bodyKit.moving.empty() && KitHands::Enabled() ? body : nullptr);
-				KitHands::view.Bind(!g_viewKit.moving.empty() && KitHands::Enabled() ? view : nullptr);
+				KitHands::body.Bind(kit != Kit::Sling && off != Kit::Sling && !g_bodyKit.moving.empty() && KitHands::Enabled() ? body : nullptr);
+				KitHands::view.Bind(kit != Kit::Sling && off != Kit::Sling && !g_viewKit.moving.empty() && KitHands::Enabled() ? view : nullptr);
 				// Do not carry a transform from the body onto a same-named view node.
 				for (const auto& d : g_nodes) RestoreNode(d.obj.get());
 				g_rest.clear();
@@ -789,7 +803,20 @@ namespace ARC::ConduitVisuals
 				// with its children, scale, hidden bit and bound. Answers "is
 				// the part attached?" vs "attached but not drawn" from the log.
 				REX::INFO("[ConduitVisuals] scan: {} Conduit node(s) on the player", g_nodes.size());
-				int lines = NodeDump() ? 0 : 24;  // the dump walks every subtree: only on request
+				// Only restore this weapon's authored standard parts while drawn.
+                // Keep camera, actor, off-hand and hidden kit nodes untouched.
+                for (auto* model : {body,separateView}) {
+                    auto* frame=KitRig::Frame(model);
+                    if (!frame || !drawn || kit!=Kit::Standard) continue;
+                    auto* parent=frame->parent;
+                    REX::INFO("[ConduitVisuals] drawn {} frame hidden={} scale={} parent={} hidden={} radius={}",
+                        model==body?"body":"view",bool(frame->flags&1),frame->world.scale,
+                        parent?NodeName(parent):std::string_view{},parent && (parent->flags&1),frame->worldBound.radius);
+                    frame->flags &= ~std::uint64_t{1};
+                    if (parent && NodeName(parent)=="WEAPON") parent->flags &= ~std::uint64_t{1};
+                }
+                static unsigned samples{};
+                int lines = NodeDump() ? 0 : (drawn && samples++<6 ? 22 : 24);  // the dump walks every subtree: only on request
 				for (const auto& d : g_nodes) {
 					if (++lines > 24) {
 						break;
@@ -835,7 +862,7 @@ namespace ARC::ConduitVisuals
 					}
 					const auto& w = o->world.translate;
 					const auto& r = root->world.translate;
-					REX::DEBUG("[ConduitVisuals]   {} scale {:.3f} world {:.3f} hidden {} bound r {:.3f} at ({:.2f}, {:.2f}, {:.2f}) from root | parents: {}| {}",
+					REX::INFO("[ConduitVisuals]   {} scale {:.3f} world {:.3f} hidden {} bound r {:.3f} at ({:.2f}, {:.2f}, {:.2f}) from root | parents: {}| {}",
 						d.key, o->local.scale, o->world.scale, (o->flags & 1) != 0, o->worldBound.radius,
 						w.x - r.x, w.y - r.y, w.z - r.z, chain, kids);
 				}
@@ -927,6 +954,7 @@ namespace ARC::ConduitVisuals
 		auto*       player = Essence::PlayerActor();
 
 		if (!player || !g_equipped.load()) {
+			Arc7::visible.store(0);
 			KitHands::Clear();
 			ClearKits();
 			if (g_shaderOn) {
@@ -1072,6 +1100,13 @@ namespace ARC::ConduitVisuals
 		g_opening += (goal - g_opening) * (1.0f - std::exp(-10.0f * std::max(0.0f, a_seconds)));
 		DriveMesh(player, a_seconds, g_fill, mat, school);
 		DriveKits(dt);
+		const unsigned slingMask = (g_visibleKit == Kit::Sling ? 1u : 0u) | (g_visibleLeft == Kit::Sling ? 2u : 0u);
+		if (slingMask) {
+			Arc7::shotAge[0].store(g_sling[0].age);
+			Arc7::shotAge[1].store(g_sling[1].age);
+			Arc7::windup.store(g_charge);
+		}
+		Arc7::visible.store(slingMask && KitHands::Enabled() ? slingMask : 0u);
 		KitHands::body.Tick(g_bodyKit,dt);
 		KitHands::view.Tick(g_viewKit,dt);
 	}

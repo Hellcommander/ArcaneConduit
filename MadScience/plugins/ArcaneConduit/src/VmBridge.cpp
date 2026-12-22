@@ -1,4 +1,5 @@
 #include "VmBridge.h"
+#include "PassiveStats.h"
 #include "FusionLook.h"
 #include "TriggerPower.h"
 #include "VolatileCorpse.h"
@@ -895,7 +896,16 @@ namespace ARC::VmBridge
         RE::BSFixedString NativeCraftProgress(std::monostate, std::int32_t level, std::int32_t unity)
         {
             craftProgress = {level,unity};
-            return RE::BSFixedString{std::format("{},{},{},{}", level,unity,craftProgress.Magnitude(),craftProgress.Power()).c_str()};
+            Passive::Sync(craftProgress);
+            // Keep the original four columns for older Grid installations.
+            auto row=std::format("{},{},{},{},{},{}",level,unity,craftProgress.Magnitude(),craftProgress.Power(),
+                Passive::Cap(craftProgress.Bonus()),Passive::Cap(craftProgress.Bonus(),100));
+            if (auto* actor=RE::TESForm::LookupByID<RE::Actor>(0x14)) {
+                for (int i=0;i<Passive::Count;++i)
+                    row+=std::format(",{}={}",Passive::rules[i].id,Passive::Effective(actor,Passive::ranks[i]));
+                row+=std::format(",Venom={}",Passive::Effective(actor,SFCF::DynamicAV::Find("ArcVenomRank"),5,100));
+            }
+            return RE::BSFixedString{row.c_str()};
         }
 
         std::int32_t NativeCraftRefresh(std::monostate)

@@ -114,7 +114,13 @@ def tube_rays(tris: np.ndarray, spine_pts: np.ndarray, ys: np.ndarray, angles: n
             origins.append((cx[i], y, cz[i]))
             dirs.append((np.cos(a), 0.0, np.sin(a)))
     origins, dirs = np.array(origins), np.array(dirs)
-    radius = first_hits(tris, origins, dirs)
+    # Rays never change Y. Limit each ring to triangles crossing its plane.
+    low,high=tris[:,:,1].min(1),tris[:,:,1].max(1)
+    radius=np.empty(len(origins))
+    for i,y in enumerate(ys):
+        ring=slice(i*len(angles),(i+1)*len(angles))
+        subset=tris[(low<=y+1e-6)&(high>=y-1e-6)]
+        radius[ring]=first_hits(subset,origins[ring],dirs[ring]) if len(subset) else np.nan
     return radius.reshape(len(ys), len(angles)), np.stack([cx, cz], axis=1)
 
 
@@ -140,9 +146,9 @@ def build(skeleton: bytes, body: bytes, *, thickness: float, fin_tolerance: floa
     # This is a read-only triangle list, not the output block table.
     if "View_Front" in model.strings:
         model.blocks = [(k,b) for k,b in model.blocks if k!="BSGeometry" or
-                        model.strings[struct.unpack_from("<i",b)[0]] in ("View_Front","LivingShark_Body")]
+                        model.strings[struct.unpack_from("<i",b)[0]].split('_Part')[0] in ("View_Front","LivingShark_Body")]
     tris, used = nc.nif_triangles(model, render=True)
-    if "View_Front" in model.strings and len(tris)!=44000:
+    if "View_Front" in model.strings and len(tris)!=(116130 if "LivingShark_Body_Part01" in model.strings else 44000):
         raise nc.CollisionError("Incomplete split hull; do not stage its collision")
 
     spine_pts = np.stack([world[b][1] for b in SPINE])

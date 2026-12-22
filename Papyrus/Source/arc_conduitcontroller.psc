@@ -217,6 +217,7 @@ Event OnQuestInit()
 	EndIf
 
 	RegisterForRemoteEvent(playerRef, "OnPlayerLoadGame")
+    RefreshCraftProgress()
 	RegisterForRemoteEvent(playerRef, "OnLocationChange")
 	BindOsfUi()
 
@@ -240,6 +241,7 @@ EndEvent
 ; OSF UI registrations are session-scoped and do not survive a save load.
 ; Restore the per-save layout before rebinding so the overlay reads live banks.
 Event Actor.OnPlayerLoadGame(Actor akSender)
+    RefreshCraftProgress()
     druidSyncing = False
     SyncDruidForm(True)
     StartTimer(0.25, 4817)
@@ -363,6 +365,7 @@ Event OnTimer(Int aiTimerID)
 		playerRef = Game.GetPlayer()
 	EndIf
 	If playerRef != None
+		RefreshCraftProgress(False)
 		Regenerate()
 		CondenseCharges()
 		SamplePlanetClimate()
@@ -1009,7 +1012,7 @@ Function PublishBanks()
 	OSFUI.SetViewInt(OSF_MOD, "storedBank", arc_conduitbridge.GetStoredLoadout())
 EndFunction
 
-Function RefreshCraftProgress()
+Function RefreshCraftProgress(Bool publish = True)
     Actor caster = Game.GetPlayer()
     ActorValue unity = Game.GetFormFromFile(0x00219529, "Starfield.esm") as ActorValue
     Int cycles = 0
@@ -1017,7 +1020,10 @@ Function RefreshCraftProgress()
         If unity
             cycles = caster.GetValue(unity) as Int
         EndIf
-        OSFUI.SetViewString(OSF_MOD, "craftProgress", arc_conduitbridge.CraftProgress(caster.GetLevel(), cycles))
+        String limits = arc_conduitbridge.CraftProgress(caster.GetLevel(), cycles)
+        If publish
+            OSFUI.SetViewString(OSF_MOD, "craftProgress", limits)
+        EndIf
     EndIf
 EndFunction
 

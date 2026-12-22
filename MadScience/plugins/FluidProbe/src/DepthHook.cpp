@@ -12,6 +12,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#include "REL/Relocation.h"
+#include "../../ArcaneConduit/src/ProjectileHooks.h"
 #undef ERROR
 
 #include <d3d12.h>
@@ -752,18 +754,9 @@ namespace FLP::DepthHook
 					if (std::strcmp(reinterpret_cast<const char*>(byName->Name), a_name) != 0) {
 						continue;
 					}
-					auto* slot = reinterpret_cast<void**>(&slots->u1.Function);
-					// The original must be set before the slot points at us.
-					a_original = reinterpret_cast<Fn>(*slot);
-					DWORD old{};
-					if (!::VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &old)) {
-						a_original = nullptr;
-						REX::WARN("[DepthHook] {} import slot is not writable.", a_name);
-						return false;
-					}
-					::InterlockedExchangePointer(slot, reinterpret_cast<void*>(a_hook));
-					::VirtualProtect(slot, sizeof(void*), old, &old);
-					REX::INFO("[DepthHook] {} hooked through Starfield.exe's import table (slot {:#x}).", a_name, reinterpret_cast<std::uintptr_t>(slot));
+					auto* slot = &slots->u1.Function;
+                    if (!ARC::ProjectileHooks::chain(*slot,a_hook,a_original)) return false;
+                    REX::INFO("[DepthHook] {} hooked through Starfield.exe's import table (slot {:#x}).", a_name, reinterpret_cast<std::uintptr_t>(slot));
 					return true;
 				}
 			}
@@ -780,7 +773,8 @@ namespace FLP::DepthHook
 			// Static imports: bound before any plugin loads, so one try is enough.
 			static bool s_importsTried = false;
 			if (!std::exchange(s_importsTried, true)) {
-				HookImport("sl.interposer.dll", "slSetTag", &HookedSlSetTag, g_originalSlSetTag);
+				HookImport("libxess.dll", "xessD3D12Execute", &HookedXessDll, g_originalXessDll);
+                HookImport("sl.interposer.dll", "slSetTag", &HookedSlSetTag, g_originalSlSetTag);
 				HookImport("sl.interposer.dll", "slEvaluateFeature", &HookedSlEvaluateFeature, g_originalSlEval);
 			}
 			// Export is an E9 thunk; FollowJumps lands on mov [rsp+20h],rbx / push rdi.
@@ -877,7 +871,7 @@ namespace FLP::DepthHook
 			}
 			try {
 				REL::Relocation<std::uintptr_t> vtable{ a_id };
-				a_original = reinterpret_cast<ExecuteFn>(vtable.write_vfunc(kExecuteSlot, a_hook));
+				ARC::ProjectileHooks::chain(reinterpret_cast<std::uintptr_t*>(vtable.address())[kExecuteSlot],a_hook,a_original);
 				if (!a_original) {
 					REX::WARN("[DepthHook] {} vtable slot {} was empty.", a_name, kExecuteSlot);
 					return false;

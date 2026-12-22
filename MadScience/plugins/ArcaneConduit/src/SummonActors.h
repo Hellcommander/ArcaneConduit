@@ -161,6 +161,13 @@ namespace ARC::SummonActors
 			auto it=slots.find(token);
 			return it==slots.end() ? 0 : it->second.actor;
 		}
+		bool HasActor(std::uint32_t id)
+		{
+			if (!id) return false;
+			std::scoped_lock guard(lock);
+			for (const auto& entry : slots) if (entry.second.actor == id) return true;
+			return false;
+		}
 		void SetBase(std::int32_t token, std::uint32_t id)
 		{
 			std::scoped_lock guard(lock);

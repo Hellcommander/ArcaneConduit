@@ -28,7 +28,7 @@ Function Follow(Int bodyID, Actor owner, Int ticket) Global
         If order == -1
             Return
         EndIf
-        If !body.IsInCombat() && (order == 0 || probe) && body.GetDistance(owner) > 4.0
+        If !body.IsInCombat() && (order == 0 || probe) && body.GetDistance(owner) > 4.0 && (owner != Game.GetPlayer() || !arc_shipgrowth.DirectingFollower(bodyID))
             body.PathToReference(owner, 0.9, 1.0, 2.5)
         EndIf
         body = None
@@ -188,6 +188,7 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
     Bool friendly = owner == Game.GetPlayer()
     If friendly
         body.SetPlayerTeammate(true, false, false)
+        arc_livingdesigner.PassengerChanged(body,true)
     ElseIf owner.GetGroupFaction()
         body.AddToFaction(owner.GetGroupFaction())
     EndIf
@@ -331,6 +332,7 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
     If body
         If friendly
             body.SetPlayerTeammate(false, false, false)
+            arc_livingdesigner.PassengerChanged(body,false)
         EndIf
         If seen && surge
             surge.Stop(body)

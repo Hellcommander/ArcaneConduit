@@ -1,5 +1,9 @@
+#include "PassiveStats.h"
 #include "Storm.h"
 #include "FieldContact.h"
+#include "FieldImpact.h"
+#include "MaterialCatalog.h"
+#include "SpellForms.h"
 #include "Air.h"
 
 #include "ArcPath.h"
@@ -41,6 +45,7 @@
 #include <unordered_set>
 #include <vector>
 
+namespace ARC::Disaster { static void Attach(RE::Actor*,RE::SpellItem*); }
 #include "SteelRain.inl"
 #include "Disaster.inl"
 namespace ARC::Thornblight {
@@ -500,9 +505,9 @@ namespace ARC::Storm
 				a_node.stored += PulseDamage() * 0.28f;
 			}
 
-			HostOfChains::TryProc(a_node.pos, "OnPulse");
+			if (!a_node.contact.projectile) HostOfChains::TryProc(a_node.pos, "OnPulse");
 			Liquid::Stir(a_node.pos, a_node.radius, { 0.26f, -0.17f, 0.4f }, 55.0f);  // m/s
-			Triggers::RememberHit(a_node.pos);
+			if (!a_node.contact.projectile) Triggers::RememberHit(a_node.pos);
 		}
 
 		void TickDebuffs(Node& a_node, float a_seconds)
@@ -684,7 +689,8 @@ namespace ARC::Storm
 			return false;
 		}
 
-		const Mode mode = LiveMode();
+		const bool impact = node.contact.projectile;
+		const Mode mode = impact ? Mode::Field : LiveMode();
 		float fatten = a_fatten > 0.01f ? a_fatten : EmitterFatten();
 		float radius = BaseRadius() * fatten * node.contact.radius;
 		float life = BaseDuration() * node.contact.duration;
@@ -698,7 +704,7 @@ namespace ARC::Storm
 		}
 
 		RE::NiPoint3 at = a_pos;
-		if (!a_follow && Orbit::Wanted()) {
+		if (!impact && !a_follow && Orbit::Wanted()) {
 			std::uint32_t rng = Hash(a_caster->GetFormID() ^ static_cast<std::uint32_t>(at.x * 1190.0f));  // hash at ~cm resolution
 			const float ang = U01(rng) * 6.2831853f;
 			const float ring = radius * 0.38f;
@@ -710,7 +716,7 @@ namespace ARC::Storm
 		const float tax = std::max(0.0f, a_arcane) *
 			Config::Get().StormEnergyCostMul() *
 			Config::Get().StormAetherCostMod();
-		if (tax > 0.0f && !a_follow) {
+		if (tax > 0.0f && !a_follow && !impact) {
 			(void)Essence::Spend(a_caster, tax);
 		}
 
@@ -727,9 +733,9 @@ namespace ARC::Storm
 		node.material = StormMat(a_material);
 		node.mode = mode;
 		node.follow = a_follow || mode == Mode::Channel;
-		node.invert = Wildmagic::Active();
+		node.invert = !impact && Wildmagic::Active();
 		node.magnetize = MagneticTwister::Count() > 0;
-		node.phaseSkip = Shadowphase::Active() || Shadowphase::Armed() || Shadowphase::Count() > 0;
+		node.phaseSkip = (!impact && (Shadowphase::Active() || Shadowphase::Armed())) || Shadowphase::Count() > 0;
 		node.capacitor = ElectricCharge::Count() > 0;
 		node.seed = Hash(node.caster ^ static_cast<std::uint32_t>((at.x + at.y * 13.0f) * 100.0f));  // hash at cm resolution
 		if (!a_follow) {
@@ -761,7 +767,19 @@ namespace ARC::Storm
 		if (!Enabled()) {
 			return false;
 		}
-		const auto variant = SpellForms::TuningFor(a_spell, 'v').variant;
+		const auto tuning = SpellForms::TuningFor(a_spell, 'v');
+		const auto variant = tuning.variant;
+		if (tuning.projectileImpact) {
+			if (!a_origin) return false;
+			const auto traits = SpellForms::TraitsFor(a_spell);
+			const auto material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(14u);
+			if (variant == "SteelRain" || variant == "Hailstorm") {
+				const bool hail = variant == "Hailstorm";
+				return !AtCapacity(hail) && SteelRain::Start(a_caster, a_spell, *a_origin, material, hail);
+			}
+			return variant == "Storm" && OpenStorm(a_caster, *a_origin, traits.impactCost, 0.f,
+				material, false, 1.f, a_spell);
+		}
 		if (const auto* pattern = Disaster::Find(variant)) {
 			if (pattern->Thorn()) return Thornblight::Component(a_caster,a_spell,
                 int(pattern->kind)-int(Disaster::Kind::Q0),Spells::TriggerBranch()?a_origin:nullptr);

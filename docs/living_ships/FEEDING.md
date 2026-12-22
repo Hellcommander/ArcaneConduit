@@ -1,5 +1,17 @@
 # Living ship feeding
 
+## Planetary salvage
+
+While outside the living ship, use Living Ship Bond → Hunt near dead animals, robots or humans. Hunt searches within 20 m of the creature with line of sight, checking robots first. Hunt and Defend also check the target of a recent bite on the next three-second pulse to allow death loot to appear. The ship does not start hunting living humans for food.
+
+The ship ignores the player, teammates, children, unique, protected, essential, owned or quest-marked bodies. The ship transfers actual corpse inventory, including rolled harvest materials, into the bonded ship cargo hold. It checks remaining mass for each stack, keeps whole units that fit, and spits overflow onto the ground at the corpse. Weightless items can fit in a full hold. No additional loot is generated. If items remain after a failed transfer or drop, the body stays available and conversion is withheld. Recover the remaining items and issue Hunt again.
+
+The empty corpse is disabled before crediting the existing feeding reward. Robot remains restore up to 40 ship power and 10 boost. Organic remains restore up to 15 ship power, 25 boost and 10 biomass. Boost is the living creature's movement fuel. Vanilla grav-jump fuel is unchanged.
+
+For a game check, compare cargo and ground items for an animal, robot and generic hostile human with empty, partly filled and full holds. Test quest and unique exclusions, a bite kill, a pre-existing corpse and a failed drop. Check the same body cannot pay again after saving and reloading.
+
+## Space feeding
+
 While piloting a biometal vessel with vent input enabled, hold Shift and tap N to consume the current combat target. Shift+B requests the same action with automatic survivor recovery after 1.5 seconds. Ordinary B and N retain their ability controls. The engine combat target may differ from the reticle.
 
 The target must be hostile, alive, undocked, unprotected, outside the player fleet, in range and at or below 5% hull. The default pull lasts eight seconds, costs 18 aether and can be interrupted by damage to the hunter. Stop shooting during the pull. The old whale-only damaging tick is retired. The swallow damage-per-second setting has no effect during feeding.

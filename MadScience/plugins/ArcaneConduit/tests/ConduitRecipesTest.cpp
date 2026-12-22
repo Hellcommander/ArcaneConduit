@@ -1,5 +1,7 @@
 #include "../src/ConduitRecipes.h"
 #include <cassert>
+#include "../src/Arc7Mods.h"
+#include "../src/Arc7Arms.h"
 #include <cstdio>
 #include <chrono>
 
@@ -13,6 +15,70 @@ int main()
 	const auto other = root / "B" / "conduit_recipes.json";
 	auto list = json::array();
 	const auto bow = json::parse(R"(["Star",100,25,10,100,4])");
+	auto sling = bow;
+	sling[5] = 5u;
+	assert(ValidRecipe(sling) && Cost(sling) == Cost(bow));
+	sling[5] = 6u;
+	assert(!ValidRecipe(sling));
+	using namespace ARC::Arc7;
+	assert(Drop(.25f,0.f)==0.f && std::abs(Drop(30.f/speed,1.f)-.306458f)<.0001f);
+	assert(std::abs(Drop(.25f,2.f)-2*Drop(.25f,1.f))<.0001f);
+	assert(Sample(1,0).spread < 0 && Sample(1,0).crystal == 0);
+	assert(Sample(0,1).pull == .016f && Sample(.044f,1).pull < 0);
+	assert(Sample(.06f,1).crystal == 0 && Sample(.28f,1).pull == .016f);
+	for (int i = 0; i <= 300; ++i) {
+		auto pose = Sample(i*.001f,1);
+		assert(pose.crystal >= 0 && pose.crystal <= 1 && pose.spread > -.036f);
+	}
+	std::vector<std::string_view> frame{"ma_Arc_Conduit"}, eon;
+	for (auto swap : swaps) {
+		frame.push_back(swap.frame);
+		eon.push_back(swap.pistol);
+	}
+	auto tags = frame;
+	auto name = [](auto key) { return key; };
+	assert(!Classify(tags,tags,name,true));
+	auto incomplete = eon;
+	incomplete.pop_back();
+	assert(!Classify(tags,incomplete,name,true) && tags == frame);
+	assert(Classify(tags,eon,name,true) && Classify(tags,eon,name,true));
+	assert(tags.front() == "ma_Arc_Conduit" && tags[1] == "ma_Eon" && tags[2] == "WeaponTypePistol");
+	assert(Classify(tags,frame,name,false) && tags == frame);
+	// Matched hands mirror cant and elbow roll, never the other trigger.
+	for (bool first : {false,true}) for (bool paired : {false,true}) {
+		auto rest=GestureAt(1,1,0,first,paired,false,false);
+		auto peak=GestureAt(.042f,1,0,first,paired,false,false);
+		auto off=GestureAt(.042f,1,0,first,paired,true,false);
+		auto sight=GestureAt(.042f,1,0,first,paired,false,true);
+		auto settled=GestureAt(.28f,1,0,first,paired,false,false);
+		assert(peak.pitch>0 && peak.back>0 && sight.pitch<peak.pitch);
+		assert(peak.cant == -off.cant && peak.elbow == -off.elbow);
+		assert(peak.trigger>rest.trigger && settled.trigger==rest.trigger);
+		assert(settled.pitch==rest.pitch && settled.back==rest.back);
+		assert(GestureAt(1,.085f,0,first,paired,false,false).lift<0);
+		assert(GestureAt(1,1,1,first,paired,false,false).grip>rest.grip);
+	}
+	assert(GestureAt(.042f,1,0,true,true,false,false).back<GestureAt(.042f,1,0,false,true,false,false).back);
+	assert(GestureAt(.042f,1,0,true,true,false,false).back>GestureAt(.042f,1,0,true,false,false,false).back);
+	for (float a : {.19f,.30f,.42f}) for (float b : {.18f,.28f,.39f})
+		for (float r : {.05f,.30f,.42f,.58f,.95f}) {
+			auto tri=Triangle(a,b,r);
+			assert(std::abs(std::hypot(tri.along,tri.across)-a)<1e-5f);
+			assert(std::abs(std::hypot(tri.reach-tri.along,tri.across)-b)<1e-5f);
+		}
+	assert(!Triangle(0,.3f,.45f).reach && !Triangle(.32f,.28f,0).reach);
+	std::puts("ARC-7 arms: single, dual, mirrored, ADS, draw, recovery and reach passed");
+	ARC::Arc7::Motion right, left;
+	ARC::Arc7::Fire(true);
+	left.Tick(.04f, ARC::Arc7::shots[1], true);
+	right.Tick(.04f, ARC::Arc7::shots[0], true);
+	assert(right.age == 1 && right.angle == 0 && left.age < .05f && left.angle > 0);
+	left.Tick(.4f, 3, true);
+	assert(std::abs(left.angle - 2.35619449f) < .001f);
+	left.Tick(.01f, 5, false);
+	left.Tick(.01f, 5, true);
+	assert(left.angle == 0 && left.age == 1);
+	std::puts("ARC-7 recipe, independent fire, drum travel and unequip passed");
 	const auto simple = json::parse(R"(["Starter",38,0,0,0])");
 	const std::vector<int> caps{Budget(250), Budget(420), Budget(750), Budget(1250), Budget(2100)};
 	assert(Cost(bow) == 182 && !Unlocked(bow, 1, caps) && !Unlocked(bow, 3, caps));

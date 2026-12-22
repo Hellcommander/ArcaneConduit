@@ -490,7 +490,11 @@ namespace ARC::Portal
 		const auto  stack = std::max<std::uint32_t>(1, a_projectiles);
 		const auto  chain = std::min<std::uint32_t>(stack, 3u);
 		const float share = static_cast<float>(stack) / static_cast<float>(chain);
-		const auto tuning = SpellForms::TuningFor(a_spell, 'P');
+		auto tuning = SpellForms::TuningFor(a_spell, 'P');
+		if (a_impact) {
+			const auto component = SpellForms::TuningFor(a_spell, 'j');
+			if (component.projectileImpact && component.variant=="Portal") tuning=component;
+		}
 		if (tuning.projectileImpact && !a_impact) return false;
 		const bool air = !a_impact && Targeting::CombatTarget(a_caster) == nullptr;
 		auto        origin = a_impact ? *a_impact : Placement(a_caster, air);

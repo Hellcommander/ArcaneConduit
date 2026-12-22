@@ -11,6 +11,9 @@ namespace SWP::VmBridge
 {
 	// Register Papyrus natives / bind VM helpers (call from SFSE API init).
 	void Register();
+	void DeliverEggs();
+	bool PilotHud(RE::TESObjectREFR* ship, const char* data);
+	RE::TESObjectREFR* PilotFocus(RE::TESObjectREFR* ship);
 	bool WasteHud(const char* text);
 	bool CheckWaste(RE::TESObjectREFR* ship, int ticket);
 	bool Graze(RE::TESObjectREFR* ship, int token);

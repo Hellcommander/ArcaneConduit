@@ -1,4 +1,5 @@
 #include "Muzzle.h"
+#include "../../CreatureMount/src/LivingHull.h"
 #include "WeaponRunes.h"
 #include "RoboKitten.h"
 
@@ -92,7 +93,8 @@ namespace ARC::Muzzle
 					RE::BSFixedString{ "ArcKit_launcher_ProjectileNode" },
 					RE::BSFixedString{ "ArcKit_forearm_ProjectileNode" },
 					RE::BSFixedString{ "ArcKit_smg_ProjectileNode" },
-					RE::BSFixedString{ "ArcKit_bow_ProjectileNode" }
+					RE::BSFixedString{ "ArcKit_bow_ProjectileNode" },
+					RE::BSFixedString{ "ArcKit_sling_ProjectileNode" }
 				};
 				for (const auto& name : exits) {
 					auto* candidate = spine->GetObjectByName(name);
@@ -150,8 +152,21 @@ namespace ARC::Muzzle
 		return player && PlayerFirstPerson() ? FirstPersonRoot(player) : nullptr;
 	}
 
+    bool Mouth(RE::Actor* actor, RE::NiPoint3& origin, RE::NiPoint3& direction)
+    {
+        if(!actor || actor->IsPlayerRef() || !CMT::Living::Bound(actor)) return false;
+        auto* root=BodyRoot(actor);
+        auto* node=root?root->GetObjectByName(RE::BSFixedString{"Living_MouthCast"}):nullptr;
+        if(!node || !(node->world.scale>0)) return false;
+        origin=node->world.translate;
+        direction=node->world.rotate*RE::NiPoint3{0,1,0};
+        return direction.Unitize()>0 && std::isfinite(origin.x) && std::isfinite(origin.y) && std::isfinite(origin.z);
+    }
+
 	RE::NiPoint3 From(RE::Actor* a_caster, const RE::NiPoint3& a_fallback)
 	{
+        RE::NiPoint3 mouth,axis;
+        if(Mouth(a_caster,mouth,axis)) return mouth;
 		if (!a_caster) {
 			return a_fallback;
 		}
@@ -187,6 +202,8 @@ namespace ARC::Muzzle
 
 	RE::NiPoint3 Converge(RE::Actor* a_caster, const RE::NiPoint3& a_origin, const RE::NiPoint3& a_fallback)
 	{
+        RE::NiPoint3 mouth,axis;
+        if(Mouth(a_caster,mouth,axis)) return axis;
 		if (!a_caster || !a_caster->IsPlayerRef()) {
 			return a_fallback;
 		}

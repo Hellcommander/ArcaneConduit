@@ -1,4 +1,5 @@
 #include "LightningOrb.h"
+#include "WeaveSpatial.h"
 #include "Muzzle.h"
 
 #include "ArcPath.h"
@@ -260,7 +261,7 @@ namespace ARC::LightningOrb
 			a_orb.immune.push_back({ a_id, a_seconds });
 		}
 
-		constexpr float kChest = 80.0f;
+		constexpr float kChest = FromLegacyUnits(80.0f);
 
 		[[nodiscard]] RE::NiPoint3 ChestOf(RE::Actor* a_actor)
 		{
@@ -311,7 +312,7 @@ namespace ARC::LightningOrb
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += Config::Get().LightningLaunchHeight() * 0.5f;
+				aim.z += FromLegacyUnits(Config::Get().LightningLaunchHeight()) * 0.5f;
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -447,7 +448,7 @@ namespace ARC::LightningOrb
 					payloads.empty() ? nullptr : &payloads);
 				child.hydraGen = a_orb.hydraGen + 1;
 				child.mass = std::max(2.0f, a_orb.mass * strength);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(strength));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(strength));
 				child.remaining = std::max(0.20f, a_orb.remaining * strength);
 				child.charge = a_orb.charge * strength;
 				child.chargeCap = std::max(1.0f, a_orb.chargeCap * strength);
@@ -455,7 +456,7 @@ namespace ARC::LightningOrb
 				const auto mut = Hydra::MutateHead(
 					a_orb.chargeBody.material, spawned, a_orb.hydraGen);
 				child.speed *= mut.speedMul;
-				child.radius = std::max(12.0f, child.radius * mut.radiusMul);
+				child.radius = std::max(FromLegacyUnits(12.0f), child.radius * mut.radiusMul);
 				child.chargeBody.durability *= mut.durabilityMul;
 				if (mut.material) {
 					child.chargeBody.material = mut.material;
@@ -524,12 +525,12 @@ namespace ARC::LightningOrb
 				child.hydraGrew = false;
 				child.clusterBombGrew = false;
 				child.mass = std::max(2.0f, a_orb.mass * even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(even));
 				child.remaining = std::max(0.20f, a_orb.remaining * even);
 				child.charge = a_orb.charge * strength;
 				child.chargeCap = std::max(1.0f, a_orb.chargeCap * even);
 				child.arcRange = a_orb.arcRange * std::sqrt(even);
-				child.speed = std::max(40.0f, a_orb.speed * speedShare);
+				child.speed = std::max(FromLegacyUnits(40.0f), a_orb.speed * speedShare);
 				child.chargeBody.potential = a_orb.chargeBody.potential * strength;
 				child.chargeBody.durability = a_orb.chargeBody.durability * strength;
 				child.chargeBody.maxDurability = child.chargeBody.durability;
@@ -587,12 +588,12 @@ namespace ARC::LightningOrb
 				child.clusterBombGen = 0;
 				child.clusterBombGrew = true;
 				child.mass = std::max(2.0f, a_orb.mass * share.even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(share.even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(share.even));
 				child.remaining = std::max(0.20f, a_orb.remaining * share.even);
 				child.charge = a_orb.charge * share.strength;
 				child.chargeCap = std::max(1.0f, a_orb.chargeCap * share.even);
 				child.arcRange = a_orb.arcRange * std::sqrt(share.even);
-				child.speed = std::max(40.0f, a_orb.speed * share.speedShare);
+				child.speed = std::max(FromLegacyUnits(40.0f), a_orb.speed * share.speedShare);
 				child.chargeBody.potential = a_orb.chargeBody.potential * share.strength;
 				child.chargeBody.durability = a_orb.chargeBody.durability * share.strength;
 				child.chargeBody.maxDurability = child.chargeBody.durability;
@@ -652,12 +653,12 @@ namespace ARC::LightningOrb
 				child.forkingGen = 0;
 				child.forkingGrew = true;
 				child.mass = std::max(2.0f, a_orb.mass * share.even);
-				child.radius = std::max(12.0f, a_orb.radius * std::sqrt(share.even));
+				child.radius = std::max(FromLegacyUnits(12.0f), a_orb.radius * std::sqrt(share.even));
 				child.remaining = std::max(0.20f, a_orb.remaining * share.even);
 				child.charge = a_orb.charge * share.strength;
 				child.chargeCap = std::max(1.0f, a_orb.chargeCap * share.even);
 				child.arcRange = a_orb.arcRange * std::sqrt(share.even);
-				child.speed = std::max(40.0f, a_orb.speed * share.speedShare);
+				child.speed = std::max(FromLegacyUnits(40.0f), a_orb.speed * share.speedShare);
 				child.chargeBody.potential = a_orb.chargeBody.potential * share.strength;
 				child.chargeBody.durability = a_orb.chargeBody.durability * share.strength;
 				child.chargeBody.maxDurability = child.chargeBody.durability;
@@ -674,7 +675,7 @@ namespace ARC::LightningOrb
 		void ShatterPulse(Orb& a_orb, RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			if (!a_caster || cfg.LightningShatterRadius() <= 0.0f) {
+			if (!a_caster || FromLegacyUnits(cfg.LightningShatterRadius()) <= 0.0f) {
 				return;
 			}
 			const float share = std::clamp(cfg.LightningShatterShare(), 0.0f, 1.0f);
@@ -686,7 +687,7 @@ namespace ARC::LightningOrb
 			const auto nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				a_orb.pos,
-				cfg.LightningShatterRadius(),
+				FromLegacyUnits(cfg.LightningShatterRadius()),
 				cfg.LightningHurtsCaster() ? nullptr : a_caster);
 
 			std::uint32_t hits = 0;
@@ -700,7 +701,7 @@ namespace ARC::LightningOrb
 				}
 				const float dist = victim->GetPosition().GetDistance(a_orb.pos);
 				const float falloff = std::clamp(
-					1.0f - (dist / cfg.LightningShatterRadius()),
+					1.0f - (dist / FromLegacyUnits(cfg.LightningShatterRadius())),
 					0.15f,
 					1.0f);
 				const float damage = std::min(
@@ -1083,14 +1084,14 @@ namespace ARC::LightningOrb
 		void MagnetTick(Orb& a_orb, RE::Actor* a_caster, float a_seconds)
 		{
 			const auto& cfg = Config::Get();
-			if (cfg.LightningPullRange() <= 0.0f || cfg.LightningPullForce() <= 0.0f) {
+			if (FromLegacyUnits(cfg.LightningPullRange()) <= 0.0f || cfg.LightningPullForce() <= 0.0f) {
 				return;
 			}
 
 			const auto nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				a_orb.pos,
-				cfg.LightningPullRange(),
+				FromLegacyUnits(cfg.LightningPullRange()),
 				a_caster);
 
 			for (auto* victim : nearby) {
@@ -1107,7 +1108,7 @@ namespace ARC::LightningOrb
 					continue;
 				}
 				const float pull = cfg.LightningPullForce() * a_seconds *
-				                   std::clamp(1.0f - (dist / cfg.LightningPullRange()), 0.2f, 1.0f);
+				                   std::clamp(1.0f - (dist / FromLegacyUnits(cfg.LightningPullRange())), 0.2f, 1.0f);
 				(void)Motion::Push(victim, toOrb * pull);
 				AddCharge(a_orb, cfg.LightningPullPotential() * a_seconds);
 				Construct::AddPotential(a_orb.chargeBody, cfg.LightningPullPotential() * a_seconds);
@@ -1119,34 +1120,14 @@ namespace ARC::LightningOrb
 			const auto& cfg = Config::Get();
 			a_orb.phase += cfg.LightningOrbitRate() * a_seconds;
 			auto origin = a_caster->GetPosition();
-			origin.z += cfg.LightningLaunchHeight();
+			origin.z += FromLegacyUnits(cfg.LightningLaunchHeight());
 			a_orb.pos = origin + RE::NiPoint3{
-				std::cos(a_orb.phase) * cfg.LightningOrbitRadius(),
-				std::sin(a_orb.phase) * cfg.LightningOrbitRadius(),
+				std::cos(a_orb.phase) * FromLegacyUnits(cfg.LightningOrbitRadius()),
+				std::sin(a_orb.phase) * FromLegacyUnits(cfg.LightningOrbitRadius()),
 				0.0f
 			};
-			a_orb.speed = cfg.LightningOrbitRate() * cfg.LightningOrbitRadius();
+			a_orb.speed = cfg.LightningOrbitRate() * FromLegacyUnits(cfg.LightningOrbitRadius());
 			a_orb.dir = RE::NiPoint3{ -std::sin(a_orb.phase), std::cos(a_orb.phase), 0.0f };
-		}
-
-		struct Closest
-		{
-			float distance{ 0.0f };
-			float along{ 0.0f };
-		};
-
-		[[nodiscard]] Closest ClosestOnSegment(
-			const RE::NiPoint3& a_point,
-			const RE::NiPoint3& a_from,
-			const RE::NiPoint3& a_to)
-		{
-			const auto  span = a_to - a_from;
-			const float lenSq = span.SqrLength();
-			if (lenSq <= 0.0001f) {
-				return { a_point.GetDistance(a_from), 0.0f };
-			}
-			const float t = std::clamp((a_point - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-			return { a_point.GetDistance(a_from + (span * t)), t };
 		}
 
 		[[nodiscard]] bool Ricochet(Orb& a_orb, RE::Actor* a_caster, RE::Actor* a_victim)
@@ -1183,7 +1164,7 @@ namespace ARC::LightningOrb
 			RE::NiPoint3 seek = a_orb.dir;
 			if (auto* prey = PickArcTarget(a_orb, a_caster)) {
 				auto wanted = prey->GetPosition() - a_orb.pos;
-				wanted.z += cfg.LightningLaunchHeight() * 0.2f;
+				wanted.z += FromLegacyUnits(cfg.LightningLaunchHeight()) * 0.2f;
 				if (wanted.Unitize() > 0.0f) {
 					seek = wanted;
 				}
@@ -1206,7 +1187,7 @@ namespace ARC::LightningOrb
 			}
 
 			a_orb.pos = a_orb.pos + (a_orb.dir * (a_orb.speed * a_seconds));
-			a_orb.pos.z += std::sin(a_orb.bob) * cfg.LightningBobAmp() * a_seconds;
+			a_orb.pos.z += std::sin(a_orb.bob) * FromLegacyUnits(cfg.LightningBobAmp()) * a_seconds;
 		}
 
 		Orb MakeOrb(
@@ -1231,11 +1212,11 @@ namespace ARC::LightningOrb
 			orb.spawnZ = a_origin.z;
 			orb.dir = a_dir;
 			orb.mass = cfg.LightningMass() * fatten;
-			orb.radius = cfg.LightningRadius() * fatten;
+			orb.radius = FromLegacyUnits(cfg.LightningRadius()) * fatten;
 			orb.remaining = cfg.FormLifeSeconds(a_spell);
 			orb.chargeCap = cfg.LightningChargeCap() * fatten;
 			orb.charge = std::min(cfg.LightningBaseCharge() * fatten, orb.chargeCap);
-			orb.arcRange = cfg.LightningArcRange() * fatten;
+			orb.arcRange = FromLegacyUnits(cfg.LightningArcRange()) * fatten;
 			orb.arcWait = cfg.LightningArcCooldown() * 0.25f;
 			orb.chargeBody = Construct::Make(a_share, orb.mass);
 			if (orb.chargeBody.hydra || Hydra::Active()) {
@@ -1258,32 +1239,32 @@ namespace ARC::LightningOrb
 			if (orb.chargeBody.piercing || Piercing::Active()) {
 				orb.chargeBody.piercing = true;
 			}
-			orb.speed = cfg.LightningDriftSpeed();
+			orb.speed = FromLegacyUnits(cfg.LightningDriftSpeed());
 
 			switch (a_flavor) {
 			case Flavor::kStatic:
-				orb.speed = cfg.LightningStaticSpeed();
+				orb.speed = FromLegacyUnits(cfg.LightningStaticSpeed());
 				orb.charge = std::min(orb.charge * 1.6f, orb.chargeCap);
 				orb.mass *= 1.25f;
 				orb.arcRange *= 1.25f;
 				break;
 			case Flavor::kKinetic:
-				orb.speed = cfg.LightningKineticSpeed();
+				orb.speed = FromLegacyUnits(cfg.LightningKineticSpeed());
 				orb.charge *= 0.55f;
 				orb.ricochetsLeft = cfg.LightningRicochets();
 				orb.remaining = std::min(orb.remaining, 6.0f);
 				break;
 			case Flavor::kStorm:
-				orb.speed = cfg.LightningDriftSpeed() * 1.15f;
+				orb.speed = FromLegacyUnits(cfg.LightningDriftSpeed()) * 1.15f;
 				orb.arcWait *= 0.55f;
 				orb.arcRange *= 1.15f;
 				break;
 			case Flavor::kMagnet:
-				orb.speed = cfg.LightningDriftSpeed() * 0.75f;
+				orb.speed = FromLegacyUnits(cfg.LightningDriftSpeed()) * 0.75f;
 				orb.mass *= 1.15f;
 				break;
 			case Flavor::kMaw:
-				orb.speed = cfg.LightningDriftSpeed() * 1.4f;
+				orb.speed = FromLegacyUnits(cfg.LightningDriftSpeed()) * 1.4f;
 				orb.charge *= 1.25f;
 				break;
 			case Flavor::kOrbit:
@@ -1384,9 +1365,9 @@ namespace ARC::LightningOrb
 
 		const float paid = Construct::LastCost();
 		auto        origin = a_caster->GetPosition();
-		origin.z += cfg.LightningLaunchHeight();
+		origin.z += FromLegacyUnits(cfg.LightningLaunchHeight());
 		origin = Muzzle::From(a_caster, origin);
-		origin = origin + (AimFrom(a_caster, origin) * (cfg.LightningRadius() * 1.4f));
+		origin = origin + (AimFrom(a_caster, origin) * (FromLegacyUnits(cfg.LightningRadius()) * 1.4f));
 		const auto heading = AimFrom(a_caster, origin);
 
 		auto launch = [&](float a_share) {
@@ -1537,7 +1518,7 @@ namespace ARC::LightningOrb
 
 			if (orb.charge >= orb.chargeCap * cfg.LightningStability() && !orb.overloadFired) {
 				orb.overloadFired = true;
-				RadialBurst(orb, caster, cfg.LightningOverloadRadius(), 0.85f, false);
+				RadialBurst(orb, caster, FromLegacyUnits(cfg.LightningOverloadRadius()), 0.85f, false);
 				(void)Construct::Stress(orb.chargeBody, cfg.LightningImpactStress() * 2.0f);
 			}
 
@@ -1546,7 +1527,7 @@ namespace ARC::LightningOrb
 			    orb.age >= cfg.LightningEmpTime()) {
 				orb.empFired = true;
 				(void)Construct::Stress(orb.chargeBody, cfg.LightningEmpDurability());
-				RadialBurst(orb, caster, cfg.LightningEmpRadius(), 0.55f, true);
+				RadialBurst(orb, caster, FromLegacyUnits(cfg.LightningEmpRadius()), 0.55f, true);
 			}
 
 			if (orb.remaining <= 0.0f || !Construct::Alive(orb.chargeBody)) {
@@ -1577,11 +1558,13 @@ namespace ARC::LightningOrb
 				}
 			}
 
-			if (twined && twineLeader) {
-				orb.pos = orb.center;
-			}
-
-			const auto from = orb.pos;
+			auto from = orb.pos;
+			if (twined && twineLeader) orb.pos = orb.center;
+			bool relocated = false;
+			const auto warp = [&]() {
+				relocated = DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+				return relocated;
+			};
 			if (twined) {
 				if (twineLeader) {
 					if (orb.flavor == Flavor::kOrbit) {
@@ -1589,7 +1572,7 @@ namespace ARC::LightningOrb
 					} else if (orb.flavor == Flavor::kMaw && orb.age >= 1.1f) {
 						orb.speed = 0.0f;
 						orb.bob += cfg.LightningBobRate() * a_seconds;
-						orb.pos.z += std::sin(orb.bob) * cfg.LightningBobAmp() * a_seconds;
+						orb.pos.z += std::sin(orb.bob) * FromLegacyUnits(cfg.LightningBobAmp()) * a_seconds;
 					} else if (orb.flavor == Flavor::kKinetic) {
 						orb.speed *= std::exp(-cfg.LightningDrag() * a_seconds);
 						if (orb.chargeBody.seeking) {
@@ -1608,7 +1591,7 @@ namespace ARC::LightningOrb
 							orb.dir,
 							a_seconds,
 							orb.mass,
-							40.0f,
+							FromLegacyUnits(40.0f),
 							&orb.chargeBody.arcane,
 							orb.helix,
 							orb.chargeBody.wild,
@@ -1625,7 +1608,7 @@ namespace ARC::LightningOrb
 								&orb.chargeBody.arcane,
 								orb.chargeBody.wild);
 						}
-						if (!DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds)) {
+						if (!warp()) {
 							orb.pos = orb.pos + (orb.dir * (orb.speed * a_seconds));
 						}
 					} else {
@@ -1633,7 +1616,7 @@ namespace ARC::LightningOrb
 						if (orb.flavor == Flavor::kStatic) {
 							orb.speed *= std::exp(-cfg.LightningStaticDrag() * a_seconds);
 						}
-						orb.speed = std::max(orb.speed, cfg.LightningDriftSpeed() * 0.35f);
+						orb.speed = std::max(orb.speed, FromLegacyUnits(cfg.LightningDriftSpeed()) * 0.35f);
 						if (orb.chargeBody.seeking) {
 							(void)Seeking::Tick(
 								caster,
@@ -1652,7 +1635,7 @@ namespace ARC::LightningOrb
 							orb.dir,
 							a_seconds,
 							orb.mass,
-							40.0f,
+							FromLegacyUnits(40.0f),
 							&orb.chargeBody.arcane,
 							orb.helix,
 							orb.chargeBody.wild,
@@ -1669,7 +1652,7 @@ namespace ARC::LightningOrb
 								&orb.chargeBody.arcane,
 								orb.chargeBody.wild);
 						}
-						(void)DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+						(void)warp();
 					}
 					orb.center = orb.pos;
 				}
@@ -1677,12 +1660,12 @@ namespace ARC::LightningOrb
 				orb.pos = orb.center + off;
 			} else if (orb.flavor == Flavor::kOrbit) {
 				OrbitTick(orb, caster, a_seconds);
-				(void)DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+				(void)warp();
 			} else if (orb.flavor == Flavor::kMaw && orb.age >= 1.1f) {
 				orb.speed = 0.0f;
 				orb.bob += cfg.LightningBobRate() * a_seconds;
-				orb.pos.z += std::sin(orb.bob) * cfg.LightningBobAmp() * a_seconds;
-				(void)DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+				orb.pos.z += std::sin(orb.bob) * FromLegacyUnits(cfg.LightningBobAmp()) * a_seconds;
+				(void)warp();
 			} else if (orb.flavor == Flavor::kKinetic) {
 				orb.speed *= std::exp(-cfg.LightningDrag() * a_seconds);
 				if (orb.chargeBody.seeking) {
@@ -1702,7 +1685,7 @@ namespace ARC::LightningOrb
 						orb.dir,
 						a_seconds,
 						orb.mass,
-						40.0f,
+						FromLegacyUnits(40.0f),
 						&orb.chargeBody.arcane,
 						orb.helix,
 						orb.chargeBody.wild,
@@ -1723,13 +1706,13 @@ namespace ARC::LightningOrb
 				} else {
 					orb.pos = orb.pos + (orb.dir * (orb.speed * a_seconds));
 				}
-				(void)DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+				(void)warp();
 			} else {
 				orb.speed *= std::exp(-cfg.LightningDrag() * a_seconds);
 				if (orb.flavor == Flavor::kStatic) {
 					orb.speed *= std::exp(-cfg.LightningStaticDrag() * a_seconds);
 				}
-				orb.speed = std::max(orb.speed, cfg.LightningDriftSpeed() * 0.35f);
+				orb.speed = std::max(orb.speed, FromLegacyUnits(cfg.LightningDriftSpeed()) * 0.35f);
 				if (orb.chargeBody.seeking) {
 					(void)Seeking::Tick(
 						caster,
@@ -1749,7 +1732,7 @@ namespace ARC::LightningOrb
 						orb.dir,
 						a_seconds,
 						orb.mass,
-						40.0f,
+						FromLegacyUnits(40.0f),
 						&orb.chargeBody.arcane,
 						orb.helix,
 						orb.chargeBody.wild,
@@ -1768,13 +1751,14 @@ namespace ARC::LightningOrb
 						orb.mass,
 						orb.chargeBody.wild);
 				}
-				(void)DimRift::Warp(orb.pos, orb.dir, orb.speed, orb.mass, a_seconds);
+				(void)warp();
 			}
 
 			if (orb.loopSound) {
 				Audio::Move(orb.loopSound, orb.pos);
 			}
 
+			if (relocated) from = orb.pos;
 			const float stepped = from.GetDistance(orb.pos);
 			tickMax = std::max(tickMax, stepped);
 
@@ -1804,29 +1788,30 @@ namespace ARC::LightningOrb
 				}
 			}
 
-			if (orb.speed > 8.0f || orb.flavor != Flavor::kKinetic) {
+			if (orb.speed > FromLegacyUnits(8.0f) || orb.flavor != Flavor::kKinetic) {
 				const auto midpoint = from + ((orb.pos - from) * 0.5f);
 				const auto nearby = Targeting::ActorsNearPoint(
 					caster,
 					midpoint,
-					orb.radius + (stepped * 0.5f),
+					orb.radius + (stepped * 0.5f) + WeaveSpatial::torsoOffset,
 					cfg.LightningHurtsCaster() ? nullptr : caster);
 
 				RE::Actor* struck = nullptr;
-				float      first = 2.0f;
+				double     first = 2.0;
 				for (auto* victim : nearby) {
 					if (!victim || victim->IsDead() || IsImmune(orb, victim->GetFormID())) {
 						continue;
 					}
-					const auto hit = ClosestOnSegment(victim->GetPosition(), from, orb.pos);
-					if (hit.distance <= orb.radius && hit.along < first) {
-						first = hit.along;
+					const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), from, orb.pos, orb.radius, orb.radius);
+					if (hit.Hit() && (hit.enter < first ||
+						(hit.enter == first && struck && victim->GetFormID() < struck->GetFormID()))) {
+						first = hit.enter;
 						struck = victim;
 					}
 				}
 
 				if (struck) {
-					orb.pos = from + ((orb.pos - from) * first);
+					orb.pos = from + ((orb.pos - from) * static_cast<float>(first));
 					const auto faction = FactionOf(caster, struck);
 					const bool allyGhost = orb.chargeBody.piercing && caster &&
 						!Piercing::MayHitAlly(caster, struck);

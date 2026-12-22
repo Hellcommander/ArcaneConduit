@@ -1,10 +1,12 @@
 #pragma once
 #include "SpellDB.h"
+#include "PassiveMods.h"
 #include "KnifeCarrier.h"
 #include "BombCarrier.h"
 #include "RecordMotion.h"
 #include "Config.h"
 #include <optional>
+#include <vector>
 #include <string_view>
 
 namespace ARC::SpellCraft
@@ -25,9 +27,16 @@ namespace ARC::SpellCraft
         [[nodiscard]] float Apply(float saved) const { return saved * ((100 - percent) * .01f); }
     };
 
+    struct ContactEffect {
+        DeliveryTuning tuning;
+        float cost{};
+    };
+
     struct Traits
     {
         DeliveryTuning tuning;
+        ContactEffect paired;
+        std::vector<ContactEffect> contacts;
         bool caltrops{};
         bool bindRiftPellet{};
         std::string shapeMaterial; // Only standalone Flux deliveries set this.
@@ -36,7 +45,7 @@ namespace ARC::SpellCraft
         int blastRadius{};
         int recordRadius{}, recordDamage{};
         RecordMotion::Settings motion;
-        std::string summon, piercePayload, impactMaterial, impactSchool;
+        std::string summon, branchPayload, piercePayload, impactMaterial, impactSchool;
         float impactCost{};
         int blastTargets{};
         int containment{};
@@ -45,6 +54,11 @@ namespace ARC::SpellCraft
         int volley{1};
         int spread{100}, spiral{}, ricochets{};
         CellReduction air, gravity;
+        bool cellImpact{};
+        std::string cosmicBody, cosmicRecipe;
+        int cosmicSpeed{};
+        int cosmicReach{};
+        Passive::Mask passives{};
     };
 
     // Kinetic energy follows squared speed. Round down to runtime form steps.

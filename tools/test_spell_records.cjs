@@ -20,6 +20,7 @@ const test = new Function("assert","row", `
   ${section("  function customRecipe()", "  function drawCustom()")}
   library = row[8];
   projectileFeatures = row[7][10];
+  cellCosts = row[7][8];
   assert.equal(projectileFeatures.motion,1);
   const bodies = Object.keys(library.projectiles), blasts = Object.keys(library.explosions);
   const [a,b,c] = bodies;
@@ -113,8 +114,8 @@ const test = new Function("assert","row", `
     capture();
   }
   const impact=panel.children[2].children[0].children.find(c=>c.onchange);
-  assert.equal(impact.options.length,87);
-  for (const key of ["Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime","AngelSeraph","AngelCherub","AngelOphanim","Calm","Frenzy","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"]) assert(impact.options.some(o=>o.value===key));
+  assert.equal(impact.options.length,134);
+  for (const key of ["GravityMatrix","DevouringChaos","EnergyLeach","Shrinkwarp","ChargedRunes","Wildmagic","Shadowphase","Bloom","ClusterBomb","Hydra","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","ElectricCharge","ReflectEnergy","Chain","Stun","Irradiate","DragonBreath","FlameLance","VineOrb","ColdSpiral","Groundburst","Mortar","Meteorite","LobbingGrenade","Splitter","ChaosBalls","NeedleShower","Twining","RatSwarm","Embed","Cluster","Portal","Storm","SteelRain","Hailstorm","MiniTwister","MagneticTwister","ShadowVortex","Field","Cloak","Ward","Repair","Host","Well","Spirally","Liquid","Imbue","Dash","SlowTime","AngelSeraph","AngelCherub","AngelOphanim","Calm","Frenzy","HostOfChains","CatchProjectile","BurgeoningGrowth","Extract","Regrow","Amalgam"]) assert(impact.options.some(o=>o.value===key));
   for(const option of impact.options.slice(1)) {
     impact.value=option.value;
     impact.onchange();
@@ -135,6 +136,56 @@ const test = new Function("assert","row", `
     capture();
     custom.when=custom.payload=null;
   }
+  for (const [base,partner] of [["Forking","Shadowphase"],["Bloom","Cluster"],["Field","Ward"]]) {
+    for (const first of [base,partner]) {
+      selectImpact([first,115,90]);
+      const start=document.createElement();
+      projectileControls(start);
+      const menu=start.children[3].children[0].children[0];
+      assert.equal(menu.options.length,2);
+      menu.value=menu.options[1].value;
+      menu.onchange();
+      assert.equal(custom.impactShape[0],base);
+      assert.equal(custom.paired[0],partner);
+      assert.deepEqual((first===base ? custom.impactShape : custom.paired).slice(1),[115,90]);
+      const paired=document.createElement();
+      projectileControls(paired);
+      const [a,b]=paired.children[3].children.slice(1).map(l=>l.children[0]);
+      a.value="130"; a.onchange();
+      b.value="85"; b.onchange();
+      assert.deepEqual(custom.paired,[partner,130,85]);
+      custom.contacts=[["Pulse",100,100]];
+      custom.when=[1,1,1,25,0];
+      custom.payload=[[row[4][0][0],5,0]];
+      priceCustom();
+      capture();
+      delete custom.contacts;
+      custom.when=custom.payload=null;
+      menu.value=""; menu.onchange();
+      assert(!custom.paired);
+    }
+  }
+  custom.paired=["Embed",100,100];
+  assert(customRecipeError(customRecipe()));
+  selectImpact(["Spirally",100,100]);
+  assert(!custom.paired);
+  custom.Air=[75,6];
+  custom.CellG=[35,10];
+  const cells=document.createElement();
+  cellControls(cells);
+  const timing=cells.children[0].children.find(label=>label.textContent==="Cell effects").children[0];
+  for (const key of ["Splitter","Spirally"]) {
+    impact.value=key;
+    impact.onchange();
+    for (const value of ["hit","cast"]) {
+      timing.value=value;
+      timing.onchange();
+      assert.equal(custom.cellImpact,value==="hit" ? true : undefined);
+      capture();
+    }
+  }
+  delete custom.Air;
+  delete custom.CellG;
   for (const bad of [["WaterBolt",49,100],["RiftPair",100,151],["SlowTime",100,151],["Crossfire",100,100],["Calm",100,151]]) {
     custom.impactShape=bad;
     assert(customRecipeError(customRecipe()));
@@ -159,11 +210,41 @@ const test = new Function("assert","row", `
   slot.value=slot.options[1].value;
   slot.onchange();
   capture();
+  assert.equal(projectileFeatures.contacts.length,14);
+  custom.impactShape=["Splitter",100,100];
+  for (const key of projectileFeatures.contacts) {
+    const extra=document.createElement();
+    projectileControls(extra);
+    const menu=extra.children[3].children[0].children[0];
+    assert(menu.options.some(o=>o.value===key));
+    menu.value=key;
+    menu.onchange();
+    const tuned=document.createElement();
+    projectileControls(tuned);
+    const extent=tuned.children[3].children[1].children[0];
+    extent.value="120";
+    extent.onchange();
+    const second=tuned.children[4].children[0].children[0];
+    assert(!second.options.some(o=>o.value===key));
+    second.value=key==="Embed" ? "Push" : "Embed";
+    second.onchange();
+    assert.deepEqual(custom.contacts,[[key,120,100],[second.value,100,100]]);
+    capture();
+    second.value="";
+    second.onchange();
+    assert.equal(custom.contacts.length,1);
+    menu.value="";
+    menu.onchange();
+    assert(!custom.contacts);
+  }
+  custom.contacts=[["Stun",100,100],["Stun",100,100]];
+  assert(customRecipeError(customRecipe()));
   custom.impactShape=["Deluge",100,100];
   useKnife(custom);
+  assert(!custom.contacts);
   assert(!custom.impactShape);
   assert(!custom.record && !custom.summon && !custom.motion);
-  console.log("All 86 projectile behaviors, follow-ups, summon slots, combined motion, removal, borrowing and knife switch passed");
+  console.log("All 133 projectile behaviors, follow-ups, summon slots, combined motion, removal, borrowing and knife switch passed");
   return results;
 `);
 const recipes = test(assert,read(catalog)[0]);

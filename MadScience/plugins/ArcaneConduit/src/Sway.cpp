@@ -32,6 +32,7 @@ namespace ARC::Sway
 			float         assistDelta{ 0.0f };
 			float         remaining{ 0.0f };
 			bool          frenzy{ false };
+            std::uint64_t mind{};
 		};
 
 		std::vector<Hold> g_holds;
@@ -190,6 +191,21 @@ namespace ARC::Sway
 			}
 		}
 	}
+
+    bool BindMind(RE::Actor* actor, std::uint64_t cast, float duration)
+    {
+        if (!cast || !actor || actor->IsDead() || actor->IsPlayerRef() || !ApplyCalm(actor,0.f,duration)) return false;
+        g_holds.back().mind=cast;
+        return true;
+    }
+    bool MindBound(std::uint32_t actor, std::uint64_t cast)
+    {
+        return cast && std::any_of(g_holds.begin(),g_holds.end(),[&](auto& h){ return h.actor==actor && h.mind==cast; });
+    }
+    void ReleaseMind(std::uint32_t actor, std::uint64_t cast)
+    {
+        if (MindBound(actor,cast)) Drop(actor);
+    }
 
 	bool ImpactAt(RE::Actor* caster, const RE::NiPoint3& point, Delivery::Kind kind,
 		float extent, float secondary)

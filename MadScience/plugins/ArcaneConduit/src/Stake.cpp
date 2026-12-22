@@ -231,7 +231,7 @@ namespace ARC::Stake
 			cfg.FormLifeSeconds(a_spell) : cfg.StakeDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.StakeArmTime();
-		unit.flying = cfg.StakeFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.StakeFlying();
 		unit.payload = cfg.StakePayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.StakeLaunchHeight();
@@ -259,7 +259,7 @@ namespace ARC::Stake
 
 		if (!unit.flying) {
 			RE::NiPoint3 marked;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(marked)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(marked)) {
 				unit.pos = marked;
 			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				unit.pos = target->GetPosition();

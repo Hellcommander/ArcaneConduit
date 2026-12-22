@@ -29,6 +29,7 @@ namespace ARC::WorldRay
 		RE::NiPoint3  normal{};
 		float         distance{ 0.0f };
 		std::uint32_t body{ 0xFFFFFF };
+		bool          queried{};  // Valid hit or confirmed zero-hit collector. False on failure.
 	};
 
 	bool Init();

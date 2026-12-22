@@ -1,0 +1,77 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_planet_cracker_voidfall",
+  "name": "Planet Cracker Voidfall",
+  "description": "Call down a void meteor. Impact scatters 4 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_planet_cracker_voidfall",
+          "recipe": [
+            "Planet Cracker Voidfall",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  63,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  40,
+                  4
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_void",
+                30,
+                55,
+                155,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_void",
+                4,
+                80,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_void",
+                8,
+                55
+              ],
+              "impactShape": [
+                "Pull",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+#include "PassiveStats.h"
 #include "RiftVisuals.h"
 #include "Field.h"
 #include "RiftCompression.h"
@@ -60,6 +61,8 @@ namespace ARC::Field
 			float                      radius{ 0.0f };
 			float                      compressionStart{ 0.0f };
             bool tear{}, horizon{}, impact{};
+            SpellForms::FieldContact slow;
+            float slowDelay{};
             SpellForms::FieldContact contact;
 			float                      remaining{ 0.0f };
 			// Time since the payload last ticked. Kept per zone rather than
@@ -285,7 +288,7 @@ namespace ARC::Field
 				}
 				zone.contact.Apply(caster, actor);
                 // Divide the well's 20-point base budget over ten pulses.
-				Kinetics::ApplyDamage(actor, 2.0f * (pressure + (resisted ? 1.0f : 0.0f)));
+				Kinetics::ApplyDamage(actor, 2.0f * Passive::Vulnerability(actor) * (pressure + (resisted ? 1.0f : 0.0f)));
 			}
 		}
 
@@ -310,7 +313,7 @@ namespace ARC::Field
 
 			// One OnImpact per payload tick, not per body -- coalesced further
 			// to one per graphics frame by Triggers::ReportImpact.
-			Triggers::ReportImpact();
+			if (!a_zone.impact) Triggers::ReportImpact();
 
 			auto* spell = a_zone.spell ? RE::TESForm::LookupByID<RE::SpellItem>(a_zone.spell) : nullptr;
 
@@ -320,6 +323,11 @@ namespace ARC::Field
 				}
 				if (a_zone.contact.Bound()) {
                     a_zone.contact.Apply(a_caster, victim);
+                    if (a_zone.slow.Bound() && a_zone.slowDelay<=0 &&
+                        (victim->IsHostileToActor(a_caster) || a_caster->IsHostileToActor(victim))) {
+                        a_zone.slow.Rearm(victim->GetFormID());
+                        a_zone.slow.Apply(a_caster,victim);
+                    }
                 } else if (spell) {
                     (void)VmBridge::CastSpell(a_caster, spell, victim);
 				}
@@ -391,7 +399,8 @@ namespace ARC::Field
 			}
 
 			const auto traits = SpellForms::TraitsFor(a_spell);
-			const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Well";
+			const bool impact = traits.tuning.projectileImpact && traits.tuning.mode == 'F';
+			const bool well = impact && traits.tuning.variant == "Well";
 			Zone zone;
 			zone.impact = impact;
 			zone.caster = a_caster->GetFormID();
@@ -400,11 +409,14 @@ namespace ARC::Field
 			zone.contact.Bind(a_spell);
             const auto& variant = traits.tuning.variant;
             zone.tear = variant == "RiftSeed";
-            zone.horizon = impact || variant == "EventHorizon";
+            zone.horizon = well || variant == "EventHorizon";
             const auto tuning = SpellForms::TuningFor(a_spell, zone.contact.Bound() ? 'v' : 'F');
+			if (impact && !well) zone.contact.BindActorEffects(traits.piercePayload);
 			zone.remaining = (a_duration > 0.0f ? a_duration : cfg.FieldDuration()) * tuning.secondary;
 			zone.life0 = zone.remaining;
-            zone.contact.Prepare(zone.life0, std::max(0.05f, cfg.FieldTickInterval()));
+            zone.contact.Prepare(zone.life0, std::max(0.05f, cfg.FieldTickInterval()),1,Passive::Mastery(a_caster,traits.passives));
+            if (int rank=Passive::Rank(a_caster,traits.passives,Passive::Horizon))
+                zone.slow.Reaction("Arc_MGEF_Slow",Passive::Slow(rank),1);
 			zone.material = impact ? FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u) : Construct::LastMaterial();
 			zone.arcane = impact ? traits.impactCost : Construct::LastCost();
 			if (!impact && Hydra::Active()) {
@@ -421,7 +433,7 @@ namespace ARC::Field
 			zone.radius = PlanetContext::Radius(cfg.FieldRadius() * tuning.extent * std::sqrt(emitters));
 
 			if (impact) zone.radius = FromLegacyUnits(zone.radius);
-			if (impact || Targeting::IsWellSpell(a_spell)) {
+			if (well || (!impact && Targeting::IsWellSpell(a_spell))) {
 				zone.pull = PlanetContext::Impulse(cfg.FieldPull() * emitters);
 			}
 
@@ -516,7 +528,7 @@ namespace ARC::Field
 		zone.contact.Bind(spell);
         zone.radius = zone.compressionStart = PlanetContext::Radius(cfg.FieldRadius() * zone.contact.radius);
 		zone.life0 = zone.remaining = RiftCompression::duration * zone.contact.duration;
-        zone.contact.Prepare(zone.life0, RiftCompression::interval);
+        zone.contact.Prepare(zone.life0, RiftCompression::interval,1,Passive::Mastery(caster,SpellForms::TraitsFor(spell).passives));
 		g_pending.push_back(std::move(zone));
 		return true;
 	}
@@ -539,7 +551,7 @@ namespace ARC::Field
 			auto& zone = *it;
 
 			zone.remaining -= a_seconds;
-            if (zone.compressionStart > 0.f || zone.tear || zone.horizon) {
+            if (zone.impact || zone.compressionStart > 0.f || zone.tear || zone.horizon) {
                 using K = RiftVisuals::Kind;
                 RiftVisuals::Add(zone.tear ? K::Tear : zone.horizon ? K::Vortex : K::Pressure,
                     zone.pos + RE::NiPoint3{0,0,zone.tear ? 1.12f : zone.horizon ? 0.45f : 0.12f},
@@ -548,7 +560,8 @@ namespace ARC::Field
             }
 			if (zone.compressionStart > 0.0f) {
 				auto* caster = RE::TESForm::LookupByID<RE::Actor>(zone.caster);
-				zone.sinceTick += a_seconds;
+				zone.slowDelay-=a_seconds;
+            zone.sinceTick += a_seconds;
 				if (caster && zone.sinceTick + 0.00001f >= RiftCompression::interval) {
 					zone.sinceTick = std::fmod(zone.sinceTick + 0.00001f, RiftCompression::interval);
 					if (!GravityMatrix::Nullifying(zone.pos)) Crush(zone, caster);
@@ -601,6 +614,7 @@ namespace ARC::Field
 			if (!nullified && zone.sinceTick >= interval) {
 				zone.sinceTick -= interval;
 				Tick(zone, caster);
+                if (zone.slowDelay<=0) zone.slowDelay=.8f;
 				if (FLP::Catalog::MagneticAffinity(zone.material) > 0.20f) {
 					MaterialFx::ArcChain(caster, zone.pos, zone.material, 48.0f);
 				}

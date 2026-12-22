@@ -12,7 +12,41 @@ def check(folder):
     db, _ = spell_db.read_pack(folder / "spells.acdb", workers=2)
     recipes = db["dynamicPresets"]
     assert recipes == json.loads((folder / "spells.db.json").read_bytes())["dynamicPresets"]
-    assert len(elements()) == 96
+    assert len(elements()) == 204
+    cosmic = [recipe[2] for key, recipe in recipes.items() if key.startswith("d2:arendeth_cm_")]
+    assert len(cosmic) == 24
+    assert {r["passives"][0] for r in cosmic if r["delivery"]=="self"} == {"CosmicStellarWard","CosmicAstralStep"}
+    cosmic=[r for r in cosmic if r["delivery"]!="self"]
+    assert len(cosmic)==22
+    assert all(r["delivery"] == "aimed" and r["record"][0].startswith("Arc_Proj_Imported_d2_fx_cm_")
+               and not {"pattern", "traits", "field", "shape"} & r.keys() for r in cosmic)
+    assert sum(bool(r["record"][5]) for r in cosmic) == 16
+    parts = json.loads((AC / "spells/d2_elements.json").read_bytes())
+    ct = [u for u, doc in elements().items() if doc["tags"][1]=="DruidCindertusk"]
+    assert len(ct)==18
+    venom=[u for u in elements() if u.startswith("arendeth_vc_")]
+    assert len(venom)==10
+    mixed=deepcopy(parts)
+    for uid in venom:
+        mixed["payloads"][parts["presets"][uid]["payload"]].extend([["arc",8,0,0],["slow",30,0,2]])
+    compiled=elements(mixed)
+    for uid in venom:
+        orig=recipes["d2:"+uid][2]
+        spec=compiled[uid]["banks"][0]["cells"][0]["recipe"][2]
+        assert spec["field"]==orig["field"]=="Venom"+parts["presets"][uid]["name"].replace(" ","")
+        assert orig["effects"][0][0]=="Arc_MGEF_Decay"
+        assert spec["effects"]==orig["effects"]+[["Arc_MGEF_Arc",8,0],["Arc_MGEF_Slow",30,2]]
+    remix = deepcopy(parts)
+    for uid in ct:
+        row = parts["presets"][uid]
+        key = row["payload"]
+        remix["payloads"][key].append(["decay",7,0,3])
+    remixed = elements(remix)
+    for uid in ct:
+        original = recipes["d2:"+uid][2]
+        changed = remixed[uid]["banks"][0]["cells"][0]["recipe"][2]
+        assert changed["field"] == original["field"] == "Cinder"+parts["presets"][uid]["name"].replace(" ","")
+        assert changed["effects"] == original["effects"] + [["Arc_MGEF_Decay",7,3]]
     thorn = [doc for doc in elements().values() if doc["tags"][1]=="QuillRatDruid"]
     assert len(thorn)==22
     for doc in thorn:

@@ -1,6 +1,6 @@
 # D2R content references for Arcane Conduit
 
-2026-12-20 | 41 reference mods | 34 gameplay sources | 7 shared or research references
+2026-12-21 | 41 reference mods | 34 gameplay sources | 7 shared or research references
 
 Source root on this PC is `D:\games\Steam\steamapps\common\Diablo II Resurrected\D2RMM Custom 2.0.2\mods`. The folder names below are the exact scope. All 41 were found and checked against mod.json. Keep `tools/d2_references.py` in sync. Do not expand by author name.
 
@@ -13,10 +13,24 @@ Use D2RMM HD assets as conversion references. The [HD inventory](../assets/Arend
 - [x] Indexed 599 approved HD models and resolved 1,623 distinct HD texture files. The gallery links directly to local HD files. Existing cached legacy files are excluded from the active index.
 - [x] Staged and checked 119 character models with 55 distinct rigs, including 64 Runecaster variants sharing base skeletons. All five LODs retain skin weights and animation clips. Runestone LOD3 and LOD4 each required one normal reconstructed from adjacent faces.
 - [x] Converted eight Venom Calling rigs with eight clips each. Source GLBs and state machine reports are in `Build/D2HD/Converted` under the Starfield root.
-- [x] Rebuilt 22 materials and 88 DDS files from HD maps. Checked UV coordinates on 29,823 triangles, complete mip chains and alpha-derived energy masks. The highest mean absolute mask error after BC4 compression was 1.26 or less on a 0–255 scale.
+- [x] Rebuilt 22 materials and 88 DDS files from HD maps. Checked UV coordinates on 29,823 triangles, complete mip chains and alpha-derived energy masks. The highest mean absolute mask error after BC4 compression was 1.26 or less on a 0â€“255 scale.
 - [x] Verified 599 staged models, 4,635 nodes, 2,245 DDS files and 7,986 file hashes. Reproduce with `python tools/d2_native/refresh_hd_vfx.py`, then `python tools/d2_native/verify.py` from ArcaneConduit.
 - [ ] Check in-game brightness, transparency and texture alignment for Knife Arts, Baromancy, Wild Boar and Thornblight effects.
 - [ ] For each actor, check size, orientation, bone roles, collision and movement. Convert the verified rigs into native Starfield assets, bind animation events and verify AI, attack timing and despawn in game. Coordinate Thornbear and Spikecoat with the Thornblight work.
+
+## Tag-specific passive modifiers
+
+2026-12-20
+
+- [x] Add 36 optional modifiers alongside Toxic Blood and Blight Mastery. The Grid reads eligibility and prices from `PassiveMods.h`. Select a compatible delivery and switch modifiers on individually. A tuned follow-up field owns the selections when present. Copy trigger parts saves them with the delivery. Changing delivery drops incompatible selections. The decoder rejects duplicates, unknown IDs and incompatible tags.
+- [x] Keep standalone casts. Three Weather Magic, nine Hydromancy, eight Baromancy, three Thornblight and seven Cindertusk modifiers activate their timed buffs on successful casts. An existing aura keeps its remaining time, effects and pulse clock. A caster buff can help other eligible casts during its lifetime. Try Great Deluge with Soaked Ground and Hydraulic Pressure plus a Slow effect, or Quill Pack with Alpha of the Pack.
+- [x] Preserve saved base ranks. Each player level above 1 contributes one point and each Unity cycle contributes 25, up to level 10,000 and 400 cycles. A nonzero base gains one effective rank per five points. The effective cap rises by one per two points from 20, or 100 for the shared Venom rank. The player gets the bonus. NPCs use their own base values. The controller refreshes on initialization, load, Grid refresh and regeneration ticks.
+- [x] Read `ArcPassiveRankLimit`, `ArcPassiveHydroSoakedGroundEffective` and other `ArcPassive<ID>Effective` values through DynamicAV. Set `ArcPassive<ID>` to zero to suppress activation. Venom Calling uses `ArcVenomRank` (minimum 1), `ArcVenomRankLimit` and `ArcVenomRankEffective`. The Grid shows the effective rank and limit. At level 101 and NG+4 a base of 1 yields 41/120. Attached Druid payloads gain 5% per extra rank with duration growth capped at triple.
+- [x] Weathered adds 3 points per rank to the player's native fire, frost and electric resistance values for 30 seconds, capped at 45. Converted elemental field damage retains its percentage reduction. Exit and load cleanup track temporary changes.
+- [x] Event Horizon refreshes one-second hostile slows in the intake, Rift Seed and Event Horizon field. Within four metres of an active linked outlet, the player gains 20 SpeedMult points and a 15% boost to Arcane Conduit cast frequency. A hostile transferred by Rift Mastery receives Rift-Touched for six seconds, adding 8% plus 1% per rank up to 30% to supported rift and Arcane field Contact and Arc damage. Resolve Lens and Mastery exit bonuses once per crossing.
+- [x] Knife Juggler retains virtual blades by default. Set player DynamicAV `ArcKnifeSpendDuplicates` to 1 to allow spending one spare per successful tagged physical volley when retention fails. Only a single unequipped stack of at least two matching knives without extra data, instance data or lock flags qualifies. Imported projectiles and Steel Rain stay virtual.
+- [x] Installed DLL `B82ABBE31A6CCA7D`, controller `EAD0C68E8BA5FDA9` and Grid `9CDC1C862FBA9E09`. Verified live files and originals in `Backup/install-20261220-073543`. Offline progression tests, Grid storage and 7,454 editor recipe round trips passed.
+- [ ] In game check a level-up and Unity, cold-load temporary modifier cleanup, overlapping outlets, native resistance effectiveness, transit damage, Rift-Touched expiry and inventory protection on a disposable test save. Native effects outside supported Arcane damage paths still need separate testing.
 
 ## Conversion queue
 
@@ -27,7 +41,7 @@ Use the current SpellDB format and spell component system for every conversion. 
 | 1 | [Natural Disasters](#natural-disasters) | Test the installed fields in game, including custom effects and cleanup. |
 | 2 | [Knife Arts](#knife-arts-test-plan) | Test the nine installed component presets, 20 voxel patterns, Steel Rain and Razor Wake in game. |
 | 3 | [Thornblight](TODO_Thornblight.md) and SkillModifiers | Verify the two original rigs, form locks, modifier exclusions and shared casts. |
-| 4 | [Venom Calling](#venom-calling) | Implement finite sentries before mobile companions. Reuse the poison payload and test ownership. |
+| 4 | [Venom Calling](#venom-calling) | Ten fields and ten projectile templates implemented. Check summon ownership, steering, payloads and passive modifiers in game. |
 | 5 | [Earth, weather, wind and alchemy](#earth-weather-wind-and-alchemy) | Check all 18 Weather spells alongside Earth, wind and alchemy. |
 | 6 | [Riftcaller](#riftcaller-components) | Correct delivery and verify all six original mechanics, concurrent casts and old saves. |
 | 7 | [Hydromancy](#hydromancy) | Test 22 installed components, pressure cuts, guardian targeting and Weather combinations. |
@@ -164,15 +178,15 @@ Source DruidPoisonDisaster 1.4.0. The D2R backport adds paired casts and impact 
 | Skill | Component preset | Remaining source behavior to implement or verify |
 | --- | --- | --- |
 | Tremor | A line of stone spikes leaves damaging ground for 2 s per patch | Check clipping on stairs and repeated contacts |
-| Landslide | 2–5 rotating boulders with terrain checks and push | Check slopes and collision against narrow cover |
-| Flash Flood | 4–9 parallel water fronts with mist, push and chill | Check doorways, lateral gaps and terrain |
+| Landslide | 2â€“5 rotating boulders with terrain checks and push | Check slopes and collision against narrow cover |
+| Flash Flood | 4â€“9 parallel water fronts with mist, push and chill | Check doorways, lateral gaps and terrain |
 | Rockfall | Aimed falling boulder, radial debris, push and slow | Check roof clearance. Stun and 1 s cast delay remain open |
 | Thunderhead | Skybolt and procedural arcs every 0.32 s over 5.2 s | Check cover, rank scaling and 2 s cast delay |
-| Wildfire | 2–5 flame trails leave burning ground for 2.52 s per patch | Check overlap, edge hits and cleanup |
+| Wildfire | 2â€“5 flame trails leave burning ground for 2.52 s per patch | Check overlap, edge hits and cleanup |
 | Hailstorm | Aimed ice shard, impact burst and reusable Hailstorm field (installed, awaiting gameplay test) | Check floor and roof rays, cover, concurrent casts and visual timing. Chill applies once per actor. Refresh, rank scaling, synergies and 2 s cast delay remain open. |
 | Earthquake | Expanding ring of stone ridges, grit and slow | Check ring coverage. Stun and 2 s cast delay remain open |
 | Deluge | Expanding ring of wave crests with one push and chill per hostile | Check slopes and 2 s cast delay |
-| Weathered | Passive pending | 3% fire, cold and lightning resistance per rank, capped at 45% |
+| Weathered | Optional disaster and weather modifier for converted elemental fields | 3% fire, cold and lightning resistance per rank, capped at 45% |
 
 - [x] On 2026-12-18, verified all nine recipes against the packed data and 18 original PNGs with `python tools/test_d2_disasters.py`. The offline SpellCraft decoder accepted each recipe before and after serialization. MSVC syntax checks passed for SpellDB.cpp and Templates.cpp.
 - [x] Installed the DLL, nine packed Natural Disasters presets and matching portable templates on 2026-12-18. Verified all nine live recipes against SpellDB.
@@ -190,7 +204,7 @@ Source DruidPoisonDisaster 1.4.0. The D2R backport adds paired casts and impact 
 
 The eight other active disasters now use named fields in [Disaster.h](../MadScience/plugins/ArcaneConduit/src/Disaster.h) and [Disaster.inl](../MadScience/plugins/ArcaneConduit/src/Disaster.inl). The original keys still resolve. The DLL, Grid, SpellDB and nine templates were installed on 2026-12-19. Existing saved recipes keep their old delivery.
 
-- In the DruidPoisonDisaster import group, use the placed field action to keep the current main effects. A projectile without a trigger offers **Add … on impact**. For a spell with an existing trigger, **Borrow … field** keeps its condition and follow-up effects. Use the effect picker to add or replace individual effects. Limits are six main effects and three follow-up effects.
+- In the DruidPoisonDisaster import group, use the placed field action to keep the current main effects. A projectile without a trigger offers **Add â€¦ on impact**. For a spell with an existing trigger, **Borrow â€¦ field** keeps its condition and follow-up effects. Use the effect picker to add or replace individual effects. Limits are six main effects and three follow-up effects.
 - Rockfall and Thunderhead use the aimed point. The rings start at the caster and the fans travel forward. On impact they start at the impact point. Radius and lifetime range from 50% to 150%. Extent controls the number of parallel fronts or projectiles in a fan. This is Conduit tuning, independent of D2R ranks.
 - A moving wave or rock delivers the payload once per hostile. Persistent patches share one cooldown and effect budget per hostile per cast. Instant effects split across the available hits. Timed effects apply once. Thunderhead alternates targets rather than applying the whole field budget to each target every strike.
 - The models are drd_floodwave, drd_wavecrest, drd_quakeridge, drd_slideboulder, drd_scorch, drd_stonespike, drd_boulder_fx and Baromancy's brm_skybolt. FLP supplies spray, mist, dust, embers and the arc renderer. Movement follows sampled paths with raycast collision checks.
@@ -206,7 +220,7 @@ Offline checks cover the preset, a boulder carrying contact, slow and Arc, and t
 
 ### Venom Calling
 
-Mapped from DruidPoisonDisaster 1.3.0 `mod.js` (summon constants, SPIT, skill rows and MONSTERS). L is the positive skill level, divisions round down and unlearned skills grant nothing. Rig suffixes follow `d2_body_drd_`. Durations below are source frames. Use the editable `decay` payload (`Arc_MGEF_Decay`, DamageHealthPoison) from [catalog.json](../spells/catalog.json) for timed poison.
+Rechecked against DruidPoisonDisaster 1.4.0 `mod.js` (summon constants, SPIT, skill rows and MONSTERS). L is the positive skill level, divisions round down and unlearned skills grant nothing. Rig suffixes follow `d2_body_drd_`. Durations below are source frames. Use the editable `decay` payload (`Arc_MGEF_Decay`, DamageHealthPoison) from [catalog.json](../spells/catalog.json) for timed poison.
 
 | Skill | Rig | Capacity or attacks | Delivery |
 | --- | --- | --- | --- |
@@ -222,11 +236,15 @@ Mapped from DruidPoisonDisaster 1.3.0 `mod.js` (summon constants, SPIT, skill ro
 Toxic Blood grants min(75, 10 + 3L)% poison resistance and min(75, 4L)% shorter poison duration. Blight Mastery gives summons +8L% poison. Keep personal poison damage (20% at rank one, +6 points per further rank) and min(30, 2L)% pierce separate from summon scaling.
 
 - [x] [Sentry rules](../MadScience/plugins/ArcaneConduit/src/VenomCalling.h) passed [VenomCallingTest.cpp](../MadScience/plugins/ArcaneConduit/tests/VenomCallingTest.cpp) under MSVC C++20 with /W4 /WX. All plants share min(5, 1 + L/5) slots per owner. Current port choices use incoming skill level, reject excess placements and select the nearest visible living hostile with actor ID breaking ties. Failed launches preserve charges. A successful ring spends one charge regardless of crowd size. Tests cover owner removal, reset and replacement during dispatch.
-- [ ] Bind the roster to the game. Resolve owner and plant references, check hostility and sight from the plant, and call TryFire on attack readiness. Emit the ring at the plant. Carry the original caster and recipe through impact even after the final launch. Release the plant on exhaustion, dismissal, death or unload and clear the roster on revert. Verify blocked shots, misses, mixed levels, simultaneous owners and save/reload in game.
-- [ ] Larva Brood summons 2–7 melee pets. Itch Swarm summons 1–4. Test follow distance, poison stacking and owner changes.
-- [ ] Serpent Guard summons 1–3 ranged attackers with cloud trails. Bog Toads summons 1–4 with knockback. Verify spacing and friendly fire.
-- [ ] Venom Hulk allows one companion with poisoned melee and a gas ring when surrounded. Test the crowd trigger separately from the attack.
-- [ ] Toxic Blood caps resistance and duration reduction separately at 75%. Blight Mastery adds 8% per rank to pet and plant poison and reduces enemy resistance by up to 30%. Test removal and prevent double counting.
+- [x] Implement all ten DruidPoisonDisaster 1.4.0 abilities as editable fields and aimed projectile templates. VenomFields.inl uses the original eight body NIFs and four missile NIFs, procedural flight, acid trails, gas, leaps and pursuit. Summons are temporary constructs without independent health or skeletal AI. Each mobile species replaces its own group. Plants share the owner roster and retain the last shot through impact or a miss.
+- [x] Use DynamicAV ArcVenomRank (default 5, 1â€“100), ArcVenomPower (1, 0â€“20), ArcVenomResistance and ArcVenomDurationReduction (0â€“100 percent). Poison uses Decay only. Corrosion is melting acid. Plain venom neither adds Corrosion nor uses its stacks to pierce poison resistance.
+- [x] Installed 22 Soulash 2 Acid Magic amplifiers on Venom Calling deliveries, Water Jet and Water Bolt. Acid uses ArcAcidResistance, ArcAcidCorrosion (10 stacks, base eight seconds) and ArcAcidCatalysis (five stacks). Each stack melts over time and reduces armor for pressure hits by two. The spell editor preserves acid and both venom options together. Fume supports add separate poison. Alkali Crash spends only that tracked poison.
+- [ ] Check acid against poison immunity, pressure armor, independent custom effects, puddles, Fume Kiss and Alkali Crash in combat.
+- [x] Installed nine Cindertusk and ten Cinderstorm amplifiers using DruidCindertusk and DruidWeatherMagic. Cinder burns are tracked separately from acid. Overrun has priority over Cinder Tusks. Alloc Boar recruits on first impact up to four active Spirit Boars.
+- [ ] Test boar recruitment, slam prediction, Cinder consumption, weather timing and visual placement in game. Offline suites covered 77 mixed templates, 3310 imports, 8226 donor recipes and storage reloads. Build/CinderAmps matched all 18 installed files. Backup install-20261221-162411.
+- [x] Expose Toxic Blood (+14 base Essence) on the eight Venom summon fields. Expose Blight Mastery (+25) when those summons also carry Decay. Persist choices on direct and follow-up recipes. Use the stronger rank when overlapping a standalone buff. Standalone Toxic Blood retaliates and Blight Mastery applies a weapon rider. Attached modifiers grant their passive bonuses while the summon is active.
+- [x] Verify the sentry roster, rank formulas, native mixed-effect decoding, Grid prices, modifier eligibility and saved delivery restoration offline. Added 48 modifier combinations across direct and follow-up casts.
+- [ ] Verify in game with multiple owners, occluded targets, misses, last shots, poison timing and stacking, gas and javelin effects, mobile pursuit, death, cell changes and save reload. Confirm visual orientation, balance, and the separate melee and gas timers on Venom Hulk. Assess native animated actors and independent health.
 
 Historical inventory only. Model counts include excluded variants and are not approvals to use them. Counts come from the imported ArendethD2 manifest, ArendethD2Native model manifest and both event banks. Sounds count distinct event names per mod without aliases or channel variants. Zero means no matching entries in that inventory. Briefs are art descriptions, not a complete skill census. The snapshot contains 583 briefs and 601 native models and 469 sound pairs.
 
@@ -250,10 +268,13 @@ Historical inventory only. Model counts include excluded variants and are not ap
 - [ ] **DruidWeatherMagic** (0.5.0) | All 18 components installed. Check indoor behavior, overlapping fields, Hydromancy marks and expiration against `d2rloader/weather`.<br>
   18 briefs | 9 native models | 17 sounds
 - [ ] **DruidHydromancy** (0.4.1) | [All 22 components installed](#hydromancy). Verify cuts, Weather interactions and guardians in game.<br>
+  - Installed 22 Soulash 2 amplifiers with DynamicAV ranks. Waterfall harvests only pre-existing cuts. Check Rainfront into Saturation Burst, Riptide spending wet stacks before Sheet Lightning, and Flow Swap plus Eddy carrying custom effects through visible hostiles. Riptide uses graded one-second Dazzle. Mistguard refunds lost health on ward pulses and Brine Thorns uses the ward retaliation area.
   0 briefs | 14 native models | 13 sounds
 - [ ] **DruidBaromancy** (0.5.2) | [29 components and Living Gale](#baromancy). Verify transformation, original bodies, combat and restoration in game.<br>
+  - Installed 16 Soulash 2 amplifiers with DynamicAV ranks. Check three Shear stacks into Storm Cell, wet targets with Freezing Fog or High Sun, Jetstream penetration and predicted body or wall collisions. Test high-rank balance and the in-game grid layout.
+  - Both schools use the shared modifier mask, expanded to 512 slots in the Acid Magic pass. Confirmed all 102 live templates with mixed payloads offline, 3310 editor imports and 8187 donor recipes. Matched 24 D2R effect recipes and both icon sheets to source, verified 28 NIFs present and installed 19 original D2R effect images. All 21 staged files matched live Data. Backup install-20261221-161047.
   0 briefs | 12 native models | 13 sounds
-- [ ] **DruidCindertusk** (0.4.0) | Separate Cindertusk impacts from Wild Boar form abilities. Check fire effects and repeated hits.  
+- [ ] **DruidCindertusk** (0.4.0) | 18 editable components installed on 2026-12-20. Verify combat and movement in game before closing. See [Cindertusk](#cindertusk).
   0 briefs | 9 native models | 0 sounds
 
 - [ ] **DruidPoisonDisaster** (1.4.0) | Active Arendeth source. Preserve all nine disaster template IDs. Verify Flash Flood sends 4 to 9 chilling waves with knockback, Wildfire fans out 2 to 5 piercing fire trails with burning ground, and Hailstorm repeatedly hits and chills with a two-second cast delay. Map the remaining poison skills and disaster interactions.
@@ -263,7 +284,11 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ## Amazon
 
-- [ ] **AmazonArcaneBallistics** (0.8.1) | Map ammunition, launchers and missile payloads to grid components. Check projectile and impact audio independently. Compare with `d2rloader/ballistics`.  
+- [ ] **AmazonArcaneBallistics** (0.8.1) | 28 reusable deliveries and 28 projectile templates, 14 tag-specific DynamicAV passives. Uses Soulash 2 charge releases, Shock and turret power with D2R devices and procedural arcs. Test aim, walls, mixed effects, simultaneous casts and cleanup in combat. Still open are destructible device bodies, separate projectile and impact audio and exact weapon scaling. Current adaptation uses fitted Conduit throughput, timed devices, and short dazzle for stun. Hardened Chassis extends device life, Corrosive Rounds increases instant power, and Grounded Rig heals on overload.
+  - Installed the 34 Soulash 2 amplifiers as optional DynamicAV modifiers on compatible shots, traps and turrets. The five buffs remain charge sources. Existing custom payloads survive elemental additions. Arc Relay and Conductive Core each add one secondary hit without recursive chaining. Extra mines use the original mine mesh and trigger independently.
+  - Starfield adaptations include oxygen costs, travel or deployment timing, additive elemental reactions, and a lower Shock threshold for Grounding Brand. Charge Conversion samples immediate health loss. Check these in game along with insulation expiry, mixed turret networks, Scatter Mines on Singularity, and save/load.
+  - Offline checks passed 28 direct and 28 impact templates, 13 direct and 13 impact Astral regressions, 3310 import and 8136 donor recipes. Verified 13 referenced Ballistics NIFs and live DLL against Build/BallisticAmps. Backup install-20261221-131029.
+  - Grid and runtime support 12 main and 12 follow-up effects with a 4096-byte recipe limit. Test save and reload at both limits.
   0 briefs | 22 native models | 42 sounds
 - [ ] **AmazonBloodMagic** (0.3.3) | Recover health costs and refund rules. Test insufficient health and interrupted casts. Compare with `d2rloader/bloodcost`.  
   10 briefs | 0 native models | 0 sounds
@@ -276,7 +301,10 @@ Historical inventory only. Model counts include excluded variants and are not ap
 - [ ] Check direct, high arc and salvo in combat at ranks I, III and V. Check exact stock and essence deltas, understock, obstruction, target loss, crafted poison effects and scripted vortex effects. Verify ongoing flight and reload behavior.
 - [ ] **AssassinAlchemyTools** (0.6.0) | Extend Cluster Flask with reusable flask payloads. Check detonation order and ingredient use. Compare with `d2rloader/alchemy`. Existing templates | Cluster Flask.  
   10 briefs | 10 native models | 10 sounds
-- [ ] **AssassinAstralMagic** (0.5.1) | Map astral targeting and delayed hits. Test losing the target between cast and impact. Compare with `d2rloader/astral`.  
+- [ ] **AssassinAstralMagic** (0.5.1) | 13 active deliveries and 13 aimed variants, seven tag-specific DynamicAV passives. Direct and impact recipes tested with 12 effects per stage. Spend ordinary wisps through Swap or Frost Charge, then use Residue for Crystal Cage, Recrystallization or Omega. Check cell cleanup, party exclusions, charge steering, swap clearance, and projectile targeting in game.
+  - All 18 Soulash 2 amplifiers are selectable under Amp / offensive or Amp / utility on compatible fields and projectile follow-ups. Modifier storage supports 512 entries. Echo repeats after 0.4 seconds. Overdrawn guarantees the repeat and the next direct field cancels the remaining overdrawn cast. Tier selection replaces conflicting movement, challenge and repeat choices.
+  - Soul Rend holds nonessential hostiles for six seconds using Sway. Bound targets channel spell hits at other foes. Verify hostility restoration, target loss, save and reload, wisp echo timing, and the 19 original Soulash sound cues in combat. Rebuild audio with tools/convert_astral_audio.py using the Soulash assets/sfx directory.
+  - Remaining work includes independent wisp actors, native thrall weapon AI, exact cooldown resets, second-weapon calculations, Soulash stat parity and healing from delayed damage. Clarity recovers a capped portion of immediate health damage. Tempo changes attack intervals and duration.
   0 briefs | 11 native models | 24 sounds
 - [ ] **AssassinKnifeArts** (0.4.0) | See [Knife Arts test plan](#knife-arts-test-plan). Verify spread, piercing and per-target hits.  
   10 briefs | 19 native models | 11 sounds
@@ -296,7 +324,19 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 - [ ] **DarknessMagicNecro** (3.3.0) | Map darkness zones and debuffs. Verify overlapping zones and removal on exit.  
   10 briefs | 15 native models | 11 sounds
-- [ ] **NecromancerAcidMagic** (0.4.1) | Separate acid projectiles, pools and corrosion. Check tick cadence and armor interactions.  
+- [ ] <a id="acid-magic"></a>**NecromancerAcidMagic** (0.4.1) | D2R adaptation of Soulash 2 Acid Magic. Alert suppression and combat checks remain open.
+  - [x] Installed 15 components with direct and projectile recipes, including Catalysis and Cryothermic Catalyst. Reuse the D2R meshes with procedural spray, orbital salts, six puddles and melting ticks. ArcAcidRank starts at 5 with level and NG+ progression. All 22 acid amps are available on the 11 offensive fields. Neutralize and the three caster utilities accept custom effects separately.
+  - [x] Melting uses acid resistance. Thermotoxic Spray applies wounds, heat, Rime and a separate poison tick. Neutralize clears tracked fume and spray poison. Hemolysis spends open cuts. Projectile flasks add one contact damage and retain the complete field payload. Caster utilities include an editable one-point Mend.
+  - [x] Installed all 11 Soulash 2 passives as selectable Acid tags on eligible custom fields and projectile follow-ups. The catalog has 199 modifiers and a 512-bit mask. Stable IDs map to ArcPassive<ID> and ArcPassive<ID>Effective with level and NG+ scaling.
+  - [x] Acid Magic Mastery boosts spell parameters locally. Chain Reaction passes remaining fume or spray poison once to a visible enemy. Catalytic Burst adds a non-recursive dart hit. Lingering Corrosion extends melting, silence, pools, aura and ward, and gives Neutralize a short fume barrier. Corrosive Exposure and Acidara Reagent pierce resistance. Tissue Degradation counts cuts before Hemolysis. Corrosive Primer and Catalytic Wake add stacks. Lab Safety protects the caster while deployed. Chemical Recycling gives oxygen per spent layer and refunds 10% of base field essence in place of ritual reagents.
+  - [x] Offline checks covered 99 mixed templates plus utility recipes, 3415 imports and 8481 donor recipes. Verified DLL, catalog and editor against live files. Backup install-20261221-164827.
+  - [x] Acid Gag sets speech, voice pause and casting flags for two seconds and blocks ArcaneConduit NPC casting. Offline tests restored all eight combinations of prior flags after repeated applications.
+  - [ ] Implement per-actor suppression of outgoing combat and crime alerts while silenced. Preserve other enemies’ independent sight and hearing. Leave existing combat and bounties intact.
+  - [ ] Test a silenced guard with an ally out of sight and earshot of the attack. Check interrupted dialogue, new callouts, NPC casting and ally response against an unsilenced control. Repeat with the ally able to see the attack.
+  - [ ] Verify normal expiry, Lingering Corrosion, repeat hits, death, cell changes and save/reload restore the original speech and casting state.
+  - [ ] Save and reload direct and projectile custom spells with added effects. Check DynamicAV rank changes at level and NG+ boundaries, Tissue Degradation before Hemolysis, and Chemical Recycling on stack consumption.
+  - [ ] Verify Chain Reaction transfers only remaining fume or spray poison once. Test pure Corrosion separately. Neutralize currently clears only tracked poison. Assess support for external poison effects.
+  - [ ] Check Vitriol Step collision, ward resistance, Lab Safety healing, Fuming Aura retaliation, Hemolysis healing, custom self payloads and pool cadence.
   0 briefs | 16 native models | 0 sounds
 - [ ] **NecromancerRathma** (0.3.0) | Inventory summon and resource dependencies. Test minion commands, caps and death triggers. Compare with `d2rloader/rathma`.  
   33 briefs | 24 native models | 0 sounds
@@ -310,7 +350,17 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ## Sorceress
 
-- [ ] **SorceressCosmicMagic** (0.3.1) | Map cosmic payloads and area timing. Check independent projectile, field and impact selections.  
+### Cosmic Magic and starter missiles
+
+- [x] Installed 2026-12-21. Grid imports under `D2R / SorceressCosmicMagic` include Star Shard (Falling Star), Starfire Lance, Umbra Well, Gravity Pin and Cosmic Blast. Meteorite Slam, Asteroid Drop, Meteorite Swarm and Planet Cracker each offer stone, Molten Descent, Voidfall and Thunderstrike. These 21 portable templates use aimed PROJ records, with matching crater and fragment records on meteors. Gravity Pin borrows Pull and Stun. Umbra Well uses the impact Well field.
+- [x] Added seven editable recipes in `Conduit / Starter missiles` for Ball Lightning, Electric Orb, Emberlance, Shearwind, Magma Orb, Razorstorm and Chaos Spray. Original starter layouts remain available. Restored the Grid catalog with 626 imports across 44 groups. Keep the decoder's exported row array separate from the UI catalog object.
+- [x] Offline checks covered added effects on all 28 missiles, 3,731 editor recipes, 8,481 donor recipes and installed asset paths. Backup `Backup/install-20261221-170528`.
+- [x] Cosmic Magic now has 24 imports. Added Stellar Ward and Astral Step as self components and Gravity Drag as a missile. Cosmic missile bodies expose 19 Soulash amplifiers and eight passives. Self spells expose both techniques. DynamicAV rank keys use `ArcPassive<ID>` and the existing level and Unity curve. `ArcCosmicCharge` and `ArcCosmicGravity` stack to eight and expire after nine and four seconds. `ArcCosmicExposure` lasts six seconds.
+- [x] Overhead launches are queued on the engine missile path. The burst uses nine shots staggered by 0.44 seconds over a spiral. Molten, frost and storm overrides change matching D2R body, rim and fragment art while leaving unrelated custom donors intact. Impact craters pulse for two, four or six seconds. Aim and ceiling probes never deal damage. A hostile actor is still needed to dispatch the native cast.
+- [x] Build/CosmicAmps offline checks passed for 4,337 editor cases, 8,481 donor cases, 228 packed presets and 204 portable templates. A mock checked the four fall schedules under two ceiling heights. Backups are Backup/install-20261221-232132 and Backup/install-20261221-232336.
+- [ ] Check overhead placement, missed shots, actual collisions, roofs, cluster fragments, gravity well, custom triggers and cell/load cleanup. Continue remaining starter layouts.
+- [ ] Adaptation differences remain. Astral Step uses a short impulse. Mastery boosts spell damage. Fire, holy and frost use burn, exposure and slowing instead of full damage-type conversion. Cheap Orbit refunds oxygen and essence. Physical defence and Space-Adapted use temporary resistances. Passive healing on fire damage taken, fall immunity, full character attribute changes and exact turn-based cooldowns remain open.
+
   0 briefs | 18 native models | 0 sounds
 - [ ] **SorceressElementalist** (0.1.8) | Separate active casts from enchantment triggers. Verify triggered spells cannot recurse indefinitely. Compare with `d2rloader/enchantments`.  
   38 briefs | 20 native models | 14 sounds
@@ -367,9 +417,9 @@ Historical inventory only. Model counts include excluded variants and are not ap
 
 ### Steel Rain follow-up
 
-- [x] Expose SteelRain in the Spell Grid field selector. Reuse Storm dispatch with its own timing, ground targeting and contact effects. Each field requests one pooled dynamic STAT using d2_fx_akn_rain_knife. The blade locks a landing point before it falls. Check for hostiles within 0.9 m there, inside the field and in the caster’s cell. The preset splits 12 payload points across eight landings per actor. Timed effects apply once. Earlier saved Storm recipes retain their previous behavior.
+- [x] Expose SteelRain in the Spell Grid field selector. Reuse Storm dispatch with its own timing, ground targeting and contact effects. Each field requests one pooled dynamic STAT using d2_fx_akn_rain_knife. The blade locks a landing point before it falls. Check for hostiles within 0.9 m there, inside the field and in the casterâ€™s cell. The preset splits 12 payload points across eight landings per actor. Timed effects apply once. Earlier saved Storm recipes retain their previous behavior.
 - [x] Staged MadScience SHA-256 6d58ec22a622beef092d5d4bd5b3aa607aff2427b907b6b3ee37167bd94523d6. Verified installed dagger mesh, staged template, timing and payload limits at 1, 15, 30, 60 and 144 FPS. Decoded and restored 5,165 editor recipes with the catalog reversed.
-- [ ] Test simultaneous impacts, moving targets, narrow rooms, low ceilings, audio and damage timing. Check the transient reference returns to the pool after save loading, leaving the cell and expiry. Verify the source skill’s two-second cast delay and progression once implemented. The current fixed cadence is an adaptation.
+- [ ] Test simultaneous impacts, moving targets, narrow rooms, low ceilings, audio and damage timing. Check the transient reference returns to the pool after save loading, leaving the cell and expiry. Verify the source skillâ€™s two-second cast delay and progression once implemented. The current fixed cadence is an adaptation.
 
 ### Razor Wake and the reusable Saw option
 
@@ -384,7 +434,7 @@ Historical inventory only. Model counts include excluded variants and are not ap
 ### Shared Knife Arts progression
 
 - [x] The optional weapon pattern is reusable. It supplies the shape and leaves the weapon and stats untouched.
-- [ ] Decide how physical knife consumption, weapon damage and on-hit effects interact with essence for separate source mechanics. Knife Juggler remains a passive to implement. Attack speed is 8 + 3 per level percent and retention chance is 10 + 3 per level percent, each capped at 60%.
+- [ ] Test optional spare knife consumption and decide how weapon damage and on-hit effects interact with essence. Knife Juggler uses projectile speed or rain cadence and virtual retention. Attack speed is 8 + 3 per level percent and retention chance is 10 + 3 per level percent, each capped at 60%.
 
 ## Compatibility and cleanup
 
@@ -393,3 +443,12 @@ DualThrow is outside this list. BestOf, BestOfEarly, FastLeveling and SkillLimit
 - [x] Audited source and live SpellDB catalogs on 2026-12-18. Before the HD rebuild, both listed `d2_body_rv_giant_raven` and `d2_body_qr_quill_bear`. The historical inventory has 601 entries, including these two bodies and 27 active Poison Disaster assets. The new selection has 599 eligible models.
 - [x] Removed only the two excluded bodies from the source registry and staged projectile and explosion lists. Verified the remaining entries were unchanged. The matching SpellDB build in Build/D2HD/SpellDB passed its pack round trip.
 - [ ] Verify that older saved recipes using either excluded body remain recoverable and do not silently redirect to another model.
+
+### Cindertusk
+
+- [x] Compare DruidCindertusk 0.4.0 with Soulash 2 arendeth_cindertusk. Use all four authored boar models and five authored effects. Verified nine materials, 56 geometry files and 32 texture files. Wild Boar transformation remains separate.
+- [x] Install all 18 craft:new templates (arendeth_ctk_*) and dynamic presets from spells/d2_elements.json. The C++ decoder checked each after renaming and adding timed Decay. Verified 18 matching live Grid imports and 18 projectile_ctk_* templates from the coordinated preset conversion. The Grid donor run exercised 54 direct recipes and 198 follow-up recipes across all 18 fields. Run tools/test_d2_elements.py against the installed SpellDB for portable recipe checks.
+- [x] Use ArcCinderMomentum (8 stacks, 10 seconds), ArcCinderGored (4 stacks, 8 seconds), ArcCinderImpact and ArcCinderHerdPower (default 1, range 0â€“20). First two are transient. Charging and Bristle build Momentum. Gored bleeds and ruptures. Direct movement uses a collision-tested impulse.
+- [x] Deliver Boar Charge, Tusk Gore, Pinning Charge, Ember Bellow, Bulldoze and Cinder Quake through moving fronts, cones and expanding rings. Spirit Boar and Dire Boar are individual temporary constructs. Call of the Herd sends three spirits and three sows. Detonate Herd primes only the caster's nearby boars for three seconds at base duration. Each boar is consumed once. Blast and outer shard rays share a hit per victim per boar.
+- [x] Adapt Bristle, Impact, Thick Hide, Herd Instinct, Primal Echo, Rolling Thunder, Boar Mastery and Herd Calling to timed buffs. Weapon damage refunds approximate defense. Runt procs use a temporary visual strike. Boar Mastery affects this school. D2R skill ranks, permanent attribute bonuses and autonomous pet health are not reproduced.
+- [ ] Test mixed payloads, projectile follow-ups, trigger origins, stairs, walls, overlapping summons and different owners. Check Rampage, bleed expiry, stagger, actual charge distance, pin slowing, herd steering and repeated detonations. Verify reset on death, changing cells and loading saves. Assess balance and animation. Constructs use procedural movement of static models, with no independent skeleton animation or NPC AI.

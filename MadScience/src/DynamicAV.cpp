@@ -950,6 +950,27 @@ namespace SFCF::DynamicAV
 		return v.def->setter && InScope(a_ref, *v.def) && v.def->setter(a_ref, Get(a_ref, a_handle) + a_delta);
 	}
 
+	bool TrySpendStored(RE::TESObjectREFR* ref, Handle handle, float amount, float& before)
+	{
+		const auto v = ViewOf(handle);
+		if (!v.def || !StoredFor(v.kind, ref) || !std::isfinite(amount) || amount <= 0.f) {
+			return false;
+		}
+		const auto& decl = v.def->decl;
+		return WriteStored(ref, handle, *v.def, [&](Entry& entry) {
+			const float balance = entry.base + entry.mod - entry.damage;
+			const float remaining = balance - amount;
+			if (!std::isfinite(balance) || balance < amount || remaining >= balance ||
+			    Clamp(decl, balance) != balance || Clamp(decl, remaining) != remaining) {
+				return false;
+			}
+			before = balance;
+			entry.damage += amount;
+			entry.lastDamage = Now();
+			return true;
+		});
+	}
+
 	bool Damage(RE::TESObjectREFR* a_ref, Handle a_handle, float a_amount)
 	{
 		if (!std::isfinite(a_amount) || a_amount <= 0.0f) {

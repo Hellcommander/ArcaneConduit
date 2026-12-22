@@ -1,12 +1,42 @@
 ScriptName arc_shellguard Hidden
-; Run on game load and entering a location. Only the LivingShark shell
+; Run on game load and entering a location. Only a matched living shell
 ; form can be reclaimed. Check the actual owner link, not just proximity.
 Function Sweep(Actor observer) Global
     If observer == Game.GetPlayer()
         arc_shipgrowth.Ensure(Game.GetPlayerHomeSpaceShip())
     EndIf
-    Form shellBase = Game.GetFormFromFile(0x805, "ArcaneConduit_LivingShips.esm")
-    Form sharkBase = Game.GetFormFromFile(0x804, "ArcaneConduit_LivingShips.esm")
+    SweepBody(observer, 0x804, 0x805)
+    SweepBody(observer, 0x828, 0x829)
+    SweepBody(observer, 0x830, 0x831)
+    SweepBody(observer, 0x838, 0x839)
+    SweepBody(observer, 0x840, 0x841)
+    SweepBody(observer, 0x848, 0x849)
+    SweepBody(observer, 0x850, 0x851)
+    SweepBody(observer, 0x855, 0x856)
+    SweepBody(observer, 0x85B, 0x85C)
+    SweepBody(observer, 0x860, 0x861)
+    SweepBody(observer, 0x868, 0x869)
+    Form solid = Game.GetFormFromFile(0x857, "ArcaneConduit_LivingShips.esm")
+    If solid
+        ObjectReference[] links = observer.FindAllReferencesOfType(solid, 180.0)
+        int k = 0
+        While links && k < links.Length
+            ObjectReference part = links[k]
+            If part && !part.IsDeleted() && !part.IsDisabled()
+                arc_livingshell owner = part.GetLinkedRef() as arc_livingshell
+                If !owner || !owner.OwnsTail(part)
+                    part.DisableNoWait()
+                    part.Delete()
+                EndIf
+            EndIf
+            k += 1
+        EndWhile
+    EndIf
+EndFunction
+
+Function SweepBody(Actor observer, int actorID, int shellID) Global
+    Form shellBase = Game.GetFormFromFile(shellID, "ArcaneConduit_LivingShips.esm")
+    Form sharkBase = Game.GetFormFromFile(actorID, "ArcaneConduit_LivingShips.esm")
     If !shellBase || !sharkBase
         Return
     EndIf
@@ -33,9 +63,12 @@ Function Sweep(Actor observer) Global
         EndIf
         i += 1
     EndWhile
-    SweepStation(observer, 0x806)
-    SweepStation(observer, 0x807)
-    SweepStation(observer, 0x808)
+    If shellID == 0x851 || shellID == 0x856 || shellID == 0x85C ; Pilot-only cabin
+        Return
+    EndIf
+    SweepStation(observer, shellID + 1)
+    SweepStation(observer, shellID + 2)
+    SweepStation(observer, shellID + 3)
 EndFunction
 
 ; Only reclaim tagged furniture whose shark no longer lists it.

@@ -344,7 +344,7 @@ namespace ARC::WorldRay
 			}
 			RE::NiPoint3 dir{ a_to.x - a_from.x, a_to.y - a_from.y, a_to.z - a_from.z };
 			const float  len = Len(dir);
-			if (len < 1e-4f) {
+			if (!std::isfinite(len) || len < 1e-4f) {
 				return out;
 			}
 			Query q{};
@@ -370,6 +370,7 @@ namespace ARC::WorldRay
 
 			const auto hits = Get<std::int32_t>(c.b, 0x0C);
 			if (hits <= 0) {
+				out.queried = hits == 0;
 				return out;
 			}
 			const float  f = Get<float>(c.b, 0x50);
@@ -386,6 +387,7 @@ namespace ARC::WorldRay
 			const float nl = Len(n);
 			out.normal = (std::isfinite(nl) && nl > 0.5f && nl < 1.5f) ? RE::NiPoint3{ n.x / nl, n.y / nl, n.z / nl } : RE::NiPoint3{};
 			out.body = Get<std::uint32_t>(c.b, 0x78) & 0xFFFFFF;
+			out.queried = true;
 			out.hit = true;
 			if (g_loggedHits < 12) {
 				++g_loggedHits;

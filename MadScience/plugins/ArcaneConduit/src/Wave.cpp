@@ -20,6 +20,7 @@
 #include "EnergyLeach.h"
 #include "Seeking.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "Kinetics.h"
 #include "Host.h"
 #include "Liquid.h"
@@ -765,7 +766,7 @@ namespace ARC::Wave
 		const bool pull = a_spell->HasKeywordString(Targeting::kPullKeyword);
 		const bool push = a_spell->HasKeywordString(Targeting::kPushKeyword);
 		const bool beamKw = a_spell->HasKeywordString(Targeting::kBeamKeyword);
-		const bool channel = cfg.WaveHoldToChannel() && !pulse && a_caster->IsPlayerRef();
+		const bool channel = cfg.WaveHoldToChannel() && !pulse && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
 		const auto tuning = SpellForms::TuningFor(a_spell, pulse ? 'p' : 'b');
 
 		if (channel) {
@@ -1000,7 +1001,7 @@ namespace ARC::Wave
 				front.elapsed += a_seconds;
 				front.sinceFire += a_seconds;
 				const float maxLife = cfg.WaveBeamDuration();
-				const bool  held = ChannelStillHeld(front);
+				const bool  held = Mouth::Held(front.caster,ChannelStillHeld(front));
 				if ((!held && front.elapsed >= cfg.WaveBeamMinDuration()) ||
 				    (maxLife > 0.0f && front.elapsed >= maxLife)) {
 					auto* caster = front.caster ? RE::TESForm::LookupByID<RE::Actor>(front.caster) : nullptr;

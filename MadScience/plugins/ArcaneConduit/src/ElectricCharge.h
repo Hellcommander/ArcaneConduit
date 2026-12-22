@@ -13,6 +13,8 @@ namespace RE
 	class SpellItem;
 }
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 namespace ARC::ElectricCharge
 {
 	// Focused stored packet of arcane electricity. Host of Chains dual-path:
@@ -31,6 +33,8 @@ namespace ARC::ElectricCharge
 	// lightning_* clips. No electriccharge_* bank, no unique HAZD.
 
 	void Init();
+
+	void ImpactAt(RE::Actor* caster, RE::Actor* struck, const FieldDelivery::Impact& impact);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

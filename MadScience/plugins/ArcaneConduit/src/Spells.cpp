@@ -1,3 +1,4 @@
+#include "PassiveStats.h"
 #include "Spells.h"
 #include "ArendethImpact.h"
 #include "RiftDetonation.h"
@@ -5,6 +6,13 @@
 #include "WeaponRunes.h"
 #include "ConduitClone.h"
 #include "Muzzle.h"
+#include "MouthInput.h"
+#include "WorldRay.h"
+#include "VisualFx.h"
+#include "../../CreatureMount/src/LivingHull.h"
+#include "DynamicAV.h"
+#include "../../ShipWeaponPowers/src/LivingVitals.h"
+#include "RE/T/TESForm.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 #include "Brewing.h"
@@ -94,6 +102,7 @@
 #include "Field.h"
 #include "Flail.h"
 #include "Flight.h"
+#include "AstralRuntime.h"
 #include "Flora.h"
 #include "Gravity.h"
 #include "Horror.h"
@@ -160,6 +169,37 @@ namespace
 	thread_local std::mt19937 g_shotRng{ std::random_device{}() };
 }
 
+namespace ARC::Mouth
+{
+    static Pull pull;
+    static Grid::CompiledSpell snapshot;
+    static Behaviour::Resolved rule;
+    static float markerDelay{};
+    static thread_local float power=1.f;
+    float Power(){return power;}
+    bool Ship(RE::Actor* actor){
+        return actor && !actor->IsPlayerRef() && CMT::Living::VesselFor(actor->GetFormID())!=0;
+    }
+    void Refund(RE::Actor* actor,float amount){
+        namespace dav=SFCF::DynamicAV;
+        const auto id=CMT::Living::VesselFor(actor->GetFormID());
+        if(auto* ship=RE::TESForm::LookupByID<RE::TESObjectREFR>(id))
+            dav::Restore(ship,dav::Find(SWP::Animal::essenceName),amount);
+    }
+    bool Held(std::uint32_t actor,bool ordinary){
+        if(!actor || actor==0x14) return ordinary;
+        const auto vessel=CMT::Living::VesselFor(actor);
+        if(!vessel) return ordinary;
+        return pull.active && pull.mode==Mode::Channel && pull.body==actor && pull.ship==vessel;
+    }
+    struct Dispatch {
+        float before=power;
+        const RE::NiPoint3* previous=PlaceAim::mouthPoint;
+        Dispatch(float strength,const RE::NiPoint3* at){power=strength;PlaceAim::mouthPoint=at;}
+        ~Dispatch(){power=before;PlaceAim::mouthPoint=previous;}
+    };
+}
+
 namespace ARC::Spells
 {
 	namespace
@@ -167,6 +207,7 @@ namespace ARC::Spells
 		// A branch waiting on its trigger condition.
 		struct Pending
 		{
+            RE::TESFormID mouthBody{},mouthShip{};
 			Flight::ImpactTicket pellet{};
 			std::string projectileRecipe;
 			RE::TESFormID shooter{};
@@ -193,7 +234,7 @@ namespace ARC::Spells
 		[[nodiscard]] bool IntervalBlocked()
 		{
 			const auto hand = WeaponRunes::IsLeft() ? 1 : 0;
-            const float minI = Config::Get().MinCastInterval() + SpellPages::ExtraCastDelay();
+            const float minI = (Config::Get().MinCastInterval() + SpellPages::ExtraCastDelay()) * Passive::CastFactor(Passive::outlet.load());
 			if (minI <= 0.0f || !g_castOnce[hand]) {
 				return false;
 			}
@@ -312,11 +353,18 @@ namespace ARC::Spells
 			}
 		}
 
+        namespace ShipAV=SFCF::DynamicAV;
+        float ShipFraction(RE::TESFormID id){
+            auto* ship=RE::TESForm::LookupByID<RE::TESObjectREFR>(id);
+            return ship ? ShipAV::Get(ship,ShipAV::Find(SWP::Animal::essenceName))/SWP::Animal::essenceMax : 0.f;
+        }
+
 		bool FireBranch(
 			const Grid::CompiledSpell& a_spell,
 			std::size_t                a_branch,
 			RE::Actor*                 a_caster,
-			bool                       a_queueTriggers)
+			bool                       a_queueTriggers,
+            RE::TESFormID mouthShip = 0)
 		{
 			if (a_branch >= a_spell.branches.size()) {
 				return false;
@@ -347,6 +395,22 @@ namespace ARC::Spells
                     return false;
                 }
                 for (const auto& slot : original.crafted) {
+                    if (slot.delivery == "astral") {
+                        if (a_branch || slot.slot || original.spells.size()!=1 || !original.children.empty() ||
+                            original.projectiles!=1 || original.crafted.size()!=1) return false;
+                        const auto plan = SpellCraft::Decode(slot.recipe,slot.index);
+                        const float scale = ConduitClone::EquippedForm(player)==ConduitClone::WeaponForm::SMG ? 0.65f : 1.f;
+                        const float power = scale * (mouthShip ? Mouth::Power() :
+                            player==Essence::PlayerActor() ? ChargeMode::CastPower() : 1.f);
+                        if (!plan || plan->spec.delivery!="astral" || !AstralFire::Fire(player,plan->encoded,power)) {
+                            Refused("Astral Fire needs a clear muzzle, available physics and two visible lobes");
+                            return false;
+                        }
+                        Construct::RememberCast(original.cost*power);
+                        Construct::RememberMaterial(original.material);
+                        Construct::RememberSchool(original.school);
+                        return true;
+                    }
                     if (slot.delivery != "bomb") continue;
                     if (a_branch || slot.slot || original.spells.size()!=1 || !original.children.empty() ||
                         original.projectiles!=1 || original.crafted.size()!=1) return false;
@@ -464,7 +528,8 @@ namespace ARC::Spells
 			}
 
 			const float formPower = ConduitClone::EquippedForm(player) == ConduitClone::WeaponForm::SMG ? 0.65f : 1.0f;
-			const float castPower = (a_branch == 0 && player == Essence::PlayerActor() ? ChargeMode::CastPower() : 1.0f) * formPower;
+			const float castPower = (a_branch ? 1.f : mouthShip ? Mouth::Power() :
+                player == Essence::PlayerActor() ? ChargeMode::CastPower() : 1.0f) * formPower;
 			Construct::RememberCast(branch.cost * castPower);
 			Construct::RememberMaterial(branch.material);
 			Construct::RememberReagent(branch.reagent);
@@ -477,6 +542,7 @@ namespace ARC::Spells
 			const auto applyCellEffects = [&]() {
 				if (!primary) return;
 				const auto traits = SpellForms::TraitsFor(primary);
+				if (traits.cellImpact) return;
 				if (traits.air.seconds) (void)Air::Fire(player, primary);
 				if (traits.gravity.seconds) (void)Gravity::Fire(player, primary);
 			};
@@ -1422,7 +1488,7 @@ namespace ARC::Spells
 					if (bindPellet && SpellForms::TraitsFor(primary).bindRiftPellet) {
                         // Resolve this component on cast. There is no carrier shot
                         // and no deferred impact child to apply the effect twice.
-                        primaryOK = DimRift::DetonateOwned(player);
+                        primaryOK = DimRift::DetonateOwned(player,Passive::Mastery(player,SpellForms::TraitsFor(primary).passives));
                         a_queueTriggers = false;
                     } else {
                         primaryOK = Flight::Fire(player, primary, branch.projectiles, &payloads,
@@ -1491,7 +1557,7 @@ namespace ARC::Spells
 				// queue has to be armed first. The root gun projectile
 				// InitializeImpl's before Cast() -- that path uses the sticky
 				// Arm from SyncLoadout / Cast, not the queue.
-				if (a_branch != 0 && !shot.Empty()) {
+				if (!mouthShip && a_branch != 0 && !shot.Empty()) {
 					LiveProjectile::Queue(shot, std::max(1u, branch.projectiles));
 					LiveProjectile::SetVolley(std::max(1u, branch.projectiles));
 				}
@@ -1504,10 +1570,10 @@ namespace ARC::Spells
 					 !Targeting::IsSelfSpell(source.spells.front()) && local.empty()));
 				// A rune the engine delivers itself (aimed / location, §35) flies
 				// as its own projectile: no DLL bolt on top.
-				const bool engineShot = primary && (std::ranges::find(actorRecipes, primary) != actorRecipes.end() || SpellForms::EngineDelivered(primary));
+				const bool engineShot = !mouthShip && primary && (std::ranges::find(actorRecipes, primary) != actorRecipes.end() || SpellForms::EngineDelivered(primary));
                 std::vector<RE::SpellItem*> boltSpells = branch.spells;
                 std::vector<RE::SpellItem*> direct;
-                if (!selfCast && !engineShot && !boltSpells.empty()) {
+				if (!mouthShip && !selfCast && !engineShot && !boltSpells.empty()) {
                     boltSpells.erase(std::remove_if(boltSpells.begin() + 1, boltSpells.end(), [&](auto* s) {
                         if (std::ranges::find(actorRecipes, s) == actorRecipes.end()) return false;
                         direct.push_back(s);
@@ -1537,7 +1603,8 @@ namespace ARC::Spells
 					if (const auto handled = LiveProjectile::CastWithTraits(player, spell); handled) {
 						ok = *handled;
 					} else if (auto* target = i == 0 && selfCast ? player : Targeting::PickSpellTarget(player, spell)) {
-						ok = VmBridge::CastSpell(player, spell, target);
+                        ok = VmBridge::CastSpell(player, spell, target);
+                        if (ok && target==player) LiveProjectile::CosmicSelf(player,spell);
 					} else if (Config::Get().Verbose()) {
 						REX::DEBUG("[Spells] no target in range for '{}'.", spell->GetFullName());
 					}
@@ -1553,6 +1620,12 @@ namespace ARC::Spells
 			}
 
 			if (primaryOK) {
+                if (a_branch==0) {
+                    const auto traits=SpellForms::TraitsFor(primary);
+                    if (!traits.knife && traits.tuning.variant!="SteelRain" && !traits.tuning.projectileImpact &&
+                        Passive::Catch(Passive::Rank(player,traits.passives,Passive::KnifeJuggler)))
+                        Essence::RefillActive(player,1.f);
+                }
 				applyCellEffects();
 				// Only the root cast plays an actor cue. Triggered children and
 				// payloads can fire in large groups on the same frame.
@@ -1582,13 +1655,13 @@ namespace ARC::Spells
 							(void)Cloak::Fire(player, s, branch.projectiles);
 						break;
 					default:
-						(void)VmBridge::CastSpell(player, s, player);
+                        if (VmBridge::CastSpell(player,s,player)) LiveProjectile::CosmicSelf(player,s);
 					}
 				}
 			}
 			Construct::RememberPayload(0.0f, 1);
 
-			if (!a_queueTriggers) {
+			if (!a_queueTriggers || (mouthShip && !primaryOK)) {
 				return primaryOK;
 			}
 
@@ -1606,11 +1679,13 @@ namespace ARC::Spells
 				// and Spiraling Rage both trigger the moment the spell exists,
 				// not a frame later.
 				if (trig.kind == TriggerKind::kOnCast) {
-					(void)FireBranch(a_spell, child, a_caster, a_queueTriggers);
+					(void)FireBranch(a_spell, child, a_caster, a_queueTriggers, mouthShip);
 					continue;
 				}
 
 				Pending pending;
+                pending.mouthShip=mouthShip;
+                if(mouthShip) pending.mouthBody=a_caster->GetFormID();
 				if (bespoke && trig.kind == TriggerKind::kImpact && !original.crafted.empty() &&
 				    original.crafted.front().delivery == "aimed") {
 					if (!primaryOK) continue;
@@ -1649,7 +1724,7 @@ namespace ARC::Spells
 				}
 				pending.wasBelow =
 					(trig.kind == TriggerKind::kOnLowEssence &&
-					 Essence::Percent(Essence::PlayerActor()) < trig.threshold) ||
+					 (mouthShip ? ShipFraction(mouthShip) : Essence::Percent(Essence::PlayerActor())) < trig.threshold) ||
 					(trig.kind == TriggerKind::kOnDurability &&
 					 Construct::WeakestFraction() < pending.threshold);
 				g_pending.push_back(std::move(pending));
@@ -1725,6 +1800,14 @@ namespace ARC::Spells
 			}
 			return FireBranch(a_spell, a_branch, Essence::PlayerActor(), true);
 		}
+        bool FirePending(const Pending& pending,RE::Actor* caster=nullptr){
+            if(!pending.mouthShip) return caster ? FireBranch(pending.spell,pending.branch,caster,true)
+                                                 : FireBranch(pending.spell,pending.branch);
+            auto* body=RE::TESForm::LookupByID<RE::Actor>(pending.mouthBody);
+            RE::NiPoint3 origin,axis;
+            if(!body || body->IsDead() || body->IsDisabled() || !Muzzle::Mouth(body,origin,axis)) return false;
+            return FireBranch(pending.spell,pending.branch,body,true,pending.mouthShip);
+        }
 	}
 
 	void EnsureStarter()
@@ -1798,6 +1881,91 @@ namespace ARC::Spells
 		return Essence::CanAfford(Essence::PlayerActor(),
 			Essence::SpellCost(Essence::PlayerActor(), Essence::ApplyCellAssist(cost) * SpellPages::EssenceMul()));
 	}
+
+    void CancelMouth(){
+        Mouth::pull={};
+        Mouth::snapshot={};
+    }
+
+    bool CastMouth(RE::Actor* body,RE::TESObjectREFR* ship,float dt,bool pressed,bool down)
+    {
+        using namespace Mouth;
+        if(!pressed && !pull.active) return false;
+        RE::NiPoint3 origin,axis;
+        if(!body || !ship || !Muzzle::Mouth(body,origin,axis)){CancelMouth();return false;}
+        const auto& cfg=Config::Get();
+        Action action;
+        if(pressed){
+            CancelMouth();
+            snapshot=Grid::Compile();
+            if(!snapshot.valid || snapshot.branches.empty()){
+                VmBridge::NotifyHud("Choose a valid spell in SpellGrid.");
+                return false;
+            }
+            rule=Behaviour::ResolveRoot(snapshot);
+            using K=Behaviour::Kind;
+            const auto mode=rule.kind==K::Channel ? Mode::Channel : rule.kind==K::Charge ? Mode::Charge :
+                rule.kind==K::Place ? Mode::Place : Mode::Tap;
+            action=pull.start(body->GetFormID(),ship->GetFormID(),Grid::ActiveBank(),mode);
+            markerDelay=0;
+        }else{
+            action=pull.update(body->GetFormID(),ship->GetFormID(),Grid::ActiveBank(),down,dt,cfg.PlaceAimTimeout());
+        }
+        if(action==Action::Cancel){CancelMouth();return false;}
+        RE::NiPoint3 point;
+        const auto strength=pull.power(rule.fullSeconds,rule.minPower);
+        markerDelay-=dt;
+        if(pull.mode==Mode::Place){
+            if(action==Action::Aim && markerDelay>0) return false;
+            markerDelay=cfg.PlaceAimMarkerInterval();
+            const auto end=origin+axis*cfg.PlaceAimRange();
+            const auto hit=WorldRay::CastFor(body,origin,end);
+            point=hit.hit ? hit.point : end;
+            if(!ship->IsInSpace(true)){
+                const auto floor=WorldRay::CastFor(body,point+RE::NiPoint3{0,0,.3f},point-RE::NiPoint3{0,0,50});
+                if(!floor.hit){
+                    if(action==Action::Fire) VmBridge::NotifyHud("No surface in reach. Aim the mouth lower.");
+                    return false;
+                }
+                point=floor.point;
+            }
+            if(action==Action::Aim){
+                VisualFx::OverlayBurst(point+RE::NiPoint3{0,0,.05f},Construct::LastMaterial(),cfg.PlaceAimMarkerScale());
+                return false;
+            }
+        }
+        if(action!=Action::Fire){
+            if(pull.mode==Mode::Charge && markerDelay<=0){
+                VisualFx::OverlayBurst(origin,Construct::LastMaterial(),.15f+.5f*strength);
+                markerDelay=.12f;
+            }
+            return false;
+        }
+        auto spell=std::move(snapshot);
+        const auto av=ShipAV::Find(SWP::Animal::essenceName);
+        if(!av){CancelMouth();return false;}
+        const float cost=spell.totalCost*spell.essenceMultiplier;
+        const float available=ShipAV::Get(ship,av);
+        const auto result=SWP::Animal::cast(available,cost,
+            [&](float n){return ShipAV::Damage(ship,av,n);},
+            [&]{
+                Dispatch scope(strength,pull.mode==Mode::Place ? &point : nullptr);
+                return FireBranch(spell,0,body,true,ship->GetFormID());
+            },
+            [&](float n){ShipAV::Restore(ship,av,n);});
+        if(result!=SWP::Animal::CastResult::fired) CancelMouth();
+        if(result==SWP::Animal::CastResult::insufficient){
+            VmBridge::NotifyHud(std::format("Ship essence {:.0f} / {:.0f} required",available,cost).c_str());
+            return false;
+        }
+        if(result==SWP::Animal::CastResult::refused){
+            VmBridge::NotifyHud("Mouth cast failed. Ship essence retained.");
+            return false;
+        }
+        VmBridge::NotifyHud(std::format("Grid {}   Ship essence {:.0f} / {:.0f}",Grid::ActiveBank()+1,
+            ShipAV::Get(ship,av),SWP::Animal::essenceMax).c_str());
+        return true;
+    }
 
 	bool Cast()
 	{
@@ -2130,6 +2298,7 @@ namespace ARC::Spells
 		if (!a_caster) {
 			return false;
 		}
+		if (a_caster->boolFlags.all(RE::Actor::BOOL_FLAGS::kCastingDisabled)) return false;
 		if (a_caster == Essence::PlayerActor()) {
 			return Cast();
 		}
@@ -2233,7 +2402,7 @@ namespace ARC::Spells
 					g_pending.push_back(std::move(pending));
 					continue;
 				}
-				(void)FireBranch(pending.spell, pending.branch);
+				(void)FirePending(pending);
 				continue;
 
 			case TriggerKind::kPeriodic:
@@ -2242,7 +2411,7 @@ namespace ARC::Spells
 					g_pending.push_back(std::move(pending));
 					continue;
 				}
-				(void)FireBranch(pending.spell, pending.branch);
+				(void)FirePending(pending);
 				// Requeue until the repeat count is spent.
 				if (pending.repeatsLeft > 1) {
 					--pending.repeatsLeft;
@@ -2257,7 +2426,7 @@ namespace ARC::Spells
 					g_pending.push_back(std::move(pending));
 					continue;
 				}
-				(void)FireBranch(pending.spell, pending.branch);
+				(void)FirePending(pending);
 				if (pending.repeatsLeft > 1) {
 					--pending.repeatsLeft;
 					pending.travelled -= pending.threshold;
@@ -2288,7 +2457,7 @@ namespace ARC::Spells
 				// Rising edge, same as low-essence: a long reel at full
 				// stretch must not fire the branch every frame.
 				if (met && !pending.wasBelow) {
-					(void)FireBranch(pending.spell, pending.branch);
+					(void)FirePending(pending);
 					if (pending.repeatsLeft > 1) {
 						--pending.repeatsLeft;
 						pending.wasBelow = true;
@@ -2305,11 +2474,11 @@ namespace ARC::Spells
 			case TriggerKind::kOnDurability: {
 				const bool below = pending.kind == TriggerKind::kOnDurability
 					? Construct::WeakestFraction() < pending.threshold
-					: essence < pending.threshold;
+					: (pending.mouthShip ? ShipFraction(pending.mouthShip) : essence) < pending.threshold;
 				// Edge-triggered: only the crossing fires, so a long stretch at
 				// low essence does not spam the branch every tick.
 				if (below && !pending.wasBelow) {
-					(void)FireBranch(pending.spell, pending.branch);
+					(void)FirePending(pending);
 					continue;
 				}
 				pending.wasBelow = below;
@@ -2335,7 +2504,7 @@ namespace ARC::Spells
 		if (it == g_pending.end()) return false;
 		auto pending = std::move(*it);
 		g_pending.erase(it);
-		return FireBranch(pending.spell, pending.branch, caster, true);
+		return FirePending(pending,caster);
 	}
 
 	void NotifyProjectile(std::string_view recipe, RE::Actor* caster)
@@ -2347,7 +2516,7 @@ namespace ARC::Spells
 		if (it == g_pending.end()) return;
 		auto pending = std::move(*it);
 		g_pending.erase(it);
-		(void)FireBranch(pending.spell, pending.branch, caster, true);
+		(void)FirePending(pending,caster);
 	}
 
 	void Notify(TriggerKind a_kind)
@@ -2367,7 +2536,7 @@ namespace ARC::Spells
 				g_pending.push_back(std::move(pending));
 				continue;
 			}
-			if (!FireBranch(pending.spell, pending.branch) || played || !haveHit) continue;
+			if (!FirePending(pending) || played || !haveHit) continue;
 			const auto& branches = pending.spell.branches;
 			if (pending.branch >= branches.size() || branches.size() != 2 || pending.branch != 1) continue;
 			const auto& child = branches[1];
@@ -2383,6 +2552,7 @@ namespace ARC::Spells
 
 	void ClearPending()
 	{
+        CancelMouth();
 		g_pending.clear();
 	}
 

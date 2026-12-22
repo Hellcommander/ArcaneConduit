@@ -1,0 +1,84 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_gravity_pin",
+  "name": "Gravity Pin",
+  "description": "Umbra Well variant. Pull and stun on impact instead of leaving a well.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_gravity_pin",
+          "recipe": [
+            "Gravity Pin",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  32,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  42,
+                  3
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_voidshard_b",
+                50,
+                38,
+                20,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "impactShape": [
+                "Pull",
+                100,
+                100
+              ],
+              "contacts": [
+                [
+                  "Stun",
+                  100,
+                  100
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -141,7 +141,7 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
     s = float(ol["COM"][2] / vl["COM"][2])
     # A LivingShark has a separate static, walkable shell. Its height is
     # not a locomotion scale. Leave other actor scaffolds unchanged.
-    shark = any(k.casefold() == "livingshark_mrrigroot" for k in on)
+    shark = any(k.casefold() in ("livingshark_mrrigroot", "livingdragon_mrrigroot", "livingwhale_mrrigroot", "livingleviathan_mrrigroot", "livingceratotitan_mrrigroot", "livinghornram_mrrigroot", "livinghornscythe_mrrigroot", "livingmanta_mrrigroot", "livingmantascout_mrrigroot", "livingmantaguardian_mrrigroot", "livingmantarift_mrrigroot") for k in on)
     visual_scale = s
     if shark:
         # Fit the largest capsule to the Shark's navigation envelope.
@@ -251,7 +251,7 @@ def build(skeleton: bytes, *, head: str = "Head", van: nc.NifFile | None = None)
     info = {"scale": round(s, 3), "ground_scale": round(sh, 3), "yaw_deg": round(math.degrees(yaw), 1), "sphere_r": round(sphere_radius, 3),
             "mass": round(mass, 2), "diamond_centre": [round(float(v), 3) for v in oc]}
     if shark:
-        info.update(profile="LivingShark", visual_scale=round(visual_scale, 3),
+        info.update(profile=next(n.split("_")[0] for n in on if n.lower().startswith("living") and n.lower().endswith("_mrrigroot")), visual_scale=round(visual_scale, 3),
                     max_capsule_radius=round(max(radii)*s, 4))
     return out, info
 

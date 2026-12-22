@@ -9,6 +9,8 @@ namespace RE
 
 namespace ARC::PlaceAim
 {
+    // Valid only during dispatch of the living ship's confirmed placement.
+    inline thread_local const RE::NiPoint3* mouthPoint{};
 	// Two-pull placement for "place" spells (user's idea, 2026-12-07;
 	// ArcaneConduit/tools/CONDUIT_WEAPON_TYPE.md stage 3):
 	//   1st trigger pull: no cast, the fuse cell is refunded, and a marker shows

@@ -596,7 +596,7 @@ def emit(
         next_id(),
         name="Chaos Anchorage",
         system_id=SYSTEM_ID,
-        parsecs=(96.4, -71.2, 18.5),
+        parsecs=(1.8, 0.0, 1.0),
         sun_preset=SUNP_VANILLA,
         catalogue="ANCH",
         color=(186, 72, 255, 255),

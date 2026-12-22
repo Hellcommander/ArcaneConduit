@@ -31,7 +31,7 @@ namespace ARC::ConduitClone::Recipes
 				}
 			}
 			if (a_recipe.size() == 5) return true;
-			if (!a_recipe[5].is_number_unsigned() || a_recipe[5].get<std::uint64_t>() > 4u) return false;
+			if (!a_recipe[5].is_number_unsigned() || a_recipe[5].get<std::uint64_t>() > 5u) return false;
 			if (a_recipe.size() == 6) return true;
 			if (!a_recipe[6].is_array() || a_recipe[6].size() > 64) return false;
 			std::set<std::string> seen;

@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ctk_herd_instinct",
+  "name": "Herd Instinct",
+  "description": "Strengthen boar attacks and add a searing tusk hit.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidCindertusk"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ctk_herd_instinct",
+          "recipe": [
+            "Herd Instinct",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  5,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "CinderHerdInstinct",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

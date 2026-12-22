@@ -193,6 +193,8 @@ namespace SWP
 		_biometal.keywordEditorID = ini.GetString("Biometal", "sHullKeyword", _biometal.keywordEditorID);
 		_biometal.levelActorValue = ini.GetString("Biometal", "sLevelActorValue", _biometal.levelActorValue);
 		_biometal.maxLevel = static_cast<int>(ini.GetUInt("Biometal", "uMaxLevel", static_cast<std::uint64_t>(_biometal.maxLevel)));
+		_biometal.levelsPerUnity = static_cast<int>(std::min<std::uint64_t>(10, ini.GetUInt("Biometal", "uLevelsPerUnity", 2)));
+		_biometal.xpBonusPerUnity = ini.GetFloat("Biometal", "fXpBonusPerUnity", 0.10f);
 		_biometal.growFromCombat = ini.GetBool("Biometal", "bGrowFromCombat", _biometal.growFromCombat);
 		_biometal.xpPerLevel = ini.GetFloat("Biometal", "fXpPerLevel", _biometal.xpPerLevel);
 		_biometal.xpLevelCurve = ini.GetFloat("Biometal", "fXpLevelCurve", _biometal.xpLevelCurve);

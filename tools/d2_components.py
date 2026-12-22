@@ -62,7 +62,8 @@ def compile_templates(parts, mod=None):
 def elements(parts=None):
     if parts is None:
         parts = json.loads((AC / "spells/d2_elements.json").read_bytes())
-    return compile_templates(parts)
+    from d2_cosmic import cosmic
+    return compile_templates(cosmic(parts))
 
 
 def rifts(parts=None):

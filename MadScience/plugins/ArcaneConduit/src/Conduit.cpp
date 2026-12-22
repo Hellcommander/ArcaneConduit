@@ -1,3 +1,4 @@
+#include "WeaponRunes.h"
 #include "Conduit.h"
 
 #include "Config.h"
@@ -61,7 +62,7 @@ namespace ARC::Conduit
 			float capacity = 0.0f;
 			a_actor->ForEachEquippedItem([&](const RE::BGSInventoryItem& item) {
 				auto* weapon = item.object && item.IsEquipped() ? item.object->As<RE::TESObjectWEAP>() : nullptr;
-				if (weapon && weapon->HasKeywordString(Targeting::kMagitechCasterKeyword)) {
+				if (WeaponRunes::IsCaster(weapon)) {
 					capacity = std::max(capacity, ConduitClone::CapacityOf(weapon));
 				}
 				return RE::BSContainer::ForEachResult::kContinue;
@@ -91,7 +92,7 @@ namespace ARC::Conduit
 		std::uint32_t craftedRank = 0;
 		a_actor->ForEachEquippedItem([&](const RE::BGSInventoryItem& a_item) {
 			auto* weapon = a_item.object && a_item.IsEquipped() ? a_item.object->As<RE::TESObjectWEAP>() : nullptr;
-			if (weapon && weapon->HasKeywordString(Targeting::kMagitechCasterKeyword)) {
+			if (WeaponRunes::IsCaster(weapon)) {
 				craftedRank = std::max(craftedRank, ConduitClone::RankOf(weapon));
 			}
 			return RE::BSContainer::ForEachResult::kContinue;
@@ -179,7 +180,7 @@ namespace ARC::Conduit
 				return RE::BSContainer::ForEachResult::kStop;
 			}
 			auto* weap = a_item.object->As<RE::TESObjectWEAP>();
-			if (weap && weap->HasKeywordString(Targeting::kMagitechCasterKeyword)) {
+			if (WeaponRunes::IsCaster(weap)) {
 				held = true;
 				return RE::BSContainer::ForEachResult::kStop;
 			}

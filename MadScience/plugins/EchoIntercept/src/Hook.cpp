@@ -1,4 +1,5 @@
 #include "Hook.h"
+#include "../../CreatureMount/src/GraftImpact.h"
 
 #include "Config.h"
 #include "Intercept.h"
@@ -11,7 +12,7 @@
 #include "RE/M/MissileProjectile.h"
 
 #include "REL/Relocation.h"
-#include "Util/PrimaryVtable.h"
+#include "../../ArcaneConduit/src/ProjectileHooks.h"
 #include "Util/SigScan.h"
 #include "REX/LOG.h"
 
@@ -21,8 +22,10 @@ namespace EI::Hook
 	{
 		// Projectile::UpdateImpl, counting from the start of the primary vtable.
 		// TESObjectREFR's virtuals end at 0x12F and Projectile adds from 0x130,
-		// putting UpdateImpl at 0x139 (see RE/P/Projectile.h).
-		constexpr std::size_t kUpdateImplIndex = 0x139;
+		// 1.16.244 adds a pointer-taking virtual at 0x139. The engine
+        // passes delta in xmm1 to [vtable + 0x9D0] at Starfield+1B3F357.
+        // Hooking 0x139 as (Projectile*,float) corrupts the second argument.
+		constexpr std::size_t kUpdateImplIndex = ARC::ProjectileHooks::update;
 
 		using UpdateImplFn = void (*)(RE::MissileProjectile*, float);
 
@@ -91,7 +94,29 @@ namespace EI::Hook
 				CombatShields::MissileScope round(sample ? a_self->shooterHandle : 0,
 					sample ? a_self->damage : 0.f,{p.x,p.y,p.z},{v.x,v.y,v.z},
 					sample ? a_self->distanceMoved : 0.f);
-				g_originalUpdate(a_self,a_delta);
+                // Observe actual travel after parry. Never redirect or consume the missile.
+                namespace Impact=CMT::Designer::Impact;
+                const bool track=Impact::tracking.load(std::memory_order_relaxed) && a_self &&
+                    a_self->damage>0 && a_self->impacts.empty();
+                const auto start=track?a_self->GetPosition():RE::NiPoint3{};
+                const unsigned id=track?unsigned(a_self->GetFormID()):0;
+                const float damage=track?a_self->damage:0;
+                const auto prior=Impact::inFlight;
+                Impact::inFlight=id;
+                g_originalUpdate(a_self,a_delta);
+                Impact::inFlight=prior;
+                if(track && (!a_self->impacts.empty() || !a_self->IsDeleted())){
+                    auto end=a_self->GetPosition();
+                    if(!a_self->impacts.empty()){
+                        const auto& pos=a_self->impacts[0].location.position;
+                        end=RE::NiPoint3(pos.x,pos.y,pos.z);
+                    }
+                    if((end-start).SqrLength()>0){
+                        auto* shooter=GameRefs::ResolveHandle(a_self->shooterHandle);
+                        Impact::sweep(id,shooter?unsigned(shooter->GetFormID()):0,
+                            {start.x,start.y,start.z},{end.x,end.y,end.z},damage);
+                    }
+                }
 			}
 			if (echoEnabled) Intercept::OnMissileTick(a_self);
 			t_inHook=false;
@@ -110,7 +135,7 @@ namespace EI::Hook
 
 		try {
 			// VTABLE::MissileProjectile[0] is a sub-vtable 13 slots before the
-			// class's own on 1.16.244, so slot 0x139 counted from it landed on
+			// class's own on 1.16.244, so the old slot 0x139 counted from it landed on
 			// the real slot 0x12C (a TESObjectREFR virtual). Take the one RTTI
 			// names as MissileProjectile's primary vtable.
 			const auto primary = SFCF::PrimaryVtable::Find(RE::VTABLE::MissileProjectile, "MissileProjectile");
@@ -118,17 +143,12 @@ namespace EI::Hook
 				REX::WARN("[Hook] no primary MissileProjectile vtable among its IDs; intercept not installed.");
 				return false;
 			}
-			REL::Relocation<std::uintptr_t> vtable{ primary };
-			g_originalUpdate = reinterpret_cast<UpdateImplFn>(
-				vtable.write_vfunc(kUpdateImplIndex, &HookedUpdateImpl));
-
-			if (!g_originalUpdate) {
-				REX::WARN("[Hook] MissileProjectile vtable slot {:#x} was empty; intercept not installed.", kUpdateImplIndex);
-				return false;
-			}
-
+            if (!ARC::ProjectileHooks::install(primary,kUpdateImplIndex,&HookedUpdateImpl,g_originalUpdate)) {
+                REX::WARN("[Hook] Missile dispatch ABI or callback unavailable.");
+                return false;
+            }
 			g_installed = true;
-			REX::INFO("[Hook] MissileProjectile::UpdateImpl hooked via vtable {:#x}.", vtable.address());
+			REX::INFO("[Hook] MissileProjectile::UpdateImpl hooked via vtable {:#x}.", primary);
 		} catch (const std::exception& e) {
 			REX::WARN("[Hook] could not resolve MissileProjectile vtable: {}. Is the Address Library installed for this game version?", e.what());
 			return false;
@@ -144,11 +164,7 @@ namespace EI::Hook
         try {
             const auto primary=SFCF::PrimaryVtable::Find(RE::VTABLE::GrenadeProjectile,"GrenadeProjectile");
             if (primary) {
-                REL::Relocation<std::uintptr_t> table{primary};
-                auto* slot=reinterpret_cast<std::uintptr_t*>(table.address())+kUpdateImplIndex;
-                if (*slot) {
-                    originalGrenade=reinterpret_cast<GrenadeUpdate>(*slot);
-                    table.write_vfunc(kUpdateImplIndex,&UpdateGrenade);
+                if (ARC::ProjectileHooks::install(primary,kUpdateImplIndex,&UpdateGrenade,originalGrenade)) {
                     REX::INFO("[Hook] GrenadeProjectile parry enabled.");
                     return true;
                 }
@@ -165,7 +181,9 @@ namespace EI::Hook
 		return echoEnabled=cfg.enabled && InstallUpdate();
 	}
 
-	void Uninstall()
+	bool InstallGrafts(){return InstallUpdate();}
+
+    void Uninstall()
 	{
 		// The vtable entry is left in place: swapping it back while projectiles
 		// are mid-update would be more dangerous than the no-op the hook becomes

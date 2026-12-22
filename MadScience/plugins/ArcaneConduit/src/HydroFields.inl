@@ -18,7 +18,7 @@ static float PressureHit(RE::Actor* v,float power,bool cracked,bool rupture=fals
     const auto* av=RE::ActorValue::GetSingleton();
     if (!av || !av->health) return 0;
     static auto* resist=SFCF::Forms::ByEditorID<RE::ActorValueInfo>("DamageResist");
-    const float armor=resist && !rupture ? v->GetActorValue(*resist) : 0.f;
+    const float armor=resist && !rupture ? v->GetActorValue(*resist)-MeltArmor(v) : 0.f;
     const float before=v->GetActorValue(*av->health);
     Kinetics::ApplyPressure(v,Hydraulic::Physical(power,armor,cracked));
     return std::clamp(before-v->GetActorValue(*av->health),0.f,std::max(before,0.f));
@@ -28,26 +28,55 @@ static float WaterPayload(Cast& c,RE::Actor* actor,RE::Actor* v,bool cracked,boo
     c.contact.Apply(actor,v);
     return dealt;
 }
-static void WaterHit(Cast& c,RE::Actor* actor,RE::Actor* v,int soak,int cuts=0) {
+static void WaterHit(Cast& c,RE::Actor* actor,RE::Actor* v,int soak,int cuts=0,bool secondary=false) {
     const auto k=c.Type();
     const auto id=v->GetFormID();
     const auto at=v->GetPosition()+Point{0,0,.85f};
     auto& m=marks[id];
+    if (m.cell!=c.cell) m={};
     m.cell=c.cell;
     auto& h=m.hydraulic;
     const bool brittle=m.rimed>0;
     const bool steam=m.parched>0;
     const bool exposed=h.cracked>0;
+    const int stacks=m.Saturation();
+    soak+=c.On(Passive::HydroDewfallAmp)+2*c.On(Passive::HydroSoakedGroundAmp);
+    const int stun=c.Mod(Passive::HydroRiptideDetonationAmp) ? m.Riptide(soak) : 0;
+    if (stun) {
+        auto& dazzle=c.reactions[stun-1];
+        dazzle.Rearm(id);
+        dazzle.Apply(actor,v);
+        Spray(at,{0,0,1},Mat::Mist,2.f,6+stun);
+        soak=0;
+    }
     if (soak) {
         m.AddWater(soak);
         Wetness::Splash(v,static_cast<unsigned>(Mat::Water),.07f*soak);
     }
     if (k==Kind::HGeyser || k==Kind::HGiant) h.cracked=5.f;
     const bool burst=soak && h.Soak(soak);
-    const float dealt=WaterPayload(c,actor,v,exposed);
+    if (soak && c.Mod(Passive::HydroSoakLingerAmp)) { h.wet+=1.f; m.wetTime+=1.f; }
+    float power=c.pressure+2.f*stacks*(c.On(Passive::HydroCrushingCurrentAmp)+
+        c.On(Passive::HydroSaturationBurstAmp))/c.plan.Hits();
+    if (k==Kind::HBrine || k==Kind::HFluid) power+=6.f*c.Amp(Passive::HydroBrineThornsAmp);
+    if (c.acidRank) AcidHit(c,actor,v);
+    const float dealt=PressureHit(v,power,exposed);
+    if (!v->IsDead()) c.contact.Apply(actor,v);
+    const int force=2*c.On(Passive::HydroCrushingCurrentAmp)+c.On(Passive::HydroSprayAmp)
+        -2*c.On(Passive::HydroUndertowSupportAmp)-3*c.On(Passive::HydroMaelstromSocketAmp)-c.On(Passive::HydroLightPullAmp);
+    if (force && !v->IsDead()) {
+        auto dir=v->GetPosition()-c.origin;
+        dir.z=0;
+        if (dir.Unitize()<.1f) dir=Bearing(actor->GetAngleZ());
+        (void)Motion::Push(v,dir*(1.7f*force));
+    }
     if (k==Kind::HJet || k==Kind::HGeyser)
         cuts=Hydraulic::Wounds(dealt,k==Kind::HJet ? .3f : .2f);
-    const int rupture=h.Cut(cuts,k==Kind::HFall);
+    if (dealt>0) {
+        if (c.Mod(Passive::HydroPinprickBleedAmp)) cuts+=1+Hydraulic::Wounds(dealt,.2f);
+        cuts+=2*c.On(Passive::HydroHydraulicLacerationAmp);
+    }
+    const int rupture=h.Wound(cuts,k==Kind::HFall);
     if (steam && soak) Spray(at,{0,0,1},Mat::Mist,3.f,12);
     if (brittle && cuts) Spray(at,{0,0,1},Mat::Ice,3.f,9);
 
@@ -67,6 +96,18 @@ static void WaterHit(Cast& c,RE::Actor* actor,RE::Actor* v,int soak,int cuts=0) 
             // The column opens an existing cut, bypassing the armor layer.
             WaterPayload(c,actor,v,true,true);
             if (core) WaterPayload(*core,actor,v,true,true);
+        }
+    }
+    if (!secondary && c.links>0) {
+        c.volley[id]=1;
+        for (auto* other:Targeting::HostilesNearPoint(actor,at,5.f)) {
+            if (other==v || other->IsDead() || SteelRain::Cell(other)!=c.cell || c.volley.contains(other->GetFormID())) continue;
+            const auto dest=other->GetPosition()+Point{0,0,.85f};
+            if (!Open(actor,at,dest,.5f)) continue;
+            WaterLine(at,dest,.35f);
+            c.volley[other->GetFormID()]=1;
+            WaterHit(c,actor,other,1,0,true);
+            if (!--c.links) break;
         }
     }
 }
@@ -119,7 +160,7 @@ static void WaterAuraPulse(Cast& c,RE::Actor* actor,int n) {
         if (nearest) {
             const auto at=nearest->GetPosition();
             WaterLine(from,at+up,.65f);
-            if (k==Kind::HGiant) WaterArea(c,actor,at,3.f,3);
+            if (k==Kind::HGiant) WaterArea(c,actor,at,3.f+c.area,3);
             else WaterHit(c,actor,nearest,2);
         }
         return;
@@ -141,7 +182,9 @@ static void WaterAuraPulse(Cast& c,RE::Actor* actor,int n) {
         if (!av || !av->health) return;
         const float hp=actor->GetActorValue(*av->health);
         const bool hurt=hp+.05f<c.shelter.previous;
-        const float refund=c.shelter.Refund(hp);
+        const float loss=std::max(0.f,c.shelter.previous-hp);
+        const float caught=c.shelter.Refund(hp);
+        const float refund=caught+std::min(loss-caught,5.f*c.Amp(Passive::HydroMistguardAmp));
         if (refund>0) actor->RestoreActorValue(*av->health,refund);
         c.shelter.previous=actor->GetActorValue(*av->health);
         if (!hurt) return;
@@ -186,7 +229,7 @@ static void WaterPulse(Cast& c,RE::Actor* actor,int n) {
             } else next.z+=.9f;
             if (!Open(actor,l.pos,next)) {
                 l.blocked=true;
-                if (k==Kind::HBolt) WaterArea(c,actor,l.pos-up,3.5f,4);
+                if (k==Kind::HBolt) WaterArea(c,actor,l.pos-up,3.5f+c.area,4);
                 continue;
             }
             l.pos=next;
@@ -205,13 +248,19 @@ static void WaterPulse(Cast& c,RE::Actor* actor,int n) {
                 const float dist=dir.Unitize();
                 if (wave && (std::abs(dist-p.reach*t)>.75f || std::abs(at.z-c.origin.z)>2.f)) continue;
                 if (!Open(actor,aim+up,at+up,.5f)) continue;
-                if (k==Kind::HBolt) {hit=true;break;}
+                if (k==Kind::HBolt) {
+                    if (c.pierces<=0) {hit=true;break;}
+                    --c.pierces;
+                    WaterArea(c,actor,aim,3.5f+c.area,4);
+                    c.last[v->GetFormID()]=p.Due(n);
+                    continue;
+                }
                 c.last[v->GetFormID()]=p.Due(n);
                 WaterHit(c,actor,v,k==Kind::HJet ? 1 : wave ? 5 : 1);
                 if (k!=Kind::HJet) (void)Motion::Push(v,dir*3.f+Point{0,0,.4f});
             }
             if (k==Kind::HBolt && (hit || n==p.steps)) {
-                WaterArea(c,actor,aim,3.5f,4);
+                WaterArea(c,actor,aim,3.5f+c.area,4);
                 Spray(next,{0,0,1},Mat::Water,5.f,22);
                 l.blocked=true;
             }

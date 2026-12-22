@@ -9,6 +9,8 @@
 #include "Essence.h"
 #include "Construct.h"
 #include "Input.h"
+#include "MouthInput.h"
+#include "Muzzle.h"
 #include "PlanetContext.h"
 #include "Targeting.h"
 #include "Triggers.h"
@@ -276,8 +278,9 @@ namespace ARC::Flora
 		void TickBeam(Beam& a_beam, RE::Actor* a_caster)
 		{
 			const auto& cfg = Config::Get();
-			const auto  origin = a_caster->GetPosition();
-			const auto  dir = Aim(a_caster);
+			auto origin = a_caster->GetPosition();
+			auto dir = Aim(a_caster);
+            if(Mouth::Ship(a_caster) && !Muzzle::Mouth(a_caster,origin,dir)) return;
 			const auto  tip = origin + dir * a_beam.range;
 			auto*       spell = a_beam.spell ? RE::TESForm::LookupByID<RE::SpellItem>(a_beam.spell) : nullptr;
 
@@ -401,7 +404,7 @@ namespace ARC::Flora
 			std::uint32_t                      a_projectiles)
 		{
 			const auto& cfg = Config::Get();
-			const bool  channel = cfg.FloraHoldToChannel() && a_caster->IsPlayerRef();
+			const bool  channel = cfg.FloraHoldToChannel() && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
 			const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 			const float scale = PlanetContext::FloraScale();
 			const float range = PlanetContext::Range(cfg.FloraBeamRange()) * scale;
@@ -524,7 +527,7 @@ namespace ARC::Flora
 				beam.elapsed += a_seconds;
 				beam.sinceFire += a_seconds;
 				const float maxLife = beam.maxLife;
-				const bool  held = ChannelHeld();
+				const bool  held = Mouth::Held(beam.caster,ChannelHeld());
 				if ((!held && beam.elapsed >= cfg.FloraBeamMinDuration()) ||
 				    (maxLife > 0.0f && beam.elapsed >= maxLife)) {
 					it = g_beams.erase(it);
@@ -544,7 +547,7 @@ namespace ARC::Flora
 			}
 			// A held channel costs essence per second like the other channel spells
 			// (Conductor Stream, Wave beams); Flora had none ([ChargeMode] fChannelEssencePerSecond).
-			if (beam.channel && caster->IsPlayerRef()) {
+			if (beam.channel && (caster->IsPlayerRef() || Mouth::Ship(caster))) {
 				const float tax = cfg.ChannelEssencePerSecond() * a_seconds;
 				if (tax > 0.0f && !Essence::SpendSpell(caster, tax)) {
 					it = g_beams.erase(it);

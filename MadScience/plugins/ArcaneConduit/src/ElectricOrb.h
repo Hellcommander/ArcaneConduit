@@ -14,6 +14,8 @@ namespace RE
 	class TESObjectREFR;
 }
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 namespace ARC::ElectricOrb
 {
 	// Spell trigger, not Lightning Orb and not a root delivery.
@@ -31,6 +33,9 @@ namespace ARC::ElectricOrb
 
 	// Papyrus BindElectricOrbMesh — PlaceTrackedHazard hands the HAZD REFR here.
 	void BindMesh(RE::TESObjectREFR* a_ref);
+
+	// Remaining capacitor fraction belongs to the missile, never to a global cast.
+	void PulseAt(RE::Actor* caster, const RE::NiPoint3& point, float extent, float& charge, bool collapse);
 
 	bool Fire(
 		RE::Actor*                         a_caster,

@@ -1,4 +1,7 @@
 #include "Essence.h"
+#include "MouthInput.h"
+#include "../../CreatureMount/src/LivingHull.h"
+#include "../../ShipWeaponPowers/src/LivingVitals.h"
 #include "EssencePool.h"
 #include "DynamicAV.h"
 #include "ModAssembly.h"
@@ -491,6 +494,13 @@ namespace ARC::Essence
 
     float Percent(RE::Actor* a_actor)
     {
+        if(a_actor && !a_actor->IsPlayerRef()){
+            if(auto id=CMT::Living::VesselFor(a_actor->GetFormID())){
+                auto* ship=RE::TESForm::LookupByID<RE::TESObjectREFR>(id);
+                namespace dav=SFCF::DynamicAV;
+                return ship ? dav::Get(ship,dav::Find(SWP::Animal::essenceName))/SWP::Animal::essenceMax : 0.f;
+            }
+        }
         const float ceiling = Max(a_actor);
         return ceiling > 0.0f ? std::clamp(Get(a_actor) / ceiling, 0.0f, 1.0f) : 0.0f;
     }
@@ -639,6 +649,16 @@ namespace ARC::Essence
 	bool Spend(RE::Actor* a_actor, float a_amount)
 	{
         if (!std::isfinite(a_amount)) return false;
+        // Channel ticks arrive after the root dispatch, from the animated body.
+        if(a_actor && !a_actor->IsPlayerRef()){
+            if(auto id=CMT::Living::VesselFor(a_actor->GetFormID())){
+                namespace dav=SFCF::DynamicAV;
+                auto* ship=RE::TESForm::LookupByID<RE::TESObjectREFR>(id);
+                const auto av=dav::Find(SWP::Animal::essenceName);
+                return ship && !ship->IsDeleted() && av && Mouth::sustain(dav::Get(ship,av),a_amount,
+                    [&](float cost){return dav::Damage(ship,av,cost);});
+            }
+        }
 		// A Robo-Kitten casting (its flamer tail is Dragon Breath) pays from its tail reserve, not Essence.
 		if (a_actor && !a_actor->IsPlayerRef() && RoboKitten::IsKittenActor(a_actor)) {
 			return RoboKitten::SpendReserve(a_actor, a_amount);

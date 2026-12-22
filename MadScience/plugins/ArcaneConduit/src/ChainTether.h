@@ -9,6 +9,8 @@ namespace RE
 	class SpellItem;
 }
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 namespace ARC::ChainTether
 {
 	// Anchorchain: hook the nearest hostile, jump to more, and wrench each link
@@ -34,5 +36,7 @@ namespace ARC::ChainTether
 		RE::Actor*                          a_caster,
 		RE::SpellItem*                      a_spell,
 		std::uint32_t                       a_projectiles = 1,
-		const std::vector<RE::SpellItem*>*  a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>*  a_payloads = nullptr,
+		const FieldDelivery::Impact*         impact = nullptr,
+		RE::Actor*                          struck = nullptr);
 }

@@ -1,5 +1,8 @@
 #include "MiniTwister.h"
 #include "FieldContact.h"
+#include "FieldImpact.h"
+#include "MaterialCatalog.h"
+#include "SpellForms.h"
 
 #include "Audio.h"
 #include "ChargedRunes.h"
@@ -253,7 +256,7 @@ namespace ARC::MiniTwister
 
 		void ApplySynergy(Vortex& a_v)
 		{
-			if (a_v.gravityTagged || GravityMatrix::Active() || GravityMatrix::Armed()) {
+			if (a_v.gravityTagged || (!a_v.contact.projectile && (GravityMatrix::Active() || GravityMatrix::Armed()))) {
 				switch (GravityMatrix::LiveMode()) {
 				case GravityMatrix::Mode::Attract:
 					a_v.pull *= 1.45f;
@@ -279,7 +282,7 @@ namespace ARC::MiniTwister
 					break;
 				}
 			}
-			if (a_v.chaosTagged || DevouringChaos::Active() || DevouringChaos::Armed()) {
+			if (a_v.chaosTagged || (!a_v.contact.projectile && (DevouringChaos::Active() || DevouringChaos::Armed()))) {
 				a_v.shearDps *= 1.25f;
 				a_v.scatter *= 1.20f;
 			}
@@ -291,10 +294,10 @@ namespace ARC::MiniTwister
 				a_v.scatter *= 1.30f;
 				a_v.radius *= 1.12f;
 			}
-			if (a_v.runeTagged || ChargedRunes::Active()) {
+			if (a_v.runeTagged || (!a_v.contact.projectile && (ChargedRunes::Active()))) {
 				a_v.spinRate *= 1.08f;
 			}
-			if (a_v.wildTagged || a_v.charge.wild || Wildmagic::Active()) {
+			if (a_v.wildTagged || a_v.charge.wild || (!a_v.contact.projectile && (Wildmagic::Active()))) {
 				a_v.scatter *= 1.15f;
 				a_v.shearDps *= 1.12f;
 			}
@@ -852,7 +855,7 @@ namespace ARC::MiniTwister
 				}
 			}
 
-			if (a_v.chaosTagged || DevouringChaos::Active() || DevouringChaos::Armed()) {
+			if (a_v.chaosTagged || (!a_v.contact.projectile && (DevouringChaos::Active() || DevouringChaos::Armed()))) {
 				(void)DevouringChaos::OpenField(
 					a_caster,
 					a_v.pos,
@@ -863,9 +866,11 @@ namespace ARC::MiniTwister
 					false);
 			}
 
-			Remember(a_v.pos);
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_v.pos);
+			if (!a_v.contact.projectile) {
+				Remember(a_v.pos);
+				Triggers::ReportImpact();
+				Triggers::RememberHit(a_v.pos);
+			}
 			a_v.life = 0.0f;
 			a_v.potential = 0.0f;
 		}
@@ -886,7 +891,7 @@ namespace ARC::MiniTwister
 			const float spinU = a_v.spinRate * kTwoPi * a_v.radius * 0.12f;
 			const float hitCd = cfg.MiniTwisterHitCooldown();
 			float       turb = cfg.MiniTwisterTurbulence();
-			if (a_v.wildTagged || a_v.charge.wild || Wildmagic::Active()) {
+			if (a_v.wildTagged || a_v.charge.wild || (!a_v.contact.projectile && (Wildmagic::Active()))) {
 				turb = std::min(0.20f, turb * 1.85f + 0.04f);
 			}
 			const float core = std::max(0.17f, a_v.radius * 0.12f);
@@ -958,7 +963,7 @@ namespace ARC::MiniTwister
 					a_v.contact.Apply(a_caster, victim);
 					Kinetics::ApplyDamage(victim, capped);
 					MaterialFx::Wound(victim, capped * 0.65f, mat);
-					if (a_v.charge.energyLeach || EnergyLeach::Live()) {
+					if (a_v.charge.energyLeach || (!a_v.contact.projectile && (EnergyLeach::Live()))) {
 						(void)EnergyLeach::OnHit(
 							a_caster, victim, victim->GetPosition(), 0.0f, &a_v.charge);
 					}
@@ -1037,7 +1042,11 @@ namespace ARC::MiniTwister
 		if (!Enabled()) {
 			return false;
 		}
-		if (!Spells::TriggerBranch()) {
+		const auto traits = SpellForms::TraitsFor(a_spell);
+		const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "MiniTwister";
+		if (impact && !a_origin) return false;
+		const float cost = impact ? traits.impactCost : Construct::LastCost();
+		if (!impact && !Spells::TriggerBranch()) {
 			REX::WARN(
 				"[MiniTwister] '{}' is a spell trigger: it only fires from a hanging branch, not a root tap.",
 				a_spell->GetFullName());
@@ -1047,7 +1056,7 @@ namespace ARC::MiniTwister
 		const auto& cfg = Config::Get();
 		const auto  emitters = std::max<std::uint32_t>(1, a_projectiles);
 		const float fatten = std::sqrt(static_cast<float>(emitters)) *
-			LobbingGrenade::EnvPayloadMul();
+			(impact ? 1.f : LobbingGrenade::EnvPayloadMul());
 
 		// uMaxLive counts main columns only; helix trail drops have their own cap.
 		while (static_cast<std::size_t>(std::ranges::count_if(g_vortices, [](const Vortex& v) { return !v.trail; })) >=
@@ -1074,7 +1083,7 @@ namespace ARC::MiniTwister
 			}
 		}
 
-		const float share = Construct::LastCost();
+		const float share = cost;
 		const float fill = share > 0.0f ?
 			std::clamp(share / std::max(1.0f, cfg.MiniTwisterChargeRef()), 0.0f, 1.5f) :
 			0.5f;
@@ -1082,7 +1091,7 @@ namespace ARC::MiniTwister
 
 		Vortex v;
 		v.caster = a_caster->GetFormID();
-		v.spell = a_spell->GetFormID();
+		v.spell = impact ? 0u : a_spell->GetFormID();
 		v.pattern = PatternOf(a_hint, overpressure);
 		v.pos = origin;
 		v.contact.Bind(a_spell);
@@ -1096,7 +1105,8 @@ namespace ARC::MiniTwister
 			v.life = cfg.MiniTwisterTime();
 		}
 		v.scatter = cfg.MiniTwisterScatterImpulse();
-		v.charge = Construct::Make(share, 4.0f * fatten);
+		v.charge = impact ? FieldDelivery::Charge(cost, 4.0f * fatten,
+			FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)) : Construct::Make(cost, 4.0f * fatten);
 		v.potential = share * 0.35f;
 		v.gravityTagged = v.charge.gravityMatrix;
 		v.chaosTagged = v.charge.devouringChaos;
@@ -1114,7 +1124,7 @@ namespace ARC::MiniTwister
 		v.life = std::clamp(v.life, 0.50f, 12.0f);
 		v.contact.Prepare(v.life, cfg.MiniTwisterHitCooldown());
 
-		Construct::Spawn(a_caster, v.life);
+		if (!impact) Construct::Spawn(a_caster, v.life);
 		Remember(origin);
 		g_vortices.push_back(std::move(v));
 		auto& live = g_vortices.back();

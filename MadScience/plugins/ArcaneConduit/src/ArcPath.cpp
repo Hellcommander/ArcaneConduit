@@ -317,8 +317,8 @@ namespace ARC::ArcPath
 			}
 		};
 		sample(a_pos.x, a_pos.y, a_pos.z);
-		sample(a_pos.x, a_pos.y, a_pos.z + 40.0f);
-		sample(a_pos.x, a_pos.y, a_pos.z - 20.0f);
+		sample(a_pos.x, a_pos.y, a_pos.z + FromLegacyUnits(40.0f));
+		sample(a_pos.x, a_pos.y, a_pos.z - FromLegacyUnits(20.0f));
 
 		if (WaveField::Active() && WaveField::Contains(a_pos.x, a_pos.y)) {
 			auto mat = WaveField::GrainAt(a_pos.x, a_pos.y);
@@ -370,7 +370,7 @@ namespace ARC::ArcPath
 		}
 
 		++g_poolDepth;
-		const float radius = cfg.ArcPathPoolRadius() * (0.55f + medium);
+		const float radius = FromLegacyUnits(cfg.ArcPathPoolRadius()) * (0.55f + medium);
 		const auto  around = Targeting::ActorsNearPoint(a_anchor, a_pos, radius, a_ignore);
 		std::uint32_t hits = 0;
 		for (auto* victim : around) {
@@ -393,7 +393,7 @@ namespace ARC::ArcPath
 			Spec spec;
 			spec.from = a_pos;
 			auto chest = victim->GetPosition();
-			chest.z += 80.0f;
+			chest.z += FromLegacyUnits(80.0f);
 			spec.to = chest;
 			spec.material = a_bolt ? a_bolt : kPlasma;
 			spec.intensity = 0.45f + medium * 0.35f;
@@ -404,18 +404,22 @@ namespace ARC::ArcPath
 		--g_poolDepth;
 	}
 
-	Strike Solve(const Spec& a_spec)
+	static Strike BuildStrike(const Spec& a_spec, bool gameplay)
 	{
 		const auto& cfg = Config::Get();
 		const auto  profile = ProfileOf(a_spec.material);
 
 		std::uint32_t segments = a_spec.segments ? a_spec.segments : cfg.ArcPathSegments();
-		segments = FrameBudget::ScaleCount(std::clamp(segments, 4u, 24u), 4u);
-		segments = std::clamp(segments, 4u, FrameBudget::SkipCosmetic() ? 10u : 24u);
+		// A cosmetic LOD change must not reshape the collision trunk.
+		segments = std::clamp(segments, 4u, 24u);
+		if (!gameplay) {
+			segments = FrameBudget::ScaleCount(segments, 4u);
+			segments = std::clamp(segments, 4u, FrameBudget::SkipCosmetic() ? 10u : 24u);
+		}
 
 		float noise = a_spec.noiseAmp;
 		if (noise <= 0.0f) {
-			noise = cfg.ArcPathNoiseAmp() * profile.noiseMul;
+			noise = FromLegacyUnits(cfg.ArcPathNoiseAmp()) * profile.noiseMul;
 			noise *= 1.0f + (std::clamp(a_spec.instability, 0.0f, 1.5f) * cfg.ArcPathInstabilityNoise());
 		}
 
@@ -470,6 +474,11 @@ namespace ARC::ArcPath
 		return out;
 	}
 
+	Strike Solve(const Spec& a_spec)
+	{
+		return BuildStrike(a_spec, false);
+	}
+
 	void Draw(const Strike& a_strike)
 	{
 		if (a_strike.points.size() < 2) {
@@ -487,13 +496,14 @@ namespace ARC::ArcPath
 		VisualFx::OverlayBurst(a_pos, a_mat ? a_mat : kPlasma, std::clamp(a_scale, 0.10f, 1.25f));
 	}
 
-	bool DrawBolt(const Spec& a_spec)
+	static bool RenderBolt(const Spec& a_spec, Strike& strike, bool gameplay)
 	{
+		strike = {};
 		if (!BudgetOk()) {
 			return false;
 		}
 		Spend();
-		const auto strike = Solve(a_spec);
+		strike = BuildStrike(a_spec, gameplay);
 		Draw(strike);
 		if (!strike.points.empty()) {
 			const std::size_t mid = strike.points.size() / 2;
@@ -505,6 +515,17 @@ namespace ARC::ArcPath
 			g_afterglow.push_back(Afterglow{ strike, glow });
 		}
 		return true;
+	}
+
+	bool DrawBolt(const Spec& a_spec)
+	{
+		Strike strike;
+		return RenderBolt(a_spec, strike, false);
+	}
+
+	bool DrawBolt(const Spec& a_spec, Strike& strike)
+	{
+		return RenderBolt(a_spec, strike, true);
 	}
 
 	RE::Actor* SelectTarget(

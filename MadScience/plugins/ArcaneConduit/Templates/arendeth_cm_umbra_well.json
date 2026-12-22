@@ -1,0 +1,77 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_umbra_well",
+  "name": "Umbra Well",
+  "description": "Launch a void shard that opens a gravity well on impact.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_umbra_well",
+          "recipe": [
+            "Umbra Well",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Slow",
+                  27,
+                  6
+                ],
+                [
+                  "Arc_MGEF_Contact",
+                  14,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_voidshard_a",
+                35,
+                40,
+                30,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "impactShape": [
+                "Well",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

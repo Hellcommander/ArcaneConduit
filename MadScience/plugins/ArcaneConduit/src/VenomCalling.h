@@ -27,6 +27,29 @@ namespace ARC::VenomCalling
         return 0;
     }
 
+    enum class Brood { Larva, Swarm, Serpent, Toad, Hulk };
+    constexpr int Count(Brood kind, int rank) {
+        if (rank<=0) return 0;
+        switch (kind) {
+        case Brood::Larva: return std::min(7,2+rank/4);
+        case Brood::Serpent: return std::min(3,1+rank/8);
+        case Brood::Swarm: case Brood::Toad: return std::min(4,1+rank/6);
+        default: return 1;
+        }
+    }
+    constexpr int Resistance(int rank) { return rank>0 ? std::min(75,10+3*rank) : 0; }
+    constexpr int Shorten(int rank) { return std::clamp(rank*4,0,75); }
+    constexpr int Pierce(int rank) { return std::clamp(rank*2,0,30); }
+    constexpr float Mastery(int rank,bool personal) {
+        return rank<=0 ? 1.f : 1.f+.01f*(personal ? 14+6*rank : 8*rank);
+    }
+    constexpr float PoisonFactor(int mastery,bool personal,int resist) {
+        const int reduction=std::clamp(resist-Pierce(mastery),-40,100);
+        return Mastery(mastery,personal)*(1.f-.01f*reduction);
+    }
+    constexpr float AcidFactor(int resist,int corrosion,bool branded) {
+        return 1.f-.01f*std::clamp((branded ? resist*4/10 : resist)-std::clamp(corrosion,0,10),-10,100);
+    }
     struct Candidate {
         ID actor;
         float metres;

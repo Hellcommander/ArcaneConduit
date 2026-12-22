@@ -1,4 +1,14 @@
 #include "WasteBlast.h"
+#include "UnityEgg.h"
+#include "../../ArcaneConduit/src/Templates.h"
+#include "SurfaceBattery.h"
+#include "ResourceDrain.h"
+#include "../../CreatureMount/src/LivingDesigner.h"
+#include "TailImpact.h"
+#include <optional>
+#include "LivingVitals.h"
+#include "DynamicAV.h"
+#include "../../CreatureMount/src/LivingHull.h"
 #include "WorldRay.h"
 #include "RE/N/NiNode.h"
 #include "RE/P/PlayerCamera.h"
@@ -44,6 +54,8 @@
 #include "RE/P/PlayerCharacter.h"
 #include "RE/S/SpellItem.h"
 #include "RE/T/TESForm.h"
+#include "ShipBlueprint.h"
+#include "EggStorage.h"
 #include "RE/T/TESObjectCELL.h"
 #include "RE/T/TESObjectREFR.h"
 
@@ -72,6 +84,7 @@ namespace SWP::ShipEntity
 
 		struct LivingShip
 		{
+			CMT::Designer::GraftHealth graftHealth;
 			SFCF::RefrSidecar::BoundRefr          ref;
 			std::array<OrganState, kOrganCount>   organs{};
 			std::array<ArmorPlate, kArmorPlateCount> armor{};
@@ -168,6 +181,9 @@ namespace SWP::ShipEntity
 			float                                 discordPulse{ 0.0f };
 			float                                 galvanicLeft{ 0.0f };
 			std::uint32_t                         swallowId{ 0 };
+			Animal::Vitals animal;
+			Animal::Exploration exploration;
+			float trust{0.35f};
 			WasteBlast::Meter waste;
 			RE::NiPoint3 wasteEye{}, wasteDirection{};
 			std::unordered_set<std::uint32_t> wasteHostiles;
@@ -175,6 +191,9 @@ namespace SWP::ShipEntity
 			std::uint32_t wasteTarget{};
 			bool wasteLost{ false };
 			WhaleGrazing::Pass grazing;
+			WhaleGrazing::Wake wake;
+			RE::NiPoint3 wakeOrigin{};
+			RE::TESObjectCELL* wakeCell{};
 			bool swallowPending{ false };
 			bool recoverCrew{ false };
 			float                                 swallowDigestLeft{ 0.0f };
@@ -183,6 +202,19 @@ namespace SWP::ShipEntity
 			float                                 swallowCooldown{ 0.0f };
 			std::vector<std::uint32_t>            spineIds;
 			int                                   spinePending{ 0 };
+			int                                   rigSections{ 0 };
+			struct TailTarget {
+				RE::NiPoint3 position{};
+				float cooldown{};
+				bool touching{};
+			};
+			struct TailHistory {
+				CMT::Living::TailFrame previous{};
+				std::unordered_map<std::uint32_t,TailTarget> targets;
+				float elapsed{};
+				RE::TESObjectCELL* cell{};
+			};
+			std::optional<TailHistory> tailHistory;
 			std::vector<int>                      mutations;
 			std::vector<int>                      poolOffer;
 			int                                   poolPicked{ -1 };
@@ -245,7 +277,7 @@ namespace SWP::ShipEntity
 					a_living.mutations.end();
 			};
 
-			// Abilities are mutation nodes — do not free-grant Super/Wild toggles.
+			// Abilities are mutation nodes â€” do not free-grant Super/Wild toggles.
 			if (expressed(MutagenId::AbilityDyingStar)) {
 				unlock(AbilityId::DyingStar);
 			}
@@ -726,6 +758,15 @@ namespace SWP::ShipEntity
 
 		void TickSpine(RE::TESObjectREFR* a_ship, LivingShip& a_living, float a_dt)
 		{
+			// The linked creature already carries the workshop and growing tail.
+			// Keep the old STAT chain only for unlinked or legacy hulls.
+			if (a_living.rigSections > 0) {
+				if (a_living.spinePending > 0 && a_ship) {
+					ClaimSpineNear(a_ship, a_living, a_ship->GetPosition(), SpineCfg().claimRange);
+				}
+				DropSpineTail(a_living, 0);
+				return;
+			}
 			const int want = SpineWanted(a_living);
 			if (want <= 0 || !a_ship) {
 				DropSpineAll(a_living);
@@ -1385,18 +1426,20 @@ namespace SWP::ShipEntity
 		void GrantXpLocked(RE::TESObjectREFR* a_ship, LivingShip& a_living, float a_amount)
 		{
 			const auto& cfg = GrowthCfg();
-			if (!cfg.growFromCombat || a_amount <= 0.0f) {
+			if (!cfg.growFromCombat || !std::isfinite(a_amount) || a_amount <= 0.0f) {
 				return;
 			}
-			a_amount *= DriftOf(a_living).xpMul;
+			const auto progression = Biometal::ProgressionOf(cfg);
+			a_amount *= DriftOf(a_living).xpMul * progression.xpMultiplier;
 			a_living.xpTotal += a_amount;
-			if (a_living.level >= cfg.maxLevel) {
+			if (a_living.level >= progression.cap) {
 				a_living.xp = 0.0f;
 				return;
 			}
 			a_living.xp += a_amount;
+			const int oldLevel = a_living.level;
 			const int oldRank = a_living.rank;
-			while (a_living.level < cfg.maxLevel) {
+			while (a_living.level < progression.cap) {
 				const float need = Biometal::XpToNext(a_living.level, cfg);
 				if (a_living.xp < need) {
 					break;
@@ -1411,6 +1454,11 @@ namespace SWP::ShipEntity
 					Biometal::RankName(a_living.rank),
 					IdOf(a_ship));
 				OfferGrowthPoolLocked(a_ship, a_living);
+			}
+			if (a_living.level >= progression.cap) a_living.xp = 0.f;
+			if (a_living.level != oldLevel) {
+				ARC::VmBridge::NotifyHud(std::format("Living ship reached level {} ({})",
+					a_living.level, Biometal::RankName(a_living.rank)).c_str());
 			}
 			if (a_living.rank > oldRank) {
 				AnnounceRank(a_ship, a_living.rank);
@@ -2510,6 +2558,7 @@ namespace SWP::ShipEntity
 
 			if (a_living.shieldPercent < a_living.lastShieldPercent - 0.002f) {
 				float taken = (a_living.lastShieldPercent - a_living.shieldPercent) * fx.takenMul;
+				a_living.animal.Hit(taken * 0.55f);
 				if (LivingHasWild(a_living, WildTissue::Masochism)) {
 					a_living.masochismLeft = std::max(a_living.masochismLeft, 3.0f);
 				}
@@ -2973,6 +3022,80 @@ namespace SWP::ShipEntity
 			a_ship->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, *av->health, -base * a_fraction);
 		}
 
+		void TickTailImpact(RE::TESObjectREFR* ship, LivingShip& live, float dt)
+		{
+			if (live.rigSections<2 || !PlayerPilots(ship) || !ship->parentCell) {
+				live.tailHistory.reset();
+				return;
+			}
+			if (!live.tailHistory) live.tailHistory.emplace();
+			auto& history=*live.tailHistory;
+			history.elapsed+=dt;
+			if (history.elapsed<.05f) return;
+			const float elapsed=history.elapsed;
+			history.elapsed=0;
+			const auto frame=CMT::Living::ShipTail(IdOf(ship));
+			auto* cell=ship->parentCell;
+			const auto& prior=history.previous;
+			if (!frame.airborne || !frame.count || !prior.count || !prior.airborne ||
+			    elapsed>.2f || history.cell!=cell ||
+			    frame.centers[0].GetSquaredDistance(prior.centers[0])>10000.f) {
+				history.targets.clear();
+				history.cell=cell;
+				history.previous=frame;
+				return;
+			}
+			// Do not call game functions that modify the cell inside its iterator.
+			std::vector<RE::NiPointer<RE::TESObjectREFR>> nearby;
+			const auto center=ship->GetPosition();
+			cell->ForEachReferenceInRange(RE::NiPoint3A(center.x,center.y,center.z),240.f,
+				[&](const RE::NiPointer<RE::TESObjectREFR>& ref) {
+					if (ref && ref.get()!=ship && ref->Is(RE::FormType::kREFR) &&
+					    !ref->IsDeleted() && !ref->IsDisabled()) nearby.push_back(ref);
+					return RE::BSContainer::ForEachResult::kContinue;
+				});
+			auto* player=RE::PlayerCharacter::GetSingleton();
+			decltype(history.targets) next;
+			for (const auto& ref:nearby) {
+				auto* target=ref.get();
+				auto* pilot=target->GetSpaceshipPilot();
+				if (!player || !pilot || pilot==player || pilot->IsDead() || !pilot->IsHostileToActor(player)) continue;
+				const auto id=IdOf(target);
+				const auto pos=target->GetPosition();
+				auto [entry,added]=next.try_emplace(id);
+				if (!added) continue;
+				auto& now=entry->second;
+				now.position=pos;
+				const auto old=history.targets.find(id);
+				if (old==history.targets.end() || pos.GetSquaredDistance(old->second.position)>10000.f) continue;
+				now.cooldown=std::max(0.f,old->second.cooldown-elapsed);
+				// Conservative central hull sphere. Keep wings and long decorative
+				// projections from turning a near miss into a hit.
+				const auto span=target->GetBoundMax()-target->GetBoundMin();
+				const float radius=1.54f+std::clamp(.5f*std::min({span.x,span.y,span.z}),2.f,24.f);
+				float force=0;
+				RE::NiPoint3 point{};
+				for (int i=0;i<std::min(frame.count,prior.count);++i) {
+					const auto a=prior.centers[i]-old->second.position;
+					const auto b=frame.centers[i]-pos;
+					if (!TailImpact::Crosses({a.x,a.y,a.z},{b.x,b.y,b.z},radius)) continue;
+					now.touching=true;
+					const auto hit=TailImpact::Force((b-a).Length()/elapsed);
+					if (hit>force) { force=hit; point=frame.centers[i]; }
+				}
+				if (!TailImpact::Strike(old->second.touching,now.cooldown,force) || HullPercentOf(target)<=0) continue;
+				auto* av=ShieldHealthInfo();
+				const float shield=av && ShieldMaxOf(target,av)>0 ? ShieldPercentOf(target):0.f;
+				const auto damage=TailImpact::Split(Battery::impact(force,ship->IsInSpace(true)),shield);
+				WoundShield(target,damage.shield);
+				WoundHull(target,damage.hull);
+				now.cooldown=1.f;
+				ARC::VisualFx::OverlayBurst(point,CatalogId(HullMaterial::PlasmaThread),.8f+force);
+			}
+			history.targets.swap(next);
+			history.previous=frame;
+		}
+
 		bool Edible(RE::TESObjectREFR* hunter, RE::TESObjectREFR* prey)
 		{
 			if (!hunter || !prey || prey == hunter || !PlayerPilots(hunter)) return false;
@@ -3009,6 +3132,9 @@ namespace SWP::ShipEntity
 
 		void AddWaste(LivingShip& live, int points)
 		{
+			if (Transcendence::ArmorFamilyKey(live.familyLine,live.familyId)=="spaceWhale")
+				live.wake.Feed(points/2);
+			live.animal.Feed(0.018f * points);
 			if (live.waste.Full()) return;
 			live.waste.Feed(points);
 			ShowWaste(live, live.waste.Full() ? "Aim now. Shift+C to fire, automatic in 10s." : "");
@@ -3076,7 +3202,7 @@ namespace SWP::ShipEntity
 			for (auto* target : targets) {
 				const auto d2 = impact.GetSquaredDistance(target->GetPosition());
 				if (!(d2 <= Splash * Splash) || HullPercentOf(target) <= 0.0f) continue;
-				const float force = 1.0f - 0.65f * std::sqrt(d2) / Splash;
+				const float force = Battery::impact(1.0f - 0.65f * std::sqrt(d2) / Splash,ship->IsInSpace(true));
 				auto* shieldAV = ShieldHealthInfo();
 				const float shield = shieldAV && ShieldMaxOf(target, shieldAV) > 0.0f ? ShieldPercentOf(target) : 0.0f;
 				const float absorbed = std::min(shield, force);
@@ -3470,6 +3596,32 @@ namespace SWP::ShipEntity
 			}
 		}
 
+		void TickWhaleWake(RE::TESObjectREFR* ship, LivingShip& live,float dt)
+		{
+			if (!live.wake.charges) return;
+			if (!PlayerPilots(ship) || !ship->parentCell ||
+			    Transcendence::ArmorFamilyKey(live.familyLine,live.familyId)!="spaceWhale") {
+				live.wakeCell=nullptr;
+				live.wake.distance=0;
+				return;
+			}
+			const auto pos=ship->GetPosition();
+			const float travelled=live.wakeCell==ship->parentCell ? pos.GetDistance(live.wakeOrigin):0.f;
+			live.wakeOrigin=pos;
+			live.wakeCell=ship->parentCell;
+			auto* av=ShieldHealthInfo();
+			const bool missing=av && ShieldMaxOf(ship,av)>0 && ShieldPercentOf(ship)<.9999f;
+			if (!live.wake.Swim(travelled,dt,missing)) return;
+			HealShield(ship,.01f);
+			RE::NiPoint3 left{},right{};
+			if (CMT::Living::WhaleStroke(IdOf(ship),left,right)) {
+				const auto aft=ForwardOf(ship)*-1.f;
+				for (const auto& p:{left,right})
+					if (p.GetSquaredDistance(pos)<120.f*120.f)
+						ARC::VisualFx::Overlay(p,aft,CatalogId(HullMaterial::ArcaneGel),5,14.f,.36f);
+			}
+		}
+
 		void TickShip(RE::TESObjectREFR* a_ship, LivingShip& a_living, float a_dt)
 		{
 			const auto& cfg = OrgansCfg();
@@ -3537,6 +3689,7 @@ namespace SWP::ShipEntity
 			TickSpine(a_ship, a_living, a_dt);
 			a_living.secondaryCooldown = std::max(0.0f, a_living.secondaryCooldown - a_dt);
 			a_living.grazing.Tick(a_dt);
+			TickWhaleWake(a_ship,a_living,a_dt);
 			TickSwallow(a_ship, a_living, a_dt);
 			a_living.masochismLeft = std::max(0.0f, a_living.masochismLeft - a_dt);
 			a_living.outrageLeft = std::max(0.0f, a_living.outrageLeft - a_dt);
@@ -3633,7 +3786,7 @@ namespace SWP::ShipEntity
 				}
 			}
 
-			// Research living-lab brood (OverlayBurst constructs — not Havok drones).
+			// Research living-lab brood (OverlayBurst constructs â€” not Havok drones).
 			if (ResearchBrood::IsResearchHull(a_living.bodyKit, a_living.familyLine)) {
 				auto& lab = a_living.research;
 				lab.incubationReactivate = std::max(0.0f, lab.incubationReactivate - a_dt);
@@ -3672,6 +3825,7 @@ namespace SWP::ShipEntity
 
 			if (a_living.hullPercent < a_living.lastHullPercent - 0.002f) {
 				const float taken = a_living.lastHullPercent - a_living.hullPercent;
+				a_living.animal.Hit(taken);
 				if (LivingHasWild(a_living, WildTissue::Masochism)) {
 					a_living.masochismLeft = std::max(a_living.masochismLeft, 3.0f);
 				}
@@ -3694,6 +3848,9 @@ namespace SWP::ShipEntity
 					}
 					a_living.instability = std::min(instCeil, a_living.instability + instGain);
 					StressOrgansOnSpill(a_living, hit.spill);
+					// Armor bearings to designer roots, with a fallback for the veil.
+					constexpr int roots[]{5,4,0,1,3,2};
+					CMT::Designer::RouteImpact(a_ship->GetFormID(),a_living.graftHealth,hit.spill,hit.edge>=0 && hit.edge<6 ? roots[hit.edge] : -1,false);
 					if (a_ship && (hit.absorb > 0.0f || hit.ruptured)) {
 						ARC::VisualFx::OverlayBurst(
 							PlateOffset(a_ship, hit.edge),
@@ -3711,6 +3868,7 @@ namespace SWP::ShipEntity
 							std::min(1.0f, a_living.organs[static_cast<std::size_t>(OrganId::Glands)].load + 0.12f);
 					}
 				} else {
+					CMT::Designer::RouteImpact(a_ship->GetFormID(),a_living.graftHealth,taken,-1,false);
 					a_living.instability =
 						std::min(instCeil, a_living.instability + taken * cfg.damageInstability);
 				}
@@ -3886,6 +4044,10 @@ namespace SWP::ShipEntity
 				{ "level", a_ship.level },
 				{ "rank", a_ship.rank },
 				{ "xp", a_ship.xp },
+				{ "trust", a_ship.trust },
+				{ "hunger", a_ship.animal.hunger },
+				{ "stamina", a_ship.animal.stamina },
+				{ "wakeCharges", a_ship.wake.charges },
 				{ "wastePercent", a_ship.waste.percent },
 				{ "wasteSeconds", a_ship.waste.remaining },
 				{ "wasteNeedsAim", a_ship.waste.Interrupted(a_ship.wasteTarget != 0 || a_ship.wasteLost) },
@@ -3927,18 +4089,25 @@ namespace SWP::ShipEntity
 				{ "killsTowardRare", a_ship.research.killsTowardRare },
 				{ "spineIds", a_ship.spineIds },
 				{ "organs", std::move(organs) },
+				{ "grafts", a_ship.graftHealth.save() },
 				{ "armor", std::move(armor) },
 			};
 		}
 
 		void FromJson(LivingShip& a_ship, const nlohmann::json& a_json)
 		{
+			a_ship.graftHealth.load(a_json.contains("grafts") ? a_json.at("grafts") : nlohmann::json{});
 			a_ship.instability = a_json.value("instability", a_ship.instability);
 			a_ship.pressure = a_json.value("pressure", a_ship.pressure);
 			a_ship.pressureTarget = a_ship.pressure;
 			a_ship.pressureCommand = a_json.value("pressureCommand", a_ship.pressure);
 			a_ship.level = std::max(1, a_json.value("level", a_ship.level));
 			a_ship.xp = std::max(0.0f, a_json.value("xp", a_ship.xp));
+			a_ship.trust = std::clamp(a_json.value("trust", .35f), 0.f, 1.f);
+			a_ship.animal.hunger = std::clamp(a_json.value("hunger", .2f), 0.f, 1.f);
+			a_ship.animal.stamina = std::clamp(a_json.value("stamina", 1.f), 0.f, 1.f);
+			a_ship.wake.Restore(a_json.value("wakeCharges",0));
+			a_ship.wakeCell=nullptr;
 			a_ship.waste.Restore(a_json.value("wastePercent", 0), a_json.value("wasteSeconds", 10.0f),
 				a_json.value("wasteNeedsAim", false));
 			a_ship.wasteReady = false;
@@ -4371,6 +4540,349 @@ namespace SWP::ShipEntity
 		REX::INFO("[Biometal] organ runtime tick installed.");
 	}
 
+	namespace
+	{
+		float panelTimer{};
+		std::uint32_t panelOwner{};
+
+		void ClosePanel()
+		{
+			if (panelOwner && SWP::VmBridge::PilotHud(nullptr, "")) panelOwner = 0;
+			panelTimer = 0;
+		}
+
+		void DisplayAnimal(RE::TESObjectREFR* ship, LivingShip& live)
+		{
+			auto* target = SWP::VmBridge::PilotFocus(ship);
+			const auto focus = live.swallowId ? live.swallowId : (target ? IdOf(target) : 0u);
+			const float pulse = PulseHzOf(live, OrgansCfg());
+			const auto layout = ArmorLayoutOf(live);
+			const auto health = [&](ArmorEdge side) {
+				const auto i = static_cast<std::size_t>(side);
+				return layout.live[i] ? std::clamp(live.armor[i].hp, 0.f, 1.f) : 1.f;
+			};
+			const auto body = CMT::Living::Stimulate(IdOf(ship), focus, live.animal.stamina,
+				live.animal.flinch, pulse, health(ArmorEdge::Port), health(ArmorEdge::Starboard), live.grazing.feeding);
+			const auto pct = [](float f) { return static_cast<int>(std::round(100.f * std::clamp(f,0.f,1.f))); };
+			nlohmann::json plates = nlohmann::json::array();
+			for (std::size_t i=0; i<live.armor.size(); ++i) {
+				if (layout.live[i]) plates.push_back({std::string(ArmorEdgeName(static_cast<ArmorEdge>(i))), pct(live.armor[i].hp)});
+			}
+			// Retained OSF state must refresh even when all rounded gauges are steady.
+			static unsigned sample{};
+			const auto progression = Biometal::ProgressionOf(GrowthCfg());
+			const nlohmann::json payload = {
+				{"sample", ++sample},
+				{"xp",live.xp}, {"xpGoal",live.level >= progression.cap ? 0.f : Biometal::XpToNext(live.level,GrowthCfg())},
+				{"levelCap",progression.cap}, {"unity",progression.cycles},
+				{"family", live.familyId.empty() ? live.familyLine : live.familyId}, {"level", live.level},
+				{"mood",live.animal.Mood(live.hullPercent,live.instability,live.swallowId!=0 || live.grazing.feeding>0,focus!=0)},
+				{"hunger",pct(live.animal.hunger)}, {"stamina",pct(live.animal.stamina)},
+                {"essence",pct(SFCF::DynamicAV::Get(ship,SFCF::DynamicAV::Find(Animal::essenceName))/Animal::essenceMax)},
+                {"weaponPower",pct(SFCF::DynamicAV::Get(ship,SFCF::DynamicAV::Find("Arc_DAV_ShipPower"))/Battery::capacity)},
+				{"bpm",static_cast<int>(std::round(pulse*60.f))}, {"plates",plates},
+				{"tailSections",body.tailSections}, {"tailMetres",body.tailMetres}, {"tailContact",body.tailContact},
+				{"joints",body.joints}, {"kitten",body.kitten}, {"tracking",body.tracking},
+				{"bank",static_cast<int>(body.bank*100.f)}, {"speed",pct(body.speed)},
+				{"wake",live.wake.charges}, {"hit",live.animal.flinch>0.1f}, {"waste",live.waste.percent},
+				{"held",live.waste.needsAim || live.waste.warned}, {"seconds",static_cast<int>(std::ceil(live.waste.remaining))}
+			};
+			if (SWP::VmBridge::PilotHud(ship,payload.dump().c_str())) panelOwner=IdOf(ship);
+		}
+	}
+
+	namespace {
+		std::mutex eggGate;
+		// Bind only after the owning growth controller presents its saved identity.
+		// Form IDs alone can be reused by different saves and universes.
+		struct EggOwner { fs::path folder; int cycle; std::string token; };
+		std::unordered_map<std::uint32_t,EggOwner> eggOwners;
+		std::unordered_map<std::uint32_t,Storage::Lockers> eggLockers;
+		std::string reserved;
+		std::chrono::steady_clock::time_point lease;
+		int unityCount(){
+			auto* player=RE::PlayerCharacter::GetSingleton();
+			auto* av=RE::TESForm::LookupByID<RE::ActorValueInfo>(0x00219529);
+			return player && av ? Egg::cycle(player->GetActorValue(*av)) : -1;
+		}
+	}
+
+	void InstallEggHulls(){
+		static std::once_flag once;
+		std::call_once(once,Hull::install);
+	}
+	RE::TESForm* OriginalHull(RE::TESForm* form){
+		if(form && form->IsCreated()){
+			auto payload=SFCF::DynamicForms::Data(form);
+			if(payload.is_object() && payload.contains("layout") && payload.contains("eggPreset"))
+				return Hull::preset(payload.value("eggPreset",0));
+		}
+		return form;
+	}
+	RE::TESForm* HatchBase(std::string_view token){
+		std::scoped_lock guard(eggGate);
+		try{
+			if(token.empty() || reserved!=token || std::chrono::steady_clock::now()>=lease) return nullptr;
+			const auto folder=ARC::Templates::CharacterFolder();
+			if(folder.empty()) return nullptr;
+			const auto book=Egg::read(folder/"living_eggs.json");
+			const auto now=unityCount();
+			const auto i=Egg::select(book,now);
+			if(i>=0 && book[i].at("token").get<std::string>()==token && Egg::ready(book[i],now))
+				return Hull::prepare(book[i],now);
+		}catch(const std::exception& e){REX::WARN("[UnityEgg] hull: {}",e.what());}
+		return nullptr;
+	}
+
+	void RegisterLockers(RE::TESObjectREFR* ship,const std::vector<RE::TESObjectREFR*>& refs){
+		if(!ship) return;
+		std::scoped_lock guard(eggGate);
+		eggLockers[IdOf(ship)]=Storage::locate(refs);
+	}
+
+	std::vector<int> StorageStep(RE::TESObjectREFR* ship,std::string_view token,
+		RE::TESObjectREFR* destination,bool empty,bool fallback){
+		std::scoped_lock guard(eggGate);
+		try{
+			if(!ship || !destination || token.empty() ||
+				(token==reserved && std::chrono::steady_clock::now()<lease)) return {};
+			const auto folder=ARC::Templates::CharacterFolder();
+			const int now=unityCount();
+			const auto id=IdOf(ship);
+			auto owner=eggOwners.find(id);
+			if(folder.empty() || now<0 || owner==eggOwners.end() || owner->second.folder!=folder ||
+				owner->second.cycle!=now || owner->second.token!=token) return {};
+			std::string key="hold";
+			if(destination!=ship){
+				key=Storage::locker(destination);
+				const auto& lockers=eggLockers[id];
+				if(key.empty() || !lockers.contains(key) || lockers.at(key)!=IdOf(destination)) return {};
+			}
+			const auto file=folder/"living_eggs.json";
+			auto book=Egg::read(file);
+			if(!Egg::roster(book)) return {};
+			for(auto& item:book){
+				if(item.at("token").get<std::string>()!=token || item.at("source")!=now || item.at("hatched")!=false) continue;
+				{
+					std::scoped_lock lock(g_mutex);
+					auto current=g_ships.find(id);
+					if(current!=g_ships.end() && !Egg::refresh(item,now,owner->second.token,ToJson(current->second))) return {};
+				}
+				Storage::Rows live;
+				if(!Storage::read(destination,live,empty)) return {};
+				auto& stores=item["storage"];
+				auto before=stores;
+				std::vector<int> result{0};
+				if(fallback){
+					if(destination!=ship || !eggLockers.contains(id) || !stores.contains("hold") ||
+						stores.at("hold").at("cycle")!=now) return {};
+					for(auto& [name,store]:stores.items()){
+						if(name=="hold" || store.at("cycle")>=now) continue;
+						if(store.value("redirect",-1)!=now){
+							if(eggLockers.at(id).contains(name) || store.value("restoring",-1)==now) continue;
+							store["redirect"]=now;
+						}
+						result=Storage::encode(Storage::next(store,now,live,true));
+						if(result.empty()) return {};
+						if(result.size()>1) break;
+					}
+					Storage::snapshot(item,now,"hold",live);
+				}else if(!Storage::snapshot(item,now,key,live)){
+					if(stores.at(key).value("redirect",-1)==now) return {0};
+					const auto request=Storage::next(stores.at(key),now,live);
+					result=Storage::encode(request);
+					if(result.empty()) return {};
+				}
+				if(stores!=before && !Egg::write(file,book)) return {};
+				return result;
+			}
+		}catch(const std::exception& e){REX::WARN("[UnityEgg] storage: {}",e.what());}
+		return {};
+	}
+
+	// One character-specific clutch. Entry order selects the travelling form.
+	std::vector<std::string> UnityEgg(int action, RE::TESObjectREFR* ship, int preset,
+		const std::vector<std::string>& fields, RE::TESForm* leveled)
+	{
+		std::scoped_lock guard(eggGate);
+		try {
+			if(action==11 && eggOwners.empty()) return {};
+			const auto folder=ARC::Templates::CharacterFolder();
+			const int now=unityCount();
+			if(folder.empty() || now<0) return {};
+			const auto file=folder/"living_eggs.json";
+			auto book=fs::exists(file) ? Egg::read(file) : Egg::Json::array();
+			if(!Egg::roster(book)) return {};
+			const auto clock=std::chrono::steady_clock::now();
+			if(clock>=lease) reserved.clear();
+			auto hull=[&]() -> RE::TESForm* {
+				auto* base=ship ? ship->GetBaseObject().get() : nullptr;
+				return leveled && leveled->IsCreated() && OriginalHull(leveled)==leveled ? leveled :
+					base && base->IsCreated() ? base : leveled ? leveled : base;
+			};
+			if(action==11){
+				const auto before=book;
+				for(const auto& [id,owner]:eggOwners){
+					if(owner.folder!=folder || owner.cycle!=now || owner.token==reserved) continue;
+					for(auto& item:book){
+						if(item.at("token")!=owner.token || item.at("source")!=now || item.at("hatched")!=false) continue;
+						{
+							std::scoped_lock lock(g_mutex);
+							auto live=g_ships.find(id);
+							if(live!=g_ships.end() && !Egg::refresh(item,now,owner.token,ToJson(live->second))) break;
+						}
+						auto* vessel=RE::TESForm::LookupByID<RE::TESObjectREFR>(id);
+						if(vessel && !vessel->IsDeleted()) Storage::capture(item,now,vessel,eggLockers[id]);
+						break;
+					}
+				}
+				if(book!=before && !Egg::write(file,book)) REX::WARN("[UnityEgg] automatic trait save failed");
+				return {};
+			}
+			// 8 reconnect a saved controller, 9 commit a design, 10 retire a hull.
+			if((action>=8 && action<=10) || action==12){
+				if(!ship || fields.size()< (action==9 ? 10u : 1u)) return {};
+				const auto& token=fields[action==9 ? 4 : 0];
+				const auto id=IdOf(ship);
+				if(!id || token.empty()) return {};
+				if(action==10){
+					auto it=eggOwners.find(id);
+					if(it!=eggOwners.end() && it->second.token==token){
+						eggOwners.erase(it);
+						eggLockers.erase(id);
+					}
+					return {};
+				}
+				if(token==reserved) return {};
+				for(auto& item:book){
+					if(item.at("token")!=token) continue;
+					// Migrate a successfully hatched entry from the original egg format.
+					if(action==8 && item.at("hatched")==true){
+						if(!Egg::rebind(item,now,token) || !Egg::write(file,book)) return {};
+					}
+					if(item.at("source")!=now || item.at("hatched")==true) return {};
+					eggOwners[id]={folder,now,token};
+					if(action!=8 || !item.contains("shipbuilder")){
+						CMT::Designer::Plan plan;
+						if(action==9 && !plan.decode(fields[0])) return {};
+						auto traits=item.at("traits");
+						{
+							std::scoped_lock lock(g_mutex);
+							auto live=g_ships.find(id);
+							if(live!=g_ships.end()) traits=ToJson(live->second);
+						}
+						auto* form=hull();
+						auto layout=Hull::capture(form);
+						if(layout.is_null() || !Egg::refresh(item,now,token,std::move(traits),action==9 ? &fields : nullptr)) return {};
+						item["shipbuilder"]=layout;
+						if(!Egg::write(file,book)) return {};
+						if(OriginalHull(form)!=form)
+							SFCF::DynamicForms::SetData(form,{{"eggPreset",item.at("preset")},{"layout",layout}});
+					}
+					return {token};
+				}
+				return {};
+			}
+			if(action==1){
+				if(!reserved.empty() || !ship || fields.size()<10 || preset<0x140 || preset>0x15d) return {};
+				CMT::Designer::Plan plan;
+				if(!plan.decode(fields[0])) return {};
+				std::string token=fields[4];
+				if(token.empty()) token=std::to_string(std::chrono::system_clock::now().time_since_epoch().count());
+				Egg::Json traits;
+				{
+					std::scoped_lock lock(g_mutex);
+					auto* live=EnsureLocked(ship,true);
+					if(!live) return {};
+					traits=ToJson(*live);
+				}
+				auto entry=Egg::make(now,preset,token,std::move(traits),fields);
+				entry["shipbuilder"]=Hull::capture(hull());
+				if(entry["shipbuilder"].is_null()) return {};
+				for(auto it=book.begin();it!=book.end();){
+					if(it->at("source").get<int>()>now) return {};
+					if(it->at("token")==token){
+						entry["rest"]=it->value("rest",false);
+						if(it->contains("storage")) entry["storage"]=it->at("storage");
+					}
+					if(it->at("token")==token || it->at("hatched").get<bool>()) it=book.erase(it);
+					else ++it;
+				}
+				Storage::capture(entry,now,ship,eggLockers[IdOf(ship)]);
+				book.push_back(std::move(entry));
+				if(!Egg::write(file,book)) return {};
+				eggOwners[IdOf(ship)]={folder,now,token};
+				return {token};
+			}
+			int i=Egg::select(book,now);
+			if(i<0) return {};
+			if(action==2 || action==6 || action==7){
+				if(!reserved.empty()) return {};
+				if(action==2 || action==7){
+					if(action==7){
+						if(fields.empty()) return {};
+						auto match=std::find_if(book.begin(),book.end(),[&](const auto& candidate){
+							return candidate.at("token")==fields[0] && candidate.at("hatched")==false && candidate.at("source")<=now;
+						});
+						if(match==book.end()) return {};
+						i=static_cast<int>(match-book.begin());
+					}else i=Egg::select(book,now,i);
+					std::rotate(book.begin(),book.begin()+i,book.end());
+					i=0;
+				}else book[i]["rest"]=!book[i].value("rest",false);
+				if(!Egg::write(file,book)) return {};
+			}
+			auto& entry=book[i];
+			const auto token=entry.at("token").get<std::string>();
+			if(action==5){
+				if(!fields.empty() && fields[0]==reserved) reserved.clear();
+				return {};
+			}
+			if(action==4){
+				if(entry.contains("shipbuilder") && (!Hull::valid(entry.at("shipbuilder")) ||
+					Hull::capture(hull())!=entry.at("shipbuilder"))) return {};
+				if(!Egg::ready(entry,now) || !ship || fields.empty() || fields[0]!=token || token!=reserved || entry.at("preset")!=preset) return {};
+				LivingShip born{};
+				born.ref.Bind(ship);
+				SeedOrgans(born,OrgansCfg());
+				FromJson(born,entry.at("traits"));
+				if(!born.familyId.empty()) ApplyFamilyLocked(born,born.familyId);
+				{
+					std::scoped_lock lock(g_mutex);
+					g_ships[IdOf(ship)]=std::move(born);
+					auto& live=g_ships.at(IdOf(ship));
+					(void)Biometal::WriteLevel(ship,live.level,GrowthCfg());
+					SyncAetherCapacity(live);
+					SyncHullLocked(ship,live,false);
+				}
+				Flush(false); // already holding eggGate
+				if(!Egg::rebind(entry,now,token) || !Egg::write(file,book)) return {};
+				eggOwners[IdOf(ship)]={folder,now,token};
+				reserved.clear();
+				return {token};
+			}
+			auto out=entry.at("design").get<Egg::Strings>();
+			CMT::Designer::Plan plan;
+			if(out.size()<10 || !plan.decode(out[0])) return {};
+			if(action==3){
+				if(!Egg::ready(entry,now) || !reserved.empty() || fields.empty() || fields[0]!=token) return {};
+				// Check the full trait payload before Papyrus can create a fleet entry.
+				LivingShip check{};
+				SeedOrgans(check,OrgansCfg());
+				FromJson(check,entry.at("traits"));
+				reserved=token;
+				lease=clock+std::chrono::seconds(120);
+			}
+			out[4]=token;
+			out.insert(out.begin(),{std::to_string(entry.at("preset").get<int>()),
+				std::to_string(entry.at("traits").at("level").get<int>()),entry.value("rest",false)?"1":"0"});
+			return out;
+		}catch(const std::exception& e){
+			REX::WARN("[UnityEgg] {}",e.what());
+			return {};
+		}
+	}
+
 	void Update(float a_seconds)
 	{
 		if (a_seconds <= 0.0f) {
@@ -4378,12 +4890,21 @@ namespace SWP::ShipEntity
 		}
 		const auto& cfg = Config::Get();
 		if (!cfg.Organs().enabled) {
+			ClosePanel();
 			return;
 		}
 
+		RE::TESObjectREFR* animalShip = nullptr;
+		static float deliveryTimer=0;
+		if((deliveryTimer+=a_seconds)>=12.f){
+			deliveryTimer=0;
+			UnityEgg(11,nullptr,0,{});
+			if(!UnityEgg(0,nullptr,0,{}).empty()) SWP::VmBridge::DeliverEggs();
+		}
 		if (auto* player = RE::PlayerCharacter::GetSingleton()) {
 			if (auto* ship = player->GetSpaceship()) {
 				if (Biometal::IsBiometalHull(ship, cfg.Biometal())) {
+					animalShip = ship;
 					(void)Bind(ship, false);
 				}
 			}
@@ -4395,6 +4916,8 @@ namespace SWP::ShipEntity
 				CreditCaptureLocked(current);
 			}
 		}
+		bool piloting = false;
+		panelTimer -= a_seconds;
 		for (auto& [id, living] : g_ships) {
 			(void)id;
 			auto* ship = living.ref.Get();
@@ -4408,18 +4931,55 @@ namespace SWP::ShipEntity
 					living.hullPercent = std::clamp(ship->GetActorValue(*av->health) / base, 0.0f, 1.0f);
 				}
 			}
+			const auto bodyId = CMT::Living::SurfacePilotBody(id);
+			auto* body = bodyId ? RE::TESForm::LookupByID<RE::Actor>(bodyId) : nullptr;
+			const bool surfacePilot = body && !body->IsDead() && !body->IsDisabled() && !body->IsDeleted();
+			if (surfacePilot) {
+				const auto pos = body->GetPosition();
+				const float xp = living.exploration.sample(bodyId, pos.x, pos.y, a_seconds);
+				if (xp > 0.f) GrantXpLocked(ship, living, xp);
+			} else {
+				living.exploration = {};
+			}
+			living.rigSections = CMT::Living::SetSpineLevel(id, SpineCfg().enabled ? living.level : 1);
 			TickShip(ship, living, a_seconds);
-			if (PlayerPilots(ship)) {
+            if(living.animal.conversionDue(a_seconds)){
+                namespace dav=SFCF::DynamicAV;
+                const auto essence=dav::Find(Animal::essenceName);
+                const auto power=dav::Find("Arc_DAV_ShipPower");
+                if(essence && power){
+                    const auto c=Animal::convert(dav::Get(ship,essence),dav::Get(ship,power),living.animal.stamina);
+                    if(c.essence>0 && dav::Damage(ship,power,c.power)){
+                        if(dav::Restore(ship,essence,c.essence)) living.animal.stamina-=c.effort;
+                        else dav::Restore(ship,power,c.power);
+                    }
+                }
+            }
+			TickTailImpact(ship, living, a_seconds);
+			const bool cockpit = PlayerPilots(ship);
+			const bool seated = cockpit && ship == animalShip;
+			living.animal.Tick(a_seconds, seated && (BoostHeld() || living.swallowId != 0));
+			if (surfacePilot || seated) {
+				piloting = true;
+				if (panelTimer <= 0 || panelOwner != id) {
+					panelTimer = 0.25f;
+					DisplayAnimal(ship, living);
+				}
+			}
+			if (cockpit) {
 				if (auto* player = RE::PlayerCharacter::GetSingleton()) {
 					WatchPrey(ship, living, player, a_seconds);
 				}
 				g_hunterId = IdOf(ship);
 			}
 		}
+		if (!piloting) ClosePanel();
 	}
 
 	void Clear()
 	{
+		{ std::scoped_lock guard(eggGate); reserved.clear(); eggOwners.clear(); eggLockers.clear(); }
+		ClosePanel();
 		std::scoped_lock lock(g_mutex);
 		for (auto& [_, living] : g_ships) {
 			living.spinePending = 0;
@@ -4434,8 +4994,9 @@ namespace SWP::ShipEntity
 		g_ships.clear();
 	}
 
-	void Flush()
+	void Flush(bool syncEggs)
 	{
+		if(syncEggs) UnityEgg(11,nullptr,0,{});
 		nlohmann::json root;
 		root["ships"] = nlohmann::json::object();
 		{
@@ -4979,7 +5540,8 @@ namespace SWP::ShipEntity
 		snap.level = living->level;
 		snap.rank = living->rank;
 		snap.xp = living->xp;
-		snap.xpNeed = Biometal::XpToNext(living->level, GrowthCfg());
+		snap.xpNeed = living->level >= Biometal::ProgressionOf(GrowthCfg()).cap ?
+			0.f : Biometal::XpToNext(living->level, GrowthCfg());
 		snap.xpTotal = living->xpTotal;
 		snap.aether = living->aether;
 		snap.aetherMax = living->aetherMax;
@@ -5006,7 +5568,7 @@ namespace SWP::ShipEntity
 		snap.maelstromOn = living->maelstromOn;
 		snap.swallowing = living->swallowId != 0;
 		snap.swallowLeft = living->swallowDigestLeft;
-		snap.spineCount = static_cast<int>(living->spineIds.size());
+		snap.spineCount = living->rigSections > 0 ? living->rigSections : static_cast<int>(living->spineIds.size());
 		snap.mutations = living->mutations;
 		snap.poolOffer = living->poolOffer;
 		snap.poolPicked = living->poolPicked;
@@ -5193,6 +5755,104 @@ namespace SWP::ShipEntity
 	{
 		return Get(a_ship).xpNeed;
 	}
+
+	// Action 0 reads, 1 spends effort, 2 digests an offered nutrient, 3 digests prey.
+	int Grafts(RE::TESObjectREFR* ship,CMT::Designer::Plan& plan,CMT::Designer::Care mode,
+	           CMT::Designer::GraftHealth* snapshot,float surfaceLoss,bool repair)
+	{
+		using namespace CMT::Designer;
+		std::scoped_lock lock(g_mutex);
+		auto* live=EnsureLocked(ship,true);
+		if(!live) return -1;
+		plan.environment=ReadStructure(ship->GetFormID(),mode==Care::Pulse);
+		auto state=live->graftHealth;
+		state.align(plan);
+		int result=0;
+		if(mode==Care::Pulse){
+			RouteImpact(ship->GetFormID(),state,surfaceLoss,-1,true);
+			state.apply(plan);
+			state.pulse(plan,repair,[&](const Bill& bill){return SpendRepair(ship,bill);});
+			result=std::exchange(state.changed,false)?1:((state.dirty || plan.environment.changed)?2:0);
+            state.dirty=false;
+		}
+		state.apply(plan);
+		if(snapshot) *snapshot=state;
+		if(mode!=Care::Preview) live->graftHealth=std::move(state);
+		return result;
+	}
+
+	std::vector<float> BondState(RE::TESObjectREFR* ship, int action)
+	{
+		std::scoped_lock lock(g_mutex);
+		auto* live = EnsureLocked(ship, true);
+		if (!live) return {};
+		auto& v = live->animal;
+		// Designer telemetry. Keep the ordinary eight-value bond response stable.
+		if (action == 6) {
+			const auto& cfg = OrgansCfg();
+			const auto& fuel = AetherCfg();
+			const auto& levels = GrowthCfg();
+			const auto growth = GrowthOf(*live);
+			const auto& glands = live->organs[static_cast<std::size_t>(OrganId::Glands)];
+			const bool dry = fuel.enabled && Aether::Fill(live->aether, live->aetherMax) < fuel.repairSkipBelow;
+			const float repair = cfg.organRegenPerPulse * glands.health * ProfileOf(glands.material).regen * growth.gland;
+			const auto cap = Biometal::ProgressionOf(levels).cap;
+			int next = 0;
+			for (int threshold : levels.rankAtLevels) {
+				if (threshold > live->level && threshold <= cap && (!next || threshold < next))
+					next = threshold;
+			}
+			std::vector<float> result{
+				float(live->level), float(live->rank), float(next), live->xp,
+				live->level >= cap ? 0.f : Biometal::XpToNext(live->level, levels),
+				live->instability, cfg.mutationAt, cfg.catastropheAt * growth.instabilityCap,
+				std::max(0.f, live->pressure - .50f) * cfg.thrustInstability,
+				dry ? 0.f : repair, dry ? 1.f : 0.f, cfg.enabled ? 1.f : 0.f
+			};
+			for (const auto& organ : live->organs) result.push_back(organ.health);
+			return result;
+		}
+		if (action == 1 || action == 4 || action == 5) {
+			const float cost = .12f - .04f * live->trust;
+			if (v.stamina < cost || live->hullPercent < .15f || v.flinch > .6f) return {};
+			// Surface bite. Check both reserves before consuming either one.
+			if (action == 4) {
+				if (ship->IsInSpace(true) || !CMT::Designer::SpendAction(ship,CMT::Designer::Action::Bite,Battery::cost(0.f,true),true)) return {};
+				v.stamina -= cost;
+				return { Battery::surfaceBite(live->trust,CMT::Designer::Bonus(ship,3)) };
+			}
+			if (action == 5) {
+				const float boost=20.f-3.f*CMT::Designer::Bonus(ship,4);
+				if (!CMT::Designer::SpendAction(ship,CMT::Designer::Action::Boost,boost,true)) return {};
+			}
+			v.stamina -= cost;
+		} else if (action == 2 || action == 3) {
+			const float meal = action == 2 ? .25f : .15f;
+			live->trust = std::min(1.f, live->trust + .16f * std::min(meal, v.hunger));
+			v.Feed(meal);
+			GrantXpLocked(ship, *live, action == 2 ? 1.f : 3.f);
+		}
+		return {v.hunger, v.stamina, live->hullPercent, live->trust,
+		        float(live->level), live->xp, live->instability, v.flinch};
+	}
+
+    void BioImpact(RE::TESObjectREFR* target,float damage,float shieldFactor)
+    {
+        if(!target || !(damage>0.f) || !(shieldFactor>0.f)) return;
+        auto* player=RE::PlayerCharacter::GetSingleton();
+        auto* pilot=target->GetSpaceshipPilot();
+        if(!player || !pilot || pilot==player || pilot->IsDead() || !pilot->IsHostileToActor(player)) return;
+        if(auto* health=ShieldHealthInfo()){
+            float maximum=ShieldMaxOf(target,health);
+            if(maximum>0){
+                float spent=std::min(maximum*ShieldPercentOf(target),damage*shieldFactor);
+                WoundShield(target,spent/maximum);
+                damage-=spent/shieldFactor;
+            }
+        }
+        const auto* av=RE::ActorValue::GetSingleton();
+        if(damage>0 && av && av->health) target->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage,*av->health,-damage);
+    }
 
 	bool GrantGrowth(RE::TESObjectREFR* a_ship, float a_xp)
 	{
@@ -5735,7 +6395,7 @@ namespace SWP::ShipEntity
 		}
 		const auto kind = NovaDriftOption::Classify(a_id);
 		if (kind == NovaDriftOption::Kind::Ship) {
-			REX::WARN("[NovaDriftOption] ships stay in Transcendence — refused {}", a_id);
+			REX::WARN("[NovaDriftOption] ships stay in Transcendence â€” refused {}", a_id);
 			return false;
 		}
 

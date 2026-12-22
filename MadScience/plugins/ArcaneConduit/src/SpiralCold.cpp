@@ -1,4 +1,6 @@
 #include "SpiralCold.h"
+#include "MouthInput.h"
+#include "Muzzle.h"
 
 #include "Audio.h"
 #include "Chamber.h"
@@ -1202,7 +1204,7 @@ namespace ARC::SpiralCold
 			                    static_cast<float>(a_sp.segments) * tang * tang;
 			a_sp.charge.potential += rotKe * a_seconds * 0.000002f;
 
-			if (IronSights() && Config::Get().SpiralSustainEssence() > 0.0f) {
+			if (Mouth::Held(caster->GetFormID(),IronSights()) && Config::Get().SpiralSustainEssence() > 0.0f) {
 				if (Essence::Spend(caster, Config::Get().SpiralSustainEssence() * a_seconds)) {
 					a_sp.sustainMult = Config::Get().SpiralSustainPullMult();
 					a_sp.omega *= 1.0f + (0.12f * a_seconds);
@@ -1215,7 +1217,7 @@ namespace ARC::SpiralCold
 
 			if (a_sp.frostshard && Config::Get().FrostshardEnabled()) {
 				const float chargeSec = Config::Get().FrostshardChargeSeconds();
-				if (IronSights()) {
+				if (Mouth::Held(caster->GetFormID(),IronSights())) {
 					a_sp.holdAge = std::min(chargeSec, a_sp.holdAge + a_seconds);
 				} else {
 					a_sp.holdAge = std::max(0.0f, a_sp.holdAge - (0.35f * chargeSec * a_seconds));
@@ -1500,6 +1502,9 @@ namespace ARC::SpiralCold
 		RE::NiPoint3 origin;
 		if (fromImpact) {
 			origin = *a_origin;
+        } else if (Mouth::Ship(a_caster)) {
+            RE::NiPoint3 axis;
+            if(!Muzzle::Mouth(a_caster,origin,axis)) return false;
 		} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 			origin = target->GetPosition();
 		} else {

@@ -11,6 +11,7 @@
 #include "Havok.h"
 #include "HostOfChains.h"
 #include "Input.h"
+#include "MouthInput.h"
 #include "Kinetics.h"
 #include "Liquid.h"
 #include "MaterialFx.h"
@@ -209,6 +210,8 @@ namespace ARC::NeedleShower
 
 		[[nodiscard]] RE::NiPoint3 Facing(RE::Actor* a_caster)
 		{
+            RE::NiPoint3 mouth,axis;
+            if(Muzzle::Mouth(a_caster,mouth,axis)) return axis;
 			if (!a_caster) {
 				return { 0.0f, 1.0f, 0.0f };
 			}
@@ -906,7 +909,7 @@ namespace ARC::NeedleShower
 				a_ch.channel = false;
 				return;
 			}
-			(void)Overheat::Add(
+			if(!Mouth::Ship(a_caster)) (void)Overheat::Add(
 				cfg.NeedleShowerInstabilityPerSecond() * a_dt,
 				1.0f + cfg.NeedleShowerInstabilityGain(),
 				false);
@@ -1021,8 +1024,8 @@ namespace ARC::NeedleShower
 		const auto  mode = ParseMode(cfg.NeedleShowerMode(), a_hint);
 		const bool  dump = a_origin != nullptr || ContainsI(a_hint, "OnImpact") ||
 			ContainsI(a_hint, "OnBreak") || ContainsI(a_hint, "OnTimer") ||
-			!a_caster->IsPlayerRef();
-		const bool hold = cfg.NeedleShowerHoldToChannel() && a_caster->IsPlayerRef() && !dump;
+			!(a_caster->IsPlayerRef() || Mouth::Ship(a_caster));
+		const bool hold = cfg.NeedleShowerHoldToChannel() && (a_caster->IsPlayerRef() || Mouth::Ship(a_caster)) && !dump;
 
 		if (hold && mode == Mode::kShower) {
 			if (auto* live = FindChannel(a_caster->GetFormID())) {
@@ -1191,7 +1194,7 @@ namespace ARC::NeedleShower
 				continue;
 			}
 			if (it->channel) {
-				const bool held = ChannelHeld();
+				const bool held = Mouth::Held(it->caster,ChannelHeld());
 				if ((!held && it->elapsed >= cfg.NeedleShowerMinDuration()) ||
 				    it->elapsed >= cfg.NeedleShowerChannelTime()) {
 					EndChannel(*it, caster, !held && it->elapsed < cfg.NeedleShowerChannelTime());

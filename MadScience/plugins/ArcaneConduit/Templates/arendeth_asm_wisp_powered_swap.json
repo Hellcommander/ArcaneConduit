@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_asm_wisp_powered_swap",
+  "name": "Wisp Powered Swap",
+  "description": "Spend a wisp to trade places with a nearby foe at the aim point. Gain one Residue.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinAstralMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_asm_wisp_powered_swap",
+          "recipe": [
+            "Wisp Powered Swap",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  26,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  75,
+                  3
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "AstralSwap",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

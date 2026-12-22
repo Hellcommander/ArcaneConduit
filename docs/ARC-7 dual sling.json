@@ -1,0 +1,10 @@
+{
+  "prompt": "Paired ARC-7 magitech bomb sling pistols, premium hard surface game concept art. Two opposing side profiles, crescent electromagnetic rails suspending faceted cyan alchemical orbs. Rotating crystal chambers, copper coils, luminous cyan energy filaments, layered ivory ceramic armor with blank unmarked side panels, dark brushed titanium, gold accents. Rugged futuristic industrial design, precise machined edges, clean grey studio background, crisp photorealistic product render.",
+  "negative_prompt": "logos, emblems, badges, lettering, decals, flags, text, watermark, people, fingers, blurry, warped, merged weapons, cropped grip, extra handles",
+  "width": 832,
+  "height": 1248,
+  "steps": 36,
+  "guidance_scale": 5.0,
+  "seed": 712194,
+  "strength": 0.34
+}

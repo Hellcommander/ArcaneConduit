@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ab_mag_charged_shot",
+  "name": "Mag-Charged Shot",
+  "description": "Detonate a magnetic shell in a wide flash.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AmazonArcaneBallistics"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ab_mag_charged_shot",
+          "recipe": [
+            "Mag-Charged Shot",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  38,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  75,
+                  1
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "BallisticMag",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

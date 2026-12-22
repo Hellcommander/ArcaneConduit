@@ -45,6 +45,7 @@ namespace ARC::Ward
 			float sincePayload{ 0.0f };
 			bool  sampled{ false };
 			bool  shaderOn{ false };
+			std::string returnEffects;
 			bool  openingOnly{ false };
 			std::uint32_t stack{ 1 };
 		};
@@ -159,7 +160,7 @@ namespace ARC::Ward
 			const float returned = std::min(a_energy * cfg.WardRedirect(), cfg.WardMaxReturn());
 			if (returned > 0.0f) {
 				Kinetics::ApplyDamage(a_victim, returned);
-				Triggers::ReportImpact();
+				if (g_plate.returnEffects.empty()) Triggers::ReportImpact();
 			}
 
 			const float shove = std::clamp(returned * cfg.WardShovePerDamage(), 0.0f, 20.0f);
@@ -172,6 +173,12 @@ namespace ARC::Ward
 			}
 			g_plate.sincePayload = 0.0f;
 
+			if (!g_plate.returnEffects.empty()) {
+				auto* hit = SpellForms::Craft(g_plate.returnEffects, 0, a_caster);
+				if (hit && hit->hostileCount > 0)
+					(void)VmBridge::CastSpell(a_caster, hit, a_victim);
+				return;
+			}
 			if (auto* spell = g_plate.spell ?
 					RE::TESForm::LookupByID<RE::SpellItem>(g_plate.spell) :
 					nullptr) {
@@ -212,7 +219,7 @@ namespace ARC::Ward
 			DumpBank(caster);
 			const float leftover = g_plate.budget;
 			StopFx(caster);
-			if (leftover > 0.0f) {
+			if (g_plate.returnEffects.empty() && leftover > 0.0f) {
 				const auto pos = caster ? caster->GetPosition() : RE::NiPoint3{};
 				Construct::Dump(caster, pos, leftover, 0.0f);
 			}
@@ -260,20 +267,24 @@ namespace ARC::Ward
 		}
 
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
-		const float mag = SpellMagnitude(a_spell);
+		const auto traits = SpellForms::TraitsFor(a_spell);
+		const bool paired = traits.paired.tuning.variant == "Ward";
+		const bool impact = paired || (traits.tuning.projectileImpact && traits.tuning.variant == "Ward");
+		const float mag = impact ? 0.f : SpellMagnitude(a_spell);
 		const float magScale = mag > 0.0f ? (mag / std::max(1.0f, cfg.WardMagnitudeRef())) : 1.0f;
 
-		float window = SpellDuration(a_spell);
+		float window = impact ? cfg.WardWindow() : SpellDuration(a_spell);
 		if (window <= 0.0f) {
 			window = cfg.WardWindow();
 		}
-		const auto tuning = SpellForms::TuningFor(a_spell, 'W');
+		const auto tuning = paired ? traits.paired.tuning : SpellForms::TuningFor(a_spell, 'W');
 		window = std::clamp(window * tuning.secondary, cfg.WardWindowMin(), cfg.WardWindowMax());
 		window *= std::sqrt(emitters);
 
 		g_plate = {};
 		g_plate.caster = a_caster->GetFormID();
-		g_plate.spell = a_spell->GetFormID();
+		g_plate.spell = impact ? 0u : a_spell->GetFormID();
+		if (impact) g_plate.returnEffects = traits.piercePayload;
 		g_plate.budget = cfg.WardAbsorb() * tuning.extent * magScale * emitters;
 		g_plate.remaining = window;
 		g_plate.stack = std::max<std::uint32_t>(1, a_projectiles);
@@ -301,7 +312,7 @@ namespace ARC::Ward
 				a_projectiles);
 		}
 
-		Construct::Spawn(a_caster, window);
+		if (!impact) Construct::Spawn(a_caster, window);
 		return true;
 	}
 
@@ -328,7 +339,7 @@ namespace ARC::Ward
 
 		g_plate.sincePayload += a_seconds;
 
-		const bool holding = !g_plate.openingOnly && cfg.WardHoldOnIronSights() && IronSights();
+		const bool holding = g_plate.returnEffects.empty() && !g_plate.openingOnly && cfg.WardHoldOnIronSights() && IronSights();
 		if (holding) {
 			const float cost = cfg.WardHoldEssencePerSecond() * a_seconds;
 			if (cost > 0.0f && Essence::Get(caster) >= cost) {

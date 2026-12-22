@@ -99,6 +99,7 @@
 #include "ImportedSpellRuntime.h"
 #include "MagiTechRuntime.h"
 #include "Flight.h"
+#include "AstralRuntime.h"
 #include "Flora.h"
 #include "Gravity.h"
 #include "Horror.h"
@@ -263,6 +264,7 @@ namespace ARC
 				SFCF_TICK(Flail::Update(seconds));
 				SFCF_TICK(Twining::Update(seconds));
 				SFCF_TICK(Flight::Update(seconds));
+				SFCF_TICK(AstralFire::Update(seconds));
 				{
 					FrameBudget::ScopedTimer live("projectile");
 					SFCF_TICK(LiveProjectile::Update(seconds));
@@ -580,6 +582,7 @@ namespace ARC
 		Lattice::Clear();
 		Flail::Clear();
 		Flight::Clear();
+		AstralFire::Clear();
 		Wave::Clear();
 		ConductorStream::Clear();
 		FlameLance::Clear();

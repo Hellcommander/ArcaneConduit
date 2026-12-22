@@ -65,6 +65,6 @@ namespace ARC::DimRift
 	[[nodiscard]] float ConsumeTravel();
 
 	void Collapse(RE::Actor* keepOwner = nullptr);
-    bool DetonateOwned(RE::Actor* caster);
+    bool DetonateOwned(RE::Actor* caster,float mastery=1.f);
 	void Clear();
 }

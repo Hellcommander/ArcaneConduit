@@ -1,4 +1,5 @@
 #include "ChargedRunes.h"
+#include "ModifierImpact.h"
 
 #include "ArcPath.h"
 #include "Audio.h"
@@ -56,6 +57,9 @@ namespace ARC::ChargedRunes
 
 		struct Rune
 		{
+			bool record{};
+			std::uint32_t owner{};
+			float radiusScale{1.f}, rateScale{1.f};
 			RE::TESFormID id{ 0 };
 			float         charge{ 0.0f };
 			float         share{ 1.0f };
@@ -79,6 +83,7 @@ namespace ARC::ChargedRunes
 			float         damage{ 0.0f };
 			float         left{ 0.0f };
 			std::uint32_t material{ 0 };
+			std::uint32_t owner{};
 		};
 		std::vector<Imprint> g_imprints;
 
@@ -271,7 +276,7 @@ namespace ARC::ChargedRunes
 					continue;
 				}
 				std::erase_if(g_imprints, [&](const Imprint& i) { return i.victim == victim->GetFormID(); });
-				g_imprints.push_back({ victim->GetFormID(), a_rune.id, a_wound * 1.4f, kImprintDelay, a_mat });
+				g_imprints.push_back({ victim->GetFormID(), a_rune.id, a_wound * 1.4f, kImprintDelay, a_mat, a_rune.owner });
 				VisualFx::OverlayBurst(ChestOf(victim), a_mat, 0.35f);
 			}
 		}
@@ -292,7 +297,7 @@ namespace ARC::ChargedRunes
 				const auto chest = ChestOf(victim);
 				Kinetics::ApplyDamage(victim, it->damage);
 				MaterialFx::Wound(victim, it->damage, it->material);
-				if (auto* caster = Essence::PlayerActor()) {
+				if (auto* caster = it->owner ? RE::TESForm::LookupByID<RE::Actor>(it->owner) : Essence::PlayerActor()) {
 					Kinetics::Track(victim, caster);
 				}
 				Bolt(chest + RE::NiPoint3{ 0.0f, 0.0f, 2.5f }, chest, it->material, 0.9f, Overheat::Fraction(), it->rune ^ it->victim);
@@ -314,15 +319,17 @@ namespace ARC::ChargedRunes
 			const float charge = std::max(0.0f, a_rune.charge);
 			a_rune.charge = 0.0f;
 
-			const float radius = std::max(0.5f, cfg.ChargedRunesBurstRadius()) * std::sqrt(a_rune.share);  // metres
+			const float radius = std::max(0.5f, cfg.ChargedRunesBurstRadius()) * std::sqrt(a_rune.share) * a_rune.radiusScale;  // metres
 			const float damage = (charge / 100.0f) * cfg.ChargedRunesBurstDamageScale();
 			const std::uint32_t mat = a_rune.material ? a_rune.material : ArcPath::ActiveMaterial();
 			const float inst = Overheat::Fraction();
 			const float dmgMul = ArcPath::DamageMul(mat, inst);
 
-			auto* caster = Essence::PlayerActor();
-			Triggers::RememberHit(a_pos);
-			Triggers::ReportImpact();
+			auto* caster = a_rune.owner ? RE::TESForm::LookupByID<RE::Actor>(a_rune.owner) : Essence::PlayerActor();
+			if (!a_rune.record) {
+				Triggers::RememberHit(a_pos);
+				Triggers::ReportImpact();
+			}
 			MaterialFx::HitWorld(a_pos, mat, radius, charge);
 			VisualFx::OverlayBurst(a_pos, mat, 0.55f + charge * 0.004f);
 			ArcPath::Flash(a_pos, mat, 0.50f + charge * 0.004f);
@@ -473,6 +480,18 @@ namespace ARC::ChargedRunes
 		}
 	}
 
+	void AttachRecord(std::uint32_t id, std::uint32_t owner, const FieldDelivery::Impact& hit)
+	{
+		Attach(id, hit.point, hit.traits.impactCost);
+		if (auto* rune = Find(id); rune && !rune->anchored) {
+			rune->record = true;
+			rune->owner = owner;
+			rune->material = hit.material;
+			rune->radiusScale = hit.traits.tuning.extent;
+			rune->rateScale = hit.traits.tuning.secondary;
+		}
+	}
+
 	void SetPosition(RE::TESFormID a_id, const RE::NiPoint3& a_pos)
 	{
 		if (auto* rune = Find(a_id); rune && !rune->anchored) {
@@ -495,7 +514,6 @@ namespace ARC::ChargedRunes
 		void TickAnchors(float a_dt)
 		{
 			const auto& cfg = Config::Get();
-			auto*       caster = Essence::PlayerActor();
 			std::vector<RE::TESFormID> done;
 			for (auto& rune : g_runes) {
 				if (!rune.anchored) {
@@ -508,12 +526,13 @@ namespace ARC::ChargedRunes
 				rune.pulseWait = kAnchorEvery;
 				const std::uint32_t mat = rune.material ? rune.material : ArcPath::ActiveMaterial();
 				const float inst = Overheat::Fraction();
-				const float radius = std::max(0.5f, cfg.ChargedRunesBurstRadius()) * std::sqrt(rune.share);
+				const float radius = std::max(0.5f, cfg.ChargedRunesBurstRadius()) * std::sqrt(rune.share) * rune.radiusScale;
 				const float wound = (rune.pulseCharge / 100.0f) * cfg.ChargedRunesBurstDamageScale() *
 				                    ArcPath::DamageMul(mat, inst) / static_cast<float>(kAnchorPulses);
 				ArcPath::Flash(rune.pos, mat, 0.4f);
 				VisualFx::OverlayBurst(rune.pos, mat, 0.35f);
 				Audio::Play("lightning_arc", rune.pos, false);
+				auto* caster = rune.owner ? RE::TESForm::LookupByID<RE::Actor>(rune.owner) : Essence::PlayerActor();
 				if (caster && wound > 0.05f) {
 					Radial(rune, rune.pos, caster, wound, rune.pulseCharge, mat, inst, radius, false);
 				}
@@ -561,7 +580,11 @@ namespace ARC::ChargedRunes
 		auto*       player = Essence::PlayerActor();
 		float activeShares = 0.0f;
 		for (const auto& rune : g_runes) {
-			if (!rune.anchored) activeShares += rune.share;
+			if (rune.anchored) continue;
+			if (rune.owner && (!player || rune.owner != player->GetFormID())) {
+				if (auto* owner = RE::TESForm::LookupByID<RE::Actor>(rune.owner))
+					Essence::Drain(owner, cfg.ChargedRunesUpkeepPerSecond() * rune.share * a_dt);
+			} else activeShares += rune.share;
 		}
 		const float upkeep = cfg.ChargedRunesUpkeepPerSecond() * activeShares * a_dt;
 		if (upkeep > 0.0f && player) {
@@ -582,7 +605,7 @@ namespace ARC::ChargedRunes
 				rune.pos = proj->GetPosition();
 			}
 
-			const float rate = cfg.ChargedRunesChargeRate() * ConductivityMul(rune.material) * rune.share;
+			const float rate = rune.rateScale * cfg.ChargedRunesChargeRate() * ConductivityMul(rune.material) * rune.share;
 			rune.charge = std::min(cfg.ChargedRunesMaxCharge() * rune.share, rune.charge + rate * a_dt);
 			if (rune.charge >= failAt * rune.share) {
 				autofail.push_back(rune.id);

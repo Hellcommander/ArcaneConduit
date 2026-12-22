@@ -1,9 +1,14 @@
 #include "WhaleGrazing.h"
+#include "DynamicAV.h"
+#include "LivingVitals.h"
+#include "../../ArcaneConduit/src/Anchorage.h"
+#include "../../ArcaneConduit/src/SummonActors.h"
 #include "VmBridge.h"
 #include "RE/T/TESObjectCELL.h"
 #include "RE/T/TESBoundObject.h"
 #include <algorithm>
 #include <vector>
+#include <mutex>
 
 #include "ActorBridge.h"
 #include "Biometal.h"
@@ -12,6 +17,11 @@
 #include "VoidSquid.h"
 
 #include "Mount.h"
+#include "RE/P/Projectile.h"
+#include "RE/B/BSContainer.h"
+#include "UnityEgg.h"
+#include "Util/EditorIDIndex.h"
+#include "../../CreatureMount/src/LivingHull.h"
 
 #include "RE/A/Actor.h"
 #include "RE/B/BSScriptUtil.h"
@@ -30,6 +40,161 @@ namespace SWP::VmBridge
 {
 	namespace
 	{
+		constexpr auto kAnimal = "arc_livinghud";
+		using Texts = std::vector<RE::BSFixedString>;
+		using Refs=std::vector<RE::TESObjectREFR*>;
+		Refs CabinStorage(std::monostate,RE::TESObjectCELL* cell){
+			Refs found;
+			if(cell && cell->IsInterior()){
+				cell->ForEachReference([&](const RE::NiPointer<RE::TESObjectREFR>& ref){
+					if(ref && !ref->IsDisabled() && !ref->IsDeleted()){
+						auto base=ref->GetBaseObject();
+						if(base && base->GetFormType()==RE::FormType::kCONT) found.push_back(ref.get());
+					}
+					return RE::BSContainer::ForEachResult::kContinue;
+				});
+			}
+			return found;
+		}
+		// Door status is read by Papyrus after the cell enumeration lock is released.
+		// Return transient IDs only. Resolve them again in the VM and never retain
+		// a summoned actor across frames. Query the registry outside the cell lock.
+		std::vector<int> cabinActors(std::monostate,RE::TESObjectREFR* anchor,bool deck){
+			std::vector<int> found;
+			if(!anchor || anchor->IsDeleted() || anchor->IsDisabled() || !anchor->parentCell) return found;
+			auto* cell=anchor->parentCell;
+			if(!deck && !cell->IsInterior()) return found;
+			auto visit=[&](const RE::NiPointer<RE::TESObjectREFR>& ref){
+				if(ref && ref.get()!=anchor && ref->As<RE::Actor>() && !ref->IsDeleted() && !ref->IsDisabled()){
+					found.push_back(static_cast<int>(ref->GetFormID()));
+					found.push_back(0);
+				}
+				return RE::BSContainer::ForEachResult::kContinue;
+			};
+			if(deck){
+				const auto p=anchor->GetPosition();
+				cell->ForEachReferenceInRange(RE::NiPoint3A(p.x,p.y,p.z),32.f,visit);
+			}else cell->ForEachReference(visit);
+			for(std::size_t i=0;i<found.size();i+=2)
+				found[i+1]=ARC::SummonActors::live.HasActor(static_cast<unsigned>(found[i]));
+			return found;
+		}
+		Refs cabinFixtures(std::monostate,RE::TESObjectCELL* cell){
+			Refs found;
+			if(!cell || !cell->IsInterior()) return found;
+			cell->ForEachReference([&](const RE::NiPointer<RE::TESObjectREFR>& ref){
+				if(ref && !ref->IsDeleted() && !ref->IsDisabled()){
+					auto base=ref->GetBaseObject();
+					if(base){
+						const auto type=base->GetFormType();
+						if(type==RE::FormType::kDOOR || type==RE::FormType::kFURN || type==RE::FormType::kCONT)
+							found.push_back(ref.get());
+					}
+				}
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+			return found;
+		}
+		void RegisterLockers(std::monostate,RE::TESObjectREFR* ship,Refs refs){
+			ShipEntity::RegisterLockers(ship,refs);
+		}
+		std::vector<int> StorageStep(std::monostate,RE::TESObjectREFR* ship,RE::BSFixedString token,
+			RE::TESObjectREFR* destination,bool empty,bool fallback){
+			return ShipEntity::StorageStep(ship,token.c_str(),destination,empty,fallback);
+		}
+		RE::TESForm* HatchBase(std::monostate,RE::BSFixedString token){return ShipEntity::HatchBase(token.c_str());}
+		RE::TESForm* Original(std::monostate,RE::TESForm* form){return ShipEntity::OriginalHull(form);}
+		Texts EggCommand(std::monostate, int action, RE::TESObjectREFR* ship, int preset, Texts fields, RE::TESForm* leveled)
+		{
+			std::vector<std::string> args;
+			for (auto& f : fields) args.emplace_back(f.c_str() ? f.c_str() : "");
+			Texts result;
+			for (auto& s : ShipEntity::UnityEgg(action,ship,preset,args,leveled)) result.emplace_back(s.c_str());
+			return result;
+		}
+
+		RE::BSFixedString PartKey(std::monostate, RE::TESObjectREFR* ship, RE::TESObjectREFR* part)
+		{
+			if (!ship || !part || part->IsDeleted()) return {};
+			auto base=part->GetBaseObject();
+			auto* id=base ? base->GetFormEditorID() : nullptr;
+			const auto fallback=base && (!id || !*id) ? std::string(SFCF::EditorIDIndex::EditorIDOf(base->GetFormID())) : std::string{};
+			if (!id || !*id) id=fallback.c_str();
+			if (!*id) return {};
+			const auto p=part->GetPosition()-ship->GetPosition();
+			const float c=std::cos(ship->GetAngleZ()), s=std::sin(ship->GetAngleZ());
+			return RE::BSFixedString(std::format("{}|{}|{}|{}",id,std::lround(4*(p.x*c-p.y*s)),
+				std::lround(4*(p.x*s+p.y*c)),std::lround(4*p.z)).c_str());
+		}
+
+		bool Incoming(std::monostate, RE::TESObjectREFR* body, float radius)
+		{
+			if (!body || !body->parentCell || body->IsDisabled() || body->IsDeleted()) return false;
+			const auto pos=body->GetPosition();
+			bool danger=false;
+			body->parentCell->ForEachReferenceInRange(RE::NiPoint3A(pos.x,pos.y,pos.z),radius>10 ? 600.f : 120.f,
+				[&](const RE::NiPointer<RE::TESObjectREFR>& ref){
+					auto* shot=ref ? ref->As<RE::Projectile>() : nullptr;
+					if (!danger && shot && !shot->IsDisabled() && !shot->IsDeleted()){
+						const auto delta=shot->GetPosition()-pos;
+						const auto v=shot->velocity;
+						danger=Egg::inbound(delta.Dot(v),v.Dot(v),delta.Dot(delta),radius);
+					}
+					return RE::BSContainer::ForEachResult::kContinue;
+				});
+			return danger;
+		}
+		std::mutex seatLock;
+		std::uint32_t seatShip{}, focusId{};
+		int seatSequence{};
+		bool visible{};
+
+		std::vector<float> BondState(std::monostate, RE::TESObjectREFR* ship, std::int32_t action)
+		{
+			return ShipEntity::BondState(ship, action);
+		}
+
+		// The quest validates the home vessel, live bond and travel conditions.
+		// Use its ship reference even when the pilot is walking in the cabin.
+		float RiftEssence(std::monostate, RE::TESObjectREFR* ship, std::int32_t action, float before)
+		{
+			namespace dav = SFCF::DynamicAV;
+			namespace nav = ARC::Anchorage;
+			constexpr float cost = 250.f;
+			const auto av = dav::Find(Animal::essenceName);
+			if (!ship || ship->IsDeleted() || !av || !dav::AppliesTo(ship, av)) return -1.f;
+			if (action == 0) return dav::Get(ship, av);
+			if (action == 1) {
+				if (!nav::Enabled() || !nav::WarpMarker() || nav::PlayerInSystem()) return -1.f;
+				if (nav::CurrentPhase() == nav::Phase::kLockdown) return -2.f;
+				float balance{};
+				return dav::TrySpendStored(ship, av, cost, balance) ? balance : -3.f;
+			}
+			if (action == 2 && before >= cost && before <= Animal::essenceMax) {
+				const float missing = before - dav::Get(ship, av);
+				if (missing <= 0.f) return 0.f;
+				const float refund = std::min(cost, missing);
+				if (dav::Restore(ship, av, refund)) return refund;
+			}
+			return -1.f;
+		}
+
+		bool SurfaceHelm(std::monostate, RE::TESObjectREFR* ship)
+		{
+			return ship && CMT::Living::SurfacePilotBody(ship->GetFormID()) != 0;
+		}
+
+		std::int32_t SyncSeat(std::monostate, std::int32_t sequence, bool seated, RE::TESObjectREFR* target)
+		{
+			std::scoped_lock lock(seatLock);
+			if (sequence != seatSequence) return -1;
+			focusId = seated && target ? target->GetFormID() : 0;
+			const bool open = seated && seatShip != 0;
+			if (visible == open) return 0;
+			visible = open;
+			return open ? 1 : 2;
+		}
+
 		constexpr auto kScript = "swp_shipweaponbridge";
 
 		void NativeTestFireMappedWeapon(std::monostate)
@@ -619,7 +784,7 @@ namespace SWP::VmBridge
 			return game ? game->GetVM() : nullptr;
 		}
 
-		bool DispatchBridgeCall(const char* a_function, const std::function<bool(RE::BSScrapArray<RE::BSScript::Variable>&)>& a_fill)
+		bool DispatchBridgeCall(const char* a_function, const std::function<bool(RE::BSScrapArray<RE::BSScript::Variable>&)>& a_fill, const char* script = kScript)
 		{
 			auto* vm = GetVM();
 			if (!vm) {
@@ -627,7 +792,7 @@ namespace SWP::VmBridge
 				return false;
 			}
 
-			const RE::BSFixedString scriptName{ kScript };
+			const RE::BSFixedString scriptName{ script };
 			const RE::BSFixedString functionName{ a_function };
 
 			return vm->DispatchStaticCall(
@@ -737,6 +902,21 @@ namespace SWP::VmBridge
 		vm->BindNativeMethod(kScript, "MineralRefs", &MineralRefs, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "WasteContacts", &WasteContacts, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GrazeStage", &GrazeStage, std::nullopt, false);
+		vm->BindNativeMethod("arc_shipbond", "RiftEssence", &RiftEssence, std::nullopt, false);
+		vm->BindNativeMethod("arc_shipbond", "StateOf", &BondState, std::nullopt, false);
+		vm->BindNativeMethod(kAnimal, "SyncSeat", &SyncSeat, std::nullopt, false);
+		ShipEntity::InstallEggHulls();
+		vm->BindNativeMethod("arc_livingdesigner", "CabinActors", &cabinActors, std::nullopt, false);
+		vm->BindNativeMethod("arc_livingdesigner", "CabinFixtures", &cabinFixtures, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "CabinStorage", &CabinStorage, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "RegisterLockers", &RegisterLockers, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "StorageStep", &StorageStep, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "HatchBase", &HatchBase, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "Original", &Original, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "LayoutCommand", &EggCommand, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "PartKey", &PartKey, std::nullopt, false);
+		vm->BindNativeMethod("arc_unityegg", "Incoming", &Incoming, std::nullopt, false);
+		vm->BindNativeMethod(kAnimal, "SurfaceHelm", &SurfaceHelm, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "FeedRefs", &FeedRefs, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "FeedStage", &FeedStage, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "SwallowPrey", &NativeSwallowPrey, std::nullopt, false);
@@ -757,6 +937,44 @@ namespace SWP::VmBridge
 			args.push_back(key);
 			return true;
 		});
+	}
+
+	RE::TESObjectREFR* PilotFocus(RE::TESObjectREFR* ship)
+	{
+		std::uint32_t id = 0;
+		{
+			std::scoped_lock lock(seatLock);
+			if (ship && seatShip == ship->GetFormID()) id = focusId;
+		}
+		return id ? RE::TESForm::LookupByID<RE::TESObjectREFR>(id) : nullptr;
+	}
+
+	void DeliverEggs()
+	{
+		DispatchBridgeCall("Deliver", [](auto&){return true;}, "arc_unityegg");
+	}
+
+	bool PilotHud(RE::TESObjectREFR* ship, const char* data)
+	{
+		int sequence;
+		{
+			std::scoped_lock lock(seatLock);
+			const auto id = ship ? ship->GetFormID() : 0u;
+			if (id != seatShip) focusId = 0;
+			seatShip = id;
+			seatSequence = (seatSequence % 1000000000) + 1;
+			sequence = seatSequence;
+		}
+		return DispatchBridgeCall("Display", [&](auto& args) {
+			RE::BSScript::Variable vessel, payload, ticket;
+			RE::BSScript::PackVariable(vessel, ship);
+			RE::BSScript::PackVariable(payload, RE::BSFixedString{ data });
+			RE::BSScript::PackVariable(ticket, sequence);
+			args.push_back(vessel);
+			args.push_back(payload);
+			args.push_back(ticket);
+			return true;
+		}, kAnimal);
 	}
 
 	bool WasteHud(const char* text)

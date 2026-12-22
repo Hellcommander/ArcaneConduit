@@ -231,7 +231,7 @@ namespace ARC::Horology
 			cfg.FormLifeSeconds(a_spell) : cfg.HorologyDuration();
 		unit.remaining *= tuning.secondary;
 		unit.armLeft = cfg.HorologyArmTime();
-		unit.flying = cfg.HorologyFlying();
+		unit.flying = !PlaceAim::mouthPoint && cfg.HorologyFlying();
 		unit.payload = cfg.HorologyPayloadOnly();
 		unit.pos = a_caster->GetPosition();
 		unit.pos.z += cfg.HorologyLaunchHeight();
@@ -259,7 +259,7 @@ namespace ARC::Horology
 
 		if (!unit.flying) {
 			RE::NiPoint3 marked;
-			if (a_caster->IsPlayerRef() && PlaceAim::TakePoint(marked)) {
+			if ((a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(marked)) {
 				unit.pos = marked;
 			} else if (auto* target = Targeting::CombatTarget(a_caster)) {
 				unit.pos = target->GetPosition();

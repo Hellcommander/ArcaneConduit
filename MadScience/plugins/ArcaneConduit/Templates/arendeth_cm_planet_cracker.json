@@ -1,0 +1,72 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_cm_planet_cracker",
+  "name": "Planet Cracker",
+  "description": "Call down a stone meteor. Impact scatters 4 fragments.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "SorceressCosmicMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_cm_planet_cracker",
+          "recipe": [
+            "Planet Cracker",
+            [],
+            {
+              "school": "Kinetics",
+              "material": "iron",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  63,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_cm_meteor_stone",
+                30,
+                55,
+                155,
+                "Arc_Expl_Imported_d2_fx_cm_crater_rim_stone",
+                4,
+                80,
+                "Arc_Proj_Imported_d2_fx_cm_chunk_stone",
+                8,
+                55
+              ],
+              "impactShape": [
+                "Push",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,84 @@
 
 namespace ARC::RecordMotion
 {
+    // Add the exact vertical displacement over a tick to the engine's
+    // base velocity. Remove it before homing so the arc cannot compound.
+    struct Loft {
+        float span{}, apex{}, elapsed{}, lift{};
+        void Begin(float distance, float speed, float height, float tangent) {
+            span=std::clamp(distance/(std::max)(speed,.1f),.15f,6.f);
+            apex=(std::min)(height,.25f*speed*span*tangent);
+        }
+        float Step(float dt) {
+            if (!(dt>0.f && span>0.f && elapsed<span)) return lift=0.f;
+            const float before=elapsed/span;
+            elapsed=(std::min)(span,elapsed+dt);
+            const float after=elapsed/span;
+            return lift=4.f*apex*(after-before)*(1.f-before-after)/dt;
+        }
+    };
+
+    inline float Fuel(float age, float tau) {
+        return std::exp(-age / (std::max)(.01f,tau));
+    }
+
+    // Fan out around the incoming axis, including near-vertical shots.
+    template<class V>
+    V Fan(V axis, float radians) {
+        const float flat = std::hypot(axis.x,axis.y);
+        const V side = flat>.001f ? V{-axis.y/flat,axis.x/flat,0.f} : V{1.f,0.f,0.f};
+        const float c=std::cos(radians), s=std::sin(radians);
+        return {axis.x*c+side.x*s,axis.y*c+side.y*s,axis.z*c};
+    }
+
+    // Predict the next position, project a taut chain onto its sphere, and
+    // steer toward that point. Slack leaves the engine velocity unchanged.
+    template<class V>
+    V Tether(V offset, V velocity, float length, float dt, float swing) {
+        if (!(dt>0.f && length>0.f)) return velocity;
+        V p{offset.x+dt*velocity.x,offset.y+dt*velocity.y,offset.z+dt*velocity.z};
+        const float r=std::sqrt(p.x*p.x+p.y*p.y+p.z*p.z);
+        if (r<=length) return velocity;
+        const float angle=swing*dt, c=std::cos(angle), s=std::sin(angle);
+        const float q=length/r;
+        return {((p.x*c-p.y*s)*q-offset.x)/dt,((p.y*c+p.x*s)*q-offset.y)/dt,(p.z*q-offset.z)/dt};
+    }
+
+    // Runtime forms quantize magnitudes in 5% steps. Round down before
+    // spawning siblings so rounding cannot amplify the paid effect.
+    inline float Share(int count, float limit=1.f) {
+        const float fraction=(std::min)(limit,1.f/std::clamp(count,1,16));
+        return std::floor(20.f*std::clamp(fraction,.05f,1.f))*.05f;
+    }
+
+    // Needle volleys re-form toward the closest hostile over a short
+    // interval. Scatter is deterministic for a given projectile and strand.
+    inline float StrandPhase(unsigned id, int index) {
+        return static_cast<float>(id%360)*.017453293f + 2.39996323f*index;
+    }
+    inline float StrandAngle(int index, int count, float cone) {
+        return cone*std::sqrt((index+.5f)/(std::max)(1,count));
+    }
+
+    struct SplitTravel {
+        float metres{};
+        bool Advance(float distance, float threshold) {
+            if (distance>0.f && distance<200.f) metres+=distance;
+            return metres>=threshold;
+        }
+    };
+
+    // A ring perpendicular to the shot. A two-way split mirrors the
+    // lateral velocity, and four children occupy two orthogonal planes.
+    template<class V>
+    V Cone(V axis, float angle, float phase) {
+        const float flat=std::hypot(axis.x,axis.y);
+        const V side=flat>1e-6f ? V{-axis.y/flat,axis.x/flat,0.f} : V{1.f,0.f,0.f};
+        const V up{axis.y*side.z-axis.z*side.y,axis.z*side.x-axis.x*side.z,axis.x*side.y-axis.y*side.x};
+        const float a=std::cos(angle), b=std::sin(angle)*std::cos(phase), c=std::sin(angle)*std::sin(phase);
+        return {axis.x*a+side.x*b+up.x*c,axis.y*a+side.y*b+up.y*c,axis.z*a+side.z*b+up.z*c};
+    }
+
     // Integrate a circular transverse offset as a velocity for the real missile.
     // Transport the radial vector when homing changes the forward axis.
     template<class V>

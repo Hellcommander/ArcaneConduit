@@ -1,4 +1,5 @@
 #include "EnergyLeach.h"
+#include "ModifierImpact.h"
 
 #include "ArcPath.h"
 #include "BodyMaterial.h"
@@ -216,7 +217,8 @@ namespace ARC::EnergyLeach
 			a_field.samples.clear();
 		}
 
-		void OpenField(RE::Actor* a_caster, const RE::NiPoint3& a_pos, std::uint32_t a_mat)
+		void OpenField(RE::Actor* a_caster, const RE::NiPoint3& a_pos, std::uint32_t a_mat,
+			const FieldDelivery::Impact* hit = nullptr)
 		{
 			if (g_fields.size() >= MaxFields()) {
 				RestoreAll(g_fields.front());
@@ -225,10 +227,10 @@ namespace ARC::EnergyLeach
 			Field field;
 			field.caster = a_caster ? a_caster->GetFormID() : 0;
 			field.pos = a_pos;
-			field.radius = FieldRadius();
+			field.radius = FieldRadius() * (hit ? hit->traits.tuning.extent : 1.f);
 			field.keep = KeepMul();
-			field.remaining = FieldLife();
-			field.material = a_mat ? a_mat : Construct::LastMaterial();
+			field.remaining = FieldLife() * (hit ? hit->traits.tuning.secondary : 1.f);
+			field.material = (hit || a_mat) ? a_mat : Construct::LastMaterial();
 			g_fields.push_back(std::move(field));
 		}
 
@@ -411,13 +413,13 @@ namespace ARC::EnergyLeach
 			++cool.hits;
 		}
 
-		void Credit(Construct::Charge* a_charge, float a_pe, RE::Actor* a_caster)
+		void Credit(Construct::Charge* a_charge, float a_pe, RE::Actor* a_caster, bool missile = false)
 		{
 			if (a_pe <= 0.0f) {
 				return;
 			}
 			g_bank += a_pe;
-			++g_hitsThisCast;
+			if (!missile) ++g_hitsThisCast;
 			if (a_charge) {
 				Construct::AddPotential(*a_charge, a_pe);
 			} else {
@@ -663,6 +665,36 @@ namespace ARC::EnergyLeach
 				g_bank);
 		}
 		return pe;
+	}
+
+	void ImpactAt(RE::Actor* caster, RE::Actor* victim, float speed, const FieldDelivery::Impact& hit)
+	{
+		if (!Enabled() || !caster || !Config::Get().EnergyLeachMaxHits()) return;
+		if (!victim) {
+			for (auto* actor : Targeting::ActorsNearPoint(caster, hit.point,
+				FieldRadius() * hit.traits.tuning.extent, caster)) {
+				if (actor && (MayAffect(caster, actor) || actor->IsDead())) {
+					victim = actor;
+					break;
+				}
+			}
+		}
+		if (victim && (victim == caster || (!MayAffect(caster, victim) && !victim->IsDead()))) return;
+		const auto id = victim ? victim->GetFormID() : 0u;
+		if (id && Cooling(id)) return;
+		const auto& cfg = Config::Get();
+		const float kinetic = victim && std::max(speed, Kinetics::SpeedOf(victim)) >= cfg.EnergyLeachMinSpeed() ?
+			KineticSample(victim, speed, hit.point) : 0.f;
+		const float arcane = ArcaneSample(caster, victim, hit.point, hit.traits.impactCost, nullptr);
+		const float gain = kinetic * std::clamp(cfg.EnergyLeachHarvestKinetic(), .05f, .60f) +
+			arcane * std::clamp(cfg.EnergyLeachHarvestArcane(), .10f, .80f);
+		const float pe = std::min(FeedbackCap(), gain * Efficiency() * Diminish(id));
+		if (pe <= .05f) return;
+		if (id) NoteHit(id);
+		Credit(nullptr, pe, caster, true);
+		OpenField(caster, hit.point, hit.material, &hit);
+		Announce(hit.point, hit.material);
+		DrawSiphon(caster, hit.point, hit.material);
 	}
 
 	float HarvestAt(

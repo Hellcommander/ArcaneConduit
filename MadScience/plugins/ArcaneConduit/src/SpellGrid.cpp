@@ -1270,6 +1270,12 @@ namespace ARC::Grid
                         if (design->spec.spellEditorID.empty()) primary = nullptr;
                         recipeSource = primary;
                         recipeEntry = Branch::CraftedForm{recipeSource, i, design->encoded, design->spec.delivery, 0};
+                        if (design->spec.delivery=="astral" && (item.depth || !boundaries.empty() ||
+                            !relayBoundaries.empty() || members.size()!=1 || !out.branches.empty())) {
+                            out.invalidRecipe=true;
+                            out.error="Astral Fire needs a standalone form. Set its lobes in the spell designer.";
+                            return out;
+                        }
                         if (!design->bomb.empty()) {
                             if (item.depth || !boundaries.empty() || !relayBoundaries.empty() ||
                                 members.size()!=1 || !out.branches.empty()) {

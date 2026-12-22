@@ -1,11 +1,26 @@
+#include "PassiveStats.h"
+#include "Motion.h"
+#include <random>
 #include "LiveProjectile.h"
+#include "../../CreatureMount/src/Emitter.h"
 #include "KnifeInventory.h"
 #include "BoltThermalCore.h"
 #include "BoltGravity.h"
+#include "Air.h"
+#include "Gravity.h"
+#include "Arc7Motion.h"
+#include "WeaponRunes.h"
 #include "MaterialHeat.h"
 #include "MaterialCatalog.h"
 #include "KineticDelivery.h"
+#include "ProjectileModifiers.h"
+#include "ModifierImpact.h"
+#include "Repair.h"
+#include "Cloak.h"
+#include "Ward.h"
 #include "Host.h"
+#include "ArcPath.h"
+#include "NativeCast.h"
 #include "Field.h"
 #include "Imbue.h"
 #include "Boost.h"
@@ -16,12 +31,14 @@
 #include "ChargeMode.h"
 #include "ConduitClone.h"
 #include "Muzzle.h"
+#include "MouthInput.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 #include "ImportedSpellRuntime.h"
 #include "DimRift.h"
 #include "Hydro.h"
 #include "Portal.h"
+#include "RatSwarm.h"
 #include "Telekinesis.h"
 #include "Horror.h"
 #include "Wave.h"
@@ -57,7 +74,11 @@
 #include "EnergyLeach.h"
 #include "Kinetics.h"
 #include "Storm.h"
+#include "MiniTwister.h"
+#include "MagneticTwister.h"
+#include "ShadowVortex.h"
 #include "Groundburst.h"
+#include "VineOrb.h"
 #include "Shadowphase.h"
 #include "Seeking.h"
 #include "Spirally.h"
@@ -72,6 +93,10 @@
 #include "DualCast.h"
 #include "Essence.h"
 #include "NonLethal.h"
+#include "ChainTether.h"
+#include "ElectricCharge.h"
+#include "ElectricOrb.h"
+#include "ReflectEnergy.h"
 #include "Rad.h"
 #include "Ricochet.h"
 #include "SpellGrid.h"
@@ -84,7 +109,7 @@
 #include "MorphDrive.h"
 
 #include "Util/EditorIDIndex.h"
-#include "Util/PrimaryVtable.h"
+#include "ProjectileHooks.h"
 #include "Util/FormLookup.h"
 #include "Util/Ini.h"
 #include "Util/RefrSidecar.h"
@@ -136,11 +161,13 @@ namespace ARC::LiveProjectile
 	{
 		// Projectile::InitializeImpl / ProcessImpacts, counting from the start
 		// of the primary vtable. TESObjectREFR's virtuals end at 0x12F and
-		// Projectile adds from 0x130. UpdateImpl is 0x139 -- do not hook it.
+		// 1.16.244 calls the float update at +0x9D0, bool impact at +0x9D8
+        // and one-argument init at +0xAA8. +0xAA0 writes to an output pointer.
+        // Leave update to EchoIntercept and never hook the output helper.
 		// IsGrenadeProjectile is the bounce gate grenades already use.
-		constexpr std::size_t kIsGrenadeProjectileIndex = 0x131;
-		constexpr std::size_t kInitializeImplIndex = 0x154;
-		constexpr std::size_t kProcessImpactsIndex = 0x13A;
+		constexpr std::size_t kIsGrenadeProjectileIndex = ProjectileHooks::grenade;
+		constexpr std::size_t kInitializeImplIndex = ProjectileHooks::init;
+		constexpr std::size_t kProcessImpactsIndex = ProjectileHooks::impacts;
 
 		// Sidecars for in-flight shots. FormIDs recycle, so the list is bounded
 		// and the oldest entry is dropped when a new one arrives.
@@ -1120,6 +1147,8 @@ namespace ARC::LiveProjectile
 		{
 			static const BoltLook grenade{ .mesh = R"(ArcaneConduit\proj_lobbinggrenade.nif)", .speed = 0.65f };
 			static const BoltLook arrow{ .mesh = R"(ArcaneConduit\proj_ion_lance.nif)", .speed = 1.3f };
+			static const BoltLook sling{ .mesh = R"(ArcaneConduit\proj_lobbinggrenade.nif)", .scale = .42f };
+			if (a_form == WeaponForm::Sling) return &sling;
 			if (a_form == WeaponForm::Launcher) return &grenade;
 			if (a_form == WeaponForm::Bow) return &arrow;
 			return a_spellLook;
@@ -1250,7 +1279,7 @@ namespace ARC::LiveProjectile
 			}
 		}
 		std::unordered_map<std::uint32_t, Bolt>   g_bolts;    // round's form ID -> spells
-		std::optional<Bolt>                       g_pending;  // cast done, round not seen yet
+		std::optional<Bolt>                       g_pendingByHand[2];  // cast done, round not seen yet
 		std::unordered_map<std::uint32_t, int>    g_roles;    // round's form ID -> GunShot, decided once
 
 		// 2026-12-10: as a charge weapon the Conduit spawns its round ~55 ms BEFORE the tick
@@ -1264,7 +1293,7 @@ namespace ARC::LiveProjectile
 			RE::Projectile*                       proj{ nullptr };
 			std::chrono::steady_clock::time_point at{};
 		};
-		std::optional<WaitingRound> g_waiting;
+		std::optional<WaitingRound> g_waitingByHand[2];
 
 		void SetRoundModel(const std::string& a_path);
 		void SetRoundFlight(float a_speed, float a_range);
@@ -1318,7 +1347,10 @@ namespace ARC::LiveProjectile
 					}
 				}
 			}
-			const auto compiled = Grid::Compile();
+			const auto compiled = WeaponRunes::Compile();
+			const unsigned hand = WeaponRunes::IsLeft();
+			auto& g_pending = g_pendingByHand[hand];
+			auto& g_waiting = g_waitingByHand[hand];
 			GunShot    role = GunShot::kRemove;
 			if (!compiled.valid || compiled.branches.empty() || compiled.branches[0].spells.empty()) {
 				// The Conduit always fires a spell: with nothing docked a pull fires nothing
@@ -1369,6 +1401,11 @@ namespace ARC::LiveProjectile
 			bolt.launched = std::chrono::steady_clock::now();
 			bolt.round = RE::NiPointer<RE::TESObjectREFR>(a_proj);
 			bolt.speed = was;
+			if (bolt.form == WeaponForm::Sling && bolt.heading.SqrLength() > .5f) {
+				bolt.speed = Arc7::speed;
+				a_proj->velocity = bolt.heading * bolt.speed;
+				a_proj->movementDirection = bolt.heading;
+			}
 			if (bolt.form == WeaponForm::Launcher && PlanetContext::LocalGravity() > 0.f) {
 				bolt.heading.z += 0.42f;
 				bolt.heading.Unitize();
@@ -1422,7 +1459,7 @@ namespace ARC::LiveProjectile
 		// round as usual: nothing here keeps it alive (that froze the game before).
 		bool HasImpactBurst(WeaponForm a_form)
 		{
-			return a_form == WeaponForm::Launcher || a_form == WeaponForm::Bow;
+			return a_form == WeaponForm::Sling || a_form == WeaponForm::Launcher || a_form == WeaponForm::Bow;
 		}
 
 		bool CustomImpact(const std::vector<RE::SpellItem*>& spells)
@@ -1489,6 +1526,7 @@ namespace ARC::LiveProjectile
 			std::string school;
 			float spillRadius{};
 			bool explosive{};
+			bool sling{};
 		};
 
 		struct VolleyShard
@@ -1546,6 +1584,17 @@ namespace ARC::LiveProjectile
 					travel += (side * std::cos(mid) + up * std::sin(mid)) * p.spiral;
 					travel.Unitize();
 					shard.phase += step * 0.78539816f;
+				}
+				if (p.sling && step > 0.f) {
+					const float speed = p.speed * shard.speedScale;
+					const float dv = BoltGravity::Acceleration(PlanetContext::LocalGravity(),1.f,false) * step / speed;
+					auto velocity = travel * speed;
+					velocity.z -= .5f * dv;
+					travel = velocity;
+					travel.Unitize();
+					velocity.z -= .5f * dv;
+					shard.speedScale = velocity.Unitize() / p.speed;
+					shard.direction = velocity;
 				}
 				const auto end = shard.position + travel * step;
 				const auto hit = WorldRay::CastFor(caster, shard.position, end);
@@ -1633,9 +1682,9 @@ namespace ARC::LiveProjectile
 							if (!copy || copy == spell) return finish();
 							reduced.push_back(copy);
 						}
-						ApplyImpactBurst(caster, reduced, at, victim, WeaponForm::Standard, p.material, p.blastScale);
+						ApplyImpactBurst(caster, reduced, at, victim, p.sling ? WeaponForm::Sling : WeaponForm::Standard, p.material, p.blastScale);
 					} else {
-						ApplyImpactBurst(caster, p.spells, at, victim, WeaponForm::Standard, p.material, p.blastScale);
+						ApplyImpactBurst(caster, p.spells, at, victim, p.sling ? WeaponForm::Sling : WeaponForm::Standard, p.material, p.blastScale);
 					}
 					Triggers::RememberHit(at);
 					Triggers::ReportImpact();
@@ -1912,7 +1961,7 @@ namespace ARC::LiveProjectile
 		struct FlightEffect
 		{
 			RE::NiPoint3 previous{};
-			float radius{}, dps{}, remaining{}, visualDelay{};
+			float radius{}, dps{}, remaining{}, visualDelay{}, spread{}, maxRadius{};
 			std::uint32_t material{};
 			Device::Delivery::Kind kind{Device::Delivery::Kind::None};
 		};
@@ -1935,13 +1984,16 @@ namespace ARC::LiveProjectile
 			auto* caster = ref ? ref->As<RE::Actor>() : nullptr;
 			if (!caster) return;
 			const auto center = (from + end) * .5f;
+			const float startRadius=effect.radius;
+			if (effect.spread>0.f) effect.radius=std::min(effect.maxRadius,startRadius+length*effect.spread);
 			const float search = length * .5f + effect.radius + 1.f;
 			effect.visualDelay -= dt;
 			for (auto* actor : Targeting::HostilesNearPoint(caster, center, search)) {
 				auto rel = actor->GetPosition() - from;
 				rel.z += .85f;
 				const float along = rel.Dot(dir);
-				const float fraction = Device::Delivery::Exposure(length, along, (rel - dir * along).SqrLength(), effect.radius);
+				const float width=std::min(effect.radius,startRadius+effect.spread*std::clamp(along,0.f,length));
+				const float fraction = Device::Delivery::Exposure(length, along, (rel - dir * along).SqrLength(), width);
 				const float damage = effect.dps * dt * fraction;
 				if (!(damage > 0.f)) continue;
 				Kinetics::ApplyDamage(actor, damage);
@@ -1949,14 +2001,24 @@ namespace ARC::LiveProjectile
 				(void)Havok::Impulse(actor, dir * (damage * .35f));
 				if (effect.visualDelay <= 0.f) {
 					MaterialFx::EmitDebris(actor->GetPosition(), effect.material, .18f);
-					Audio::Play(effect.kind == Device::Delivery::Kind::Cograil ? "cograil_hit" : "starspike_hit", actor->GetPosition(), false);
+					if (effect.kind != Device::Delivery::Kind::None) Audio::Play(effect.kind == Device::Delivery::Kind::Cograil ? "cograil_hit" : "starspike_hit", actor->GetPosition(), false);
 					effect.visualDelay = .15f;
 				}
 			}
 		}
 
+		// Split siblings share the parent's first-contact payload. Keep no
+		// pointer to a pooled spell, since its slot can be reused in flight.
+		struct SplitContact {
+			std::string source, summon, school, material;
+			RE::TESFormID cellSpell{};
+			std::vector<SpellCraft::ContactEffect> contacts;
+			int radius{}, damage{};
+			bool delivered{}, launched{};
+		};
 		struct GuidedRecord
 		{
+			ProjectileModifiers::Kind modifier{ProjectileModifiers::Kind::None};
 			RE::Projectile* instance{}; // identity only, resolve by ID on every tick
 			RecordMotion::Settings settings;
 			RecordMotion::Contacts contacts;
@@ -1966,14 +2028,477 @@ namespace ARC::LiveProjectile
 			Seeking::Guidance guidance;
 			RE::NiPoint3 launch{};
 			float orbitLeft{}, life{15.f};
+			float extent{1.f}, secondary{1.f}, age{}, cooldown{}, charge{1.f};
+			bool split{}, cracked{}, spent{}, phased{};
+			RE::TESFormID latch{};
+			RecordMotion::Loft loft;
+			RecordMotion::SplitTravel travel;
+			RE::NiPoint3 previous{};
+			std::shared_ptr<SplitContact> family;
 		};
 		std::unordered_map<RE::TESFormID,GuidedRecord> g_guidedRecords;
+
+		using OrbKind = ProjectileModifiers::Kind;
+		struct BranchShot
+		{
+            RE::TESObjectCELL* cell{};
+            RE::TESFormID destination{};
+			RE::TESFormID owner{}, spell{};
+			RE::NiPoint3 origin{}, dir{};
+			std::string recipe;
+			float delay{}, range{}, scale{}, divergence{}, launchSpeed{};
+            std::uint64_t ticket{};
+			int index{};
+			bool hydra{};
+			OrbKind kind{OrbKind::None};
+			RE::TESFormID parent{};
+			RE::Projectile* instance{}; // identity only
+			std::shared_ptr<SplitContact> family;
+		};
+		std::vector<BranchShot> g_branches, g_launches;
+        std::mutex launchMutex;
+        std::size_t LaunchCount() {
+            std::scoped_lock lock(launchMutex);
+            return g_launches.size();
+        }
+
+
+		struct Embedded {
+			RE::TESFormID owner{}, host{};
+			RE::NiPoint3 anchor{};
+			float radius{}, life{}, next{};
+			std::uint32_t material{};
+		};
+		std::vector<Embedded> g_embedded;
+
+		// Engine casts are queued. Match the child's SPEL and shooter at PMIS
+		// initialization, then move the real body to the split point.
+		bool PlaceBranch(RE::Projectile* proj, RE::SpellItem* spell, BranchShot& placed)
+		{
+			if (!LaunchCount()) return false;
+			auto* ref = ResolveRefrHandle(proj->shooterHandle);
+			if (!ref) return false;
+			std::unique_lock lock(launchMutex);
+            for (auto it=g_launches.begin(); it!=g_launches.end(); ++it) {
+				if (it->owner!=ref->GetFormID() || it->spell!=spell->GetFormID()) continue;
+				if (it->kind==OrbKind::Twining) {
+					auto parent=g_guidedRecords.find(it->parent);
+					auto* lead=RE::TESForm::LookupByID<RE::Projectile>(it->parent);
+					if (parent!=g_guidedRecords.end() && lead && lead==it->instance && parent->second.instance==lead) {
+						it->origin=lead->GetPosition();
+						auto axis=lead->velocity;
+						if (axis.Unitize()>.001f) it->dir=axis;
+					}
+				}
+				const float retention=it->kind==OrbKind::Splitter ? Config::Get().SplitterVelocityRetention() : 1.f;
+				// PMIS initialization precedes the engine's first velocity update.
+                const float speed=it->launchSpeed>0 ? it->launchSpeed : VecLen(proj->velocity);
+                const auto velocity=it->dir*(speed*retention);
+				proj->data.location=it->origin+it->dir*.18f;
+				proj->velocity=velocity;
+				proj->movementDirection=it->dir;
+				if (it->cell) REX::INFO("[Cosmic] PMIS {:08X} launch z={:.2f} vz={:.2f}",proj->GetFormID(),proj->GetPosition().z,velocity.z);
+                placed=std::move(*it);
+				g_launches.erase(it);
+                lock.unlock();
+				if (placed.family) placed.family->launched=true;
+				(void)Havok::Drive(proj,velocity);
+				return true;
+			}
+			return false;
+		}
+
+		void LaunchGroup(RE::Actor* caster, RE::Projectile* proj, GuidedRecord& state,
+			const RE::NiPoint3& point, RE::NiPoint3 axis, const SpellCraft::Traits& traits)
+		{
+			if (state.split || traits.branchPayload.empty() || !(axis.Unitize()>.001f)) return;
+			const auto& cfg=Config::Get();
+			const bool cluster = traits.paired.tuning.variant=="Cluster";
+			const auto kind=cluster ? OrbKind::Cluster : state.modifier;
+			const auto& tune=cluster ? traits.paired.tuning : traits.tuning;
+			unsigned requested=1;
+			float spread=0.f;
+			switch (kind) {
+			case OrbKind::Splitter:
+				if (!cfg.SplitterEnabled()) return;
+				requested=cfg.SplitterSplitCount();
+				spread=cfg.SplitterSpreadAngle()*.008726646f;
+				break;
+			case OrbKind::Twining:
+				if (!cfg.TwiningEnabled()) return;
+				break;
+			case OrbKind::ChaosBalls:
+				if (!cfg.ChaosBallEnabled()) return;
+				requested=cfg.ChaosBallPerEmitter();
+				spread=cfg.ChaosBallConeSpread();
+				break;
+			case OrbKind::NeedleShower:
+				if (!cfg.NeedleShowerEnabled()) return;
+				requested=cfg.NeedleShowerInterruptBurst();
+				spread=cfg.NeedleShowerConeSpread();
+				break;
+			case OrbKind::Cluster:
+				requested=cfg.FlightClusterCount();
+				spread=cfg.FlightClusterSpread();
+				break;
+			default: return;
+			}
+			const int count=ProjectileModifiers::Children(kind,requested,tune.secondary);
+			if (g_branches.size()+LaunchCount()+count>64) return;
+			state.split=true;
+			const auto id=proj->GetFormID();
+			if (kind==OrbKind::Splitter) {
+				auto* spell=proj->spell->As<RE::SpellItem>();
+				const auto source=SpellForms::ProjectileRecipe(spell,proj->GetBaseObject().get());
+				if (source.empty()) return;
+				state.family=std::make_shared<SplitContact>();
+				state.family->source=source;
+				state.family->contacts=traits.contacts;
+				state.family->school=traits.impactSchool;
+				state.family->material=traits.impactMaterial;
+				if (traits.cellImpact) state.family->cellSpell=spell->GetFormID();
+				state.family->summon=traits.summon;
+				state.family->radius=traits.recordRadius;
+				state.family->damage=traits.recordDamage;
+			}
+			for (int i=0;i<count;++i) {
+				BranchShot shot;
+				shot.kind=kind;
+				shot.parent=id;
+				shot.instance=proj;
+				shot.family=state.family;
+				shot.owner=caster->GetFormID();
+				shot.origin=point;
+				shot.recipe=traits.branchPayload;
+				shot.range=FromLegacyUnits(cfg.SplitterSeekRange());
+				shot.index=i;
+				shot.scale=RecordMotion::Share(count,kind==OrbKind::Splitter ? cfg.SplitterEnergyShare() :
+					kind==OrbKind::Twining ? cfg.TwiningShare() : 1.f);
+				const bool ring=kind==OrbKind::Splitter || kind==OrbKind::Cluster;
+				const float phase=ring ? 6.2831853f*i/count : RecordMotion::StrandPhase(id,i);
+				const float angle=std::clamp(spread*tune.extent,0.f,1.48f);
+				shot.dir=RecordMotion::Cone(axis,ring ? angle : RecordMotion::StrandAngle(i,count,angle),phase);
+				if (kind==OrbKind::NeedleShower) {
+					shot.delay=.055f*i;
+					shot.origin+=axis*.25f;
+					shot.divergence=angle;
+				}
+				g_branches.push_back(std::move(shot));
+			}
+		}
+
+		void Branch(RE::Actor* caster, GuidedRecord& s, const RE::NiPoint3& point,
+			RE::NiPoint3 dir, const SpellCraft::Traits& traits)
+		{
+			const auto& cfg=Config::Get();
+			const bool hydra=s.modifier==OrbKind::Hydra;
+			const bool fork=s.modifier==OrbKind::Forking;
+			const bool ice=s.modifier==OrbKind::ColdSpiral;
+			const bool meteor=s.modifier==OrbKind::Meteorite;
+			if (s.split || traits.branchPayload.empty() || !(dir.Unitize()>.001f) ||
+				!(ice ? cfg.SpiralEnabled() : meteor ? cfg.MeteorEnabled() : hydra ? cfg.HydraEnabled() : fork ? cfg.ForkingEnabled() : cfg.ClusterBombEnabled())) return;
+			s.split=true;
+			const auto n=ice ? 3u : meteor ? cfg.MeteorShards() : hydra ? cfg.HydraHeadCount() : fork ? cfg.ForkingHeadCount() : cfg.ClusterBombSubCount();
+			const int count=std::clamp(int(std::lround(n*(ice ? 1.f : s.secondary))),1,8);
+			const float angle=ice || meteor ? 1.6f : (fork ? cfg.ForkingSpreadAngle() : cfg.ClusterBombSpreadAngle())*s.extent*.017453293f;
+			const float range=FromLegacyUnits(hydra ? cfg.HydraSeekRange()*s.extent :
+				fork ? cfg.ForkingSeekRange() : cfg.ClusterBombSeekRange());
+			const float share=std::floor(20.f/count)*.05f;
+			for (int i=0; i<count && g_branches.size()<64; ++i) {
+				BranchShot shot;
+				shot.owner=caster->GetFormID();
+				shot.origin=point;
+				if (hydra) {
+					const float azimuth=6.2831853f*i/count;
+					shot.origin+=dir*.45f+RE::NiPoint3{.35f*std::cos(azimuth),.35f*std::sin(azimuth),.6f};
+				}
+				shot.recipe=traits.branchPayload;
+				shot.range=range;
+				shot.hydra=hydra;
+				shot.index=i;
+				shot.delay=hydra ? i*cfg.HydraCascadeDelay() : 0.f;
+				shot.scale=hydra ? cfg.HydraHeadStrength() : fork ? std::min(share,cfg.ForkingHeadStrength()) : share;
+				if (ice || meteor) {
+					// Scatter around the surface normal, even on floors and ceilings.
+					const float azimuth=6.2831853f*i/count;
+					auto side=RecordMotion::Fan(dir,1.57079633f);
+					const RE::NiPoint3 cross{dir.y*side.z-dir.z*side.y,dir.z*side.x-dir.x*side.z,dir.x*side.y-dir.y*side.x};
+					shot.dir=dir*.55f+side*std::cos(azimuth)+cross*std::sin(azimuth);
+					shot.dir.Unitize();
+					shot.scale=std::max(.05f,std::floor(20.f*(ice ? .6f : cfg.MeteorShardShare())/count)*.05f);
+				} else shot.dir=RecordMotion::Fan(dir,count==1 ? 0.f : angle*(float(i)/(count-1)-.5f));
+				g_branches.push_back(std::move(shot));
+			}
+		}
+
+		struct LavaPool {
+			RE::TESFormID owner;
+			RE::NiPoint3 point;
+			float radius, life, next;
+			std::uint32_t material;
+            RE::TESObjectCELL* cell{};
+            float damage{4.f};
+        };
+        std::vector<LavaPool> g_lava;
+
+		void PulseAt(RE::Actor* caster, const RE::NiPoint3& point, float radius, float damage, std::uint32_t mat)
+		{
+			VisualFx::OverlayBurst(point,mat,std::clamp(radius*.2f,.15f,1.5f));
+			for (auto* actor : Targeting::HostilesNearPoint(caster,point,radius)) {
+				const float distance=VecLen(actor->GetPosition()-point);
+				const float amount=damage*std::clamp(1.f-.75f*distance/radius,0.f,1.f);
+				Kinetics::ApplyDamage(actor,amount);
+				Kinetics::Track(actor,caster);
+			}
+		}
+
+#include "Cosmic.inl"
+
+		void TickBranches(float dt)
+		{
+			{ std::scoped_lock lock(launchMutex); std::erase_if(g_launches,[dt](BranchShot& shot){return (shot.delay-=dt)<=0.f;}); }
+			std::erase_if(g_embedded,[dt](Embedded& pin) {
+				auto* owner=RE::TESForm::LookupByID<RE::Actor>(pin.owner);
+				if (!owner || (pin.life-=dt)<=0.f) return true;
+				if ((pin.next-=dt)>0.f) return false;
+				pin.next=.35f;
+				if (pin.host) {
+					auto* host=RE::TESForm::LookupByID<RE::Actor>(pin.host);
+					if (!host || host->IsDead()) return true;
+					PulseAt(owner,host->GetPosition()+pin.anchor,pin.radius,4.f,pin.material);
+				} else PulseAt(owner,pin.anchor,pin.radius,4.f,pin.material);
+				return false;
+			});
+			std::erase_if(g_lava,[dt](LavaPool& pool){
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(pool.owner);
+				if (!caster || (pool.cell && pool.cell!=caster->parentCell) || (pool.life-=dt)<=0.f) return true;
+				if ((pool.next-=dt)<=0.f) {
+					pool.next=.5f;
+					PulseAt(caster,pool.point,pool.radius,pool.damage,pool.material);
+				}
+				return false;
+			});
+			// Dispatch outside the missile map walk. Initialization may reenter.
+			std::vector<BranchShot> jobs;
+			jobs.swap(g_branches);
+			for (auto& shot : jobs) {
+				if ((shot.delay-=dt)>0.f) {
+					g_branches.push_back(std::move(shot));
+					continue;
+				}
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(shot.owner);
+				if (!caster || LaunchCount()>=64 || (shot.cell && (caster->parentCell!=shot.cell || caster->IsDead()))) continue;
+				auto targets=shot.cell ? std::vector<RE::Actor*>{} : Targeting::HostilesNearPoint(caster,shot.origin,shot.range);
+				if (targets.empty() && shot.hydra) continue;
+				auto* spell=SpellForms::Craft(shot.recipe,0,caster,shot.scale);
+				if (!spell) continue;
+				RE::TESObjectREFR* target=targets.empty() ? Targeting::PickSpellTarget(caster,spell) :
+					targets[shot.index%targets.size()];
+				if (shot.cell) {
+                    auto* anchor=RE::TESForm::LookupByID<RE::Actor>(shot.destination);
+                    if (anchor && anchor->parentCell==shot.cell && !anchor->IsDead()) target=anchor;
+                }
+                if (!target || target==caster) continue;
+				if (shot.kind==OrbKind::NeedleShower) {
+					auto aim=target->GetPosition()+RE::NiPoint3{0,0,.85f}-shot.origin;
+					if (aim.Unitize()>.1f)
+						shot.dir=RecordMotion::Cone(aim,shot.divergence*.6f,RecordMotion::StrandPhase(shot.parent,shot.index));
+					Audio::Play("spiral_icicle",shot.origin,false);
+				}
+				if (shot.hydra) {
+					shot.dir=target->GetPosition()+RE::NiPoint3{0,0,.8f}-shot.origin;
+					if (!(shot.dir.Unitize()>.001f)) continue;
+					VisualFx::OverlayBurst(shot.origin,0,.4f);
+				}
+				shot.spell=spell->GetFormID();
+				shot.delay=1.f;
+				static std::atomic_uint64_t serial{};
+                const auto ticket=shot.ticket=++serial;
+                { std::scoped_lock lock(launchMutex); g_launches.push_back(std::move(shot)); }
+				SpellForms::NoteCast(spell);
+				if (!NativeCast::Apply(caster,spell,target) && !VmBridge::CastSpell(caster,spell,target) ) {
+                    std::scoped_lock lock(launchMutex);
+                    std::erase_if(g_launches,[ticket](const auto& value){ return value.ticket==ticket; });
+                }
+			}
+		}
+
+		void OrbFlight(GuidedRecord& s, RE::Projectile* proj, RE::Actor* caster, float dt)
+		{
+			const auto& cfg=Config::Get();
+			const auto point=proj->GetPosition();
+			s.age+=dt;
+			if ((s.modifier==OrbKind::Splitter || s.modifier==OrbKind::ChaosBalls || s.modifier==OrbKind::Twining) &&
+				!s.split && proj->spell) {
+				const auto step=VecLen(point-s.previous);
+				s.previous=point;
+				if (s.orbitLeft>0.f) return;
+				if (s.modifier!=OrbKind::Splitter ||
+					s.travel.Advance(step,FromLegacyUnits(cfg.SplitterSplitDistance())*s.secondary))
+					LaunchGroup(caster,proj,s,point,proj->velocity,SpellForms::TraitsFor(proj->spell->As<RE::SpellItem>()));
+			} else if (s.modifier==OrbKind::VineOrb && cfg.VineOrbEnabled() && !s.spent && !s.latch && (s.cooldown-=dt)<=0.f) {
+				s.cooldown=.08f;
+				const auto nearby=Targeting::HostilesNearPoint(caster,point,FromLegacyUnits(cfg.VineOrbVineLatch())*s.extent);
+				if (!nearby.empty()) {
+					s.latch=nearby.front()->GetFormID();
+					VineOrb::Latch(caster,nearby.front(),s.secondary);
+				}
+			} else if (s.modifier==OrbKind::ColdSpiral && cfg.SpiralEnabled() && (s.cooldown-=dt)<=0.f) {
+				s.cooldown=.15f;
+				const float radius=FromLegacyUnits(cfg.SpiralVortexRadius())*s.extent;
+				for (auto* actor : Targeting::HostilesNearPoint(caster,point,radius)) {
+					auto pull=point-actor->GetPosition();
+					if (pull.Unitize()>.05f) (void)Havok::Impulse(actor,pull*cfg.SpiralVortexPull());
+				}
+			} else if (s.modifier==OrbKind::ElectricOrb && cfg.ElectricEnabled() && s.charge>0.f) {
+				s.charge=std::max(0.f,s.charge-dt*cfg.ElectricLeakRate()/std::max(1.f,cfg.ElectricChargeCapacity()));
+				if ((s.cooldown-=dt)<=0.f) {
+					s.cooldown=std::max(.1f,cfg.ElectricPulsePeriod()/s.secondary);
+					ElectricOrb::PulseAt(caster,point,s.extent,s.charge,false);
+				}
+			} else if (s.modifier==OrbKind::Saw && s.effect.remaining>0.f) {
+				s.effect.dps*=std::exp(-cfg.SawSpinDrag()*dt);
+			} else if (s.modifier==OrbKind::Forking && !s.split && cfg.ForkingEnabled() && proj->spell) {
+				if (s.age>=cfg.ForkingSplitDelay() ||
+					!Targeting::HostilesNearPoint(caster,point,FromLegacyUnits(cfg.ForkingProximityRange())).empty())
+					Branch(caster,s,point,proj->velocity,SpellForms::TraitsFor(proj->spell->As<RE::SpellItem>()));
+			} else if (s.modifier==OrbKind::LightningOrb && cfg.LightningEnabled() &&
+				s.charge>.05f && (s.cooldown-=dt)<=0.f) {
+				s.cooldown=.08f;
+				const auto targets=Targeting::HostilesNearPoint(caster,point,FromLegacyUnits(cfg.LightningArcRange())*s.extent);
+				if (targets.empty()) return;
+				auto* actor=targets.front();
+				ArcPath::Spec arc;
+				arc.from=point;
+				arc.to=actor->GetPosition()+RE::NiPoint3{0,0,.85f};
+				arc.material=s.effect.material;
+				arc.seed=proj->GetFormID()^actor->GetFormID();
+				arc.intensity=s.charge;
+				(void)ArcPath::DrawBolt(arc);
+				Kinetics::ApplyDamage(actor,12.f*s.charge*cfg.LightningArcDamage());
+				Kinetics::Track(actor,caster);
+				Audio::Play("lightning_arc",point,false);
+				s.charge-=std::max(.05f,cfg.LightningArcTransfer());
+				s.cooldown=std::max(.08f,cfg.LightningArcCooldown()/s.secondary);
+			} else if (s.modifier==OrbKind::MagmaOrb && cfg.MagmaEnabled() && !s.cracked &&
+				s.age>=cfg.MagmaLifetime()*(1.f-cfg.MagmaCrackFraction())) {
+				s.cracked=true;
+				s.effect.dps*=2.f;
+				Audio::Play("magmaorb_crack",point,false);
+				MaterialFx::EmitDebris(point,s.effect.material,.6f);
+			}
+		}
+
+		void OrbHit(GuidedRecord& s, RE::Actor* caster, RE::Projectile* proj, const FieldDelivery::Impact& hit,
+			const RE::NiPoint3& normal)
+		{
+			const auto& cfg=Config::Get();
+			const auto point=hit.point;
+			switch (s.modifier) {
+			case OrbKind::DragonBreath:
+				if (cfg.DragonBreathEnabled()) {
+					PulseAt(caster,point,FromLegacyUnits(cfg.DragonBreathLingerRadius())*s.extent,14.f*s.secondary,hit.material);
+					Audio::Play("dragonbreath_collapse",point,false);
+				}
+				break;
+			case OrbKind::FlameLance:
+				if (cfg.FlameLanceEnabled()) {
+					const float speed=std::clamp(VecLen(proj->velocity)/40.f,.25f,1.5f);
+					PulseAt(caster,point,FromLegacyUnits(cfg.FlameLanceImpactRadius())*s.extent,
+						(10.f+16.f*speed*speed)*s.secondary,hit.material);
+					Audio::Play("flamelance_collapse",point,false);
+				}
+				break;
+			case OrbKind::VineOrb:
+				if (cfg.VineOrbEnabled()) {
+					const float radius=FromLegacyUnits(cfg.VineOrbVineLatch())*s.extent;
+					const auto acid=FLP::Catalog::Lookup("acid").value_or(hit.material);
+					for (auto* actor : Targeting::HostilesNearPoint(caster,point,radius)) {
+						if (!s.latch) {
+							s.latch=actor->GetFormID();
+							VineOrb::Latch(caster,actor,s.secondary);
+						}
+						MaterialFx::Soak(actor,acid,80.f,false);
+					}
+					PulseAt(caster,point,radius,18.f,acid);
+					s.spent=true;
+				}
+				break;
+			case OrbKind::Mortar:
+				if (cfg.MortarEnabled())
+					PulseAt(caster,point,FromLegacyUnits(cfg.MortarSplashRadius())*s.secondary,30.f,hit.material);
+				break;
+			case OrbKind::LobbingGrenade:
+				if (cfg.LobbingGrenadeEnabled() && !s.spent) {
+					PulseAt(caster,point,FromLegacyUnits(cfg.LobbingGrenadeProximityRange()),25.f,hit.material);
+					s.spent=true;
+				}
+				break;
+			case OrbKind::ColdSpiral:
+			case OrbKind::Meteorite: {
+				const bool ice=s.modifier==OrbKind::ColdSpiral;
+				if (!(ice ? cfg.SpiralEnabled() : cfg.MeteorEnabled())) break;
+				const float radius=FromLegacyUnits(ice ? cfg.SpiralVortexRadius() : cfg.MeteorPullRange())*s.extent;
+				PulseAt(caster,point,radius,ice ? 15.f : 26.f,hit.material);
+				Audio::Play(ice ? "spiral_break" : "meteor_crater",point,false);
+				if (!ice && g_lava.size()<32)
+					g_lava.push_back({caster->GetFormID(),point,radius*.6f,cfg.MeteorCraterDuration(),.5f,hit.material});
+				auto axis=normal;
+				if (!(axis.Unitize()>.001f)) axis=proj->velocity*(-1.f);
+				Branch(caster,s,point,axis,hit.traits);
+				break;
+			}
+			case OrbKind::Bloom:
+				if (cfg.BloomEnabled()) {
+					const float fuel=RecordMotion::Fuel(s.age,cfg.BloomDecayTime()*s.secondary);
+					if (fuel>=cfg.BloomFizzleFraction())
+						PulseAt(caster,point,FromLegacyUnits(cfg.BloomRadius())*s.extent*std::cbrt(fuel),36.f*fuel,hit.material);
+				}
+				break;
+			case OrbKind::MagmaOrb:
+				if (cfg.MagmaEnabled()) {
+					const float radius=FromLegacyUnits(cfg.MagmaNovaRadius())*s.extent;
+					PulseAt(caster,point,radius,24.f,hit.material);
+					Audio::Play("magmaorb_rupture",point,false);
+					if (g_lava.size()<32)
+						g_lava.push_back({caster->GetFormID(),point,radius*.5f,cfg.MagmaLavaDuration()*s.secondary,.5f,hit.material});
+					s.effect.remaining=0.f;
+				}
+				break;
+			case OrbKind::LightningOrb:
+				if (cfg.LightningEnabled() && s.charge>0.f) {
+					PulseAt(caster,point,FromLegacyUnits(cfg.LightningArcRange())*.4f*s.extent,16.f*s.charge,hit.material);
+					s.charge=0.f;
+				}
+				break;
+			case OrbKind::ClusterBomb:
+			case OrbKind::Hydra:
+			case OrbKind::Forking: {
+				auto axis=normal;
+				if (!(axis.Unitize()>.001f)) axis=proj->velocity*(-1.f);
+				Branch(caster,s,point,axis,hit.traits);
+				break;
+			}
+			default: break;
+			}
+		}
+
+		void ReleaseModifier(RE::TESFormID id, GuidedRecord& state)
+		{
+			using Kind = ProjectileModifiers::Kind;
+			if (state.modifier == Kind::Rune) ChargedRunes::Discard(id);
+			if (state.phased) Shadowphase::ForgetRecord(id);
+			state.phased = false;
+			state.modifier = Kind::None;
+		}
 
 		void TrackRecord(RE::Projectile* proj)
 		{
 			if (!proj || !proj->spell || !proj->GetFormID() || proj->GetFormType()!=RE::FormType::kPMIS) return;
 			auto* spell = proj->spell->As<RE::SpellItem>();
 			if (!spell || SpellForms::ProjectileRecipe(spell,proj->GetBaseObject().get()).empty()) return;
+			BranchShot placed;
+			const bool branch=PlaceBranch(proj,spell,placed);
 			const auto traits = SpellForms::TraitsFor(spell);
 			const auto& motion = traits.motion;
 			const auto kind = Device::Delivery::Resolve(traits.tuning.variant);
@@ -1989,10 +2514,87 @@ namespace ARC::LiveProjectile
 				trail = static_cast<std::size_t>(count) < cap;
 			}
 			const bool spiral = traits.tuning.projectileImpact && traits.tuning.variant == "Spirally" && cfg.SpirallyEnabled();
-			if (!motion.Active() && !trail && !spiral) return;
+			const auto* modifier = traits.tuning.projectileImpact && !Cosmic::swarm(traits) &&
+                !(Cosmic::meteor(traits) && traits.tuning.variant=="Meteorite") ? ProjectileModifiers::Find(traits.tuning.variant) : nullptr;
+			if ((!branch || placed.launchSpeed>0) && !motion.Active() && !trail && !spiral && !modifier) return;
 			auto& state = g_guidedRecords[proj->GetFormID()];
 			state = {};
 			state.instance = proj;
+			state.previous=proj->GetPosition();
+			state.family=placed.family;
+			if (placed.kind==OrbKind::Twining) {
+				auto parent=g_guidedRecords.find(placed.parent);
+				auto* leadBody=RE::TESForm::LookupByID<RE::Projectile>(placed.parent);
+				if (leadBody && leadBody==placed.instance && parent!=g_guidedRecords.end() && parent->second.instance==leadBody &&
+					parent->second.modifier==OrbKind::Twining) {
+					auto& lead=parent->second;
+					state.radius=lead.radius=cfg.TwiningRadius()*lead.extent;
+					state.turns=lead.turns=cfg.TwiningRate()*lead.secondary*.15915494f;
+					const auto side=RecordMotion::Cone(placed.dir,1.57079633f,0.f);
+					lead.spiral.radial=side;
+					state.spiral.radial=side*(-1.f);
+					proj->data.location=placed.origin-side*state.radius;
+					leadBody->data.location=placed.origin+side*state.radius;
+				}
+			}
+			if (modifier) {
+				state.modifier = modifier->kind;
+				state.extent=traits.tuning.extent;
+				state.secondary=traits.tuning.secondary;
+				auto& sweep=state.effect;
+				sweep.previous=proj->GetPosition();
+				sweep.material=FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u);
+				if (modifier->kind==OrbKind::ElectricOrb)
+					state.cooldown=std::min(.15f,cfg.ElectricPulsePeriod()/state.secondary);
+				if (modifier->kind==OrbKind::DragonBreath && cfg.DragonBreathEnabled()) {
+					sweep.radius=FromLegacyUnits(cfg.DragonBreathRadius())*state.extent;
+					sweep.spread=cfg.DragonBreathConeSpread()*state.extent;
+					sweep.maxRadius=FromLegacyUnits(cfg.DragonBreathLingerRadius())*state.extent;
+					sweep.dps=58.f*state.secondary;
+					sweep.remaining=state.life;
+				} else if (modifier->kind==OrbKind::FlameLance && cfg.FlameLanceEnabled()) {
+					sweep.radius=FromLegacyUnits(cfg.FlameLanceHitRadius())*state.extent;
+					sweep.dps=75.f*state.secondary;
+					sweep.remaining=state.life;
+				} else if (modifier->kind==OrbKind::ColdSpiral && cfg.SpiralEnabled()) {
+					state.radius=FromLegacyUnits(cfg.SpiralRadius())*state.extent;
+					state.turns=cfg.SpiralOmega()*.15915494f*state.secondary;
+					sweep.radius=FromLegacyUnits(cfg.SpiralIcicleRadius())*state.extent;
+					sweep.dps=55.f;
+					sweep.remaining=cfg.SpiralLifetime();
+				} else if (modifier->kind==OrbKind::Meteorite && cfg.MeteorEnabled()) {
+					sweep.radius=FromLegacyUnits(cfg.MeteorRadius())*state.extent;
+					sweep.dps=42.f;
+					sweep.remaining=cfg.MeteorLifetime();
+				} else if (modifier->kind==OrbKind::Saw && cfg.SawEnabled()) {
+					sweep.radius=FromLegacyUnits(cfg.SawRadius())*state.extent;
+					sweep.dps=96.f*state.secondary;
+					sweep.remaining=cfg.SawLifetime();
+				} else if (modifier->kind==OrbKind::Flail) {
+					sweep.radius=FromLegacyUnits(cfg.FlailRadius())*state.extent;
+					sweep.dps=65.f*state.secondary;
+					sweep.remaining=cfg.FlailDuration();
+				} else if (modifier->kind==OrbKind::MagmaOrb && cfg.MagmaEnabled()) {
+					sweep.radius=FromLegacyUnits(cfg.MagmaHeatFieldRadius())*state.extent;
+					sweep.dps=12.f;
+					sweep.remaining=cfg.MagmaLifetime();
+				}
+				state.phased = state.modifier == OrbKind::Phase || traits.paired.tuning.variant=="Shadowphase";
+				if (state.modifier == OrbKind::Rune || state.phased) {
+					auto* shooter = ResolveRefrHandle(proj->shooterHandle);
+					const auto owner = shooter ? shooter->GetFormID() : 0u;
+					auto launchTraits = traits;
+					if (traits.paired.tuning.variant=="Shadowphase") {
+						launchTraits.tuning=traits.paired.tuning;
+						launchTraits.impactCost=traits.paired.cost;
+					}
+					const FieldDelivery::Impact launch{proj->GetPosition(), launchTraits,
+						FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)};
+					if (state.modifier == ProjectileModifiers::Kind::Rune)
+						ChargedRunes::AttachRecord(proj->GetFormID(), owner, launch);
+					else Shadowphase::AttachRecord(proj->GetFormID(), owner, launch);
+				}
+			}
 			if (spiral) {
 				state.radius = cfg.SpirallyRadius() * traits.tuning.extent;
 				state.turns = cfg.SpirallySpinRate() * traits.tuning.secondary;
@@ -2014,20 +2616,37 @@ namespace ARC::LiveProjectile
 
 		void TickRecords(float dt)
 		{
+			Cosmic::tick(dt);
+            TickBranches(dt);
 			for (auto it=g_guidedRecords.begin(); it!=g_guidedRecords.end();) {
 				auto* proj=RE::TESForm::LookupByID<RE::Projectile>(it->first);
 				auto& s=it->second;
 				if (!proj || proj!=s.instance || (s.life-=dt)<=0.f) {
+					ReleaseModifier(it->first, s);
 					it=g_guidedRecords.erase(it);
+					continue;
+				}
+				if (s.modifier==OrbKind::Splitter && s.family && s.family->launched) {
+					// Retire only after the engine initialized a real replacement.
+					auto* owner=ResolveRefrHandle(proj->shooterHandle);
+					it=g_guidedRecords.erase(it);
+					if (auto* actor=owner ? owner->As<RE::Actor>() : nullptr) (void)proj->TurnOff(actor,true);
 					continue;
 				}
 				++it;
 				if (s.effect.remaining > 0.f) SweepFlight(s.effect, proj, proj->GetPosition(), dt);
-				if (!s.settings.homing && s.orbitLeft<=0.f && !s.turns) continue;
+				if (s.modifier==OrbKind::None && !s.settings.homing && s.orbitLeft<=0.f && !s.turns) continue;
 				auto* ref=ResolveRefrHandle(proj->shooterHandle);
 				auto* caster=ref ? ref->As<RE::Actor>() : nullptr;
 				if (!caster) continue;
+				if (s.modifier!=OrbKind::None && proj->spell) OrbFlight(s,proj,caster,dt);
+				const bool flail=s.modifier==OrbKind::Flail && s.effect.remaining>0.f;
+				const auto& cfg=Config::Get();
+				const bool lob=s.modifier==OrbKind::LobbingGrenade && cfg.LobbingGrenadeEnabled();
+				const bool mortar=s.modifier==OrbKind::Mortar && cfg.MortarEnabled();
+				if (!s.settings.homing && s.orbitLeft<=0.f && !s.turns && !flail && !lob && !mortar) continue;
 				auto velocity=proj->velocity - s.spiral.lateral;
+				velocity.z-=s.loft.lift;
 				auto dir=velocity;
 				const float speed=dir.Unitize();
 				if (!(speed>.01f) || !std::isfinite(speed)) continue;
@@ -2041,8 +2660,33 @@ namespace ARC::LiveProjectile
 					dir.Unitize();
 				} else {
 					if (s.settings.homing && !Seeking::Tick(caster,proj->GetPosition(),dir,speed,
-						(std::min)(dt,.1f),s.guidance,nullptr) && !s.turns) continue;
+						(std::min)(dt,.1f),s.guidance,nullptr) && !s.turns && !flail && !lob && !mortar) continue;
 					velocity=dir*speed;
+					if ((lob || mortar) && !s.contacts.reflected && !s.contacts.count) {
+						if (s.loft.span<=0.f) {
+							float distance=std::min(60.f,speed*1.4f);
+							if (auto* target=Targeting::PickSpellTarget(caster,proj->spell->As<RE::SpellItem>()))
+								distance=std::clamp(VecLen(target->GetPosition()-proj->GetPosition()),1.f,60.f);
+							const float angle=std::clamp(cfg.LobbingGrenadeLaunchAngle()*s.extent,10.f,70.f);
+							const float apex=mortar ? FromLegacyUnits(cfg.MortarBaseApex())*s.extent : 15.f;
+							s.loft.Begin(distance,speed,apex,mortar ? 2.f : std::tan(angle*.017453293f));
+						}
+						velocity.z+=s.loft.Step(dt);
+						dir=velocity;
+						dir.Unitize();
+					}
+					if (lob && !s.spent && (s.cooldown+=dt)>=cfg.LobbingGrenadeFuseTime()*s.secondary) {
+						s.spent=true;
+						PulseAt(caster,proj->GetPosition(),FromLegacyUnits(cfg.LobbingGrenadeProximityRange()),25.f,s.effect.material);
+					}
+					if (flail) {
+						const auto offset=proj->GetPosition()-caster->GetPosition()-RE::NiPoint3{0,0,1.25f};
+						velocity=RecordMotion::Tether(offset,velocity,FromLegacyUnits(Config::Get().FlailLength())*s.extent,dt,1.5f*s.secondary);
+						dir=velocity;
+						const float swingSpeed=dir.Unitize();
+						if (!(swingSpeed>.01f)) continue;
+						if (swingSpeed>75.f) velocity=dir*75.f;
+					}
 					if (s.turns) {
 						velocity += s.spiral.Step(dir, speed, s.radius, s.turns, dt);
 						dir = velocity;
@@ -2089,6 +2733,7 @@ namespace ARC::LiveProjectile
 					s.spiral = {};
 				}
 				s.orbitLeft=0.f;
+				s.loft={};
 				Seeking::Relock(s.guidance);
 				auto dir=velocity;
 				if (!(dir.Unitize()>.01f)) return false;
@@ -2114,7 +2759,7 @@ namespace ARC::LiveProjectile
 			const auto base = proj->GetBaseObject();
 			const auto recipe = SpellForms::ProjectileRecipe(spell, base.get());
 			if (recipe.empty()) return;
-			const auto traits = SpellForms::TraitsFor(spell);
+			auto traits = SpellForms::TraitsFor(spell);
 			const auto id = proj->GetFormID();
 			if (!id || recordHits.contains(id)) return;
 			auto* ref = ResolveRefrHandle(proj->shooterHandle);
@@ -2126,10 +2771,134 @@ namespace ARC::LiveProjectile
 				if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z)) continue;
 				if (recordHits.size() >= 4096) recordHits.erase(recordHits.begin());
 				recordHits.emplace(id, spell->GetFormID());
-				const std::string source(recipe);
-				if (traits.tuning.projectileImpact) {
+                if (!traits.cosmicBody.empty()) {
+                    auto* contact=ResolveRefrHandle(hit.collidee);
+                    Cosmic::impact(caster,contact ? contact->As<RE::Actor>() : nullptr,center,traits);
+                }
+				std::string source(recipe);
+				auto* cellSpell = traits.cellImpact ? spell : nullptr;
+				if (auto tracked=g_guidedRecords.find(id); tracked!=g_guidedRecords.end() && tracked->second.instance==proj) {
+					if (const auto family=tracked->second.family) {
+						if (family->delivered) return;
+						family->delivered=true;
+						source=family->source;
+						traits.contacts=family->contacts;
+						traits.impactSchool=family->school;
+						traits.impactMaterial=family->material;
+						if (family->cellSpell) cellSpell=RE::TESForm::LookupByID<RE::SpellItem>(family->cellSpell);
+						traits.summon=family->summon;
+						traits.recordDamage=family->damage;
+						traits.recordRadius=family->radius;
+					}
+				}
+				if (cellSpell && caster->parentCell && caster->parentCell == proj->parentCell) {
+					const auto cell = SpellForms::TraitsFor(cellSpell);
+					if (cell.air.seconds) (void)Air::Fire(caster,cellSpell);
+					if (cell.gravity.seconds) (void)Gravity::Fire(caster,cellSpell);
+				}
+				const auto dispatch = [&]() {
 					const auto device = Device::Delivery::Resolve(traits.tuning.variant);
-					if (device != Device::Delivery::Kind::None) {
+					if (const auto* modifier = ProjectileModifiers::Find(traits.tuning.variant)) {
+						using Kind = ProjectileModifiers::Kind;
+						const FieldDelivery::Impact impact{center, traits,
+							FLP::Catalog::Lookup(traits.impactMaterial).value_or(0u)};
+						switch (modifier->kind) {
+						case Kind::Portal:
+							(void)Portal::Fire(caster,spell,1,nullptr,&center);
+							break;
+						case Kind::RatSwarm:
+							(void)RatSwarm::Fire(caster,spell,1,nullptr,&impact);
+							break;
+						case Kind::Embed: {
+							auto* refHit=ResolveRefrHandle(hit.collidee);
+							auto* host=refHit ? refHit->As<RE::Actor>() : nullptr;
+							if (g_embedded.size()>=32) g_embedded.erase(g_embedded.begin());
+							g_embedded.push_back({caster->GetFormID(),host ? host->GetFormID() : 0u,
+								host ? center-host->GetPosition() : center,2.f*traits.tuning.extent,
+								3.f*traits.tuning.secondary,.1f,impact.material});
+							MaterialFx::EmitDebris(center,impact.material,.35f);
+							break;
+						}
+						case Kind::NeedleShower:
+						case Kind::Cluster: {
+							auto it=g_guidedRecords.find(id);
+							if (it!=g_guidedRecords.end() && it->second.instance==proj) {
+								auto axis=hit.normal;
+								if (!(axis.Unitize()>.001f)) axis=proj->velocity*(-1.f);
+								LaunchGroup(caster,proj,it->second,center,axis,traits);
+							}
+							break;
+						}
+						case Kind::Splitter:
+						case Kind::ChaosBalls:
+						case Kind::Twining: break; // Spawn from the live missile in OrbFlight.
+						case Kind::Groundburst: break; // Terrain can follow a pierced actor.
+						case Kind::DragonBreath:
+						case Kind::FlameLance:
+						case Kind::VineOrb:
+						case Kind::ColdSpiral:
+						case Kind::Mortar:
+						case Kind::Meteorite:
+						case Kind::LobbingGrenade:
+						case Kind::Bloom:
+						case Kind::ClusterBomb:
+						case Kind::Hydra:
+						case Kind::Forking:
+						case Kind::LightningOrb:
+						case Kind::MagmaOrb:
+							if (auto it=g_guidedRecords.find(id); it!=g_guidedRecords.end() && it->second.instance==proj)
+								OrbHit(it->second,caster,proj,impact,hit.normal);
+							break;
+						case Kind::Saw:
+						case Kind::Flail: break; // Swept along the live path.
+						case Kind::ElectricOrb:
+							if (auto it=g_guidedRecords.find(id); it!=g_guidedRecords.end() && it->second.instance==proj)
+								ElectricOrb::PulseAt(caster,center,traits.tuning.extent,it->second.charge,true);
+							break;
+						case Kind::ReflectEnergy:
+							(void)ReflectEnergy::Fire(caster,spell,1,nullptr,{},&center,&impact);
+							break;
+						case Kind::ElectricCharge:
+						case Kind::Chain:
+						case Kind::Stun:
+						case Kind::Irradiate: {
+							auto* target=ResolveRefrHandle(hit.collidee);
+							auto* struck=target ? target->As<RE::Actor>() : nullptr;
+							if (modifier->kind==Kind::ElectricCharge) {
+								ElectricCharge::ImpactAt(caster,struck,impact);
+							} else if (modifier->kind==Kind::Chain) {
+								auto* link=SpellForms::Craft(traits.piercePayload,0,caster);
+								if (link) (void)ChainTether::Fire(caster,link,1,nullptr,&impact,struck);
+							} else {
+								const bool stun=modifier->kind==Kind::Stun;
+								const float radius=2.f*traits.tuning.extent;
+								const float dose=(stun ? 35.f : 18.f)*traits.tuning.secondary;
+								const auto apply=[&](RE::Actor* actor,float amount) {
+									if (stun) NonLethal::Stun(actor,amount);
+									else Rad::Irradiate(actor,amount);
+								};
+								if (struck && struck!=caster && struck->IsHostileToActor(caster)) apply(struck,dose);
+								for (auto* actor : Targeting::HostilesNearPoint(caster,center,radius)) {
+									if (actor!=struck) apply(actor,SpellCraft::BlastDamage(VecLen(actor->GetPosition()-center),radius,dose));
+								}
+							}
+							break;
+						}
+						case Kind::Matrix: GravityMatrix::ImpactAt(caster, impact); break;
+						case Kind::Chaos: DevouringChaos::ImpactAt(caster, impact); break;
+						case Kind::Wild: Wildmagic::ImpactAt(caster, impact); break;
+						case Kind::Rune: ChargedRunes::OnImpact(id, center); break;
+						case Kind::Warp: (void)Shrinkwarp::Fire(caster, spell, 1, nullptr, {}, &center); break;
+						case Kind::Leach: {
+							auto* target = ResolveRefrHandle(hit.collidee);
+							EnergyLeach::ImpactAt(caster, target ? target->As<RE::Actor>() : nullptr,
+								VecLen(proj->velocity), impact);
+							break;
+						}
+						case Kind::None:
+						case Kind::Phase: break;
+						}
+					} else if (device != Device::Delivery::Kind::None) {
 						if (!Device::Delivery::InFlight(device))
 							(void)Device::ImpactAt(caster, traits, center, proj->velocity);
 					} else if (const auto* unit = ImpactUnits::Find(traits.tuning.variant)) {
@@ -2160,6 +2929,19 @@ namespace ARC::LiveProjectile
 						case 'K': (void)Boost::Fire(caster, spell, 1, nullptr, &impact); break;
 						case 'T': (void)SlowTime::Fire(caster, spell, 1, nullptr, &impact); break;
 						case 'I': (void)Imbue::Fire(caster, spell, 1, nullptr); break;
+						case 'v':
+							if (traits.tuning.variant == "MiniTwister")
+								(void)MiniTwister::Fire(caster, spell, 1, nullptr, {}, &center);
+							else if (traits.tuning.variant == "MagneticTwister")
+								(void)MagneticTwister::Fire(caster, spell, 1, nullptr, {}, &center);
+							else if (traits.tuning.variant == "ShadowVortex")
+								(void)ShadowVortex::Fire(caster, spell, 1, nullptr, {}, &center);
+							else
+								(void)Storm::Fire(caster, spell, 1, nullptr, {}, &center);
+							break;
+						case 'R': (void)Repair::Fire(caster, spell, 1, nullptr, &center); break;
+						case 'W': (void)Ward::Fire(caster, spell, 1, nullptr); break;
+						case 'C': (void)Cloak::Fire(caster, spell, 1, nullptr); break;
 						case 'F': (void)Field::AtPoint(caster, spell, center); break;
 						case 'J':
 							if (cfg.LiquidEnabled())
@@ -2192,6 +2974,19 @@ namespace ARC::LiveProjectile
 						(void)Sway::ImpactAt(caster, center, sway, traits.tuning.extent, traits.tuning.secondary);
 					} else if (traits.tuning.mode == 'Z')
 						(void)DimRift::Fire(caster,spell,1,nullptr,{},&center);
+				};
+				if (traits.tuning.projectileImpact) dispatch();
+				// Shadowphase attaches at launch. Cluster and Ward share the parent's
+				// first solid contact, before any optional contact-only components.
+				if (traits.paired.tuning.variant=="Cluster" || traits.paired.tuning.variant=="Ward") {
+					traits.tuning=traits.paired.tuning;
+					traits.impactCost=traits.paired.cost;
+					dispatch();
+				}
+				for (const auto& extra : traits.contacts) {
+					traits.tuning = extra.tuning;
+					traits.impactCost = extra.cost;
+					dispatch();
 				}
 				if (!traits.summon.empty()) (void)FluxRuntime::SummonAt(caster,traits.summon,center);
 				if (traits.recordDamage > 0) {
@@ -2410,8 +3205,17 @@ namespace ARC::LiveProjectile
 			}
 
 			if (a_self) {
+				CMT::Designer::Emit::Initialize(a_self);
 				recordHits.erase(a_self->GetFormID());
-				g_guidedRecords.erase(a_self->GetFormID());
+				if (auto old = g_guidedRecords.find(a_self->GetFormID()); old != g_guidedRecords.end()) {
+					ReleaseModifier(old->first, old->second);
+					g_guidedRecords.erase(old);
+				}
+                if (LaunchCount() && a_self->GetFormType()==RE::FormType::kPMIS) {
+                    static std::atomic_uint samples{};
+                    if (samples++<16) REX::INFO("[LiveProjectile] pending launch PMIS {:08X} spell={} shooter={:08X}",
+                        a_self->GetFormID(),a_self->spell!=nullptr,a_self->shooterHandle);
+                }
 				TrackRecord(a_self);
 				if (g_guidedRecords.contains(a_self->GetFormID())) return;
 			}
@@ -2434,9 +3238,21 @@ namespace ARC::LiveProjectile
 
 		bool HookedProcessImpacts(RE::Projectile* a_self)
 		{
+			if (a_self && CMT::Designer::Emit::ProcessImpact(a_self)) {
+				const auto it=g_orig.find(VTableOf(a_self));
+				return it!=g_orig.end() && it->second.impacts ? it->second.impacts(a_self) : false;
+			}
 			if (a_self && g_guidedRecords.contains(a_self->GetFormID())) {
 				const auto id = a_self->GetFormID();
 				auto& state = g_guidedRecords.at(id);
+				// Out-of-phase contacts spend no pierces, bounces or first-hit effects.
+				if (state.instance == a_self && state.phased &&
+					Shadowphase::PassImpact(a_self)) return false;
+				if (state.instance==a_self && state.modifier==OrbKind::Groundburst && !state.spent) {
+					auto* ref=ResolveRefrHandle(a_self->shooterHandle);
+					if (ref) state.spent=Groundburst::RecordContact(ref->As<RE::Actor>(),a_self,
+						state.effect.material,state.extent,state.secondary);
+				}
 				if (state.instance == a_self && state.effect.remaining > 0.f) {
 					for (const auto& hit : a_self->impacts) {
 						if (hit.processed || (hit.collidee && hit.collidee == a_self->shooterHandle)) continue;
@@ -2451,8 +3267,10 @@ namespace ARC::LiveProjectile
 						it->second.effect.previous = a_self->GetPosition();
 					return false;
 				}
-				if (auto it = g_guidedRecords.find(id); it != g_guidedRecords.end() && it->second.instance == a_self)
+				if (auto it = g_guidedRecords.find(id); it != g_guidedRecords.end() && it->second.instance == a_self) {
 					it->second.effect.remaining = 0.f;
+					ReleaseModifier(id, it->second);
+				}
 				const auto it=g_orig.find(VTableOf(a_self));
 				return it!=g_orig.end() && it->second.impacts ? it->second.impacts(a_self) : false;
 			}
@@ -2515,27 +3333,15 @@ namespace ARC::LiveProjectile
 					REX::WARN("[LiveProjectile] no primary {} vtable among its {} IDs; not hooked.", a_name, a_ids.size());
 					return false;
 				}
-				REL::Relocation<std::uintptr_t> vtable{ addr };
-
-				Originals orig;
-				orig.init = reinterpret_cast<InitFn>(
-					vtable.write_vfunc(kInitializeImplIndex, &HookedInitializeImpl));
-				orig.impacts = reinterpret_cast<ImpactsFn>(
-					vtable.write_vfunc(kProcessImpactsIndex, &HookedProcessImpacts));
-				orig.grenade = reinterpret_cast<GrenadeFn>(
-					vtable.write_vfunc(kIsGrenadeProjectileIndex, &HookedIsGrenadeProjectile));
-
-				if (!orig.init && !orig.impacts && !orig.grenade) {
-					REX::WARN(
-						"[LiveProjectile] {} slots {:#x}/{:#x}/{:#x} were empty.",
-						a_name,
-						kIsGrenadeProjectileIndex,
-						kProcessImpactsIndex,
-						kInitializeImplIndex);
-					return false;
-				}
-
-				g_orig[addr] = orig;
+                auto& orig=g_orig[addr];
+                const bool initialized=ProjectileHooks::install(addr,kInitializeImplIndex,&HookedInitializeImpl,orig.init);
+                const bool impacts=ProjectileHooks::install(addr,kProcessImpactsIndex,&HookedProcessImpacts,orig.impacts);
+                const bool grenade=ProjectileHooks::install(addr,kIsGrenadeProjectileIndex,&HookedIsGrenadeProjectile,orig.grenade);
+                if (!initialized || !impacts || !grenade)
+                    REX::WARN("[LiveProjectile] {} hook chain init={} impact={} grenade={}",a_name,initialized,impacts,grenade);
+                if (!initialized && !impacts && !grenade) { g_orig.erase(addr); return false; }
+				if (orig.init && orig.impacts && std::string_view{a_name}=="MissileProjectile")
+					CMT::Designer::Emit::EnableMissiles();
 				if (std::string_view{ a_name } == "Projectile") {
 					g_baseProcessImpacts = orig.impacts;
 				}
@@ -2785,7 +3591,14 @@ namespace ARC::LiveProjectile
 		g_queue.clear();
 		g_live.clear();
 		recordHits.clear();
+		for (auto& [id, state] : g_guidedRecords) ReleaseModifier(id, state);
 		g_guidedRecords.clear();
+		for (auto& [id,st]:Cosmic::actors) Cosmic::restore(RE::TESForm::LookupByID<RE::Actor>(id),st);
+        Cosmic::actors.clear();
+        g_branches.clear();
+		{ std::scoped_lock lock(launchMutex); g_launches.clear(); }
+		g_lava.clear();
+		g_embedded.clear();
 		g_billed.clear();
 		g_grow.clear();
 		g_wrap.clear();
@@ -2809,15 +3622,20 @@ namespace ARC::LiveProjectile
 				}
 			}
 			g_bolts.clear();
-			g_pending.reset();
-			g_waiting.reset();
+			for (auto& pending : g_pendingByHand) pending.reset();
+			for (auto& waiting : g_waitingByHand) waiting.reset();
 			g_roles.clear();
 		}
 	}
 
+    void CosmicSelf(RE::Actor* caster,RE::SpellItem* spell) {
+        if (caster && spell) Cosmic::self(caster,spell,SpellForms::TraitsFor(spell).passives);
+    }
+
     std::optional<bool> CastWithTraits(RE::Actor* caster, RE::SpellItem* spell)
     {
         const auto traits = SpellForms::TraitsFor(spell);
+        if (!traits.cosmicBody.empty()) return Cosmic::cast(caster,spell,traits);
         if (traits.fill || traits.knife) return false;  // never cast a material-only shell through the VM
         if (!traits.hitscanRange) {
             // These projectile traits need an actual round, including on a missed shot.
@@ -2840,10 +3658,17 @@ namespace ARC::LiveProjectile
 	{
 		if (spells.empty()) return std::nullopt;
 		const auto traits = SpellForms::TraitsFor(spells.front());
-		if (!traits.knife && !traits.fill && traits.volley <= 1 && !traits.spiral && !traits.ricochets && traits.spread == 100) return std::nullopt;
+        RE::NiPoint3 mouth,axis;
+        const bool fromShip=Muzzle::Mouth(caster,mouth,axis);
+		if (!fromShip && !traits.knife && !traits.fill && traits.volley <= 1 && !traits.spiral && !traits.ricochets && traits.spread == 100) return std::nullopt;
 		if (!caster || !caster->parentCell || !WorldRay::Ready()) return false;
-		const auto profile = SpellCraft::Volley(static_cast<int>(std::min(emitters, 6u)), traits.volley);
-		if (g_volleyShards.size() + profile.count > kVolleyBudget) return false;
+		auto profile = SpellCraft::Volley(static_cast<int>(std::min(emitters, 6u)), traits.volley);
+		const int juggle=Passive::Rank(caster,traits.passives,Passive::KnifeJuggler);
+        auto* spare=juggle && Passive::physicalKnives && SFCF::DynamicAV::Get(caster,Passive::physicalKnives)>=1.f ?
+            KnifeCarrier::Spare(caster,traits.knife) : nullptr;
+        const bool retained=Passive::Catch(juggle);
+        if (!spare && retained && g_volleyShards.size()+profile.count<kVolleyBudget) ++profile.count;
+        if (g_volleyShards.size() + profile.count > kVolleyBudget) return false;
 
 		auto payload = std::make_shared<VolleyPayload>();
 		payload->caster = caster->GetFormID();
@@ -2869,17 +3694,26 @@ namespace ARC::LiveProjectile
 		const auto& cfg = Config::Get();
 		float mass = cfg.FlightMass(), speed = cfg.FlightSpeed();
 		ApplyKineticTune(speed, mass);
+        speed*=Passive::Speed(juggle);
 		if (!(speed > 0 && mass > 0)) return false;
 		payload->mass = mass * payload->size * payload->size * payload->size;
 		payload->damageLimit = cfg.FlightMaxDamage() / traits.volley;
+        if(fromShip) payload->damageLimit*=Mouth::Power();
 		payload->restitution = std::clamp(cfg.FlightRestitution(), 0.0f, 1.0f);
 		payload->bounceRange = cfg.FlightBounceRange() / kFlightUnitsPerMetre;
 		payload->speed = speed / kFlightUnitsPerMetre * (shot.speedMult > 0.0f ? std::clamp(shot.speedMult, 0.25f, 2.5f) : 1.0f);
 		payload->homing = std::clamp(shot.homingBlend, 0.0f, 1.0f);
+		payload->sling = !fromShip && !traits.knife && ConduitClone::EquippedForm(caster) == WeaponForm::Sling;
+		if (payload->sling) {
+			payload->speed = Arc7::speed;
+			payload->homing = payload->spiral = 0.f;
+			payload->size *= .55f;
+		}
 		for (auto* spell : spells) {
 			if (!spell || Targeting::IsSelfSpell(spell)) continue;
 			if (traits.fill && spell == spells.front() && spell->listOfEffects.empty()) continue;
-			auto* scaled = traits.volley > 1 ? SpellForms::ForCast(spell, caster, profile.magnitude) : spell;
+            const float strength=profile.magnitude*(fromShip?Mouth::Power():1.f);
+			auto* scaled = traits.volley > 1 || strength!=1.f ? SpellForms::ForCast(spell, caster, strength) : spell;
 			// A full-power fallback would multiply the unscaled payload.
 			if (!scaled || (traits.volley > 1 && scaled == spell)) return false;
 			payload->spells.push_back(scaled);
@@ -2910,6 +3744,14 @@ namespace ARC::LiveProjectile
 			SpellArt::Show(shard.visual, payload->art, payload->caster, muzzle,
 				{0,1,0}, direction, payload->size, shard.cargoUnits / 10000.0f);
 		}
+        if (spare && !retained) {
+            std::uint32_t handle{};
+            RE::RemoveItemRequest req{};
+            req.object=spare;
+            req.count=1;
+            req.reason=RE::ITEM_TRANSFER_REASON::kScriptRemoveItem;
+            caster->RemoveItem(handle,req);
+        }
 		return true;
 	}
 
@@ -2947,10 +3789,13 @@ namespace ARC::LiveProjectile
 		{
 			const BoltLook plain{};
 			const auto&    look = bolt.look ? *bolt.look : plain;
-			const float speed = BoltSpeed() * look.speed;
+			const float speed = bolt.form == WeaponForm::Sling ? Arc7::speed : BoltSpeed() * look.speed;
 			SetRoundFlight(speed, speed * static_cast<float>(kBoltLife.count()) * 0.5f * look.reach *
 				(bolt.rangePercent / 100.0f));
 		}
+		const unsigned hand = WeaponRunes::IsLeft();
+		auto& g_pending = g_pendingByHand[hand];
+		auto& g_waiting = g_waitingByHand[hand];
 		if (g_waiting && now - g_waiting->at <= kBoltWindow) {
 			const auto id = g_waiting->id;
 			BindBolt(std::move(bolt), g_waiting->proj, id);
@@ -2968,7 +3813,7 @@ namespace ARC::LiveProjectile
 		if (!g_installed || !SpellReplacesShot()) {
 			return;
 		}
-		const auto compiled = Grid::Compile();
+		const auto compiled = WeaponRunes::Compile();
 		if (!compiled.valid || compiled.branches.empty() || compiled.branches[0].spells.empty()) {
 			return;
 		}
@@ -2977,10 +3822,11 @@ namespace ARC::LiveProjectile
 		RE::SpellItem* donor = nullptr;
 		const auto*    found = FusionLook::Pending(fusedDelivery, donor) ? FusedLookFor(fusedDelivery, donor) :
 		                                                                    LookFor(primary);
-		found = LookForWeaponForm(ConduitClone::EquippedForm(Essence::PlayerActor()), found);
+		const auto form = ConduitClone::EquippedForm(Essence::PlayerActor());
+		found = LookForWeaponForm(form, found);
 		const BoltLook plain{};
 		const auto&    look = found ? *found : plain;
-		const float    speed = BoltSpeed() * look.speed;
+		const float    speed = form == WeaponForm::Sling ? Arc7::speed : BoltSpeed() * look.speed;
 		SetRoundModel(found ? found->mesh : std::string{});
 		SetRoundFlight(speed, speed * static_cast<float>(kBoltLife.count()) * 0.5f * look.reach);
 	}
@@ -2990,8 +3836,10 @@ namespace ARC::LiveProjectile
 		// A parked bolt no round picked up (a pull without a round, or the round
 		// came first and was already decided): apply it the old way, on a picked
 		// target, so a paid-for spell is never lost silently.
-		void ExpirePendingBolt()
+		void ExpirePendingBolt(unsigned hand)
 		{
+			auto& g_pending = g_pendingByHand[hand];
+			auto& g_waiting = g_waitingByHand[hand];
 			std::optional<Bolt> late;
 			{
 				std::scoped_lock lock(g_boltLock);
@@ -3159,7 +4007,7 @@ namespace ARC::LiveProjectile
 						}
 					}
 					const bool launcher = bolt.form == WeaponForm::Launcher;
-					const float drop = nativeDrop ? 0.f : BoltGravity::Acceleration(localG, tuning.gravityScale, launcher);
+					const float drop = nativeDrop ? 0.f : BoltGravity::Acceleration(localG, bolt.form == WeaponForm::Sling ? 1.f : tuning.gravityScale, launcher);
 					const float weave = std::sin(bolt.age * 9.f) * look.wobble * .45f;
 					const bool guided = (bolt.target && look.homing > 0.f) || look.wobble > 0.f;
 					if (drop > 0.f || guided) {
@@ -3316,7 +4164,8 @@ namespace ARC::LiveProjectile
 	void Update(float a_seconds)
 	{
 		TickWrap();
-		ExpirePendingBolt();
+		ExpirePendingBolt(0);
+		ExpirePendingBolt(1);
 		if (a_seconds > 0.0f) {
 			TickRecords(a_seconds);
 			FlyBolts((std::min)(a_seconds, 0.1f));

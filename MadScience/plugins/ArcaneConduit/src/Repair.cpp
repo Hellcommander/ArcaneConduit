@@ -56,6 +56,7 @@ namespace ARC::Repair
 
 		struct Orb
 		{
+			bool impact{};
 			RE::TESFormID caster{ 0 };
 			RE::TESFormID spell{ 0 };
 			RE::TESFormID follow{ 0 };
@@ -303,7 +304,7 @@ namespace ARC::Repair
 			RE::Actor*              a_caster,
 			RE::Actor*              a_target,
 			float                   a_overflow,
-			const Config& a_cfg)
+			const Config& a_cfg, const Orb& orb)
 		{
 			if (!a_target || a_overflow <= 0.0f) {
 				return;
@@ -354,6 +355,8 @@ namespace ARC::Repair
 			}
 
 			Activate(a_target, slot, a_cfg);
+			// Delayed orbs must not inherit modifiers armed by a later cast.
+			if (orb.impact) return;
 
 			if ((GravityMatrix::Armed() || GravityMatrix::Active()) && a_caster) {
 				(void)GravityMatrix::OpenField(
@@ -438,7 +441,7 @@ namespace ARC::Repair
 			RE::Actor*              a_caster,
 			RE::Actor*              a_target,
 			float                   a_charge,
-			const Config& a_cfg)
+			const Config& a_cfg, const Orb& orb)
 		{
 			if (!a_target || a_charge <= 0.0f) {
 				return 0.0f;
@@ -468,7 +471,7 @@ namespace ARC::Repair
 
 			const float structQ = a_charge * a_cfg.RepairStructureEfficiency();
 			if (structQ > 0.0f) {
-				Construct::MendAt(a_target->GetPosition(), a_cfg.RepairRadius() * 0.5f, structQ);
+				Construct::MendAt(a_target->GetPosition(), (orb.impact ? orb.radius : a_cfg.RepairRadius()) * 0.5f, structQ);
 			}
 
 			float overflow = applied - intoHp;
@@ -484,7 +487,7 @@ namespace ARC::Repair
 					(void)Purge(a_target, spare * Esc().purgePerCharge);
 				}
 			}
-			AddOverflow(a_caster, a_target, std::max(0.0f, overflow), a_cfg);
+			AddOverflow(a_caster, a_target, std::max(0.0f, overflow), a_cfg, orb);
 			return a_charge;
 		}
 
@@ -709,11 +712,11 @@ namespace ARC::Repair
 			const float share = budget / static_cast<float>(targets.size());
 			float       spent = 0.0f;
 			for (auto* target : targets) {
-				spent += ApplyHeal(a_caster, target, share, a_cfg);
+				spent += ApplyHeal(a_caster, target, share, a_cfg, a_orb);
 			}
 			a_orb.reserve = std::max(0.0f, a_orb.reserve - spent);
 			Audio::Play("repair_pulse", a_orb.pos, false);
-			Triggers::ReportImpact();
+			if (!a_orb.impact) Triggers::ReportImpact();
 		}
 
 		void DumpOrb(Orb& a_orb)
@@ -721,7 +724,7 @@ namespace ARC::Repair
 			Audio::Play("repair_dump", a_orb.pos, false);
 			Audio::Release(a_orb.loopSound);
 			auto* caster = a_orb.caster ? RE::TESForm::LookupByID<RE::Actor>(a_orb.caster) : nullptr;
-			Construct::Dump(caster, a_orb.pos, 0.0f, a_orb.reserve);
+			if (!a_orb.impact) Construct::Dump(caster, a_orb.pos, 0.0f, a_orb.reserve);
 			a_orb.reserve = 0.0f;
 		}
 	}
@@ -730,7 +733,8 @@ namespace ARC::Repair
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles,
-		const std::vector<RE::SpellItem*>*)
+		const std::vector<RE::SpellItem*>*,
+		const RE::NiPoint3* impact)
 	{
 		if (!a_caster || !a_spell) {
 			return false;
@@ -749,9 +753,10 @@ namespace ARC::Repair
 			g_orbs.erase(g_orbs.begin());
 		}
 
-		const auto mode = ModeOf(a_spell);
+		const auto mode = impact ? Mode::kField : ModeOf(a_spell);
 		RE::NiPoint3 origin = a_caster->GetPosition();
-		if (Targeting::IsFluxSpell(a_spell) && std::string_view(FluxRuntime::ModeName(a_spell)) == "repair") {
+		if (impact) origin = *impact;
+		else if (Targeting::IsFluxSpell(a_spell) && std::string_view(FluxRuntime::ModeName(a_spell)) == "repair") {
 			if (auto* ally = MostWoundedAlly(a_caster, origin, cfg.RepairSeekRange())) origin = ally->GetPosition();
 		} else if (mode == Mode::kField) {
 			if (auto* aim = Targeting::CombatTarget(a_caster)) {
@@ -766,7 +771,8 @@ namespace ARC::Repair
 		for (std::uint32_t i = 0; i < seeds; ++i) {
 			Orb orb;
 			orb.caster = a_caster->GetFormID();
-			orb.spell = a_spell->GetFormID();
+			orb.impact = impact != nullptr;
+			orb.spell = impact ? 0u : a_spell->GetFormID();
 			orb.mode = mode;
 			orb.pos = origin;
 			if (seeds > 1 && mode == Mode::kField) {
@@ -776,6 +782,7 @@ namespace ARC::Repair
 				orb.pos.y += std::sin(ang) * ring;
 			}
 			orb.radius = cfg.RepairRadius() * tuning.extent / std::sqrt(static_cast<float>(seeds));
+			if (impact) orb.radius = FromLegacyUnits(orb.radius);
 			orb.remaining = life;
 			orb.reserveMax = cfg.RepairReserveMax() / static_cast<float>(seeds);
 			orb.reserve = 0.0f;
@@ -798,7 +805,7 @@ namespace ARC::Repair
 			}
 			Audio::Play(open, orb.pos, false);
 			orb.loopSound = Audio::Play("repair_loop", orb.pos, true);
-			if (const auto hazard = HazardFor(a_spell)) {
+			if (const auto hazard = impact ? 0u : HazardFor(a_spell)) {
 				auto* anchor = Targeting::CombatTarget(a_caster);
 				if (mode != Mode::kField) {
 					if (auto* follow = orb.follow ? RE::TESForm::LookupByID<RE::Actor>(orb.follow) : nullptr) {
@@ -811,7 +818,7 @@ namespace ARC::Repair
 					(void)VmBridge::PlaceHazardAt(hazard, a_caster, orb.pos);
 				}
 			}
-			Construct::SpawnAt(a_caster, orb.pos, life);
+			if (!impact) Construct::SpawnAt(a_caster, orb.pos, life);
 			g_orbs.push_back(std::move(orb));
 		}
 

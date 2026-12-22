@@ -32,9 +32,10 @@ namespace RE
 
 namespace ARC::ConduitClone
 {
-	enum class WeaponForm : std::uint8_t { Standard = 0, Launcher = 1, Forearm = 2, SMG = 3, Bow = 4 };
+	enum class WeaponForm : std::uint8_t { Standard = 0, Launcher = 1, Forearm = 2, SMG = 3, Bow = 4, Sling = 5 };
 
 	void Install();
+	[[nodiscard]] WeaponForm HandForm(RE::Actor* a_actor, bool left);
 	[[nodiscard]] WeaponForm EquippedForm(RE::Actor* a_actor);
 
 	struct CraftSpec

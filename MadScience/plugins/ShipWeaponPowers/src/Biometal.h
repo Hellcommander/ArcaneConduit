@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PowerTypes.h"
+#include "LivingVitals.h"
 
 #include <cstdint>
 #include <string_view>
@@ -13,6 +14,7 @@ namespace RE
 
 namespace SWP::Biometal
 {
+	[[nodiscard]] Animal::Progression ProgressionOf(const BiometalConfig& cfg);
 	// Living-hull growth. Level is the continuous AV; rank is an evolutionary
 	// milestone at the configured thresholds (default 5 / 10 / 15 / 20).
 	// Organ runtime (pulse, lungs, mantle compile, regen) lives in ShipEntity.

@@ -1,5 +1,6 @@
 #include "SpellArt.h"
 #include "ArcingBolt.h"
+#include "WeaveSpatial.h"
 #include "ArcingBoltCore.h"
 #include "Muzzle.h"
 
@@ -606,6 +607,8 @@ namespace ARC::ArcingBolt
 		{
 			RE::Actor* actor{ nullptr };
 			float      r{ 0.0f };
+			float      exposure{};
+			RE::NiPoint3 origin{};
 		};
 
 		// Forward cone sample. The apex sweeps the whole step so a fast bolt
@@ -629,17 +632,15 @@ namespace ARC::ArcingBolt
 				}
 				auto to = actor->GetPosition();
 				to.z += kChestZ;
-				auto d = to - a_bolt.pos;
-				const float r = d.Unitize();
-				if (r <= 0.0f || r > range) {
-					continue;
-				}
-				if (a_bolt.dir.Dot(d) < cosHalf) {
-					continue;
-				}
-				out.push_back({ actor, r });
+				const auto w = WeaveSpatial::Cone(to, a_stepFrom, a_bolt.pos, a_bolt.dir, range, cosHalf);
+				if (!w.Hit()) continue;
+				const auto origin = a_stepFrom + (a_bolt.pos-a_stepFrom)*static_cast<float>((w.enter+w.leave)*0.5);
+				const float r = to.GetDistance(origin);
+				if (r > 0) out.push_back({ actor, r, static_cast<float>(w.leave-w.enter), origin });
 			}
-			std::sort(out.begin(), out.end(), [](const Candidate& a, const Candidate& b) { return a.r < b.r; });
+			std::sort(out.begin(), out.end(), [](const Candidate& a, const Candidate& b) {
+				return a.r == b.r ? a.actor->GetFormID() < b.actor->GetFormID() : a.r < b.r;
+			});
 			return out;
 		}
 
@@ -652,24 +653,30 @@ namespace ARC::ArcingBolt
 			const auto  near = Targeting::ActorsNearPoint(
 				a_caster, a_bolt.pos, std::sqrt(lenSq) + radius + 1.15f,
 				cfg.ArcingBoltHurtsCaster() ? nullptr : a_caster);
+			std::vector<WeaveSpatial::Contact> contacts;
 			for (auto* actor : near) {
 				if (!actor || actor->IsDead() || IsImmune(a_bolt, actor->GetFormID())) {
 					continue;
 				}
 				auto center = actor->GetPosition();
 				center.z += kChestZ * 0.6f;
-				const float t = std::clamp((center - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-				if (center.GetDistance(a_from + span * t) > radius + 0.57f) { // metres
-					continue;
-				}
+				const auto hit = WeaveSpatial::AgainstPoint(center, a_from, a_bolt.pos,
+					radius + 0.57f, radius + 0.57f);
+				if (hit.Hit()) contacts.push_back({ hit.enter, actor->GetFormID() });
+			}
+			std::sort(contacts.begin(), contacts.end());
+			for (const auto& hit : contacts) {
+				auto* actor = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!actor || actor->IsDead() || IsImmune(a_bolt, hit.id)) continue;
+				const auto contact = a_from + span * static_cast<float>(hit.time);
 				MakeImmune(a_bolt, actor->GetFormID(), a_bolt.lifetime);
 				if (IsInsulated(actor)) {
 					// Shielded: the filament splashes off and bleeds a little.
-					VisualFx::OverlayBurst(center, ArcPath::ActiveMaterial(), 0.10f);
-					Audio::Play("lightning_arc", center, false);
+					VisualFx::OverlayBurst(contact, ArcPath::ActiveMaterial(), 0.10f);
+					Audio::Play("lightning_arc", contact, false);
 				} else {
 					const float dQ = a_bolt.Q * cfg.ArcingBoltTransferFraction();
-					Discharge(a_bolt, a_caster, actor, dQ, a_from + span * t, true);
+					Discharge(a_bolt, a_caster, actor, dQ, contact, true);
 				}
 				a_bolt.Q -= cfg.ArcingBoltPostArcDrain();
 				if (a_bolt.Q <= cfg.ArcingBoltMinQ() || a_bolt.Q > a_bolt.Qcap) {
@@ -736,7 +743,7 @@ namespace ARC::ArcingBolt
 					// P_arc is authored per 1/30 s sample; rescale so the arc
 					// rate does not depend on frame rate.
 					const float p = std::clamp(ArcProbability(a_bolt, cand.r), 0.0f, 0.999f);
-					const float pTick = 1.0f - std::pow(1.0f - p, a_seconds * 30.0f);
+					const float pTick = 1.0f - std::pow(1.0f - p, a_seconds * cand.exposure * 30.0f);
 					if (Roll(a_bolt, cand.actor->GetFormID()) >= pTick) {
 						continue;
 					}
@@ -746,7 +753,7 @@ namespace ARC::ArcingBolt
 					// I_out: f_arc * Q, limited by what the body can take.
 					const float accept = cfg.ArcingBoltActorAcceptQ() * (1.0f + ArcPath::ActorConduct(cand.actor));
 					const float dQ = std::min(a_bolt.Q * cfg.ArcingBoltTransferFraction(), accept);
-					Discharge(a_bolt, caster, cand.actor, dQ, a_bolt.pos, false);
+					Discharge(a_bolt, caster, cand.actor, dQ, cand.origin, false);
 					MakeImmune(a_bolt, cand.actor->GetFormID(), cfg.ArcingBoltHitCooldown());
 					++arcs;
 					if (a_bolt.Q > a_bolt.Qcap) {

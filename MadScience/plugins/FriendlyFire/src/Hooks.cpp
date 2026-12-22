@@ -13,6 +13,8 @@
 #include "REX/LOG.h"
 
 #include <Windows.h>
+#include "REL/Relocation.h"
+#include "../../ArcaneConduit/src/ProjectileHooks.h"
 
 #include <chrono>
 #include <cstring>
@@ -80,16 +82,18 @@ namespace FFR::Hooks
 			return true;
 		}
 
-		bool ProjectileGate(RE::Actor* a_shooter, RE::TESObjectREFR* a_target)
+		bool (*previousProjectile)(RE::Actor*,RE::TESObjectREFR*){};
+        bool (*previousMelee)(void*,const RE::Actor*){};
+        bool ProjectileGate(RE::Actor* a_shooter, RE::TESObjectREFR* a_target)
 		{
-			const bool vanilla = Game::VCall<bool>(a_shooter, Game::kVSlotMayHitInCombat, a_target);
+			const bool vanilla = previousProjectile ? previousProjectile(a_shooter,a_target) : Game::VCall<bool>(a_shooter, Game::kVSlotMayHitInCombat, a_target);
 			const bool allowed = vanilla || (Cfg().projectiles && LetFriendlyHitThrough(a_shooter, a_target));
 			return allowed && !CombatShields::intercept(a_shooter, a_target, CombatShields::Strike::projectile);
 		}
 
 		bool MeleeGate(void* a_group, RE::Actor* a_victim, RE::Actor* a_attacker)
 		{
-			const bool vanilla = Game::GroupIsTarget(a_group, a_victim);
+			const bool vanilla = a_group && previousMelee(a_group, a_victim);
 			const bool allowed = vanilla || (Cfg().melee && LetFriendlyHitThrough(a_attacker, a_victim));
 			return allowed && !CombatShields::intercept(a_attacker, a_victim, CombatShields::Strike::melee);
 		}
@@ -105,7 +109,7 @@ namespace FFR::Hooks
 		std::unordered_map<std::uint64_t, HitMemory>     g_hits;  // (victim << 32) | attacker
 
 		using ReactionFn = void (*)(RE::Actor*, RE::Actor*, void*, void*);
-		ReactionFn g_reaction{ nullptr };
+		ReactionFn g_reaction[std::size(Game::kSiteReaction)]{};
 
 		[[nodiscard]] int Allowed(bool a_victimInCombat)
 		{
@@ -174,22 +178,22 @@ namespace FFR::Hooks
 			return keep;
 		}
 
-		void Reaction(RE::Actor* a_victim, RE::Actor* a_attacker, void* a_weapon, void* a_extra)
+		template<std::size_t I> void Reaction(RE::Actor* a_victim, RE::Actor* a_attacker, void* a_weapon, void* a_extra)
 		{
 			if (Tolerate(a_victim, a_attacker)) {
 				return;
 			}
-			g_reaction(a_victim, a_attacker, a_weapon, a_extra);
+			g_reaction[I](a_victim, a_attacker, a_weapon, a_extra);
 		}
 
 		// ---- 3. careful aim -----------------------------------------------------
 
 		using LineOfFireFn = char (*)(void*, void*, RE::TESObjectREFR*, float*, float*, float*, float*);
-		LineOfFireFn g_lineOfFire{ nullptr };
+		LineOfFireFn g_lineOfFire[std::size(Game::kSiteLineOfFire)]{};
 
-		char LineOfFire(void* a_ctl, void* a_shooterInfo, RE::TESObjectREFR* a_target, float* a_muzzle, float* a_aim, float* a_shooterPos, float* a_outHit)
+		template<std::size_t I> char LineOfFire(void* a_ctl, void* a_shooterInfo, RE::TESObjectREFR* a_target, float* a_muzzle, float* a_aim, float* a_shooterPos, float* a_outHit)
 		{
-			const char clear = g_lineOfFire(a_ctl, a_shooterInfo, a_target, a_muzzle, a_aim, a_shooterPos, a_outHit);
+			const char clear = g_lineOfFire[I](a_ctl, a_shooterInfo, a_target, a_muzzle, a_aim, a_shooterPos, a_outHit);
 			const auto& cfg = Cfg();
 			if (!clear || !cfg.enabled || !cfg.carefulAim || !a_shooterInfo || !a_muzzle || !a_aim) {
 				return clear;
@@ -204,14 +208,6 @@ namespace FFR::Hooks
 		}
 
 		// ---- installing -----------------------------------------------------------
-
-		[[nodiscard]] bool CallsTo(std::uintptr_t a_site, std::uintptr_t a_target)
-		{
-			const auto*  p = reinterpret_cast<const std::uint8_t*>(a_site);
-			std::int32_t rel = 0;
-			std::memcpy(&rel, p + 1, sizeof(rel));
-			return p[0] == 0xE8 && a_site + 5 + rel == a_target;
-		}
 
 		[[nodiscard]] bool BytesAre(std::uintptr_t a_site, std::initializer_list<std::uint8_t> a_bytes)
 		{
@@ -240,41 +236,46 @@ namespace FFR::Hooks
 		}
 		const auto& cfg = Cfg();
 
-		const bool projOk = BytesAre(base + Game::kSiteProjectileGate, { 0xFF, 0x90, 0x08, 0x0B, 0x00, 0x00 });
-		const bool meleeOk = CallsTo(base + Game::kSiteMeleeGate, base + Game::kGroupIsTarget);
-		bool       reactOk = true;
-		for (const auto s : Game::kSiteReaction) {
-			reactOk = reactOk && CallsTo(base + s, base + Game::kHitReaction);
-		}
-		bool lofOk = true;
-		for (const auto s : Game::kSiteLineOfFire) {
-			lofOk = lofOk && CallsTo(base + s, base + Game::kAimLineOfFire);
-		}
+		using ARC::ProjectileHooks::predecessor;
+        auto& tramp=REL::GetTrampoline();
+        const auto projectile=base+Game::kSiteProjectileGate;
+        const auto melee=base+Game::kSiteMeleeGate;
+        static bool installed{};
+        if (installed) return;
+        installed=true;
+        previousProjectile=reinterpret_cast<decltype(previousProjectile)>(predecessor(projectile,true));
+        const bool projOk=BytesAre(projectile-3,{0x49,0x8b,0xcf}) && BytesAre(projectile+6,{0x84,0xc0}) &&
+            (BytesAre(projectile,{0xff,0x90,8,11,0,0}) || (previousProjectile && previousProjectile!=&ProjectileGate));
+        if (projOk) tramp.write_call<6>(projectile,reinterpret_cast<std::uintptr_t>(&ProjectileGate));
+        previousMelee=reinterpret_cast<decltype(previousMelee)>(predecessor(melee));
+        const bool meleeOk=previousMelee && BytesAre(melee+5,{0x84,0xc0,0x0f,0x84});
+        if (meleeOk) tramp.write_call<5>(melee,MakeMeleeStub(tramp));
 
-		auto& tramp = REL::GetTrampoline();
-		if (projOk) {
-			tramp.write_call<6>(base + Game::kSiteProjectileGate, reinterpret_cast<std::uintptr_t>(&ProjectileGate));
-		}
-		if (meleeOk) {
-			tramp.write_call<5>(base + Game::kSiteMeleeGate, MakeMeleeStub(tramp));
-		}
-		if (reactOk && cfg.tolerance) {
-			g_reaction = reinterpret_cast<ReactionFn>(base + Game::kHitReaction);
-			for (const auto s : Game::kSiteReaction) {
-				tramp.write_call<5>(base + s, reinterpret_cast<std::uintptr_t>(&Reaction));
-			}
-		}
-		if (lofOk && cfg.carefulAim) {
-			g_lineOfFire = reinterpret_cast<LineOfFireFn>(base + Game::kAimLineOfFire);
-			for (const auto s : Game::kSiteLineOfFire) {
-				tramp.write_call<5>(base + s, reinterpret_cast<std::uintptr_t>(&LineOfFire));
-			}
-			Planner::Install();
-		}
-
-		REX::INFO("[FriendlyFire] projectile gate {}, melee gate {}, hit tolerance {}, careful aim {}.",
+        // Each site may have a different owner. Never share its predecessor.
+        auto install=[&](auto rva,auto& previous,auto hook,std::initializer_list<std::uint8_t> after) {
+            const auto site=base+rva;
+            auto next=predecessor(site);
+            if (!next || next==reinterpret_cast<std::uintptr_t>(hook) || !BytesAre(site+5,after)) return false;
+            previous=reinterpret_cast<decltype(hook)>(next);
+            tramp.write_call<5>(site,reinterpret_cast<std::uintptr_t>(hook));
+            return true;
+        };
+        int reactions=0, aims=0;
+        if (cfg.tolerance) {
+            reactions+=install(Game::kSiteReaction[0],g_reaction[0],&Reaction<0>,{0x49,0x8b,6});
+            reactions+=install(Game::kSiteReaction[1],g_reaction[1],&Reaction<1>,{0x90,0x48,0x8b});
+        }
+        if (cfg.carefulAim) {
+            aims+=install(Game::kSiteLineOfFire[0],g_lineOfFire[0],&LineOfFire<0>,{0x0f,0xb6,0xf0});
+            aims+=install(Game::kSiteLineOfFire[1],g_lineOfFire[1],&LineOfFire<1>,{0x0f,0xb6,0xf8});
+            aims+=install(Game::kSiteLineOfFire[2],g_lineOfFire[2],&LineOfFire<2>,{0x0f,0xb6,0xd8});
+            if (aims) Planner::Install();
+        }
+        REX::INFO("[FriendlyFire] MadScience reaction sites {}/2, aim sites {}/3",reactions,aims);
+        const bool reactOk=reactions==2, lofOk=aims==3;
+        REX::INFO("[FriendlyFire] projectile gate {}, melee gate {}, hit tolerance {}, careful aim {}.",
 			projOk ? "on" : "SITE MISMATCH", meleeOk ? "on" : "SITE MISMATCH",
-			!cfg.tolerance ? "off" : (reactOk ? "on" : "SITE MISMATCH"),
-			!cfg.carefulAim ? "off" : (lofOk ? "on" : "SITE MISMATCH"));
+			!cfg.tolerance ? "off" : (reactOk ? "on" : (reactions ? "partial" : "SITE MISMATCH")),
+			!cfg.carefulAim ? "off" : (lofOk ? "on" : (aims ? "partial" : "SITE MISMATCH")));
 	}
 }

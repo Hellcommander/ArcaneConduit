@@ -20,6 +20,8 @@
 #include "Travel.h"
 #include "Twining.h"
 #include "Input.h"
+#include "MouthInput.h"
+#include "Muzzle.h"
 #include "ConduitVisuals.h"
 #include "Kinetics.h"
 #include "MaterialFx.h"
@@ -304,7 +306,7 @@ namespace ARC::VineOrb
 			}
 		}
 
-		void Constrict(RE::Actor* a_caster, Orb& a_orb, RE::Actor* a_victim)
+		void Constrict(RE::Actor* a_caster, Orb& a_orb, RE::Actor* a_victim, float durationScale=1.f)
 		{
 			if (!a_caster || !a_victim) {
 				return;
@@ -321,7 +323,7 @@ namespace ARC::VineOrb
 			const float crush = std::min(cfg.VineOrbMaxDamage() * 0.35f, yank.damage * 0.15f);
 			Kinetics::ApplyDamage(a_victim, crush);
 			Kinetics::Track(a_victim, a_caster);
-			if (const float hold = cfg.VineOrbConstrictDuration(); hold > 0.05f) {
+			if (const float hold = cfg.VineOrbConstrictDuration()*durationScale; hold > 0.05f) {
 				std::erase_if(g_squeeze, [&](const Squeeze& q) { return q.victim == a_victim->GetFormID(); });
 				const float ticks = std::max(1.0f, hold / 0.35f);
 				g_squeeze.push_back({ a_victim->GetFormID(), a_caster->GetFormID(), a_victim->GetPosition(), hold, 0.35f,
@@ -1004,6 +1006,7 @@ namespace ARC::VineOrb
 			const float draw = DrawFraction(a_orb);
 			a_orb.speed = cfg.VineOrbReleaseSpeed() * (0.40f + 0.60f * draw);
 			a_orb.dir = AimDir(a_caster, a_orb.pos);
+            if(Mouth::Ship(a_caster)) Muzzle::Mouth(a_caster,a_orb.pos,a_orb.dir);
 
 			// Band already hooked: aim hard at the latched hostile.
 			if (a_orb.primaryLatch) {
@@ -1033,6 +1036,7 @@ namespace ARC::VineOrb
 			a_orb.pos = a_caster->GetPosition();
 			a_orb.pos.z += 90.0f;
 			a_orb.dir = AimDir(a_caster, a_orb.pos);
+            if(Mouth::Ship(a_caster)) Muzzle::Mouth(a_caster,a_orb.pos,a_orb.dir);
 
 			const bool twined = a_orb.twineId != 0;
 			const bool twineLeader = twined && Twining::IsLeader(a_orb.twineId);
@@ -1085,7 +1089,7 @@ namespace ARC::VineOrb
 			if (!cfg.VineOrbHoldToCharge()) {
 				Release(a_orb, a_caster);
 			} else {
-				const bool held = HoldingCast() || a_orb.chargeAge < cfg.VineOrbChargeGrace();
+				const bool held = Mouth::Held(a_caster->GetFormID(),HoldingCast() || a_orb.chargeAge < cfg.VineOrbChargeGrace());
 				if (!held || a_orb.chargeAge >= cfg.VineOrbMaxCharge()) {
 					Release(a_orb, a_caster);
 				}
@@ -1381,6 +1385,15 @@ namespace ARC::VineOrb
 		}
 	}
 
+	void Latch(RE::Actor* caster, RE::Actor* victim, float durationScale)
+	{
+		if (!caster || !victim || !Config::Get().VineOrbEnabled()) return;
+		Orb shell{};
+		shell.charge.material=PayloadMaterial();
+		shell.vines.resize(std::clamp(Config::Get().VineOrbVineCount(),1u,12u));
+		Constrict(caster,shell,victim,durationScale);
+	}
+
 	bool Fire(
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
@@ -1431,8 +1444,9 @@ namespace ARC::VineOrb
 			orb.life = 4.0f;
 			orb.pos = a_caster->GetPosition();
 			orb.pos.z += 90.0f;
-			orb.center = orb.pos;
 			orb.dir = AimDir(a_caster, orb.pos);
+            if(Mouth::Ship(a_caster)) Muzzle::Mouth(a_caster,orb.pos,orb.dir);
+			orb.center = orb.pos;
 			orb.charge = Construct::Make(paid * a_share, orb.mass);
 			orb.charge.maxDurability = std::max(1.0f, cfg.VineOrbFragileDurability());
 			orb.charge.durability = orb.charge.maxDurability;

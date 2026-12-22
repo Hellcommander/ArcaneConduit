@@ -3,12 +3,21 @@
 #include "DepthHook.h"
 
 #include <cstdint>
+#include <array>
+#include <vector>
 
 struct ID3D12Device;
 struct ID3D12Resource;
 
 namespace FLP::Occupancy
 {
+	struct SurfaceSample {
+		std::uint64_t id{};
+		std::array<float,12> clip{};
+		std::vector<std::uint16_t> depth;
+	};
+	void RequestSurface(std::uint64_t id,const std::array<float,12>& root);
+	SurfaceSample ReadSurface(std::uint64_t id);
 	// New engine subsystem: a sliding world-space occupancy volume filled from
 	// the frame's depth buffer. This is not the game's water pass — that is a
 	// displacement trick over authored water planes. Liquid that can pour, pool

@@ -25,6 +25,8 @@
 #include <mutex>
 #include <utility>
 #include <vector>
+#include <deque>
+#include <chrono>
 
 namespace FLP::Occupancy
 {
@@ -61,6 +63,20 @@ struct GpuProfile {
 StructuredBuffer<Particle>   Particles : register(t1);
 StructuredBuffer<GpuProfile> Profiles  : register(t2);
 RWTexture3D<uint>  Occupancy : register(u0);
+RWStructuredBuffer<uint> Living : register(u1);
+cbuffer Sequence : register(b1) { uint Generation; };
+[numthreads(8,8,1)]
+void livingDepth(uint3 tid : SV_DispatchThreadID)
+{
+    float2 size=float2(RenderWidth,RenderHeight);
+    uint2 xy=uint2((tid.xy+.5)*size/float2(256,144));
+    float2 ndc=(xy+.5)/size*float2(2,-2)+float2(-1,1);
+    float z=Depth.Load(int3(xy,0)).r;
+    if(InvertedDepth!=0) z=1-z;
+    float w=mul(InvWorldToCam,float4(ndc,z,1)).w;
+    uint depth=(w>0.00306 && z>0 && z<1) ? uint(round(200/w)) : 0;
+    Living[tid.y*256+tid.x]=(Generation<<16)|(depth&65535);
+}
 
 [numthreads(8, 8, 1)]
 void main(uint3 tid : SV_DispatchThreadID)
@@ -296,7 +312,7 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 			uav.RegisterSpace = 0;
 			uav.OffsetInDescriptorsFromTableStart = 0;
 
-			D3D12_ROOT_PARAMETER params[5]{};
+			D3D12_ROOT_PARAMETER params[7]{};
 			params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 			params[0].Descriptor.ShaderRegister = 0;
 			params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
@@ -318,7 +334,11 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 			params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
 			D3D12_ROOT_SIGNATURE_DESC desc{};
-			desc.NumParameters = 5;
+			params[5].ParameterType=D3D12_ROOT_PARAMETER_TYPE_UAV;
+			params[5].Descriptor.ShaderRegister=1;
+			params[6].ParameterType=D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+			params[6].Constants={1,0,1};
+			desc.NumParameters = 7;
 			desc.pParameters = params;
 
 			const auto module = ::GetModuleHandleW(L"d3d12.dll");
@@ -387,6 +407,104 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 		};
 
 		State g_state;
+		// The scene depth is already bound for the occupancy pass. Read only
+		// sparse depth, never colour. Each pixel carries the request generation.
+		constexpr unsigned gridW=256, gridH=144, pixels=gridW*gridH;
+		struct SurfaceRequest {
+			std::uint64_t id{};
+			std::array<float,12> root{};
+			std::chrono::steady_clock::time_point time{};
+		};
+		std::mutex surfaceGate;
+		SurfaceRequest requested;
+		std::deque<SurfaceSample> completed;
+		ID3D12PipelineState* surfacePSO{};
+		ID3D12Resource *surfaceOutput{},*surfaceRead{};
+		const volatile unsigned* mappedDepth{};
+		void initSurface(ID3D12Device* device){
+			auto cs=CompileStamp("livingDepth");
+			if(!cs)return;
+			D3D12_COMPUTE_PIPELINE_STATE_DESC p{};
+			p.pRootSignature=g_state.rootSignature;
+			p.CS={cs->GetBufferPointer(),cs->GetBufferSize()};
+			auto hr=device->CreateComputePipelineState(&p,IID_PPV_ARGS(&surfacePSO));
+			SafeRelease(cs);
+			if(FAILED(hr))return;
+			D3D12_RESOURCE_DESC b{};
+			b.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER;b.Width=pixels*4;
+			b.Height=1;b.DepthOrArraySize=1;b.MipLevels=1;b.SampleDesc.Count=1;
+			b.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;b.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+			D3D12_HEAP_PROPERTIES heap{};
+			heap.Type=D3D12_HEAP_TYPE_DEFAULT;heap.CreationNodeMask=heap.VisibleNodeMask=1;
+			if(FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&b,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,nullptr,IID_PPV_ARGS(&surfaceOutput))))return;
+			heap.Type=D3D12_HEAP_TYPE_READBACK;b.Flags=D3D12_RESOURCE_FLAG_NONE;
+			if(FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&b,D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&surfaceRead))))return;
+			void* cpu{};
+			if(SUCCEEDED(surfaceRead->Map(0,nullptr,&cpu)))mappedDepth=static_cast<const unsigned*>(cpu);
+		}
+		void sampleSurface(ID3D12GraphicsCommandList* list,const float (&m)[4][4]){
+			if(!mappedDepth)return;
+			static SurfaceSample pending;
+			static unsigned tag{},age{},probe{};
+			if(pending.id){
+				// No waits on the game's queue. Ignore old and partial transfers,
+				// and never reuse a slot while its generation is incomplete.
+				if(++age<3)return;
+				std::vector<std::uint16_t> depth(pixels);
+				unsigned valid=0;
+				for(unsigned i=0;i<pixels;++i){
+					const unsigned value=mappedDepth[i];
+					if((value>>16)!=tag)return;
+					depth[i]=static_cast<std::uint16_t>(value);
+					valid+=depth[i]!=0;
+				}
+				if(pending.id==UINT64_MAX){
+					REX::INFO("[LivingSurface] depth probe {} of {} pixels, centre {} mm",valid,pixels,5*depth[pixels/2+gridW/2]);
+				}else if(valid){
+					pending.depth=std::move(depth);
+					std::scoped_lock guard(surfaceGate);
+					if(completed.size()>=16)completed.pop_front();
+					completed.push_back(std::move(pending));
+				}
+				pending={};
+			}
+			SurfaceRequest req;
+			{
+				std::scoped_lock guard(surfaceGate);
+				req=std::exchange(requested,SurfaceRequest{});
+			}
+			if(req.id){
+				if(std::chrono::steady_clock::now()-req.time>std::chrono::milliseconds(60))return;
+				// Project rig-local positions into the depth camera's clip x,y,w.
+				for(int j=0;j<3;j++){
+					const auto& row=m[j==2?3:j];
+					for(int col=0;col<4;col++){
+						float value=col==3?row[3]:0.f;
+						for(int k=0;k<3;k++)value+=row[k]*req.root[col*3+k];
+						if(!std::isfinite(value))return;
+						pending.clip[j*4+col]=value;
+					}
+				}
+			}else{
+				// Bounded startup diagnostic for unbonded test actors.
+				if(probe>=12||g_state.stamps<32||g_state.stamps%128!=0)return;
+				++probe;req.id=UINT64_MAX;
+			}
+			pending.id=req.id;age=0;tag=tag%65535+1;
+			list->SetPipelineState(surfacePSO);
+			list->SetComputeRootUnorderedAccessView(5,surfaceOutput->GetGPUVirtualAddress());
+			list->SetComputeRoot32BitConstant(6,tag,0);
+			list->Dispatch(gridW/8,gridH/8,1);
+			D3D12_RESOURCE_BARRIER barrier{};
+			barrier.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+			barrier.Transition={surfaceOutput,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_COPY_SOURCE};
+			list->ResourceBarrier(1,&barrier);
+			list->CopyBufferRegion(surfaceRead,0,surfaceOutput,0,pixels*4);
+			std::swap(barrier.Transition.StateBefore,barrier.Transition.StateAfter);
+			list->ResourceBarrier(1,&barrier);
+			list->SetPipelineState(g_state.pipeline);
+		}
+
 
 		// Main thread only: this frame's submissions and per-actor feet history.
 		std::vector<GroundDisc>  g_groundPending;
@@ -423,6 +541,15 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 		}
 	}
 
+	void RequestSurface(std::uint64_t id,const std::array<float,12>& root){
+		std::scoped_lock lock(surfaceGate);
+		requested={id,root,std::chrono::steady_clock::now()};
+	}
+	SurfaceSample ReadSurface(std::uint64_t id){
+		std::scoped_lock lock(surfaceGate);
+		for(auto& sample:completed)if(sample.id==id)return sample;
+		return {};
+	}
 	bool Init(ID3D12Device* a_device)
 	{
 		const std::scoped_lock lock{ g_mutex };
@@ -590,6 +717,7 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 		a_device->CreateUnorderedAccessView(g_state.volume, nullptr, &uav, g_state.uavCpu);
 		a_device->CreateUnorderedAccessView(g_state.volume, nullptr, &uav, g_state.uavCpuClear);
 
+		initSurface(a_device);
 		g_ready = true;
 		REX::INFO(
 			"[Occupancy] NEW collision volume ready: {}³ cells, voxel {}, extent {:.1f} units. "
@@ -842,6 +970,7 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 		list->SetComputeRootConstantBufferView(0, cbvGpu);
 		list->SetComputeRootDescriptorTable(1, g_state.srvGpu);
 		list->SetComputeRootDescriptorTable(2, g_state.uavGpu);
+		sampleSurface(list,camera->worldToCam);
 		list->Dispatch((a_frame.renderWidth + 7) / 8, (a_frame.renderHeight + 7) / 8, 1);
 		if (params.groundCount > 0) {
 			D3D12_RESOURCE_BARRIER uavBarrier{};

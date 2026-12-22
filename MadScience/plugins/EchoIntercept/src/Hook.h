@@ -12,6 +12,7 @@ namespace EI
 		// offset to be wrong.
 		bool Install(const InterceptConfig& a_cfg);
 
-		void Uninstall();
+		bool InstallGrafts();
+        void Uninstall();
 	}
 }

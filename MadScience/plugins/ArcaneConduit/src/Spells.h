@@ -9,6 +9,7 @@
 namespace RE
 {
 	class Actor;
+    class TESObjectREFR;
 }
 
 namespace ARC::Spells
@@ -32,6 +33,8 @@ namespace ARC::Spells
 	// fire later via Update() or NotifyImpact(). Returns false without spending
 	// when the grid is invalid or the reservoir is too low.
 	bool Cast();
+    bool CastMouth(RE::Actor* body,RE::TESObjectREFR* ship,float dt,bool pressed,bool down);
+    void CancelMouth();
 
 	// NPC / companion / xeno path. Compiles that actor's kit string, spends
 	// their essence, and fires the root branch only (no hanging triggers, no

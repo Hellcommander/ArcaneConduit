@@ -29,6 +29,7 @@
 // own pose then (the graph would give it the mirrored support grip).
 
 #include "DualWield.h"
+#include "Arc7Arms.h"
 #include "../../CombatShields/Bash.h"
 #include "../../CombatShields/Motion.h"
 #include <mutex>
@@ -52,6 +53,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#include "REL/Relocation.h"
+#include "../../ArcaneConduit/src/ProjectileHooks.h"
 
 #include <algorithm>
 #include <atomic>
@@ -605,11 +608,15 @@ namespace DW::Akimbo
                 0x45,0x33,0xc0,0x48,0x8d,0x95,0x90,0,0,0,0x48,0x8d,0x4d,0x30,
                 0xe8,0xed,0x5e,0x09,0x01,0x48,0x8b,0xd0 };
             const auto site = g_base + 0xAA5E50;
-            if (std::memcmp(reinterpret_cast<const void*>(site), signature, sizeof(signature)) != 0) {
+            if (launchOriginal) return;
+            const auto next=ARC::ProjectileHooks::predecessor(site+14);
+            if (!next || next==reinterpret_cast<std::uintptr_t>(&LaunchFromHand) ||
+                std::memcmp(reinterpret_cast<const void*>(site), signature, 14) ||
+                std::memcmp(reinterpret_cast<const void*>(site+19), signature+19, 3)) {
                 REX::WARN("[DualWield] unexpected projectile call, leaving muzzle handling unchanged.");
                 return;
             }
-            launchOriginal = reinterpret_cast<LaunchFn>(g_base + 0x1B3BD50);
+            launchOriginal = reinterpret_cast<LaunchFn>(next);
             REL::GetTrampoline().write_call<5>(site + 14, reinterpret_cast<std::uintptr_t>(&LaunchFromHand));
             REX::INFO("[DualWield] per-hand muzzle hook installed.");
         }
@@ -830,6 +837,8 @@ namespace DW::Akimbo
             }
         }
 
+		#include "Arc7Pose.inl"
+
 		void AfterCameraPose(RE::PlayerCharacter* a_player)
 		{
 			// Two call sites can run in one frame: once per engine frame.
@@ -841,6 +850,7 @@ namespace DW::Akimbo
 			const auto now = Clock::now();
 			const float dt = std::clamp(std::chrono::duration<float>(now - g_lastPose).count(), 0.0f, 0.1f);
 			g_lastPose = now;
+			Sling::Restore();
 
 			// Cheap flags first: the 3D (and its lock) is only touched while DualWield says
 			// two pistols are out and no loading screen is up. Taking the player's
@@ -865,6 +875,7 @@ namespace DW::Akimbo
 					g_loggedPose[0] = g_loggedPose[1] = false;
 					REX::INFO("[DualWield] akimbo pose off.");
 				}
+				Sling::Animate(a_player,false,dt);
 				return;
 			}
 			if (!g_poseOn || now >= g_ikResend) {
@@ -878,6 +889,7 @@ namespace DW::Akimbo
 			const bool hold = g_holdRight.load();
 			Pose(a_player, false, hold, g_sightBlend);
 			Pose(a_player, true, hold, g_sightBlend);
+			Sling::Animate(a_player,true,dt);
 			CaptureBarrels(a_player);
 		}
 

@@ -284,7 +284,7 @@ namespace ARC::Device
 			}
 
 			// Two-pull aim marker (PlaceAim): the confirmed floor point wins.
-			if (RE::NiPoint3 marked; a_caster->IsPlayerRef() && PlaceAim::TakePoint(marked)) {
+			if (RE::NiPoint3 marked; (a_caster->IsPlayerRef() || PlaceAim::mouthPoint) && PlaceAim::TakePoint(marked)) {
 				return marked;
 			}
 

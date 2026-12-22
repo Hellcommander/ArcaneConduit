@@ -1,0 +1,10 @@
+{
+  "prompt": "A matching pair of futuristic, dual-wielded magitech bomb-sling pistols for Starfield. Compact one-handed weapons with open, forked electromagnetic launch rails, rotating ammunition chambers holding spherical alchemical bombs, and glowing energy filaments that accelerate projectiles like a futuristic slingshot. Interchangeable mechanisms for launching throwing knives and elemental grenades. Brushed titanium, dark gunmetal, ceramic armor, copper coils and glowing cyan arcane circuitry. Rugged NASA-punk industrial engineering with subtle fantasy influences. Functional mechanical details, realistic proportions, hard-surface 3D weapon concept art, three-quarter perspective, isolated on a neutral background.",
+  "negative_prompt": "logos, emblems, badges, lettering, decals, flags, text, watermark, people, fingers, blurry, warped, merged weapons, cropped grip, extra handles",
+  "width": 832,
+  "height": 1248,
+  "steps": 36,
+  "guidance_scale": 5.0,
+  "seed": 712194,
+  "strength": 0.34
+}

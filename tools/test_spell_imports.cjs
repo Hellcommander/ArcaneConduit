@@ -11,7 +11,7 @@ function section(a,b) {
 const [database,input,output] = process.argv.slice(2);
 const read = file => JSON.parse(fs.readFileSync(file,"utf8"));
 const run = new Function("catalog","rows","assert","templates",`
-  const document = {createElement:()=>({children:[],options:[],value:"",classList:{toggle(){}},
+  const document = {createElement:()=>({children:[],options:[],value:"",style:{},insertBefore(c){this.children.unshift(c)},classList:{toggle(){}},
     add(o){this.options.push(o)},appendChild(c){this.children.push(c)},append(...items){this.children.push(...items)},
     set textContent(v){this.text=v;this.children=[]},get textContent(){return this.text}})};
   const fields={},el=id=>fields[id] ||= document.createElement();
@@ -48,6 +48,13 @@ const run = new Function("catalog","rows","assert","templates",`
         const buttons = host.children.flatMap(row=>row.children).filter(c=>c.onclick);
         const click = prefix => buttons.find(b=>b.textContent.startsWith(prefix)).onclick();
         click("Replace draft");
+        if (family==="D2R / SorceressCosmicMagic" && src.delivery==="self") {
+          assert.deepEqual(custom,src);
+          assert.equal(passiveRows(custom).length,2);
+          custom.effects.push(["Arc_MGEF_Mend",3,2]);
+          capture(entry.name);
+          continue;
+        }
         assert.equal(custom.delivery,"aimed",entry.name || entry.rune);
         if (entry.rune && records.get(src).mode==="S") assert.equal(custom.summon,entry.rune);
         if (entry.rune && records.get(src).mode==="B" && entry.bolt[0]===2)
@@ -68,9 +75,17 @@ const run = new Function("catalog","rows","assert","templates",`
           }
           const template=templates.get(entry.name);
           assert(!template.preset);
-          assert.deepEqual(template.recipe[2],JSON.parse(customRecipe())[2]);
+          // Authored venom carriers deliver a separate 4-point contact hit.
+          // Grid conversion splits the existing poison between the two stages.
+          const converted=JSON.parse(customRecipe())[2];
+          const expectedShot=structuredClone(converted);
+          if (src.field?.startsWith("Venom")) {
+            expectedShot.effects=[["Arc_MGEF_Contact",4,0]];
+            expectedShot.payload=src.effects[0];
+          }
+          assert.deepEqual(template.recipe[2],expectedShot);
           el("spellName").value=template.recipe[0];
-          assert.deepEqual(JSON.parse(customRecipe()),template.recipe);
+          assert.deepEqual(JSON.parse(customRecipe()),[template.recipe[0],[],converted]);
           capture(template.recipe[0]);
           el("spellName").value=entry.name;
           assert(custom.record[0].endsWith(projectileBodies[entry.name][0]));
@@ -79,7 +94,10 @@ const run = new Function("catalog","rows","assert","templates",`
             assert.equal(custom.effects[0][2],src.effects[0][2]);
             assert.equal(custom.payload[0][2],src.effects[0][2]);
             assert.deepEqual(custom.payload.slice(1),src.effects.slice(1));
-            assert.equal(custom.effects[0][1]+custom.payload[0][1],src.effects[0][1]);
+            if (src.field.startsWith("Acid")) {
+              assert.deepEqual(custom.effects,[["Arc_MGEF_Contact",1,0]]);
+              assert.deepEqual(custom.payload,src.effects);
+            } else assert.equal(custom.effects[0][1]+custom.payload[0][1],src.effects[0][1]);
             assert.deepEqual(custom.fieldTune,src.tune);
           } else {
             assert.deepEqual(custom.effects,src.effects);
@@ -110,6 +128,25 @@ const run = new Function("catalog","rows","assert","templates",`
         capture(entry.name || entry.rune);
         if(entry.recipe) {
           assert.deepEqual(JSON.parse(customRecipe())[2],entry.recipe);
+          if (family==="Conduit / Starter missiles" || family==="D2R / SorceressCosmicMagic") {
+            assert.equal(custom.delivery,"aimed");
+            assert(custom.record[0].startsWith("Arc_Proj_Imported_d2_fx_"));
+            assert(!custom.traits && !custom.pattern && !custom.field);
+            const extra = custom.effects.some(e=>e[0]==="Arc_MGEF_Slow")
+              ? ["Arc_MGEF_Arc",9,0] : ["Arc_MGEF_Slow",20,3];
+            custom.effects.push(extra);
+            assert.deepEqual(JSON.parse(customRecipe())[2].record,src.record);
+            capture(entry.name);
+            if (family==="D2R / SorceressCosmicMagic") {
+              const rows=passiveRows(custom);
+              assert.equal(rows.length,27);
+              for (const [id] of rows) {
+                custom.passives=[id];
+                assert.deepEqual(JSON.parse(customRecipe())[2].passives,[id]);
+                capture(entry.name);
+              }
+            }
+          }
           custom=fresh();
           click("Replace delivery");
           assert.deepEqual(custom.effects,fresh().effects);
@@ -228,14 +265,14 @@ const run = new Function("catalog","rows","assert","templates",`
       }
     }
   }
-  assert.deepEqual([flux,scratch,grids],[394,120,0]);
+  assert.deepEqual([flux,scratch,grids],[394,235,0]);
   assert(bolts>0);
   function rowEffect(){return rows[0][4][0][0]}
   assert(transfers>531);
   // Lightning Rod moved to a placed field with an aimed variant.
   assert.equal(fieldsTested,8);
   assert.equal(templates.get("Lightning Rod").recipe[2].target,"LightningRod");
-  assert.equal(aimed,514);
+  assert.equal(aimed,627);
   assert.equal(detached,348);
   console.log({flux,bolts,scratch,grids,cells,transfers,copied,fieldsTested,aimed,detached,recipes:recipes.length});
   return recipes;

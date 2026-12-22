@@ -13,6 +13,8 @@ namespace RE
 	class SpellItem;
 }
 
+namespace ARC::FieldDelivery { struct Impact; }
+
 namespace ARC::ReflectEnergy
 {
 	// Reaction trigger — NOT CatchProjectile.
@@ -30,7 +32,8 @@ namespace ARC::ReflectEnergy
 		std::uint32_t                      a_projectiles = 1,
 		const std::vector<RE::SpellItem*>* a_payloads = nullptr,
 		std::string_view                   a_hint = {},
-		const RE::NiPoint3*                a_origin = nullptr);
+		const RE::NiPoint3*                a_origin = nullptr,
+		const FieldDelivery::Impact*       impact = nullptr);
 
 	[[nodiscard]] bool LastImpact(RE::NiPoint3& a_out);
 

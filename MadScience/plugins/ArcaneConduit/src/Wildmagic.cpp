@@ -1,4 +1,5 @@
 #include "Wildmagic.h"
+#include "ModifierImpact.h"
 
 #include "Config.h"
 #include "Construct.h"
@@ -78,16 +79,20 @@ namespace ARC::Wildmagic
 			RE::Actor*          a_caster,
 			const RE::NiPoint3& a_pos,
 			float               a_arcane,
-			float               a_potential)
+			float               a_potential,
+			const FieldDelivery::Impact* hit = nullptr)
 		{
 			const auto& cfg = Config::Get();
-			const float radius = std::max(1.0f, cfg.WildmagicPulseRadius());
+			const float radius = hit ? FromLegacyUnits(cfg.WildmagicPulseRadius()) * hit->traits.tuning.extent :
+				std::max(1.0f, cfg.WildmagicPulseRadius());
 			const float energy = std::max(0.0f, a_arcane) + std::max(0.0f, a_potential);
 			const float damage = (energy / 100.0f) * cfg.WildmagicPulseDamageScale();
-			const auto  mat = Construct::LastMaterial();
+			const auto  mat = hit ? hit->material : Construct::LastMaterial();
 
-			Triggers::RememberHit(a_pos);
-			Triggers::ReportImpact();
+			if (!hit) {
+				Triggers::RememberHit(a_pos);
+				Triggers::ReportImpact();
+			}
 			MaterialFx::HitWorld(a_pos, mat, radius, energy);
 
 			if (g_hazard && a_caster) {
@@ -312,6 +317,13 @@ namespace ARC::Wildmagic
 			}
 			Leak(Essence::PlayerActor());
 		}
+	}
+
+	void ImpactAt(RE::Actor* caster, const FieldDelivery::Impact& hit)
+	{
+		const float chance = Config::Get().WildmagicMutationChance() * hit.traits.tuning.secondary;
+		if (Enabled() && Roll(std::clamp(chance, 0.f, 1.f)))
+			InstabilityPulse(caster, hit.point, hit.traits.impactCost, 0.f, &hit);
 	}
 
 	bool OnBreak(

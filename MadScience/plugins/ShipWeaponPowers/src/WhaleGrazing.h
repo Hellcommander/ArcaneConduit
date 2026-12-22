@@ -45,12 +45,50 @@ namespace SWP::WhaleGrazing
 		}
 	};
 
+	// A finite reserve owned by one whale. Only confirmed meals add charge.
+	struct Wake
+	{
+		static constexpr int capacity=20;
+		int charges{};
+		float distance{}, delay{};
+		void Restore(int count)
+		{
+			charges=std::clamp(count,0,capacity);
+			distance=delay=0;
+		}
+		void Feed(int count)
+		{
+			charges=std::min(capacity,charges+std::clamp(count,0,capacity));
+		}
+		bool Swim(float metres,float dt,bool shieldMissing)
+		{
+			if (!charges || !shieldMissing || !(dt>0 && dt<=.25f &&
+			    metres>=dt*5.f && metres<=dt*700.f && metres<100.f)) {
+				distance=0;
+				return false;
+			}
+			distance=std::min(12.f,distance+metres);
+			delay=std::max(0.f,delay-dt);
+			if (distance<12.f || delay>0) return false;
+			--charges;
+			distance=0;
+			delay=.5f;
+			return true;
+		}
+	};
+
 	struct Pass
 	{
 		int token{ 0 };
 		float left{ 0.0f };
+		float feeding{ 0.0f };
 
-		void Tick(float dt) { left = std::max(0.0f, left - std::max(0.0f, dt)); }
+		void Tick(float dt)
+		{
+			dt = std::max(0.0f, dt);
+			left = std::max(0.0f, left - dt);
+			feeding = std::max(0.0f, feeding - dt);
+		}
 		bool Active(int key) const { return left > 0.0f && token == key; }
 
 		// -1 is a status probe. A final callback closes the pass even when empty.
@@ -58,6 +96,7 @@ namespace SWP::WhaleGrazing
 		{
 			if (!Active(key)) return false;
 			if (!valid || units >= 0) left = 0.0f;
+			if (valid && units > 0) feeding = 1.6f;
 			return valid && (units == -1 || units > 0);
 		}
 

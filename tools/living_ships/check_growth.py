@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
-from growth import ART, STAGE, SKELETON, NAMES, SKINS, nc, node_world, tissue
+from growth import ART, STAGE, SKELETON, NAMES, SKINS, nc, node_world, tissue, bodies, surface, fit
 from sfplugin import iter_records, validate_plugin
 
 def check_nodes(path):
@@ -36,7 +36,7 @@ def check_nodes(path):
         assert np.allclose(offset+basis@values[4:7],pos,atol=1e-4)
         assert np.allclose(basis@Rotation.from_quat([*values[1:4],values[0]]).as_matrix(),rot,atol=1e-4)
         assert values[7]==1
-        assert path!=STAGE/SKELETON or parent.startswith('Core_')
+        assert path.name.lower()!='skeleton.nif' or parent.startswith(('Core_','Spine_'))
     assert cursor==len(data) and names=={'Growth_'+k for k in NAMES}
     return len(names)
 
@@ -200,7 +200,12 @@ def check_organs(records):
 
 def check():
     check_seams()
-    files=sorted(ART.glob('hull_*.nif'))+[STAGE/SKELETON]
+    rigs=bodies()
+    for path in rigs:
+        raw=path.read_bytes()
+        assert fit(raw,surface(path),True)==raw,path
+    files=sorted(ART.glob('hull_*.nif'))+rigs
+    print('Creature skeletons verified:',len(rigs))
     assert len(files)>=48
     print('Growth nodes matched to connect points:',sum(map(check_nodes,files)))
     esm=STAGE/'ArcaneConduit_LivingShips.esm'

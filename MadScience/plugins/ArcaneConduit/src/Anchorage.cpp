@@ -122,12 +122,11 @@ namespace ARC::Anchorage
 		// Star-map wander (see UpdateWander).
 		constexpr int kNoGeneration = std::numeric_limits<int>::min();
 		bool          g_wander{ true };
-		float         g_wanderMin{ 0.0f };  // parsecs from Sol; 0 = the authored distance
+		float         g_wanderMin{ 0.0f };  // parsecs from Sol; 0 = default navigation band
 		float         g_wanderMax{ 0.0f };
 		std::string   g_starEditorID{ "Arc_Star_ChaosAnchorage" };
 		std::uint32_t g_starFormID{ 0 };
 		SFCF::Galaxy::StarLocation g_starLocation;
-		RE::NiPoint3  g_authoredParsecs{};
 		bool          g_haveAuthored{ false };
 		int           g_wanderGeneration{ kNoGeneration };
 		std::chrono::steady_clock::time_point g_wanderRetryAt{};
@@ -481,21 +480,21 @@ namespace ARC::Anchorage
 		// Where the system sits during cycle `a_generation`, in parsecs from Sol.
 		[[nodiscard]] RE::NiPoint3 WanderSpot(int a_generation)
 		{
-			const float authored = g_authoredParsecs.Length();
-			const float lo = g_wanderMin > 0.0f ? g_wanderMin : authored;
-			const float hi = std::max(lo, g_wanderMax > 0.0f ? g_wanderMax : authored);
-
-			auto        state = Mix(static_cast<std::uint64_t>(static_cast<std::int64_t>(a_generation)) ^ 0xC4A05A9C0FA61ull);
-			const float azimuth = Unit(state) * 6.2831853f;
-			const float up = Unit(state) * 2.0f - 1.0f;  // uniform over the sphere
-			const float flat = std::sqrt(std::max(0.0f, 1.0f - up * up));
+			// Alternate between separated bearings above Sol's plane. Each
+			// segment is checked against Starfield.esm by check_anchorage_nav.py.
+			const float lo = std::clamp(g_wanderMin > 0 ? g_wanderMin : 1.85f, 1.6f, 2.5f);
+			const float hi = std::clamp(g_wanderMax > 0 ? g_wanderMax : 2.45f, lo, 2.5f);
+			auto state = Mix(static_cast<std::uint64_t>(a_generation) ^ 0xC4A05A9C0FA61ull);
+			constexpr float bearings[]{ 0.f, 135.f, 45.f, 225.f };
+			const float angle = bearings[static_cast<unsigned>(a_generation) % 4] * .01745329252f;
 			const float radius = lo + (hi - lo) * Unit(state);
-			return { radius * flat * std::cos(azimuth), radius * flat * std::sin(azimuth), radius * up };
+			const float horizontal = radius * .894427191f;
+			return { horizontal * std::cos(angle), horizontal * std::sin(angle), radius * .4472135955f };
 		}
 
 		void UpdateWander()
 		{
-			if (!g_wander || !g_starFormID) {
+			if (!g_starFormID) {
 				return;
 			}
 			if (!g_starLocation.Ready()) {
@@ -516,18 +515,17 @@ namespace ARC::Anchorage
 				if (!authored) {
 					return;
 				}
-				g_authoredParsecs = *authored;
 				g_haveAuthored = true;
 				REX::INFO(
 					"[Anchorage] star-map position as authored: ({:.1f}, {:.1f}, {:.1f}) parsecs, {:.1f} from Sol",
 					authored->x, authored->y, authored->z, authored->Length());
 			}
 
-			const int generation = BloomGeneration(DaysPassed());
+			const int generation = g_wander ? BloomGeneration(DaysPassed()) : 0;
 			if (generation == g_wanderGeneration) {
 				return;
 			}
-			const auto spot = WanderSpot(generation);
+			const auto spot = g_wander ? WanderSpot(generation) : RE::NiPoint3{ 1.8f, 0.f, 1.f };
 			if (!g_starLocation.Set(spot)) {
 				return;
 			}
@@ -862,6 +860,12 @@ namespace ARC::Anchorage
 		if (!g_requireStarborn) {
 			return true;
 		}
+		// New universes need no matching perk name. First-universe power
+		// ranks are ArtifactPower_*_Rank, not NPC_Starborn_*.
+		if (auto* times = RE::TESForm::LookupByID<RE::ActorValueInfo>(0x219529);
+		    times && a_actor->GetActorValue(*times) >= 1.f) {
+			return true;
+		}
 		if (!g_starbornKeyword.empty()) {
 			if (auto* kw = SFCF::Forms::ByEditorID<RE::BGSKeyword>(g_starbornKeyword);
 			    kw && a_actor->HasKeyword(kw)) {
@@ -870,7 +874,7 @@ namespace ARC::Anchorage
 		}
 		// Same rule ShipWeaponPowers uses for its Starborn pilot gate: any
 		// perk whose EDID contains one of the comma-separated filter words.
-		if (g_starbornPerkFilter.empty() || !a_actor->perks || !a_actor->perks->perkRanks) {
+		if (!a_actor->perks || !a_actor->perks->perkRanks) {
 			return false;
 		}
 		auto fold = [](std::string_view a_s) {
@@ -892,11 +896,17 @@ namespace ARC::Anchorage
 			start = end + 1;
 		}
 		for (const auto& entry : *a_actor->perks->perkRanks) {
+			if (entry.perk && entry.perk->GetFormID() == 0x25E19C) {
+				return true;  // Anti-Gravity Field, even when EditorIDs are stripped
+			}
 			const char* edid = entry.perk ? entry.perk->GetFormEditorID() : nullptr;
 			if (!edid || !edid[0]) {
 				continue;
 			}
 			const auto folded = fold(edid);
+			if (folded.starts_with("artifactpower_") && folded.ends_with("_rank")) {
+				return true;
+			}
 			for (const auto& word : words) {
 				if (folded.find(word) != std::string::npos) {
 					return true;
@@ -934,7 +944,7 @@ namespace ARC::Anchorage
 
 	bool TryRiftWarp()
 	{
-		if (!CanRiftWarp()) {
+		if (!WarpMarker() || !CanRiftWarp()) {
 			return false;
 		}
 		auto* player = RE::PlayerCharacter::GetSingleton();
@@ -1110,6 +1120,9 @@ namespace ARC::Anchorage
 			Bonding() * 100.0f);
 		if (const float wet = Wetness::Of(Essence::PlayerActor()); wet > 0.08f) {
 			line += std::format(" · wet {:.0f}%", wet * 100.0f);
+		}
+		if (auto spot = g_starLocation.Get(); spot && g_wanderGeneration != kNoGeneration) {
+			line += std::format(" | {:.1f} ly from Sol | cycle {}", spot->Length() * 3.26156f, g_wanderGeneration);
 		}
 		return line;
 	}

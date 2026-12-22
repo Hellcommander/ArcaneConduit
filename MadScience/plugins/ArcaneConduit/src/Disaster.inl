@@ -1,6 +1,11 @@
 // Included by Storm.cpp. Each cast owns its field budget, sampled terrain
 // and transient references. A late VM placement cannot attach to a new cast.
 #include "Disaster.h"
+#include "Parts.h"
+#include "Sway.h"
+#include "RE/T/TESNPC.h"
+#include "VenomCalling.h"
+#include "DynamicAV.h"
 #include "GaleForm.h"
 #include "RE/E/Events.h"
 #include "RE/T/TESObjectWEAP.h"
@@ -23,13 +28,34 @@ namespace ARC::Disaster {
         Point previous{}, pos{}, dir{};
         RE::TESFormID ref{};
         bool blocked{};
+        std::uint64_t fuse{};
+        float cooldown{}, detonateUntil{};
+        bool pierced{};
+        RE::TESFormID prey{};
+        float remaining{};
     };
     struct Patch { Point at; float born; };
     struct Mark : WeatherMark { RE::TESFormID cell{}; };
     static std::unordered_map<RE::TESFormID,Mark> marks;
     struct Cast {
         std::unordered_map<RE::TESFormID,int> volley;
+        std::array<int,Passive::Count-Passive::ArcaneBattery> ballisticRanks{};
+        int Mod(int i) const { return ballisticRanks[i-Passive::ArcaneBattery]; }
+        int On(int i) const { return Mod(i)>0; }
+        // Continuous bonuses grow with effective rank. Target counts stay bounded.
+        float Amp(int i) const { return Mod(i) ? 1.f+.025f*std::min(40,Mod(i)-1) : 0.f; }
+        int links{}, pierces{};
+        float area{}, stormDamage{};
+        bool allocateBoar{};
+        int acidRank{};
+        float echoDelay{}, width{1.f}, tempo{1.f}, leech{};
+        bool repeat{}, endedChain{};
+        std::vector<RE::TESFormID> minds;
         float pressure{};
+        bool consumed{};
+        float proc{};
+        int brood{}, rank{}, venomMods{};
+        bool spent{};
         Shelter shelter;
         std::vector<RE::TESFormID> nearby;
         Plan plan;
@@ -47,10 +73,54 @@ namespace ARC::Disaster {
     static std::vector<Cast> active;
     static std::uint64_t serial{};
 
+    struct AstralPool {
+        RE::TESFormID cell{};
+        int fatigue{}, residue{};
+        float tired{}, crystal{}, overdraw{};
+    };
+    struct FrostMark {
+        RE::TESFormID cell{};
+        int frost{}, corruption{}, reclaim{};
+        float cold{}, taint{};
+    };
+    static std::unordered_map<RE::TESFormID,AstralPool> pools;
+    static std::unordered_map<std::uint64_t,FrostMark> frostMarks;
+    static bool PrepareAstral(Cast&,RE::Actor*);
+    struct Circuit {
+        float age{}, expose{}, grounded{};
+        int shock{}, support{}, discharge{}, relay{}, converge{};
+        std::array<int,4> charge{};
+        std::array<float,4> life{};
+    };
+    static std::unordered_map<std::uint64_t,Circuit> circuits;
+    static bool PrepareBallistics(Cast&,RE::Actor*);
+    static void InitVenom();
+    static void ClearVenom();
+    static void AgeVenom(float);
+    static bool PrepareVenom(Cast&,RE::Actor*);
+    static VenomCalling::Sentries plants;
+    static void InitCinder();
+    static void ResetCinder();
+    static void AgeCinder(float dt);
+    static bool PrepareCinder(Cast&,RE::Actor*);
+    static void CinderWeapons(const std::vector<struct WindBlow>&);
+    static void PrepareAcid(Cast&,RE::Actor*);
+    static void AcidHit(Cast&,RE::Actor*,RE::Actor*);
+    static float MeltArmor(RE::Actor*);
+    static const char* LaneMesh(const Cast& c,const Lane& l) {
+        if (c.acidRank && (c.Type()==Kind::HBolt || c.Type()==Kind::HJet ||
+            (c.plan.pattern->VenomShot() && &l-c.lanes.data()>=c.brood)))
+            return c.Type()==Kind::HJet ? "d2_fx_acd_dart" : "d2_fx_acd_meltglob";
+        if (c.plan.pattern->Trap() && &l!=c.lanes.data()) return "d2_body_ab_mine";
+        if (c.plan.pattern->VenomShot() && &l-c.lanes.data()>=c.brood)
+            return c.plan.pattern->VenomShot();
+        if (c.Type()==Kind::CHerd && &l-c.lanes.data()<3) return "d2_body_ctk_spirit_boar";
+        return c.plan.pattern->mesh;
+    }
     static bool Model(RE::TESForm* form,const nlohmann::json& data) {
         if (!form || form->GetFormType()!=RE::FormType::kSTAT || !data.is_string()) return false;
-        for (const auto& p:patterns) if (data==p.mesh) {
-            const auto path=std::string("ArcaneConduit\\ArendethD2\\")+p.mesh+".nif";
+        for (const auto& p:patterns) if (data=="d2_fx_acd_dart" || data=="d2_fx_acd_meltglob" || data==p.mesh || (p.VenomShot() && data==p.VenomShot())) {
+            const auto path=std::string("ArcaneConduit\\ArendethD2\\")+data.get<std::string>()+".nif";
             static_cast<RE::TESObjectSTAT*>(form)->model=RE::BSFixedString{path.c_str()};
             return true;
         }
@@ -85,51 +155,61 @@ namespace ARC::Disaster {
             source->RegisterSink(&windListener);
             registered=true;
         }
+        InitVenom();
+        Passive::Init();
+        InitCinder();
         Forms::RegisterOwner(owner,Model);
         Refs::RegisterTransientOwner(owner);
-        SFCF::SaveSidecar::Register(owner,[]{return nlohmann::json{};},
-            [](const nlohmann::json*){GaleForm::Leave(); active.clear(); marks.clear(); windListener.Clear();});
+        SFCF::SaveSidecar::Register(owner,[]{return Passive::Snapshot();},
+            [](const nlohmann::json* saved){GaleForm::Leave(); ResetCinder(); ClearVenom(); Passive::Reset(saved,true); active.clear(); marks.clear(); circuits.clear(); pools.clear(); frostMarks.clear(); windListener.Clear();});
     }
     static RE::TESObjectREFR* Marker(const Cast& c,const Lane& l) {
         auto* r=l.ref ? RE::TESForm::LookupByID<RE::TESObjectREFR>(l.ref) : nullptr;
-        return r && r->GetBaseObject().get()==Forms::Find(owner,c.plan.pattern->mesh) &&
+        return r && r->GetBaseObject().get()==Forms::Find(owner,LaneMesh(c,l)) &&
             Refs::Data(r)==c.id ? r : nullptr;
     }
     static void Release(const Cast& c) {
+        for (auto id:c.minds) Sway::ReleaseMind(id,c.id);
+        if (c.plan.pattern->Plant()) plants.Remove(static_cast<unsigned>(c.id));
         if (c.Type()==Kind::BGale && c.caster==0x14) GaleForm::Leave();
         for (const auto& l:c.lanes) if (auto* r=Marker(c,l)) (void)Refs::Remove(r);
     }
     static void Clear() {
         for (const auto& c:active) Release(c);
+        ClearVenom();
+        Passive::Reset();
+        ResetCinder();
         active.clear();
         marks.clear();
+        circuits.clear(); pools.clear(); frostMarks.clear();
         windListener.Clear();
     }
     static void Place(RE::Actor* actor,const Cast& c) {
         if (!Forms::Available() || (c.Type()==Kind::BGale && actor==Essence::PlayerActor())) return;
-        const auto key=c.plan.pattern->mesh;
-        auto* base=Forms::Find(owner,key);
-        if (!base) {
-            base=Forms::CreateNew(owner,RE::FormType::kSTAT,key,key);
-            if (!Model(base,key)) return;
-        }
-        if (base->GetFormType()!=RE::FormType::kSTAT) return;
-        Forms::Touch(base);
         for (int i=0;i<c.plan.lanes;++i) {
             const auto& l=c.lanes[i];
             if (l.blocked) continue;
+            const auto key=LaneMesh(c,l);
+            auto* base=Forms::Find(owner,key);
+            if (!base) {
+                base=Forms::CreateNew(owner,RE::FormType::kSTAT,key,key);
+                if (!Model(base,key)) continue;
+            }
+            if (base->GetFormType()!=RE::FormType::kSTAT) continue;
+            Forms::Touch(base);
             Refs::Spot s;
             s.at=actor;
             s.usePosition=s.persistent=true;
             s.x=l.pos.x; s.y=l.pos.y; s.z=l.pos.z;
             s.rz=std::atan2(l.dir.x,l.dir.y)*360.f/tau;
-            s.scale=c.Type()==Kind::HPet ? .78f : c.Type()==Kind::HGiant ? 1.35f :
+            s.scale=c.plan.pattern->Venom() ? (i>=c.brood || c.plan.pattern->ToxicAura() ? .36f : 1.f) : c.plan.pattern->Boar() ? (c.Type()==Kind::CDire ? 1.3f : .9f) :
+                c.plan.pattern->Blessing() ? .35f : c.Type()==Kind::HPet ? .78f : c.Type()==Kind::HGiant ? 1.35f :
                 c.Type()==Kind::HVortex || c.Type()==Kind::HBank ? 4.f :
                 c.Type()==Kind::HGeyser || c.Type()==Kind::HFall ? 2.4f :
                 c.plan.pattern->WaterAura() ? .46f : c.Type()==Kind::Rain ? .43f : c.Type()==Kind::Sun ? 2.2f : c.Type()==Kind::Rock ? 2.4f : c.Type()==Kind::Flood ? 1.55f : 1.2f;
             (void)Refs::Place(owner,base,s,c.id,[id=c.id,i](RE::TESObjectREFR* r){
                 if (!r || Refs::Data(r)!=id) return;
-                for (auto& cast:active) if (cast.id==id) {
+                for (auto& cast:active) if (cast.id==id && !cast.lanes[i].blocked) {
                     cast.lanes[i].ref=r->GetFormID();
                     return;
                 }
@@ -152,7 +232,40 @@ namespace ARC::Disaster {
             auto* root=data->data3D.get();
             auto world=root->world;
             world.translate=l.previous+(l.pos-l.previous)*a;
-            if (p.pattern->WindAura()) {
+            if (p.pattern->Astral() || p.pattern->Acid()) {
+                RE::NiQuaternion q;
+                q.FromAngleAxis((p.pattern->AstralRay() || p.pattern->AcidRay()) ? -std::atan2(l.dir.x,l.dir.y) : p.elapsed*2.f+i,Point{0,0,1});
+                q.ToMatrix(world.rotate);
+                world.scale=l.blocked ? .0001f : p.pattern->AstralRay() ? .75f :
+                    c.Type()==Kind::ASCage ? std::min(1.f,p.elapsed*6.f) : .65f+.07f*std::sin(7*p.elapsed+i);
+            } else if (p.pattern->Ballistic()) {
+                RE::NiQuaternion q;
+                q.FromAngleAxis(-std::atan2(l.dir.x,l.dir.y),Point{0,0,1});
+                q.ToMatrix(world.rotate);
+                world.scale=l.blocked && p.pattern->Trap() ? .0001f : p.pattern->Arrow() ? (l.blocked ? .0001f : .42f) :
+                    p.pattern->Infusion() ? .26f : std::min(1.f,p.elapsed*4.f)*(1.f+.035f*std::sin(p.elapsed*8.f));
+            } else if (p.pattern->Venom()) {
+                RE::NiQuaternion q;
+                q.FromAngleAxis(-std::atan2(l.dir.x,l.dir.y),Point{0,0,1});
+                q.ToMatrix(world.rotate);
+                if (i>=c.brood) world.scale=l.prey ? .5f : .0001f;
+                else if (p.pattern->Plant()) {
+                    world.scale=std::min(1.f,p.elapsed*3.f)*(1.f+.05f*std::sin(6*p.elapsed));
+                } else if (c.Type()==Kind::VToad)
+                    world.translate.z+=std::abs(std::sin(p.elapsed*7.f+i))*.32f;
+                else if (c.Type()==Kind::VSwarm)
+                    world.translate.z+=.9f+.24f*std::sin(p.elapsed*5.f+i);
+                else if (!p.pattern->ToxicAura())
+                    world.translate.z+=std::min(.1f,l.pos.GetDistance(l.previous)*.2f)*std::abs(std::sin(p.elapsed*12.f+i));
+            } else if (p.pattern->Cinder()) {
+                RE::NiQuaternion q;
+                q.FromAngleAxis(-std::atan2(l.dir.x,l.dir.y),Point{0,0,1});
+                q.ToMatrix(world.rotate);
+                if (p.pattern->Boar()) {
+                    const float stride=std::min(.12f,l.pos.GetDistance(l.previous)*.15f);
+                    world.translate.z+=stride*std::abs(std::sin(p.elapsed*14.f+i));
+                }
+            } else if (p.pattern->WindAura()) {
                 if (p.pattern->AirPet()) world.translate.z+=.12f+.09f*std::sin(p.elapsed*4.f);
                 else if (auto* caster=RE::TESForm::LookupByID<RE::Actor>(c.caster)) {
                     if (c.Type()==Kind::BGale) {
@@ -270,7 +383,7 @@ namespace ARC::Disaster {
     // committed only when the fixed simulation clock reaches that sample.
     static void Preview(Cast& c,RE::Actor* actor) {
         const auto& p=c.plan;
-        if (p.pattern->Wind() || p.pattern->Water() || p.pattern->Overhead() || (p.pattern->Weather() && c.Type()!=Kind::Dust && c.Type()!=Kind::Cell)) return;
+        if (p.pattern->Acid() || p.pattern->Astral() || p.pattern->Ballistic() || p.pattern->Venom() || p.pattern->Cinder() || p.pattern->Wind() || p.pattern->Water() || p.pattern->Overhead() || (p.pattern->Weather() && c.Type()!=Kind::Dust && c.Type()!=Kind::Cell)) return;
         for (int i=0;i<p.lanes;++i) {
             auto& l=c.lanes[i];
             l.previous=l.pos;
@@ -284,39 +397,193 @@ namespace ARC::Disaster {
             l.pos=next;
         }
     }
-    static bool Start(RE::Actor* actor,RE::SpellItem* spell,const Pattern& pattern,Point pos) {
+    static bool Start(RE::Actor* actor,RE::SpellItem* spell,const Pattern& pattern,Point pos,int attached=-1,int rank=1) {
         if (!SteelRain::Cell(actor) || actor->IsDead()) return false;
         if (pattern.kind==Kind::BGale && actor==Essence::PlayerActor() && (GaleForm::thorn || CMT::IsMounted())) return false;
         Cast c;
-        c.contact.Bind(spell);
+        if (attached<0) c.contact.Bind(spell);
+        else {
+            const auto& r=Passive::rules[attached];
+            c.contact.Reaction(r.effect,int(std::round(r.magnitude*(1.f+.05f*(rank-1)))),r.seconds,false);
+            c.contact.duration=Passive::Lifetime(rank);
+        }
+        c.contact.elemental=pattern.Weather() || pattern.kind==Kind::Slick ||
+            pattern.kind==Kind::Fire || pattern.kind==Kind::Thunder;
         if (!c.contact.Bound()) return false;
         const bool hot=pattern.Weather() && !pattern.Aura() &&
             std::any_of(active.begin(),active.end(),[&](const Cast& old){
                 return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==Kind::Heat;
             });
-        const bool wise=pattern.kind!=Kind::Wise && (pattern.Weather() || pattern.kind==Kind::Slick) &&
+        // Let the initiating cast benefit before the aura is committed.
+        const auto mask=attached<0 ? SpellForms::TraitsFor(spell).passives : 0;
+        const auto selected=[&](int i){return Passive::Rank(actor,mask,i)>0;};
+        const bool wise=selected(Passive::Wise) || (pattern.kind!=Kind::Wise && (pattern.Weather() || pattern.kind==Kind::Slick) &&
             std::any_of(active.begin(),active.end(),[&](const Cast& old){
                 return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==Kind::Wise;
-            });
+            }));
         const auto boosted=[&](Kind k) {
             return pattern.Water() && !pattern.WaterAura() && std::any_of(active.begin(),active.end(),[&](const Cast& old){
                 return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==k;
             });
         };
-        const bool mastery=boosted(Kind::HMastery);
+        const bool mastery=selected(Passive::HMastery) || boosted(Kind::HMastery);
         const auto windBuff=[&](Kind k) {
             return pattern.Wind() && std::any_of(active.begin(),active.end(),[&](const Cast& old){
                 return old.Type()==k && old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor);
             });
         };
         const bool form=windBuff(Kind::BGale);
-        const bool swift=windBuff(Kind::BSlip) || windBuff(Kind::BInstinct);
-        const bool skilled=windBuff(Kind::BMaster);
-        c.plan.Set(pattern,c.contact.radius*((mastery || skilled) ? 1.1f : 1.f),
-            c.contact.duration*((swift && !pattern.WindAura()) ? .85f : 1.f),hot);
-        const auto power=Power(hot,wise)*(mastery ? 1.1 : 1.)*(boosted(Kind::HPressure) ? 1.04 : 1.);
+        const bool swift=selected(Passive::BInstinct) || windBuff(Kind::BSlip) || windBuff(Kind::BInstinct);
+        const bool skilled=selected(Passive::BMaster) || windBuff(Kind::BMaster);
+        float deployment=1.f, ballisticPower=1.f;
+        if (pattern.Astral()) {
+            auto& pool=pools[actor->GetFormID()];
+            if (pool.cell!=SteelRain::Cell(actor)) pool={SteelRain::Cell(actor)};
+            if ((pattern.kind==Kind::ASCage || pattern.kind==Kind::ASCrystal || pattern.kind==Kind::ASOmega) && !pool.residue) return false;
+            if (pattern.kind==Kind::ASDischarge && !pool.fatigue) return false;
+            for (int i=Passive::AstralAcuity;i<Passive::PiercingRoundsAmp;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            c.rank=pool.fatigue;
+            c.width+=std::min(2.f,.4f*(c.Mod(Passive::AstralAoEExpansionAmp)>0)+
+                .2f*(c.Mod(Passive::FrostbiteConvergenceAmp)>0)+.2f*(c.Mod(Passive::FrostburnNovaAmp)>0)+
+                .01f*c.Mod(Passive::AstralAoEExpansionAmp));
+            if (int r=c.Mod(Passive::AstralTempoBreakAmp)) {
+                c.tempo+=std::min(1.f,.45f+.02f*r);
+                if (!pattern.AstralRay()) deployment+=std::min(1.f,.3f+.02f*r);
+            }
+            if (c.Mod(Passive::AstralClaritySurgeAmp)) c.tempo+=.25f;
+            if (pattern.AstralRay()) deployment/=c.tempo;
+            deployment+=std::min(2.f,.04f*c.Mod(Passive::AstralCommand));
+            if (pattern.AstralRay()) deployment/=Passive::Speed(c.Mod(Passive::AstralMomentum));
+            const bool mantle=std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.caster==actor->GetFormID() && old.cell==pool.cell && old.Type()==Kind::ASMantle && !old.consumed;
+            });
+            ballisticPower=(mantle ? 1.18f : 1.f)*(pool.overdraw>0 ? .75f : 1.f)*
+                (1.f+.04f*c.Mod(Passive::AstralAcuity)+.03f*c.Mod(Passive::AstralMagicMastery)+.04f*c.Mod(Passive::AstralCommand));
+            if (actor==Essence::PlayerActor() && (pattern.AstralRay() || pattern.kind==Kind::ASCharge))
+                ballisticPower*=std::clamp(Parts::Get().throughput,.7f,1.5f);
+        }
+        if (pattern.Ballistic()) {
+            for (int i=Passive::ArcaneBattery;i<Passive::AstralAcuity;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            for (int i=Passive::PiercingRoundsAmp;i<Passive::HydroPinprickBleedAmp;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            if (c.Mod(Passive::ReinforcedMountsAmp)) deployment+=10.f/pattern.seconds;
+            if (pattern.Arrow()) deployment+=.1f*((c.Mod(Passive::OverchargedCoilsAmp)>0)-
+                (c.Mod(Passive::QuickDrawAmp)>0))/pattern.seconds;
+            deployment+=std::min(2.f,.05f*c.Mod(Passive::RapidDeployment)+.025f*c.Mod(Passive::HardenedChassis));
+            int coils=0, nearby=0;
+            for (const auto& other:active)
+                if (other.caster==actor->GetFormID() && other.cell==SteelRain::Cell(actor) && other.plan.pattern->Turret() && !other.consumed) {
+                    coils+=other.plan.lanes;
+                    if (other.Type()==Kind::ABCoil || other.Type()==Kind::ABTwin || other.Type()==Kind::ABTri)
+                        for (int j=0;j<other.plan.lanes;++j)
+                            if (other.lanes[j].pos.GetDistance(actor->GetPosition())<=10.f) ++nearby;
+                }
+            auto bonus=[&](int id,float base) {
+                int rank=c.Mod(id);
+                return rank ? base*(1.f+.05f*(rank-1)) : 0.f;
+            };
+            ballisticPower+=bonus(Passive::OverchargedCoilsAmp,.08f)+bonus(Passive::LongBarrelAmp,.02f)
+                +bonus(Passive::PiercingRoundsAmp,.03f)+bonus(Passive::OverloadChargeAmp,.03f)
+                +bonus(Passive::QuickDrawAmp,.03f)+std::min(8,nearby)*bonus(Passive::BatteryNetworkAmp,.05f)
+                +std::min(8,coils)*(bonus(Passive::TurretFeedbackAmp,.05f)+bonus(Passive::TrapMatrixAmp,.10f));
+            if (c.Mod(Passive::ArcaneConversionAmp))
+                ballisticPower+=bonus(Passive::ArcaneConversionAmp,.15f)*(actor==Essence::PlayerActor() ?
+                    std::clamp(Parts::Get().throughput,.7f,1.5f) : 1.f);
+            // Parts throughput includes the fitted weapon's attack damage and range.
+            if (actor==Essence::PlayerActor())
+                ballisticPower*=std::clamp(Parts::Get().throughput,.7f,1.5f);
+            ballisticPower*=1.f+.02f*std::min(coils,8)+.03f*c.Mod(Passive::ArcaneBattery)
+                +.04f*c.Mod(Passive::TurretFieldAmplifier)+.02f*c.Mod(Passive::ArcaneBallisticsMastery)
+                +.025f*c.Mod(Passive::ConductiveSpecialization)+.02f*c.Mod(Passive::CorrosiveRounds);
+        }
+        float rangeBonus=0;
+        if (pattern.Water() || pattern.Wind()) {
+            for (int i=Passive::HydroPinprickBleedAmp;i<Passive::TuskFarChargeAmp;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            c.links=2*c.On(Passive::HydroFlowSwapAmp)+c.On(Passive::HydroEddyAmp);
+            c.pierces=c.On(Passive::HydroHydraulicLacerationAmp)+c.On(Passive::BaroLightPierceAmp)
+                +2*c.On(Passive::BaroPierceWindsAmp);
+            c.area=float(c.On(Passive::HydroTidalExpansionAmp)+c.On(Passive::HydroMaelstromSocketAmp));
+            rangeBonus=float(c.On(Passive::HydroRivuletAmp)+2*c.On(Passive::BaroGaleReachAmp)
+                +c.On(Passive::BaroDraftReachAmp));
+            if (pattern.kind!=Kind::HBolt && pattern.kind!=Kind::HGiant) rangeBonus+=c.area;
+            const float seconds=2.f*c.On(Passive::BaroSustainedCellAmp)+c.On(Passive::BaroLingerDraftAmp)
+                +c.On(Passive::HydroHydrostaticSustainAmp)+c.On(Passive::HydroSoakLingerAmp)*int(pattern.WaterAura() ||
+                  pattern.kind==Kind::HVortex || pattern.kind==Kind::HBank)
+                -.1f*(c.On(Passive::BaroQuickCutAmp)+c.On(Passive::HydroSlowCurrentAmp));
+            deployment=std::max(.25f,deployment+seconds/(pattern.seconds*std::max(.1f,c.contact.duration)));
+        }
+        if (pattern.Acid() || pattern.Cinder() || pattern.Weather() || pattern.kind==Kind::Slick || pattern.Venom() ||
+            pattern.kind==Kind::HBolt || pattern.kind==Kind::HJet) {
+            for (int i=Passive::TuskFarChargeAmp;i<Passive::Count;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            for (int i=Passive::AcidCorrosiveCoatingAmp;i<=Passive::AcidWeakUnleashAmp;++i)
+                c.acidRank=std::max(c.acidRank,c.Mod(i));
+            rangeBonus+=2.f*c.On(Passive::TuskFarChargeAmp)+2.f*c.On(Passive::StormCinderReachAmp)
+                +c.On(Passive::StormWiderStormAmp)+c.On(Passive::AcidEtchReachAmp)+c.On(Passive::AcidAquaRegiaAmp);
+            const float extra=2.f*c.On(Passive::StormLingeringStormAmp)+c.On(Passive::AcidDripAmp)
+                +3.f*c.On(Passive::AcidOleumAmp);
+            if (extra>0 && (pattern.Venom() || pattern.kind==Kind::ACPool || pattern.kind==Kind::ACAura)) deployment+=extra/std::max(.1f,pattern.seconds*c.contact.duration);
+            if (extra>0 && pattern.Weather()) deployment+=extra/std::max(.1f,pattern.seconds*c.contact.duration);
+            if ((pattern.Water() || (pattern.Acid() && pattern.kind!=Kind::ACPool && pattern.kind!=Kind::ACAura)) && c.Mod(Passive::AcidQuickPourAmp)) deployment*=.85f;
+        }
+        if (pattern.Acid()) {
+            const float bonus=.10f*c.Amp(Passive::AcidMagicMastery);
+            rangeBonus+=pattern.reach*bonus;
+            c.width*=1.f+bonus;
+            if (pattern.kind==Kind::ACWard || pattern.kind==Kind::ACPool || pattern.kind==Kind::ACAura)
+                deployment*=1.f+c.Amp(Passive::AcidLingeringCorrosion);
+        }
+        c.plan.Set(pattern,(rangeBonus>0 ? rangeBonus/pattern.reach : 0.f)+c.contact.radius*((mastery || skilled) ? 1.1f : 1.f),
+            c.contact.duration*deployment*((swift && !pattern.WindAura()) ? .85f : 1.f),hot);
+        if ((pattern.kind==Kind::ACPool || pattern.kind==Kind::ACAura) && c.Mod(Passive::AcidQuickPourAmp))
+            c.plan.cadence*=.85f; // Same pulse budget, delivered sooner.
+        if (c.Mod(Passive::StormQuickenedStormAmp) && c.plan.cadence>0) {
+            c.plan.cadence*=.8f;
+            c.plan.steps=std::max(1,int(c.plan.travel/c.plan.cadence));
+        }
+        if (pattern.Ballistic()) {
+            if (c.Mod(Passive::LongBarrelAmp)) c.plan.reach+=2.f;
+            if (c.Mod(Passive::AstralLensAmp)) c.plan.reach+=2.f;
+            if (c.Mod(Passive::WideFootingAmp)) c.plan.reach+=1.f;
+            if (c.Mod(Passive::TwinEmplacementAmp)) ++c.plan.lanes;
+            if (c.Mod(Passive::ScatterMinesAmp)) c.plan.lanes+=2;
+        }
+        if (pattern.Astral()) {
+            if (pattern.AstralRay() && c.Mod(Passive::AstralAoEExpansionAmp)) c.plan.reach*=.75f;
+            if (!pattern.AstralRay() && pattern.kind!=Kind::ASCharge) c.plan.reach*=c.width;
+            if (pattern.kind==Kind::ASRend) {
+                c.plan.travel+=6.f;
+                c.plan.steps=int(c.plan.travel/c.plan.cadence);
+            }
+            if (c.Mod(Passive::FrostbiteConvergenceAmp)) ballisticPower*=.8f;
+            if (c.Mod(Passive::FrostburnNovaAmp)) ballisticPower*=.5f;
+            if (c.Mod(Passive::AstralClaritySurgeAmp))
+                ballisticPower*=1.f+.025f*std::min(16.f,pos.GetDistance(actor->GetPosition()));
+        }
+        const auto power=ballisticPower*Power(hot,wise)*(mastery ? 1.1 : 1.)*((selected(Passive::HPressure) || boosted(Kind::HPressure)) ? 1.04 : 1.);
+        if (pattern.Cinder() && pattern.kind!=Kind::CBellow && pattern.kind!=Kind::CBlast && pattern.kind!=Kind::CQuake)
+            c.pressure=float(c.contact.TakePressure());
+        if (pattern.Acid()) {
+            c.acidRank=std::max({1,c.acidRank,Passive::Effective(actor,SFCF::DynamicAV::Find("ArcAcidRank"),5,100)});
+            c.contact.selfPayload=pattern.AcidSelf();
+            if (!pattern.AcidSelf()) c.pressure=float(c.contact.TakePressure()*power/c.plan.Hits());
+        }
         if (pattern.Water() || pattern.Wind()) c.pressure=float(c.contact.TakePressure()*power*
             (skilled ? 1.1 : 1.)*(form && pattern.GaleKit() && !pattern.WindAura() ? 1.2 : 1.)/c.plan.Hits());
+        if (pattern.Water()) {
+            c.pressure+=(.5f*c.Mod(Passive::HydroWaterPowerAmp)+.15f*c.Mod(Passive::HydroTricklePowerAmp))/c.plan.Hits();
+            if (c.Mod(Passive::HydroPinprickBleedAmp)) c.pressure*=.67f;
+            if (c.Mod(Passive::HydroRiptideDetonationAmp)) {
+                c.reactions.resize(12);
+                for (int i=0;i<12;++i) c.reactions[i].Reaction("Arc_MGEF_Dazzle",std::min(100,18+i*8),1);
+            }
+        }
+        if (pattern.Wind()) c.pressure*=1.f+.2f*c.Amp(Passive::BaroOverpressureAmp);
+        if (c.Mod(Passive::StormSmolderingAmp) || c.Mod(Passive::StormEmberFuryAmp))
+            c.stormDamage=float(c.contact.StormDamage(c.Mod(Passive::StormSmolderingAmp)>0)*power/c.plan.Hits());
         c.contact.Prepare(float(c.plan.Hits()),1.f,pattern.Repeats(),power);
         if (pattern.Wind()) {
             c.reactions.resize(6);
@@ -329,7 +596,11 @@ namespace ARC::Disaster {
             c.reactions[1].Reaction("Arc_MGEF_Dazzle",70,1);
             c.reactions[2].Reaction("Arc_MGEF_Slow",100,2);
         }
-        if (pattern.Aura()) {
+        if (pattern.Boar() && std::any_of(active.begin(),active.end(),[&](const Cast& old){
+            return old.caster==actor->GetFormID() && old.Type()==pattern.kind &&
+                std::any_of(old.lanes.begin(),old.lanes.end(),[](const Lane& l){return l.fuse!=0;});
+        })) return false;
+        if (pattern.Aura() && !(pattern.kind==Kind::CSpirit && attached==Passive::CImpact)) {
             pos=actor->GetPosition();
             std::erase_if(active,[&](const Cast& old){
                 if (old.caster!=actor->GetFormID() || (old.Type()!=pattern.kind && !(pattern.AirPet() && old.plan.pattern->AirPet()))) return false;
@@ -409,6 +680,11 @@ namespace ARC::Disaster {
             else if (!pattern.Overhead()) l.pos.z+=Lift(c.Type());
             l.previous=l.pos;
         }
+        if (pattern.Acid()) PrepareAcid(c,actor);
+        if (pattern.Astral() && !PrepareAstral(c,actor)) return false;
+        if (pattern.Ballistic() && !PrepareBallistics(c,actor)) return false;
+        if (pattern.Venom() && !PrepareVenom(c,actor)) return false;
+        if (pattern.Cinder() && !PrepareCinder(c,actor)) return false;
         if (pattern.Wind()) {
             const auto sound=std::string("d2_brm_")+pattern.key;
             Audio::Play(sound.c_str(),c.origin,false);
@@ -428,10 +704,54 @@ namespace ARC::Disaster {
             Audio::Play(cue,c.origin,false);
         }
         if (pattern.kind==Kind::BGale && actor==Essence::PlayerActor()) GaleForm::Enter(actor,c.plan.Life());
+        if (attached<0)
+            for (auto& prior:active) if (prior.caster==c.caster && prior.plan.pattern->Astral() &&
+                prior.Mod(Passive::AstralOverdrawnAmp)) prior.consumed=true;
+        if (c.repeat) {
+            Cast copy=c;
+            copy.id=++serial;
+            copy.repeat=false;
+            copy.echoDelay=.4f;
+            active.push_back(std::move(copy));
+        }
         active.push_back(std::move(c));
         Place(actor,active.back());
         Preview(active.back(),actor);
+        if (pattern.Ballistic()) {
+            const int oxygen=3*int(active.back().Mod(Passive::TwinEmplacementAmp)>0)
+                +2*int(active.back().Mod(Passive::ReinforcedMountsAmp)>0)
+                +3*int(active.back().Mod(Passive::ScatterMinesAmp)>0)
+                -int(active.back().Mod(Passive::CheapBatteryAmp)>0);
+            auto* av=RE::ActorValue::GetSingleton();
+            if (av && av->oxygen && oxygen>0)
+                actor->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage,*av->oxygen,-float(oxygen));
+            if (av && av->oxygen && oxygen<0) actor->RestoreActorValue(*av->oxygen,1.f);
+        }
+        if (active.back().Mod(Passive::AcidChemicalRecycling))
+            Essence::RefillActive(actor,.1f*pattern.cost);
+        const int refund=2*active.back().On(Passive::StormBankedCoalsAmp)+active.back().On(Passive::AcidDiluteAmp);
+        if (refund) if (auto* av=RE::ActorValue::GetSingleton(); av && av->oxygen)
+            actor->RestoreActorValue(*av->oxygen,float(refund));
+        if (attached<0) Attach(actor,spell);
         return true;
+    }
+
+    // Attach only after successful placement. Preserve existing custom aura
+    // payloads and pulse clocks, including standalone versions of these skills.
+    static void Attach(RE::Actor* actor,RE::SpellItem* spell) {
+        const auto mask=SpellForms::TraitsFor(spell).passives;
+        if (!mask) return;
+        Passive::Protect(actor,mask);
+        for (int i=0;i<Passive::Weathered;++i) {
+            const int rank=Passive::Rank(actor,mask,i);
+            if (!rank) continue;
+            auto* p=Find(Passive::rules[i].id);
+            if (!p || !p->Aura()) continue;
+            if (std::any_of(active.begin(),active.end(),[&](const Cast& old){
+                return old.caster==actor->GetFormID() && old.cell==SteelRain::Cell(actor) && old.Type()==p->kind;
+            })) continue;
+            Start(actor,nullptr,*p,actor->GetPosition(),i,rank);
+        }
     }
 
     static void Flash(Point from,Point to,unsigned seed,bool sound) {
@@ -488,6 +808,39 @@ namespace ARC::Disaster {
             }
         }
     }
+    static void Kindle(RE::Actor* v,RE::TESFormID cell,int stacks,float duration) {
+        auto& m=marks[v->GetFormID()];
+        if (m.cell!=cell) m={};
+        m.cell=cell;
+        const bool erupt=m.embers<20 && m.embers+stacks>=20;
+        m.Kindle(stacks,duration);
+        const auto at=v->GetPosition()+Point{0,0,.8f};
+        Spray(at,{0,0,1},Mat::Ember,3.f,6);
+        if (erupt) {
+            VisualFx::OverlayBurst(at,static_cast<unsigned>(Mat::Ember),1.2f);
+            Kinetics::ApplyDamage(v,20.f);
+        }
+    }
+    static void StormContact(Cast& c,RE::Actor* a,RE::Actor* v) {
+        auto it=marks.find(v->GetFormID());
+        const bool burning=it!=marks.end() && it->second.cell==c.cell && it->second.embers>0;
+        float extra=.5f*c.Mod(Passive::StormPyroclasmAmp)/c.plan.Hits();
+        if (burning) {
+            extra+=.2f*c.stormDamage*c.Amp(Passive::StormEmberFuryAmp);
+            if (c.Mod(Passive::StormAshtoBreathAmp)) {
+                const auto* av=RE::ActorValue::GetSingleton();
+                if (av && av->health) a->RestoreActorValue(*av->health,float(it->second.ConsumeBurn()));
+            }
+        }
+        int stacks=c.On(Passive::StormSearingHeatAmp);
+        if (c.Mod(Passive::StormSmolderingAmp)) {
+            stacks+=int(std::clamp(std::ceil((extra+c.stormDamage)*.5f),0.f,20.f));
+            extra=0;
+        }
+        if (stacks) Kindle(v,c.cell,stacks,5.f+2.f*c.On(Passive::StormSearingHeatAmp));
+        if (extra>0) Kinetics::ApplyDamage(v,extra);
+        if (!v->IsDead()) c.contact.Apply(a,v);
+    }
     static void StormPulse(Cast& c,RE::Actor* actor,int n) {
         Scatter(c,actor,n);
         if (!(n%2)) return;
@@ -507,7 +860,7 @@ namespace ARC::Disaster {
                 if (n%6==1) (void)Motion::Push(v,Bearing(n*.33f)*1.4f+Point{0,0,.22f});
             } else if (c.Type()==Kind::Fog) mark.AddRime(1);
             else mark.AddHeat(1);
-            c.contact.Apply(actor,v);
+            StormContact(c,actor,v);
         }
     }
     static void Burst(Kind kind,Point at,int n) {
@@ -542,7 +895,7 @@ namespace ARC::Disaster {
             for (auto* v:living) {
                 if (SteelRain::Cell(v)!=c.cell || v->GetPosition().GetDistance(at)>5.f ||
                     !Open(actor,at+up,v->GetPosition()+up,.5f)) continue;
-                c.contact.Apply(actor,v);
+                StormContact(c,actor,v);
             }
         }
         c.nearby.clear();
@@ -599,7 +952,7 @@ namespace ARC::Disaster {
                 else mark.AddHeat(1);
                 Spray(at,Point{0,0,1},mat,2.f,6);
             }
-            c.contact.Apply(actor,v);
+            StormContact(c,actor,v);
         }
     }
     static void AuraPulse(Cast& c,RE::Actor* actor,int n) {
@@ -622,7 +975,7 @@ namespace ARC::Disaster {
                 auto& mark=marks[v->GetFormID()];
                 mark.cell=c.cell;
                 mark.AddHeat(1);
-                c.contact.Apply(actor,v);
+                StormContact(c,actor,v);
                 continue;
             }
             auto it=marks.find(v->GetFormID());
@@ -645,7 +998,7 @@ namespace ARC::Disaster {
                     control.Rearm(v->GetFormID());
                     control.Apply(actor,v);
                 }
-                c.contact.Apply(actor,v);
+                StormContact(c,actor,v);
             }
         }
     }
@@ -666,7 +1019,7 @@ namespace ARC::Disaster {
             const auto it=marks.find(v->GetFormID());
             const WeatherMark empty{};
             const WeatherMark& m=it==marks.end() ? empty : it->second;
-            const bool twice=cell ? m.Charge(Wetness::Of(v))>0 : m.parched>0;
+            const bool twice=cell ? (m.Charge(Wetness::Of(v))>0 || m.wind.shear>=3) : m.parched>0;
             for (int j=0;j<(twice ? 2 : 1);++j) {
                 if (cell) Flash(from,at,unsigned(c.id*7919+n*17+left*3+j),left==2 && j==0 && n%3==1);
                 else {
@@ -677,7 +1030,7 @@ namespace ARC::Disaster {
                         Spray(from+delta*t+bend*((j ? -1.f : 1.f)*std::sin(t*tau*.5f)),delta,Mat::Ember,2.f,3);
                     }
                 }
-                c.contact.Apply(actor,v);
+                StormContact(c,actor,v);
             }
             if (!--left) break;
         }
@@ -719,7 +1072,7 @@ namespace ARC::Disaster {
                     Burst(c.Type(),at,n);
                 }
                 sound=false;
-                c.contact.Apply(actor,v);
+                StormContact(c,actor,v);
             }
             if (c.Type()==Kind::Sheet) Spray(c.origin,{0,0,1},Mat::Plasma,3.f,8);
             return;
@@ -753,19 +1106,29 @@ namespace ARC::Disaster {
             for (int j=0;j<hits;++j) {
                 if (dust) Needle(from,at,j ? -1 : 1);
                 else Flash(from,at,++seed,j==0);
-                c.contact.Apply(actor,nearest);
+                StormContact(c,actor,nearest);
             }
         }
         if (dust) Preview(c,actor);
     }
 
     #include "HydroFields.inl"
+    #include "Cindertusk.inl"
+    #include "VenomFields.inl"
+    #include "Ballistics.inl"
+    #include "Astral.inl"
+    #include "AcidFields.inl"
     #include "GaleKit.inl"
     #include "BaroFields.inl"
 
     static void Strike(Cast& c,RE::Actor* actor,int n) {
         const auto& p=c.plan;
         const auto k=c.Type();
+        if (p.pattern->Acid()) { AcidPulse(c,actor,n); return; }
+        if (p.pattern->Astral()) { AstralPulse(c,actor,n); return; }
+        if (p.pattern->Ballistic()) { BallisticPulse(c,actor,n); return; }
+        if (p.pattern->Venom()) { VenomPulse(c,actor,n); return; }
+        if (p.pattern->Cinder()) { CinderPulse(c,actor,n); return; }
         if (p.pattern->GaleKit()) { GalePulse(c,actor,n); return; }
         if (p.pattern->Wind()) { WindPulse(c,actor,n); return; }
         if (p.pattern->Water()) { WaterPulse(c,actor,n); return; }
@@ -879,7 +1242,8 @@ namespace ARC::Disaster {
                 if (water) mark.AddWater(k==Kind::Deluge ? 4 : 2);
                 else mark.AddRime(1);
             }
-            c.contact.Apply(actor,v);
+            if (k==Kind::Slick) StormContact(c,actor,v);
+            else c.contact.Apply(actor,v);
             if (water || k==Kind::Slide || k==Kind::Rock)
                 (void)Motion::Push(v,dir*(water ? 3.2f : 4.5f)+Point{0,0,.65f});
         }
@@ -900,10 +1264,19 @@ namespace ARC::Disaster {
                 });
             }
         }
+        AgeVenom(dt);
+        AgeCircuits(dt);
+        AgeAstral(dt);
+        Passive::Age(dt);
+        AgeCinder(dt);
         WindWeaponEvents();
         for (auto it=marks.begin();it!=marks.end();) {
             auto* v=RE::TESForm::LookupByID<RE::Actor>(it->first);
             if (v && !v->IsDead() && SteelRain::Cell(v)==it->second.cell) {
+                if (int damage=it->second.Burn(dt)) {
+                    Kinetics::ApplyDamage(v,float(damage));
+                    Spray(v->GetPosition(),{0,0,1},Mat::Ember,2.f,5);
+                }
                 auto& h=it->second.hydraulic;
                 if (int amount=h.Bleed(dt)) PressureHit(v,float(amount)*.35f,h.cracked>0);
             }
@@ -911,17 +1284,35 @@ namespace ARC::Disaster {
                 it=marks.erase(it);
             else ++it;
         }
+        std::vector<std::pair<RE::TESFormID,Point>> recruits;
         // Passive lookups must see stable casts until every simulation has ticked.
         for (auto& c:active) {
             auto* actor=RE::TESForm::LookupByID<RE::Actor>(c.caster);
-            if (actor && !actor->IsDead() && SteelRain::Cell(actor)==c.cell &&
-                c.plan.Advance(dt,[&](int n){Strike(c,actor,n);})) {
+            float step=dt;
+            if (c.echoDelay>0 && !c.consumed && actor && !actor->IsDead() && SteelRain::Cell(actor)==c.cell) {
+                c.echoDelay-=dt;
+                if (c.echoDelay>0) continue;
+                step=-c.echoDelay;
+                Place(actor,c);
+                AstralSound(c);
+            }
+            if (!c.consumed && actor && !actor->IsDead() && SteelRain::Cell(actor)==c.cell &&
+                c.plan.Advance(step,[&](int n){if (!c.consumed) Strike(c,actor,n);}) && !c.consumed) {
+                if (c.allocateBoar) { recruits.emplace_back(c.caster,c.origin); c.allocateBoar=false; }
                 Draw(c);
                 continue;
             }
+            if (c.allocateBoar) recruits.emplace_back(c.caster,c.origin);
             Release(c);
             c.plan.elapsed=c.plan.Life();
         }
         std::erase_if(active,[](const Cast& c){return c.plan.elapsed>=c.plan.Life();});
+        for (const auto& [id,where]:recruits) {
+            auto* a=RE::TESForm::LookupByID<RE::Actor>(id);
+            auto* boar=Find("CinderSpiritBoar");
+            if (a && boar && std::count_if(active.begin(),active.end(),[&](const Cast& b){
+                return b.caster==id && b.Type()==Kind::CSpirit;
+            })<4) Start(a,nullptr,*boar,where,Passive::CImpact,1);
+        }
     }
 }

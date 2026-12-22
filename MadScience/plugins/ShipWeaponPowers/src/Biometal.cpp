@@ -5,6 +5,7 @@
 #include "Util/FormLookup.h"
 
 #include "RE/A/ActorValueInfo.h"
+#include "RE/P/PlayerCharacter.h"
 #include "RE/B/BGSKeyword.h"
 #include "RE/T/TESForm.h"
 #include "RE/T/TESObjectREFR.h"
@@ -14,8 +15,18 @@
 #include <algorithm>
 #include <string_view>
 
+#include "Util/EditorIDIndex.h"
 namespace SWP::Biometal
 {
+	Animal::Progression ProgressionOf(const BiometalConfig& cfg)
+	{
+		// PlayerUnityTimesEntered belongs to the active save, not the ship.
+		auto* player = RE::PlayerCharacter::GetSingleton();
+		auto* av = RE::TESForm::LookupByID<RE::ActorValueInfo>(0x00219529);
+		return Animal::progression(player && av ? player->GetActorValue(*av) : 0.f,
+			cfg.maxLevel, cfg.levelsPerUnity, cfg.xpBonusPerUnity);
+	}
+
 	int RankFromLevel(int a_level, const std::vector<int>& a_thresholds)
 	{
 		int rank = 1;
@@ -41,7 +52,7 @@ namespace SWP::Biometal
 		}
 
 		const auto raw = static_cast<int>(a_ship->GetActorValue(*av) + 0.5f);
-		const auto maxLevel = a_cfg.maxLevel > 0 ? a_cfg.maxLevel : 20;
+		const auto maxLevel = ProgressionOf(a_cfg).cap;
 		return std::clamp(raw, 1, maxLevel);
 	}
 
@@ -59,7 +70,7 @@ namespace SWP::Biometal
 		if (!av) {
 			return false;
 		}
-		const auto maxLevel = a_cfg.maxLevel > 0 ? a_cfg.maxLevel : 20;
+		const auto maxLevel = ProgressionOf(a_cfg).cap;
 		const auto clamped = static_cast<float>(std::clamp(a_level, 1, maxLevel));
 		a_ship->SetActorValue(*av, clamped);
 		return true;
@@ -122,7 +133,8 @@ namespace SWP::Biometal
 			return true;
 		}
 		if (const auto base = a_ship->GetBaseObject()) {
-			if (has(base->GetFormEditorID(), "Biometal")) {
+			if (has(base->GetFormEditorID(), "Biometal") ||
+				SFCF::EditorIDIndex::EditorIDOf(base->GetFormID()).find("Biometal")!=std::string_view::npos) {
 				return true;
 			}
 		}

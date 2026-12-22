@@ -1,4 +1,5 @@
 #include "Flight.h"
+#include "WeaveSpatial.h"
 #include "Spells.h"
 #include "SpellCraft.h"
 #include "SpellForms.h"
@@ -8,6 +9,7 @@
 #include "MaterialCatalog.h"
 #include "Muzzle.h"
 #include "Input.h"
+#include "MouthInput.h"
 
 #include "Audio.h"
 #include "Chamber.h"
@@ -422,7 +424,7 @@ namespace ARC::Flight
 		// has been seen held during this round's flight and is now up.
 		[[nodiscard]] bool Released(Round& a_round)
 		{
-			if (FireHeld()) {
+			if (Mouth::Held(a_round.caster,FireHeld())) {
 				a_round.triggerHeldSeen = true;
 				return false;
 			}
@@ -527,33 +529,6 @@ namespace ARC::Flight
 				a_round.seeking || Splitter::ChildSeek()); });
 			(void)Twining::ConsumeInherit();
 			return ok;
-		}
-
-		struct Closest
-		{
-			float distance{ 0.0f };
-			float along{ 0.0f };
-		};
-
-		// Closest approach between a point and the segment travelled this tick.
-		//
-		// Kept local rather than shared with Bloom deliberately: it is fifteen
-		// lines of geometry, and hoisting it into a header would couple two
-		// verified modules together for no gain. A round moves further per
-		// frame than its own diameter, so testing only the endpoint would let
-		// it tunnel straight through a body.
-		[[nodiscard]] Closest ClosestOnSegment(
-			const RE::NiPoint3& a_point,
-			const RE::NiPoint3& a_from,
-			const RE::NiPoint3& a_to)
-		{
-			const auto  span = a_to - a_from;
-			const float lenSq = span.SqrLength();
-			if (lenSq <= 0.0001f) {
-				return { a_point.GetDistance(a_from), 0.0f };
-			}
-			const float t = std::clamp((a_point - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-			return { a_point.GetDistance(a_from + (span * t)), t };
 		}
 
 		[[nodiscard]] bool IsImmune(const Round& a_round, RE::TESFormID a_id)
@@ -2087,7 +2062,8 @@ namespace ARC::Flight
 				round.speed *= Storm::ProjectileSlow(round.pos);
 			}
 
-			const auto  from = round.pos;
+			auto from = round.pos;
+			const float startRadius = round.radius;
 			const float fuel = Travel::ChargeMul(round.charge.arcane, round.mass);
 			const bool  twined = round.twineId != 0;
 			const bool  twineLeader = twined && Twining::IsLeader(round.twineId);
@@ -2216,7 +2192,7 @@ namespace ARC::Flight
 						continue;
 					}
 				}
-				(void)DimRift::Warp(round.pos, round.dir, round.speed, round.mass, dt);
+				if (DimRift::Warp(round.pos, round.dir, round.speed, round.mass, dt)) from = round.pos;
 			}
 			if (round.charge.gravityMatrix) {
 				GravityMatrix::Follow(
@@ -2261,6 +2237,7 @@ namespace ARC::Flight
 				if (out.kind == WarpStrike::Kind::Wrapped) {
 					WarpStrike::Commit(WarpStrike::OwnerOf(caster), round.pos, out.exit);
 					round.pos = out.exit;
+					from = out.exit;  // No collision chord across the wrap.
 					round.center = out.exit;
 					round.dir = out.dir;
 					round.hasWrapped = true;
@@ -2323,7 +2300,7 @@ namespace ARC::Flight
 			const auto nearby = Targeting::ActorsNearPoint(
 				caster,
 				midpoint,
-				round.radius + (stepped * 0.5f),
+				std::max(startRadius, round.radius) + (stepped * 0.5f),
 				cfg.FlightHurtsCaster() ? nullptr : caster);
 
 			// Orbit is the one shape that is not spent by contact, so it hits
@@ -2334,8 +2311,8 @@ namespace ARC::Flight
 					if (!victim || IsImmune(round, victim->GetFormID())) {
 						continue;
 					}
-					const auto hit = ClosestOnSegment(victim->GetPosition(), from, round.pos);
-					if (hit.distance <= round.radius) {
+					const auto hit = WeaveSpatial::AgainstPoint(victim->GetPosition(), from, round.pos, startRadius, round.radius);
+					if (hit.Hit()) {
 						if (round.phaseId && !Shadowphase::AllowsHit(round.phaseId, victim)) {
 							continue;
 						}
@@ -2353,14 +2330,15 @@ namespace ARC::Flight
 
 			// Whichever body it reached first along the step.
 			RE::Actor* struck = nullptr;
-			float      first = 2.0f;
+			double     first = 2.0;
 			for (auto* victim : nearby) {
 				if (!victim || IsImmune(round, victim->GetFormID())) {
 					continue;
 				}
-				const auto hit = ClosestOnSegment(victim->GetPosition(), from, round.pos);
-				if (hit.distance <= round.radius && hit.along < first) {
-					first = hit.along;
+				const auto hit = WeaveSpatial::AgainstPoint(victim->GetPosition(), from, round.pos, startRadius, round.radius);
+				if (hit.Hit() && (hit.enter < first ||
+					(hit.enter == first && struck && victim->GetFormID() < struck->GetFormID()))) {
+					first = hit.enter;
 					struck = victim;
 				}
 			}
@@ -2369,7 +2347,7 @@ namespace ARC::Flight
 				// Wind back to the moment of contact so a fracture or a
 				// ricochet happens where the round met the body rather than
 				// wherever the step happened to end.
-				round.pos = from + ((round.pos - from) * first);
+				round.pos = from + ((round.pos - from) * static_cast<float>(first));
 				if (round.phaseId && !Shadowphase::AllowsHit(round.phaseId, struck)) {
 					MakeImmune(round, struck->GetFormID(), cfg.FlightHitCooldown());
 					++it;
