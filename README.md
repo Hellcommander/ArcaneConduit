@@ -90,6 +90,20 @@ from the Starfield folder, use
 Tuning lives in `Data\SFSE\Plugins\ArcaneConduit.ini`. It references the actor
 value by **Editor ID**, not FormID, so load order does not matter.
 
+## Release packages
+
+From the Starfield folder, package a prepared release payload with:
+
+```powershell
+python SFCoreFixes/tools/package_release.py ArcaneConduit <payload-dir> <manifest.txt> <release.zip>
+```
+
+List one payload-relative file per line, using forward slashes. The
+packager adds the MadScience `LICENSE` and `EXCEPTIONS` at the ZIP root.
+Keep sound archive keys outside the payload. Include a sealed sound
+archive only if it was prepared for distribution, and supply the matching
+Corresponding Source alongside the binary package.
+
 ### Anchorchain — a two-stage physics weapon
 
 Anchorchain (any SPEL tagged `Arc_Behavior_Chain`) is the one spell whose damage
