@@ -34,3 +34,6 @@ Modding Libraries include SFSE.
 See [credits](CREDITS.md) for attributions. When distributing MadScience.dll,
 provide the Corresponding Source, including the matching SFCoreFixes and
 ArcaneConduit revisions.
+
+Private keys used to pack or unpack the mods' sound archives are excluded
+from the source release.
