@@ -24,8 +24,9 @@ written from two sources:
 That is functional information (what it does), which is fine to use. No comment text, code, identifiers, data layouts
 or tables from it were seen by the designer or are used here. Whoever builds this module must not open that source
 repository, and must not copy text from it into this project. The rule is the author's: no third-party code in our
-source (same rule as PluginForge vs the Creation Kit). Licence: MadScience's source is GPL-3.0 (decided 2026-12-09;
-it links CommonLibSF). The audio and the keys for encrypted sound files are separate data, never in the source, and
+source (same rule as PluginForge vs the Creation Kit). The current license for
+MadScience's native source is documented in [MadScience's license notice](../MadScience/README.md#license-and-credits).
+The audio and the keys for encrypted sound files are separate data, never in the source, and
 are not covered by it.
 
 ## Decision (user, 2026-12-09)

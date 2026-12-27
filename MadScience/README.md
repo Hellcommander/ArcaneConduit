@@ -25,4 +25,12 @@ checks the installed spell pack. Pass `--db PATH` to test a staged SpellDB direc
 
 ## License and credits
 
-The moved native sources retain the original [GPL-3.0 license](LICENSE) and [credits](CREDITS.md). Keep the matching SFCoreFixes and ArcaneConduit revisions together when distributing a build.
+The project source is licensed under [GPL-3.0-or-later](LICENSE) WITH the
+[Modding Exception and GPL-3.0 Linking Exception (with Corresponding Source)](EXCEPTIONS),
+using the same exception terms as [CommonLibSF](https://github.com/libxse/commonlibsf).
+For these exceptions, the Modded Code is Starfield and its variants, and the
+Modding Libraries include SFSE.
+
+See [credits](CREDITS.md) for attributions. When distributing MadScience.dll,
+provide the Corresponding Source, including the matching SFCoreFixes and
+ArcaneConduit revisions.
