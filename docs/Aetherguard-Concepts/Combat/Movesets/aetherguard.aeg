@@ -1,0 +1,45 @@
+# kind|id|type|animation cue|startup ms|duration ms|lunge recovery ms|reach m|damage factor or stop m|cooldown ms
+pack|1|aetherguard
+move|aetherguard:jab|strike|jab_high|90|345|0|1.7|0.85|0
+move|aetherguard:body|strike|punch_low|120|400|0|1.65|1.0|0
+move|aetherguard:roundhouse|strike|kick_high|230|690|0|2.2|1.55|0
+move|aetherguard:sweep|strike|kick_low|170|530|0|2.05|1.15|0
+move|aetherguard:guard-high|guard|guard_high|0|0|0|0|0|0
+move|aetherguard:guard-low|guard|guard_low|0|0|0|0|0|0
+move|aetherguard:chain|lunge|chain_lunge|0|850|150|18|1.3|2200
+
+# style|id|high punch|low punch|high kick|low kick|high guard|low guard|chain
+style|aetherguard:default|aetherguard:jab|aetherguard:body|aetherguard:roundhouse|aetherguard:sweep|aetherguard:guard-high|aetherguard:guard-low|aetherguard:chain
+
+# route|id|style|from|input|to|open ms|close ms|required outcome|priority
+route|aetherguard:jab-body|aetherguard:default|aetherguard:jab|low_punch|aetherguard:body|105|245|any|0
+route|aetherguard:body-sweep|aetherguard:default|aetherguard:body|low_kick|aetherguard:sweep|140|305|hit|0
+route|aetherguard:body-roundhouse|aetherguard:default|aetherguard:body|high_kick|aetherguard:roundhouse|145|300|hit|0
+route|aetherguard:jab-chain|aetherguard:default|aetherguard:jab|chain|aetherguard:chain|120|260|hit|0
+route|aetherguard:body-chain|aetherguard:default|aetherguard:body|chain|aetherguard:chain|150|310|hit|0
+route|aetherguard:sweep-chain|aetherguard:default|aetherguard:sweep|chain|aetherguard:chain|195|375|hit|0
+route|aetherguard:roundhouse-chain|aetherguard:default|aetherguard:roundhouse|chain|aetherguard:chain|245|445|hit|0
+route|aetherguard:arrival-jab|aetherguard:default|aetherguard:chain|high_punch|aetherguard:jab|0|0|arrival|0
+route|aetherguard:arrival-body|aetherguard:default|aetherguard:chain|low_punch|aetherguard:body|0|0|arrival|0
+route|aetherguard:arrival-kick|aetherguard:default|aetherguard:chain|high_kick|aetherguard:roundhouse|0|0|arrival|0
+route|aetherguard:arrival-sweep|aetherguard:default|aetherguard:chain|low_kick|aetherguard:sweep|0|0|arrival|0
+route|aetherguard:arrival-high-guard|aetherguard:default|aetherguard:chain|high_guard|aetherguard:guard-high|0|0|arrival|0
+route|aetherguard:arrival-low-guard|aetherguard:default|aetherguard:chain|low_guard|aetherguard:guard-low|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|aetherguard:jab|0.35
+cost|aetherguard:body|0.45
+cost|aetherguard:roundhouse|1.20
+cost|aetherguard:sweep|0.65
+cost|aetherguard:chain|1.50
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|aetherguard:body|175|280
+guard_cancel|aetherguard:roundhouse|55|140
+guard_cancel|aetherguard:roundhouse|320|535
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|aetherguard:weapon-high_punch|aetherguard:default|high_punch|aetherguard:jab|350|135|290|0
+melee_link|aetherguard:weapon-low_punch|aetherguard:default|low_punch|aetherguard:body|350|165|320|0
+melee_link|aetherguard:weapon-high_kick|aetherguard:default|high_kick|aetherguard:roundhouse|420|295|495|0
+melee_link|aetherguard:weapon-low_kick|aetherguard:default|low_kick|aetherguard:sweep|420|235|435|0

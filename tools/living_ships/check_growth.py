@@ -1,10 +1,11 @@
 """Check the staged living ship node, model, script and plugin contracts."""
 import struct
 import re
+import json
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
-from growth import ART, STAGE, SKELETON, NAMES, SKINS, nc, node_world, tissue, bodies, surface, fit
+from growth import ART, STAGE, SKELETON, NAMES, SKINS, nc, node_world, tissue, bodies, surface, fit, first_hits
 from sfplugin import iter_records, validate_plugin
 
 def check_nodes(path):
@@ -198,7 +199,55 @@ def check_organs(records):
         assert clearance>=2.05 and lateral>=1.20,(name,clearance,lateral)
         print(f'{name}: {clearance:.2f} m headroom, {lateral:.2f} m from centreline')
 
+def check_venom_spitter():
+    from material_links import material_id
+
+    project = Path(__file__).resolve().parents[2]
+    catalogue = json.loads((project/'MadScience/LivingModules.json').read_text(encoding='utf-8'))
+    venom = next(m for m in catalogue['modules'] if m['id']==23)
+    assert venom['mesh']=='venom_spitter'
+    muzzle = np.array(venom['muzzle'])
+    esm = STAGE/'ArcaneConduit_LivingShips.esm'
+    records = {r.form_id & 0xfff:r for r in iter_records(esm)
+               if 0x890 <= (r.form_id & 0xfff) <= 0x893}
+    refs = set()
+    for i, (name, material) in enumerate([
+        ('Growth_venom_spitter', r'Materials\ArcaneConduit\Interiors\int_scSpaceShark_gill_pad.mat'),
+        *((f'Design_{shade}_venom_spitter', rf'Materials\ArcaneConduit\weap_conduit_tint_{shade}.mat')
+          for shade in ('cryonics', 'pyrolysis', 'vitalics')),
+    ], 0x890):
+        record = records[i]
+        model = rf'ArcaneConduit\LivingShips\{name}.nif'
+        assert record.signature==b'STAT' and record.sub(b'MODL').rstrip(b'\0').decode()==model
+        raw = (STAGE/'Meshes'/model).read_bytes()
+        hashes = set(re.findall(rb'[0-9a-f]{20}\\[0-9a-f]{20}', raw))
+        assert len(hashes)==1
+        refs.update(hashes)
+        assert (STAGE/'geometries'/(next(iter(hashes)).decode()+'.mesh')).is_file()
+        nif = nc.NifFile(raw)
+        assert not any(kind.startswith('bhk') for kind, _ in nif.blocks)
+        assert any(kind=='BSLightingShaderProperty' and nif.strings[struct.unpack_from('<I', block)[0]]==material
+                   for kind, block in nif.blocks)
+        ids = dict(struct.unpack('<II', block) for kind, block in nif.blocks if kind=='NiIntegerExtraData')
+        assert ids[nif.strings.index('MaterialID')]==material_id(material)
+    assert len(refs)==1, 'All four palettes should share the exported geometry'
+
+    model = ART/'LivingShips/Growth_venom_spitter.nif'
+    rendered, _ = nc.nif_triangles(nc.NifFile(model.read_bytes()), render=True)
+    view = project/'UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/designer/grafts.js'
+    mesh = json.loads(view.read_text(encoding='utf-8').split('=', 1)[1].strip().removesuffix(';'))[venom['mesh']]
+    preview = np.array(mesh['vertices'])[mesh['faces']]
+    for triangles in (rendered, preview):
+        assert abs(triangles[:,:,1].max()-muzzle[1]) < .01
+        # The center and nearby points reach the recessed throat, with no cap at the lip.
+        rays = muzzle + np.array([[0,0,0],[.05,0,0],[-.05,0,0],[0,0,.05],[0,0,-.05]])
+        hits = first_hits(triangles, rays, np.tile([0.,-1.,0.], (len(rays),1)))
+        assert np.all((hits > .10) & (hits < .50)), hits
+    print('Venom spitter: four STATs, shared geometry, material IDs and clear opening in game mesh and preview')
+
+
 def check():
+    check_venom_spitter()
     check_seams()
     rigs=bodies()
     for path in rigs:

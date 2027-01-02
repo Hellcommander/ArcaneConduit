@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_rift_pair",
   "name": "Rift Pair",
-  "description": "Open a linked intake at the target and an outlet at your muzzle. Traffic through the pair expands its pull and extends its life.",
+  "description": "Open linked rifts with an Event Horizon at the intake. Traffic increases the pull and extends the pair's life.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -51,6 +51,9 @@
                 "Z",
                 100,
                 100
+              ],
+              "passives": [
+                "Horizon"
               ]
             }
           ]

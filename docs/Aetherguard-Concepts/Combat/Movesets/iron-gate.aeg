@@ -1,0 +1,57 @@
+# Iron Gate | Aetherguard adaptation. Sources and design notes in ../STYLES.md
+# Fiore de'i Liberi, Abrazare (Wiktenauer, Getty translation by Colin Hatcher). Special Olympics Judo Coaching Guide and IJF, O-soto-gari.
+pack|1|ag_gate
+
+move|ag_gate:long-punch|strike|ag_gate_long_punch|130|455|0|1.78|0.98|0
+move|ag_gate:short-punch|strike|ag_gate_short_punch|120|405|0|1.46|1.01|0
+move|ag_gate:knee|strike|ag_gate_knee|155|520|0|1.52|1.3|0
+move|ag_gate:foot-sweep|strike|ag_gate_foot_sweep|185|570|0|1.82|1.09|0
+move|ag_gate:forearm-turn|strike|ag_gate_forearm_turn|90|370|0|1.5|0.79|0
+move|ag_gate:outer-reap|strike|ag_gate_outer_reap|165|625|0|1.57|1.47|0
+move|ag_gate:frontale|guard|ag_gate_frontale|0|0|0|0|0|0
+move|ag_gate:porta-di-ferro|guard|ag_gate_porta_di_ferro|0|0|0|0|0|0
+
+style|ag_gate:iron_gate|ag_gate:long-punch|ag_gate:short-punch|ag_gate:knee|ag_gate:foot-sweep|ag_gate:frontale|ag_gate:porta-di-ferro|aetherguard:chain
+
+# Follow-ups and manual counters
+route|ag_gate:long-punch-short-punch|ag_gate:iron_gate|ag_gate:long-punch|low_punch|ag_gate:short-punch|170|320|hit|0
+route|ag_gate:long-punch-foot-sweep|ag_gate:iron_gate|ag_gate:long-punch|low_kick|ag_gate:foot-sweep|185|320|blocked|0
+route|ag_gate:short-punch-knee|ag_gate:iron_gate|ag_gate:short-punch|high_kick|ag_gate:knee|155|280|hit|0
+route|ag_gate:knee-outer-reap|ag_gate:iron_gate|ag_gate:knee|low_kick|ag_gate:outer-reap|215|345|hit|0
+route|ag_gate:forearm-turn-outer-reap|ag_gate:iron_gate|ag_gate:forearm-turn|low_kick|ag_gate:outer-reap|125|235|hit|0
+route|ag_gate:forearm-turn-knee|ag_gate:iron_gate|ag_gate:forearm-turn|high_kick|ag_gate:knee|130|245|blocked|0
+route|ag_gate:frontale-forearm-turn|ag_gate:iron_gate|ag_gate:frontale|high_punch|ag_gate:forearm-turn|0|310|guarded|0
+route|ag_gate:porta-di-ferro-outer-reap|ag_gate:iron_gate|ag_gate:porta-di-ferro|low_kick|ag_gate:outer-reap|0|300|guarded|0
+
+# Confirmed strikes can cancel into the shared pull.
+route|ag_gate:long-punch-chain|ag_gate:iron_gate|ag_gate:long-punch|chain|aetherguard:chain|160|310|hit|0
+route|ag_gate:short-punch-chain|ag_gate:iron_gate|ag_gate:short-punch|chain|aetherguard:chain|150|275|hit|0
+route|ag_gate:knee-chain|ag_gate:iron_gate|ag_gate:knee|chain|aetherguard:chain|185|345|hit|0
+route|ag_gate:foot-sweep-chain|ag_gate:iron_gate|ag_gate:foot-sweep|chain|aetherguard:chain|215|380|hit|0
+route|ag_gate:forearm-turn-chain|ag_gate:iron_gate|ag_gate:forearm-turn|chain|aetherguard:chain|115|245|hit|0
+route|ag_gate:outer-reap-chain|ag_gate:iron_gate|ag_gate:outer-reap|chain|aetherguard:chain|195|400|hit|0
+
+route|ag_gate:arrival-high_punch|ag_gate:iron_gate|aetherguard:chain|high_punch|ag_gate:forearm-turn|0|0|arrival|0|135|290
+route|ag_gate:arrival-low_punch|ag_gate:iron_gate|aetherguard:chain|low_punch|ag_gate:short-punch|0|0|arrival|0
+route|ag_gate:arrival-high_kick|ag_gate:iron_gate|aetherguard:chain|high_kick|ag_gate:knee|0|0|arrival|0
+route|ag_gate:arrival-low_kick|ag_gate:iron_gate|aetherguard:chain|low_kick|ag_gate:foot-sweep|0|0|arrival|0|250|450
+route|ag_gate:arrival-high_guard|ag_gate:iron_gate|aetherguard:chain|high_guard|ag_gate:frontale|0|0|arrival|0
+route|ag_gate:arrival-low_guard|ag_gate:iron_gate|aetherguard:chain|low_guard|ag_gate:porta-di-ferro|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|ag_gate:long-punch|0.55
+cost|ag_gate:short-punch|0.45
+cost|ag_gate:knee|0.75
+cost|ag_gate:foot-sweep|0.65
+cost|ag_gate:forearm-turn|0.50
+cost|ag_gate:outer-reap|1.20
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|ag_gate:outer-reap|45|90
+guard_cancel|ag_gate:outer-reap|290|490
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|ag_gate:weapon-high_punch|ag_gate:iron_gate|high_punch|ag_gate:long-punch|350|175|330|0
+melee_link|ag_gate:weapon-low_punch|ag_gate:iron_gate|low_punch|ag_gate:short-punch|350|165|320|0
+melee_link|ag_gate:weapon-high_kick|ag_gate:iron_gate|high_kick|ag_gate:knee|420|220|420|0
+melee_link|ag_gate:weapon-low_kick|ag_gate:iron_gate|low_kick|ag_gate:outer-reap|420|230|430|0

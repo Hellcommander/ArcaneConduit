@@ -73,6 +73,24 @@ SUBGRAPH_HEADER = b"Role\tPerspective\tActor Keyword(s)\tTarget Keyword(s)\tBeha
 ANIM_EXTS = {".af", ".afx"}
 BS = "\\"
 
+def stage_weapon_materials(asset_data: Path, archive_tree: Path, paths: set[str]) -> int:
+    """Pack the authored surfaces used by the weapon models."""
+    written = 0
+    for path in sorted(paths):
+        parts = path.replace("\\", "/").lower().split("/")
+        if len(parts) < 3 or parts[0] != "materials" or parts[1] not in {"arcaneconduit", "combatshields"}:
+            continue
+        relative = Path("Materials", *parts[1:])
+        source = asset_data / relative
+        if not source.is_file():
+            raise FileNotFoundError(f"Weapon material missing: {source}")
+        dest = archive_tree / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, dest)
+        written += 1
+    return written
+
+
 _TABLE = []
 for _i in range(256):
     _c = _i
@@ -521,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
     # .mesh files they name are found loose in Data\geometries.
     import nif_proxy
     models = repointed = unproxied = 0
+    weapon_materials: set[str] = set()
     for root in () if args.no_models else MODEL_ROOTS:
         for f in (args.asset_data / "Meshes" / root).rglob("*.nif"):
             dest = src_tree / f.relative_to(args.asset_data)
@@ -532,12 +551,14 @@ def main(argv: list[str] | None = None) -> int:
             # drawn over the model ("crumpled foil"); see nif_proxy.py.
             data, hidden = nif_proxy.hide_proxy(data)
             unproxied += bool(hidden)
-            if root == "CombatShields":
+            if root == "CombatShields" or f.stem.lower().startswith(("weap_magitech_", "weap_conduit", "fx_chain_")):
                 for ref in re.findall(rb"[a-f0-9]{20}\\[a-f0-9]{20}",data):
                     mesh=Path("geometries")/(ref.decode("ascii")+".mesh")
                     (src_tree/mesh).parent.mkdir(parents=True,exist_ok=True)
                     (src_tree/mesh).write_bytes((args.asset_data/mesh).read_bytes())
             dest.write_bytes(data)
+            if root == "CombatShields" or f.stem.lower().startswith(("weap_magitech_", "weap_conduit")):
+                weapon_materials.update(path.lower() for path in material_links.Nif(data).materials())
             repointed += own is not None
             models += 1
     print(f"  {models} model file(s) from Meshes\\{', '.join(MODEL_ROOTS)}, {repointed} repointed to their own material, "
@@ -562,12 +583,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  !! terrain file missing: {f}")
     print(f"  {terrain} terrain file(s) from Terrain")
 
-    # Materials are NOT packed. Tried 2026-12-04 (every .mat under
-    # Materials\ArcaneConduit and the creatures' Materials\Actors\<X>): the
-    # chrome look stayed, and the first run on that archive crashed 3 s after
-    # spawning a Rat Swarm and a Predatrix (Starfield.exe+2BE96E0), a spawn
-    # that had run for a minute on the models-only archive. Not proven to be
-    # the cause, but there was nothing gained to weigh against it.
+    if args.archive == ARCHIVE and not args.no_models:
+        # ARC-7 shares the Conduit surfaces. Its weapon model lives in its own archive.
+        arc7 = args.asset_data / "ARC7 - Main.ba2"
+        if arc7.is_file():
+            for _, name, offset, packed, size in ba2.iter_names(arc7, ("meshes/arcaneconduit/arc7.nif",)):
+                if name.lower().replace("\\", "/") == "meshes/arcaneconduit/arc7.nif":
+                    model = ba2.extract_one(arc7, offset, packed, size)
+                    weapon_materials.update(path.lower() for path in material_links.Nif(model).materials())
+        print(f"  {stage_weapon_materials(args.asset_data, src_tree, weapon_materials)} weapon material file(s)")
 
     def edit(sig: bytes, _fid: int, body: bytes):
         if sig != b"RACE":

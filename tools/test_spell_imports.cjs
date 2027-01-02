@@ -47,7 +47,14 @@ const run = new Function("catalog","rows","assert","templates",`
         importPicker(host);
         const buttons = host.children.flatMap(row=>row.children).filter(c=>c.onclick);
         const click = prefix => buttons.find(b=>b.textContent.startsWith(prefix)).onclick();
+        const rift=family==="D2R / WarlockRiftcaller";
         click("Replace draft");
+        if (rift) {
+          assert.deepEqual(custom,src);
+          assert(!custom.record && !custom.when && !custom.behavior);
+          capture(entry.name);
+          click("Convert to projectile variant");
+        }
         if (family==="D2R / SorceressCosmicMagic" && src.delivery==="self") {
           assert.deepEqual(custom,src);
           assert.equal(passiveRows(custom).length,2);
@@ -107,7 +114,7 @@ const run = new Function("catalog","rows","assert","templates",`
         }
         capture(entry.name || entry.rune);
         aimed++;
-        if(!src.record) click("Use original spell delivery");
+        if(!src.record) click(rift ? "Replace draft with spacetime spell" : "Use original spell delivery");
         if(entry.rune) {
           const row=records.get(src);
           const key=detachedShape();
@@ -265,14 +272,19 @@ const run = new Function("catalog","rows","assert","templates",`
       }
     }
   }
-  assert.deepEqual([flux,scratch,grids],[394,235,0]);
+  const chains=catalog.imports["D2R / BarbarianChainMagic"];
+  assert.equal(chains.length,9);
+  assert(chains.every(entry=>entry.recipe?.delivery==="aimed" && entry.recipe.record));
+  assert.deepEqual([flux,scratch,grids],[394,235+chains.length,0]);
   assert(bolts>0);
   function rowEffect(){return rows[0][4][0][0]}
   assert(transfers>531);
   // Lightning Rod moved to a placed field with an aimed variant.
-  assert.equal(fieldsTested,8);
+  // Five former impact follow-ups now use primary field delivery.
+  assert.equal(fieldsTested,3);
+  assert.equal(catalog.imports["D2R / WarlockRiftcaller"].filter(e=>e.recipe.field).length,5);
   assert.equal(templates.get("Lightning Rod").recipe[2].target,"LightningRod");
-  assert.equal(aimed,627);
+  assert.equal(aimed,627+chains.length);
   assert.equal(detached,348);
   console.log({flux,bolts,scratch,grids,cells,transfers,copied,fieldsTested,aimed,detached,recipes:recipes.length});
   return recipes;

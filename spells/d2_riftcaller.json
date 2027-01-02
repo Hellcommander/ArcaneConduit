@@ -1,30 +1,6 @@
 {
   "version": 1,
   "payloads": {
-    "needle": [
-      [
-        "contact",
-        38,
-        0,
-        0
-      ]
-    ],
-    "pellet": [
-      [
-        "contact",
-        28,
-        0,
-        0
-      ]
-    ],
-    "driver": [
-      [
-        "contact",
-        44,
-        0,
-        0
-      ]
-    ],
     "decay": [
       [
         "decay",
@@ -39,12 +15,6 @@
         70,
         0,
         0
-      ],
-      [
-        "slow",
-        20,
-        0,
-        4
       ]
     ],
     "compression": [
@@ -82,95 +52,43 @@
   },
   "patterns": {
     "RiftSeed": {
-      "behavior": [
-        "Flight",
-        "Pierce"
-      ],
-      "when": [
-        1,
-        1,
-        1,
-        25,
-        0
-      ],
-      "target": "RiftSeed",
-      "fieldTune": [
+      "field": "RiftSeed",
+      "tune": [
         "v",
         100,
         100
       ]
     },
     "EventHorizon": {
-      "behavior": [
-        "Flight",
-        "Pierce"
-      ],
-      "when": [
-        1,
-        1,
-        1,
-        25,
-        0
-      ],
-      "target": "EventHorizon",
-      "fieldTune": [
+      "field": "EventHorizon",
+      "tune": [
         "v",
         100,
         100
+      ],
+      "passives": [
+        "Horizon"
       ]
     },
     "SpatialCompression": {
-      "behavior": [
-        "Flight",
-        "Pierce"
-      ],
-      "when": [
-        1,
-        1,
-        1,
-        25,
-        0
-      ],
-      "target": "SpatialCompression",
-      "fieldTune": [
+      "field": "SpatialCompression",
+      "tune": [
         "v",
         100,
         100
       ]
     },
     "TemporalFracture": {
-      "behavior": [
-        "Flight",
-        "Pierce"
-      ],
-      "when": [
-        1,
-        1,
-        1,
-        25,
-        0
-      ],
-      "target": "TemporalFracture",
-      "fieldTune": [
+      "field": "TemporalFracture",
+      "tune": [
         "v",
         100,
         100
       ]
     },
     "RiftCollapse": {
-      "behavior": [
-        "Flight",
-        "Pierce"
-      ],
-      "when": [
-        1,
-        1,
-        1,
-        25,
-        0
-      ],
-      "target": "RiftCollapse",
-      "fieldTune": [
+      "field": "RiftCollapse",
+      "tune": [
         "v",
         100,
         100
@@ -182,6 +100,9 @@
         "Z",
         100,
         100
+      ],
+      "passives": [
+        "Horizon"
       ]
     }
   },
@@ -191,50 +112,45 @@
       "source": "WarlockRiftcaller",
       "school": "Phasics",
       "material": "prismatic_solvent",
-      "payload": "needle",
+      "payload": "decay",
       "pattern": "RiftSeed",
-      "description": "Fire a piercing void needle that leaves a decaying field at the impact point.",
-      "followPayload": "decay"
+      "description": "Open a two-second tear beyond your aim point. Enemies caught in the tear suffer decay."
     },
     "arendeth_event_horizon": {
       "name": "Event Horizon",
       "source": "WarlockRiftcaller",
       "school": "Gravitics",
       "material": "iron",
-      "payload": "pellet",
+      "payload": "horizon",
       "pattern": "EventHorizon",
-      "description": "Create a gravity well on impact. It pulls enemies inward, slows them and deals damage over time.",
-      "followPayload": "horizon"
+      "description": "Place a gravity well at your aim point. Its horizon slows hostile targets while the well draws them inward."
     },
     "arendeth_spatial_compression": {
       "name": "Spatial Compression",
       "source": "WarlockRiftcaller",
       "school": "Gravitics",
       "material": "iron",
-      "payload": "driver",
+      "payload": "compression",
       "pattern": "SpatialCompression",
-      "description": "Fire a piercing pellet that forms a shrinking well. Crowded enemies take more crushing damage.",
-      "followPayload": "compression"
+      "description": "Compress space at your aim point for four seconds. The crushing field shrinks to half its radius and pressure rises with the crowd."
     },
     "arendeth_reality_fracture": {
       "name": "Reality Fracture",
       "source": "WarlockRiftcaller",
       "school": "Phasics",
       "material": "prismatic_solvent",
-      "payload": "needle",
+      "payload": "fracture",
       "pattern": "TemporalFracture",
-      "description": "Fire a void needle that opens a temporal rupture at the impact point.",
-      "followPayload": "fracture"
+      "description": "Open a temporal rupture at your aim point, including above or below you."
     },
     "arendeth_dimensional_collapse": {
       "name": "Dimensional Collapse",
       "source": "WarlockRiftcaller",
       "school": "Gravitics",
       "material": "iron",
-      "payload": "pellet",
+      "payload": "collapse",
       "pattern": "RiftCollapse",
-      "description": "Hit an enemy to open a linked pair. Strike its intake or another enemy to detonate the entrance. Older pairs hit harder.",
-      "followPayload": "collapse"
+      "description": "Detonate your active rift pair. Older pairs hit harder. Requires an existing pair."
     },
     "arendeth_rift_pair": {
       "name": "Rift Pair",
@@ -243,7 +159,7 @@
       "material": "prismatic_solvent",
       "payload": "phase",
       "pattern": "RiftPair",
-      "description": "Open a linked intake at the target and an outlet at your muzzle. Traffic through the pair expands its pull and extends its life."
+      "description": "Open linked rifts with an Event Horizon at the intake. Traffic increases the pull and extends the pair's life."
     }
   }
 }

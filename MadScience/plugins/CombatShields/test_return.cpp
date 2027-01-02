@@ -3,6 +3,7 @@
 #include <cassert>
 #include <thread>
 using namespace CombatShields;
+static auto clearScene=[](V a,V b,std::thread::id){return Clearance::world(a,b,true,false,0);};
 int main() {
     {
         Field timer;
@@ -20,12 +21,14 @@ int main() {
             guard.publish(frame,now);
             V aim{};
             auto energy=ReturnEnergy::afterImpact(10,40,100,10);
-            bool caught=guard.redirect(pos,velocity,.01f,aim,energy,now+std::chrono::milliseconds(elapsed),grenade);
+            bool caught=guard.redirect(clearScene,pos,velocity,.01f,aim,energy,now+std::chrono::milliseconds(elapsed),grenade);
             if (caught) assert(aim.x>0 && aim.y>0 && guard.chargeOf("grenade")==3.f);
             return caught;
         };
         assert(check({0,1.8f,0},{0,-10,0},true,99));
-        assert(check({0,2.05f,0},{0,-10,0},true,99));
+        // Entry takes five milliseconds. One remaining millisecond is too short.
+        assert(!check({0,2.05f,0},{0,-10,0},true,99));
+        assert(check({0,2.05f,0},{0,-10,0},true,93));
         assert(!check({0,1.8f,0},{0,-10,0},true,101));
         assert(!check({0,1.8f,0},{0,-10,0},false,99));
         assert(!check({0,2.2f,0},{0,-10,0},true,99));
@@ -87,6 +90,53 @@ int main() {
     GuardFrame f{{{0,0,0},{1,0,0},{0,1,0},{0,0,1}}, {}, Mode::parry,true,true,{6,8.5f,0},true,"A"};
     V start{0,.5f,0}, v{0,-20,0}, dir{};
     {
+        Guard probe;
+        GuardFrame held{{{0,.25f,1.25f},{1,0,0},{0,1,0},{0,0,1}},
+            {0,0,1.25f},Mode::parry,true,true,{0,30,1.25f},true,"ray"};
+        const auto now=Guard::Clock::now();
+        const V source{0,5.25f,1.25f};
+        MissileScope sample(77,40,{},v,6,true,20);
+        assert(MissileScope::hitscan() && MissileScope::remaining(5)==14);
+        assert(!MissileScope::sample([](auto id){return id==78;}));
+        { MissileScope other; assert(!MissileScope::hitscan()); }
+        assert(MissileScope::hitscan());
+        std::optional<Guard::RayReturn> ray;
+        bool returned{};
+        auto fire=[&](bool instant=true,int ms=0) {
+            probe.publish(held,now);
+            auto time=now+std::chrono::milliseconds(ms);
+            assert(!probe.block({0,-3,1.25f},Strike::projectile,time,40,nullptr,instant));
+            assert(probe.block(source,Strike::projectile,time,40,nullptr,instant));
+            assert(!probe.block(source,Strike::projectile,time,40,nullptr,instant));
+            auto mode=probe.consume(nullptr,nullptr,&returned,nullptr,nullptr,&ray);
+            assert(returned==ray.has_value());
+            return mode;
+        };
+        Field field;
+        field.advance(.01f,true,true);
+        field.advance(10,true,true);
+        held.mode=field.mode(true);
+        held.parryLeft=field.parry;
+        assert(fire()==Mode::spentParry && ray && ray->damage==34.f);
+        assert(ray->end.y==14.25f && probe.snapshot().at("ray")==75);
+        assert(ray->nearer({0,9,0},{0,9,1.25f}));
+        assert(ray->nearer({0,4,0},{0,4,1.25f}));
+        assert(!ray->nearer({0,6,0},{0,6,1.25f}));
+        assert(probe.consume(nullptr,nullptr,nullptr,nullptr,nullptr,&ray)==Mode::idle && !ray);
+        assert(fire(false)==Mode::spentParry && !ray);
+        held.parryLeft=.03f;
+        assert(fire(true,40)==Mode::spentGuard && !ray);
+        held.parryLeft=.3f;
+        { MissileScope shortShot(77,40,{},v,0,true,4);
+          assert(fire()==Mode::spentParry && !ray); }
+        held.aimed=false;
+        assert(fire()==Mode::spentParry && !ray);
+        held.aimed=true;
+        assert(probe.snapshot().at("ray")==75);
+        probe.restore({{"ray",5}});
+        assert(fire()==Mode::spentParry && !ray);
+    }
+    {
         Guard ordinary;
         auto frame=f;
         for(auto mode:{Mode::passive,Mode::guard,Mode::parry}) {
@@ -112,17 +162,17 @@ int main() {
         std::optional<float> captured;
         assert(ordinary.consume(&captured)==Mode::spentParry && !captured);
     }
-    auto fire=[&]{return g.redirect(start,v,.016f,dir,out);};
+    auto fire=[&]{return g.redirect(clearScene,start,v,.016f,dir,out);};
     auto t=Guard::Clock::now();
     f.parryLeft=.01f;
     g.publish(f,t);
-    assert(!g.redirect(start,v,.016f,dir,out,t+std::chrono::milliseconds(12)));
+    assert(!g.redirect(clearScene,start,v,.016f,dir,out,t+std::chrono::milliseconds(12)));
     f.parryLeft=Modules::baseParrySeconds;
     g.publish(f);
-    assert(!g.redirect(start,v,.001f,dir,out));
-    assert(!g.redirect(start,v*(-1),.016f,dir,out));
-    assert(!g.redirect({.7f,.5f,0},v,.016f,dir,out));
-    assert(!g.redirect(start,v,.016f,dir,out,Guard::Clock::now()+std::chrono::seconds(1)));
+    assert(!g.redirect(clearScene,start,v,.001f,dir,out));
+    assert(!g.redirect(clearScene,start,v*(-1),.016f,dir,out));
+    assert(!g.redirect(clearScene,{.7f,.5f,0},v,.016f,dir,out));
+    assert(!g.redirect(clearScene,start,v,.016f,dir,out,Guard::Clock::now()+std::chrono::seconds(1)));
     assert(g.snapshot().empty());
     assert(fire() && !fire());
     assert((dir-V{.6f,.8f,0}).norm2()<1e-8f);
@@ -158,7 +208,7 @@ int main() {
     f.item="B";
     g.publish(f);
     std::atomic<int> wins{};
-    auto attempt=[&]{ V aim{}; if(g.redirect(start,v,.016f,aim,out)) ++wins; };
+    auto attempt=[&]{ V aim{}; if(g.redirect(clearScene,start,v,.016f,aim,out)) ++wins; };
     std::thread a(attempt),b(attempt);
     a.join(); b.join();
     assert(wins==1);

@@ -174,6 +174,8 @@ function outlets(t,r){
  return result;
 }
 const outletAt=(poses,n)=>poses[parentOf(n)]?.ports.get(branchOf(n));
+const meshPoint=(pose,scale,point)=>plus(pose.center,rot(pose.basis,mul(point,scale)));
+const launchOrigin=pose=>pose.muzzle??pose.end;
 function solve(rows,frames,flags,stroke=0){
  let poses=[],errors=[],used=new Set();
  rows.forEach((r,i)=>{
@@ -195,6 +197,7 @@ function solve(rows,frames,flags,stroke=0){
   }
   const end=plus(center,rot(basis,[0,h,0]));
   poses.push({center,basis,end,out:compose(basis,axes(r,10)),base,m,root,h});
+  if(modules[kind].muzzle)poses[i].muzzle=meshPoint(poses[i],r[8]/100,modules[kind].muzzle);
   poses[i].ports=outlets(poses[i],r);
   if(!(flags&1)){
    if(port&&!accepts(modules[kind],port.type))errors.push(types[kind]+' cannot connect to '+port.type);
@@ -401,7 +404,16 @@ function draw(){
   const half=halfSize(m,r[8]);
   const v=Array.from({length:8},(_,j)=>proj(plus(t.center,rot(t.basis,half.map((n,a)=>j&(1<<a)?n:-n)))));
   path([proj(t.base),p],c,1.5);
-  for(let side of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])path(side.map(j=>v[j]),on?'#ffffff':c,on?1.6:1,c+'43');
+  const mesh=window.graftMeshes?.[m.mesh];
+  if(mesh){
+   const points=mesh.vertices.map(point=>proj(meshPoint(t,r[8]/100,point)));
+   const depth=face=>face.reduce((sum,id)=>sum+points[id][2],0);
+   for(const face of mesh.faces.slice().sort((a,b)=>depth(b)-depth(a)))
+    path(face.map(id=>points[id]),c+'55',.5,c+'ba');
+  }else{
+   for(const side of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])
+    path(side.map(j=>v[j]),on?'#ffffff':c,on?1.6:1,c+'43');
+  }
   const status=state?.offline?(state.hp?' OFFLINE':' DESTROYED'):state?.hp<100?' '+state.hp+'%':'';
   const rating=replay?.loads?.[i];
   dot(p,c,4,hidden?'':String(i+1)+status+(rating>=.85?' · '+Math.round(rating*100)+'% load':''));
@@ -413,7 +425,8 @@ function draw(){
    dot(point,active?'#fff':blocked?'#ff8878':occupied?'#eac373':'#72e3ca',active?6:on?5:3,on||active?id+' '+port.type:'');
   }
   if((m.projectile||m.scope==='weapon')&&!hidden&&!state?.offline){
-   const tail=proj(t.end),tip=proj(plus(t.end,mul(t.out[1],4))),dir=Math.atan2(tip[1]-tail[1],tip[0]-tail[0]);
+   const muzzle=launchOrigin(t);
+   const tail=proj(muzzle),tip=proj(plus(muzzle,mul(t.out[1],4))),dir=Math.atan2(tip[1]-tail[1],tip[0]-tail[0]);
    const wing=a=>[tip[0]-10*Math.cos(dir+a),tip[1]-10*Math.sin(dir+a)];
    const obstructed=playing&&motionFrames[motionIndex%motionFrames.length]?.blocked?.has(i);
    const lineColor=obstructed?'#ff674c':c;
@@ -1261,7 +1274,7 @@ function motionCheck(warnings,notes,boxes,items){
   const blocked=new Set();
   const barrels=guns.map(i=>{
    const t=grafts[i];
-   return {i,center:plus(t.end,mul(t.out[1],2)),basis:t.out}
+   return {i,center:plus(launchOrigin(t),mul(t.out[1],2)),basis:t.out}
   });
   function obstruct(i,name){
    blocked.add(i);
@@ -1273,7 +1286,7 @@ function motionCheck(warnings,notes,boxes,items){
   for(const {i} of barrels){
    const t=grafts[i];
    for(const {i:j,half} of active){
-    if(i!==j&&crosses(t.end,t.out[1],grafts[j],half.map(h=>h+.08))){
+    if(i!==j&&crosses(launchOrigin(t),t.out[1],grafts[j],half.map(h=>h+.08))){
      obstruct(i,'graft #'+(j+1));break
     }
    }
@@ -1419,14 +1432,14 @@ function motionCheck(warnings,notes,boxes,items){
    if(hit)reportHit(i,hit,'enters the load-adjusted graft clearance zone')
   });
   for(const i of guns){
-   const t=grafts[i],barrel={center:plus(t.end,mul(t.out[1],2)),basis:t.out};
+   const t=grafts[i],barrel={center:plus(launchOrigin(t),mul(t.out[1],2)),basis:t.out};
    checkDepth(i,barrel,[.08,2,.08],'muzzle obstruction');
    const hit=surface.contact(geometry,meshPose,barrel,[.08,2,.08]);
    if(hit){blocked.add(i);reportHit(i,hit,'crosses the first 4 m of the firing line')}
    // Both ends are in the same recorded socket frame. Never compare
    // the muzzle at one instant with the blocker at a different instant.
    clearance.forEach((half,j)=>{
-    if(i===j||!crosses(t.end,t.out[1],grafts[j],half.map(h=>h+.08)))return;
+    if(i===j||!crosses(launchOrigin(t),t.out[1],grafts[j],half.map(h=>h+.08)))return;
     blocked.add(i);obstacles.add(j);
     const key=i+':recorded:'+capture.kind+':blocked:'+j;
     if(seen.has(key))return;
@@ -1722,7 +1735,7 @@ function biologicalCheck(cost){
    warnings.push(id+(walker?'may obstruct the stride':'may touch terrain while landing')+' · '+fmt(ground-bottom)+' m below the resting body. Raise the graft.');
   if(t.root<2&&['Engines','Propulsion'].includes(items[i].category))propulsion[t.root]++;
   if(!motionFrames.length&&(items[i].projectile||items[i].scope==='weapon')){
-   const hit=poses.findIndex((other,j)=>i!==j&&!condition[j].offline&&crosses(t.end,t.out[1],other,boxes[j]));
+   const hit=poses.findIndex((other,j)=>i!==j&&!condition[j].offline&&crosses(launchOrigin(t),t.out[1],other,boxes[j]));
    if(hit>=0)warnings.push(id+'graft #'+(hit+1)+' crosses the first 4 m of the firing line. Rotate the muzzle.')
   }
  });

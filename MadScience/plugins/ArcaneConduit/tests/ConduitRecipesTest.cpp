@@ -1,6 +1,7 @@
 #include "../src/ConduitRecipes.h"
 #include <cassert>
 #include "../src/Arc7Mods.h"
+#include "../src/WeaponKeywordProfiles.h"
 #include "../src/Arc7Arms.h"
 #include <cstdio>
 #include <chrono>
@@ -18,9 +19,21 @@ int main()
 	auto sling = bow;
 	sling[5] = 5u;
 	assert(ValidRecipe(sling) && Cost(sling) == Cost(bow));
-	sling[5] = 6u;
+	auto patterned=sling;
+    patterned.push_back(json::array({"arc7:2:810","arc7:0:80D"}));
+    assert(ValidRecipe(patterned));
+    patterned[6].push_back("arc7:2:810");
+    assert(!ValidRecipe(patterned));
+    sling[5] = 6u;
 	assert(!ValidRecipe(sling));
 	using namespace ARC::Arc7;
+    static_assert(Unlocked(0,0,0,0,false,0,0));
+    static_assert(Unlocked(6,4,3,3,true,1,0));
+    static_assert(!Unlocked(2,4,4,3,true,1,0));
+    static_assert(!Unlocked(4,4,2,3,true,1,0));
+    static_assert(!Unlocked(4,4,3,3,true,0,0));
+    static_assert(Unlocked(1,1,0,0,true,42,42));
+    static_assert(!Unlocked(1,1,0,0,true,1,42));
 	assert(Drop(.25f,0.f)==0.f && std::abs(Drop(30.f/speed,1.f)-.306458f)<.0001f);
 	assert(std::abs(Drop(.25f,2.f)-2*Drop(.25f,1.f))<.0001f);
 	assert(Sample(1,0).spread < 0 && Sample(1,0).crystal == 0);
@@ -30,20 +43,73 @@ int main()
 		auto pose = Sample(i*.001f,1);
 		assert(pose.crystal >= 0 && pose.crystal <= 1 && pose.spread > -.036f);
 	}
-	std::vector<std::string_view> frame{"ma_Arc_Conduit"}, eon;
-	for (auto swap : swaps) {
-		frame.push_back(swap.frame);
-		eon.push_back(swap.pistol);
-	}
-	auto tags = frame;
-	auto name = [](auto key) { return key; };
-	assert(!Classify(tags,tags,name,true));
-	auto incomplete = eon;
-	incomplete.pop_back();
-	assert(!Classify(tags,incomplete,name,true) && tags == frame);
-	assert(Classify(tags,eon,name,true) && Classify(tags,eon,name,true));
-	assert(tags.front() == "ma_Arc_Conduit" && tags[1] == "ma_Eon" && tags[2] == "WeaponTypePistol");
-	assert(Classify(tags,frame,name,false) && tags == frame);
+    namespace P = ARC::WeaponKeywordProfiles;
+    for (const auto& profile : P::profiles) {
+        const auto expected=P::FromIdentity(profile.identity);
+        assert(expected != P::Role::Count);
+        assert(P::KeywordRole(json{{"role",profile.identity}})==expected);
+        assert(P::KeywordRole(json{{"editorID",profile.dynamicKeyword}})==expected);
+        assert(P::KeywordRole(json{{"role",profile.identity},{"editorID","bad"}})==P::Role::Count);
+    }
+    assert(P::KeywordRole(json::object())==P::Role::Count);
+    assert(P::KeywordRole(json{{"role",false}})==P::Role::Count);
+    assert(P::KeywordRole(json{{"role","unknown"}})==P::Role::Count);
+    std::puts("All 16 owner/key roles and legacy keyword labels passed");
+    for (const auto& item : P::items) {
+        assert(P::ForCraft(item.editorID, 0) == item.role);
+        assert(P::ForPayload(json{{"base",item.editorID}}, "") == item.role);
+    }
+    for (unsigned i = 0; i < P::craftRoles.size(); ++i) {
+        auto role = P::craftRoles[i];
+        const auto frame = P::FrameBase(i);
+        if (i>0 && i<5) {
+            assert(P::ForCraft(frame,i)==role);
+            assert(P::RestoreBase(json{{"base",frame},{"conduitWeaponForm",i}})==frame);
+        } else assert(frame.empty());
+        const auto base = i == 5 ? "ARC7_Weapon_Cryogrenade" : "Arc_Weap_Conduit";
+        assert(P::ForCraft(base, i) == role);
+        assert(P::ForPayload(json{{"conduitWeaponForm",i}}, "") == role);
+        assert(P::ForPayload(json{{"weaponRole",P::Of(role).identity}}, "") == role);
+    }
+    assert(P::ForCraft("Arc_Weap_Conduit",5) == P::Role::Count);
+    assert(P::ForCraft("ARC7_Weapon_",5) == P::Role::Count);
+    assert(P::ForCraft("MS_CS770A",3) == P::Role::Count);
+    assert(P::ForCraft("Arc_Weap_MagitechStaff",2) == P::Role::Forearm);
+    assert(P::ForPayload(json{{"weaponRole","arc7.sling"},{"conduitWeaponForm",0u}}, "") == P::Role::Sling);
+    assert(P::ForPayload(json{{"weaponRole","unknown"},{"conduitWeaponForm",3u}}, "") == P::Role::SMG);
+    assert(P::ForCraft("Eon",0) == P::Role::Count);
+    assert(P::ForPayload(json{{"type","Eon"},{"base","Arc_Weap_Conduit"}}, "") == P::Role::HeavyConduit);
+    assert(P::ForPayload(json{{"conduitWeaponForm",256u}}, "") == P::Role::Count);
+    for (const auto& item:P::items) {
+        const auto data=json{{"base",item.editorID},{"conduitWeaponForm",0}};
+        assert(P::ForPayload(data,"")==item.role);
+        assert(P::RestoreBase(data)==item.editorID);
+    }
+    assert(P::RestoreBase(json{{"base","Eon"},{"conduitWeaponForm",5}}).empty());
+    assert(P::RestoreBase(json{{"base","Arc_Weap_Conduit"},{"conduitWeaponForm",5},{"type","Eon"}}).empty());
+    assert(P::RestoreBase(json{{"base","ARC7_Weapon_Cryogrenade"},{"conduitWeaponForm",5},{"type","Eon"}})=="ARC7_Weapon_Cryogrenade");
+    assert(P::RestoreBase(json{{"base","Arc_Weap_Conduit"},{"conduitWeaponForm",3},{"type","Grendel"}})=="Arc_Weap_Conduit");
+    assert(P::RestoreBase(json{{"base","MS_CS770A"},{"weaponRole","conduit.smg"}}).empty());
+    assert(P::RestoreBase(json{{"base",42}}).empty());
+    for (auto bad: {json(-1),json(6),json(1.5),json("3")})
+        assert(P::RestoreBase(json{{"base","Arc_Weap_Conduit"},{"conduitWeaponForm",bad}}).empty());
+    struct Points : std::vector<int*> {
+        using std::vector<int*>::vector;
+        bool HasKeyword(int* k) const {return std::find(begin(),end(),k)!=end();}
+        void AddKeyword(int* k) {push_back(k);}
+    };
+    int barrel{},fuse{},projectile{};
+    Points stock, own;
+    stock.push_back(&barrel);
+    assert(!BindSockets(stock,stock,&fuse,&projectile) && stock.size()==1);
+    assert(!BindSockets(own,stock,(int*)nullptr,&projectile));
+    Points corrupt{&barrel,nullptr};
+    assert(!BindSockets(own,corrupt,&fuse,&projectile) && own.empty());
+    Points complete{&barrel,&fuse};
+    assert(BindSockets(complete,complete,&fuse,&projectile) && complete.size()==2);
+    assert(BindSockets(own,stock,&fuse,(int*)nullptr) && own.size()==2);
+    assert(BindSockets(own,stock,&fuse,&projectile));
+    assert(BindSockets(own,stock,&fuse,&projectile) && own.size()==3 && stock.size()==1);
 	// Matched hands mirror cant and elbow roll, never the other trigger.
 	for (bool first : {false,true}) for (bool paired : {false,true}) {
 		auto rest=GestureAt(1,1,0,first,paired,false,false);
@@ -72,8 +138,11 @@ int main()
 	ARC::Arc7::Fire(true);
 	left.Tick(.04f, ARC::Arc7::shots[1], true);
 	right.Tick(.04f, ARC::Arc7::shots[0], true);
-	assert(right.age == 1 && right.angle == 0 && left.age < .05f && left.angle > 0);
-	left.Tick(.4f, 3, true);
+	assert(right.age == 1 && right.angle == 0 && left.age == 0 && left.angle == 0);
+	left.Tick(.105f,1,true);
+    assert(std::abs(left.angle-17.f*.01745329252f)<.0001f);
+    left.Tick(.4f,3,true);
+    left.Tick(.4f,3,true);
 	assert(std::abs(left.angle - 2.35619449f) < .001f);
 	left.Tick(.01f, 5, false);
 	left.Tick(.01f, 5, true);

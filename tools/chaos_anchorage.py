@@ -805,6 +805,9 @@ def emit(
         next_id(),
         full="Chaos Anchorage",
         interior_type=CELL_TYPE_SPACE,
+        # CELL record flag Is Unique. MoveTo rejects cross-cell arrivals
+        # in instanceable space even when PNDT marks its orbit unique.
+        record_flags=0x00000004,
         location=loc_sys.form_id,
         gravity_scale=0.15,
     )
@@ -1435,6 +1438,14 @@ def _landing_biomes(stem: str) -> list[str]:
     return [f"Arc_BIOM_{stem}"]
 
 
+LANDING_XENOS = {
+    "Foldwake": ("Arc_NPC_RatSwarm",),
+    "Patchwork": ("Arc_NPC_RatSwarm", "Arc_NPC_ThornquillRat"),
+    "Hollowmere": ("Arc_NPC_ThornquillRat",),
+    "Shattercrust": ("Arc_NPC_ThornquillRat",),
+}
+
+
 def _landing_fauna(by_edid: dict[str, Record], stem: str) -> list[int]:
     """Endemic NPC FormIDs for PPBD."""
     if stem == "VeilNursery":
@@ -1442,7 +1453,7 @@ def _landing_fauna(by_edid: dict[str, Record], stem: str) -> list[int]:
     elif stem == SILICON_BIOSPHERE_STEM:
         keys = _PYRE_PPBD_FAUNA
     else:
-        return []
+        keys = LANDING_XENOS.get(stem, ())
     return [by_edid[edid].form_id for edid in keys if edid in by_edid]
 
 

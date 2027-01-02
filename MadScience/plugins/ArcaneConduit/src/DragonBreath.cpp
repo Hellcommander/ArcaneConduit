@@ -30,6 +30,7 @@
 #include "Motion.h"
 #include "PlanetContext.h"
 #include "SurfaceFlow.h"
+#include "WeaveVisual.h"
 #include "Targeting.h"
 #include "Triggers.h"
 #include "VisualFx.h"
@@ -410,6 +411,11 @@ namespace ARC::DragonBreath
 			const bool  vacuum = InVacuum();
 			if (!vacuum && cfg.DragonBreathPuddleMass() > 0.0f) {
 				SurfaceFlow::Seed(a_caster, a_pos, mat, cfg.DragonBreathPuddleMass());
+			}
+			using M=FLP::Emit::Material;
+			if(!vacuum && (mat==unsigned(M::Ember) || mat==unsigned(M::Plasma))) {
+				SurfaceFlow::Heat(a_caster,a_pos,{},FromLegacyUnits(cfg.DragonBreathLingerRadius()),.12,1100,false);
+				WeaveVisual::Illuminate(a_caster,{a_pos.x,a_pos.y,a_pos.z},false);
 			}
 			MaterialFx::HitWorld(a_pos, mat, FromLegacyUnits(cfg.DragonBreathLingerRadius()), a_breath.charge.potential);
 			VisualFx::Overlay(a_pos, a_breath.dir, mat, 18u, 1.35f, 0.18f);

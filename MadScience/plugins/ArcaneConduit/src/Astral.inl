@@ -1,4 +1,11 @@
 static void AstralSound(const Cast& c) {
+    if (c.Type()>Kind::ASRend) {
+        Audio::Play(c.Type()==Kind::ASChill ? "d2_asm_astral_frost_aura" :
+            c.Type()==Kind::ASBacklash ? "d2_asm_corruption_burst" :
+            c.Type()==Kind::ASBurst || c.Type()==Kind::ASShove ? "d2_asm_rupture_spark_chain" :
+            "d2_asm_astral_frostline",c.origin,false);
+        return;
+    }
     static constexpr const char* cues[]={"d2_asm_astral_frostline","d2_asm_astral_riftchain","d2_asm_astral_collapse","d2_asm_summon_astral_wisp_swarm","d2_asm_wisp_powered_swap","d2_asm_astral_mantle","d2_asm_astral_recrystallization","d2_asm_astral_discharge","d2_asm_astral_frost_charge","d2_asm_astral_crystal_cage","d2_asm_astral_windstorm_barrier","d2_asm_astral_wisp_ambush","d2_asm_astral_soul_rend"};
     static_assert(std::size(cues)==int(Kind::ASRend)-int(Kind::ASFrostline)+1);
     Audio::Play(cues[int(c.Type())-int(Kind::ASFrostline)],c.origin,false);
@@ -52,7 +59,7 @@ static bool PrepareAstral(Cast& c,RE::Actor* a) {
     auto from=c.origin+up;
     auto dir=Bearing(a->GetAngleZ());
     if (p.pattern->AstralRay()) {
-        if (c.origin.GetDistance(base)<1.f) {
+        if (!c.missileContact && c.origin.GetDistance(base)<1.f) {
             from=base+Point{0,0,1.5f};
             Point eye{},look{};
             if (FLP::Emit::AimLook(a,eye,look) && look.Unitize()>0) dir=look;
@@ -66,7 +73,7 @@ static bool PrepareAstral(Cast& c,RE::Actor* a) {
     if (k==Kind::ASSwarm) {
         int count=0;
         for (auto& w:active) if (!w.consumed && w.caster==c.caster && w.cell==c.cell && w.Type()==k) ++count;
-        if (count>=std::min(6,1+c.Mod(Passive::AstralCommand))) return false;
+        if (count>=std::min(6,1+c.Mod(Passive::AstralCommand)+c.On(Passive::AsmNexus))) return false;
     }
     if (k==Kind::ASSwap || k==Kind::ASCharge) {
         auto* v=AstralTarget(c,a,from,4.f);
@@ -98,7 +105,7 @@ static bool PrepareAstral(Cast& c,RE::Actor* a) {
     if (k==Kind::ASDischarge) {
         pool.fatigue=0;
         (void)Motion::Push(a,Bearing(a->GetAngleZ()+tau*.25f)*3.f);
-    } else if (p.pattern->AstralRay() || k==Kind::ASMantle || k==Kind::ASBarrier) {
+    } else if ((p.pattern->AstralRay() && k<=Kind::ASCollapse) || k==Kind::ASMantle || k==Kind::ASBarrier) {
         pool.tired=10.f;
         if (++pool.fatigue>=15) {
             pool.fatigue=0; pool.overdraw=12.f;
@@ -140,12 +147,32 @@ static bool PrepareAstral(Cast& c,RE::Actor* a) {
         Audio::Play("d2_asm_astral_overdrawn",base,false);
     }
     // Roll once per cast, never per actor, lane or frame.
-    c.repeat=extra || (c.Mod(Passive::AstralEchoAmp) &&
+    const bool echo=c.On(Passive::AsmEcho) && ((c.id*2246822519ULL)^c.caster)%100<8;
+    if (echo) {
+        pool.tired=10.f;
+        if (++pool.fatigue>=15) { pool.fatigue=0; pool.overdraw=12.f; }
+    }
+    const auto* av=RE::ActorValue::GetSingleton();
+    if (av && av->oxygen && (c.On(Passive::AsmRecovery) || c.On(Passive::AsmGlide)))
+        a->RestoreActorValue(*av->oxygen,float(c.On(Passive::AsmRecovery)+2*c.On(Passive::AsmGlide)));
+    if (av && av->health && c.On(Passive::AsmRecovery)) a->RestoreActorValue(*av->health,1.f);
+    if (k==Kind::ASSense || c.On(Passive::AsmPerception)) {
+        const float radius=k==Kind::ASSense ? p.reach : 22.f;
+        for (auto* v:Targeting::HostilesNearPoint(a,base,radius)) if (AstralVisible(c,a,base+up,v))
+            VisualFx::OverlayBurst(v->GetPosition()+up,static_cast<unsigned>(Mat::Plasma),.65f);
+        for (auto& w:active) if (w.cell==c.cell && !w.consumed && w.echoDelay<=0 &&
+            (w.Type()==Kind::ASSwarm || w.Type()==Kind::ASCrystal || w.Type()==Kind::ASOmega) &&
+            base.GetDistance(w.lanes[0].pos)<=radius)
+            VisualFx::OverlayBurst(w.lanes[0].pos,static_cast<unsigned>(Mat::Ice),.7f);
+    }
+    c.repeat=echo || extra || (c.Mod(Passive::AstralEchoAmp) &&
         ((c.id*2654435761ULL)^(c.id>>4)^c.caster)%100<20);
     if (c.Mod(Passive::AstralClaritySurgeAmp))
         c.leech=std::min(60.f,15.f+c.Mod(Passive::AstralClaritySurgeAmp)*2.f);
     AstralSound(c);
-    c.reactions.resize(5);
+    c.reactions.resize(7);
+    c.reactions[5].Reaction("Arc_MGEF_Decay",4,3);
+    c.reactions[6].Reaction("Arc_MGEF_Arc",12,0);
     c.reactions[2].Reaction("Arc_MGEF_Dazzle",40,4);
     c.reactions[3].Reaction("Arc_MGEF_Slow",25,3);
     c.reactions[4].Reaction("Arc_MGEF_Contact",30,0);
@@ -165,7 +192,16 @@ static void AstralHit(Cast& c,RE::Actor* a,RE::Actor* v,Point source,int stacks,
     const Point up{0,0,.8f};
     const auto at=v->GetPosition()+up;
     auto apply=[&](auto& fx,RE::Actor* target){fx.Rearm(target->GetFormID()); fx.Apply(a,target);};
-    if (c.Type()==Kind::ASRend) {
+    if (c.On(Passive::AsmAnalysis)) { Passive::MarkTarget(v,4); apply(c.reactions[3],v); }
+    if (c.On(Passive::AsmFlame)) apply(c.reactions[5],v);
+    if (c.On(Passive::AsmWind)) apply(c.reactions[3],v);
+    if (c.On(Passive::AsmThunder)) apply(c.reactions[2],v);
+    if (c.On(Passive::AsmStone)) {
+        auto dir=at-source;
+        if (dir.Unitize()>0) force+=dir*5.f;
+    }
+    if (c.On(Passive::AsmNexus)) { Passive::MarkTarget(v,5); apply(c.reactions[0],v); }
+    if (c.Type()==Kind::ASRend || c.Type()==Kind::ASBacklash) {
         m.taint=10.f; m.corruption+=3;
         Passive::MarkTarget(v,m.corruption);
         if (m.corruption>=5) {
@@ -220,7 +256,7 @@ static void AstralHit(Cast& c,RE::Actor* a,RE::Actor* v,Point source,int stacks,
     if (c.Type()==Kind::ASCollapse || c.Type()==Kind::ASDischarge)
         for (int i=0;i<c.rank/3;++i) apply(c.reactions[1],v);
     const int rupture=c.Mod(Passive::AstralRupture);
-    if (rupture && !c.spent && (c.id+id)%100<std::min(80,20+3*rupture)) {
+    if (rupture && !c.spent && (c.Type()!=Kind::ASFrostline || (c.id*2654435761ULL+c.caster)%100<50)) {
         c.spent=true;
         Audio::Play("d2_asm_rupture_spark_chain",at,false);
         int left=std::min(10,2+rupture/3);
@@ -240,6 +276,7 @@ static void AstralPulse(Cast& c,RE::Actor* a,int n) {
     const Point up{0,0,.8f};
     const auto center=a->GetPosition()+up;
     const auto origin=c.origin+up;
+    if (k==Kind::ASSense) return;
     if (p.pattern->AstralRay()) {
         for (int i=0;i<p.lanes;++i) {
             auto& l=c.lanes[i];
@@ -257,7 +294,26 @@ static void AstralPulse(Cast& c,RE::Actor* a,int n) {
                 if ((diff-l.dir*t).SqrLength()>c.width*c.width*(k==Kind::ASCollapse ? 2.25f : .81f)) continue;
                 c.volley[v->GetFormID()]=1;
                 AstralHit(c,a,v,l.previous,k==Kind::ASCollapse ? 2 : 1,
+                    k==Kind::ASCyclone ? l.dir*9.f+up*3.f : k==Kind::ASShove ? l.dir*4.f :
                     k==Kind::ASRiftchain ? Point{l.dir.y,-l.dir.x,0}*4.f : k==Kind::ASCollapse ? l.dir*5.f : Point{});
+                if (k==Kind::ASBurst || (k==Kind::ASRiftchain && c.On(Passive::AsmNexus) &&
+                    !c.endedChain && ((c.id*3266489917ULL)^c.caster)%100<15)) {
+                    c.endedChain=true;
+                    auto at=v->GetPosition()+up;
+                    for (int j=0;j<2;++j) {
+                        auto* next=AstralTarget(c,a,at,7.f);
+                        if (!next) break;
+                        c.volley[next->GetFormID()]=1;
+                        Flash(at,next->GetPosition()+up,unsigned(c.id+j),false);
+                        c.reactions[6].Rearm(next->GetFormID());
+                        c.reactions[6].Apply(a,next);
+                        at=next->GetPosition()+up;
+                    }
+                }
+                if (k>=Kind::ASBurst && k<=Kind::ASShove && k!=Kind::ASGale) {
+                    l.blocked=true;
+                    break;
+                }
             }
         }
         return;
@@ -311,10 +367,15 @@ static void AstralPulse(Cast& c,RE::Actor* a,int n) {
         return;
     }
     const bool wisp=k==Kind::ASSwarm || k==Kind::ASCrystal || k==Kind::ASOmega;
-    const bool ward=k==Kind::ASBarrier || k==Kind::ASMantle;
+    if (k==Kind::ASChill && center.GetDistance(c.origin+up)>2.f) {
+        VisualFx::OverlayBurst(c.origin+up,static_cast<unsigned>(Mat::Ice),.8f);
+        c.origin=a->GetPosition();
+    }
+    const bool ward=k==Kind::ASChill || k==Kind::ASBarrier || k==Kind::ASMantle;
     for (int i=0;i<p.lanes;++i) {
         auto& l=c.lanes[i];
         l.previous=l.pos;
+        if (wisp && l.summon.bound) continue;
         if (ward || wisp) {
             float angle=tau*i/p.lanes+now*(ward ? 3.f : 1.f)+float(c.id%17);
             auto next=center+Bearing(angle)*(wisp ? 1.6f : 1.f)+Point{0,0,.25f+.32f*std::sin(angle*2)};
@@ -328,6 +389,7 @@ static void AstralPulse(Cast& c,RE::Actor* a,int n) {
     if (now<lead.cooldown) return;
     if (k==Kind::ASOmega || (k==Kind::ASSwarm && n>1)) {
         auto* v=AstralTarget(c,a,lead.pos,p.reach);
+        lead.summon.Target(v);
         if (!v) { lead.cooldown=now+.3f; return; }
         const int phase=k==Kind::ASOmega ? c.brood++%3 : -1;
         const auto hit=v->GetPosition()+up;
@@ -352,7 +414,7 @@ static void AstralPulse(Cast& c,RE::Actor* a,int n) {
     lead.cooldown=now+(k==Kind::ASCage ? .6f : ward ? 2.f : 1.5f)/c.tempo;
     if (k==Kind::ASCrystal && n%30==1) Audio::Play("d2_asm_astral_frost_aura",at,false);
     if (k==Kind::ASSwap || k==Kind::ASDischarge) lead.cooldown=p.travel+1.f;
-    if (ward) {
+    if (ward && k!=Kind::ASChill) {
         const auto* av=RE::ActorValue::GetSingleton();
         if (av && av->health) {
             float hp=a->GetActorValue(*av->health);

@@ -1,5 +1,6 @@
 #include "WeaponRunes.h"
 #include "Imbue.h"
+#include "ChainDynamics.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
 
@@ -278,6 +279,12 @@ namespace ARC::Imbue
 					return RE::BSEventNotifyControl::kContinue;
 				}
 
+				if(caster->GetFormID()==0x14) {
+                    auto* w=HitWeapon(a_event);
+                    if(!w) w=WeaponRunes::Weapon(false);
+                    if(w && !LiveProjectile::ChainDelivery(w->GetFormID()))
+                        return RE::BSEventNotifyControl::kContinue;
+                }
 				Strike(caster, victim);
 				g_cool[id] = cfg.ImbueHitCooldown() / g_coat.hitRate;
 				if (g_coat.hitsLeft == 0) {
@@ -307,13 +314,14 @@ namespace ARC::Imbue
 
 		const std::uint32_t hits = std::max<std::uint32_t>(1, a_projectiles);
 		const auto traits = SpellForms::TraitsFor(a_spell);
-		const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Imbue";
+		const bool paired = traits.paired.tuning.variant == "Imbue";
+		const bool impact = paired || (traits.tuning.projectileImpact && traits.tuning.variant == "Imbue");
 		if (impact && traits.piercePayload.empty()) return false;
 		float window = impact ? cfg.ImbueDuration() : SpellDuration(a_spell);
 		if (window <= 0.0f) {
 			window = cfg.ImbueDuration();
 		}
-		const auto tuning = SpellForms::TuningFor(a_spell, 'I');
+		const auto tuning = paired ? traits.paired.tuning : SpellForms::TuningFor(a_spell, 'I');
 		window = std::max(0.25f, window * tuning.secondary);
 
 		g_coat = {};
@@ -325,7 +333,7 @@ namespace ARC::Imbue
 		g_coat.hitsMax = hits;
 		g_coat.hitsLeft = hits;
 		g_coat.remaining = window;
-		g_coat.charge.arcane = impact ? traits.impactCost : Construct::LastCost();
+		g_coat.charge.arcane = impact ? (paired ? traits.paired.cost : traits.impactCost) : Construct::LastCost();
 		if (a_payloads) {
 			for (auto* payload : *a_payloads) {
 				if (payload && payload != a_spell) {
@@ -334,6 +342,9 @@ namespace ARC::Imbue
 			}
 		}
 
+        ++ChainDynamics::coating;
+        ChainDynamics::owner=a_caster->GetFormID();
+        ChainDynamics::medium=traits.impactMaterial;
 		g_live = true;
 		g_cool.clear();
 

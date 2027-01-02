@@ -55,13 +55,16 @@ namespace CMT::Designer::Emit {
         // and destructor for both Locations and weapon instance data.
         using Data=RE::ProjectileLaunchData;
         static_assert(sizeof(Data)==0xf8 && offsetof(Data,projectileBase)==0x30 && offsetof(Data,useOrigin)==0xe4);
+        constexpr std::uintptr_t setLocationCell=0xACC330;
         const auto base=reinterpret_cast<std::uintptr_t>(::GetModuleHandleW(nullptr));
         bool supported(){
             constexpr unsigned char ctor[]={0x48,0x89,0x5c,0x24,0x18,0x48,0x89,0x4c,0x24,8,0x57};
             constexpr unsigned char dtor[]={0x48,0x89,0x5c,0x24,8,0x48,0x89,0x74,0x24,0x10,0x57};
             constexpr unsigned char launch[]={0x48,0x8b,0xc4,0x48,0x89,0x58,0x18,0x48,0x89,0x48,8,0x55};
+            constexpr unsigned char location[]={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0x48,0x85,0xd2,0x74,0x45};
             return base && !std::memcmp(reinterpret_cast<void*>(base+0x5A3200),ctor,sizeof ctor) &&
                 !std::memcmp(reinterpret_cast<void*>(base+0x5A3370),dtor,sizeof dtor) &&
+                !std::memcmp(reinterpret_cast<void*>(base+setLocationCell),location,sizeof location) &&
                 !std::memcmp(reinterpret_cast<void*>(base+0x1B3BD50),launch,sizeof launch);
         }
         struct LaunchData {
@@ -77,6 +80,7 @@ namespace CMT::Designer::Emit {
         Ref* lookup(unsigned id){
             auto* form=RE::TESForm::LookupByID(id);
             auto* r=form?form->As<Ref>():nullptr;
+            if(!r && form) r=form->As<RE::Actor>();
             return r && !r->IsDeleted() && !r->IsDisabled()?r:nullptr;
         }
         unsigned material(Round type){
@@ -209,7 +213,9 @@ namespace CMT::Designer::Emit {
             LaunchData args;
             auto& data=*args.data;
             data.origin.position=start;
-            data.origin.worldOrCell.reset(host->parentCell);
+            // Use the engine's Location setter to resolve the cell and own the form reference.
+            using SetLocationCell=void(*)(RE::Location*,RE::TESObjectCELL*);
+            reinterpret_cast<SetLocationCell>(base+setLocationCell)(&data.origin,host->parentCell);
             data.parentCell=host->parentCell;
             data.projectileBase=missile;
             data.shooter=surface?host:ship;

@@ -1,17 +1,24 @@
 #include "DualWield.h"
+#include "RE/B/BGSEquipSlot.h"
+#include "RE/B/BGSEquipType.h"
 #include "Arc7Arms.h"
 #include "../../ArcaneConduit/src/Parts.h"
 #include "../../CombatShields/Field.h"
 #include "../../CombatShields/Motion.h"
+#include "../../CombatShields/MoveInput.h"
+#include "../../ArcaneConduit/src/ChainMoves.h"
+#include "../../CombatShields/ShieldGraph.h"
+#include "../../CombatShields/ShieldStates.h"
 #include "../../CombatShields/Rush.h"
 namespace DW::Native { bool LeftSlot(RE::TESObjectWEAP*); }
 namespace DW::Akimbo { void PlateRequest(bool,bool,bool); void PlateBash(CombatShields::Motion::Strike); void PlateDrive(bool); CombatShields::Bash::Pose ShieldPose(); CombatShields::Bash::V TargetChest(RE::Actor*); void ShieldPulse(const float (&)[4]); }
 #include "WeaponRunes.h"
 #include "WorldRay.h"
+#include "../../ArcaneConduit/src/Kinetics.h"
 #include "VmBridge.h"
 #include "RE/N/NiNode.h"
 #include "RE/E/ExtraDataList.h"
-namespace EI::Hook { bool InstallShield(); }
+namespace EI::Hook { bool InstallShield(); void PrepareShield(); }
 
 #include "Input.h"  // ARC::Input (plugins/ArcaneConduit/src): the shared key hook
 
@@ -38,6 +45,7 @@ namespace EI::Hook { bool InstallShield(); }
 #include <SFSE/InputMap.h>
 #include "../../FriendlyFire/src/Game.h"
 #include "RE/T/TESForm.h"
+#include "RE/T/TESObjectCELL.h"
 #include "RE/T/TESObjectWEAP.h"
 #include "RE/U/UI.h"
 
@@ -57,8 +65,14 @@ namespace EI::Hook { bool InstallShield(); }
 
 using namespace std::literals;
 
+namespace DW::Akimbo { bool SecurityPose(RE::Actor*,CombatShields::Motion::Key,bool); }
 namespace DW
 {
+	static RE::TESFormID whipID{};
+	bool RequiresBothHands(RE::TESObjectWEAP* weapon)
+	{
+		return weapon && whipID && weapon->GetFormID()==whipID;
+	}
 	namespace
 	{
 		using Clock = std::chrono::steady_clock;
@@ -66,18 +80,7 @@ namespace DW
         CombatShields::Rush g_rush;
         using CombatShields::Motion::Strike;
         Strike g_strike{Strike::bash};
-        struct MoveButton {
-            std::uint32_t code{},serial{};
-            bool masked{};
-            bool poll(bool enabled){
-                if(!code) return false;
-                const auto next=ARC::Input::PressSerial(code);
-                const bool pressed=std::exchange(serial,next)!=next;
-                const bool mask=enabled || (masked && ARC::Input::Held(code));
-                if(mask!=masked) ARC::Input::Steal(code,masked=mask);
-                return enabled && pressed;
-            }
-        };
+        struct MoveButton { std::uint32_t code{}; };
         MoveButton chargeKey,sweepKey,riseKey;
         std::uint32_t moveModifier{0x38};
 		CombatShields::InventorySlots g_shieldSlots;
@@ -235,6 +238,8 @@ namespace DW
 			auto&      s = g_cfg;
 			s.enabled = ini.GetBool("General", "Enabled", s.enabled);
 			s.verbose = ini.GetBool("General", "Verbose", s.verbose);
+            CombatShields::traceGuard.store(s.verbose ||
+                SFCF::Ini::FromPluginModule("MadScience.ini"sv).GetUInt("DualWield","bTraceShieldMount",0)!=0);
 
 			// Codes in ARC::Input's space (keyboard scancodes, 256+ mouse, 266+ pad); hex or decimal.
 			const auto key = ini.GetString("Keys", "PowerKey", "0x2C");
@@ -343,7 +348,7 @@ namespace DW
 
 		[[nodiscard]] bool HasAny(RE::TESObjectWEAP* a_weap, const std::vector<std::string>& a_keywords)
 		{
-			if (!a_weap) {
+			if (!a_weap || RequiresBothHands(a_weap)) {
 				return false;
 			}
 			return std::ranges::any_of(a_keywords, [&](const std::string& a_kw) { return a_weap->HasKeywordString(a_kw); });
@@ -366,7 +371,7 @@ namespace DW
 
 		[[nodiscard]] Family FamilyOf(RE::TESObjectWEAP* a_weap)
 		{
-			if (!a_weap) {
+			if (!a_weap || RequiresBothHands(a_weap)) {
 				return Family::kNone;
 			}
 			if (IsShield(a_weap)) return Family::kShield;
@@ -462,7 +467,10 @@ namespace DW
                 // RightHand weapon can both have this flag in the same frame.
                 const bool equipped=a_item.IsEquipped();
                 const int hand=equipped ? Native::HandOf(a_item.flags.underlying()) : -1;
-                const bool left=IsShield(weap) && equipped && Native::LeftSlot(weap) ? hand==0 : hand==1;
+                const auto* slot=static_cast<RE::BGSEquipType*>(weap)->equipSlot;
+                if (slot && (slot->GetFormID()==0x49BE1 || slot->GetFormID()==0x49BE2))
+                    return RE::BSContainer::ForEachResult::kContinue;
+                const bool left=equipped && Native::LeftSlot(weap) ? hand==0 : hand==1;
                 if (equipped) {
                     (left ? h.left : h.main) = weap;
 				}
@@ -528,6 +536,8 @@ namespace DW
 				g_whyNot = "Dual wield is switched off in DualWield.ini.";
 			} else if (!a_player) {
 				g_whyNot = "No player.";
+			} else if (RequiresBothHands(a_hands.main) || RequiresBothHands(chosen)) {
+				g_whyNot = "The segmented whip requires both hands.";
 			} else if (g_offhandKey.empty()) {
 				g_whyNot = "No off-hand weapon chosen.";
 			} else if (!chosen) {
@@ -638,6 +648,7 @@ namespace DW
 			{
 				std::scoped_lock lock(g_lock);
 				const auto hands = ReadHands(a_player, WeaponOfKey(g_offhandKey));
+                if (hands.offhand && hands.offhand->HasKeywordString("Arc_kw_AetherguardFist")) return false;
 				family = IsShield(hands.offhand) ? Family::kShield : FamilyOf(hands.main);
 				g_previousPlate = {};
 				g_bashItem = hands.shieldKey;
@@ -802,6 +813,8 @@ namespace DW
                     if(!active || now<charge.until)(void)ARC::VmBridge::StopDash(player);
                     REX::INFO("[DualWield] charge finished, traveled {:.2f} m",traveled);
                 }
+                if(charge.pending && CombatShields::traceGuard)
+                    REX::INFO("[ShieldMove] charge canceled before launch active={} braced={} expired={}",active,g_field.braced,now>=charge.until);
                 charge.pending=charge.moving=false;
             }
             if(active && pressed && !hands.shieldKey.empty() && !g_hitPending &&
@@ -811,6 +824,9 @@ namespace DW
                 charge.ready=now+std::chrono::milliseconds(1800);
                 charge.pending=true;
                 REX::INFO("[DualWield] shield charge requested");
+            } else if(pressed && CombatShields::traceGuard) {
+                REX::INFO("[ShieldMove] charge rejected active={} item={} pendingHit={} cooldown={} lockout={} recharge={} plate={}",
+                    active,!hands.shieldKey.empty(),g_hitPending,now<charge.ready,g_field.lockout,g_field.recharge,Akimbo::ShieldPose().valid());
             }
             if(charge.pending && g_field.braced && player){
                 charge.pending=false;
@@ -1075,9 +1091,11 @@ namespace DW
 			}
 			g_nextEnsure = Clock::now() + std::chrono::seconds(1);
 			const bool want = g_cfg.enabled && a_weaponMode && a_hands.offhand && a_hands.main != a_hands.offhand && !IsShield(a_hands.main) &&
-			                  HasAny(a_hands.main, g_cfg.mainKeywords);
+			                  !RequiresBothHands(a_hands.offhand) && HasAny(a_hands.main, g_cfg.mainKeywords);
 			const auto until = Clock::now() + std::chrono::seconds(2);
 			if (!want) {
+                if (!RequiresBothHands(a_hands.main) && a_hands.left && a_hands.left->HasKeywordString("Arc_kw_AetherguardFist") &&
+                    Native::LeftSlot(a_hands.left)) return;
 				if (g_cfg.enabled && a_weaponMode && !a_hands.main && g_leftReal && IsShield(a_hands.left)) return;
                 if (a_hands.left) {
                     g_selfEquip[a_hands.left->GetFormID()] = until;
@@ -1216,6 +1234,11 @@ namespace DW
 		// ---- per frame ------------------------------------------------------
 
 		std::atomic<int> g_guard{0};
+        CombatShields::ShieldGraph g_shieldGraph;
+        bool g_customShieldGraph{};
+        bool g_testPerfectParry{};
+        bool g_combatStates{};
+        CombatShields::ShieldStates g_states;
 		std::atomic<float> g_impact{0};
 		Clock::time_point g_press{};
 		class ShieldSink final : public RE::BSTEventSink<RE::TESHitEvent>
@@ -1290,7 +1313,31 @@ namespace DW
 			return std::isfinite(out.norm2());
 		}
 
-		void UpdateField(bool active, bool held, bool release,const std::string& key,bool paused,const CombatShields::Modules& mods)
+        bool ReturnHitscan(RE::Actor* player,CombatShields::Guard::RayReturn& ray)
+        {
+            if(!player || player->IsDead() || !player->parentCell ||
+               CombatShields::Guard::Clock::now()>ray.expires || !ARC::WorldRay::Ready()) return false;
+            RE::Actor* first=nullptr;
+            SFCF::ProcessActors::ForEach(SFCF::ProcessActors::kAll,[&](RE::Actor* actor) {
+                if(!actor || actor==player || actor->IsDeleted() || actor->IsDisabled() ||
+                   actor->parentCell!=player->parentCell) return true;
+                const auto p=actor->GetPosition();
+                if(ray.nearer({p.x,p.y,p.z},Akimbo::TargetChest(actor))) first=actor;
+                return true;
+            });
+            // Allies and bystanders stop the ray even when they cannot take damage.
+            if(!first || first->IsDead() || ray.nearest<=0 ||
+               first->boolBits.all(RE::Actor::BOOL_BITS::kPlayerTeammate) ||
+               !first->IsHostileToActor(player)) return false;
+            const auto end=ray.start+(ray.end-ray.start)*ray.nearest;
+            const auto result=ARC::WorldRay::CastFor(player,{ray.start.x,ray.start.y,ray.start.z},
+                {end.x,end.y,end.z});
+            if(!result.queried || result.hit) return false;
+            ARC::Kinetics::ApplyPressure(first,ray.damage);
+            return true;
+        }
+
+		void UpdateField(bool active, bool held, bool release,const std::string& key,bool paused,const CombatShields::Modules& mods,bool meleeGraph)
 		{
 			static auto last = Clock::now();
 			const auto now = Clock::now();
@@ -1305,22 +1352,69 @@ namespace DW
 			const float damage = g_impact.exchange(0.f);
 			const bool visible = g_field.age < .53f;
 			g_field.mods=mods;
-			g_field.advance(dt,raised);
+			g_field.advance(dt,raised,g_testPerfectParry);
 			if (!paused) CombatShields::guard.recover(dt,key,mods.reserveRate);
-			std::optional<float> recovered;
 			float remaining{};
+			float impactLoad{1.f};
 			bool returned=false,melee=false;
-			const auto blocked = CombatShields::guard.consume(&recovered,&remaining,&returned,&melee);
+            std::optional<CombatShields::Guard::RayReturn> ray;
+			const auto blocked = CombatShields::guard.consume(nullptr,&remaining,&returned,&melee,&impactLoad,&ray);
+            if(ray) {
+                const bool applied=active && !paused && key==ray->item && ReturnHitscan(player,*ray);
+                if(CombatShields::traceGuard)
+                    REX::INFO("[ShieldRedirect] hitscan=true dispatched={} damage={} reserve={}",applied,ray->damage,remaining);
+            }
             Akimbo::PlateRequest(active,held,CombatShields::spent(blocked) || damage>0);
+            auto* graphActor=RE::PlayerCharacter::GetSingleton();
+            auto send=[&](const char* event){
+                const bool sent=GraphEvent(graphActor,event);
+                if(CombatShields::traceGuard)
+                    REX::INFO("[ShieldGraph] event={} accepted={} raised={} active={}",event,sent,raised,active);
+                return sent;
+            };
+            const bool stopped=g_shieldGraph.accepted && !(meleeGraph && held);
+            g_shieldGraph.update(meleeGraph && held,CombatShields::spent(blocked),send,
+                g_customShieldGraph && !g_combatStates,raised && previous!=2);
+            if(CombatShields::traceGuard && raised && previous!=2)
+                REX::INFO("[ShieldGraph] physical guard entered depth={} height={}",
+                    (pose.origin-chest).dot(pose.front),pose.origin.z-chest.z);
 			if (active && previous && CombatShields::spent(blocked)) {
-				g_field.blockEffects(blocked,melee);
+				g_field.blockEffects(blocked,melee,impactLoad);
 				g_field.charge=CombatShields::guard.chargeOf(key);
+                if(CombatShields::traceGuard)
+                    REX::INFO("[ShieldGuard] consumed mode={} melee={} redirect={} load={} charge={} reserve={} heat={} recharge={}",
+                        int(blocked),melee,returned,impactLoad,g_field.charge,remaining,g_field.heat,g_field.recharge);
 				if (returned) Notify(std::format("Redirect | {:.0f}/100 energy | {:.1f}/60 charge",remaining,g_field.charge));
 				else Notify(std::format("{} | {:.1f}/60 charge", blocked == CombatShields::Mode::spentParry ?
 					"Parry" : "Shield",g_field.charge));
 			}
 			if (active && previous && damage > 0) g_field.impact(1.f,damage);
 			if (raised && release) Discharge(player,key);
+            if(g_combatStates) {
+                CombatShields::ShieldStates::Frame f{};
+                // The CS770A selector listens directly to its own events.
+                // Vanilla BlockStart can reject a drawn, physically raised plate.
+                f.enabled=player && meleeGraph && pose.valid();
+                if(f.enabled) {
+                    const auto feet=player->GetPosition();
+                    f.feet={feet.x,feet.y,feet.z};
+                    f.height=chest.z-feet.z;
+                    f.combat=player->IsInCombat();
+                    f.held=held;
+                    f.raised=raised;
+                    f.charging=charge.moving;
+                    f.parry=g_field.mode(true)==CombatShields::Mode::parry;
+                    f.hot=g_field.lockout>0;
+                    f.recovering=g_field.recharge>0;
+                    if(previous && CombatShields::spent(blocked)) f.hitLoad=impactLoad;
+                    const float age=std::chrono::duration<float>(now-g_lastSwing).count();
+                    if(g_bashWeapon && g_bashItem==key && age<(g_strike==Strike::bash ? 31.f/60 : .55f))
+                        f.strike=g_strike;
+                }
+                // BlockStop also resets the switch, even if our next state is unchanged.
+                if(stopped && f.enabled) g_states={};
+                g_states.update(f,dt,send);
+            }
 			if (active) {
 				if (player && pose.valid()) {
 					CombatShields::GuardFrame frame{pose,chest,
@@ -1332,6 +1426,7 @@ namespace DW
 						frame.aimed=SightPoint(player,frame.chest,frame.marker);
 					}
 					CombatShields::guard.publish(std::move(frame),now);
+                    if(!paused) EI::Hook::PrepareShield();
 				} else {
 					CombatShields::guard.reset();
 				}
@@ -1356,9 +1451,79 @@ namespace DW
             REX::INFO("[DualWield] melee block routed to {}",on ? "left shield" : "game");
         }
 
+        // Opt-in visual fixture for one temporary QASmoke actor. The VM only
+        // queues IDs. Resolve them on the game thread, never retain scene nodes.
+        struct SecurityDemo {
+            std::uint32_t id{};
+            int mode{};
+            Clock::time_point until{},last{},report{};
+            CombatShields::Motion::Track track{};
+            CombatShields::ShieldGraph graph{};
+            bool tried{};
+        } demo;
+        bool SecurityCommand(std::monostate,std::int32_t ref,std::int32_t mode)
+        {
+            const auto id=static_cast<std::uint32_t>(ref);
+            if((id>>24)!=0xff || mode<0 || mode>2) return false;
+            SFCF::MainThread::Post([id,mode]{
+                if(demo.id && demo.id!=id) return;
+                demo.id=id;
+                demo.mode=mode;
+                demo.until=Clock::now()+std::chrono::seconds(25);
+                demo.report={};
+            });
+            return true;
+        }
+        void TickSecurity(RE::PlayerCharacter* player)
+        {
+            auto* form=RE::TESForm::LookupByID(demo.id);
+            auto* actor=form ? form->As<RE::Actor>() : nullptr;
+            if(!actor || !player || actor==player || !player->parentCell ||
+                player->parentCell->GetFormID()!=0x002BE3A9 || actor->parentCell!=player->parentCell ||
+                actor->IsDeleted() || actor->IsDisabled() || actor->IsDead()) {demo={};return;}
+            const auto now=Clock::now();
+            auto send=[&](const char* event){
+                const bool sent=GraphEvent(actor,event);
+                REX::INFO("[ShieldSecurity] event={} accepted={}",event,sent);
+                return sent;
+            };
+            if(!demo.mode || now>=demo.until) {
+                demo.graph.update(false,false,send);
+                demo={};
+                return;
+            }
+            if(!demo.tried) {
+                RE::TESObjectWEAP* shield{};
+                actor->ForEachInventoryItem([&](const RE::BGSInventoryItem& item){
+                    auto* w=item.object ? item.object->As<RE::TESObjectWEAP>() : nullptr;
+                    if(IsShield(w) && Native::LeftSlot(w)) shield=w;
+                    return RE::BSContainer::ForEachResult::kContinue;
+                });
+                if(!shield)return;
+                demo.tried=true;
+                const bool ok=Native::Equip(actor,shield,true);
+                REX::INFO("[ShieldSecurity] equip accepted={}",ok);
+                demo.last=now;
+                return;
+            }
+            const bool held=demo.mode==2;
+            demo.graph.update(held,false,send);
+            const float dt=std::clamp(std::chrono::duration<float>(now-demo.last).count(),0.f,.1f);
+            demo.last=now;
+            const auto key=CombatShields::Motion::Sight{}.place(demo.track.step(dt,held,false,false));
+            const bool report=now>=demo.report;
+            const bool upright=Akimbo::SecurityPose(actor,key,report);
+            if(report){
+                REX::INFO("[ShieldSecurity] mode={} upright={} settled={}",demo.mode,upright,
+                    held ? demo.track.lift>=16.f/60 : demo.track.lift==0);
+                demo.report=now+std::chrono::milliseconds(300);
+            }
+        }
+
         void Tick()
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
+            if(demo.id) TickSecurity(player);
 			Hands hands;
 			bool  ready;
 			bool  weaponMode;
@@ -1492,23 +1657,41 @@ namespace DW
 			const bool paused=!player || MenuOpen();
 			const bool active=drawn && !switching && !paused && hands.left==hands.offhand;
             // Keep sights available with firearms. A missing plate must never swallow vanilla block.
-            RouteMeleeBlock(active && FamilyOf(hands.main)==Family::kMelee && Akimbo::ShieldPose().valid());
+            const bool plateReady=active && Akimbo::ShieldPose().valid();
+            RouteMeleeBlock(plateReady && FamilyOf(hands.main)==Family::kMelee);
             const bool blocking=shieldOwnsBlock && (ARC::Input::Held(blockButtons[0]) || ARC::Input::Held(blockButtons[1]));
             static bool lastBlock{};
             if (lastBlock!=blocking) {
                 lastBlock=blocking;
                 REX::INFO("[DualWield] shield block={} left={} right={} plate={}", blocking, hands.left ? Name(hands.left) : "", hands.main ? Name(hands.main) : "", active && Akimbo::ShieldPose().valid());
             }
-            const bool modified=!moveModifier || ARC::Input::Held(moveModifier) ||
-                (moveModifier==0x38 && ARC::Input::Held(0xB8));
-            const bool moves=active && modified && !discharge && !hands.shieldKey.empty() && Akimbo::ShieldPose().valid();
-            const bool charging=ChargeKey(player,hands,active && !discharge,chargeKey.poll(moves));
+            using Moves=CombatShields::MoveInput;
+            unsigned seen{};
+            const bool shieldRoute=plateReady && !discharge && !hands.shieldKey.empty();
+            auto& route=ARC::ChainMoves::route;
+            const unsigned main=!paused && !switching && !discharge && !shield && hands.main && !player->IsDead() &&
+                (*(reinterpret_cast<const std::uint8_t*>(player)+0xFC)&7)>=3 ? hands.main->GetFormID() : 0;
+            const bool flexible=main && main==route.bound;
+            static bool lastShield{};
+            const unsigned pressed=ARC::Input::PollShieldMoves(shieldRoute || flexible,seen,flexible && !shieldRoute ? main : 0);
+            const auto moves=route.poll(main,shieldRoute,lastShield==shieldRoute?pressed:0);
+            lastShield=shieldRoute;
+            if(seen && CombatShields::traceGuard)
+                REX::INFO("[ShieldMove] observed={} routed={} active={} plate={} item={} discharge={}",
+                    seen,moves,active,plateReady,!hands.shieldKey.empty(),discharge);
+            const bool charging=ChargeKey(player,hands,active && !discharge,(moves & Moves::charge)!=0);
             Akimbo::PlateDrive(charge.moving);
-            const bool sweep=sweepKey.poll(moves), rise=riseKey.poll(moves);
-            if((sweep || rise) && !charging && g_field.lockout<=0 && g_field.recharge<=0)
-                (void)Swing(player,sweep ? Strike::sweep : Strike::rise);
+            const bool sweep=(moves & Moves::sweep)!=0, rise=(moves & Moves::rise)!=0;
+            if(sweep || rise) {
+                const bool accepted=!charging && g_field.lockout<=0 && g_field.recharge<=0 &&
+                    Swing(player,sweep ? Strike::sweep : Strike::rise);
+                if(CombatShields::traceGuard)
+                    REX::INFO("[ShieldMove] {} accepted={} charging={} lockout={} recharge={} pendingHit={}",
+                        sweep ? "sweep" : "rise",accepted,charging,g_field.lockout,g_field.recharge,g_hitPending);
+            }
             const bool guarding=(charging || blocking || (attackHeld && !altHeld)) && !g_hitPending;
-            UpdateField(active,guarding,discharge,hands.shieldKey,paused,hands.shieldMods);
+            UpdateField(active,guarding,discharge,hands.shieldKey,paused,hands.shieldMods,
+                shieldOwnsBlock && !discharge && !hands.shieldKey.empty());
             Akimbo::TickPlate(player);
             TickRush(player,hands,active && guarding && !discharge);
 			if (shield) {
@@ -1522,7 +1705,10 @@ namespace DW
 				if (!attackHeld) {
 					const bool tap = ARC::Input::ConsumeTap(g_cfg.attackKey, .18f);
 					if (!switching && !g_attackSwung && (g_attackDown ? now-g_press < std::chrono::milliseconds(180) : tap))
-						(void)Swing(player);
+                    {
+                        const bool accepted=Swing(player);
+                        if(CombatShields::traceGuard) REX::INFO("[ShieldMove] bash accepted={}",accepted);
+                    }
 				}
 				g_attackDown = attackHeld;
 				if (!attackHeld) g_attackSwung = false;
@@ -1596,6 +1782,9 @@ namespace DW
 					g_shieldSlots = {};
                     g_rush = {};
 					g_guard.store(0);
+                    demo={};
+                    g_shieldGraph={};
+                    g_states={};
                     RouteMeleeBlock(false);
                     Akimbo::PlateRequest(false,false,false);
 					g_impact.store(0);
@@ -1745,6 +1934,7 @@ namespace DW
 		if (!weap) {
 			return std::format("'{}' is not a weapon.", a_key);
 		}
+		if (RequiresBothHands(weap)) return "The segmented whip requires both hands.";
 		if (!(IsShield(weap) || HasAny(weap, g_cfg.offhandKeywords))) {
 			return std::format("{} is not a one-handed melee weapon or a pistol.", Name(weap));
 		}
@@ -1840,6 +2030,12 @@ namespace DW
 			return;
 		}
 		registered = true;
+        if(SFCF::Ini::FromPluginModule("MadScience.ini"sv).GetUInt("DualWield","bTestShieldSecurity",0))
+            vm->BindNativeMethod("modbot_cs770a_security","Pose",&SecurityCommand,std::nullopt,false);
+        g_customShieldGraph=SFCF::Ini::FromPluginModule("MadScience.ini"sv).GetUInt("DualWield","bCS770AGraphBranch",0)!=0;
+        g_testPerfectParry=SFCF::Ini::FromPluginModule("MadScience.ini"sv).GetUInt("DualWield","bTestPerfectParry",0)!=0;
+        if(g_testPerfectParry) REX::INFO("[CS770A] TEST perfect parry while guarding enabled");
+        g_combatStates=g_customShieldGraph && SFCF::Ini::FromPluginModule("MadScience.ini"sv).GetUInt("DualWield","bCS770ACombatStates",0)!=0;
 		vm->BindNativeMethod(kNatives, "UiRefresh", &NativeUiRefresh, std::nullopt, false);
 		vm->BindNativeMethod(kNatives, "UiChunk", &NativeUiChunk, std::nullopt, false);
 		vm->BindNativeMethod(kNatives, "UiAction", &NativeUiAction, std::nullopt, false);
@@ -1862,6 +2058,8 @@ namespace DW
 
 	void OnDataLoaded()
 	{
+		if (auto* whip=SFCF::Forms::ByEditorID<RE::TESObjectWEAP>("Arc_Weap_MagitechWhip"))
+			whipID=whip->GetFormID();
 		LoadConfig();
 		RegisterPapyrus();
 		RegisterSave();
@@ -1879,7 +2077,10 @@ namespace DW
 			(void)Native::InstallFireHook();
 			(void)Native::InstallReloadHook();
 			(void)Native::CalibrateAimPool();
-			(void)Lens::Install();
+			// Diagnostic lens attaches to the view list and GPU output.
+            // Ordinary weapon poses never need either hook.
+            if(SFCF::Ini::FromPluginModule("MadScience.ini").GetBool("DualWield","bLensProbe",false))
+                (void)Lens::Install();
         }
         if (g_cfg.native) {
             Akimbo::Configure(g_cfg.akimbo);
@@ -1894,6 +2095,10 @@ namespace DW
         ARC::Input::Watch(SFSE::InputMap::kGamepadButtonOffset_LEFT_THUMB);
         for(auto code : {chargeKey.code,sweepKey.code,riseKey.code,moveModifier})
             if(code) ARC::Input::Watch(code);
+        ARC::Input::ConfigureShieldMoves(moveModifier,chargeKey.code,sweepKey.code,riseKey.code);
+        if(CombatShields::traceGuard)
+            REX::INFO("[ShieldMove] modifier={} charge(1)={} sweep(2)={} rise(4)={}",
+                moveModifier,chargeKey.code,sweepKey.code,riseKey.code);
         ARC::Input::Watch(0x38);
         ARC::Input::Watch(0xB8);
         for (auto code : blockButtons) ARC::Input::Watch(code);

@@ -44,6 +44,7 @@ namespace RE
 
 namespace DW
 {
+	bool RequiresBothHands(RE::TESObjectWEAP* weapon);
 	void OnDataLoaded();
 	void RegisterPapyrus();
 

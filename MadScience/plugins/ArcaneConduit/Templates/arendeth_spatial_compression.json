@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_spatial_compression",
   "name": "Spatial Compression",
-  "description": "Fire a piercing pellet that forms a shrinking well. Crowded enemies take more crushing damage.",
+  "description": "Compress space at your aim point for four seconds. The crushing field shrinks to half its radius and pressure rises with the crowd.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "touch",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  44,
-                  0
+                  "Arc_MGEF_Slow",
+                  20,
+                  4
                 ]
               ],
               "mod": [
@@ -43,24 +43,11 @@
                 100,
                 100
               ],
-              "when": [
-                1,
-                1,
-                1,
-                25,
-                0
-              ],
-              "payload": [
-                "Arc_MGEF_Slow",
-                20,
-                4
-              ],
-              "target": "SpatialCompression",
-              "behavior": [
-                "Flight",
-                "Pierce"
-              ],
-              "fieldTune": [
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "SpatialCompression",
+              "tune": [
                 "v",
                 100,
                 100

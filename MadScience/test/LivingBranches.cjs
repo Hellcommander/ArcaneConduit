@@ -27,6 +27,7 @@ const {Worker}=require('node:worker_threads');
 const inputs=[];
 context.capture=(data,report)=>inputs.push([structuredClone(data),JSON.stringify(report)]);
 vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/designer/hulls.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../../UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/designer/grafts.js'),'utf8'),context);
 context.window.hulls.test={frames};
 vm.runInContext(`
  const fullRender=render,drawScene=draw;
@@ -36,6 +37,17 @@ vm.runInContext(`
  const row=(k,n)=>','+k+','+n+',0,0,0,0,0,0,100,1,0,0,0';
  const small='1,0'+row(1,0)+row(5,6);
  open(small);assert.equal(encode(),small);assert.equal(errors.length,0);
+ const venomPlan='1,3,1,5,0,0,0,0,0,90,150,1,0,0,0'
+                +',10000230,18,10,20,30,30,0,0,200,2,0,0,45'+row(1,7);
+ open(venomPlan);assert.equal(encode(),venomPlan);assert.equal(errors.length,0);
+ const mouth=poses[1],mesh=window.graftMeshes[modules[23].mesh];
+ assert(mesh.faces.length>0&&mesh.vertices.some(v=>Math.abs(v[1]-.6)<.0001));
+ assert.deepEqual(poses[2].base,mouth.end);
+ assert(Math.hypot(...plus(launchOrigin(mouth),mul(plus(mouth.end,mul(mouth.basis[1],.4)),-1)))<.0001);
+ const animated=hull.frames.slice();
+ animated[5]=[[10,20,30],axes([10,20,30],0)];
+ const animatedMouth=solve(rows,animated,flags).poses[1];
+ assert(Math.hypot(...plus(launchOrigin(animatedMouth),mul(plus(animated[5][0],rot(animated[5][1],launchOrigin(mouth))),-1)))<.0001);
  const fork='1,0'+row(1,0)+row(3,18)+row(10100,30)+row(5,6);
  open(fork);assert.equal(encode(),fork);assert.equal(errors.length,0);
  assert(Math.abs(poses[1].end[0]+1.68)<.001&&Math.abs(poses[2].end[0]-1.68)<.001);

@@ -4,37 +4,39 @@
 
 namespace ARC::Arc7
 {
-    // Reuse the heavy frame's six incompatible slots. Never resize KWDA.
-    struct Swap { std::string_view frame, pistol; };
-    inline constexpr Swap swaps[] = {
-        {"s_40_Hand_Shotgun_Bigbang", "ma_Eon"},
-        {"WeaponTypeHeavyGun", "WeaponTypePistol"},
-        {"WeaponTypeDisplay_Heavy", "WeaponTypeDisplay_Pistol"},
-        {"DisplayObjectTypeToolAndHeavyWeapon", "DisplayObjectTypePistol"},
-        {"ReticleTypeLaser", "ReticleTypePistol"},
-        {"R_BackPackHolster", "ma_CanHaveNullMuzzle"}
-    };
-
-    template<class List, class Name>
-    bool Classify(List& current, List& source, Name name, bool pistol)
+    constexpr bool Unlocked(unsigned completed, unsigned project, unsigned rank, unsigned required,
+                            bool gated, float value, unsigned equal)
     {
-        if (current.data() == source.data()) return false;
-        auto find = [&](List& list, std::string_view key) {
-            for (auto& kw : list) if (name(kw) == key) return &kw;
-            return static_cast<decltype(&list[0])>(nullptr);
-        };
-        // Resolve the complete plan before writing any slots.
-        std::array<decltype(&current[0]), std::size(swaps)> slots{}, values{};
-        for (unsigned i = 0; i < std::size(swaps); ++i) {
-            auto [from, to] = swaps[i];
-            if (!pistol) std::swap(from, to);
-            if (find(current, to)) continue;
-            slots[i] = find(current, from);
-            values[i] = find(source, to);
-            if (!slots[i] || !values[i]) return false;
+        return (!project || (completed & project)) && rank >= required &&
+            (!gated || (equal ? value == static_cast<float>(equal) : value > 0.0f));
+    }
+
+    // ARC7.esm supplies the chamber-specific model, firing data, pistol
+    // grip and attachment list. Repair only missing points on the instance.
+    template<class List, class Keyword>
+    bool BindSockets(List& current, const List& authored, Keyword fuse, Keyword projectile)
+    {
+        if (!fuse || authored.empty()) return false;
+        // Preflight the complete list before changing anything. Never grow a
+        // shared attachment array even if just one optional point is missing.
+        for (auto* point : authored) if (!point) return false;
+        if (current.data() == authored.data()) {
+            if (!current.HasKeyword(fuse)) return false;
+            for (auto* point : authored) if (!current.HasKeyword(point)) return false;
+            return true;
         }
-        for (unsigned i = 0; i < slots.size(); ++i)
-            if (slots[i]) *slots[i] = *values[i];
+        const auto add = [&](Keyword point) {
+            if (!point || current.HasKeyword(point)) return true;
+            if (current.data() == authored.data()) return false;
+            (void)current.AddKeyword(point);
+            return current.HasKeyword(point);
+        };
+        for (auto* point : authored)
+            if (!add(point)) return false;
+        if (!add(fuse)) return false;
+        // Projectiles Unbound is optional. Inability to append its socket
+        // must not invalidate a complete native chamber.
+        if (projectile) (void)add(projectile);
         return true;
     }
 }

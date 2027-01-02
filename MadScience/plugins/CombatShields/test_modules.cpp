@@ -1,6 +1,7 @@
 #include "Guard.h"
 #include <cassert>
 using namespace CombatShields;
+static auto clearScene=[](V a,V b,std::thread::id){return Clearance::world(a,b,true,false,0);};
 int main() {
     Modules blacksite;
     blacksite.apply("MS_CS770A_AT_Guardbrace");
@@ -30,7 +31,7 @@ int main() {
     f.mods=mods;
     g.publish(f);
     V aim{};
-    auto fire=[&]{ return g.redirect({0,.5f,0},{0,-20,0},.016f,aim,ReturnEnergy::afterImpact(20,40,100,0)); };
+    auto fire=[&]{ return g.redirect(clearScene,{0,.5f,0},{0,-20,0},.016f,aim,ReturnEnergy::afterImpact(20,40,100,0)); };
     assert(fire() && !fire());
     assert(g.chargeOf("A")==4.5f);
     g.consume();

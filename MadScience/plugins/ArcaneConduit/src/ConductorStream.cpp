@@ -3,6 +3,8 @@
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "AstralRuntime.h"
+#include "WeaveGrowth.h"
 #include "Audio.h"
 #include "Config.h"
 #include "Construct.h"
@@ -36,6 +38,15 @@ namespace ARC::ConductorStream
 {
 	namespace
 	{
+		struct Fork
+		{
+			WeaveGrowth::Leader leader{};
+			RE::NiPoint3 origin{};
+			std::vector<std::uint32_t> ignore;
+			unsigned root{}, material{}, hop{}, limit{}, novaTarget{};
+			float damage{}, reach{}, instability{};
+		};
+
 		struct Stream
 		{
 			RE::TESFormID              caster{ 0 };
@@ -55,6 +66,7 @@ namespace ARC::ConductorStream
 			float remaining{ 0.0f };
 			float sinceTick{ 0.0f };
 			bool  novaSpent{ false };
+			std::vector<Fork> forks;
 
 			std::uint32_t loopSound{ 0 };
 		};
@@ -146,19 +158,17 @@ namespace ARC::ConductorStream
 			a_stream.dir = AimFrom(a_caster, muzzle);
 		}
 
-		void Strike(
+		bool Strike(
 			RE::Actor*          a_caster,
 			Stream&             a_stream,
 			RE::Actor*          a_victim,
 			float               a_damage,
-			const RE::NiPoint3& a_from,
 			std::uint32_t       a_mat,
 			float               a_instability,
-			float               a_intensity,
-			bool                a_drawArc)
+			float               a_intensity)
 		{
 			if (!a_victim || a_damage <= 0.5f) {
-				return;
+				return false;
 			}
 			const auto& cfg = Config::Get();
 			const float wound = a_damage * ArcPath::DamageMul(a_mat, a_instability);
@@ -176,19 +186,8 @@ namespace ARC::ConductorStream
 				24.0f);
 			(void)Havok::Shove(a_caster, a_victim, shove, true);
 
-			if (a_drawArc) {
-				ArcPath::Spec spec;
-				spec.from = a_from;
-				spec.to = a_victim->GetPosition();
-				spec.material = a_mat;
-				spec.segments = cfg.ConductorForkSegments();
-				spec.intensity = a_intensity;
-				spec.instability = a_instability;
-				spec.seed = static_cast<std::uint32_t>(
-					a_stream.elapsed * 1000.0f) ^ a_victim->GetFormID();
-				(void)ArcPath::DrawBolt(spec);
-			}
 			Audio::Play("lightning_arc", a_victim->GetPosition(), false);
+			return true;
 		}
 
 		void NovaBurst(
@@ -221,24 +220,50 @@ namespace ARC::ConductorStream
 				if (!victim || victim->IsDead() || !victim->IsHostileToActor(a_caster)) {
 					continue;
 				}
-				Strike(
-					a_caster,
-					a_stream,
-					victim,
-					novaDmg,
-					a_stream.origin,
-					a_mat,
-					a_instability,
-					1.35f,
-					true);
+				Fork f{};
+				f.novaTarget=victim->GetFormID();
+				f.damage=novaDmg;
+				f.origin=a_stream.origin;
+				f.material=a_mat;
+				f.instability=a_instability;
+				f.reach=radius;
+				f.limit=1;
+				a_stream.forks.push_back(std::move(f));
 				++n;
 				if (n >= 6) {
 					break;
 				}
 			}
 			if (cfg.Verbose()) {
-				REX::DEBUG("[ConductorStream] nova arc burst hits={} I={:.2f}.", n, a_instability);
+				REX::DEBUG("[ConductorStream] nova leaders queued={} I={:.2f}.", n, a_instability);
 			}
+		}
+
+		// One paid tick can start one chain. Consecutive ticks advance
+		// independently and end with the stream on release or starvation.
+		bool GrowFork(Stream& stream, RE::Actor* caster, Fork& f, float seconds)
+		{
+			const auto& cfg=Config::Get();
+			if(f.root) {
+				auto* actor=RE::TESForm::LookupByID<RE::Actor>(f.root);
+				if(!actor || actor->parentCell!=caster->parentCell) return false;
+				f.origin=WeaveSpatial::Torso(actor->GetPosition());
+			}
+			float reach=f.reach;
+			if(!f.novaTarget && f.instability>.55f && !(f.hop&1u)) reach*=1+(f.instability-.55f)*.8f;
+			auto* next=f.novaTarget ? RE::TESForm::LookupByID<RE::Actor>(f.novaTarget) : f.leader.tip.target ? RE::TESForm::LookupByID<RE::Actor>(f.leader.tip.target) :
+				ArcPath::SelectTarget(caster,f.origin,reach,cfg.ConductorHurtsCaster()?nullptr:caster,&f.ignore);
+			if(!next || next->IsDead()) return false;
+			if(f.novaTarget && !next->IsHostileToActor(caster)) return false;
+			const float intensity=f.novaTarget ? 1.35f : .70f-float(f.hop)*.08f;
+			if(!AstralFire::GrowOrb(f.leader,caster,next,f.origin,reach,seconds,f.material,intensity,
+				std::max(12.f,reach*4))) return f.leader.tip.target!=0;
+			if(!Strike(caster,stream,next,f.damage,f.material,f.instability,intensity)) return false;
+			Triggers::ReportImpact();
+			f.root=next->GetFormID();
+			f.ignore.push_back(f.root);
+			f.damage*=cfg.ConductorHopFalloff();
+			return ++f.hop<f.limit && f.damage>.5f;
 		}
 
 		void CascadeTick(Stream& a_stream, RE::Actor* a_caster, float a_elapsed)
@@ -291,31 +316,39 @@ namespace ARC::ConductorStream
 			// The aim line chooses an endpoint only. Hit the solved trunk once per
 			// actor, even at a joint. Short decorative branches carry no charge.
 			ArcPath::Strike arc;
-			if (!ArcPath::DrawBolt(primary, arc) || arc.points.size() < 2) return;
+			if (!ArcPath::Transfer(a_caster, primary, &arc) || arc.points.size() < 2) return;
 			float pathReach = 0.f;
 			for (const auto& point : arc.points)
 				pathReach = std::max(pathReach, midpoint.GetDistance(point));
 			const auto candidates = Targeting::ActorsNearPoint(
-				a_caster, midpoint, pathReach + a_stream.radius + WeaveSpatial::torsoOffset, exclude);
+				a_caster, midpoint, pathReach + a_stream.radius + 3.f, exclude);
 			std::vector<WeaveSpatial::Contact> hits;
+			double barrier=double(arc.points.size());
 			for (auto* victim : candidates) {
-				if (!victim || victim->IsDead()) continue;
-				const double time = WeaveSpatial::PathEntry(WeaveSpatial::Torso(victim->GetPosition()), arc.points, a_stream.radius);
-				if (time >= 0) hits.push_back({ time, victim->GetFormID() });
+				if(!victim || victim->parentCell!=a_caster->parentCell) continue;
+				bool touched=victim->IsDead();
+				for(std::size_t i=1;i<arc.points.size() && double(i-1)<barrier;++i) {
+					const auto stop=AstralFire::OrbContact(victim,arc.points[i-1],arc.points[i],a_stream.radius,true,true);
+					if(stop<=1) barrier=std::min(barrier,double(i-1)+stop);
+					if(touched) continue;
+					const auto t=AstralFire::OrbContact(victim,arc.points[i-1],arc.points[i],a_stream.radius,false,true);
+					if(t<=1) {hits.push_back({double(i-1)+t,victim->GetFormID()});touched=true;}
+				}
 			}
 			std::sort(hits.begin(), hits.end());
 
 			std::unordered_set<RE::TESFormID> lit;
 			std::vector<std::uint32_t>        ignore;
-			RE::NiPoint3                     chainFrom = drawTip;
+			RE::NiPoint3                     chainFrom = arc.points.back();
 			RE::Actor*                       last = nullptr;
 			std::size_t                      primaryHits = 0;
 			for (const auto& hit : hits) {
+				if(hit.time>=barrier) break;
 				auto* actor = RE::TESForm::LookupByID<RE::Actor>(hit.id);
 				if (!actor || actor->IsDead() || !lit.insert(hit.id).second) continue;
-				Strike(a_caster, a_stream, actor, damage, muzzle, mat, instability, 1.0f, false);
+				Strike(a_caster, a_stream, actor, damage, mat, instability, 1.0f);
 				ignore.push_back(hit.id);
-				chainFrom = actor->GetPosition();
+				chainFrom = WeaveSpatial::Torso(actor->GetPosition());
 				last = actor;
 				++primaryHits;
 			}
@@ -335,35 +368,18 @@ namespace ARC::ConductorStream
 				8.0f));
 			float       hopDmg = damage * cfg.ConductorHopDamage();
 			const float hopReach = PlanetContext::Range(FromLegacyUnits(cfg.ConductorHopReach())) * hopMul;
-			for (std::uint32_t hop = 0; hop < maxHops; ++hop) {
-				if (hopDmg <= 0.5f) {
-					break;
-				}
-				// Mild misfire under instability: widen search and allow a
-				// wet non-preferred target (still hostile-only in SelectTarget).
-				float reach = hopReach;
-				if (instability > 0.55f && (hop & 1u) == 0u) {
-					reach *= 1.0f + ((instability - 0.55f) * 0.8f);
-				}
-				auto* next = ArcPath::SelectTarget(a_caster, chainFrom, reach, exclude, &ignore);
-				if (!next) {
-					break;
-				}
-				Strike(
-					a_caster,
-					a_stream,
-					next,
-					hopDmg,
-					chainFrom,
-					mat,
-					instability,
-					0.70f - (static_cast<float>(hop) * 0.08f),
-					true);
-				lit.insert(next->GetFormID());
-				ignore.push_back(next->GetFormID());
-				chainFrom = next->GetPosition();
-				last = next;
-				hopDmg *= cfg.ConductorHopFalloff();
+			if(maxHops && hopDmg>.5f && hopReach>0 && a_stream.forks.size()<8 &&
+				(last || barrier==double(arc.points.size()))) {
+				Fork fork{};
+				fork.origin=chainFrom;
+				fork.root=last ? last->GetFormID() : 0;
+				fork.material=mat;
+				fork.instability=instability;
+				fork.limit=maxHops;
+				fork.damage=hopDmg;
+				fork.reach=hopReach;
+				fork.ignore=std::move(ignore);
+				a_stream.forks.push_back(std::move(fork));
 			}
 
 			NovaBurst(a_stream, a_caster, mat, instability, baseDamage);
@@ -373,10 +389,10 @@ namespace ARC::ConductorStream
 			}
 			if (cfg.Verbose() && (primaryHits > 0 || !lit.empty())) {
 				REX::DEBUG(
-					"[ConductorStream] paid {:.1f} primary={} hops={} mat={} I={:.2f} over {:.2f}s.",
+					"[ConductorStream] paid {:.1f} primary={} pending chains={} mat={} I={:.2f} over {:.2f}s.",
 					damage,
 					primaryHits,
-					lit.size() > primaryHits ? lit.size() - primaryHits : 0,
+					a_stream.forks.size(),
 					mat,
 					instability,
 					a_elapsed);
@@ -510,6 +526,9 @@ namespace ARC::ConductorStream
 			}
 
 			AimStream(stream, caster);
+			if(a_seconds>0) std::erase_if(stream.forks,[&](Fork& fork){
+				return !GrowFork(stream,caster,fork,a_seconds);
+			});
 			Audio::Move(stream.loopSound, stream.origin);
 			stream.sinceTick += a_seconds;
 			if (stream.sinceTick >= cfg.ConductorTickInterval()) {

@@ -197,7 +197,7 @@ namespace ARC::SlowTime
 		if (impact) g_bubble.center = impact->point;
 		g_bubble.spell = impact ? 0u : a_spell->GetFormID();
 		g_bubble.stack = std::max<std::uint32_t>(1, a_projectiles);
-		const auto tuning = SpellForms::TuningFor(a_spell, 'T');
+		const auto tuning = impact ? impact->traits.tuning : SpellForms::TuningFor(a_spell, 'T');
 		g_bubble.radius = (impact ? FromLegacyUnits(cfg.SlowTimeRadius()) : cfg.SlowTimeRadius()) * widen * tuning.extent;
 		g_bubble.scale = std::max(
 			cfg.SlowTimeMinScale(),

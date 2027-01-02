@@ -3,7 +3,7 @@
   "version": 1,
   "id": "projectile_rift_bolt",
   "name": "Rift Bolt (Projectile)",
-  "description": "Fire an aimed projectile carrying Contact. On impact, release Rift Seed.",
+  "description": "Fire an aimed projectile carrying Decay. On impact, release Rift Seed.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "aimed",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  38,
-                  0
+                  "Arc_MGEF_Decay",
+                  8,
+                  8
                 ]
               ],
               "mod": [
@@ -52,7 +52,7 @@
               ],
               "payload": [
                 "Arc_MGEF_Decay",
-                16,
+                8,
                 8
               ],
               "target": "RiftSeed",
@@ -60,12 +60,6 @@
                 "v",
                 100,
                 100
-              ],
-              "motion": [
-                0,
-                1,
-                0,
-                0
               ],
               "record": [
                 "Arc_Proj_Imported_d2_fx_rog_bolt",

@@ -159,6 +159,9 @@ Int Function GetGridHeight() Global Native
 ; of that type, matching the order in ArcaneConduit.ini. Returns False when the
 ; coordinates are off-grid or aiIndex does not exist.
 Int Function DruidForm() Global Native
+Bool Function PossessPilot(Int hostID, Bool ready) Global Native
+String Function PossessFavorites(Int revision, Int slot, Int choice) Global Native
+Int Function PossessAction(Int hostID, Bool getTarget) Global Native
 String Function CraftProgress(Int aiLevel, Int aiUnity) Global Native
 Int Function CraftRefresh() Global Native
 String Function CraftChunk(Int aiIndex) Global Native
@@ -374,14 +377,38 @@ Int Function GetCarriedCount() Global Native
 ; working weapon rather than one with no capacity.
 Int Function GetConduitRank() Global Native
 ; Custom gun recipes live in the current save's DynamicForms sidecar.
-String Function GetConduitGunRecipes() Global Native
-String Function BeginConduitBuild(String asRecipe) Global Native
+Int Function Arc7ProjectCount() Global Native
+Form Function Arc7Project(Int aiIndex) Global Native
+String Function Arc7Recipes(Int aiCompleted) Global Native
+String Function BeginConduitBuild(String asRecipe, Int aiCompleted) Global Native
+
+; Read research from this character on each refresh and again before payment.
+Int Function Arc7Completed() Global
+    Int n = Arc7ProjectCount()
+    Int i = 0
+    Int bitValue = 1
+    Int completed = 0
+    While i < n && i < 30
+        ResearchProject project = Arc7Project(i) as ResearchProject
+        If project && Game.IsResearchComplete(project)
+            completed += bitValue
+        EndIf
+        bitValue *= 2
+        i += 1
+    EndWhile
+    Return completed
+EndFunction
+
+String Function GetConduitGunRecipes() Global
+    Return Arc7Recipes(Arc7Completed())
+EndFunction
+
 Form Function ConduitRefitPart(String asTicket, Int aiIndex) Global Native
 Bool Function RecordRefitRejection(String asTicket, Int aiIndex) Global Native
 String Function FinishConduitRefit(String asTicket, Bool abAccepted) Global Native
 
 String Function BuildCustomConduit(String asRecipe) Global
-    String ticket = BeginConduitBuild(asRecipe)
+    String ticket = BeginConduitBuild(asRecipe, Arc7Completed())
     Form destination = ConduitRefitPart(ticket, -1)
     If !destination
         Return ticket

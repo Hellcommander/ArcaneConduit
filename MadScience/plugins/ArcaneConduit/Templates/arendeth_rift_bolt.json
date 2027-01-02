@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_rift_bolt",
   "name": "Rift Bolt",
-  "description": "Fire a piercing void needle that leaves a decaying field at the impact point.",
+  "description": "Open a two-second tear beyond your aim point. Enemies caught in the tear suffer decay.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "touch",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  38,
-                  0
+                  "Arc_MGEF_Decay",
+                  16,
+                  8
                 ]
               ],
               "mod": [
@@ -43,24 +43,11 @@
                 100,
                 100
               ],
-              "when": [
-                1,
-                1,
-                1,
-                25,
-                0
-              ],
-              "payload": [
-                "Arc_MGEF_Decay",
-                16,
-                8
-              ],
-              "target": "RiftSeed",
-              "behavior": [
-                "Flight",
-                "Pierce"
-              ],
-              "fieldTune": [
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "RiftSeed",
+              "tune": [
                 "v",
                 100,
                 100

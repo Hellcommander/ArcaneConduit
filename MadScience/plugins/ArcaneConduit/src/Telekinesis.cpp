@@ -699,7 +699,7 @@ namespace ARC::Telekinesis
 			return false;
 		}
 
-		const auto tuning = SpellForms::TuningFor(a_spell, 'Q');
+		const auto tuning = impact && impact->tuning ? *impact->tuning : SpellForms::TuningFor(a_spell, 'Q');
 		if (tuning.projectileImpact != (impact != nullptr)) return false;
 		const auto kind = impact ? Delivery::Resolve(tuning.variant) : KindOf(a_spell);
 		if (kind == Kind::kNone) {

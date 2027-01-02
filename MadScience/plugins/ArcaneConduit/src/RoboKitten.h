@@ -95,6 +95,7 @@ namespace ARC::RoboKitten
 	// back through the Papyrus native arc_kittenremote_native.Choose. Silent by design: no sound
 	// acknowledges an order, only a short HUD line.
 	void RegisterPapyrus();
+	void PilotOrder(std::uint32_t id, Command command, RE::Actor* foe);
 
 	// Game load: OSF UI registrations expire, so the command wheel is bound again on the next tick.
 	void OnPreLoadGame();

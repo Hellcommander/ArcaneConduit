@@ -20,6 +20,10 @@ local function stage_shared()
         os.cp(t:targetfile(), dest)
 
         local runtime = path.join(game, "ArcaneConduit", "MadScience")
+        local styles = path.join(game, "ArcaneConduit", "docs", "Aetherguard-Concepts", "Combat", "Movesets")
+        local styleDest = path.join(dest, "ArcaneConduit", "Aetherguard", "Movesets")
+        os.mkdir(styleDest)
+        os.cp(path.join(styles, "*.aeg"), styleDest)
         local inis = {
             "MadScience.ini",
             "plugins/ArcaneConduit/ArcaneConduit.ini",
@@ -181,6 +185,9 @@ target("MadScience", function()
     add_headerfiles("src/**.h")
     add_includedirs("src")
     set_pcxxheader("src/PCH.h")
+
+    local combat = path.join(os.scriptdir(), "../docs/Aetherguard-Concepts/Combat")
+    add_files(path.join(combat, "Combat.cpp"), path.join(combat, "Catalog.cpp"))
 
     add_files("plugins/ArcaneConduit/src/**.cpp", {
         includedirs = { path.join(os.scriptdir(), "plugins/ArcaneConduit/src"), path.join(os.scriptdir(), "plugins/FluidProbe/src"), path.join(os.scriptdir(), "plugins/CreatureMount/src") }

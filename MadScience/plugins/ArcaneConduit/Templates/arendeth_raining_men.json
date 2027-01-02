@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_raining_men",
+  "name": "Raining Men",
+  "description": "Call two living flame allies for twenty seconds. Each fires at nearby enemies.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_raining_men",
+          "recipe": [
+            "Raining Men",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  20,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_sel_firefly",
+                39,
+                32,
+                2,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "impactShape": [
+                "CstIfrit",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

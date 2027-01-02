@@ -16,8 +16,8 @@ namespace ARC::ArcPath
 	// Voltspike hops, Electric Charge dump, Electric Orb ChargeUnits
 	// discharge, Lightning Orb conductor arcs, Charged Runes burst hops).
 	// Starfield has no RFCT beam form — draw is FLP EmitAt along a jagged
-	// polyline with short branch stubs. Light spikes are OverlayBurst
-	// proxies (no NiPointLight yet).
+	// polyline. Transfers grow bounded side filaments and request a
+	// temporary LIGH reference at the conducting end.
 
 	struct Spec
 	{
@@ -51,6 +51,10 @@ namespace ARC::ArcPath
 
 	// Solve + Draw + Flash. Returns false if the frame arc budget is spent.
 	bool DrawBolt(const Spec& a_spec);
+	bool Filament(RE::Actor* caster,const Spec& spec);
+	// Stop a free stream at first contact. Targeted discharges require
+	// the trunk to reach the target's small torso proxy.
+	bool Transfer(RE::Actor* caster, const Spec& spec, Strike* stream = nullptr);
 	// Return the exact budgeted geometry to gameplay callers that need it.
 	bool DrawBolt(const Spec& a_spec, Strike& a_result);
 

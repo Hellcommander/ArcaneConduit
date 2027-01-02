@@ -120,6 +120,105 @@ Int druidRetry = 0
 Bool druidSyncing = False
 Bool druidYielded = False
 
+; Drive the actual creature. Its skin, grafts, equipment and graph stay on their owner.
+Actor pilotBody
+Int pilotID
+Bool pilotGhost
+Bool pilotFirst
+Bool pilotHidden
+Bool pilotMenu
+String Property OSF_PILOT = "arendeth.arcane-conduit/possess" AutoReadOnly Hidden
+
+Function ClosePilotMenu()
+    If pilotMenu
+        pilotMenu = False
+        arc_conduitbridge.PossessFavorites(0,-2,0)
+        OSFUI.Close(OSF_PILOT)
+    EndIf
+EndFunction
+
+Function LeaveCompanion(Actor p)
+    If pilotID == 0
+        Return
+    EndIf
+    ClosePilotMenu()
+    If pilotBody
+        pilotBody.SetPlayerControls(False)
+    EndIf
+    p.SetPlayerControls(True)
+    Game.SetCameraTarget(p)
+    If pilotHidden
+        p.SetAlpha(1.0, False)
+        If !pilotGhost
+            p.SetGhost(False)
+        EndIf
+        If pilotFirst
+            Game.ForceFirstPerson()
+        EndIf
+    EndIf
+    pilotHidden = False
+    pilotBody = None
+    pilotID = 0
+EndFunction
+
+Function DriveCompanion(Actor p, Int hostID)
+    Actor body = Game.GetForm(hostID) as Actor
+    If !body || body == p || body.IsDead() || body.IsDisabled() || !body.Is3DLoaded() || p.IsOnMount() || p.IsInScene()
+        arc_conduitbridge.PossessPilot(hostID, False)
+        LeaveCompanion(p)
+        Return
+    EndIf
+    If pilotID == 0
+        If body.GetPlayerControls()
+            arc_conduitbridge.PossessPilot(hostID, False)
+            Return
+        EndIf
+        pilotBody = body
+        pilotID = hostID
+        pilotGhost = p.IsGhost()
+        p.SetPlayerControls(False)
+        body.SetPlayerControls(True)
+        If body.GetPlayerControls()
+            pilotFirst = arc_conduitbridge.PossessPilot(hostID, True)
+            pilotHidden = True
+            If !pilotGhost
+                p.SetGhost(True)
+            EndIf
+            p.SetAlpha(0.0, False)
+            Game.ForceThirdPerson()
+            Game.SetCameraTarget(body)
+        EndIf
+    EndIf
+    If !body.GetPlayerControls() || body != pilotBody
+        arc_conduitbridge.PossessPilot(hostID, False)
+        LeaveCompanion(p)
+        Return
+    EndIf
+    Int pilotAction = arc_conduitbridge.PossessAction(hostID, False)
+    If pilotAction == 2
+        If pilotMenu
+            ClosePilotMenu()
+        ElseIf OSFUI.GetVersion() > 0 && OSFUI.Open(OSF_PILOT)
+            pilotMenu = True
+            OSFUI.SetViewString(OSF_MOD,"possessBar",arc_conduitbridge.PossessFavorites(0,-1,0))
+        Else
+            Debug.Notification("Creature favorites require OSF UI.")
+        EndIf
+    ElseIf pilotAction != 0
+        Actor foe = Game.GetForm(arc_conduitbridge.PossessAction(hostID, True)) as Actor
+        If foe && foe != p && foe != body && !foe.IsDead() && foe.IsHostileToActor(p)
+            If pilotAction == 1
+                body.StartCombat(foe, True)
+            Else
+                Spell power = Game.GetForm(pilotAction) as Spell
+                If power
+                    power.Cast(body, foe)
+                EndIf
+            EndIf
+        EndIf
+    EndIf
+EndFunction
+
 Function SyncDruidForm(Bool forceExit = False)
     If druidSyncing
         Return
@@ -132,6 +231,18 @@ Function SyncDruidForm(Bool forceExit = False)
     Int shape = 0
     If !forceExit && useNative && !p.IsDead()
         shape = arc_conduitbridge.DruidForm()
+    EndIf
+    If pilotID != 0 && shape != pilotID
+        LeaveCompanion(p)
+    EndIf
+    If shape != 0 && shape != 1 && shape != 2
+        If ownedDruidForm || druidYielded
+            arc_conduitbridge.PossessPilot(shape, False)
+        Else
+            DriveCompanion(p, shape)
+        EndIf
+        druidSyncing = False
+        Return
     EndIf
     If shape == 0
         druidYielded = False
@@ -166,7 +277,7 @@ Function SyncDruidForm(Bool forceExit = False)
                 druidRetry = 12
                 p.SetRace(wanted)
             EndIf
-        ElseIf current && (current == bear || current == gale)
+        ElseIf current && (current == bear || current == gale || (ownedDruidForm && current == ownedDruidForm))
             If forceExit || druidRetry <= 0 || current == ownedDruidForm
                 ownedDruidForm = None
                 druidRetry = 12
@@ -229,6 +340,7 @@ EndEvent
 
 Event OnQuestShutdown()
     CancelTimer(4817)
+    druidSyncing = False
     SyncDruidForm(True)
 	UnbindOsfUi()
 	If playerRef != None
@@ -645,6 +757,29 @@ Function OnOSFUIViewAction(String actionName, String[] args)
 		Return
 	EndIf
 
+    If actionName == "gyreRead"
+        OSFUI.SetViewString(OSF_MOD, "gyreMoves", arc_gyre.Moves(""))
+        Return
+    ElseIf actionName == "gyreApply" && args.Length == 1
+        OSFUI.SetViewString(OSF_MOD, "gyreMoves", arc_gyre.Moves(ArgAt(args, 0)))
+        Return
+    EndIf
+
+    If actionName == "possessClose"
+        ClosePilotMenu()
+        Return
+    ElseIf actionName == "possessRead" && pilotMenu
+        OSFUI.SetViewString(OSF_MOD,"possessBar",arc_conduitbridge.PossessFavorites(0,-1,0))
+        Return
+    ElseIf actionName == "possessAssign" && pilotMenu && args.Length == 3
+        x = ArgAt(args,0) as Int
+        y = ArgAt(args,1) as Int
+        slot = ArgAt(args,2) as Int
+        If x > 0 && y >= 0 && y < 8
+            OSFUI.SetViewString(OSF_MOD,"possessBar",arc_conduitbridge.PossessFavorites(x,y,slot))
+        EndIf
+        Return
+    EndIf
 	If actionName == "refresh"
 		PublishOsfState()
 		Return

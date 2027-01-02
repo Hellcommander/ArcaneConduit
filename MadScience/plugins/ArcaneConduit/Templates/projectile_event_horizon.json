@@ -32,7 +32,7 @@
               "effects": [
                 [
                   "Arc_MGEF_Contact",
-                  28,
+                  35,
                   0
                 ]
               ],
@@ -51,28 +51,18 @@
                 0
               ],
               "payload": [
-                [
-                  "Arc_MGEF_Contact",
-                  70,
-                  0
-                ],
-                [
-                  "Arc_MGEF_Slow",
-                  20,
-                  4
-                ]
+                "Arc_MGEF_Contact",
+                35,
+                0
               ],
               "target": "EventHorizon",
+              "passives": [
+                "Horizon"
+              ],
               "fieldTune": [
                 "v",
                 100,
                 100
-              ],
-              "motion": [
-                0,
-                1,
-                0,
-                0
               ],
               "record": [
                 "Arc_Proj_Imported_d2_fx_rat_rift",

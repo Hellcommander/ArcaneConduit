@@ -1,5 +1,6 @@
 #include "DualWield.h"
 #include "WeaponRunes.h"
+#include "LiveProjectile.h"
 #include "Essence.h"
 
 #include "Util/MainThread.h"
@@ -188,7 +189,7 @@ namespace DW
 			player->ForEachInventoryItem([&](const RE::BGSInventoryItem& a_item) {
 				auto* weap = a_item.object ? a_item.object->As<RE::TESObjectWEAP>() : nullptr;
 				auto* type = EquipTypeOf(weap);
-				if (!type || type->equipSlot != both || weap->HasKeywordString("MS_CombatShield") || !weap->HasKeywordString("WeaponTypeMelee1H")) {
+				if (!type || RequiresBothHands(weap) || type->equipSlot != both || weap->HasKeywordString("MS_CombatShield") || !weap->HasKeywordString("WeaponTypeMelee1H")) {
 					return RE::BSContainer::ForEachResult::kContinue;
 				}
 				g_retagged.try_emplace(weap->GetFormID(), type->equipSlot);
@@ -202,8 +203,21 @@ namespace DW
 
 		// EquipObject / UnequipObject of a_weap in a_slot (main thread). False when the
 		// engine refused or something is missing.
+		bool LeftBlocked(RE::Actor* actor, RE::TESObjectWEAP* weapon)
+		{
+			if (!actor || RequiresBothHands(weapon)) return true;
+			bool blocked=false;
+			actor->ForEachEquippedItem([&](const RE::BGSInventoryItem& item) {
+				blocked=item.object && item.IsEquipped() && RequiresBothHands(item.object->As<RE::TESObjectWEAP>());
+				return blocked ? RE::BSContainer::ForEachResult::kStop : RE::BSContainer::ForEachResult::kContinue;
+			});
+			return blocked;
+		}
+
 		bool EquipCall(RE::Actor* a_actor, RE::TESObjectWEAP* a_weap, RE::TESFormID a_slot, bool a_equip)
 		{
+			if (a_equip && a_slot==kLeftHand && LeftBlocked(a_actor,a_weap)) return false;
+			if (a_equip && RequiresBothHands(a_weap)) a_slot=kBothHands;
 			if (a_equip && a_slot!=kLeftHand && a_weap && a_weap->HasKeywordString("MS_CombatShield")) return false;
             auto* slot = Slot(a_slot);
 			auto* mgr = RE::ActorEquipManager::GetSingleton();
@@ -228,6 +242,8 @@ namespace DW
 			auto* player = RE::PlayerCharacter::GetSingleton();
 			auto* form = RE::TESForm::LookupByID(a_id);
 			auto* weap = form ? form->As<RE::TESObjectWEAP>() : nullptr;
+			if (a_equip && a_slot==kLeftHand && LeftBlocked(player,weap)) return;
+			if (a_equip && RequiresBothHands(weap)) a_slot=kBothHands;
 			if (a_equip && a_slot!=kLeftHand && weap && weap->HasKeywordString("MS_CombatShield")) return;
             auto* left = Slot(a_slot);
 			auto* mgr = RE::ActorEquipManager::GetSingleton();
@@ -257,7 +273,7 @@ namespace DW
 
 		bool NativeEquipLeft(std::monostate, RE::TESForm* a_weapon)
 		{
-			if (!a_weapon) {
+			if (!a_weapon || RequiresBothHands(a_weapon->As<RE::TESObjectWEAP>())) {
 				return false;
 			}
 			const auto id = a_weapon->GetFormID();
@@ -424,6 +440,13 @@ namespace DW
 					// The mirrored off-hand shot: fire the LEFT pistol.
 					auto* weapon = ARC::WeaponRunes::Weapon(true);
                     if (!weapon) weapon = DW::Offhand();
+                    // Hand 1's vanilla pistol call can report success without creating a missile.
+                    // Route standalone slings exclusively through their real PMIS launcher.
+                    if(weapon && weapon->HasKeywordString("ma_ARC7")){
+                        const auto id=weapon->GetFormID();
+                        SFCF::MainThread::Post([id]{ARC::LiveProjectile::FireLeftCrystal(id);});
+                        return 1;
+                    }
                     ARC::WeaponRunes::LeftScope firingHand(weapon);
                     const auto before = ARC::Essence::CellCount(a_actor);
                     reinterpret_cast<FireFn>(g_base + kFireHandRva)(a_actor, 1, 0);
@@ -488,7 +511,7 @@ namespace DW
 				// AnimGripPistol) become right-hand-only so a second one fits the left hand.
 				const bool melee = type && type->equipSlot == both && weap->HasKeywordString("WeaponTypeMelee1H");
 				const bool pistol = type && bothLeftOpt && type->equipSlot == bothLeftOpt && weap->HasKeywordString("AnimGripPistol");
-				if (melee || pistol) {
+				if ((melee || pistol) && !RequiresBothHands(weap)) {
 					g_retagged.try_emplace(weap->GetFormID(), type->equipSlot);
 					type->equipSlot = right;
 					++changed;

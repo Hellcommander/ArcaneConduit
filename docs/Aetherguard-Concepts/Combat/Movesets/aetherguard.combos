@@ -1,0 +1,24 @@
+# priority|left hand|right hand|foot cores|overlay|style
+# Fist combinations work in either hand.
+0|fist|sword|*|*|ag_gate:iron_gate
+0|sword|fist|*|*|ag_gate:iron_gate
+0|fist|knife|*|*|ag_wing:centerline
+0|knife|fist|*|*|ag_wing:centerline
+0|fist|impact|*|*|ag_thai:muay_thai
+0|impact|fist|*|*|ag_thai:muay_thai
+0|fist|fist|none|*|ag_mma:standup
+0|fist|fist|any|*|ag_karate:kyokushin
+# No fist core. Keep the main weapon equipped.
+0|empty|sword|any|*|ag_turn:turning_gate
+0|empty|knife|any|*|ag_hap:hapkido
+0|empty|impact|any|*|ag_thai:muay_thai
+0|empty|long|any|*|ag_tai:yang
+0|empty|ranged|any|*|ag_tkd:taekwondo
+0|empty|whip|any|*|ag_tkd:taekwondo
+0|empty|chain|any|*|ag_turn:turning_gate
+0|empty|flail|any|*|ag_gate:iron_gate
+0|empty|nunchaku|any|*|ag_jow:jow_ga
+0|empty|rope|any|*|ag_tai:yang
+# Two equipped weapons provided by the game or another mod. Keep offhand ownership.
+0|shield|sword|any|*|ag_gate:iron_gate
+0|knife|knife|any|*|ag_hap:hapkido

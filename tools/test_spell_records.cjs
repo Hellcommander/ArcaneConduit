@@ -136,14 +136,14 @@ const test = new Function("assert","row", `
     capture();
     custom.when=custom.payload=null;
   }
-  for (const [base,partner] of [["Forking","Shadowphase"],["Bloom","Cluster"],["Field","Ward"]]) {
+  for (const [base,partner] of projectilePairs()) {
     for (const first of [base,partner]) {
       selectImpact([first,115,90]);
       const start=document.createElement();
       projectileControls(start);
       const menu=start.children[3].children[0].children[0];
-      assert.equal(menu.options.length,2);
-      menu.value=menu.options[1].value;
+      assert(menu.options.some(o=>o.value===(first===base ? partner : base)));
+      menu.value=first===base ? partner : base;
       menu.onchange();
       assert.equal(custom.impactShape[0],base);
       assert.equal(custom.paired[0],partner);
@@ -165,6 +165,43 @@ const test = new Function("assert","row", `
       assert(!custom.paired);
     }
   }
+  assert(projectileFeatures.mix);
+  const keys=Object.keys(projectileFeatures.impacts);
+  for (const [i,key] of keys.entries()) {
+    selectImpact([key,100,100]);
+    const host=document.createElement();
+    projectileControls(host);
+    const add=host.children.at(-1).children[0].children.at(-1);
+    assert.deepEqual(add.options.slice(1).map(o=>o.value).sort(),keys.filter(k=>k!==key).sort());
+    const other=keys[(i+1)%keys.length];
+    add.value=other;
+    add.onchange();
+    const edited=document.createElement();
+    projectileControls(edited);
+    const [remove,x,y]=edited.children.at(-2).children.map(l=>l.children.at(-1));
+    x.value="115"; x.onchange();
+    y.value="75"; y.onchange();
+    assert.deepEqual(custom.mix,[[other,115,75]]);
+    capture();
+    remove.value=""; remove.onchange();
+    assert(!custom.mix);
+  }
+  selectImpact(["Flail",100,100]);
+  custom.paired=["Imbue",130,75];
+  custom.contacts=[["Pulse",100,100]];
+  custom.mix=["Shadowphase","LightningOrb","Hydra","Bloom","Storm","Mine","Ward","Spirally","Slam","ChargedRunes"].map(k=>[k,125,85]);
+  custom.when=[1,1,1,25,0];
+  custom.payload=[[row[4][0][0],5,0]];
+  priceCustom();
+  capture();
+  for (const key of ["Imbue","Pulse","Flail","Hydra","Missing"]) {
+    custom.mix.push([key,100,100]);
+    assert(customRecipeError(customRecipe()));
+    custom.mix.pop();
+  }
+  delete custom.contacts;
+  delete custom.mix;
+  custom.when=custom.payload=null;
   custom.paired=["Embed",100,100];
   assert(customRecipeError(customRecipe()));
   selectImpact(["Spirally",100,100]);
@@ -215,16 +252,17 @@ const test = new Function("assert","row", `
   for (const key of projectileFeatures.contacts) {
     const extra=document.createElement();
     projectileControls(extra);
-    const menu=extra.children[3].children[0].children[0];
+    const contactRow=pairPartners(custom.impactShape[0]).length ? 4 : 3;
+    const menu=extra.children[contactRow].children[0].children[0];
     assert(menu.options.some(o=>o.value===key));
     menu.value=key;
     menu.onchange();
     const tuned=document.createElement();
     projectileControls(tuned);
-    const extent=tuned.children[3].children[1].children[0];
+    const extent=tuned.children[contactRow].children[1].children[0];
     extent.value="120";
     extent.onchange();
-    const second=tuned.children[4].children[0].children[0];
+    const second=tuned.children[contactRow+1].children[0].children[0];
     assert(!second.options.some(o=>o.value===key));
     second.value=key==="Embed" ? "Push" : "Embed";
     second.onchange();

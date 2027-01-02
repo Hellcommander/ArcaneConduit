@@ -67,6 +67,10 @@ namespace ARC::Input
 	// exactly like the player never pressing anything.
 	[[nodiscard]] bool Live();
 
+	// A batch marker only. UI and camera may both see the same mouse event.
+	[[nodiscard]] std::uint32_t MouseMotionSerial();
+	[[nodiscard]] bool GestureHeld(std::uint32_t code);
+
 	// Starts tracking a code. Only watched codes are recorded, so the hook
 	// stays a couple of integer comparisons per event on the game's own thread.
 	void Watch(std::uint32_t a_code);
@@ -89,9 +93,12 @@ namespace ARC::Input
 	// the Conduit is actually in hand.
 	void Steal(std::uint32_t a_code, bool a_on);
 	void ClearSteals();
+	// Independent of the favorite-key and shapeshift masks.
+	void CaptureAetherguard(std::uint32_t code, bool active);
 	void FormKey(std::uint32_t code, bool active);
 	bool FormHeld(std::uint32_t code);
 	std::uint32_t PressSerial(std::uint32_t code);
+	std::uint32_t UnclaimedPressSerial(std::uint32_t code);
 
 	// Holds a_code back from the game while a_on, like Steal, but the press
 	// that is being held can still be handed over with ReleaseAsPress. For
@@ -125,6 +132,8 @@ namespace ARC::Input
 	// Forgets all key state, keeping the hooks and the watch list. For a load,
 	// where a key held before the save is not held now.
 	void Reset();
+	void ConfigureShieldMoves(std::uint32_t modifier, std::uint32_t charge, std::uint32_t sweep, std::uint32_t rise);
+	unsigned PollShieldMoves(bool active, unsigned& observed, unsigned weapon);
 	[[nodiscard]] bool ConsumeReload();
 	void BeginCastFrame();
 	[[nodiscard]] bool ReloadThisFrame();

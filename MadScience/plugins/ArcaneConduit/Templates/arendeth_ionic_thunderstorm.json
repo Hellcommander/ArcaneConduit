@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ionic_thunderstorm",
+  "name": "Ionic Thunderstorm",
+  "description": "Call a targeted lightning bolt each second for six seconds.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "DruidWeatherMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ionic_thunderstorm",
+          "recipe": [
+            "Ionic Thunderstorm",
+            [],
+            {
+              "school": "Pyrolysis",
+              "material": "ember",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_sel_stormorb",
+                39,
+                32,
+                2,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "impactShape": [
+                "CstIonic",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

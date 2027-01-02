@@ -14,7 +14,7 @@ static bool PrepareBallistics(Cast& c,RE::Actor* a) {
     const Point up{0,0,.8f};
     auto from=c.origin+up,dir=Bearing(a->GetAngleZ());
     if (p.pattern->Arrow()) {
-        if (c.origin.GetDistance(a->GetPosition())<1.f) {
+        if (!c.missileContact && c.origin.GetDistance(a->GetPosition())<1.f) {
             from=a->GetPosition()+Point{0,0,1.5f};
             Point eye{},look{};
             if (FLP::Emit::AimLook(a,eye,look) && look.Unitize()>0) dir=look;
@@ -34,6 +34,7 @@ static bool PrepareBallistics(Cast& c,RE::Actor* a) {
             l.dir={dir.x*std::cos(angle)+dir.y*std::sin(angle),
                    dir.y*std::cos(angle)-dir.x*std::sin(angle),dir.z};
             l.remaining=p.reach;
+            if (c.missileContact) l.pos=c.origin;
         } else if (!p.pattern->Infusion()) {
             l.pos=c.origin;
             if (p.lanes>1) l.pos+=Bearing(a->GetAngleZ()+tau*i/p.lanes+tau*.25f)*1.65f;
@@ -72,6 +73,10 @@ static void BallisticHit(Cast& c,RE::Actor* a,RE::Actor* v,Point from) {
     };
     const int paint=c.Mod(Passive::TargetPainterAmp)+2*c.Mod(Passive::ConductiveRoundsAmp)
         +c.Mod(Passive::VoidResonatorAmp)+c.Mod(Passive::ShockExposureAmp);
+    if (k==Kind::ABSlug || k==Kind::ABLensed) {
+        Passive::MarkTarget(v,3);
+        s.expose=3.f;
+    }
     if (paint) {
         Passive::MarkTarget(v,paint);
         s.expose=std::max(s.expose,c.Mod(Passive::ConductiveRoundsAmp) ? 2.f : 1.f);
@@ -121,8 +126,23 @@ static void BallisticHit(Cast& c,RE::Actor* a,RE::Actor* v,Point from) {
         if (s.expose>0) { Flash(from+Point{.18f,0,0},at,unsigned(c.id),false); apply(c.contact,v); }
         if (auto* b=BallisticBuff(c,Kind::ABClock)) apply(b->contact,v);
     }
+    auto charged=[&](int i) {
+        if (i==0) return c.Mod(Passive::ABArcaneCharge)>0;
+        if (i==1) return c.Mod(Passive::ABFrostCharge)>0;
+        if (i==2) return c.Mod(Passive::ABAstralCharge)>0;
+        return i==3 && c.Mod(Passive::ABVoidCharge)>0;
+    };
     auto release=[&](int i){
+        if (charged(i) && !v->IsDead()) {
+            constexpr auto arc=R"(["Arc Spark",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Arc",12,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sel_stormorb",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])";
+            constexpr auto wisp=R"(["Astral Wisp",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",12,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_ab_arrow",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])";
+            constexpr auto needle=R"(["Shatterfrost Needle",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",10,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_wm_icicle",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])";
+            constexpr auto pulse=R"(["Void Pulse",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",14,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_cm_meteor_void",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])";
+            LiveProjectile::LaunchSpore(a,v,from,i==0 ? arc : i==1 ? needle : i==2 ? wisp : pulse);
+        }
         apply(c.reactions[2+i],v);
+        for (auto* other:Targeting::HostilesNearPoint(a,at,2.f))
+            if (other!=v && VenomVisible(c,a,at,other)) apply(c.reactions[2+i],other);
         Spray(at,up,i==1 ? Mat::Ice : i==2 ? Mat::Ember : Mat::Plasma,4.f,10);
     };
     for (int i=0;i<4;++i) {
@@ -130,10 +150,20 @@ static void BallisticHit(Cast& c,RE::Actor* a,RE::Actor* v,Point from) {
         if (b) apply(b->contact,v);
         const bool channel=int(k)==int(Kind::ABBeam)+i;
         const int draw=(c.Mod(Passive::ArcaneDrawAmp+i)>0)+(i==1 && c.Mod(Passive::CryoInductorAmp));
-        if (!b && !channel && !draw) continue;
+        const int innate=(i==1 && k==Kind::ABGlacial) || (i==2 && k==Kind::ABLensed) ? 2 :
+            i==3 && k==Kind::ABRend ? 3 : 0;
+        const bool matching=charged(i) && (innate || channel || b || draw ||
+            (i==2 && c.Mod(Passive::AstralLensAmp)) ||
+            (i==0 && (k==Kind::ABBarrage || k==Kind::ABMagnet || k==Kind::ABDraw)) ||
+            (i==0 && (k==Kind::ABStatic || k==Kind::ABCoil || k==Kind::ABPulse || c.Mod(Passive::ConductiveCoreAmp))) ||
+            (i==3 && (k==Kind::ABSing || c.Mod(Passive::VoidResonatorAmp))));
+        if (!innate && !b && !channel && !draw && !matching) continue;
+        if (matching && i==1) apply(c.reactions[3],v);
+        if (matching && i==3 && av && av->oxygen)
+            v->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage,*av->oxygen,-1.f);
         s.life[i]=2.f;
-        s.charge[i]+=draw+(channel && (i==1 || i==3) ? 2 : int(channel || b));
-        if (s.charge[i]>=3) { s.charge[i]-=3; release(i); }
+        s.charge[i]+=innate+int(matching)+draw+(channel && (i==1 || i==3) ? 2 : int(channel || b));
+        if (s.charge[i]>=3) { s.charge[i]%=3; release(i); }
     }
     auto proc=[&](int index,int& counter,int period) {
         int rank=c.Mod(index);
@@ -153,7 +183,8 @@ static void BallisticHit(Cast& c,RE::Actor* a,RE::Actor* v,Point from) {
             if (VenomVisible(c,a,at,other)) apply(c.reactions[2],other);
     }
     const auto wet=marks.find(v->GetFormID());
-    s.shock+=k==Kind::ABFlare ? 3 : k==Kind::ABMine ? 2 : 1;
+    s.shock+=k==Kind::ABBarrage ? 5 : k==Kind::ABMagnet || k==Kind::ABDraw || k==Kind::ABFlare ? 3 :
+        k==Kind::ABMine ? 2 : k>=Kind::ABCapacitor && k<=Kind::ABVenom ? 0 : 1;
     if (wet!=marks.end() && wet->second.cell==c.cell && wet->second.soaked) ++s.shock;
     const bool discharge=proc(Passive::StaticDischarge,s.discharge,7);
     const int threshold=s.grounded>0 ? 7 : 10;
@@ -168,11 +199,11 @@ static void BallisticHit(Cast& c,RE::Actor* a,RE::Actor* v,Point from) {
             if (av && av->health) a->RestoreActorValue(*av->health,float(std::min(20,2+c.Mod(Passive::GroundedRig))));
         }
     }
-    auto push=at-from;
+    auto push=k==Kind::ABMagnet ? at-(a->GetPosition()+up) : at-from;
     if (push.Unitize()>0) {
         if (k==Kind::ABRail || k==Kind::ABPulse || c.Mod(Passive::StaggerShotAmp) ||
             c.Mod(Passive::ArcDischargeAmp) || c.Mod(Passive::KineticAmplifierAmp)) (void)Motion::Push(v,push*4.f);
-        if (k==Kind::ABDraw || k==Kind::ABSing || k==Kind::ABBattery) (void)Motion::Push(v,push*(-3.f));
+        if (k==Kind::ABMagnet || k==Kind::ABSing || k==Kind::ABBattery) (void)Motion::Push(v,push*(-3.f));
     }
 }
 static void BallisticArea(Cast& c,RE::Actor* a,Point at,float radius) {
@@ -198,6 +229,13 @@ static void BallisticPulse(Cast& c,RE::Actor* a,int n) {
             continue;
         }
         if (pattern.Arrow()) {
+            const bool burst=k==Kind::ABCapacitor || k==Kind::ABBarrage || k==Kind::ABLensed || k==Kind::ABMagnet;
+            const float radiusAtHit=k==Kind::ABMagnet ? 1.8f : 3.f;
+            if (burst && c.missileContact && !l.blocked) {
+                l.blocked=true;
+                BallisticArea(c,a,c.origin,radiusAtHit);
+                continue;
+            }
             if (l.blocked) {
                 if (k==Kind::ABBurst && now>=l.cooldown && now<c.proc) {
                     BallisticArea(c,a,l.pos,4.f);
@@ -211,7 +249,8 @@ static void BallisticPulse(Cast& c,RE::Actor* a,int n) {
             const bool pierce=k==Kind::ABVolley || k==Kind::ABRail || k==Kind::ABBeam ||
                 k==Kind::ABLance || k==Kind::ABVoid;
             RE::Actor* first=nullptr;
-            const bool extra=c.Mod(Passive::PiercingRoundsAmp)>0;
+            const int passes=(k==Kind::ABGlacial ? 2 : k==Kind::ABRend ? 1 : 0)+(c.Mod(Passive::PiercingRoundsAmp)>0);
+            const bool extra=passes>0;
             std::vector<std::pair<float,RE::Actor*>> crossings;
             for (auto* v:Targeting::HostilesNearPoint(a,l.pos,step+2.f)) {
                 if (!VenomVisible(c,a,l.pos,v)) continue;
@@ -229,10 +268,10 @@ static void BallisticPulse(Cast& c,RE::Actor* a,int n) {
             if (extra && !crossings.empty()) {
                 std::sort(crossings.begin(),crossings.end(),[](auto& x,auto& y){return x.first<y.first;});
                 for (auto [t,v]:crossings) {
-                    if (l.pierced) { first=v; limit=t; break; }
+                    if (l.pierced>=passes) { first=v; limit=t; break; }
                     c.volley[v->GetFormID()]|=1<<i;
                     BallisticHit(c,a,v,l.pos);
-                    l.pierced=true;
+                    ++l.pierced;
                 }
             }
             l.pos+=l.dir*limit;
@@ -241,7 +280,8 @@ static void BallisticPulse(Cast& c,RE::Actor* a,int n) {
             else Spray(l.pos,l.dir*(-1.f),k==Kind::ABLance ? Mat::Ice : k==Kind::ABAstral ? Mat::Ember : Mat::Plasma,1.f,3);
             if (first || ray.hit || l.remaining<.001f || n==p.steps) {
                 l.blocked=true;
-                if (k==Kind::ABBurst || k==Kind::ABDraw || k==Kind::ABMag) {
+                if (burst) BallisticArea(c,a,l.pos,radiusAtHit);
+                else if (k==Kind::ABBurst || k==Kind::ABMag) {
                     BallisticArea(c,a,l.pos,k==Kind::ABMag ? 6.f : 4.f);
                     c.proc=now+3.f;
                     l.cooldown=now+.5f;
@@ -265,6 +305,7 @@ static void BallisticPulse(Cast& c,RE::Actor* a,int n) {
             const float r=source.GetDistance(v->GetPosition()+up);
             if (r<=distance && VenomVisible(c,a,source,v)) { nearest=v; distance=r; }
         }
+        if (pattern.Turret()) l.summon.Target(nearest);
         if (!nearest) { l.cooldown=now+.2f; continue; }
         if (pattern.Trap()) {
             BallisticArea(c,a,source,i ? 5.f+(c.Mod(Passive::WideFootingAmp)>0) : p.reach);

@@ -6,7 +6,8 @@
 
 namespace RE
 {
-	class Actor;
+    class NiAVObject;
+    class Actor;
 	class TESObjectCELL;
 	class TESObjectREFR;
 }
@@ -17,14 +18,13 @@ namespace ARC::Havok
 	// freeze pulses, debris lift).
 	//
 	// What is mapped and callable today:
-	//   - ExtraHavok → bhkWorld* → hknpWorld* (cell gravity / air density)
-	//   - Actor/REFR → bhkNPCollisionObject::bodyId (hknpBodyId)
-	//   - hknpWorld::SetBodyLinearVelocity (unique signature; Address Library
-	//     ID 160855 is a fallback when versionlib for this exe is present)
+	//   - ExtraHavok â†’ bhkWorld* â†’ hknpWorld* (cell gravity / air density)
+	//   - Actor/REFR â†’ bhkNPCollisionObject slot → system body array (hknpBodyId)
+	//   - hknpBSWorld velocity wrapper (ID 125074, guarded layout and code)
 	//   - Motion::Push / Shove / Limp fallback when no world/body
 	//   - TESObjectCELL::SetGravityScale / hknpWorld::SetAirDensity (Air/Gravity)
 	//
-	// What is NOT mapped (stubs return false — do not invent):
+	// What is NOT mapped (stubs return false â€” do not invent):
 	//   - Place kinematic box / phantom wall collider (bhkAddBodiesCommand
 	//     only inserts already-allocated body ids, it does not mint a box)
 	//   - World raycast / ClosestHit from an arbitrary origin
@@ -36,15 +36,24 @@ namespace ARC::Havok
 
 	constexpr std::uint32_t kInvalidBodyId = 0xFFFFFFFFu;
 
+    // Direct attachment only. Never recurse into actor or adjacent links.
+    bool ContactFrame(void* world, std::uint32_t slot, std::uint32_t& id, RE::NiPoint3& pos, RE::NiPoint3* axes, bool fixedOnly=false);
+    bool LinkPosition(void* world, RE::NiAVObject* node, std::uint32_t& id, RE::NiPoint3& position);
+    bool Linked(void* world, RE::NiAVObject* node, unsigned a, unsigned b);
+    bool SeverLink(void* world, RE::NiAVObject* node, unsigned a, unsigned b);
+    bool DriveLink(void* world, RE::NiAVObject* node, std::uint32_t expected, const RE::NiPoint3& velocity);
+
 	void Init();
 
-	// Cell → hknpWorld*. Null when ExtraHavok missing or vtable mismatch.
+	// Cell â†’ hknpWorld*. Null when ExtraHavok missing or vtable mismatch.
 	[[nodiscard]] void* NPWorld(RE::TESObjectCELL* a_cell);
 	[[nodiscard]] void* NPWorldOf(RE::TESObjectREFR* a_ref);
 	[[nodiscard]] bool  HasWorld(RE::TESObjectCELL* a_cell);
 
-	// REFR 3D → hknpBodyId. Invalid when unloaded or proxy collision.
+	// REFR 3D â†’ hknpBodyId. Invalid when unloaded or proxy collision.
 	[[nodiscard]] std::uint32_t BodyId(RE::TESObjectREFR* a_ref);
+	[[nodiscard]] bool OwnsBody(RE::TESObjectREFR* ref, std::uint32_t index);
+	[[nodiscard]] bool BranchOwnsBody(RE::NiAVObject* root, void* world, std::uint32_t index);
 	[[nodiscard]] bool          HasBody(RE::TESObjectREFR* a_ref);
 
 	// Drive motion. When HasBody and a_limpFirst, ragdoll then push so the
@@ -57,11 +66,11 @@ namespace ARC::Havok
 		bool                a_limpFirst = true);
 	bool Lift(RE::Actor* a_victim, float a_upSpeed);
 
-	// SetBodyLinearVelocity on any REFR with an NP body. No ragdoll.
+	// Queue velocity on a verified BS world with an NP body. No ragdoll.
 	// One-shot kicks (biometal pulse thrust, void hops). Does not integrate.
 	bool Drive(RE::TESObjectREFR* a_ref, const RE::NiPoint3& a_velocity);
 
-	// Unmapped — always false. Kept so callers have one seam to upgrade later.
+	// Unmapped â€” always false. Kept so callers have one seam to upgrade later.
 	bool PlaceKinematicBox(
 		RE::TESObjectREFR*  a_anchor,
 		const RE::NiPoint3& a_center,

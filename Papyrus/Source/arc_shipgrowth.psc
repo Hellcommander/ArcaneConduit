@@ -2283,9 +2283,12 @@ Function RenderDesign(ObjectReference host, string[] nodes, int epoch)
     While i * 3 + 3 < meta.Length && epoch == GrowthEpoch
         int palette = meta[1 + i * 3] / 10
         string nodeName = nodes[meta[2 + i * 3]]
-        int artID = 0x809 + meta[1 + i * 3] % 10
-        If palette > 0
-            artID = 0x873 + (palette - 1) * 3 + (artID - 0x809)
+        int artIndex = meta[1 + i * 3] % 10
+        int artID = 0x809 + artIndex
+        If artIndex == 3
+            artID = 0x890 + palette
+        ElseIf palette > 0
+            artID = 0x873 + (palette - 1) * 3 + artIndex
         EndIf
         Form art = Game.GetFormFromFile(artID, ShellPlugin)
         If art && host && host.HasNode(nodeName) && (!health || i >= health.Length || health[i] > 0)

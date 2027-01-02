@@ -1,0 +1,20 @@
+{
+  "id": "possess",
+  "title": "Creature Favorites",
+  "description": "Assign actions for the current Possess host.",
+  "entry": "index.html",
+  "mod": "arendeth.arcane-conduit",
+  "hub": false,
+  "kind": "menu",
+  "width": 1600,
+  "height": 900,
+  "transparent": true,
+  "capturesInput": true,
+  "pausesGame": false,
+  "permissions": {
+    "nativeBridge": true,
+    "filesystem": false,
+    "network": false
+  },
+  "accent": "#67e4db"
+}

@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <atomic>
+#include "Arc7Track.h"
 #include "BoltGravity.h"
 #include <cmath>
 
@@ -28,14 +29,12 @@ namespace ARC::Arc7
         const float wind = Ease((equippedTime-.09f)/.19f);
         const float release = Ease(age/.044f);
         const float load = Ease((age-.09f)/.105f);
-        const float tension = Ease((age-.17f)/.105f);
-        const float kick = Ease(age/.042f)*(1.f-Ease((age-.042f)/.108f));
-        const float ring = Ease((age-.042f)/.055f)*(1.f-Ease((age-.097f)/.068f));
+        const auto key=FireAt(age);
         return {
-            .016f*wind*(1.f-release+tension) - .009f*kick + .003f*ring,
-            -.009f*(1.f-open) + .006f*kick - .002f*ring,
-            -.012f*kick + .004f*ring - .006f*(1.f-open),
-            wind*(1.f-Ease((age-.018f)/.026f)+load),
+            wind*key.pull/1000.f,
+            -.009f*(1.f-open) + key.spread/1000.f,
+            key.ram/1000.f - .006f*(1.f-open),
+            wind*key.visible,
             3.14159265f*(wind+release+load)
         };
     }
@@ -56,6 +55,7 @@ namespace ARC::Arc7
                 return;
             }
             constexpr float notch = .785398163f;
+            const float priorFeed=count ? 0.f : FireAt(age).feed;
             if (count) {
                 equippedTime = 1.f;
                 pending += count * notch;
@@ -64,7 +64,9 @@ namespace ARC::Arc7
             equippedTime = std::min(1.f, equippedTime + dt);
             phase = std::fmod(phase + dt * 3.f, 6.28318531f);
             age = count ? 0.f : std::min(age + dt, 1.f);
-            const float step = std::min(pending, dt * notch / .13f);
+            // Fold interrupted feeds into the rest of the new stroke.
+            const float feed=FireAt(age).feed;
+            const float step=feed>=45.f ? pending : pending*(feed-priorFeed)/(45.f-priorFeed);
             pending -= step;
             angle = std::fmod(angle + step, 6.28318531f);
         }

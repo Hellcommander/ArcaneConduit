@@ -37,25 +37,28 @@ struct Field {
         if (lockout<=0) charge=charged(charge,kind,recovered);
         blockEffects(kind);
     }
-    void blockEffects(Mode kind,bool melee=false) {
+    void blockEffects(Mode kind,bool melee=false,float impactLoad=1.f) {
         if (lockout>0) {
             // Only the physical melee guard is available during a thermal shutdown.
             recharge=mods.meleeRecovery*mods.recovery;
             return;
         }
         const bool timed=kind==Mode::spentParry, automatic=kind==Mode::spentPassive;
-        recharge=(automatic ? 1.6f : (timed ? .38f : .65f))*mods.recovery*(melee ? mods.meleeRecovery : mods.projectileRecovery);
+        recharge=(automatic ? 1.6f : (timed ? .38f : .65f))*mods.recovery*(melee ? mods.meleeRecovery : mods.projectileRecovery)*impactLoad;
         age=0;
         cooldown=.065f;
-        addHeat(automatic ? 38.f : timed ? 16.f : 28.8f);
+        addHeat((automatic ? 38.f : timed ? 16.f : 28.8f)*impactLoad);
     }
-    void advance(float dt, bool brace) {
+    void advance(float dt, bool brace, bool testPerfectParry=false) {
         auto tick=[dt](float& t){t=(std::max)(0.f,t-dt);};
         tick(recharge); tick(cooldown); tick(lockout); tick(retry); tick(parry); tick(burst);
         if (brace && !braced && !retry && !recharge && !lockout) {
             parry=mods.parrySeconds;
             retry=.85f;
         }
+        // Refresh the real, finite intercept window on each raised frame.
+        // The normal recovery, heat and stale-pose gates still apply.
+        if (brace && testPerfectParry) parry=mods.parrySeconds;
         if (!brace) parry=0;
         braced=brace;
         age+=dt;

@@ -9,7 +9,6 @@ namespace Sling
         RE::NiTransform before, after;
     };
     std::vector<Change> changes;
-    float elapsed[2][2]{};
     bool reported[2][2][2]{};
 
     // Remove our last delta before the engine pose is mirrored or cached.
@@ -44,97 +43,101 @@ namespace Sling
         E(q,2,0)=z*x*k+y*s; E(q,2,1)=z*y*k-x*s; E(q,2,2)=c+z*z*k;
         return q;
     }
-    M Swing(V a,V b)
-    {
-        (void)a.Unitize(); (void)b.Unitize();
-        const V n=a.Cross(b);
-        return Turn(n,std::atan2(n.Length(),a.Dot(b)));
-    }
-
-    // Reconstruct the elbow in the animated bend plane, then swivel around
-    // the reach axis. Preserve segment lengths and the hand's grip orientation.
-    bool Arm(Node* root,bool left,bool support,V& delta,const M& turn,const ARC::Arc7::Gesture& g)
-    {
-        auto* upper=Find(root,left?"L_Biceps":"R_Biceps");
-        auto* lower=Find(root,left?"L_Forearm":"R_Forearm");
-        auto* hand=Find(root,left?"L_Wrist":"R_Wrist");
-        if (!upper || !lower || !hand || !upper->parent || lower->parent!=upper || hand->parent!=lower) return false;
-        const V elbow=lower->world.translate-upper->world.translate;
-        const V wrist=hand->world.translate-upper->world.translate;
-        V axis=wrist+delta;
-        const auto tri=ARC::Arc7::Triangle(elbow.Length(),(wrist-elbow).Length(),axis.Unitize());
-        if (!tri.reach) return false;
-        V side=elbow-axis*elbow.Dot(axis);
-        if (!(side.Unitize()>.0001f)) return false;
-        const V bend=axis*tri.along+RowMul(side,Turn(axis,support?-g.elbow:g.elbow))*tri.across;
-        const V end=axis*tri.reach;
-        delta=end-wrist;
-        const M shoulder=Mul(upper->world.rotate,Swing(elbow,bend));
-        const M forearm=Mul(lower->world.rotate,Swing(wrist-elbow,end-bend));
-        Write(upper,Mul(shoulder,Transpose(upper->parent->world.rotate)));
-        Write(lower,Mul(forearm,Transpose(shoulder)));
-        Write(hand,Mul(Mul(hand->world.rotate,turn),Transpose(forearm)));
-        const char* digits[]{"Index","Middle","Ring","Pinky"};
-        for (int i=0;i<4;++i) {
-            const std::string name=std::string(left?"L_":"R_")+digits[i];
-            auto* finger=Find(hand,name.c_str());
-            if (!finger) continue;
-            const float curl=(!support && !i) ? g.trigger : g.grip*(support?1.4f:1.f);
-            Write(finger,Mul(Turn({0,1,0},curl*.55f),finger->local.rotate));
-            if (auto* joint=Find(finger,(name+"1").c_str()))
-                Write(joint,Mul(Turn({0,1,0},curl*.9f),joint->local.rotate));
+    // Private post-graph layer. Sample only the firing hand's decoded AF.
+    // Save the pre-fire graph locals, so the stock fire/akimbo mirror cannot
+    // contribute another recoil. Each write is restored before the next graph pass.
+    namespace Bank=ARC::Arc7::Graph;
+    struct Base {
+        Node* node{};
+        RE::NiTransform rest{};
+        void Save(Node* n){node=n;if(n)rest=n->local;}
+    };
+    struct Chain {
+        Base bones[18]{};
+        bool Bind(Node* root,bool left,bool hold){
+            static constexpr const char* suffix[]{"Biceps","Forearm","Wrist",
+                "Index","Index1","Index2","Middle","Middle1","Middle2",
+                "Ring","Ring1","Ring2","Pinky","Pinky1","Pinky2","Thumb","Thumb1","Thumb2"};
+            for(int i=0;i<18;++i){
+                char name[32]={'R','_',0};
+                if(left)name[0]='L';
+                ::strcpy_s(name+2,30,suffix[i]);
+                auto* node=Find(i<3?root:bones[2].node,name);
+                if((i<3 && !node) || (hold && node!=bones[i].node))return false;
+                if(!hold)bones[i].Save(node);
+            }
+            return bones[0].node->parent && bones[1].node->parent==bones[0].node && bones[2].node->parent==bones[1].node;
         }
-        if (auto* thumb=Find(hand,left?"L_Thumb":"R_Thumb"))
-            Write(thumb,Mul(Turn({0,0,1},(left?-1.f:1.f)*g.grip*.5f),thumb->local.rotate));
-        GameUpdate(upper);
-        return true;
-    }
-
-    void View(Node* root,bool first,unsigned mask,bool paired,bool sight,float dt)
+        void ApplyKeys(const Bank::Pose& pose,bool left){
+            for(int i=0;i<18;++i){
+                auto& b=bones[i];if(!b.node)continue;
+                auto k=pose.channels[2+18*int(left)+i];
+                V axis{k.x,k.y,k.z};
+                Write(b.node,Mul(Turn(axis,axis.Length()),b.rest.rotate),b.rest.translate-b.node->local.translate);
+            }
+            GameUpdate(bones[0].node);
+        }
+    };
+    struct Lane {
+        Bank::Track track;
+        Base weapon;
+        Chain arm,brace;
+        Node* root{};
+        Node* kit{};
+        bool support{},dual{};
+        bool ready{};
+    };
+    Lane lanes[2][2]{};
+    void View(Node* root,bool first,unsigned mask,bool paired,bool sight,float)
     {
-        for (unsigned h=0;h<2;++h) {
-            auto& time=elapsed[first][h];
+        auto& view=lanes[first];
+        unsigned tickets[2]{};float ages[2]{};
+        bool playing=false;
+        for(int h=0;h<2;++h){
+            auto clock=ARC::Arc7::graphClock[h].load();
+            tickets[h]=unsigned(clock>>32);
+            ages[h]=std::bit_cast<float>(unsigned(clock));
+            if((mask&(1u<<h)) && ages[h]<.30f)playing=true;
+        }
+        for(unsigned h=0;h<2;++h){
+            auto& lane=view[h];
             const bool left=h!=0;
-            if (!root || !(mask & (1u<<h))) { time=0; continue; }
+            auto reset=[&]{lane={};lane.track.Reset(tickets[h]);};
+            if(!root || !(mask&(1u<<h))){reset();continue;}
             auto* gun=Find(root,left?"WeaponLeft":"WEAPON");
             auto* kit=Find(gun,"ArcKit_sling");
-            auto* wrist=Find(root,left?"L_Wrist":"R_Wrist");
-            if (!kit || !wrist || !gun->parent || !(gun->parent->world.scale>.1f)) { time=0; continue; }
+            if(!kit || !gun || !gun->parent || !(gun->parent->world.scale>.1f)){reset();continue;}
             auto* cursor=kit;
-            while (cursor && cursor!=gun && !(cursor->flags&1)) cursor=cursor->parent;
-            if (cursor!=gun || (gun->flags&1)) { time=0; continue; }
-            // A paused graph may leave last frame's world matrices intact
-            // after Restore put the local transforms back. Refresh live roots only.
-            if (auto* upper=Find(root,left?"L_Biceps":"R_Biceps")) GameUpdate(upper);
-            GameUpdate(gun);
-            time=std::min(1.f,time+dt);
-            const auto g=ARC::Arc7::GestureAt(ARC::Arc7::shotAge[h].load(),time,
-                left?0.f:ARC::Arc7::windup.load(),first,paired,left,sight);
-            const auto& basis=kit->world.rotate;
-            const M turn=Mul(Mul(Transpose(basis),Mul(Turn({1,0,0},g.pitch),Turn({0,1,0},g.cant))),basis);
-            V move=RowMul({0,-g.back,g.lift},basis);
-            const V pivot=wrist->world.translate;
-            if (!Arm(root,left,false,move,turn,g)) continue;
-            bool braced=false;
-            if (!paired && !left && !ARC::Arc7::occupiedLeft.load()) {
-                if (auto* upper=Find(root,"L_Biceps")) GameUpdate(upper);
-                if (auto* brace=Find(root,"L_Wrist")) {
-                    const V gap=brace->world.translate-pivot;
-                    if (gap.Length()<.35f) {
-                        V follow=move+RowMul(gap,turn)-gap;
-                        braced=Arm(root,true,true,follow,turn,g);
-                    }
-                }
+            while(cursor && cursor!=gun && !(cursor->flags&1))cursor=cursor->parent;
+            if(cursor!=gun || (gun->flags&1)){reset();continue;}
+            const bool dual=paired || left || ARC::Arc7::occupiedLeft.load();
+            if(lane.root!=root || lane.weapon.node!=gun || lane.kit!=kit || lane.dual!=dual)reset();
+            // Never use stale neutral transforms after changing root, hand or kit.
+            if(!playing){
+                lane.track.Reset(tickets[h]);
+                lane.root=root;lane.kit=kit;lane.dual=dual;lane.weapon.Save(gun);
+                lane.ready=lane.arm.Bind(root,left,false);
+                lane.support=!dual && lane.brace.Bind(root,true,false);
+                continue;
             }
-            const V lever=gun->world.translate-pivot;
-            const auto& parent=gun->parent->world;
-            Write(gun,Mul(Mul(gun->world.rotate,turn),Transpose(parent.rotate)),
-                Apply(parent.rotate,move+RowMul(lever,turn)-lever)*(1.f/parent.scale));
+            if(!lane.ready || !lane.arm.Bind(root,left,true) ||
+               (lane.support && !lane.brace.Bind(root,true,true))){reset();continue;}
+            auto pose=lane.track.Tick(tickets[h],ages[h],Bank::Clip(first,dual,left,sight));
+            lane.arm.ApplyKeys(pose,left);
+            if(lane.support)lane.brace.ApplyKeys(pose,true);
+            const auto& rest=lane.weapon.rest;
+            // Reorient the decoded weapon delta into the live kit's local axes.
             GameUpdate(gun);
-            if (!reported[first][paired][h]) {
-                reported[first][paired][h]=true;
-                REX::INFO("[ARC-7] arms applied, view={} hand={} paired={} braced={}",
-                    first?"first":"third",left?"left":"right",paired,braced);
+            const M basis=Mul(kit->world.rotate,Transpose(gun->parent->world.rotate));
+            const M neutral=Mul(Mul(basis,Transpose(gun->local.rotate)),rest.rotate);
+            const auto a=pose.channels[1],t=pose.channels[0];
+            const V axis{a.x,a.y,a.z};
+            const auto turn=Mul(Mul(Transpose(neutral),Turn(axis,axis.Length())),neutral);
+            Write(gun,Mul(rest.rotate,turn),rest.translate-gun->local.translate+RowMul({t.x,t.y,t.z},neutral));
+            GameUpdate(gun);
+            if(lane.track.active && !reported[first][dual][h]){
+                reported[first][dual][h]=true;
+                REX::INFO("[ARC-7] native post-graph view={} paired={} hand={} clip={} ticket={}",first,dual,h,lane.track.clip,tickets[h]);
             }
         }
     }
@@ -142,7 +145,7 @@ namespace Sling
     {
         const auto mask=ARC::Arc7::visible.load();
         if (!mask || !ARC::Arc7::drawn.load()) {
-            for (auto& view:elapsed) for (float& t:view) t=0;
+            for(auto& view:lanes) for(auto& lane:view) lane={};
             return;
         }
         auto* body=Root(player,false);

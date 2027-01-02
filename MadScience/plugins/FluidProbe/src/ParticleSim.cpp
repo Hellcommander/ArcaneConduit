@@ -2,6 +2,7 @@
 #include "RiftLens.h"
 #include "../../ArcaneConduit/src/RiftTransform.h"
 #include "../../ArcaneConduit/src/RiftVisuals.h"
+#include "../../ArcaneConduit/src/WeaveVisual.h"
 
 #include "DepthHook.h"
 #include "EmitQueue.h"
@@ -1094,6 +1095,164 @@ void main(uint3 tid : SV_DispatchThreadID)
 }
 )";
 
+		constexpr auto kShadowUpload = R"(
+cbuffer Block : register(b1) { uint4 payload[12]; uint start; };
+RWByteAddressBuffer Map : register(u1);
+[numthreads(12,1,1)]
+void main(uint3 tid:SV_DispatchThreadID) {
+    Map.Store4(start+16*tid.x,payload[tid.x]);
+}
+)";
+        constexpr auto kWeaveLight = R"(
+#pragma pack_matrix(row_major)
+cbuffer Light : register(b1) {
+    float4x4 inverseCamera;
+    float4 centreRadius;
+    float4 tintPower;
+    uint2 origin;
+    uint2 extent;
+    uint2 outputSize;
+    uint reverseZ;
+    uint unusedPad;
+    uint2 renderSize;
+    float2 padding;
+    float3 eye;
+    float recession;
+    float4 lightClip;
+    uint4 blockers[3];
+};
+Texture2D<float> Depth : register(t1);
+RWTexture2D<float4> Color : register(u0);
+float4 SurfaceAt(uint2 dp) {
+    float z=Depth.Load(int3(min(dp,renderSize-1),0));
+    float2 ndc=((dp+.5)/float2(renderSize))*float2(2,-2)+float2(-1,1);
+    float4 world=mul(inverseCamera,float4(ndc,reverseZ ? 1-z:z,1));
+    float valid=(all(dp<renderSize) && z>0 && z<1 && world.w>1e-6) ? rcp(world.w) : 0.0;
+    return float4(world.xyz/max(world.w,1e-6),valid);
+}
+// A light-centred blocker can be behind the camera or hidden by
+// the receiver. Bound each reconstructed plane around its actual hit.
+RWByteAddressBuffer Map : register(u1);
+float MeshVisibility(float3 offset) {
+    float shadow=0;
+    [branch] if(unusedPad!=0) {
+    float3 a=abs(offset);
+    uint axis=a.x>=max(a.y,a.z)?0:(a.y>=a.z?1:2);
+    float z=max(a.x,max(a.y,a.z));
+    float2 uv=(axis==0 ? offset.yz:(axis==1 ? offset.zx:offset.xy))/max(z,.0001);
+    float signedDepth=axis==0 ? offset.x:(axis==1 ? offset.y:offset.z);
+    uint face=axis*2+(signedDepth<0?1:0);
+    float2 coord=clamp(15.5+16*uv,0,31);
+    uint2 base=(uint2)coord;
+    float2 f=frac(coord);
+    [unroll] for(uint i=0;i<4;++i) {
+        uint2 stepUV=uint2(i&1,i>>1);
+        uint2 p=min(base+stepUV,31);
+        uint idx=face*1024+p.y*32+p.x;
+        uint depth=0;
+        [branch] if((unusedPad & (1u<<(idx/192)))!=0)
+            depth=(Map.Load((idx/4)*4)>>(8*(idx%4)))&255;
+        float2 weight=lerp(1-f,f,float2(stepUV));
+        if(depth && z>float(depth)/160+.014+.035*z) shadow+=weight.x*weight.y;
+    }
+    }
+    return 1-.94*shadow;
+}
+float WorldVisibility(float3 offset) {
+    float visibility=1;
+    [unroll] for(uint axis=0;axis<3;++axis) {
+        uint2 data=offset[axis]>=0 ? blockers[axis].xy:blockers[axis].zw;
+        if(data.y==0) continue;
+        float3 n=(float3(data.x&255,(data.x>>8)&255,(data.x>>16)&255)-128)/127;
+        float3 basis=axis==0 ? float3(1,0,0):(axis==1 ? float3(0,1,0):float3(0,0,1));
+        float3 hit=basis*(offset[axis]>=0 ? 1.0:-1.0)*float(data.y)*.0001;
+        float denom=dot(offset,n);
+        if(abs(denom)<.001) continue;
+        float t=dot(hit,n)/denom;
+        if(t<=0 || t>=1 || abs(denom)*(1-t)<.018) continue;
+        float3 delta=offset*t-hit;
+        float radius=clamp(.05+.5*abs(hit[axis]),.06,.38);
+        visibility=min(visibility,lerp(.08,1,smoothstep(.5,1,dot(delta,delta)/(radius*radius))));
+    }
+    return visibility;
+}
+// March in homogeneous coordinates. Only accept a foreground sheet
+// near the ray, with a receiver-plane bias against self shadowing.
+float Visibility(float3 p,float3 n,float2 ndc,float clipW,float distanceM) {
+    float2 dest=lightClip.xy/lightClip.w;
+    float pixels=length((dest-ndc)*renderSize*.5);
+
+    uint steps=(uint)clamp(ceil(pixels*.25),2.0,10.0);
+    float attenuation=1;
+    [loop] for(uint i=1;i<=steps && pixels>=2 && distanceM>=.035;++i) {
+        float t=float(i)/float(steps+1);
+        float2 proj=lerp(ndc*clipW,lightClip.xy,t)/lerp(clipW,lightClip.w,t);
+        if(any(abs(proj)>=1)) break;
+        uint2 q=uint2((proj*float2(.5,-.5)+.5)*renderSize);
+        float4 s=SurfaceAt(q);
+        if(s.w==0 || dot(n,s.xyz-p)<.012) continue;
+        float3 ray=lerp(p,centreRadius.xyz,t);
+        float3 delta=ray-s.xyz;
+        if(dot(delta,ray-eye)>0 && dot(delta,delta)<.0144)
+            {attenuation=.12;break;}
+    }
+    return attenuation;
+}
+[numthreads(8,8,1)]
+void main(uint3 id:SV_DispatchThreadID) {
+    if(any(id.xy>=extent)) return;
+    uint2 pixel=origin+id.xy;
+    float2 uv=(pixel+.5)/float2(outputSize);
+    uint2 dp=min(uint2(uv*renderSize),renderSize-1);
+    float4 centre=SurfaceAt(dp);
+    if(centre.w==0) return;
+    float3 p=centre.xyz;
+    float3 offset=p-centreRadius.xyz;
+    float d2=dot(offset,offset);
+    float falloff=saturate(1-d2/(centreRadius.w*centreRadius.w));
+    if(!(falloff>0)) return;
+    float2 edge=min(id.xy+.5,float2(extent)-id.xy-.5);
+    float fade=saturate(min(edge.x,edge.y)/12);
+    float4 px=SurfaceAt(dp+uint2(1,0)),py=SurfaceAt(dp+uint2(0,1));
+    if(px.w==0 || py.w==0) return;
+    float3 dx=px.xyz-p,dy=py.xyz-p;
+    if(max(dot(dx,dx),dot(dy,dy))>.01) return;
+    float3 n=cross(dx,dy);
+    if(dot(n,eye-p)<0) n=-n;
+    float incidence=saturate(-dot(n,offset)*rsqrt(max(1e-20,dot(n,n)*d2)));
+    if(fade<=0 || dot(n,n)<1e-20) return;
+    float2 ndc=((dp+.5)/float2(renderSize))*float2(2,-2)+float2(-1,1);
+    if(tintPower.w<0) {
+        float alignment=abs(dot(normalize(n),tintPower.xyz));
+        float plane=abs(dot(offset,tintPower.xyz));
+        if(alignment<.72 || plane>.012) return;
+        // Use the same quadratic recession as the local collision mesh.
+        // Shift the burn footprint along the view ray within the patch.
+        float3 view=normalize(eye-p);
+        float3 axis=tintPower.xyz;
+        if(dot(axis,view)<0) axis=-axis;
+        float3 tangent=offset-axis*dot(offset,axis);
+        float invR2=rcp(max(1e-6,centreRadius.w*centreRadius.w));
+        float3 slope=(view-axis*dot(axis,view))/max(.25,dot(view,axis));
+        float3 inner=tangent-slope*(recession*falloff*falloff);
+        falloff=saturate(1-dot(inner,inner)*invR2);
+        float3 worn=normalize(axis-inner*(4*recession*falloff*invR2));
+        float relief=clamp(1+dot(worn-axis,view)*1.8-.18*falloff*recession*100,.55,1.32);
+        float noise=frac(sin(dot(floor(inner*145),float3(13.1,73.7,41.9)))*4375.1);
+        float burn=saturate(-tintPower.w)*smoothstep(.04,.74,falloff+.14*(noise-.5));
+        float4 albedo=Color[pixel];
+        float3 charred=albedo.rgb*lerp(float3(.55,.30,.15),float3(.085,.074,.064),burn);
+        Color[pixel]=float4(lerp(albedo.rgb,charred*relief,burn*fade),albedo.a);
+        return;
+    }
+    if(incidence<=0) return;
+    float visibility=MeshVisibility(offset);
+    if(visibility>.07) visibility=min(visibility,min(WorldVisibility(offset),Visibility(p,normalize(n),ndc,centre.w,sqrt(d2))));
+    float gain=visibility*tintPower.w*falloff*falloff*fade*incidence/(1+12*d2);
+    float4 old=Color[pixel];
+    Color[pixel]=float4(old.rgb+tintPower.rgb*(.12+.35*saturate(old.rgb))*gain,old.a);
+}
+)";
 		constexpr auto kSplatShader = R"(
 #pragma pack_matrix(row_major)
 struct Particle { float3 pos; uint material; float3 vel; float alive; };
@@ -1946,7 +2105,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 			return SerializeRoot(a_device, desc);
 		}
 
-		[[nodiscard]] ID3D12RootSignature* CreateSplatRoot(ID3D12Device* a_device, bool lens = false)
+		[[nodiscard]] ID3D12RootSignature* CreateSplatRoot(ID3D12Device* a_device, bool lens = false, unsigned words=20)
 		{
 			D3D12_DESCRIPTOR_RANGE srv{};
 			srv.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
@@ -1975,7 +2134,7 @@ void main(uint3 tid : SV_DispatchThreadID)
                 params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
                 params[2].Descriptor.ShaderRegister = 1;
                 params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-                params[4].Constants = {1, 0, 20};
+                params[4].Constants = {1, 0, words};
             }
             D3D12_ROOT_SIGNATURE_DESC desc{};
 			desc.NumParameters = 5;
@@ -2170,6 +2329,10 @@ void main(uint3 tid : SV_DispatchThreadID)
 			ID3D12PipelineState*       splatPso{ nullptr };
             ID3D12RootSignature* lensRoot{};
             ID3D12PipelineState* lensPso{};
+            ID3D12RootSignature* lightRoot{};
+            ID3D12PipelineState* lightPso{};
+            ID3D12PipelineState* uploadPso{};
+            ID3D12Resource* shadowMap{};
             ID3D12Resource* lensTile{};
 			// Screen-space liquid surface.
 			bool                       surface{ true };
@@ -2816,6 +2979,15 @@ void main(uint3 tid : SV_DispatchThreadID)
 			auto* splatCs = Compile(kSplatShader, "FluidSplat.hlsl");
 			g_state.splatPso = CreatePso(a_device, g_state.splatRoot, splatCs);
 			SafeRelease(splatCs);
+            g_state.lightRoot = CreateSplatRoot(a_device,true,56);
+            auto* lightCs=Compile(kWeaveLight,"WeaveLight.hlsl");
+            g_state.lightPso=CreatePso(a_device,g_state.lightRoot,lightCs);
+            SafeRelease(lightCs);
+            auto* uploadCs=Compile(kShadowUpload,"WeaveUpload.hlsl");
+            g_state.uploadPso=CreatePso(a_device,g_state.lightRoot,uploadCs);
+            SafeRelease(uploadCs);
+            g_state.shadowMap=CreateBuffer(a_device,ARC::WeaveShadow::Cube::words*4,D3D12_HEAP_TYPE_DEFAULT,
+                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
             g_state.lensRoot = CreateSplatRoot(a_device, true);
             auto* lensCs = Compile(kRiftLens, "RiftLens.hlsl");
             g_state.lensPso = CreatePso(a_device, g_state.lensRoot, lensCs);
@@ -3251,6 +3423,92 @@ void main(uint3 tid : SV_DispatchThreadID)
             if (bound) UavBarrier(list,target);
         }
 
+        // Add short-range spill directly to visible world surfaces. Existing
+        // native lights remain responsible for off-screen light and shadows.
+        void DrawWeave(ID3D12GraphicsCommandList* list,ID3D12Resource* target,
+            const DepthHook::Frame& frame,const ARC::WeaveVisual::Illumination& lights) {
+            if(!g_state.lightPso || !g_state.shadowMap || !lights.count || !frame.renderWidth || !frame.renderHeight) return;
+            auto* root=RE::Main::GetWorldRoot();
+            auto* camera=root ? root->camera.get():nullptr;
+            if(!camera) return;
+            const auto desc=target->GetDesc();
+            const auto depth=static_cast<ID3D12Resource*>(frame.depthResource)->GetDesc();
+            if(frame.renderWidth>depth.Width || frame.renderHeight>depth.Height) return;
+            struct Constants {
+                float inverse[16];
+                ARC::WeaveVisual::Illumination::Source light;
+                unsigned x,y,width,height,w,h,reverse,pad,rw,rh,padding[2];
+                float eye[4],lightClip[4];
+                ARC::WeaveVisual::Occlusion blockers;
+            } c{};
+            static_assert(sizeof(c)==56*4);
+            const auto eye=camera->world.translate;
+            c.eye[0]=eye.x;c.eye[1]=eye.y;c.eye[2]=eye.z;
+            float m[16];
+            std::memcpy(m,camera->worldToCam,sizeof(m));
+            if(!Invert4x4(m,c.inverse)) return;
+            c.w=unsigned(desc.Width); c.h=desc.Height;
+            c.rw=frame.renderWidth;c.rh=frame.renderHeight;
+            c.reverse=g_state.invertedDepth?1u:0u;
+            const float w=float(c.w),h=float(c.h);
+            const float focal=.5f*h*std::sqrt(m[4]*m[4]+m[5]*m[5]+m[6]*m[6]);
+            unsigned budget=1024*1024;
+            const ARC::WeaveShadow::Cube* priorMap=nullptr;
+            bool bound=false;
+            for(unsigned i=0;i<lights.count;++i) {
+                const auto& p=lights.items[i];
+                const auto row=[&](int k){return m[k]*p.x+m[k+1]*p.y+m[k+2]*p.z+m[k+3];};
+                const float z=row(12);
+                if(!(z>.12f && z<80.f)) continue;
+                const float x=w*.5f*(1+row(0)/z),y=h*.5f*(1-row(4)/z);
+                const float r=std::min(320.f,focal*p.radius/std::max(.12f,z-p.radius));
+                if(!(r>2 && x+r>0 && y+r>0 && x-r<w && y-r<h)) continue;
+                c.x=unsigned(std::max(0.f,x-r));c.y=unsigned(std::max(0.f,y-r));
+                c.width=unsigned(std::ceil(std::min(w,x+r)))-c.x;
+                c.height=unsigned(std::ceil(std::min(h,y+r)))-c.y;
+                if(!c.width || !c.height || c.width*c.height>budget) continue;
+                budget-=c.width*c.height;
+                c.light=p;
+                c.eye[3]=lights.recession[i];
+                c.blockers=i<lights.shadows.size()?lights.shadows[i]:ARC::WeaveVisual::Occlusion{};
+                c.lightClip[0]=row(0);c.lightClip[1]=row(4);c.lightClip[3]=z;
+                if(!bound) {
+                    list->SetComputeRootSignature(g_state.lightRoot);
+                    list->SetPipelineState(g_state.lightPso);
+                    list->SetComputeRootUnorderedAccessView(2,g_state.shadowMap->GetGPUVirtualAddress());
+                    list->SetComputeRootDescriptorTable(1,g_state.splatSrvGpu);
+                    list->SetComputeRootDescriptorTable(3,g_state.colorUavGpu);
+                    bound=true;
+                }
+                c.pad=0;
+                if(i<lights.maps.size() && lights.maps[i] && g_state.uploadPso) {
+                    // Command list owns the constants. No mapped upload ring can
+                    // be recycled under a queued frame. Disjoint writes per block.
+                    const auto& data=lights.maps[i]->data;
+                    static_assert(ARC::WeaveShadow::Cube::words==32*48);
+                    c.pad=lights.maps[i]->blocks;
+                    const auto changed=lights.maps[i]->Changed(priorMap);
+                    priorMap=lights.maps[i].get();
+                    if(changed) {
+                        UavBarrier(list,g_state.shadowMap);
+                        list->SetPipelineState(g_state.uploadPso);
+                        for(unsigned k=0;k<data.size();k+=48) {
+                            if(!(changed&(1u<<(k/48)))) continue;
+                            list->SetComputeRoot32BitConstants(4,48,data.data()+k,0);
+                            list->SetComputeRoot32BitConstant(4,k*4,48);
+                            list->Dispatch(1,1,1);
+                        }
+                        UavBarrier(list,g_state.shadowMap);
+                        list->SetPipelineState(g_state.lightPso);
+                    }
+                }
+                UavBarrier(list,target);
+                list->SetComputeRoot32BitConstants(4,56,&c,0);
+                list->Dispatch((c.width+7)/8,(c.height+7)/8,1);
+            }
+            if(bound) UavBarrier(list,target);
+        }
+
 		void RecordDraw(
 			ID3D12GraphicsCommandList* list,
 			const DepthHook::Frame&    frame,
@@ -3258,7 +3516,8 @@ void main(uint3 tid : SV_DispatchThreadID)
 			std::uint32_t              slot)
 		{
 			const auto lenses = ARC::RiftVisuals::Snapshot();
-            if (g_state.splat && g_state.splatPso && (g_state.live || lenses.count) && frame.depthResource) {
+            const auto lights=ARC::WeaveVisual::Snapshot();
+            if (g_state.splat && g_state.splatPso && (g_state.live || lenses.count || lights.count) && frame.depthResource) {
 				auto* target = PickSplatTarget(frame);
 				auto* depth = static_cast<ID3D12Resource*>(frame.depthResource);
 				const auto depthFmt = DepthSrvFormat(depth->GetDesc().Format);
@@ -3307,6 +3566,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 						list->SetComputeRootShaderResourceView(4, g_state.density->GetGPUVirtualAddress());
 					}
 					if (g_state.live) list->Dispatch((g_state.live + 63) / 64, 1, 1);
+                    DrawWeave(list,target,frame,lights);
                     DrawRifts(list, target, lenses);
 					if (g_state.density) {
 						Transition(
@@ -3414,7 +3674,7 @@ void main(uint3 tid : SV_DispatchThreadID)
 		}
 		{
 			const std::scoped_lock lock{ g_mutex };
-			if (g_ready && (g_state.live || ARC::RiftVisuals::Snapshot().count)) {
+			if (g_ready && (g_state.live || ARC::RiftVisuals::Snapshot().count || ARC::WeaveVisual::Snapshot().count)) {
 				ID3D12DescriptorHeap* heaps[]{ g_state.shaderHeap };
 				list->SetDescriptorHeaps(1, heaps);
 				RecordDraw(list, frame, g_lastCbv, g_lastSlot);

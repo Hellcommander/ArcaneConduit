@@ -1,0 +1,4 @@
+# Optional database-only chain-knee extension. Keep outside Movesets to disable.
+pack|1|example_knee
+move|example_knee:knee|strike|chain_knee_high|115|520|0|1.85|1.35|0
+route|example_knee:arrival-knee|aetherguard:default|aetherguard:chain|high_kick|example_knee:knee|0|0|arrival|-1

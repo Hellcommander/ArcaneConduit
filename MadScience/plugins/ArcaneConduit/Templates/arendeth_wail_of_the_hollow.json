@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_wail_of_the_hollow",
+  "name": "Wail of the Hollow",
+  "description": "Repel and daze enemies in a forward cone at impact.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "WarlockVoidMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_wail_of_the_hollow",
+          "recipe": [
+            "Wail of the Hollow",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+                39,
+                32,
+                2,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "impactShape": [
+                "WailOfTheHollow",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

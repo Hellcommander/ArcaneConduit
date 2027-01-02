@@ -581,6 +581,14 @@ namespace FLP::Seg
 		return b;
 	}
 
+	std::vector<Record> ScopedParts(RE::TESObjectREFR* owner, RE::NiAVObject* root, std::string_view jsonText)
+	{
+		std::vector<Record> records;
+		auto doc = nlohmann::json::parse(jsonText, nullptr, false);
+		if (doc.is_object()) ApplyJsonRoot(owner, root, records, doc);
+		return records;
+	}
+
 	void Init(float a_defaultHP, bool a_discoverOnLoad, bool a_discoverActors)
 	{
 		g_defaultHP = std::max(1.0f, a_defaultHP);

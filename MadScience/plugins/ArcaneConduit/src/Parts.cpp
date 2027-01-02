@@ -619,11 +619,16 @@ namespace ARC::Parts
 		return Get().line.c_str();
 	}
 
-	void ForEachAttachment(RE::ExtraDataList* extra, void* context, void (*visit)(void*, const char*))
+	std::vector<std::uint32_t> AttachmentIDs(RE::ExtraDataList* extra)
 	{
 		std::vector<RE::TESFormID> mods;
 		HarvestExtraMods(extra,mods);
-		for (auto id:mods) {
+		return {mods.begin(),mods.end()};
+	}
+
+	void ForEachAttachment(RE::ExtraDataList* extra, void* context, void (*visit)(void*, const char*))
+	{
+		for (auto id:AttachmentIDs(extra)) {
 			auto* form=RE::TESForm::LookupByID(id);
 			if (form) {
 				const char* name=form->GetFormEditorID();

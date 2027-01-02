@@ -1,7 +1,11 @@
+#include "RE/T/TESObjectCELL.h"
 #include "ElectricOrb.h"
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "WeaveGrowth.h"
+#include "AstralRuntime.h"
+#include "WeaveSpatial.h"
 #include "Audio.h"
 #include "Config.h"
 #include "FieldImpact.h"
@@ -86,6 +90,9 @@ namespace ARC::ElectricOrb
 
 		struct Orb
 		{
+			WeaveGrowth::Leader leader{};
+			unsigned relay{};
+			float relayBudget{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -130,6 +137,16 @@ namespace ARC::ElectricOrb
 
 		std::vector<Orb> g_orbs;
 		std::vector<Orb> g_pending;
+		// Terminal charge survives its source, but mesh handles, sound loops,
+		// fragment emitters and construct payloads never migrate to the arc.
+		struct Discharge {
+			Orb arc{};
+			unsigned cell{},target{};
+			float time{2.f};
+			bool emp{};
+		};
+		std::vector<Discharge> discharges;
+		constexpr std::size_t maxDischarges=32;
 		float            g_tickTravel{ 0.0f };
 		RE::NiPoint3     g_lastImpact{};
 		bool             g_haveImpact{ false };
@@ -179,7 +196,7 @@ namespace ARC::ElectricOrb
 			return PlasmaMat();
 		}
 
-		constexpr float kChest = 80.0f;
+		constexpr float kChest = FromLegacyUnits(80.0f);
 
 		[[nodiscard]] RE::NiPoint3 ChestOf(RE::Actor* a_actor)
 		{
@@ -198,30 +215,10 @@ namespace ARC::ElectricOrb
 			return ids;
 		}
 
-		void DrawArc(
-			const Orb&          a_orb,
-			const RE::NiPoint3& a_from,
-			RE::Actor*          a_victim,
-			float               a_intensity)
-		{
-			if (!a_victim) {
-				return;
-			}
-			ArcPath::Spec spec;
-			spec.from = a_from;
-			spec.to = ChestOf(a_victim);
-			spec.material = PlasmaMat();
-			spec.intensity = a_intensity;
-			spec.instability = std::clamp(
-				Overheat::Fraction() + a_orb.instability, 0.0f, 1.0f);
-			spec.seed = a_victim->GetFormID() ^
-				static_cast<std::uint32_t>(a_orb.age * 1000.0f);
-			(void)ArcPath::DrawBolt(spec);
-		}
-
 		[[nodiscard]] float Kinetic(const Orb& a_orb)
 		{
-			return 0.5f * a_orb.mass * a_orb.speed * a_orb.speed;
+			const float authored = a_orb.speed * kLegacyUnitsPerMetre;
+			return 0.5f * a_orb.mass * authored * authored;
 		}
 
 		[[nodiscard]] float Stored(const Orb& a_orb)
@@ -348,7 +345,7 @@ namespace ARC::ElectricOrb
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += 80.0f;
+				aim.z += kChest;
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -375,14 +372,14 @@ namespace ARC::ElectricOrb
 				a_orb.dir,
 				PlasmaMat(),
 				a_orb.instability > 0.55f ? 6u : 3u,
-				std::max(28.0f, a_orb.speed * 0.06f),
+				std::max(FromLegacyUnits(28.0f), a_orb.speed * 0.06f),
 				0.12f + fill * 0.08f);
 			VisualFx::Overlay(
 				a_orb.pos,
 				a_orb.dir,
 				ShellMat(),
 				2u,
-				std::max(22.0f, a_orb.speed * 0.04f),
+				std::max(FromLegacyUnits(22.0f), a_orb.speed * 0.04f),
 				0.10f);
 		}
 
@@ -684,11 +681,10 @@ namespace ARC::ElectricOrb
 				damage * Twining::Resonance(a_orb.twineId) :
 				damage;
 
-			if (resonated > 0.35f) {
-				Kinetics::ApplyDamage(a_victim, resonated);
-			}
-			if (shell * scale > 0.35f) {
-				MaterialFx::Wound(a_victim, shell * scale, PlasmaMat());
+			const float electric = resonated * shell / std::max(.001f, kinetic+shell);
+			if (resonated-electric > .35f) Kinetics::ApplyDamage(a_victim,resonated-electric);
+			if (electric > .35f) {
+				MaterialFx::Wound(a_victim, electric, PlasmaMat());
 				MaterialFx::Soak(a_victim, PlasmaMat(), shell, false);
 			}
 
@@ -728,23 +724,43 @@ namespace ARC::ElectricOrb
 			Audio::Play("electricorb_arc", a_orb.pos, false);
 		}
 
-		void ProbeContact(Orb& a_orb, RE::Actor* a_caster)
+		bool ProbeContact(Orb& a_orb, RE::Actor* a_caster, RE::NiPoint3 from)
 		{
 			const auto& cfg = Config::Get();
-			const auto  nearby = Targeting::ActorsNearPoint(
-				a_caster,
-				a_orb.pos,
-				a_orb.radius,
+			const auto end = a_orb.pos;
+			const auto nearby = Targeting::ActorsNearPoint(a_caster,(from+end)*.5f,
+				a_orb.radius+2.5f+from.GetDistance(end)*.5f,
 				cfg.ElectricHurtsCaster() ? nullptr : a_caster);
-			for (auto* victim : nearby) {
-				if (!victim || victim->IsDead() || IsImmune(a_orb, victim->GetFormID())) {
-					continue;
-				}
-				Strike(a_orb, a_caster, victim);
-				if (a_orb.fragment || a_orb.remaining <= 0.0f) {
-					return;
-				}
+			std::vector<WeaveSpatial::Contact> hits;
+			double stop=2;
+			for(auto* victim:nearby) {
+				if(!victim || victim->IsDead()) continue;
+				if(victim!=a_caster) stop=std::min(stop,AstralFire::OrbContact(victim,from,end,a_orb.radius,true));
+				if(IsImmune(a_orb,victim->GetFormID())) continue;
+				const auto t=AstralFire::OrbContact(victim,from,end,a_orb.radius,false);
+				if(t<=1) hits.push_back({t,victim->GetFormID()});
 			}
+			std::sort(hits.begin(),hits.end());
+			for (const auto& hit : hits) {
+				if(hit.time>=stop) break;
+				auto* victim = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!victim || victim->IsDead() || IsImmune(a_orb,hit.id)) continue;
+				a_orb.pos = from+(end-from)*float(hit.time);
+				Strike(a_orb,a_caster,victim);
+				if (a_orb.fragment || a_orb.remaining <= 0.f) return false;
+			}
+			if(stop<=1) {
+				a_orb.pos=from+(end-from)*float(stop);
+				VisualFx::OverlayBurst(a_orb.pos,PlasmaMat(),.25f);
+				StopLoop(a_orb);
+				DiscardMesh(a_orb);
+				a_orb.charge={};
+				a_orb.units=0;
+				a_orb.remaining=0;
+				return true;
+			}
+			a_orb.pos = end;
+			return false;
 		}
 
 		void EnqueueFragments(const Orb& a_orb, float a_fillSnap)
@@ -771,13 +787,15 @@ namespace ARC::ElectricOrb
 				shard.leak = 0.0f;
 				shard.hitDischarge = false;
 				shard.empFired = true;
+				shard.leader={};
+				shard.relay=0;
 				shard.arcWait = 999.0f;
 				shard.pulseWait = 999.0f;
 				shard.mass = std::max(1.5f, a_orb.mass * 0.16f);
-				shard.radius = std::max(10.0f, a_orb.radius * 0.32f);
+				shard.radius = std::max(FromLegacyUnits(10.0f), a_orb.radius * 0.32f);
 				shard.remaining = cfg.ElectricFragmentLife();
 				shard.dir = RandomCone(a_orb.dir, 1.05f, rng);
-				shard.speed = std::sqrt(std::max(1.0f, (2.0f * share) / shard.mass)) *
+				shard.speed = FromLegacyUnits(std::sqrt(std::max(1.0f, (2.0f * share) / shard.mass))) *
 				              cfg.ElectricFragmentSpeed();
 				shard.charge = Construct::Make(share, shard.mass);
 				g_pending.push_back(std::move(shard));
@@ -790,7 +808,6 @@ namespace ARC::ElectricOrb
 			RE::Actor*          a_victim,
 			float               a_dump,
 			bool                a_arc,
-			const RE::NiPoint3* a_from = nullptr,
 			bool                a_sfx = true)
 		{
 			if (!a_victim || a_dump <= 0.05f) {
@@ -807,10 +824,9 @@ namespace ARC::ElectricOrb
 					ArcPath::DamageMul(PlasmaMat(), inst),
 				cfg.ElectricMaxDamage());
 			if (damage > 0.35f) {
-				Kinetics::ApplyDamage(a_victim, damage);
-				if (a_arc) {
-					MaterialFx::Wound(a_victim, damage, PlasmaMat());
-				}
+				// Wound already applies the material's health and EM portions.
+				if (a_arc) MaterialFx::Wound(a_victim, damage, PlasmaMat());
+				else Kinetics::ApplyDamage(a_victim, damage);
 			}
 			if (a_caster && faction == HitFaction::kEnemy) {
 				Kinetics::Track(a_victim, a_caster);
@@ -820,11 +836,6 @@ namespace ARC::ElectricOrb
 			}
 			MakeImmune(a_orb, a_victim->GetFormID(), cfg.ElectricHitCooldown());
 			if (a_arc) {
-				DrawArc(
-					a_orb,
-					a_from ? *a_from : a_orb.pos,
-					a_victim,
-					0.80f + FillOf(a_orb) * 0.50f);
 				if (a_sfx) {
 					Audio::Play("electricorb_arc", a_orb.pos, false);
 				}
@@ -882,50 +893,107 @@ namespace ARC::ElectricOrb
 			return enemy ? enemy : conductor;
 		}
 
-		void ChainJump(Orb& a_orb, RE::Actor* a_caster, RE::Actor* a_from, float a_budget)
+		void ChainJump(Orb& a_orb, RE::Actor* a_caster, RE::Actor* a_from, float a_budget,float seconds)
 		{
-			if (!a_caster || !a_from || a_orb.chainLeft == 0 || a_budget < 1.0f) {
-				return;
+			auto& lead=a_orb.leader;
+			a_orb.relay=0;
+			if (!a_caster || !a_from || a_from->parentCell!=a_caster->parentCell || a_orb.chainLeft == 0 || a_budget < 1.0f) {
+				lead={};return;
 			}
-			--a_orb.chainLeft;
-			const float hop = a_budget * Config::Get().ElectricChainShare();
+			const float hop = std::min(a_orb.units,a_budget * std::clamp(Config::Get().ElectricChainShare(),0.f,1.f));
 			const auto from = ChestOf(a_from);
-			if (auto* next = PickArcTarget(a_orb, a_caster, from)) {
-				Hurt(a_orb, a_caster, next, hop, true, &from);
+			auto* next=lead.tip.target ? RE::TESForm::LookupByID<RE::Actor>(lead.tip.target) :
+				PickArcTarget(a_orb,a_caster,from);
+			if(!next || next==a_from || next->IsDead() || IsImmune(a_orb,next->GetFormID()) ||
+				(!ArcsAllowed(FactionOf(a_caster,next)) && FactionOf(a_caster,next)!=HitFaction::kEnemy) ||
+				hop<=.05f) {lead={};return;}
+			{
+				const auto intensity=.8f+.5f*FillOf(a_orb);
+				{
+					if(!AstralFire::GrowOrb(lead,a_caster,next,from,a_orb.arcRange,seconds,PlasmaMat(),intensity)) {
+						if(lead.tip.target) a_orb.relay=a_from->GetFormID();
+						return;
+					}
+				}
+				--a_orb.chainLeft;
+				a_orb.units -= hop;
+				Hurt(a_orb, a_caster, next, hop, true);
 				if (a_orb.mode == Mode::kChain) {
-					ChainJump(a_orb, a_caster, next, hop);
+					if(a_orb.chainLeft) {
+						a_orb.relay=next->GetFormID();
+						a_orb.relayBudget=hop;
+					}
 				}
 			}
 		}
 
-		void ArcOnce(Orb& a_orb, RE::Actor* a_caster)
+		void ArcOnce(Orb& a_orb, RE::Actor* a_caster,float seconds)
 		{
-			auto* victim = PickArcTarget(a_orb, a_caster, a_orb.pos);
-			if (!victim) {
-				return;
+			auto& leader=a_orb.leader;
+			auto* victim=leader.tip.target ?
+				RE::TESForm::LookupByID<RE::Actor>(leader.tip.target) : PickArcTarget(a_orb, a_caster, a_orb.pos);
+			if(!victim || victim->IsDead() || IsImmune(a_orb,victim->GetFormID()) ||
+				(!ArcsAllowed(FactionOf(a_caster,victim)) && FactionOf(a_caster,victim)!=HitFaction::kEnemy)) {
+				leader={};return;
 			}
 			const auto& cfg = Config::Get();
 			const float dist = victim->GetPosition().GetDistance(a_orb.pos);
 			const float falloff = std::clamp(1.0f - (dist / a_orb.arcRange), 0.15f, 1.0f);
 			const float dump = std::min(a_orb.units, a_orb.capacity * cfg.ElectricArcTransfer());
+			if(dump*falloff<=.05f) {leader={};return;}
+			const auto intensity=.8f+.5f*FillOf(a_orb);
+			if(!AstralFire::GrowOrb(leader,a_caster,victim,a_orb.pos,a_orb.arcRange,seconds,PlasmaMat(),intensity)) return;
 			a_orb.units = std::max(0.0f, a_orb.units - dump);
 			Hurt(a_orb, a_caster, victim, dump * falloff, true);
 			if (FactionOf(a_caster, victim) == HitFaction::kEnemy) {
 				a_orb.chainLeft = (a_orb.mode == Mode::kChain) ?
 					std::max(1u, cfg.ElectricChainCount()) :
 					1u;
-				ChainJump(a_orb, a_caster, victim, dump * falloff);
+				{
+					a_orb.relay=victim->GetFormID();
+					a_orb.relayBudget=dump*falloff;
+				}
+			}
+		}
+
+		void AdvanceDischarges(float seconds)
+		{
+			auto pending=std::move(discharges);
+			discharges.clear();
+			for(auto& d:pending) {
+				auto& orb=d.arc;
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(orb.caster);
+				if(!caster || caster->IsDead() || !caster->parentCell ||
+					caster->parentCell->GetFormID()!=d.cell || (d.time-=seconds)<=0) continue;
+				if(d.target) {
+					auto* victim=RE::TESForm::LookupByID<RE::Actor>(d.target);
+					if(!victim || victim->IsDead()) continue;
+					const auto faction=FactionOf(caster,victim);
+					if(!ArcsAllowed(faction) && faction!=HitFaction::kEnemy) continue;
+					if(AstralFire::GrowOrb(orb.leader,caster,victim,orb.pos,orb.arcRange,seconds,
+						PlasmaMat(),.8f+.5f*FillOf(orb))) {
+						const float dist=victim->GetPosition().GetDistance(orb.pos);
+						Hurt(orb,caster,victim,orb.units*std::clamp(1.f-dist/orb.arcRange,.15f,1.f),true,false);
+						if(d.emp && faction==HitFaction::kEnemy) (void)Motion::Limp(victim);
+						continue;
+					}
+				} else if(orb.relay) {
+					ChainJump(orb,caster,RE::TESForm::LookupByID<RE::Actor>(orb.relay),orb.relayBudget,seconds);
+				} else ArcOnce(orb,caster,seconds);
+				if((orb.leader.tip.target || orb.relay) && discharges.size()<maxDischarges)
+					discharges.push_back(std::move(d));
 			}
 		}
 
 		void RadialDump(Orb& a_orb, RE::Actor* a_caster, float a_radius, float a_share, bool a_emp)
 		{
 			const auto& cfg = Config::Get();
-			if (!a_caster || a_radius <= 0.0f) {
+			if (!a_caster || !a_caster->parentCell || a_radius <= 0.0f || discharges.size()>=maxDischarges) {
 				return;
 			}
 			const float budget = a_orb.units * std::clamp(a_share, 0.0f, 1.0f);
-			a_orb.units = std::max(0.0f, a_orb.units - budget);
+			if (budget<=.05f) return;
+			std::vector<RE::Actor*> reached;
 			const auto nearby = Targeting::ActorsNearPoint(
 				a_caster,
 				a_orb.pos,
@@ -939,12 +1007,24 @@ namespace ARC::ElectricOrb
 				if (!ArcsAllowed(faction) && faction != HitFaction::kEnemy) {
 					continue;
 				}
-				const float dist = victim->GetPosition().GetDistance(a_orb.pos);
-				const float falloff = std::clamp(1.0f - (dist / a_radius), 0.15f, 1.0f);
-				Hurt(a_orb, a_caster, victim, budget * falloff, true, nullptr, false);
-				if (a_emp && faction == HitFaction::kEnemy) {
-					(void)Motion::Limp(victim);
-				}
+				auto aim=ChestOf(victim);
+				if(!AstralFire::SurfacePoint(victim,a_orb.pos,aim) || aim.GetDistance(a_orb.pos)>a_radius) continue;
+				reached.push_back(victim);
+				if(reached.size()+discharges.size()>=maxDischarges) break;
+			}
+			if (reached.empty()) return;
+			a_orb.units -= budget;
+			const float share = budget/static_cast<float>(reached.size());
+			for (auto* victim : reached) {
+				auto& d=discharges.emplace_back();
+				d.cell=a_caster->parentCell->GetFormID();
+				d.target=victim->GetFormID();
+				d.emp=a_emp;
+				d.arc.caster=a_caster->GetFormID();
+				d.arc.pos=a_orb.pos;
+				d.arc.units=share;
+				d.arc.capacity=a_orb.capacity;
+				d.arc.arcRange=a_radius;
 			}
 			VisualFx::OverlayBurst(a_orb.pos, PlasmaMat(), a_emp ? 1.35f : 0.85f);
 			if (a_emp) {
@@ -1044,12 +1124,25 @@ namespace ARC::ElectricOrb
 			ReleaseAllPlates(a_orb);
 			// Mode discharges spend ChargeUnits. Fragments / body contact do not.
 			if (a_emp || a_orb.mode == Mode::kEmp || a_orb.instability >= 1.0f) {
-				RadialDump(a_orb, a_caster, cfg.ElectricEmpRadius(), 1.0f, true);
+				RadialDump(a_orb, a_caster, FromLegacyUnits(cfg.ElectricEmpRadius()), 1.0f, true);
 				a_orb.empFired = true;
 			} else if (a_orb.mode == Mode::kNova) {
-				RadialDump(a_orb, a_caster, cfg.ElectricNovaRadius(), 1.0f, false);
-			} else {
-				ArcOnce(a_orb, a_caster);
+				RadialDump(a_orb, a_caster, FromLegacyUnits(cfg.ElectricNovaRadius()), 1.0f, false);
+			} else if(a_caster && a_caster->parentCell && discharges.size()<maxDischarges && a_orb.units>.05f) {
+				auto& d=discharges.emplace_back();
+				d.cell=a_caster->parentCell->GetFormID();
+				auto& arc=d.arc;
+				arc.caster=a_caster->GetFormID();
+				arc.pos=a_orb.pos;
+				arc.mode=a_orb.mode;
+				arc.capacity=a_orb.capacity;
+				arc.units=std::exchange(a_orb.units,0.f);
+				arc.arcRange=a_orb.arcRange;
+				arc.immune=a_orb.immune;
+				arc.leader=a_orb.leader;
+				arc.relay=a_orb.relay;
+				arc.relayBudget=a_orb.relayBudget;
+				arc.chainLeft=a_orb.chainLeft;
 			}
 			EnqueueFragments(a_orb, fillSnap);
 			MaterialFx::EmitDebris(a_orb.pos, ShellMat(), 0.85f + fillSnap * 0.35f);
@@ -1151,11 +1244,12 @@ namespace ARC::ElectricOrb
 					a_orb.instability + cfg.ElectricInstabilityGain() * 0.35f * a_seconds);
 			}
 
+			const auto previous = a_orb.pos;
 			if (a_orb.fragment) {
 				Travel::Step(a_orb.pos, a_orb.dir, a_orb.speed, a_seconds);
 				g_tickTravel += a_orb.speed * a_seconds;
 				Paint(a_orb, 0.85f + FillOf(a_orb));
-				ProbeContact(a_orb, caster);
+				ProbeContact(a_orb, caster, previous);
 				return;
 			}
 
@@ -1176,7 +1270,9 @@ namespace ARC::ElectricOrb
 			Paint(a_orb, 1.6f + fill);
 			SyncMesh(a_orb);
 			ReleasePlatesFromIntegrity(a_orb);
-			ProbeContact(a_orb, caster);
+			// A discontinuous displacement is not a traversed chord.
+			const auto maxTravel = a_orb.speed*a_seconds + a_orb.radius*2;
+			if(ProbeContact(a_orb, caster, previous.GetDistance(a_orb.pos)<=maxTravel ? previous : a_orb.pos)) return;
 
 			if (a_orb.instability >= 1.0f && !a_orb.empFired) {
 				Break(a_orb, caster, true);
@@ -1187,9 +1283,11 @@ namespace ARC::ElectricOrb
 				a_orb.mode == Mode::kArc ||
 				a_orb.mode == Mode::kChain ||
 				a_orb.hitDischarge;
-			if (wantArc && a_orb.arcWait <= 0.0f && a_orb.units > 2.0f) {
-				ArcOnce(a_orb, caster);
-				a_orb.arcWait = cfg.ElectricArcCooldown();
+			if(a_orb.units<=2.f) {a_orb.leader={};a_orb.relay=0;}
+			if ((a_orb.relay || a_orb.leader.tip.target || (wantArc && a_orb.arcWait<=0)) && a_orb.units>2.f) {
+				if(a_orb.relay) ChainJump(a_orb,caster,RE::TESForm::LookupByID<RE::Actor>(a_orb.relay),a_orb.relayBudget,a_seconds);
+				else ArcOnce(a_orb, caster,a_seconds);
+				if(!a_orb.relay && !a_orb.leader.tip.target) a_orb.arcWait = cfg.ElectricArcCooldown();
 				a_orb.hitDischarge = false;
 			}
 			if (a_orb.mode == Mode::kPulse && a_orb.pulseWait <= 0.0f && a_orb.units > 4.0f) {
@@ -1227,12 +1325,12 @@ namespace ARC::ElectricOrb
 				orb.dir = { 0.0f, 1.0f, 0.0f };
 			}
 			orb.mass = cfg.ElectricMass() * fatten;
-			orb.speed = cfg.ElectricSpeed();
-			orb.radius = cfg.ElectricRadius() * std::sqrt(fatten);
+			orb.speed = FromLegacyUnits(cfg.ElectricSpeed());
+			orb.radius = FromLegacyUnits(cfg.ElectricRadius()) * std::sqrt(fatten);
 			orb.remaining = cfg.FormLifeSeconds(a_spell) + Spirally::ExtraLife();
 			orb.capacity = std::clamp(cfg.ElectricChargeCapacity() * fatten, 10.0f, 200.0f);
 			orb.leak = std::clamp(cfg.ElectricLeakRate(), 0.1f, 5.0f);
-			orb.arcRange = std::clamp(cfg.ElectricArcRange() * std::sqrt(fatten), 70.0f, 840.0f);
+			orb.arcRange = FromLegacyUnits(std::clamp(cfg.ElectricArcRange() * std::sqrt(fatten), 70.0f, 840.0f));
 			orb.units = std::min(orb.capacity, a_share * 0.55f + cfg.ElectricChargeCapacity() * 0.25f);
 			orb.pulseWait = cfg.ElectricPulsePeriod();
 			orb.hitDischarge = ContainsI(a_hint, "OnImpact");
@@ -1337,11 +1435,11 @@ namespace ARC::ElectricOrb
 		}
 
 		auto origin = a_caster->GetPosition();
-		origin.z += cfg.ElectricLaunchHeight();
+		origin.z += FromLegacyUnits(cfg.ElectricLaunchHeight());
 		origin = Muzzle::From(a_caster, origin);
 		if (a_origin) {
 			origin = *a_origin;
-			origin.z += 24.0f;
+			origin.z += FromLegacyUnits(24.0f);
 		} else {
 			RE::NiPoint3 hit;
 			if (Triggers::LastHit(hit) ||
@@ -1349,7 +1447,7 @@ namespace ARC::ElectricOrb
 			    MagmaOrb::LastImpact(hit) ||
 			    SpiralCold::LastImpact(hit)) {
 				origin = hit;
-				origin.z += 24.0f;
+				origin.z += FromLegacyUnits(24.0f);
 			}
 		}
 		const auto heading = AimFrom(a_caster, origin);
@@ -1458,6 +1556,7 @@ namespace ARC::ElectricOrb
 
 	void Update(float a_seconds)
 	{
+		if(a_seconds>0 && !discharges.empty()) AdvanceDischarges(a_seconds);
 		if ((g_orbs.empty() && g_pending.empty()) || a_seconds <= 0.0f) {
 			return;
 		}
@@ -1526,6 +1625,7 @@ namespace ARC::ElectricOrb
 
 	void Clear()
 	{
+		discharges.clear();
 		for (auto& orb : g_orbs) {
 			StopLoop(orb);
 			DiscardMesh(orb);

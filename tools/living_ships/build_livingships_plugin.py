@@ -7,6 +7,7 @@ master; the builder fails if a grafted subrecord still points at an ArcaneCondui
 
     python build_livingships_plugin.py --plan
     python build_livingships_plugin.py --stage        # Build/Data/ArcaneConduit_LivingShips.esm
+Export the Venom spitter with export_venom_spitter.py before staging the ESM.
 Then (game closed): install the loose actor files, then
     python ../anim_textdata.py --stage --source <staged esm> --archive "ArcaneConduit_LivingShips - Main.ba2" --no-models
     python -B pack_actor_skins.py
@@ -362,11 +363,18 @@ def main(argv: list[str] | None = None) -> int:
 	# replace both the shader path and its corresponding MaterialID.
 	from material_links import material_id
 	from growth import nc, SKINS
+	# Keep the original graft STAT IDs. The dedicated mesh has one contiguous
+	# FormID per palette, in the same order as the designer's art lookup.
+	venom = "venom_spitter"
+	venom_model = rf"ArcaneConduit\LivingShips\Growth_{venom}.nif"
+	if not sfpaths.resolve_data("Meshes/" + venom_model).is_file():
+		raise FileNotFoundError("Stage Growth_venom_spitter.nif with export_venom_spitter.py")
+	venom_art = [(0x890, "Arc_Growth_" + venom, venom_model)]
 	for palette, shade in enumerate(("cryonics", "pyrolysis", "vitalics")):
 		mat = rf"Materials\ArcaneConduit\weap_conduit_tint_{shade}.mat"
 		assert (sfpaths.STAGE / mat).exists() or (sfpaths.DATA / mat).exists()
-		for index, stem in enumerate(SKINS):
-			local = 0x873 + palette * 3 + index
+		for index, stem in enumerate((*SKINS, venom)):
+			local = 0x891 + palette if stem == venom else 0x873 + palette * 3 + index
 			name = f"Design_{shade}_{stem}"
 			model = rf"ArcaneConduit\LivingShips\{name}.nif"
 			mesh = sfpaths.STAGE / "Meshes" / model
@@ -380,10 +388,21 @@ def main(argv: list[str] | None = None) -> int:
 			if not mesh.exists() or mesh.read_bytes()!=payload:
 				mesh.write_bytes(payload)
 			edid = "Arc_Growth_" + name
+			if stem == venom:
+				venom_art.append((local, edid, model))
+				continue
 			if edid not in doc.by_edid():
 				inject_factory_records(doc,[stat(edid,0x01000000+local,model=model)])
 			assert doc.by_edid()[edid].form_id & 0xfff == local
 	unity_eggs(doc)
+	for local, edid, model in venom_art:
+		form = (doc.local_prefix() << 24) | local
+		existing = doc.by_edid().get(edid)
+		if existing is None:
+			assert all(r.form_id != form for r in doc.iter_records()), hex(form)
+			doc.inject_records([stat(edid, form, model=model)])
+		else:
+			assert existing.form_id == form and existing.sub(b"MODL").rstrip(b"\0").decode() == model
 	dest = doc.save(args.out)
 	errs = validate_plugin(dest)
 	print(f"staged {dest} ({dest.stat().st_size} bytes), added {added}; validate: {errs or 'ok'}")

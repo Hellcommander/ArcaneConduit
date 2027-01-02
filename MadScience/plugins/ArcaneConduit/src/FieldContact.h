@@ -77,6 +77,13 @@ namespace ARC::SpellForms
             return data.is_array() && data.size()==3 && data[2].is_object() ? data[2].value("venomMods",0) : 0;
         }
         // Divert only the immediate damage rows. Leave custom control and timed effects alone.
+        void ConvertToArc() {
+            auto data=nlohmann::json::parse(recipe,nullptr,false);
+            if (!data.is_array() || data.size()!=3 || !data[2].contains("effects")) return;
+            for (auto& row:data[2]["effects"])
+                if (row[0]=="Arc_MGEF_Contact" && row[2]==0) row[0]="Arc_MGEF_Arc";
+            recipe=data.dump();
+        }
         double StormDamage(bool divert) {
             auto data=nlohmann::json::parse(recipe,nullptr,false);
             if (!data.is_array() || data.size()!=3 || !data[2].contains("effects")) return 0;

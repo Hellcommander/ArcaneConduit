@@ -242,7 +242,7 @@ def emit(
             count=1,
             components=_craft(
                 row["craft"], wire=res_wire, magnet=res_magnet, heavy=res_heavy,
-            ),
+            ) + [(0x00252074, 1)],
             desc=row["name"],
         ))
         made.append(rec)

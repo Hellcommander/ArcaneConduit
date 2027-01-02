@@ -1,0 +1,30 @@
+# Equipment filters precede ordinary catalog rows. All timings are milliseconds.
+pack|1|ag_pair
+require|fist|sword|*|*|melee_link|ag_pair:sword-l|ag_gate:iron_gate|high_punch|ag_gate:forearm-turn|315|135|285|20
+require|fist|sword|*|*|route|ag_pair:sword-l-follow|ag_gate:iron_gate|ag_gate:short-punch|high_punch|ag_gate:forearm-turn|155|310|hit|20
+require|sword|fist|*|*|melee_link|ag_pair:sword-r|ag_gate:iron_gate|high_punch|ag_gate:forearm-turn|315|135|285|20
+require|sword|fist|*|*|route|ag_pair:sword-r-follow|ag_gate:iron_gate|ag_gate:short-punch|high_punch|ag_gate:forearm-turn|155|310|hit|20
+require|fist|knife|*|*|melee_link|ag_pair:knife-l|ag_wing:centerline|high_punch|ag_wing:second|290|115|240|20
+require|fist|knife|*|*|route|ag_pair:knife-l-follow|ag_wing:centerline|ag_wing:rib-punch|high_punch|ag_wing:second|155|285|hit|20
+require|knife|fist|*|*|melee_link|ag_pair:knife-r|ag_wing:centerline|high_punch|ag_wing:second|290|115|240|20
+require|knife|fist|*|*|route|ag_pair:knife-r-follow|ag_wing:centerline|ag_wing:rib-punch|high_punch|ag_wing:second|155|285|hit|20
+require|fist|impact|*|*|melee_link|ag_pair:impact-l|ag_thai:muay_thai|high_punch|ag_thai:rising-elbow|300|150|335|20
+require|fist|impact|*|*|route|ag_pair:impact-l-follow|ag_thai:muay_thai|ag_thai:high-shell|high_punch|ag_thai:rising-elbow|0|275|guarded|20
+require|impact|fist|*|*|melee_link|ag_pair:impact-r|ag_thai:muay_thai|high_punch|ag_thai:rising-elbow|300|150|335|20
+require|impact|fist|*|*|route|ag_pair:impact-r-follow|ag_thai:muay_thai|ag_thai:high-shell|high_punch|ag_thai:rising-elbow|0|275|guarded|20
+require|empty|sword|any|*|melee_link|ag_pair:sword-ankle|ag_turn:turning_gate|low_kick|ag_turn:ankle-prop|365|285|460|20
+require|empty|sword|any|*|route|ag_pair:sword-wheel|ag_turn:turning_gate|ag_turn:ankle-prop|high_kick|ag_turn:knee-wheel|285|425|hit|20
+require|empty|long|any|*|melee_link|ag_pair:staff-knee|ag_tai:yang|high_kick|ag_tai:golden-rooster|395|350|530|20
+require|empty|long|any|*|route|ag_pair:staff-counter|ag_tai:yang|ag_tai:ward-off|high_kick|ag_tai:golden-rooster|0|290|guarded|20
+require|empty|ranged|any|*|route|ag_pair:gun-space|ag_tkd:taekwondo|ag_tkd:ap-chagi|low_kick|ag_tkd:mireo-chagi|250|395|hit|20
+require|empty|ranged|any|*|route|ag_pair:gun-turn|ag_tkd:taekwondo|ag_tkd:dollyeo-chagi|high_kick|ag_tkd:yeop-chagi|350|500|blocked|20
+require|empty|whip|any|*|melee_link|ag_pair:whip-front|ag_tkd:taekwondo|low_kick|ag_tkd:ap-chagi|365|275|410|20
+require|empty|chain|any|*|melee_link|ag_pair:chain-reap|ag_turn:turning_gate|low_kick|ag_turn:large-reap|390|320|510|20
+require|empty|flail|any|*|melee_link|ag_pair:flail-sweep|ag_gate:iron_gate|low_kick|ag_gate:foot-sweep|350|235|410|20
+require|empty|nunchaku|any|*|route|ag_pair:sticks-counter|ag_jow:jow_ga|ag_jow:crane-wing|low_kick|ag_jow:low-side|0|275|guarded|20
+require|empty|rope|any|*|route|ag_pair:rope-lotus|ag_tai:yang|ag_tai:heel-kick|low_kick|ag_tai:low-lotus|340|515|hit|20
+# Keep the secondary weapon or shield under its provider's control.
+require|shield|sword|any|*|route|ag_pair:shield-counter|ag_gate:iron_gate|ag_gate:frontale|high_kick|ag_gate:knee|0|265|guarded|20
+require|shield|sword|any|*|melee_link|ag_pair:shield-sweep|ag_gate:iron_gate|low_kick|ag_gate:foot-sweep|335|235|410|20
+require|knife|knife|any|*|melee_link|ag_pair:knives-side|ag_hap:hapkido|high_kick|ag_hap:side-thrust|355|365|560|20
+require|knife|knife|any|*|route|ag_pair:knives-turn|ag_hap:hapkido|ag_hap:side-thrust|low_kick|ag_hap:low-turn|370|535|hit|20

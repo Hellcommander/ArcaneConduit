@@ -5,7 +5,16 @@
 int main()
 {
 	using namespace ARC::ConduitClone::Refit;
-	Bill inventory{{7, 4}, {8, 10}};
+	const std::map<ID,std::vector<ID>> resources{{101,{1,2,3}},{102,{4}}};
+    Bill stock{{1,3},{2,2},{3,2},{4,1}};
+    auto count=[&](ID id){return stock[id];};
+    Bill purchase{{1,2},{101,4},{102,1}};
+    assert(!AllocateResources(purchase,resources,count));
+    assert((purchase==Bill{{1,3},{2,2},{3,1},{4,1}}));
+    Bill shortage{{101,4},{102,2}};
+    auto beforeBill=shortage;
+    assert(AllocateResources(shortage,resources,count)==102 && shortage==beforeBill);
+    Bill inventory{{7, 4}, {8, 10}};
 	const Bill refunds{{7, 6}, {8, 3}};
 	bool original = true;
 	auto consume = [&] {

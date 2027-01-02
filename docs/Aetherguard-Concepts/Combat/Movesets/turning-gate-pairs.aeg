@@ -1,0 +1,5 @@
+# Optional hit reactions. Removing this file leaves Turning Gate playable.
+# reaction | move | NPC cue | last 30 Hz frame | min gap | max gap | rear clearance (m)
+pack|1|ag_turn
+reaction|ag_turn:small-reap|ag_turn_stumble|24|0.53|0.88|0.55
+reaction|ag_turn:large-reap|ag_turn_breakfall|60|0.53|0.88|1.35

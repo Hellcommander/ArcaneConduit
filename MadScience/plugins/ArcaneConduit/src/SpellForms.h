@@ -65,6 +65,16 @@ namespace ARC::SpellForms
 {
 	[[nodiscard]] RE::SpellItem* Craft(std::string_view recipe, std::size_t index, RE::Actor* caster, float scale = 1.0f);
     [[nodiscard]] bool CraftAvailable();
+    // Synchronous per-component lookup for legacy handlers. Never mutate the pooled spell.
+    struct ImpactScope {
+        ImpactScope(const RE::SpellItem*, const SpellCraft::Traits&);
+        ~ImpactScope();
+        ImpactScope(const ImpactScope&) = delete;
+        ImpactScope& operator=(const ImpactScope&) = delete;
+        const RE::SpellItem* spell;
+        const SpellCraft::Traits& traits;
+        const ImpactScope* previous;
+    };
     [[nodiscard]] SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode);
     [[nodiscard]] SpellCraft::Traits TraitsFor(const RE::SpellItem* spell);
     [[nodiscard]] std::string_view ProjectileRecipe(RE::SpellItem* spell, const RE::TESForm* body);

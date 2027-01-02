@@ -13,6 +13,7 @@ function section(start,end) {
   return grid.slice(a,b);
 }
 const api = new Function("library",[
+  section("  const effectsPerStage =", ";").trim()+";",
   "const projectileFeatures={motion:1,summons:{},impacts:{Beam:24,Push:14,Pull:15,Pulse:20,RiftPair:48,Deluge:32,TidalWave:24,Bloom:18,ClusterBomb:24,Hydra:36,Forking:22,Saw:18,LightningOrb:26,MagmaOrb:28,Flail:20,NeedleShower:26}};",
   section("  const projectileBodies =", "  function presetDelivery("),
   section("  function convertProjectile(", "  function editImport("),

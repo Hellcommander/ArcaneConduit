@@ -21,6 +21,7 @@ def main():
     nav = records(OUT)
     arc = records(GAME.with_name('ArcaneConduit.esm'))
     system = arc['Arc_Lctn_ChaosAnchorage']
+    assert arc['ArcCELLChaosAnchorage'].flags & 4, 'Ship MoveTo requires a unique destination CELL'
     veil = arc['Arc_Lctn_VeilNursery']
     pad = arc['Arc_REFR_VeilNurseryMapMarker']
     assert system.sub(b'XNAM') == veil.sub(b'XNAM') == arc['Arc_Star_ChaosAnchorage'].sub(b'DNAM')

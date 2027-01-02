@@ -2,6 +2,10 @@
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "AstralRuntime.h"
+#include "WeaveGrowth.h"
+#include "WeaveSpatial.h"
+#include "WorldRay.h"
 #include "Audio.h"
 #include "Config.h"
 #include "Construct.h"
@@ -26,7 +30,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ARC::Voltspike
@@ -43,6 +47,7 @@ namespace ARC::Voltspike
 
 		struct Bolt
 		{
+			std::uint64_t serial{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -62,26 +67,15 @@ namespace ARC::Voltspike
 
 		std::vector<Bolt> g_bolts;
 		std::vector<Bolt> g_pending;
-
-		struct Closest
-		{
-			float distance{ 0.0f };
-			float along{ 0.0f };
+		std::uint64_t nextSerial{};
+		struct Relay {
+			Bolt payload{};
+			WeaveGrowth::Leader leader{};
+			std::vector<std::uint32_t> lit;
+			unsigned material{}, maxHops{};
+			float damage{}, instability{}, reach{};
 		};
-
-		[[nodiscard]] Closest ClosestOnSegment(
-			const RE::NiPoint3& a_point,
-			const RE::NiPoint3& a_from,
-			const RE::NiPoint3& a_to)
-		{
-			const auto  span = a_to - a_from;
-			const float lenSq = span.SqrLength();
-			if (lenSq <= 0.0001f) {
-				return { a_point.GetDistance(a_from), 0.0f };
-			}
-			const float t = std::clamp((a_point - a_from).Dot(span) / lenSq, 0.0f, 1.0f);
-			return { a_point.GetDistance(a_from + (span * t)), t };
-		}
+		std::vector<Relay> relays;
 
 		[[nodiscard]] float Energy(const Bolt& a_bolt)
 		{
@@ -113,7 +107,7 @@ namespace ARC::Voltspike
 		{
 			if (auto* target = Targeting::CombatTarget(a_caster)) {
 				auto aim = target->GetPosition();
-				aim.z += 80.0f;
+				aim.z += FromLegacyUnits(80.0f);
 				auto dir = aim - a_origin;
 				if (dir.Unitize() > 0.0f) {
 					return dir;
@@ -142,60 +136,54 @@ namespace ARC::Voltspike
 			}
 		}
 
-		void ChainFrom(
-			RE::Actor*          a_caster,
-			Bolt&               a_bolt,
-			RE::Actor*          a_from,
-			float               a_damage,
-			std::uint32_t       a_mat,
-			float               a_instability,
-			std::unordered_set<RE::TESFormID>& a_lit)
+		// A relay outlives its initiating bolt. Keep IDs and the cast payload,
+		// never actor pointers or references into the projectile vector.
+		void ChainFrom(const Bolt& bolt, RE::Actor* victim, float damage, unsigned mat, float instability)
+		{
+			if (relays.size() >= 24 || ArcPath::BelowConductivityGate(mat)) return;
+			const auto& cfg = Config::Get();
+			const auto mul = ArcPath::HopMul(mat);
+			Relay r;
+			r.maxHops = unsigned(std::clamp(cfg.VoltspikeMaxHops()*mul+.01f,0.f,6.f));
+			r.damage = damage * cfg.VoltspikeHopDamage();
+			if (!r.maxHops || r.damage <= .5f) return;
+			r.reach = PlanetContext::Range(FromLegacyUnits(cfg.VoltspikeHopReach())) * mul;
+			r.material = mat;
+			r.instability = instability;
+			r.payload.serial = bolt.serial;
+			r.payload.caster = bolt.caster;
+			r.payload.spell = bolt.spell;
+			r.payload.payloads = bolt.payloads;
+			r.lit.push_back(victim->GetFormID());
+			relays.push_back(std::move(r));
+		}
+
+		bool Advance(Relay& r, float seconds)
 		{
 			const auto& cfg = Config::Get();
-			if (ArcPath::BelowConductivityGate(a_mat)) {
-				return;
+			auto* caster = RE::TESForm::LookupByID<RE::Actor>(r.payload.caster);
+			auto* root = RE::TESForm::LookupByID<RE::Actor>(r.lit.back());
+			if (!caster || caster->IsDead() || !caster->parentCell || !root ||
+				root->parentCell != caster->parentCell) return false;
+			const auto source = WeaveSpatial::Torso(root->GetPosition());
+			auto* next = r.leader.tip.target ? RE::TESForm::LookupByID<RE::Actor>(r.leader.tip.target) :
+				ArcPath::SelectTarget(caster,source,r.reach,cfg.VoltspikeHurtsCaster() ? nullptr : caster,&r.lit);
+			if (!next || next->IsDead()) return false;
+			const auto hop = r.lit.size()-1;
+			if (!AstralFire::GrowOrb(r.leader,caster,next,source,r.reach,seconds,r.material,
+				.75f-float(hop)*.1f,std::max(12.f,2*r.reach))) return r.leader.tip.target != 0;
+			const auto id = next->GetFormID();
+			for (auto& bolt : g_bolts) if (bolt.serial == r.payload.serial) {
+				if (IsImmune(bolt,id)) return false;
+				MakeImmune(bolt,id,cfg.VoltspikeHitCooldown());
 			}
-			const float hopMul = ArcPath::HopMul(a_mat);
-			const float reach = PlanetContext::Range(cfg.VoltspikeHopReach()) * hopMul;
-			float       hopDmg = a_damage * cfg.VoltspikeHopDamage();
-			RE::NiPoint3 from = a_from->GetPosition();
-			std::vector<std::uint32_t> ignore;
-			ignore.reserve(a_lit.size());
-			for (const auto id : a_lit) {
-				ignore.push_back(id);
-			}
-			RE::Actor* exclude = cfg.VoltspikeHurtsCaster() ? nullptr : a_caster;
-			const std::uint32_t maxHops = static_cast<std::uint32_t>(std::clamp(
-				static_cast<float>(cfg.VoltspikeMaxHops()) * hopMul + 0.01f,
-				0.0f,
-				6.0f));
-			for (std::uint32_t hop = 0; hop < maxHops; ++hop) {
-				if (hopDmg <= 0.5f) {
-					break;
-				}
-				auto* next = ArcPath::SelectTarget(a_caster, from, reach, exclude, &ignore);
-				if (!next) {
-					break;
-				}
-				const float wound = hopDmg * ArcPath::DamageMul(a_mat, a_instability);
-				MaterialFx::Wound(next, wound, a_mat);
-				ApplyPayloads(a_caster, a_bolt, next);
-				Kinetics::Track(next, a_caster);
-				ArcPath::Spec spec;
-				spec.from = from;
-				spec.to = next->GetPosition();
-				spec.material = a_mat;
-				spec.intensity = 0.75f - (static_cast<float>(hop) * 0.1f);
-				spec.instability = a_instability;
-				spec.seed = a_bolt.caster ^ (next->GetFormID() + hop * 97u);
-				(void)ArcPath::DrawBolt(spec);
-				MakeImmune(a_bolt, next->GetFormID(), cfg.VoltspikeHitCooldown());
-				a_lit.insert(next->GetFormID());
-				ignore.push_back(next->GetFormID());
-				from = next->GetPosition();
-				hopDmg *= cfg.VoltspikeHopFalloff();
-				Audio::Play("lightning_arc", from, false);
-			}
+			r.lit.push_back(id);
+			MaterialFx::Wound(next,r.damage*ArcPath::DamageMul(r.material,r.instability),r.material);
+			ApplyPayloads(caster,r.payload,next);
+			Kinetics::Track(next,caster);
+			Audio::Play("lightning_arc",next->GetPosition(),false);
+			r.damage *= cfg.VoltspikeHopFalloff();
+			return r.lit.size() <= r.maxHops && r.damage > .5f;
 		}
 
 		void Strike(Bolt& a_bolt, RE::Actor* a_caster, RE::Actor* a_victim)
@@ -223,7 +211,7 @@ namespace ARC::Voltspike
 
 			ArcPath::Spec spec;
 			spec.from = a_bolt.pos;
-			spec.to = a_victim->GetPosition();
+			spec.to = WeaveSpatial::Torso(a_victim->GetPosition());
 			spec.material = mat;
 			spec.intensity = 1.05f;
 			spec.instability = instability;
@@ -233,9 +221,7 @@ namespace ARC::Voltspike
 			Triggers::ReportImpact();
 
 			if (a_caster && a_victim->IsHostileToActor(a_caster)) {
-				std::unordered_set<RE::TESFormID> lit;
-				lit.insert(a_victim->GetFormID());
-				ChainFrom(a_caster, a_bolt, a_victim, damage, mat, instability, lit);
+				ChainFrom(a_bolt,a_victim,damage,mat,instability);
 			}
 
 			// Pierce spends a contact and bleeds speed (energy ~ v^2).
@@ -266,7 +252,8 @@ namespace ARC::Voltspike
 			if (drag > 0.0f) {
 				a_bolt.speed *= std::max(0.0f, 1.0f - (drag * a_seconds));
 			}
-			const float step = a_bolt.speed * a_seconds;
+			// Keep speed in authored units for the kinetic coefficients.
+			const float step = FromLegacyUnits(a_bolt.speed) * std::min(a_seconds,std::max(0.f,a_bolt.remaining));
 			const auto  from = a_bolt.pos;
 			a_bolt.pos = a_bolt.pos + (a_bolt.dir * step);
 			a_bolt.remaining -= a_seconds;
@@ -274,26 +261,37 @@ namespace ARC::Voltspike
 			VisualFx::Trail(from, a_bolt.dir, kPlasma);
 			VisualFx::Overlay(from, a_bolt.dir, kPlasma, 3u, 1.4f, 0.08f);
 
+			const auto ray = WorldRay::CastFor(caster,from,a_bolt.pos);
+			if (!ray.queried) { a_bolt.remaining = 0; return; }
+			const auto end = ray.hit ? ray.point : a_bolt.pos;
 			const auto nearby = Targeting::ActorsNearPoint(
-				caster,
-				a_bolt.pos,
-				std::max(a_bolt.radius * 4.0f, step + a_bolt.radius),
+				caster, (from+end)*.5f,
+				from.GetDistance(end)*.5f + a_bolt.radius + 3.f,
 				cfg.VoltspikeHurtsCaster() ? nullptr : caster);
+			std::vector<WeaveSpatial::Contact> hits;
+			const double finish = step>0 ? std::clamp(from.GetDistance(end) /
+				(FromLegacyUnits(a_bolt.speed)*a_seconds),0.f,1.f) : 0.;
+			double stop = 2;
 			for (auto* actor : nearby) {
-				if (!actor || actor->IsDead() || IsImmune(a_bolt, actor->GetFormID())) {
-					continue;
-				}
-				const auto hit = ClosestOnSegment(actor->GetPosition(), from, a_bolt.pos);
-				if (hit.distance > a_bolt.radius + 40.0f) {
-					continue;
-				}
-				Strike(a_bolt, caster, actor);
-				if (a_bolt.remaining <= 0.0f) {
-					return;
-				}
+				if (!actor || actor->parentCell != caster->parentCell) continue;
+				stop = std::min(stop,AstralFire::OrbContact(actor,from,end,a_bolt.radius,true,false,finish));
+				if (actor->IsDead() || IsImmune(a_bolt,actor->GetFormID())) continue;
+				const auto t = AstralFire::OrbContact(actor,from,end,a_bolt.radius,false,false,finish);
+				if (t < stop && t <= 1) hits.push_back({t,actor->GetFormID()});
 			}
+			std::sort(hits.begin(),hits.end());
+			for (const auto& hit : hits) {
+				if (hit.time >= stop) break;
+				auto* actor = RE::TESForm::LookupByID<RE::Actor>(hit.id);
+				if (!actor || actor->IsDead() || IsImmune(a_bolt,hit.id)) continue;
+				a_bolt.pos = from+(end-from)*float(hit.time);
+				Strike(a_bolt, caster, actor);
+				if (a_bolt.remaining <= 0.f) return;
+			}
+			a_bolt.pos = stop <= 1 ? from+(end-from)*float(stop) : end;
+			if (ray.hit || stop <= 1) a_bolt.remaining = 0;
 
-			if (a_bolt.pos.z < a_bolt.spawnZ - PlanetContext::Range(900.0f)) {
+			if (a_bolt.pos.z < a_bolt.spawnZ - PlanetContext::Range(FromLegacyUnits(900.0f))) {
 				VisualFx::OverlayBurst(a_bolt.pos, kPlasma, 0.20f);
 				a_bolt.remaining = 0.0f;
 			}
@@ -323,12 +321,13 @@ namespace ARC::Voltspike
 		}
 
 		RE::NiPoint3 origin = a_caster->GetPosition();
-		origin.z += cfg.VoltspikeLaunchHeight();
+		origin.z += FromLegacyUnits(cfg.VoltspikeLaunchHeight());
 		origin = Muzzle::From(a_caster, origin);
 		const auto aim = AimFrom(a_caster, origin);
 
 		for (std::uint32_t i = 0; i < want; ++i) {
-			Bolt bolt;
+			Bolt bolt{};
+			bolt.serial = ++nextSerial;
 			bolt.caster = a_caster->GetFormID();
 			bolt.spell = a_spell->GetFormID();
 			if (a_payloads) {
@@ -352,7 +351,7 @@ namespace ARC::Voltspike
 			bolt.spawnZ = origin.z;
 			bolt.mass = cfg.VoltspikeMass();
 			bolt.speed = cfg.VoltspikeSpeed();
-			bolt.radius = cfg.VoltspikeRadius();
+			bolt.radius = FromLegacyUnits(cfg.VoltspikeRadius());
 			bolt.remaining = cfg.FormLifeSeconds(a_spell);
 			bolt.piercesLeft = std::max(1u, cfg.VoltspikePierces());
 			g_pending.push_back(std::move(bolt));
@@ -368,6 +367,8 @@ namespace ARC::Voltspike
 
 	void Update(float a_seconds)
 	{
+		if (!(a_seconds > 0)) return;
+		std::erase_if(relays,[&](Relay& r){return !Advance(r,a_seconds);});
 		for (auto& bolt : g_pending) {
 			if (g_bolts.size() >= Config::Get().VoltspikeMaxLive()) {
 				break;
@@ -388,11 +389,12 @@ namespace ARC::Voltspike
 
 	std::size_t Count()
 	{
-		return g_bolts.size() + g_pending.size();
+		return g_bolts.size() + g_pending.size() + relays.size();
 	}
 
 	void Clear()
 	{
+		relays.clear();
 		g_bolts.clear();
 		g_pending.clear();
 	}

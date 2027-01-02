@@ -1,0 +1,26 @@
+#gyreMode {display:grid;grid-template-columns:1.38fr 1fr;gap:24px;margin-top:20px;color:#dfedf4;font-size:16px}
+#gyreMode[hidden] {display:none}
+#gyreMode h2 {margin:6px 0;font-size:25px;font-weight:500;color:white}
+#gyreMode small {font-size:12px;letter-spacing:.12em;color:#99d6e1;font-weight:600}
+.gy-work,.gy-library {background:rgba(8,20,32,.95);border:1px solid #385669;padding:22px}
+.gy-diagram {display:flex;align-items:center;justify-content:space-between;min-height:136px;border-bottom:1px solid #416175;padding-bottom:12px}
+.gy-diagram svg {width:55%}
+.gy-diagram span,#gyStatus,#gySummary {color:#abc3cf;font-size:14px;line-height:1.5}
+#gySlots {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+#gyreMode button {font:inherit;cursor:pointer;border:1px solid #415a6a;background:#142737;color:#ecf7ff;padding:12px;text-align:left}
+#gyreMode button:hover,#gyreMode button:focus-visible {outline:2px solid #daffff;outline-offset:1px}
+#gyreMode button[aria-pressed=true] {background:#1a424b;border-color:#7af8ec;box-shadow:inset 4px 0 #7af8ec}
+#gyreMode button:disabled {opacity:.48;cursor:default}
+#gySlots button {min-height:101px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#gySlots strong {font-size:19px;font-weight:500}
+#gySlots span,#gyOptions span {color:#bdd0db;font-size:14px;line-height:1.3}
+#gyOptions {display:grid;gap:7px;margin:14px 0 18px}
+#gyOptions button {display:grid;gap:4px;padding:10px 14px}
+#gyOptions strong {display:flex;justify-content:space-between;font-weight:550;gap:6px}
+#gyOptions em {color:#ffd3a3;font-size:14px;font-style:normal}
+.gy-library {display:flex;flex-direction:column}
+.gy-actions {margin-top:auto;display:flex;gap:8px}
+#gyreMode #gyApply {margin-left:auto;color:#0b212b;background:#9bebdf;font-weight:bold}
+#gyStatus {margin:9px 0 0;min-height:21px}
+#gySummary {border-top:1px solid #416175;padding-top:14px;white-space:pre-line}
+@media(max-width:950px){#gyreMode{grid-template-columns:1fr}.gy-diagram svg{max-width:380px}}

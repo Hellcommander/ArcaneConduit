@@ -1,5 +1,5 @@
 #include "FlameLance.h"
-#include "WeaveSpatial.h"
+#include "WeaveMesh.h"
 #include "WorldRay.h"
 #include "Muzzle.h"
 
@@ -21,6 +21,7 @@
 #include "PlanetContext.h"
 #include "Seeking.h"
 #include "SurfaceFlow.h"
+#include "WeaveVisual.h"
 #include "Targeting.h"
 #include "Travel.h"
 #include "Triggers.h"
@@ -375,6 +376,17 @@ namespace ARC::FlameLance
 			}
 		}
 
+		WeaveSpatial::Point Position(const RE::NiPoint3& p) { return {p.x,p.y,p.z}; }
+
+		WeaveMesh::Basis LanceAxes(const RE::NiPoint3& dir)
+		{
+			using namespace WeaveMesh;
+			const auto f = Position(dir);
+			auto r = Cross(f, std::abs(f.z)<0.95 ? Point{0,0,1} : Point{0,1,0});
+			r = r*(1/std::sqrt(r.Dot(r)));
+			return {f,r,Cross(r,f)};
+		}
+
 		void EmitTrail(const Spear& a_spear)
 		{
 			const auto& cfg = Config::Get();
@@ -416,6 +428,11 @@ namespace ARC::FlameLance
 			}
 
 			const auto n = std::max(2u, cfg.FlameLanceTrailCount()) * a_spear.stack;
+			const auto shape = LanceAxes(a_spear.dir).Evaluate({Position(a_spear.pos),a_spear.radius});
+			for (const auto& v : shape.vertices) {
+				(void)FLP::Emit::EmitAt(float(v.x),float(v.y),float(v.z),
+					a_spear.dir.x,a_spear.dir.y,a_spear.dir.z,mat,1,0.10f,0.045f);
+			}
 			(void)FLP::Emit::EmitAt(
 				pt.x,
 				pt.y,
@@ -557,6 +574,10 @@ namespace ARC::FlameLance
 
 			if (cfg.FlameLanceResidueMass() > 0.0f) {
 				SurfaceFlow::Seed(a_caster, a_pos, mid, cfg.FlameLanceResidueMass() * 0.55f);
+			}
+			if(mid==unsigned(M::Ember) || mid==unsigned(M::Plasma) || mid==unsigned(M::Tar) || mid==unsigned(M::Oil)) {
+				SurfaceFlow::Heat(a_caster,a_pos,{},.65+.45*ChargeFraction(a_spear),.08,1100,false);
+				WeaveVisual::Illuminate(a_caster,{a_pos.x,a_pos.y,a_pos.z},false);
 			}
 		}
 
@@ -828,6 +849,11 @@ namespace ARC::FlameLance
 			const float remaining = std::max(0.f, PlanetContext::Range(FromLegacyUnits(cfg.FlameLanceRange())) - a_spear.travelled);
 			const float step = std::clamp(a_spear.speed * a_seconds, 0.f, remaining);
 			const auto end = from + a_spear.dir * step;
+			const auto axes = LanceAxes(a_spear.dir);
+			const WeaveMesh::Lobe shape{axes.Evaluate({Position(from),a_spear.radius}),
+				axes.Evaluate({Position(end),a_spear.radius})};
+			double limit = 1;
+			bool blocked = false;
 			a_spear.pos = end;
 
 			// Mild gravity so the spear arcs like a thrown lance.
@@ -837,19 +863,27 @@ namespace ARC::FlameLance
 			std::vector<WeaveSpatial::Contact> contacts;
 			if (a_caster && step > 0 && a_spear.speed >= FromLegacyUnits(cfg.FlameLanceMinSpeed())) {
 				const auto nearby = Targeting::ActorsNearPoint(a_caster, (from + end) * 0.5f,
-					a_spear.radius + step * 0.5f + WeaveSpatial::torsoOffset, cfg.FlameLanceHurtsCaster() ? nullptr : a_caster);
-				// The ray includes unclassified physics bodies. Record it for
-				// comparison, never turn its absence into a confirmed clear route.
-				const bool sample = cfg.Verbose() && !a_spear.sawBody && a_spear.samples < 128;
-				if (sample) {
-					const auto ray = WorldRay::CastFor(a_caster, from, end);
+					2.5f * a_spear.radius + step * 0.5f + WeaveSpatial::torsoOffset, cfg.FlameLanceHurtsCaster() ? nullptr : a_caster);
+				// Stop at the first unclassified body. Do not infer a penetrable
+				// actor from a body ID alone, even on a piercing lance.
+				const auto ray = WorldRay::CastFor(a_caster, from, end);
+				if (cfg.Verbose() && !a_spear.sawBody && a_spear.samples < 128) {
 					a_spear.sawBody = ray.hit;
 					if (++a_spear.samples <= 3 || ray.hit || !ray.queried) {
 						REX::INFO("[WeaveLance] step={} t={:.4f} from=({:.3f},{:.3f},{:.3f}) to=({:.3f},{:.3f},{:.3f}) r={:.3f} world={} distance={:.4f} body={:X}",
 							a_spear.samples, a_spear.flightAge, from.x, from.y, from.z, end.x, end.y, end.z,
 							a_spear.radius, ray.hit ? "body" : ray.queried ? "clear" : "unknown", ray.distance, ray.body);
 					}
-					if (!ray.queried) a_spear.samples = 128;
+				}
+				if (!ray.queried) {
+					a_spear.pos = from;
+					EndSpear(a_spear, a_caster, false, false);
+					a_spear.speed = 0;
+					return;
+				}
+				if (ray.hit) {
+					blocked = true;
+					limit = std::clamp(double(ray.distance)/step,0.,1.);
 				}
 				for (auto* victim : nearby) {
 					if (!victim || victim->IsDead()) {
@@ -859,17 +893,18 @@ namespace ARC::FlameLance
 					    it != a_spear.immuneUntil.end() && a_spear.flightAge < it->second) {
 						continue;
 					}
-					const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), from, end,
-						a_spear.radius, a_spear.radius);
-					if (sample) {
-						const auto check = WeaveSpatial::Validate(WeaveSpatial::Torso(victim->GetPosition()),
-							from, end, a_spear.radius, hit);
-						if (check == WeaveSpatial::Check::Missed || check == WeaveSpatial::Check::Phantom ||
-							check == WeaveSpatial::Check::WrongTime)
-							REX::WARN("[WeaveLance] mismatch={} target={:X} entry={:.6f}",
-								static_cast<int>(check), victim->GetFormID(), hit.enter);
+					const auto point = Position(WeaveSpatial::Torso(victim->GetPosition()));
+					const auto hit = shape.Contact({{point,0},{point,0}},limit);
+					if (!hit.Hit()) continue;
+					// A long tip may reach a target before the root encounters
+					// cover. Test the local span to the touched torso as well.
+					const auto root = from+(end-from)*float(hit.enter);
+					const auto target = WeaveSpatial::Torso(victim->GetPosition());
+					if (root.GetDistance(target)>.0001f) {
+						const auto span = WorldRay::CastFor(a_caster,root,target);
+						if (!span.queried || (span.hit && span.point.GetDistance(target)>.32f)) continue;
 					}
-					if (hit.Hit()) contacts.push_back({ hit.enter, victim->GetFormID() });
+					contacts.push_back({ hit.enter, victim->GetFormID() });
 				}
 				std::sort(contacts.begin(), contacts.end());
 			}
@@ -886,7 +921,7 @@ namespace ARC::FlameLance
 				}
 				a_spear.speed *= 0.82f;
 			}
-			if (!stopped) a_spear.pos = end;
+			if (!stopped) a_spear.pos = from + (end-from)*float(limit);
 			a_spear.travelled += from.GetDistance(a_spear.pos);
 			a_spear.sinceTrail += a_seconds;
 			if (a_spear.sinceTrail >= cfg.FlameLanceTrailInterval()) {
@@ -898,7 +933,7 @@ namespace ARC::FlameLance
 				ChargedRunes::SetPosition(a_spear.runeId, a_spear.pos);
 			}
 
-			if (stopped || !a_caster || step >= remaining || a_spear.speed < FromLegacyUnits(cfg.FlameLanceMinSpeed())) {
+			if (blocked || stopped || !a_caster || step >= remaining || a_spear.speed < FromLegacyUnits(cfg.FlameLanceMinSpeed())) {
 				const bool grounded = !stopped && a_spear.pos.z <= a_spear.spawnZ - FromLegacyUnits(cfg.FlameLanceGroundDrop());
 				EndSpear(a_spear, a_caster, true, grounded);
 				a_spear.speed = 0.0f;

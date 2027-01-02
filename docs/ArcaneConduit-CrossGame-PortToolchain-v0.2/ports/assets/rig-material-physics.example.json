@@ -1,0 +1,6 @@
+{"version":1,"assets":[
+{"id":"conduit_skeleton","source":"conduit.blend","kind":"skeleton","rights":"original","skyrim":{"path":"meshes/ac/skeleton.nif"},"cyberpunk":{"path":"base/ac/conduit.rig"}},
+{"id":"charge","source":"conduit.blend","kind":"animation","rights":"original","skyrim":{"path":"meshes/ac/charge.hkx"},"cyberpunk":{"path":"base/ac/charge.anims"}},
+{"id":"body_material","source":"conduit.material.json","kind":"material","rights":"original","dependencies":["color.png","normal.png"],"skyrim":{"path":"materials/ac/conduit.json"},"cyberpunk":{"path":"base/ac/conduit.mi"}},
+{"id":"body_physics","source":"conduit.physics.json","kind":"physics","rights":"original","skyrim":{"path":"meshes/ac/collision.nif"},"cyberpunk":{"path":"base/ac/conduit.phys"}}
+]}

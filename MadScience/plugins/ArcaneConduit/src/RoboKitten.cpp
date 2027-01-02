@@ -1,5 +1,6 @@
 #include "../../CreatureMount/src/LivingHull.h"
 #include "RoboKitten.h"
+#include "Possess.h"
 
 #ifndef NOMINMAX
 #	define NOMINMAX
@@ -14,6 +15,10 @@
 #include "Targeting.h"
 #include "VmBridge.h"
 #include "WorldRay.h"
+#include "../../CombatShields/Guard.h"
+#include "../../CombatShields/WallPounce.h"
+namespace WallJump = CombatShields::WallPounce;
+namespace DW::Akimbo { CombatShields::Bash::Pose HeldShield(RE::Actor*,const char*,bool); }
 #include "PlanetContext.h"
 #include "DragonBreath.h"
 #include "ElectricCharge.h"
@@ -413,6 +418,11 @@ namespace ARC::RoboKitten
 			bool                                perched{ false };
 			RE::NiPoint3                        perchFrom{};        // where the player stood when it perched
 			float                               pounceReadyAt{ 0.0f };
+            WallJump::Phase wallJump{};
+            unsigned boardOwner{};
+            float kickApex{};
+            bool boardRight{};
+            float plantYaw{},kickYaw{};
 			bool                                riding{ false };
 			float                               shoulderMountAt{ -100.0f };
 			float                               shoulderDropUntil{ 0.0f };
@@ -892,6 +902,7 @@ namespace ARC::RoboKitten
 		std::unordered_set<std::uint32_t> g_worldsSeen;
 		std::uint32_t g_lastWorld{ 0 };
 		bool g_keepAnimating{ false };
+        bool g_wallJumpClips{};
 		bool g_farAnimDone{ false };
 		SFCF::Bus::Token g_cmdSub, g_soundSub, g_soundOpening, g_soundTaunt, g_soundHit, g_soundMission;
 
@@ -938,7 +949,7 @@ namespace ARC::RoboKitten
 
 		[[nodiscard]] bool IsKittenImpl(RE::Actor* a_actor)
 		{
-			if (!a_actor) {
+			if (!a_actor || a_actor->IsPlayerRef()) {
 				return false;
 			}
 			if (a_actor->race && SFCF::EditorIDIndex::EditorIDOf(a_actor->race->GetFormID()) == kRace) {
@@ -1446,6 +1457,7 @@ namespace ARC::RoboKitten
 			return true;
 		}
 
+        bool ShieldPounce(Kitten&,RE::Actor*,RE::Actor*,RE::Actor*);
 		// Every frame: move along the current leg. Legs are straight walks inside a patch or hops over a link
 		// (jump/drop: ballistic-looking arc; climb: up first, then over the lip).
 		void SteerTick(Kitten& a_k, RE::Actor* a_kitten, float a_seconds)
@@ -1507,7 +1519,8 @@ namespace ARC::RoboKitten
 			switch (wp.how) {
 			case SurfaceMesh::LinkKind::kJump:
 			case SurfaceMesh::LinkKind::kDrop: {
-				const float apex = SurfaceMesh::JumpApex(a, b);   // just clear the lip: a cat hop, not a launch
+				const float apex = a_k.hopping && a_k.wallJump==WallJump::Phase::rebound ?
+                    a_k.kickApex : SurfaceMesh::JumpApex(a, b);
 				p.z += 4.0f * apex * t * (1.0f - t);
 				break;
 			}
@@ -1524,6 +1537,8 @@ namespace ARC::RoboKitten
 				break;
 			}
 			const float dx = b.x - a.x, dy = b.y - a.y;
+            if(a_k.hopping && a_k.wallJump==WallJump::Phase::approach)
+                a_kitten->data.angle.z=WallJump::turn(a_k.plantYaw,a_k.kickYaw,a_k.legDur-a_k.legT);
 			if (dx * dx + dy * dy > 1e-4f && !a_k.hopping) {
 				const float turn = std::remainder(std::atan2(dx, dy) - a_kitten->data.angle.z, 6.2831853f);
 				a_kitten->data.angle.z += turn * (1.0f - std::exp(-12.0f * a_seconds));   // face the way it goes (a hop away keeps facing the foe)
@@ -1572,6 +1587,14 @@ namespace ARC::RoboKitten
 				if (a_k.hopping && a_k.leg >= a_k.path.size()) {
 					a_k.hopping = false;
 					StopSteer(a_k);
+                    // Push off on the contact frame, without hovering for the
+                    // next quarter-second mission decision.
+                    if(a_k.mission==5 && a_k.wallJump==WallJump::Phase::approach) {
+                        auto* foe=Resolve(a_k.missionRef);
+                        if(!foe || foe->IsDead() ||
+                           !ShieldPounce(a_k,a_kitten,RE::PlayerCharacter::GetSingleton(),foe))
+                            a_k.wallJump=WallJump::Phase::missed;
+                    }
 				}
 			}
 		}
@@ -2086,6 +2109,8 @@ namespace ARC::RoboKitten
 				}
 			}
 			a_k.mission = 0;
+            if(a_k.wallJump!=WallJump::Phase::none) a_k.hopping=false;
+            a_k.wallJump=WallJump::Phase::none;
 			a_k.missionPhase = 0;
 			a_k.missionRef = 0;
 			a_k.goalIsPoint = false;
@@ -2351,6 +2376,99 @@ namespace ARC::RoboKitten
 			}
 		}
 
+        // Check the same parabolic jump as SteerTick. A failed query cannot
+        // authorize an extended leap through scenery.
+        WallJump::Clearance ClearPounce(RE::Actor* cat,RE::NiPoint3 end,float apex,bool report)
+        {
+            auto start=cat->GetPosition();
+            start.z+=.14f;
+            end.z+=.14f;
+            auto prev=start;
+            for(int i=1;i<=10;++i) {
+                const float t=i*.1f;
+                auto p=start+(end-start)*t;
+                p.z+=4.f*apex*t*(1.f-t);
+                const auto check=WorldRay::CastFor(cat,prev,p);
+                if(!check.queried || check.hit) {
+                    if(report) REX::INFO("[RoboKitten] kick arc apex={} sample={} queried={} hit={} body={} distance={}",
+                        apex,i,check.queried,check.hit,check.body,check.distance);
+                    return check.queried ? WallJump::Clearance::blocked : WallJump::Clearance::unknown;
+                }
+                prev=p;
+            }
+            return WallJump::Clearance::clear;
+        }
+
+        bool ShieldPounce(Kitten& k,RE::Actor* cat,RE::Actor* player,RE::Actor* target)
+        {
+            using Phase=WallJump::Phase;
+            const bool pushing=k.wallJump==Phase::approach;
+            if(!player || player->IsDead() || cat->parentCell!=player->parentCell ||
+               target->parentCell!=player->parentCell || !target->IsHostileToActor(player)) {
+                if(pushing) REX::INFO("[RoboKitten] kick cancelled: carrier context or hostile target lost");
+                return false;
+            }
+            auto point=[](RE::NiPoint3 p){return WallJump::V{p.x,p.y,p.z};};
+            const auto from=point(cat->GetPosition()), foe=point(target->GetPosition());
+            auto board=[&](RE::Actor* owner,bool right)->std::optional<WallJump::Pose>{
+                if(!owner || owner==cat || owner==target || owner->IsDead() ||
+                   owner->parentCell!=cat->parentCell) return {};
+                if(owner==player) return CombatShields::guard.springboard();
+                const auto p=DW::Akimbo::HeldShield(owner,right?"WEAPON":"WeaponLeft",true);
+                const float yaw=owner->data.angle.z;
+                if(!WallJump::presented(p,point(owner->GetPosition()),{std::sin(yaw),std::cos(yaw),0})) return {};
+                return p;
+            };
+            std::optional<WallJump::V> next;
+            if(pushing){
+                auto plate=board(k.boardOwner==player->GetFormID() ? player : Resolve(k.boardOwner),k.boardRight);
+                if(plate) next=WallJump::rebound(*plate,from,foe);
+                if(!next) {
+                    const auto pad=plate ? WallJump::pad(*plate) : std::optional<WallJump::V>{};
+                    REX::INFO("[RoboKitten] kick cancelled owner={:08X} plate={} pad={} gapM={} forward={}",
+                        k.boardOwner,bool(plate),bool(pad),pad ? std::sqrt((*pad-from).norm2()) : -1.f,
+                        pad && WallJump::forward(*plate,*pad,foe));
+                }
+            }else{
+                WallJump::Choice choice;
+                if(auto p=board(player,false)) choice.consider(player->GetFormID(),false,*p,from,foe);
+                for(auto* owner:Targeting::ActorsNearPoint(player,cat->GetPosition(),6.2f,player))
+                    for(bool right:{false,true})
+                        if(auto p=board(owner,right)) choice.consider(owner->GetFormID(),right,*p,from,foe);
+                next=choice.point;
+                k.boardOwner=choice.owner;
+                k.boardRight=choice.right;
+            }
+            if(!next) return false;
+            const RE::NiPoint3 at{next->x,next->y,next->z};
+            const float apex=SurfaceMesh::JumpApex(cat->GetPosition(),at);
+            if(pushing) {
+                const auto kick=WallJump::kickArc(apex,[&](float height){return ClearPounce(cat,at,height,true);});
+                if(!kick) return false;
+                k.kickApex=*kick;
+                if(*kick<apex) REX::INFO("[RoboKitten] low shield kick apex={} original={}",*kick,apex);
+            } else if(ClearPounce(cat,at,apex,false)!=WallJump::Clearance::clear) return false;
+            k.moving=false;
+            HopTo(k,cat,at);
+            if(!pushing) {
+                k.plantYaw=cat->data.angle.z;
+                k.kickYaw=std::atan2(foe.x-next->x,foe.y-next->y);
+            }
+            k.wallJump=pushing ? Phase::rebound : Phase::approach;
+            // The next tick normally starts a leg from a fresh controller
+            // position. Preserve the exact start we just checked at contact.
+            if(pushing) {
+                k.legFrom=cat->GetPosition();
+                k.legT=0.f;
+                k.legDur=(std::max)(WallJump::kickTime,.65f*(std::hypot(at.x-k.legFrom.x,at.y-k.legFrom.y)/4.5f+
+                    std::abs(at.z-k.legFrom.z)*.15f));
+                k.legActive=true;
+            }
+            REX::INFO("[RoboKitten] {:08X} shield {} toward {:08X} owner={:08X} right={}",k.id,
+                pushing ? "push-off" : "approach",target->GetFormID(),k.boardOwner,k.boardRight);
+            return true;
+        }
+
 		// True while a mission runs this tick (the ladder stops here).
 		bool RunMission(Kitten& a_k, RE::Actor* a_kitten, RE::Actor* a_player)
 		{
@@ -2555,15 +2673,30 @@ namespace ARC::RoboKitten
 				return true;
 			}
 			case 5: {   // pounce: close to leaping range, then one jump onto the target
+                using Phase=WallJump::Phase;
+                if(a_k.hopping) return true;
 				auto* t = Resolve(a_k.missionRef);
 				if (!t || t->IsDead()) {
+                    a_k.wallJump=Phase::none;
 					Hud("Kitten: pounce target lost.");
 					a_k.missionPhase = 2;
 					a_k.goalIsPoint = false;
 					return true;
 				}
 				const float d = Dist(a_kitten, t);
-				if (d > kPounceRange) {
+                if(a_k.wallJump==Phase::none && ShieldPounce(a_k,a_kitten,a_player,t)) return true;
+                if(a_k.wallJump==Phase::missed || a_k.wallJump==Phase::approach) {
+                    // An interrupted hop cannot award a mid-air strike.
+                    EndMission(a_k);
+                    return false;
+                }
+                const bool landed=a_k.wallJump==Phase::rebound;
+                if(landed && (!a_player || d>kHuntReach || !t->IsHostileToActor(a_player) ||
+                    t->parentCell!=a_kitten->parentCell)) {
+                    EndMission(a_k);
+                    return false;
+                }
+				if (!landed && d > kPounceRange) {
 					MissionGo(a_k, a_kitten, t->GetPosition(), kPounceRange - 1.0f);
 					return true;
 				}
@@ -2573,7 +2706,7 @@ namespace ARC::RoboKitten
 				// land just short of the target, on its side facing the kitten
 				const RE::NiPoint3 land{ tp.x - (tp.x - kp.x) / len * 0.5f, tp.y - (tp.y - kp.y) / len * 0.5f, tp.z };
 				a_k.moving = false;
-				HopTo(a_k, a_kitten, land);
+				if(!landed) HopTo(a_k, a_kitten, land);
 				const bool unaware = Targeting::CombatTarget(t) == nullptr && a_k.huntNoticed != t->GetFormID();
 				Attack(a_kitten, t);
 				Call("Pounce", a_kitten, t, unaware);
@@ -2583,9 +2716,11 @@ namespace ARC::RoboKitten
 				}
 				const auto target = t->GetFormID();
 				EndMission(a_k);
-				a_k.hopping = true;   // EndMission cleared the steering: keep the leap
-				a_k.path.clear();
-				a_k.path.push_back({ land, SurfaceMesh::LinkKind::kJump });
+                if(!landed) {
+                    a_k.hopping = true;   // EndMission cleared the steering: keep the leap
+                    a_k.path.clear();
+                    a_k.path.push_back({ land, SurfaceMesh::LinkKind::kJump });
+                }
 				a_k.phaseUntil = g_now + kStrike;
 				SetMode(a_k, Mode::kHarassStrike, target);
 				return true;
@@ -2803,8 +2938,9 @@ namespace ARC::RoboKitten
 		// Values in the custom graph's State02Index switch (kitten_graph.MOTION_TAGS).
 		enum Motion : std::int32_t {
 			Ground, Paddle, WallClimb, Leap, Walk, Run, Stalk, ShoulderRide, CreatureGrip,
-			Dive, ShoulderMount, ShoulderDismount, Mantle, Drop, Nap
+			Dive, ShoulderMount, ShoulderDismount, Mantle, Drop, Nap, ShieldPlant, ShieldKick
 		};
+        static_assert(Motion::ShieldPlant==15 && Motion::ShieldKick==16);
 		using SetGraphIntFn = bool (*)(void* a_holder, const RE::BSFixedString* a_name, std::int32_t a_value, bool a_unk);
 		SetGraphIntFn GraphIntSetter()
 		{
@@ -2984,6 +3120,9 @@ namespace ARC::RoboKitten
 					move = t < kClimbFaceEnd ? Motion::WallClimb : Motion::Mantle;
 				} else if (how == SurfaceMesh::LinkKind::kJump || how == SurfaceMesh::LinkKind::kDrop) {
 					move = g_now < a_k.shoulderDropUntil ? Motion::ShoulderDismount : how == SurfaceMesh::LinkKind::kDrop ? Motion::Drop : Motion::Leap;
+                    if(g_wallJumpClips && a_k.hopping && how==SurfaceMesh::LinkKind::kJump)
+                        if(const int index=WallJump::clip(a_k.wallJump,a_k.legT,a_k.legDur))
+                            move=static_cast<Motion>(index);
 				}
 			}
 			// Select a ground cycle from measured travel while following or steering.
@@ -3724,7 +3863,7 @@ namespace ARC::RoboKitten
 				// Low bond: now and then it ignores an order (SIKU loyalty; Broodmother's imperfection).
 				if ((cmd == Command::kAttack || cmd == Command::kDistract || cmd == Command::kHunt || cmd == Command::kSnatch ||
 				        cmd == Command::kScout || cmd == Command::kDisarm || cmd == Command::kPounce)) {
-					if (auto* a = Resolve(id); a && BondOf(k, a) < 20.0f && std::rand() % 100 < 10) {
+					if (auto* a = Resolve(id); Possess::pilot!=id && a && BondOf(k, a) < 20.0f && std::rand() % 100 < 10) {
 						Hud("Kitten flicks its tail and ignores you. (Low bond: pet it.)");
 						continue;
 					}
@@ -6862,6 +7001,19 @@ namespace ARC::RoboKitten
 
 	bool IsKittenActor(RE::Actor* a_actor) { return IsKittenImpl(a_actor); }
 
+	void PilotOrder(std::uint32_t id, Command command, RE::Actor* foe)
+	{
+		if (!id || !foe || !IsKittenImpl(Resolve(id))) return;
+		SFCF::Bus::Event e;
+		e.topic = kTopicCommand;
+		e.form = id;
+		e.value = static_cast<std::int64_t>(command);
+		e.other = foe->GetFormID();
+		const auto at=foe->GetPosition();
+		e.x=at.x; e.y=at.y; e.z=at.z;
+		Emit(std::move(e));
+	}
+
 	namespace
 	{
 		// Far animation (known follower-mod limit: "the game stops animating distant actors, so followers glide").
@@ -7095,6 +7247,7 @@ namespace ARC::RoboKitten
 			REX::INFO("[RoboKitten] siphon tail drains {} shield value(s) from other mods.", g_siphonShields.size());
 		}
 		g_chargeShader = static_cast<std::uint32_t>(ini.GetInt("RoboKitten", "iChargeShader", 0x00141504));
+        g_wallJumpClips=ini.GetBool("RoboKitten","bShieldWallJumpClips",false);
 		g_keepAnimating = ini.GetBool("RoboKitten", "bKeepAnimating", false);   // FollowerFixes.dll owns this now
 		if (auto* source = RE::TESEquipEvent::GetEventSource()) {
 			source->RegisterSink(&g_remoteSink);
@@ -7245,7 +7398,9 @@ namespace ARC::RoboKitten
 				continue;
 			}
 			it->second.wantFollow = false;
-			SFCF_TICK(Decide(it->second, kitten, player));
+			if (Possess::pilot!=it->first || it->second.mission || it->second.tauntTarget || it->second.clinging) {
+				SFCF_TICK(Decide(it->second, kitten, player));
+			}
 			{
 				// Own follow package on only while a befriended kitten's ladder chose to follow (2026-12-09).
 				const int on = (it->second.befriended && it->second.wantFollow) ? 1 : 0;

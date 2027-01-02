@@ -146,8 +146,8 @@ static void WaterAuraPulse(Cast& c,RE::Actor* actor,int n) {
         const auto dir=Bearing(actor->GetAngleZ()+(k==Kind::HGiant ? -1.85f : 1.85f));
         auto goal=center+dir*1.75f;
         body.previous=body.pos;
-        if (Open(actor,center+up,goal+up) && (!WorldRay::Ready() || Floor(actor,goal))) body.pos=goal;
-        else body.pos=center;
+        if (!body.summon.bound)
+            body.pos=Open(actor,center+up,goal+up) && (!WorldRay::Ready() || Floor(actor,goal)) ? goal : center;
         const auto from=body.pos+up;
         RE::Actor* nearest=nullptr;
         float best=radius;
@@ -157,6 +157,7 @@ static void WaterAuraPulse(Cast& c,RE::Actor* actor,int n) {
             float d=from.GetDistance(at);
             if (d<best && Open(actor,from,at,.5f)) { nearest=v; best=d; }
         }
+        body.summon.Target(nearest);
         if (nearest) {
             const auto at=nearest->GetPosition();
             WaterLine(from,at+up,.65f);

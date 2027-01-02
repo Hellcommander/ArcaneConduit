@@ -66,6 +66,42 @@ def elements(parts=None):
     return compile_templates(cosmic(parts))
 
 
+def possess():
+    return compile_templates(json.loads((AC / "spells/d2_possess.json").read_bytes()))
+
+
+def possess_presets():
+    return {cell["preset"]: cell["recipe"] for doc in possess().values()
+            for cell in doc["banks"][0]["cells"]}
+
+
+def sanguimancy():
+    return compile_templates(json.loads((AC / "spells/d2_sanguimancy.json").read_bytes()))
+
+
+def blood_presets():
+    return {cell["preset"]: cell["recipe"] for doc in sanguimancy().values()
+            for cell in doc["banks"][0]["cells"]}
+
+
+def void_magic():
+    return compile_templates(json.loads((AC / "spells/d2_void_magic.json").read_bytes()))
+
+
+def void_magic_presets():
+    return {cell["preset"]: cell["recipe"] for doc in void_magic().values()
+            for cell in doc["banks"][0]["cells"]}
+
+
+def chains():
+    return compile_templates(json.loads((AC / "spells/d2_chain_magic.json").read_bytes()))
+
+
+def chain_presets():
+    return {cell["preset"]: cell["recipe"] for doc in chains().values()
+            for cell in doc["banks"][0]["cells"]}
+
+
 def rifts(parts=None):
     if parts is None:
         parts = json.loads((AC / "spells/d2_riftcaller.json").read_bytes())
@@ -88,9 +124,12 @@ if __name__ == "__main__":
     add(AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art/baromancy.png",wind.read_bytes())
     sheet = AC / "assets/ArendethD2/DruidHydromancy/dev/icons_sheet.png"
     add(AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art/hydromancy.png",sheet.read_bytes())
-    for uid, doc in (elements() | rifts()).items():
+    # Soulash additions share weather mechanics but have no D2R SkillPageIcons entry.
+    cinder_ids={uid for uid,row in json.loads((AC/"spells/d2_elements.json").read_bytes())["presets"].items()
+                if row["pattern"].startswith("Cst")}
+    for uid, doc in (elements() | rifts() | chains() | possess() | void_magic() | sanguimancy()).items():
         path = PLUGIN / "Templates" / (uid + ".json")
-        if doc["tags"][1]=="DruidWeatherMagic":
+        if doc["tags"][1]=="DruidWeatherMagic" and uid not in cinder_ids:
             art = AC / "UI/SFSE/Plugins/OSFUI/views/arendeth.arcane-conduit/templates/art"
             for style, suffix in (("emblem",""),("scene","_detail")):
                 source = AC / "assets/ArendethD2/SkillPageIcons/dev/art" / style / (uid[9:]+".png")

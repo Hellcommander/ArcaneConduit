@@ -1,0 +1,59 @@
+# Kyokushin | Aetherguard adaptation. Sources and design notes in ../STYLES.md
+# Shane Thomas, Kyokushin Budo Kai (PDF pp. 57-58, 72, 74, 79-80, 83-85). IJF, De-ashi-harai.
+pack|1|ag_karate
+
+move|ag_karate:oi-jodan|strike|ag_karate_oi_jodan|120|410|0|1.83|0.96|0
+move|ag_karate:oi-chudan|strike|ag_karate_oi_chudan|135|440|0|1.74|1.07|0
+move|ag_karate:mawashi-jodan|strike|ag_karate_mawashi_jodan|250|735|0|2.21|1.68|0
+move|ag_karate:ashi-barai|strike|ag_karate_ashi_barai|175|530|0|1.87|0.97|0
+move|ag_karate:uraken|strike|ag_karate_uraken|105|410|0|1.55|1.05|0
+move|ag_karate:mae-geri|strike|ag_karate_mae_geri|190|560|0|2.13|1.26|0
+move|ag_karate:jodan-uke|guard|ag_karate_jodan_uke|0|0|0|0|0|0
+move|ag_karate:gedan-barai|guard|ag_karate_gedan_barai|0|0|0|0|0|0
+
+style|ag_karate:kyokushin|ag_karate:oi-jodan|ag_karate:oi-chudan|ag_karate:mawashi-jodan|ag_karate:ashi-barai|ag_karate:jodan-uke|ag_karate:gedan-barai|aetherguard:chain
+
+# Follow-ups and manual counters
+route|ag_karate:oi-jodan-ashi-barai|ag_karate:kyokushin|ag_karate:oi-jodan|low_kick|ag_karate:ashi-barai|160|265|blocked|0
+route|ag_karate:oi-jodan-oi-chudan|ag_karate:kyokushin|ag_karate:oi-jodan|low_punch|ag_karate:oi-chudan|155|280|hit|0
+route|ag_karate:oi-chudan-mawashi-jodan|ag_karate:kyokushin|ag_karate:oi-chudan|high_kick|ag_karate:mawashi-jodan|180|310|hit|0
+route|ag_karate:oi-chudan-uraken|ag_karate:kyokushin|ag_karate:oi-chudan|high_punch|ag_karate:uraken|180|300|blocked|0
+route|ag_karate:ashi-barai-uraken|ag_karate:kyokushin|ag_karate:ashi-barai|high_punch|ag_karate:uraken|225|370|hit|0
+route|ag_karate:uraken-mawashi-jodan|ag_karate:kyokushin|ag_karate:uraken|high_kick|ag_karate:mawashi-jodan|155|260|hit|0
+route|ag_karate:mae-geri-oi-chudan|ag_karate:kyokushin|ag_karate:mae-geri|low_punch|ag_karate:oi-chudan|245|385|hit|0
+route|ag_karate:jodan-uke-uraken|ag_karate:kyokushin|ag_karate:jodan-uke|high_punch|ag_karate:uraken|0|225|guarded|0
+route|ag_karate:gedan-barai-mae-geri|ag_karate:kyokushin|ag_karate:gedan-barai|high_kick|ag_karate:mae-geri|0|270|guarded|0
+
+# Confirmed strikes can cancel into the shared pull.
+route|ag_karate:oi-jodan-chain|ag_karate:kyokushin|ag_karate:oi-jodan|chain|aetherguard:chain|150|285|hit|0
+route|ag_karate:oi-chudan-chain|ag_karate:kyokushin|ag_karate:oi-chudan|chain|aetherguard:chain|165|300|hit|0
+route|ag_karate:mawashi-jodan-chain|ag_karate:kyokushin|ag_karate:mawashi-jodan|chain|aetherguard:chain|285|475|hit|0
+route|ag_karate:ashi-barai-chain|ag_karate:kyokushin|ag_karate:ashi-barai|chain|aetherguard:chain|200|365|hit|0
+route|ag_karate:uraken-chain|ag_karate:kyokushin|ag_karate:uraken|chain|aetherguard:chain|135|285|hit|0
+route|ag_karate:mae-geri-chain|ag_karate:kyokushin|ag_karate:mae-geri|chain|aetherguard:chain|220|385|hit|0
+
+route|ag_karate:arrival-high_punch|ag_karate:kyokushin|aetherguard:chain|high_punch|ag_karate:oi-jodan|0|0|arrival|0
+route|ag_karate:arrival-low_punch|ag_karate:kyokushin|aetherguard:chain|low_punch|ag_karate:oi-chudan|0|0|arrival|0
+route|ag_karate:arrival-high_kick|ag_karate:kyokushin|aetherguard:chain|high_kick|ag_karate:mae-geri|0|0|arrival|0
+route|ag_karate:arrival-low_kick|ag_karate:kyokushin|aetherguard:chain|low_kick|ag_karate:ashi-barai|0|0|arrival|0
+route|ag_karate:arrival-high_guard|ag_karate:kyokushin|aetherguard:chain|high_guard|ag_karate:jodan-uke|0|0|arrival|0
+route|ag_karate:arrival-low_guard|ag_karate:kyokushin|aetherguard:chain|low_guard|ag_karate:gedan-barai|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|ag_karate:oi-jodan|0.55
+cost|ag_karate:oi-chudan|0.55
+cost|ag_karate:mawashi-jodan|1.30
+cost|ag_karate:ashi-barai|0.75
+cost|ag_karate:uraken|0.60
+cost|ag_karate:mae-geri|0.75
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|ag_karate:oi-chudan|200|300
+guard_cancel|ag_karate:mawashi-jodan|65|165
+guard_cancel|ag_karate:mawashi-jodan|365|560
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|ag_karate:weapon-high_punch|ag_karate:kyokushin|high_punch|ag_karate:oi-jodan|350|165|320|0
+melee_link|ag_karate:weapon-low_punch|ag_karate:kyokushin|low_punch|ag_karate:oi-chudan|350|180|335|0
+melee_link|ag_karate:weapon-high_kick|ag_karate:kyokushin|high_kick|ag_karate:mae-geri|420|255|455|0
+melee_link|ag_karate:weapon-low_kick|ag_karate:kyokushin|low_kick|ag_karate:ashi-barai|420|240|440|0

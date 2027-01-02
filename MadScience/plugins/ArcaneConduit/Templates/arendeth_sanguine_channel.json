@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_sanguine_channel",
+  "name": "Sanguine Channel",
+  "description": "Recover 40% of direct health loss.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "NecromancerSanguimancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_sanguine_channel",
+          "recipe": [
+            "Sanguine Channel",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  18,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_sgm_channel",
+                39,
+                32,
+                2,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "impactShape": [
+                "SanguineChannel",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

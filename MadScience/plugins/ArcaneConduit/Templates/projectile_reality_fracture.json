@@ -3,7 +3,7 @@
   "version": 1,
   "id": "projectile_reality_fracture",
   "name": "Reality Fracture (Projectile)",
-  "description": "Fire an aimed projectile carrying Contact. On impact, release Temporal Fracture.",
+  "description": "Fire an aimed projectile carrying Slow. On impact, release Temporal Fracture.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "aimed",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  38,
-                  0
+                  "Arc_MGEF_Slow",
+                  7,
+                  12
                 ]
               ],
               "mod": [
@@ -52,7 +52,7 @@
               ],
               "payload": [
                 "Arc_MGEF_Slow",
-                14,
+                7,
                 12
               ],
               "target": "TemporalFracture",
@@ -60,12 +60,6 @@
                 "v",
                 100,
                 100
-              ],
-              "motion": [
-                0,
-                1,
-                0,
-                0
               ],
               "record": [
                 "Arc_Proj_Imported_d2_fx_swa_rift_blades",

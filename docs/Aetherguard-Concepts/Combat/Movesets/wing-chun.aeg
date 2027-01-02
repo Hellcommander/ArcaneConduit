@@ -1,0 +1,75 @@
+# Centerline | Aetherguard adaptation. Sources and design notes in ../STYLES.md
+# Sam Fury, Basic Wing Chun Training (lessons 4-5, 12, 19, 25 and 35). Fight Encyclopedia, Kung Fu Strike.
+pack|1|ag_wing
+
+# Sam Fury, lessons 10 and 13. One hit only at the end of each return.
+move|ag_wing:bong-return|strike|ag_wing_bong_return|365|695|0|1.57|1.12|0
+move|ag_wing:pak-return|strike|ag_wing_pak_return|270|565|0|1.54|1.02|0
+route|ag_wing:tan-bong|ag_wing:centerline|ag_wing:tan-sau|low_punch|ag_wing:bong-return|0|270|guarded|0
+route|ag_wing:fut-pak|ag_wing:centerline|ag_wing:fut-sau|low_punch|ag_wing:pak-return|0|230|guarded|0
+route|ag_wing:bong-second|ag_wing:centerline|ag_wing:bong-return|high_punch|ag_wing:second|390|525|hit|0
+route|ag_wing:pak-step|ag_wing:centerline|ag_wing:pak-return|high_punch|ag_wing:step-punch|300|440|hit|0
+route|ag_wing:bong-chain|ag_wing:centerline|ag_wing:bong-return|chain|aetherguard:chain|400|545|hit|0
+route|ag_wing:pak-chain|ag_wing:centerline|ag_wing:pak-return|chain|aetherguard:chain|305|450|hit|0
+
+move|ag_wing:straight|strike|ag_wing_straight|85|315|0|1.52|0.74|0
+move|ag_wing:rib-punch|strike|ag_wing_rib_punch|110|375|0|1.46|0.94|0
+move|ag_wing:front-kick|strike|ag_wing_front_kick|180|520|0|1.96|1.18|0
+move|ag_wing:stomp|strike|ag_wing_stomp|145|455|0|1.77|1.01|0
+move|ag_wing:second|strike|ag_wing_second|80|305|0|1.51|0.68|0
+move|ag_wing:third|strike|ag_wing_third|100|425|0|1.54|1.02|0
+move|ag_wing:step-punch|strike|ag_wing_step_punch|105|390|0|1.75|0.92|0
+move|ag_wing:tan-sau|guard|ag_wing_tan_sau|0|0|0|0|0|0
+move|ag_wing:fut-sau|guard|ag_wing_fut_sau|0|0|0|0|0|0
+
+style|ag_wing:centerline|ag_wing:straight|ag_wing:rib-punch|ag_wing:front-kick|ag_wing:stomp|ag_wing:tan-sau|ag_wing:fut-sau|aetherguard:chain
+
+# Follow-ups and manual counters
+route|ag_wing:straight-second|ag_wing:centerline|ag_wing:straight|high_punch|ag_wing:second|105|195|hit|0
+route|ag_wing:second-third|ag_wing:centerline|ag_wing:second|high_punch|ag_wing:third|100|185|hit|0
+route|ag_wing:straight-rib-punch|ag_wing:centerline|ag_wing:straight|low_punch|ag_wing:rib-punch|125|230|blocked|0
+route|ag_wing:second-stomp|ag_wing:centerline|ag_wing:second|low_kick|ag_wing:stomp|105|205|blocked|0
+route|ag_wing:rib-punch-front-kick|ag_wing:centerline|ag_wing:rib-punch|high_kick|ag_wing:front-kick|150|265|hit|0
+route|ag_wing:stomp-rib-punch|ag_wing:centerline|ag_wing:stomp|low_punch|ag_wing:rib-punch|190|305|hit|0
+route|ag_wing:step-punch-second|ag_wing:centerline|ag_wing:step-punch|high_punch|ag_wing:second|130|225|hit|0
+route|ag_wing:tan-sau-step-punch|ag_wing:centerline|ag_wing:tan-sau|high_punch|ag_wing:step-punch|0|235|guarded|0
+route|ag_wing:fut-sau-step-punch|ag_wing:centerline|ag_wing:fut-sau|high_punch|ag_wing:step-punch|0|195|guarded|0
+
+# Confirmed strikes can cancel into the shared pull.
+route|ag_wing:straight-chain|ag_wing:centerline|ag_wing:straight|chain|aetherguard:chain|105|215|hit|0
+route|ag_wing:rib-punch-chain|ag_wing:centerline|ag_wing:rib-punch|chain|aetherguard:chain|135|265|hit|0
+route|ag_wing:front-kick-chain|ag_wing:centerline|ag_wing:front-kick|chain|aetherguard:chain|210|350|hit|0
+route|ag_wing:stomp-chain|ag_wing:centerline|ag_wing:stomp|chain|aetherguard:chain|170|315|hit|0
+route|ag_wing:second-chain|ag_wing:centerline|ag_wing:second|chain|aetherguard:chain|100|205|hit|0
+route|ag_wing:third-chain|ag_wing:centerline|ag_wing:third|chain|aetherguard:chain|120|270|hit|0
+route|ag_wing:step-punch-chain|ag_wing:centerline|ag_wing:step-punch|chain|aetherguard:chain|125|255|hit|0
+
+route|ag_wing:arrival-high_punch|ag_wing:centerline|aetherguard:chain|high_punch|ag_wing:step-punch|0|0|arrival|0
+route|ag_wing:arrival-low_punch|ag_wing:centerline|aetherguard:chain|low_punch|ag_wing:rib-punch|0|0|arrival|0
+route|ag_wing:arrival-high_kick|ag_wing:centerline|aetherguard:chain|high_kick|ag_wing:front-kick|0|0|arrival|0
+route|ag_wing:arrival-low_kick|ag_wing:centerline|aetherguard:chain|low_kick|ag_wing:stomp|0|0|arrival|0
+route|ag_wing:arrival-high_guard|ag_wing:centerline|aetherguard:chain|high_guard|ag_wing:tan-sau|0|0|arrival|0
+route|ag_wing:arrival-low_guard|ag_wing:centerline|aetherguard:chain|low_guard|ag_wing:fut-sau|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|ag_wing:bong-return|0.65
+cost|ag_wing:pak-return|0.60
+cost|ag_wing:straight|0.35
+cost|ag_wing:rib-punch|0.45
+cost|ag_wing:front-kick|0.65
+cost|ag_wing:stomp|0.60
+cost|ag_wing:second|0.35
+cost|ag_wing:third|0.45
+cost|ag_wing:step-punch|0.55
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|ag_wing:bong-return|80|235
+guard_cancel|ag_wing:bong-return|435|540
+guard_cancel|ag_wing:pak-return|65|145
+guard_cancel|ag_wing:pak-return|320|435
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|ag_wing:weapon-high_punch|ag_wing:centerline|high_punch|ag_wing:step-punch|350|150|305|0
+melee_link|ag_wing:weapon-low_punch|ag_wing:centerline|low_punch|ag_wing:rib-punch|350|155|310|0
+melee_link|ag_wing:weapon-high_kick|ag_wing:centerline|high_kick|ag_wing:front-kick|420|245|445|0
+melee_link|ag_wing:weapon-low_kick|ag_wing:centerline|low_kick|ag_wing:stomp|420|210|410|0

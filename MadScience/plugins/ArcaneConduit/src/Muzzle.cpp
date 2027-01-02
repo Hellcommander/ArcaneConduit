@@ -1,4 +1,5 @@
 #include "Muzzle.h"
+#include "AdaptiveWhip.h"
 #include "../../CreatureMount/src/LivingHull.h"
 #include "WeaponRunes.h"
 #include "RoboKitten.h"
@@ -79,15 +80,13 @@ namespace ARC::Muzzle
 
 		// Animation writes local transforms before the scene graph refreshes
 		// world transforms. Resolve the active exit from the spine this frame.
-		[[nodiscard]] bool ConduitExit(RE::NiAVObject* marker, RE::NiPoint3& out)
+		[[nodiscard]] bool ConduitExit(RE::NiAVObject* hand, RE::NiAVObject* marker, RE::NiPoint3& out)
 		{
-			auto* spine = marker->parent;
-			if (!spine) return false;
 			static const RE::BSFixedString frameName{ "ArcStock_frame" };
-			auto* frame = spine->GetObjectByName(frameName);
-			if (!frame || frame->parent != spine) return false;
-
-			auto* exit = marker;
+			auto* frame = hand->GetObjectByName(frameName);
+			if (!frame || !frame->parent) return false;
+			auto* spine = frame->parent;
+			auto* exit = marker && marker->parent == spine ? marker : nullptr;
 			if (frame->flags & 1) {
 				static const RE::BSFixedString exits[] = {
 					RE::BSFixedString{ "ArcKit_launcher_ProjectileNode" },
@@ -107,6 +106,7 @@ namespace ARC::Muzzle
 					break;
 				}
 			}
+			if (!exit) return false;
 			auto point = exit->local.translate;
 			auto* parent = exit->parent;
 			for (int depth = 0; parent && parent != spine && depth < 2; ++depth) {
@@ -130,17 +130,28 @@ namespace ARC::Muzzle
             static const RE::BSFixedString kWeaponLeft{ "WeaponLeft" };
 			auto* hand = a_root->GetObjectByName(left ? kWeaponLeft : kWeapon);
 			auto* node = hand ? hand->GetObjectByName(kProjectile) : nullptr;
-			if (!node) {
-				return false;
-			}
+			if (!hand) return false;
+            // Only a moving segmented socket may exceed the ordinary gun limit.
+            // Reject stale or detached markers, including during camera swaps.
+            for(const auto& rig:AdaptiveWhip::profiles) {
+                auto* core=hand->GetObjectByName(RE::BSFixedString{rig.core.data()});
+                if(!core) continue;
+                if(!node || node->parent!=core->parent || !node->parent ||
+                    !(node->local.scale>.001f && core->local.scale>.001f)) return false;
+                const auto at=node->world.translate;
+                if(!AdaptiveWhip::validSocket(at.GetDistance(feet),at.GetDistance(core->world.translate))) return false;
+                a_out=at;
+                return true;
+            }
 			RE::NiPoint3 current;
-			if (ConduitExit(node, current)) {
+			if (ConduitExit(hand, node, current)) {
 				const float reach = current.GetDistance(feet);
 				if (std::isfinite(reach) && reach > 0.001f && reach <= kMaxReach) {
 					a_out = current;
 					return true;
 				}
 			}
+			if (!node) return false;
 			a_out = node->world.translate;
 			const float distance = a_out.GetDistance(feet);
 			return std::isfinite(distance) && distance > 0.001f && distance <= kMaxReach;
@@ -151,6 +162,35 @@ namespace ARC::Muzzle
 	{
 		return player && PlayerFirstPerson() ? FirstPersonRoot(player) : nullptr;
 	}
+
+    bool SlingFork(RE::Actor* player,bool left,Fork& result)
+    {
+        if(!player)return false;
+        static const RE::BSFixedString mainHand{"Weapon"},offHand{"WeaponLeft"},group{"ArcKit_sling"};
+        static const RE::BSFixedString a{"ArcKit_sling_CordA"},b{"ArcKit_sling_CordB"},nock{"ArcKit_sling_ProjectileNode"};
+        auto read=[&](RE::NiAVObject* root){
+            auto* hand=root?root->GetObjectByName(left?offHand:mainHand):nullptr;
+            auto* kit=hand?hand->GetObjectByName(group):nullptr;
+            if(!kit || (kit->flags&1))return false;
+            auto* upper=kit->GetObjectByName(a);
+            auto* lower=kit->GetObjectByName(b);
+            auto* marker=kit->GetObjectByName(nock);
+            if(!upper || !lower || !marker || upper->parent!=kit || lower->parent!=kit || marker->parent!=kit)return false;
+            const auto& world=kit->world;
+            auto point=[&](auto* node){return world.translate+world.rotate*(node->local.translate*world.scale);};
+            result.nock=point(marker);
+            result.shoe[0]=point(upper);
+            result.shoe[1]=point(lower);
+            result.forward=world.rotate*RE::NiPoint3{0,1,0};
+            result.lateral=world.rotate*RE::NiPoint3{1,0,0};
+            const float reach=result.nock.GetDistance(player->GetPosition());
+            const float gap=result.shoe[0].GetDistance(result.shoe[1]);
+            return reach>.001f && reach<=kMaxReach && gap>.01f && gap<.3f &&
+                result.forward.Unitize()>.01f && result.lateral.Unitize()>.01f;
+        };
+        // FP and body rigs coexist. Only one may emit per missile.
+        return read(ViewModel(player)) || read(BodyRoot(player));
+    }
 
     bool Mouth(RE::Actor* actor, RE::NiPoint3& origin, RE::NiPoint3& direction)
     {

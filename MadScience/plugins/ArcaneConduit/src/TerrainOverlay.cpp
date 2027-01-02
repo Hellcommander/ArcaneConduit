@@ -1,4 +1,5 @@
 #include "TerrainOverlay.h"
+#include "WeaveTerrain.h"
 #include "VmBridge.h"
 
 #include <nlohmann/json.hpp>
@@ -1121,6 +1122,35 @@ namespace ARC::TerrainOverlay
 			g_motionHits.fetch_add(1, std::memory_order_relaxed);
 		}
 
+		// OverlayHeightModifier slot 4 reads the generation context and its
+		// +0x50 lookup key (1.16.244). Neither is inherently a WRLD. Accept
+		// only an actual TESWorldSpace primary vtable, including streamed
+		// worlds that have never been the player world.
+		std::uintptr_t worldTable{},cellTable{};
+		unsigned DirectWorld(void* context,bool overlay) noexcept {
+			if(!worldTable || !PlausibleRange(context,sizeof(void*))) return 0;
+			__try {
+				auto* candidate=context;
+				for(unsigned i=0;i<(overlay?2u:1u);++i) {
+					if(i) {
+						if(!PlausibleRange(context,0x58)) break;
+						candidate=*reinterpret_cast<void**>(static_cast<char*>(context)+0x50);
+					}
+					if((reinterpret_cast<std::uintptr_t>(candidate)&7u) || !PlausibleRange(candidate,sizeof(void*))) continue;
+					// A generation job can also carry a native cell. Check both
+					// vtables before reading a form ID, even during streaming.
+					if(cellTable && *static_cast<std::uintptr_t*>(candidate)==cellTable) {
+						if(!PlausibleRange(candidate,sizeof(RE::TESObjectCELL))) continue;
+						candidate=static_cast<RE::TESObjectCELL*>(candidate)->cellWorldspace;
+					}
+					if(!(reinterpret_cast<std::uintptr_t>(candidate)&7u) && PlausibleRange(candidate,sizeof(RE::TESWorldSpace)) &&
+						*static_cast<std::uintptr_t*>(candidate)==worldTable)
+						return static_cast<RE::TESWorldSpace*>(candidate)->GetFormID();
+				}
+			} __except(EXCEPTION_EXECUTE_HANDLER) {return 0;}
+			return 0;
+		}
+
 		void AfterOverlay(void* a_self, void* a_a1, void* a_a2, int a_slot)
 		{
 			Sculpt     sculpt;
@@ -1180,6 +1210,11 @@ namespace ARC::TerrainOverlay
 				PaintPlane(mats, edge, cellX, cellY, sculpt, sculpt.mat, disk);
 				g_lastMatHits.fetch_add(1, std::memory_order_relaxed);
 				painted = true;
+			}
+			if (LoadU8(a_a2,0)>=1 && LoadU8(a_a2,0)<=4 && edge==EdgeFromKind(LoadU8(a_a2,0))) {
+				const auto context=LoadPtr(a_a1,0);
+				WeaveTerrain::heights.Publish(LoadI32(a_a1,8),LoadI32(a_a1,0x0C),edge,height,context,a_self,DirectWorld(context,true),
+					context && PlausibleRange(context,0x58) ? LoadPtr(context,0x50):nullptr);
 			}
 			if (painted) {
 				g_applyHits.fetch_add(1, std::memory_order_relaxed);
@@ -1278,6 +1313,10 @@ namespace ARC::TerrainOverlay
 			g_planetLastCellY.store(cellY, std::memory_order_relaxed);
 			ScalePlanetHeights(height, edge, scale, bias);
 			ShapeAlignedTile(height, edge);
+			if (LoadU8(a_a2,0)>=1 && LoadU8(a_a2,0)<=4 && edge==EdgeFromKind(LoadU8(a_a2,0))) {
+				const auto context=LoadPtr(a_a1,0);
+				WeaveTerrain::heights.Publish(LoadI32(a_a1,8),LoadI32(a_a1,0x0C),edge,height,context,a_self,DirectWorld(context,false));
+			}
 			if (g_dumpPlanet && g_dumpLeft.fetch_sub(1, std::memory_order_relaxed) > 0) {
 				REX::INFO(
 					"[TerrainOverlay] planet align4 h {:#x} edge {} cell {},{} "
@@ -2416,6 +2455,9 @@ namespace ARC::TerrainOverlay
 					LogPlanetWorld(a_event.cell->GetWorldSpace());
 					const char* cellId = a_event.cell->GetFormEditorID();
 					auto* world = a_event.cell->GetWorldSpace();
+					if(world && RE::TESForm::LookupByID<RE::TESWorldSpace>(world->GetFormID())==world)
+						WeaveTerrain::heights.Loaded({world,world->terrainManager.get(),
+						a_event.cell.get(),world->GetFormID()});
 					const char* worldId = world ? world->GetFormEditorID() : nullptr;
 					BindWorld(worldId);
 					if (IsLandingCell(cellId) || IsLandingWorld(worldId)) {
@@ -2640,6 +2682,10 @@ namespace ARC::TerrainOverlay
 			return;
 		}
 		DumpModifierVtables();
+		if(SFCF::Sig::AddressLibraryPresent()) {
+			worldTable=REL::Relocation<std::uintptr_t>{RE::VTABLE::TESWorldSpace[0]}.address();
+			cellTable=REL::Relocation<std::uintptr_t>{RE::VTABLE::TESObjectCELL[0]}.address();
+		}
 		InstallOverlayHooks();
 		InstallPlanetHeightHooks();
 		DumpAddr("OverlayHeightModifier Apply", REL::ID(54386));
@@ -2718,6 +2764,13 @@ namespace ARC::TerrainOverlay
 
 	void Update(float a_seconds)
 	{
+		// Publish native identities on the game thread. Streaming jobs for
+		// unrelated worlds must never inherit the player's FormID by default.
+		auto* player=RE::PlayerCharacter::GetSingleton();
+		auto* cell=player ? player->parentCell : nullptr;
+		auto* world=cell ? cell->GetWorldSpace() : nullptr;
+		WeaveTerrain::heights.Observe({world,world ? world->terrainManager.get():nullptr,
+			cell,world ? world->GetFormID():0u});
 		if (g_needFlush.exchange(false, std::memory_order_acq_rel)) {
 			FlushPendingProps();
 		}

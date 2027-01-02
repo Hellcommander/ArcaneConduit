@@ -414,10 +414,11 @@ namespace ARC::SpellForms
 				data.collisionRadius = .08f;
 				return true;
 			}
-			data.speed = speed * 70.0f;
+			// Native PMIS velocity is already in m/s (14 became 980 in QASmoke).
+			data.speed = speed;
 			const float orbitSeconds = std::clamp(v.value("orbit",0),0,20) * .1f;
 			// Reserve travel for the ring before the aimed leg begins.
-			data.range = (reach + orbitSeconds * (std::min)(speed,9.f)) * 70.0f;
+			data.range = reach + orbitSeconds * (std::min)(speed,9.f);
 			data.gravity = gravity / 100.0f;
 			data.lifetime = reach / speed + 0.2f + orbitSeconds;
 			if (v.contains("impact")) {
@@ -1604,7 +1605,7 @@ namespace ARC::SpellForms
                     }
                 }
                 body["reach"]=t.cosmicReach;
-                built->spec.range=t.cosmicReach*70.f;
+                built->spec.range=static_cast<float>(t.cosmicReach);
                 if (t.recordRadius) t.recordRadius+=std::min(8,2*inflation);
                 auto charge=AV::Find("ArcCosmicCharge");
                 float stacks=caster && charge ? AV::Get(caster,charge) : 0.f;
@@ -1618,6 +1619,31 @@ namespace ARC::SpellForms
                 t.recordDamage=int(t.recordDamage*(1.f+bonus));
                 built->spec.projectile=body.dump();
                 key+=std::format("#cosmic{}:{}:{}:{}",t.cosmicReach,t.recordRadius,bonus,rank(CosmicThunderstrikeAmp));
+            }
+            if (built->traits.passives) {
+                using namespace Passive;
+                auto active=[&](int id){return Rank(caster,built->traits.passives,id)>0;};
+                if (active(ChmSoul)) built->traits.motion.homing=100;
+                if (active(ChmLong) || active(ChmQuick)) {
+                    auto body=json::parse(built->spec.projectile);
+                    int reach=std::min(60,body.at("reach").get<int>()+2*active(ChmLong));
+                    int speed=std::min(75,body.at("speed").get<int>()+10*active(ChmQuick));
+                    body["reach"]=reach; body["speed"]=speed;
+                    built->spec.range=float(reach);
+                    built->spec.projectile=body.dump();
+                    key+=std::format("#links{}:{}",reach,speed);
+                }
+                // Limit conversions to direct damage. Preserve timed effects and custom utility payloads.
+                const bool spectral=active(ChmSpectral), forged=active(ChmForged);
+                const float factor=(active(ChmLock)?.8f:1.f)*(active(ChmLattice)?1.1f:1.f)*(active(ChmForge)?.5f:1.f);
+                if (factor!=1.f || spectral || forged) {
+                    for (auto& e:built->spec.effects)
+                        if (!e.duration && (e.mgef=="Arc_MGEF_Contact" || e.mgef=="Arc_MGEF_Arc")) {
+                            if (spectral!=forged) e.mgef=spectral?"Arc_MGEF_Arc":"Arc_MGEF_Contact";
+                            e.magnitude*=factor;
+                        }
+                    key+=std::format("#linkdmg{}:{}:{}",factor,spectral,forged);
+                }
             }
             if (int rank=Passive::Rank(caster,built->traits.passives,Passive::KnifeJuggler)) {
                 auto body=json::parse(built->spec.projectile);
@@ -1636,18 +1662,25 @@ namespace ARC::SpellForms
         return result;
     }
 
+    static thread_local const ImpactScope* activeImpact{};
+    ImpactScope::ImpactScope(const RE::SpellItem* s, const SpellCraft::Traits& t)
+        : spell(s), traits(t), previous(activeImpact) { activeImpact=this; }
+    ImpactScope::~ImpactScope() { activeImpact=previous; }
+
     void FieldContact::Bind(RE::SpellItem* spell)
     {
         auto it = g_byForm.find(spell);
         if (it == g_byForm.end()) return;
         const auto& slot = g_slots[it->second];
-        if (slot.traits.tuning.mode != 'v' || slot.key.empty()) return;
+        const auto& view = activeImpact && activeImpact->spell==spell ? activeImpact->traits : slot.traits;
+        const auto& tuning = view.paired.tuning.mode == 'v' ? view.paired.tuning : view.tuning;
+        if (tuning.mode != 'v' || slot.key.empty()) return;
         // A missile field may reuse only the actor effects. Its original recipe
         // also contains projectile motion, explosions and independent follow-ups.
-        projectile = slot.traits.tuning.projectileImpact;
-        recipe = projectile ? slot.traits.piercePayload : slot.recipe;
-        radius = slot.traits.tuning.extent;
-        duration = slot.traits.tuning.secondary;
+        projectile = tuning.projectileImpact;
+        recipe = projectile ? view.piercePayload : slot.recipe;
+        radius = tuning.extent;
+        duration = tuning.secondary;
     }
 
     void FieldContact::Apply(RE::Actor* caster, RE::Actor* target)
@@ -1686,6 +1719,10 @@ namespace ARC::SpellForms
 
     SpellCraft::DeliveryTuning TuningFor(const RE::SpellItem* spell, char mode)
     {
+        if (activeImpact && activeImpact->spell==spell) {
+            const auto& tuning=activeImpact->traits.tuning;
+            return tuning.mode==mode ? tuning : SpellCraft::DeliveryTuning{};
+        }
         if (auto it = g_byForm.find(spell); it != g_byForm.end()) {
             const auto& t = g_slots[it->second].traits.tuning;
             if (t.mode == mode) return t;
@@ -1695,6 +1732,7 @@ namespace ARC::SpellForms
 
     SpellCraft::Traits TraitsFor(const RE::SpellItem* spell)
     {
+        if (activeImpact && activeImpact->spell==spell) return activeImpact->traits;
         const auto it = g_byForm.find(spell);
         return it == g_byForm.end() ? SpellCraft::Traits{} : g_slots[it->second].traits;
     }

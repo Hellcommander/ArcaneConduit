@@ -110,6 +110,12 @@ def export_geo(arrays,faces):
 def model(stem,p,kind,mod):
     arrays=load_model(p,kind)
     v,uv,n,t,f=arrays
+    sections = parts(v, f)
+    chain = stem.startswith("d2_fx_chm_") and mod == "BarbarianChainMagic"
+    if chain:
+        from chain_forge import detail, inner_core, tune
+        arrays, sections = detail(stem[10:], arrays)
+        v,uv,n,t,f = arrays
     mat=medium(stem)
     nif=NifFile(TEMPLATE)
     node,geo,bsx,shader,extra=nif.blocks
@@ -135,11 +141,12 @@ def model(stem,p,kind,mod):
         if name=='Core':record.update(hp=24,crack=.55,drip=.75,swell=.15,absorb=mat,reveal=internal)
         if name=='Swell_Ring':record.update(group='ring',swell=.26,axis='all',absorb=mat)
         if hidden:record.update(group='core',hidden=1,compress=.3,hp=12,radius=22,**{'break':'hide'})
+        if chain: tune(record)
         segments.append(record)
-    for name,fs in parts(v,f):
+    for name,fs in sections:
         for i,chunk in enumerate(np.array_split(fs,math.ceil(len(fs)/21000))):
             add(name if not i else name+'_%02d'%i,arrays,chunk)
-    inside=vessel(v)
+    inside=inner_core(arrays,sections[0][1]) if chain else vessel(v)
     add(internal,inside,inside[-1],True)
     root=bytearray(node[1][:76])
     struct.pack_into('<I',root,8,1)

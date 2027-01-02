@@ -1,9 +1,16 @@
 // Included inside ARC::Disaster, after HydroFields. Uses the same physical wound ledger.
 static float WindPower(const Cast& c,const WindMarks& w) {
-    return c.pressure*(1.f+(.03f+.05f*c.Amp(Passive::BaroUnleashMomentumAmp))*w.momentum);
+    return c.pressure*(1.f+(.03f+.05f*c.Amp(Passive::BaroUnleashMomentumAmp))*w.momentum+.02f*w.shear*c.On(Passive::WindShearResonance));
 }
 static void WindSupport(Cast& c,RE::Actor* a,RE::Actor* v,Mark& m,Point dir,float power,bool nativePush=false) {
     auto& w=m.wind;
+    m.windCaster=c.caster;
+    if (c.On(Passive::WindTurbulenceField)) {
+        c.reactions[6].Rearm(v->GetFormID());
+        c.reactions[6].Apply(a,v);
+    }
+    if (c.On(Passive::WindCycloneHeart) && (c.id*31u+v->GetFormID()+c.volley[v->GetFormID()]*7u)%20u==0)
+        PressureHit(v,power,m.hydraulic.cracked>0);
     const int spark=c.On(Passive::BaroMomentumSparkAmp);
     const int shear=c.On(Passive::BaroShearTickAmp);
     w.Add(shear+int(spark && (shear || w.shear)),spark);
@@ -13,7 +20,7 @@ static void WindSupport(Cast& c,RE::Actor* a,RE::Actor* v,Mark& m,Point dir,floa
     }
     if (c.Mod(Passive::BaroCollapseShearAmp) && w.shear && m.hydraulic.Cut(2*w.shear,false))
         PressureHit(v,power*6.f,true,true);
-    const int shove=c.On(Passive::BaroShearEdgeAmp)+c.On(Passive::BaroOverbreezeAmp);
+    const int shove=c.On(Passive::WindPressurePulse)+c.On(Passive::BaroShearEdgeAmp)+c.On(Passive::BaroOverbreezeAmp);
     const float impact=.2f*c.Amp(Passive::BaroWallCollisionAmp)+.1f*c.Amp(Passive::BaroLightCollisionAmp);
     if (nativePush || (!shove && !impact) || v->IsDead()) return;
     const Point up{0,0,.9f};
@@ -102,8 +109,9 @@ static void WindWeaponEvents() {
         const auto k=c.Type();
         const bool attack=k==Kind::BFlow || k==Kind::BPressure;
         if (k==Kind::BFlow && !WaterBuff(c,Kind::BVeil) && !WaterBuff(c,Kind::BSlip) && !WaterBuff(c,Kind::BGale)) continue;
-        const float refund=k==Kind::BCalm ? .35f : k==Kind::BVeil || k==Kind::BSlip ? .1f :
+        const float baseRefund=k==Kind::BCalm ? .35f : k==Kind::BVeil || k==Kind::BSlip ? .1f :
             k==Kind::BReflex || k==Kind::BBarrier || k==Kind::BGale ? .05f : 0;
+        const float refund=baseRefund+.05f*(c.On(Passive::WindShearReflex)+c.On(Passive::WindDraftShield));
         if (!attack && refund==0) continue;
         for (auto h:hits) {
             if ((attack ? h.source : h.victim)!=c.caster) continue;
@@ -119,7 +127,7 @@ static void WindWeaponEvents() {
             if (k==Kind::BFlow) Essence::RefillActive(a,1.f);
             if (k==Kind::BVeil || k==Kind::BPressure || k==Kind::BCalm) (void)Motion::Push(v,dir*4.f+up);
             Spray(v->GetPosition()+up,dir,Mat::Mist,3.f,7);
-            WindStrike(c,a,v,k==Kind::BBarrier || k==Kind::BVeil || k==Kind::BReflex,k==Kind::BFlow);
+            WindStrike(c,a,v,int(k==Kind::BBarrier || k==Kind::BVeil || k==Kind::BReflex)+c.On(Passive::WindShearReflex),k==Kind::BFlow);
         }
     }
 }
@@ -130,14 +138,16 @@ static void SkyGuardian(Cast& c,RE::Actor* a,int n) {
     auto& l=c.lanes[0];
     l.previous=l.pos;
     auto goal=base+Bearing(a->GetAngleZ()+1.9f+.18f*std::sin(n*.6f))*1.85f;
-    l.pos=Open(a,base+up,goal+up) && (!WorldRay::Ready() || Floor(a,goal)) ? goal : base;
+    if (!l.summon.bound) l.pos=Open(a,base+up,goal+up) && (!WorldRay::Ready() || Floor(a,goal)) ? goal : base;
     auto from=l.pos+up;
     Spray(from,{0,0,1},storm ? Mat::Plasma : Mat::Mist,2.f,8);
+    l.summon.Target(nullptr);
     const bool nova=storm && n%4==0;
     int count=0;
     for (auto* v:Targeting::HostilesNearPoint(a,from,c.plan.reach)) {
         const auto at=v->GetPosition()+up;
         if (SteelRain::Cell(v)!=c.cell || !Open(a,from,at,.5f)) continue;
+        if (!count) l.summon.Target(v);
         if (storm) Flash(from,at,n*31+count,count==0);
         else {
             auto d=at-from;

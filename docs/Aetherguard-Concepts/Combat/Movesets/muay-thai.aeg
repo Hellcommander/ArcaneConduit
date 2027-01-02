@@ -1,0 +1,62 @@
+# Muay Thai | Aetherguard adaptation. Sources and design notes in ../STYLES.md
+# Christoph Delp, Muay Thai Training Exercises (PDF pp. 136-162, 293-295). Fight Encyclopedia, Tiip Trong and Inside Low Kick.
+pack|1|ag_thai
+
+move|ag_thai:lead-straight|strike|ag_thai_lead_straight|100|355|0|1.71|0.84|0
+move|ag_thai:body-hook|strike|ag_thai_body_hook|135|445|0|1.47|1.12|0
+move|ag_thai:teep|strike|ag_thai_teep|185|565|0|2.27|1.07|0
+move|ag_thai:inside-kick|strike|ag_thai_inside_kick|165|505|0|2|1.12|0
+move|ag_thai:knee|strike|ag_thai_knee|120|485|0|1.55|1.29|0
+move|ag_thai:rising-elbow|strike|ag_thai_rising_elbow|105|465|0|1.41|1.26|0
+move|ag_thai:high-round|strike|ag_thai_high_round|235|695|0|2.14|1.59|0
+move|ag_thai:high-shell|guard|ag_thai_high_shell|0|0|0|0|0|0
+move|ag_thai:shin-check|guard|ag_thai_shin_check|0|0|0|0|0|0
+
+style|ag_thai:muay_thai|ag_thai:lead-straight|ag_thai:body-hook|ag_thai:teep|ag_thai:inside-kick|ag_thai:high-shell|ag_thai:shin-check|aetherguard:chain
+
+# Follow-ups and manual counters
+route|ag_thai:lead-straight-inside-kick|ag_thai:muay_thai|ag_thai:lead-straight|low_kick|ag_thai:inside-kick|130|245|any|0
+route|ag_thai:lead-straight-body-hook|ag_thai:muay_thai|ag_thai:lead-straight|low_punch|ag_thai:body-hook|125|230|hit|0
+route|ag_thai:inside-kick-knee|ag_thai:muay_thai|ag_thai:inside-kick|high_kick|ag_thai:knee|205|335|hit|0
+route|ag_thai:inside-kick-teep|ag_thai:muay_thai|ag_thai:inside-kick|high_kick|ag_thai:teep|220|355|blocked|0
+route|ag_thai:knee-rising-elbow|ag_thai:muay_thai|ag_thai:knee|high_punch|ag_thai:rising-elbow|165|310|hit|0
+route|ag_thai:knee-teep|ag_thai:muay_thai|ag_thai:knee|high_kick|ag_thai:teep|175|300|hit|0
+route|ag_thai:body-hook-high-round|ag_thai:muay_thai|ag_thai:body-hook|high_kick|ag_thai:high-round|180|310|hit|0
+route|ag_thai:high-shell-rising-elbow|ag_thai:muay_thai|ag_thai:high-shell|high_punch|ag_thai:rising-elbow|0|210|guarded|0
+route|ag_thai:shin-check-high-round|ag_thai:muay_thai|ag_thai:shin-check|high_kick|ag_thai:high-round|0|255|guarded|0
+
+# Confirmed strikes can cancel into the shared pull.
+route|ag_thai:lead-straight-chain|ag_thai:muay_thai|ag_thai:lead-straight|chain|aetherguard:chain|125|245|hit|0
+route|ag_thai:body-hook-chain|ag_thai:muay_thai|ag_thai:body-hook|chain|aetherguard:chain|160|300|hit|0
+route|ag_thai:teep-chain|ag_thai:muay_thai|ag_thai:teep|chain|aetherguard:chain|215|375|hit|0
+route|ag_thai:inside-kick-chain|ag_thai:muay_thai|ag_thai:inside-kick|chain|aetherguard:chain|190|345|hit|0
+route|ag_thai:knee-chain|ag_thai:muay_thai|ag_thai:knee|chain|aetherguard:chain|155|320|hit|0
+route|ag_thai:rising-elbow-chain|ag_thai:muay_thai|ag_thai:rising-elbow|chain|aetherguard:chain|135|295|hit|0
+route|ag_thai:high-round-chain|ag_thai:muay_thai|ag_thai:high-round|chain|aetherguard:chain|270|450|hit|0
+
+route|ag_thai:arrival-high_punch|ag_thai:muay_thai|aetherguard:chain|high_punch|ag_thai:lead-straight|0|0|arrival|0
+route|ag_thai:arrival-low_punch|ag_thai:muay_thai|aetherguard:chain|low_punch|ag_thai:body-hook|0|0|arrival|0
+route|ag_thai:arrival-high_kick|ag_thai:muay_thai|aetherguard:chain|high_kick|ag_thai:knee|0|0|arrival|0
+route|ag_thai:arrival-low_kick|ag_thai:muay_thai|aetherguard:chain|low_kick|ag_thai:inside-kick|0|0|arrival|0
+route|ag_thai:arrival-high_guard|ag_thai:muay_thai|aetherguard:chain|high_guard|ag_thai:high-shell|0|0|arrival|0
+route|ag_thai:arrival-low_guard|ag_thai:muay_thai|aetherguard:chain|low_guard|ag_thai:shin-check|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|ag_thai:lead-straight|0.45
+cost|ag_thai:body-hook|0.60
+cost|ag_thai:teep|0.85
+cost|ag_thai:inside-kick|0.75
+cost|ag_thai:knee|0.75
+cost|ag_thai:rising-elbow|0.85
+cost|ag_thai:high-round|1.30
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|ag_thai:rising-elbow|265|360
+guard_cancel|ag_thai:high-round|60|155
+guard_cancel|ag_thai:high-round|370|555
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|ag_thai:weapon-high_punch|ag_thai:muay_thai|high_punch|ag_thai:lead-straight|350|145|300|0
+melee_link|ag_thai:weapon-low_punch|ag_thai:muay_thai|low_punch|ag_thai:body-hook|350|180|335|0
+melee_link|ag_thai:weapon-high_kick|ag_thai:muay_thai|high_kick|ag_thai:knee|420|185|385|0
+melee_link|ag_thai:weapon-low_kick|ag_thai:muay_thai|low_kick|ag_thai:inside-kick|420|230|430|0

@@ -137,10 +137,11 @@ namespace ARC::Cloak
 		const float emitters = static_cast<float>(std::max<std::uint32_t>(1, a_projectiles));
 		g_shroud.caster = a_caster->GetFormID();
 		const auto traits = SpellForms::TraitsFor(a_spell);
-		const bool impact = traits.tuning.projectileImpact && traits.tuning.variant == "Cloak";
+		const bool paired = traits.paired.tuning.variant == "Cloak";
+		const bool impact = paired || (traits.tuning.projectileImpact && traits.tuning.variant == "Cloak");
 		g_shroud.spell = impact ? 0u : a_spell->GetFormID();
 		g_shroud.stack = std::max<std::uint32_t>(1, a_projectiles);
-		const auto tuning = SpellForms::TuningFor(a_spell, 'C');
+		const auto tuning = paired ? traits.paired.tuning : SpellForms::TuningFor(a_spell, 'C');
 		g_shroud.radius = cfg.CloakRadius() * tuning.extent * std::sqrt(emitters);
 		g_shroud.energy = cfg.CloakPower() * emitters;
 		g_shroud.remaining = cfg.CloakDuration() * tuning.secondary;

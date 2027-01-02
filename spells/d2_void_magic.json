@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "payloads": {
+    "void_collapse": [
+      [
+        "contact",
+        32,
+        0,
+        0
+      ]
+    ],
+    "unmake": [
+      [
+        "contact",
+        50,
+        0,
+        0
+      ]
+    ],
+    "void_spawn": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "spore_lash": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "void_bloom": [
+      [
+        "contact",
+        34,
+        0,
+        0
+      ]
+    ],
+    "death_cap_burst": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "soul_drain": [
+      [
+        "contact",
+        7,
+        0,
+        0
+      ]
+    ],
+    "corrosive_pulse": [
+      [
+        "contact",
+        7,
+        0,
+        0
+      ]
+    ],
+    "corruption_chain": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "void_relay": [
+      [
+        "contact",
+        14,
+        0,
+        0
+      ]
+    ],
+    "wail_of_the_hollow": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "toxic_backlash": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ]
+    ],
+    "void_corrosion_beam": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "ghostform": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ],
+    "void_purge": [
+      [
+        "contact",
+        2,
+        0,
+        0
+      ]
+    ],
+    "heat_leach": [
+      [
+        "contact",
+        17,
+        0,
+        0
+      ]
+    ],
+    "spectral_shot": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "void_fade": [
+      [
+        "contact",
+        2,
+        0,
+        0
+      ]
+    ],
+    "void_drift": [
+      [
+        "contact",
+        3,
+        0,
+        0
+      ]
+    ],
+    "slip_into_nothing": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ]
+  },
+  "patterns": {
+    "VoidCollapse": {
+      "field": "VoidCollapse",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "Unmake": {
+      "field": "Unmake",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "VoidSpawn": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_sporepod",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidSpawn",
+        100,
+        100
+      ]
+    },
+    "SporeLash": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_voidspore",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SporeLash",
+        100,
+        100
+      ]
+    },
+    "VoidBloom": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_bloombud",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidBloom",
+        100,
+        100
+      ]
+    },
+    "DeathCapBurst": {
+      "field": "DeathCapBurst",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "SoulDrain": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SoulDrain",
+        100,
+        100
+      ]
+    },
+    "CorrosivePulse": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_sporepod",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CorrosivePulse",
+        100,
+        100
+      ]
+    },
+    "CorruptionChain": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_voidspore",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CorruptionChain",
+        100,
+        100
+      ]
+    },
+    "VoidRelay": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_voidspore",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidRelay",
+        100,
+        100
+      ]
+    },
+    "WailOfTheHollow": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "WailOfTheHollow",
+        100,
+        100
+      ]
+    },
+    "ToxicBacklash": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_voidspore",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "ToxicBacklash",
+        100,
+        100
+      ]
+    },
+    "VoidCorrosionBeam": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_voidspore",
+        55,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidCorrosionBeam",
+        100,
+        100
+      ]
+    },
+    "Ghostform": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "Ghostform",
+        100,
+        100
+      ]
+    },
+    "VoidPurge": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidPurge",
+        100,
+        100
+      ]
+    },
+    "HeatLeach": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "HeatLeach",
+        100,
+        100
+      ]
+    },
+    "SpectralShot": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SpectralShot",
+        100,
+        100
+      ]
+    },
+    "VoidFade": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidFade",
+        100,
+        100
+      ]
+    },
+    "VoidDrift": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "VoidDrift",
+        100,
+        100
+      ]
+    },
+    "SlipIntoNothing": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_vdm_chillshard",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SlipIntoNothing",
+        100,
+        100
+      ]
+    }
+  },
+  "presets": {
+    "arendeth_void_collapse": {
+      "name": "Void Collapse",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_collapse",
+      "pattern": "VoidCollapse",
+      "description": "Pull enemies within 3 m. After 0.48 s strike again at half radius. Instant effects split across both strikes. The closing strike adds two Void Corrosion stacks."
+    },
+    "arendeth_unmake": {
+      "name": "Unmake",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "unmake",
+      "pattern": "Unmake",
+      "description": "Mark a 0.75 m area for 0.8 s. Strike once and add three Void Corrosion stacks. Both void spells refresh the same eight-second, twenty-stack poison bonus."
+    },
+    "arendeth_void_spawn": {
+      "name": "Void Spawn",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_spawn",
+      "pattern": "VoidSpawn",
+      "description": "Fire a pod to raise three timed Death Caps. Stored stacks can raise the count to ten. Each cap bursts on arrival and expiry."
+    },
+    "arendeth_spore_lash": {
+      "name": "Spore Lash",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "spore_lash",
+      "pattern": "SporeLash",
+      "description": "Lash a target with corrosive spores. Contact builds Death Cap stacks. At ten, bloom around the caster."
+    },
+    "arendeth_void_bloom": {
+      "name": "Void Bloom",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_bloom",
+      "pattern": "VoidBloom",
+      "description": "A four metre bloom scales with nearby caps and raises two eternal caps. Damage builds Death Cap stacks."
+    },
+    "arendeth_death_cap_burst": {
+      "name": "Death Cap Burst",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "death_cap_burst",
+      "pattern": "DeathCapBurst",
+      "description": "Burst all of your current Death Caps in this cell, releasing their stored spores and the selected effects at each cap."
+    },
+    "arendeth_soul_drain": {
+      "name": "Soul Drain",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "soul_drain",
+      "pattern": "SoulDrain",
+      "description": "Strike one hostile at the impact and regain 60% of the health lost to the field hit."
+    },
+    "arendeth_corrosive_pulse": {
+      "name": "Corrosive Pulse",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "corrosive_pulse",
+      "pattern": "CorrosivePulse",
+      "description": "Project a five metre cone forward from impact, applying two corrosion and building Death Cap stacks."
+    },
+    "arendeth_corruption_chain": {
+      "name": "Corruption Chain",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "corruption_chain",
+      "pattern": "CorruptionChain",
+      "description": "On impact release two guided spores toward other enemies. Each spore carries the edited effects and Spore Lash."
+    },
+    "arendeth_void_relay": {
+      "name": "Void Relay",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_relay",
+      "pattern": "VoidRelay",
+      "description": "Launch a guided spore from each owned Death Cap within ten metres of impact. Nearby caps also empower the strike."
+    },
+    "arendeth_wail_of_the_hollow": {
+      "name": "Wail of the Hollow",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "wail_of_the_hollow",
+      "pattern": "WailOfTheHollow",
+      "description": "Repel and daze enemies in a forward cone at impact."
+    },
+    "arendeth_toxic_backlash": {
+      "name": "Toxic Backlash",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "toxic_backlash",
+      "pattern": "ToxicBacklash",
+      "description": "Release a hostile-only poison burst around yourself on impact."
+    },
+    "arendeth_void_corrosion_beam": {
+      "name": "Void Corrosion Beam",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_corrosion_beam",
+      "pattern": "VoidCorrosionBeam",
+      "description": "A fast bolt converts half the hit to corrosion."
+    },
+    "arendeth_ghostform": {
+      "name": "Ghostform",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "ghostform",
+      "pattern": "Ghostform",
+      "description": "Enter a forty-second chill aura. Build frostbite while chilling nearby enemies and moving faster."
+    },
+    "arendeth_void_purge": {
+      "name": "Void Purge",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_purge",
+      "pattern": "VoidPurge",
+      "description": "Consume accumulated Ghostform frostbite to heal on impact."
+    },
+    "arendeth_heat_leach": {
+      "name": "Heat Leach",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "heat_leach",
+      "pattern": "HeatLeach",
+      "description": "Chill an enemy and purge stored frostbite on a successful hit."
+    },
+    "arendeth_spectral_shot": {
+      "name": "Spectral Shot",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "spectral_shot",
+      "pattern": "SpectralShot",
+      "description": "Chill on impact and launch two guided chilling shards at additional enemies."
+    },
+    "arendeth_void_fade": {
+      "name": "Void Fade",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_fade",
+      "pattern": "VoidFade",
+      "description": "Fade from sight for three seconds on impact."
+    },
+    "arendeth_void_drift": {
+      "name": "Void Drift",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "void_drift",
+      "pattern": "VoidDrift",
+      "description": "Dash horizontally toward the impact with a short impulse."
+    },
+    "arendeth_slip_into_nothing": {
+      "name": "Slip Into Nothing",
+      "source": "WarlockVoidMagic",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "slip_into_nothing",
+      "pattern": "SlipIntoNothing",
+      "description": "Dash toward the hit and fade from sight for three seconds."
+    }
+  }
+}

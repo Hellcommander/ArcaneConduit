@@ -16,6 +16,11 @@ namespace ARC::BombCarrier
             (c>='a' && c<='z') || (c>='A' && c<='Z'))) return false;
         return true;
     }
+    inline bool IsBomb(std::string_view id) {
+        constexpr std::string_view mine="mine";
+        return std::search(id.begin(),id.end(),mine.begin(),mine.end(),
+            [](char a,char b){return (a|32)==b;})==id.end();
+    }
     struct Payload { std::string explosion; int tier; };
     inline std::unordered_map<std::string,Payload> recipes;
     inline int Tier(const std::string& id) {

@@ -1,6 +1,8 @@
 // Included by Storm.cpp. Each cast owns its field budget, sampled terrain
 // and transient references. A late VM placement cannot attach to a new cast.
 #include "Disaster.h"
+#include "LiveProjectile.h"
+#include "GridSummon.h"
 #include "Parts.h"
 #include "Sway.h"
 #include "RE/T/TESNPC.h"
@@ -25,17 +27,18 @@ namespace ARC::Disaster {
     constexpr auto owner = "ArcaneConduit.Disasters";
     constexpr float tau = 6.28318531f;
     struct Lane {
+        GridSummon summon{};
         Point previous{}, pos{}, dir{};
         RE::TESFormID ref{};
         bool blocked{};
         std::uint64_t fuse{};
         float cooldown{}, detonateUntil{};
-        bool pierced{};
+        int pierced{};
         RE::TESFormID prey{};
         float remaining{};
     };
     struct Patch { Point at; float born; };
-    struct Mark : WeatherMark { RE::TESFormID cell{}; };
+    struct Mark : WeatherMark { RE::TESFormID cell{}, windCaster{}; };
     static std::unordered_map<RE::TESFormID,Mark> marks;
     struct Cast {
         std::unordered_map<RE::TESFormID,int> volley;
@@ -46,7 +49,7 @@ namespace ARC::Disaster {
         float Amp(int i) const { return Mod(i) ? 1.f+.025f*std::min(40,Mod(i)-1) : 0.f; }
         int links{}, pierces{};
         float area{}, stormDamage{};
-        bool allocateBoar{};
+        bool allocateBoar{}, hasBodies{};
         int acidRank{};
         float echoDelay{}, width{1.f}, tempo{1.f}, leech{};
         bool repeat{}, endedChain{};
@@ -64,6 +67,7 @@ namespace ARC::Disaster {
         RE::TESFormID caster{}, cell{};
         std::uint64_t id{};
         Point origin{};
+        bool missileContact{};
         float height{};
         std::array<Lane,9> lanes{};
         std::vector<Patch> patches;
@@ -161,7 +165,7 @@ namespace ARC::Disaster {
         Forms::RegisterOwner(owner,Model);
         Refs::RegisterTransientOwner(owner);
         SFCF::SaveSidecar::Register(owner,[]{return Passive::Snapshot();},
-            [](const nlohmann::json* saved){GaleForm::Leave(); ResetCinder(); ClearVenom(); Passive::Reset(saved,true); active.clear(); marks.clear(); circuits.clear(); pools.clear(); frostMarks.clear(); windListener.Clear();});
+            [](const nlohmann::json* saved){GaleForm::Leave(); ResetCinder(); ClearVenom(); Passive::Reset(saved,true); for (auto& c:active) for (auto& l:c.lanes) l.summon.Close(); active.clear(); marks.clear(); circuits.clear(); pools.clear(); frostMarks.clear(); windListener.Clear();});
     }
     static RE::TESObjectREFR* Marker(const Cast& c,const Lane& l) {
         auto* r=l.ref ? RE::TESForm::LookupByID<RE::TESObjectREFR>(l.ref) : nullptr;
@@ -169,6 +173,7 @@ namespace ARC::Disaster {
             Refs::Data(r)==c.id ? r : nullptr;
     }
     static void Release(const Cast& c) {
+        for (const auto& l:c.lanes) l.summon.Close();
         for (auto id:c.minds) Sway::ReleaseMind(id,c.id);
         if (c.plan.pattern->Plant()) plants.Remove(static_cast<unsigned>(c.id));
         if (c.Type()==Kind::BGale && c.caster==0x14) GaleForm::Leave();
@@ -184,7 +189,71 @@ namespace ARC::Disaster {
         circuits.clear(); pools.clear(); frostMarks.clear();
         windListener.Clear();
     }
-    static void Place(RE::Actor* actor,const Cast& c) {
+    static Point Bearing(float angle);
+    static bool Floor(RE::Actor* actor,Point& pos);
+    static bool OpenBodies(RE::Actor* a,Cast& c) {
+        auto& p=*c.plan.pattern;
+        const bool fixed=p.Turret() || p.Trap();
+        const bool wisp=c.Type()==Kind::ASSwarm || c.Type()==Kind::ASOmega || c.Type()==Kind::ASCrystal;
+        if (!fixed && !wisp && !p.AirPet() && !p.Guardian() && c.Type()!=Kind::CstIfrit) return false;
+        for (int i=0;i<c.plan.lanes;++i) {
+            auto& lane=c.lanes[i];
+            if (lane.blocked) continue;
+            auto pos=lane.pos;
+            if (p.Guardian() || p.AirPet() || (wisp && p.Aura())) {
+                pos=a->GetPosition()+Bearing(a->GetAngleZ()+(c.Type()==Kind::HGiant ? -1.85f : 1.85f))*1.75f;
+                const Point up{0,0,.8f};
+                if (WorldRay::CastFor(a,a->GetPosition()+up,pos+up).hit) pos=a->GetPosition();
+            } else if (wisp) pos=c.origin;
+            else if (c.Type()==Kind::CstIfrit) pos.z-=1.f;
+            if (!fixed && WorldRay::Ready() && !Floor(a,pos)) continue;
+            const char* editor=fixed ? "Arc_NPC_FluxHolographicDecoy" :
+                c.Type()==Kind::CstIfrit ? "Arc_NPC_FluxFireElemental" :
+                wisp && c.On(Passive::AsmStorm) ? "Arc_NPC_FluxStormWisp" :
+                wisp && c.On(Passive::AsmDoll) ? "Arc_NPC_FluxAnimatedConstruct" :
+                wisp && c.On(Passive::AsmAir) ? "Arc_NPC_FluxScoutWisp" :
+                wisp && c.On(Passive::AsmArmor) ? "Arc_NPC_FluxDeathKnight" :
+                wisp && c.On(Passive::AsmIron) ? "Arc_NPC_FluxGraniteGolem" :
+                wisp && c.On(Passive::AsmChain) ? "Arc_NPC_FluxSkeletonWarrior" :
+                wisp && c.On(Passive::AsmBone) ? "Arc_NPC_FluxBoneGolem" :
+                wisp && c.On(Passive::AsmScale) ? "Arc_NPC_FluxCrystalSkeleton" :
+                wisp && c.On(Passive::AsmFire) ? "Arc_NPC_FluxFireElemental" :
+                wisp && c.On(Passive::AsmEarth) ? "Arc_NPC_FluxStoneGolem" :
+                wisp && c.On(Passive::AsmFriend) ? "Arc_NPC_FluxPrismaticWisp" :
+                wisp && c.On(Passive::AsmPixie) ? "Arc_NPC_FluxLightningChargedDragonfly" :
+                wisp ? "Arc_NPC_FluxPrismaticWisp" :
+                p.AirPet() ? "Arc_NPC_FluxStormWisp" : "Arc_NPC_FogWispSporeling";
+            const float scale=fixed ? (p.Trap() ? .23f : .42f) : c.Type()==Kind::CstIfrit ? .48f :
+                c.Type()==Kind::HGiant || c.Type()==Kind::ASOmega ? .62f : .36f;
+            lane.summon.Open(a,editor,pos,scale,c.plan.Life());
+        }
+        return true;
+    }
+    static bool UpdateBodies(RE::Actor* a,Cast& c,float dt) {
+        const bool fixed=c.plan.pattern->Turret() || c.plan.pattern->Trap();
+        bool any=false;
+        for (int i=0;i<c.plan.lanes;++i) {
+            auto& l=c.lanes[i];
+            if (l.blocked || !l.summon.Update(a,l.pos,dt,fixed)) {
+                if (!l.blocked) {
+                    if (auto* r=Marker(c,l)) (void)Refs::Remove(r);
+                    l.ref=0;
+                    l.blocked=true;
+                }
+                l.summon.Close();
+                l.summon.ticket=0;
+                continue;
+            }
+            if (l.summon.bound && !fixed) {
+                if (c.Type()==Kind::CstIfrit || c.plan.pattern->Astral()) l.pos.z+=.85f;
+                l.previous=l.pos;
+            }
+            any=true;
+        }
+        return any;
+    }
+    static void Place(RE::Actor* actor,Cast& c) {
+        c.hasBodies=OpenBodies(actor,c);
         if (!Forms::Available() || (c.Type()==Kind::BGale && actor==Essence::PlayerActor())) return;
         for (int i=0;i<c.plan.lanes;++i) {
             const auto& l=c.lanes[i];
@@ -217,7 +286,6 @@ namespace ARC::Disaster {
             });
         }
     }
-    static Point Bearing(float angle);
     static void Draw(Cast& c) {
         const auto& p=c.plan;
         const float t=std::min(1.f,p.elapsed/((c.Type()==Kind::Dust || c.Type()==Kind::Cell) ? p.Due(p.steps) : p.travel));
@@ -232,7 +300,17 @@ namespace ARC::Disaster {
             auto* root=data->data3D.get();
             auto world=root->world;
             world.translate=l.previous+(l.pos-l.previous)*a;
-            if (p.pattern->Astral() || p.pattern->Acid()) {
+            if (p.pattern->Cinderstorm()) {
+                if (p.pattern->Aura()) {
+                    auto* caster=RE::TESForm::LookupByID<RE::Actor>(c.caster);
+                    if (caster) world.translate=caster->GetPosition()+Point{0,0,1.f};
+                }
+                RE::NiQuaternion q;
+                q.FromAngleAxis(p.elapsed*2.f,Point{0,0,1});
+                q.ToMatrix(world.rotate);
+                world.scale=c.Type()==Kind::CstEye ? p.reach*.9f : 1.f;
+                if (c.Type()==Kind::CstIfrit) world.translate.z+=.18f*std::sin(4.f*p.elapsed+i*3.f);
+            } else if (p.pattern->Astral() || p.pattern->Acid()) {
                 RE::NiQuaternion q;
                 q.FromAngleAxis((p.pattern->AstralRay() || p.pattern->AcidRay()) ? -std::atan2(l.dir.x,l.dir.y) : p.elapsed*2.f+i,Point{0,0,1});
                 q.ToMatrix(world.rotate);
@@ -397,7 +475,7 @@ namespace ARC::Disaster {
             l.pos=next;
         }
     }
-    static bool Start(RE::Actor* actor,RE::SpellItem* spell,const Pattern& pattern,Point pos,int attached=-1,int rank=1) {
+    static bool Start(RE::Actor* actor,RE::SpellItem* spell,const Pattern& pattern,Point pos,int attached=-1,int rank=1,bool missile=false) {
         if (!SteelRain::Cell(actor) || actor->IsDead()) return false;
         if (pattern.kind==Kind::BGale && actor==Essence::PlayerActor() && (GaleForm::thorn || CMT::IsMounted())) return false;
         Cast c;
@@ -443,6 +521,8 @@ namespace ARC::Disaster {
             if (pattern.kind==Kind::ASDischarge && !pool.fatigue) return false;
             for (int i=Passive::AstralAcuity;i<Passive::PiercingRoundsAmp;++i)
                 c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
+            for (int i=Passive::AsmAnalysis;i<=Passive::AsmStone;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
             c.rank=pool.fatigue;
             c.width+=std::min(2.f,.4f*(c.Mod(Passive::AstralAoEExpansionAmp)>0)+
                 .2f*(c.Mod(Passive::FrostbiteConvergenceAmp)>0)+.2f*(c.Mod(Passive::FrostburnNovaAmp)>0)+
@@ -460,10 +540,19 @@ namespace ARC::Disaster {
             });
             ballisticPower=(mantle ? 1.18f : 1.f)*(pool.overdraw>0 ? .75f : 1.f)*
                 (1.f+.04f*c.Mod(Passive::AstralAcuity)+.03f*c.Mod(Passive::AstralMagicMastery)+.04f*c.Mod(Passive::AstralCommand));
+            if (c.On(Passive::AsmInsight)) ballisticPower*=1.5f;
+            if (c.On(Passive::AsmEmpower)) {
+                int sparks=0;
+                for (auto& w:active) if (w.caster==actor->GetFormID() && w.cell==pool.cell && !w.consumed &&
+                    w.echoDelay<=0 && (w.Type()==Kind::ASSwarm || w.Type()==Kind::ASCrystal || w.Type()==Kind::ASOmega)) ++sparks;
+                ballisticPower*=1.f+.1f*std::min(5,sparks);
+            }
             if (actor==Essence::PlayerActor() && (pattern.AstralRay() || pattern.kind==Kind::ASCharge))
                 ballisticPower*=std::clamp(Parts::Get().throughput,.7f,1.5f);
         }
         if (pattern.Ballistic()) {
+            for (int i=Passive::ABArcaneCharge;i<=Passive::ABAstralCharge;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
             for (int i=Passive::ArcaneBattery;i<Passive::AstralAcuity;++i)
                 c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
             for (int i=Passive::PiercingRoundsAmp;i<Passive::HydroPinprickBleedAmp;++i)
@@ -500,6 +589,8 @@ namespace ARC::Disaster {
         }
         float rangeBonus=0;
         if (pattern.Water() || pattern.Wind()) {
+            for (int i=Passive::WindMomentumOverflow;i<=Passive::WindMomentumSurge;++i)
+                c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
             for (int i=Passive::HydroPinprickBleedAmp;i<Passive::TuskFarChargeAmp;++i)
                 c.ballisticRanks[i-Passive::ArcaneBattery]=Passive::Rank(actor,mask,i);
             c.links=2*c.On(Passive::HydroFlowSwapAmp)+c.On(Passive::HydroEddyAmp);
@@ -526,7 +617,7 @@ namespace ARC::Disaster {
             const float extra=2.f*c.On(Passive::StormLingeringStormAmp)+c.On(Passive::AcidDripAmp)
                 +3.f*c.On(Passive::AcidOleumAmp);
             if (extra>0 && (pattern.Venom() || pattern.kind==Kind::ACPool || pattern.kind==Kind::ACAura)) deployment+=extra/std::max(.1f,pattern.seconds*c.contact.duration);
-            if (extra>0 && pattern.Weather()) deployment+=extra/std::max(.1f,pattern.seconds*c.contact.duration);
+            if (extra>0 && pattern.Weather() && pattern.seconds>=1.f) deployment+=extra/std::max(.1f,pattern.seconds*c.contact.duration);
             if ((pattern.Water() || (pattern.Acid() && pattern.kind!=Kind::ACPool && pattern.kind!=Kind::ACAura)) && c.Mod(Passive::AcidQuickPourAmp)) deployment*=.85f;
         }
         if (pattern.Acid()) {
@@ -540,7 +631,7 @@ namespace ARC::Disaster {
             c.contact.duration*deployment*((swift && !pattern.WindAura()) ? .85f : 1.f),hot);
         if ((pattern.kind==Kind::ACPool || pattern.kind==Kind::ACAura) && c.Mod(Passive::AcidQuickPourAmp))
             c.plan.cadence*=.85f; // Same pulse budget, delivered sooner.
-        if (c.Mod(Passive::StormQuickenedStormAmp) && c.plan.cadence>0) {
+        if (c.Mod(Passive::StormQuickenedStormAmp) && c.plan.cadence>0 && pattern.seconds>=1.f) {
             c.plan.cadence*=.8f;
             c.plan.steps=std::max(1,int(c.plan.travel/c.plan.cadence));
         }
@@ -582,11 +673,17 @@ namespace ARC::Disaster {
             }
         }
         if (pattern.Wind()) c.pressure*=1.f+.2f*c.Amp(Passive::BaroOverpressureAmp);
-        if (c.Mod(Passive::StormSmolderingAmp) || c.Mod(Passive::StormEmberFuryAmp))
-            c.stormDamage=float(c.contact.StormDamage(c.Mod(Passive::StormSmolderingAmp)>0)*power/c.plan.Hits());
+        if (pattern.Weather() || pattern.kind==Kind::Slick)
+            c.stormDamage=float(c.contact.StormDamage(pattern.Converts() || c.Mod(Passive::StormSmolderingAmp)>0)*power/c.plan.Hits());
+        if (pattern.Cinderstorm()) {
+            c.reactions.resize(2);
+            c.reactions[0].Reaction("Arc_MGEF_Slow",35,2);
+            c.reactions[1].Reaction("Arc_MGEF_Dazzle",75,1);
+        }
         c.contact.Prepare(float(c.plan.Hits()),1.f,pattern.Repeats(),power);
         if (pattern.Wind()) {
-            c.reactions.resize(6);
+            c.reactions.resize(7);
+            if (c.On(Passive::WindTurbulenceField)) c.reactions[6].Reaction("Arc_MGEF_Slow",10,2);
             if (pattern.kind==Kind::BHeart) c.reactions[5].Reaction("Arc_MGEF_Slow",100,1);
             for (int i=0;i<5;++i) c.reactions[i].Reaction("Arc_MGEF_Slow",6*(i+1),4);
         }
@@ -612,6 +709,7 @@ namespace ARC::Disaster {
         c.cell=SteelRain::Cell(actor);
         c.id=++serial;
         if (!Floor(actor,pos)) pos.z+=.08f;
+        c.missileContact=missile;
         c.origin=pos;
         if (pattern.kind==Kind::Shadow || pattern.kind==Kind::HFluid || pattern.kind==Kind::HBrine) {
             const auto* av=RE::ActorValue::GetSingleton();
@@ -630,7 +728,12 @@ namespace ARC::Disaster {
             auto dir=c.Type()==Kind::BJet ? Bearing(yaw) : pos-actor->GetPosition();
             dir.z=0;
             const float dist=dir.Unitize();
-            const float speed=(form ? 1.33f : 1.f)*(swift ? 1.15f : 1.f);
+            int stacks=0;
+            if (c.On(Passive::WindMomentumSurge))
+                for (const auto& [_,m]:marks) if (m.cell==c.cell && m.windCaster==c.caster)
+                    stacks=std::max(stacks,int(m.wind.momentum));
+            const float speed=(form ? 1.33f : 1.f)*(swift ? 1.15f : 1.f)*
+                (1.f+.02f*stacks+.05f*c.On(Passive::WindCycloneHeart));
             const auto chest=actor->GetPosition()+Point{0,0,.9f};
             if (dist>.05f && Open(actor,chest,chest+dir*std::min(1.f,dist)))
                 (void)Motion::Push(actor,dir*(speed*(c.Type()==Kind::BJet ? 13.f : std::min(10.f,dist*2.f))));
@@ -660,6 +763,13 @@ namespace ARC::Disaster {
             const bool front=c.Type()==Kind::Flood;
             l.dir=Bearing(yaw+((pattern.Ring() || pattern.Spokes() || c.Type()==Kind::HSurge || c.Type()==Kind::BTwist) ? tau*i/p.lanes : front ? 0.f : offset*.19f));
             l.pos=pos;
+            if (pattern.Cinderstorm() && p.lanes>1) {
+                const Point up{0,0,.6f};
+                const float radius=c.Type()==Kind::CstPitch ? p.reach : c.Type()==Kind::CstIfrit ? .85f : p.reach*.55f;
+                l.pos=pos+Bearing(tau*i/p.lanes)*radius;
+                if (!Open(actor,pos+up,l.pos+up) || (WorldRay::Ready() && !Floor(actor,l.pos))) l.blocked=true;
+                if (c.Type()==Kind::CstIfrit) l.pos.z+=.85f;
+            }
             if (pattern.StormPatch() && p.lanes>1) {
                 const Point up{0,0,.6f};
                 l.pos=pos+Bearing(i*2.39996323f)*(p.reach*.76f*std::sqrt((i+.5f)/p.lanes));
@@ -715,6 +825,11 @@ namespace ARC::Disaster {
             active.push_back(std::move(copy));
         }
         active.push_back(std::move(c));
+        if (pattern.kind==Kind::CstWard) {
+            auto it=marks.find(actor->GetFormID());
+            if (it!=marks.end() && it->second.cell==active.back().cell) it->second.ConsumeBurn();
+            Passive::Shroud(actor,Passive::CinderWard,active.back().plan.Life());
+        }
         Place(actor,active.back());
         Preview(active.back(),actor);
         if (pattern.Ballistic()) {
@@ -821,10 +936,14 @@ namespace ARC::Disaster {
             Kinetics::ApplyDamage(v,20.f);
         }
     }
-    static void StormContact(Cast& c,RE::Actor* a,RE::Actor* v) {
+    static void StormContact(Cast& c,RE::Actor* a,RE::Actor* v,int base=0) {
         auto it=marks.find(v->GetFormID());
         const bool burning=it!=marks.end() && it->second.cell==c.cell && it->second.embers>0;
-        float extra=.5f*c.Mod(Passive::StormPyroclasmAmp)/c.plan.Hits();
+        if (c.Mod(Passive::CstFlesh)) Passive::Shroud(a,Passive::Cauterized,5);
+        auto* values=RE::ActorValue::GetSingleton();
+        const bool heal=burning && c.Mod(Passive::CstHeart) && values && values->health;
+        const float before=heal?v->GetActorValue(*values->health):0.f;
+        float extra=.1f*c.stormDamage*c.On(Passive::CstMastery)+.5f*c.Mod(Passive::StormPyroclasmAmp)/c.plan.Hits();
         if (burning) {
             extra+=.2f*c.stormDamage*c.Amp(Passive::StormEmberFuryAmp);
             if (c.Mod(Passive::StormAshtoBreathAmp)) {
@@ -832,15 +951,32 @@ namespace ARC::Disaster {
                 if (av && av->health) a->RestoreActorValue(*av->health,float(it->second.ConsumeBurn()));
             }
         }
-        int stacks=c.On(Passive::StormSearingHeatAmp);
-        if (c.Mod(Passive::StormSmolderingAmp)) {
-            stacks+=int(std::clamp(std::ceil((extra+c.stormDamage)*.5f),0.f,20.f));
+        int stacks=base+c.On(Passive::StormSearingHeatAmp);
+        if (c.plan.pattern->Converts()) {
+            stacks+=int(std::clamp(std::ceil(extra+c.stormDamage),0.f,20.f));
             extra=0;
+        } else if (c.Mod(Passive::StormSmolderingAmp)) {
+            stacks+=int(std::clamp(std::ceil((extra+c.stormDamage)*.5f),0.f,20.f));
+            extra=(extra+c.stormDamage)*.5f;
+        }
+        if (c.stormDamage>0 && c.Mod(Passive::CstSpread)) ++stacks;
+        if (c.Mod(Passive::CstKindling)) stacks+=int(std::ceil(.1f*c.stormDamage));
+        if (c.Mod(Passive::CstFeed)) stacks=int(std::ceil(1.2f*stacks));
+        const int prior=burning?it->second.embers:0;
+        if (prior<20 && prior+stacks>=20 && c.Mod(Passive::CstMeteor)) {
+            constexpr auto meteor=R"(["Meteoric Cinders",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",8,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_cm_meteor_molten",36,14,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])";
+            for (int i=-1;i<=1;++i)
+                LiveProjectile::LaunchSpore(a,v,v->GetPosition()+Point{float(i),0,5.f},meteor);
         }
         if (stacks) Kindle(v,c.cell,stacks,5.f+2.f*c.On(Passive::StormSearingHeatAmp));
-        if (extra>0) Kinetics::ApplyDamage(v,extra);
+        if (extra>0 && !v->IsDead()) Kinetics::ApplyDamage(v,extra);
         if (!v->IsDead()) c.contact.Apply(a,v);
+        if (heal) {
+            float loss=before-std::max(0.f,v->GetActorValue(*values->health));
+            if (loss>0) a->RestoreActorValue(*values->health,.2f*loss);
+        }
     }
+    #include "Cinderstorm.inl"
     static void StormPulse(Cast& c,RE::Actor* actor,int n) {
         Scatter(c,actor,n);
         if (!(n%2)) return;
@@ -1124,6 +1260,7 @@ namespace ARC::Disaster {
     static void Strike(Cast& c,RE::Actor* actor,int n) {
         const auto& p=c.plan;
         const auto k=c.Type();
+        if (p.pattern->Cinderstorm()) { CinderstormPulse(c,actor,n); return; }
         if (p.pattern->Acid()) { AcidPulse(c,actor,n); return; }
         if (p.pattern->Astral()) { AstralPulse(c,actor,n); return; }
         if (p.pattern->Ballistic()) { BallisticPulse(c,actor,n); return; }
@@ -1273,7 +1410,8 @@ namespace ARC::Disaster {
         for (auto it=marks.begin();it!=marks.end();) {
             auto* v=RE::TESForm::LookupByID<RE::Actor>(it->first);
             if (v && !v->IsDead() && SteelRain::Cell(v)==it->second.cell) {
-                if (int damage=it->second.Burn(dt)) {
+                if (int poison=it->second.PoisonTick(dt)) Kinetics::ApplyDamage(v,float(poison));
+                if (int damage=it->second.Burn(dt); damage && !v->IsDead()) {
                     Kinetics::ApplyDamage(v,float(damage));
                     Spray(v->GetPosition(),{0,0,1},Mat::Ember,2.f,5);
                 }
@@ -1297,6 +1435,7 @@ namespace ARC::Disaster {
                 AstralSound(c);
             }
             if (!c.consumed && actor && !actor->IsDead() && SteelRain::Cell(actor)==c.cell &&
+                (!c.hasBodies || UpdateBodies(actor,c,step)) &&
                 c.plan.Advance(step,[&](int n){if (!c.consumed) Strike(c,actor,n);}) && !c.consumed) {
                 if (c.allocateBoar) { recruits.emplace_back(c.caster,c.origin); c.allocateBoar=false; }
                 Draw(c);

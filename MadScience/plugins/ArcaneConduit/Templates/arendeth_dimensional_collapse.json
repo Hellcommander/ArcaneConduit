@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_dimensional_collapse",
   "name": "Dimensional Collapse",
-  "description": "Hit an enemy to open a linked pair. Strike its intake or another enemy to detonate the entrance. Older pairs hit harder.",
+  "description": "Detonate your active rift pair. Older pairs hit harder. Requires an existing pair.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -43,24 +43,11 @@
                 100,
                 100
               ],
-              "when": [
-                1,
-                1,
-                1,
-                25,
-                0
-              ],
-              "payload": [
-                "Arc_MGEF_Contact",
-                28,
-                0
-              ],
-              "target": "RiftCollapse",
-              "behavior": [
-                "Flight",
-                "Pierce"
-              ],
-              "fieldTune": [
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "RiftCollapse",
+              "tune": [
                 "v",
                 100,
                 100

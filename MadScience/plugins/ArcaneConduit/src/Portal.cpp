@@ -503,7 +503,8 @@ namespace ARC::Portal
 		const auto flavor = Delivery::Resolve(tuning.variant, profile ? profile : "");
 		if (!flavor) return false;
 		const float duration = Delivery::Lifetime(*flavor, cfg.PortalDuration(), tuning.secondary);
-		const float radius = cfg.PortalRadius() * tuning.extent;
+		const float radius = (tuning.variant=="TemporalFracture" ? FromLegacyUnits(cfg.PortalRadius()) :
+            cfg.PortalRadius()) * tuning.extent;
 		const float spacing = radius * 0.85f;
 
 		for (std::uint32_t i = 0; i < chain; ++i) {

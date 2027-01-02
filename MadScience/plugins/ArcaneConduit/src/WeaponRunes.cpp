@@ -84,7 +84,7 @@ namespace ARC::WeaponRunes
         // KW_MagitechCaster. Retyping replaces Anim* slots only, so the
         // association survives on a crafted pistol and after reload.
         return weapon && (weapon->HasKeywordString(Targeting::kMagitechCasterKeyword) ||
-            weapon->HasKeywordString("ma_Arc_Conduit") ||
+            weapon->HasKeywordString("ma_ARC7") || weapon->HasKeywordString("ma_Arc_Conduit") ||
             weapon == SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(Config::Get().ConduitWeapon()));
     }
 
@@ -98,6 +98,19 @@ namespace ARC::WeaponRunes
         if (key.empty()) return {};
         if (duplicateLeft) key += "|left";
         return Normal(key);
+    }
+
+    void RefitSling(RE::TESObjectWEAP* oldWeapon,RE::TESObjectWEAP* replacement) {
+        if (!oldWeapon || !replacement || !replacement->HasKeywordString("ma_ARC7")) return;
+        for (bool left:{false,true}) {
+            auto from=Key(oldWeapon,left),to=Key(replacement,left);
+            if (from.empty() || to.empty() || from==to) continue;
+            std::scoped_lock guard(lock);
+            if (auto it=bindings.find(from); it!=bindings.end()) {
+                bindings[to]=it->second;
+                decoded.erase(to);
+            }
+        }
     }
 
     bool Has(std::string_view key) {
@@ -209,7 +222,7 @@ namespace ARC::WeaponRunes
     }
 
     void NotePaidLeft(RE::TESObjectWEAP* weapon, unsigned count) {
-        if (!IsCaster(weapon)) return;
+        if (!IsCaster(weapon) || weapon->HasKeywordString("ma_ARC7")) return;
         std::scoped_lock guard(lock);
         const auto now = std::chrono::steady_clock::now();
         for (unsigned i = 0; i < count && i < 16; ++i) paidLeft.push_back({weapon->GetFormID(), now});

@@ -43,7 +43,8 @@ import math
 import re
 import struct
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 from sfplugin import (  # noqa: E402
@@ -930,6 +931,7 @@ class GroundSpec:
     inherit_biome: bool = False
     motif: str = ""
     motion: str = ""
+    landmark: str = ""
 
 
 # SFTR identity is EDID + NAM1. FNAM/GNAM are 256² donor grids (not ESM clones).
@@ -4595,7 +4597,10 @@ def landing_ground_spec(stem: str, biom_type: int | None = None) -> GroundSpec:
             }
         ),
     }
-    return extra.get(stem, spec)
+    from landing_landmarks import LANDMARKS
+
+    spec = extra.get(stem, spec)
+    return replace(spec, landmark=stem) if stem in LANDMARKS else spec
 
 
 def _overlay_water_for(
@@ -5382,6 +5387,8 @@ def _paint_pad_mats(mats: list[list[int]], spec: GroundSpec) -> list[list[int]]:
             else:
                 t = (d - pad_r) / lip
                 out[y][x] = _lerp_overlay_mat(pad_m, rim_m, t)
+    if spec.landmark:
+        _paint_landing_landmark(out, spec.landmark)
     return out
 
 
@@ -5511,6 +5518,42 @@ def _apply_ground_motif(grid: list[list[float]], spec: GroundSpec) -> None:
             grid[y][x] += add
 
 
+@lru_cache(maxsize=8)
+def _landing_landmark_relief(stem: str) -> tuple[tuple[float, ...], ...]:
+    """Protect the landing kit and taper into the outer terrain blend zone."""
+    from landing_landmarks import LANDMARKS
+
+    height = LANDMARKS[stem]
+    cx, cy = LANDING_PAD_SAMPLE
+    last = OVERLAY_BTD_RES - 1
+    result = []
+    for y in range(OVERLAY_BTD_RES):
+        row = []
+        for x in range(OVERLAY_BTD_RES):
+            dx, dy = x - cx, y - cy
+            distance = math.hypot(dx, dy)
+            # Usable WRLD range is -100..200, inside the 384-sample BTD.
+            gx, gy = x - OVERLAY_BTD_EDGE, y - OVERLAY_BTD_EDGE
+            edge = min(x, y, last - x, last - y,
+                       gx - LANDING_NAM0[0], gy - LANDING_NAM0[1],
+                       LANDING_NAM9[0] - gx, LANDING_NAM9[1] - gy)
+            weight = _smoothstep((distance - 70) / 26) * _smoothstep(edge / 24)
+            row.append(height(dx, dy) * weight if weight else 0.0)
+        result.append(tuple(row))
+    return tuple(result)
+
+
+def _paint_landing_landmark(mats: list[list[int]], stem: str) -> list[list[int]]:
+    raised = overlay_mat_from_layers(MAT_SOLID)
+    cut = overlay_mat_from_layers(MAT_FLOW)
+    for y, row in enumerate(_landing_landmark_relief(stem)):
+        for x, relief in enumerate(row):
+            if relief:
+                accent = raised if relief > 0 else cut
+                mats[y][x] = _lerp_overlay_mat(mats[y][x], accent, min(0.90, abs(relief) / 9))
+    return mats
+
+
 def _sculpt_overlay_meters(spec: GroundSpec) -> list[list[float]] | None:
     """384² height in meters. None means keep the donor plane."""
     if spec.profile == GROUND_KEEP:
@@ -5567,6 +5610,10 @@ def _sculpt_overlay_meters(spec: GroundSpec) -> list[list[float]] | None:
                     else:
                         grid[y][x] = z + step * 3.0
     _apply_ground_motif(grid, spec)
+    if spec.landmark:
+        for row, relief in zip(grid, _landing_landmark_relief(spec.landmark), strict=True):
+            for x, height in enumerate(relief):
+                row[x] += height
     if spec.noise:
         amp = float(spec.noise)
         salt = int(spec.salt)
@@ -5597,49 +5644,64 @@ def apply_overlay_ground(
     """
     if spec is None:
         spec = GroundSpec(profile=profile, z=z)
-    if spec.profile == GROUND_KEEP:
-        out = blob
-    else:
-        zmin, zmax = struct.unpack_from("<ff", blob, 8)
-        head_len = _overlay_btd_head_len(blob)
-        prefix, tiles, _trailer = _overlay_btd_blocks(blob[head_len:])
-        if len(tiles) != OVERLAY_BTD_TILES:
-            return blob
-        meters = _sculpt_overlay_meters(spec)
-        if meters is None:
-            return blob
-        grid_u16 = [
-            [encode_overlay_height(v, zmin, zmax) for v in row] for row in meters
-        ]
-        tiles = _overlay_lod0_from_grid(grid_u16, tiles)
-        for idx, edge in OVERLAY_BTD_MIPS:
-            proposed = _overlay_clip_mip(_overlay_box_mip(grid_u16, edge), idx)
-            tiles[idx] = _overlay_put_heights(
-                tiles[idx],
-                _overlay_masked_heights(tiles[idx], proposed),
-            )
-        mats = _paint_pad_mats(_overlay_mats_from_lod0(tiles), spec)
-        tiles = _overlay_lod0_from_mats(mats, tiles)
-        for idx, edge in OVERLAY_BTD_MIPS:
-            proposed = _overlay_clip_mip(_overlay_nearest_mip(mats, edge), idx)
-            tiles[idx] = _overlay_put_mats(
-                tiles[idx],
-                _overlay_masked_plane(_overlay_tile_heights(tiles[idx]), proposed),
-            )
-        if len(prefix) >= OVERLAY_BTD_ZLIB_TABLE_OFF:
-            lod4 = _overlay_lod4_from_grid(grid_u16, mats)
-            prefix = (
-                _overlay_cell_minmax_meters(meters)
-                + prefix[OVERLAY_BTD_MINMAX_LEN : OVERLAY_BTD_LOD4_OFF]
-                + lod4
-                + prefix[OVERLAY_BTD_ZLIB_TABLE_OFF :]
-            )
-        elif len(prefix) >= OVERLAY_BTD_MINMAX_LEN:
-            prefix = _overlay_cell_minmax_meters(meters) + prefix[OVERLAY_BTD_MINMAX_LEN:]
-        out = _pack_overlay_btd(blob[:head_len], prefix, tiles)
-    if spec.palette:
-        out = overlay_btd_set_ltex(out, spec.palette)
-    return out
+    meters = _sculpt_overlay_meters(spec)
+    out = blob if meters is None else _write_overlay_ground(
+        blob, meters, lambda mats: _paint_pad_mats(mats, spec)
+    )
+    return overlay_btd_set_ltex(out, spec.palette) if spec.palette else out
+
+
+def add_landing_landmark(blob: bytes, stem: str) -> tuple[bytes, bytes, bytes]:
+    """Apply relief to shipped terrain while retaining existing heights and paint near the pad."""
+    zmin, zmax = struct.unpack_from("<ff", blob, 8)
+    head = _overlay_btd_head_len(blob)
+    _, tiles, _ = _overlay_btd_blocks(blob[head:])
+    if len(tiles) != OVERLAY_BTD_TILES:
+        raise ValueError(f"{stem}: overlay terrain lacks the expected height tiles")
+    heights = _overlay_grid_from_lod0(tiles)
+    relief = _landing_landmark_relief(stem)
+    meters = [[decode_overlay_height(value, zmin, zmax) + add
+               for value, add in zip(row, sculpt, strict=True)]
+              for row, sculpt in zip(heights, relief, strict=True)]
+    out = _write_overlay_ground(blob, meters, lambda mats: _paint_landing_landmark(mats, stem))
+    return out, overlay_fnam_from_meters(meters), overlay_nam4_from_meters(meters)
+
+
+def _write_overlay_ground(blob, meters, paint):
+    zmin, zmax = struct.unpack_from("<ff", blob, 8)
+    head_len = _overlay_btd_head_len(blob)
+    prefix, tiles, _trailer = _overlay_btd_blocks(blob[head_len:])
+    if len(tiles) != OVERLAY_BTD_TILES:
+        return blob
+    grid_u16 = [
+        [encode_overlay_height(v, zmin, zmax) for v in row] for row in meters
+    ]
+    tiles = _overlay_lod0_from_grid(grid_u16, tiles)
+    for idx, edge in OVERLAY_BTD_MIPS:
+        proposed = _overlay_clip_mip(_overlay_box_mip(grid_u16, edge), idx)
+        tiles[idx] = _overlay_put_heights(
+            tiles[idx],
+            _overlay_masked_heights(tiles[idx], proposed),
+        )
+    mats = paint(_overlay_mats_from_lod0(tiles))
+    tiles = _overlay_lod0_from_mats(mats, tiles)
+    for idx, edge in OVERLAY_BTD_MIPS:
+        proposed = _overlay_clip_mip(_overlay_nearest_mip(mats, edge), idx)
+        tiles[idx] = _overlay_put_mats(
+            tiles[idx],
+            _overlay_masked_plane(_overlay_tile_heights(tiles[idx]), proposed),
+        )
+    if len(prefix) >= OVERLAY_BTD_ZLIB_TABLE_OFF:
+        lod4 = _overlay_lod4_from_grid(grid_u16, mats)
+        prefix = (
+            _overlay_cell_minmax_meters(meters)
+            + prefix[OVERLAY_BTD_MINMAX_LEN : OVERLAY_BTD_LOD4_OFF]
+            + lod4
+            + prefix[OVERLAY_BTD_ZLIB_TABLE_OFF :]
+        )
+    elif len(prefix) >= OVERLAY_BTD_MINMAX_LEN:
+        prefix = _overlay_cell_minmax_meters(meters) + prefix[OVERLAY_BTD_MINMAX_LEN:]
+    return _pack_overlay_btd(blob[:head_len], prefix, tiles)
 
 
 def flatten_overlay_btd(blob: bytes, *, z: float = LANDING_PAD_Z) -> bytes:

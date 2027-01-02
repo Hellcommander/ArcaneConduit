@@ -1,7 +1,12 @@
 #include "OccupancyVolume.h"
+#include "../../ArcaneConduit/src/WeaveRender.h"
 #include "ParticleSim.h"
 
 #include "Util/Ini.h"
+#include "Util/SigScan.h"
+#include "RE/IDs_VTABLE.h"
+#include "REL/Relocation.h"
+#include <atomic>
 
 #include "RE/M/Main.h"
 #include "RE/N/NiCamera.h"
@@ -14,6 +19,7 @@
 #undef ERROR
 
 #include <d3d12.h>
+#include <wrl/client.h>
 #include <d3dcompiler.h>
 #include <dxgiformat.h>
 
@@ -27,6 +33,372 @@
 #include <vector>
 #include <deque>
 #include <chrono>
+
+extern "C" bool ARC_SubmitDeformedMeshV1(unsigned,unsigned,const char*,const char*,
+	const ARC::WeaveDeformation::XYZ*,unsigned,const std::uint16_t*,unsigned) noexcept;
+
+// Render-side entry for identified, world-space post-skin buffers. The
+// caller owns the completed READBACK allocation and its topology until
+// return. Never map a live DEFAULT heap or wait on the graphics queue.
+extern "C" __declspec(dllexport) bool ARC_CaptureVertexReadbackV1(unsigned actor,unsigned cell,
+	const char* parent,const char* name,ID3D12Resource* buffer,ID3D12Fence* fence,
+	std::uint64_t ready,std::uint64_t offset,std::uint64_t pitch,unsigned stride,
+	unsigned vertices,const std::uint16_t* indices,unsigned count) noexcept {
+	try {
+		if(!actor || !cell || !parent || !name || !buffer || !fence || !ready ||
+			!indices || !count || count>600000 || count%3) return false;
+		const auto done=fence->GetCompletedValue();
+		if(done==UINT64_MAX || done<ready) return false;
+		const auto desc=buffer->GetDesc();
+		D3D12_HEAP_PROPERTIES heap{};
+		D3D12_HEAP_FLAGS flags{};
+		if(desc.Dimension!=D3D12_RESOURCE_DIMENSION_BUFFER ||
+			FAILED(buffer->GetHeapProperties(&heap,&flags)) || heap.Type!=D3D12_HEAP_TYPE_READBACK) return false;
+		ARC::WeaveRender::Layout layout{vertices,stride,offset,pitch};
+		std::uint64_t end{};
+		if(!layout.Range(desc.Width,end)) return false;
+		std::vector<ARC::WeaveDeformation::XYZ> poses(vertices*5);
+		D3D12_RANGE range{offset,end},none{};
+		void* mapped{};
+		if(FAILED(buffer->Map(0,&range,&mapped))) return false;
+		const bool ok=layout.Extract(mapped,desc.Width,poses);
+		buffer->Unmap(0,&none);
+		return ok && ARC_SubmitDeformedMeshV1(actor,cell,parent,name,poses.data(),vertices,indices,count);
+	} catch(...) {return false;}
+}
+
+namespace ARC::WeaveRender {
+	namespace {
+		using Microsoft::WRL::ComPtr;
+		struct Copy {
+			unsigned actor,cell;
+			std::string parent,name;
+			Layout layout;
+			std::uint64_t ready;
+			Clock::time_point stamp;
+			std::vector<std::uint16_t> indices;
+			ComPtr<ID3D12Resource> source,read;
+			ComPtr<ID3D12Fence> fence;
+			std::uint64_t serial{};
+			bool completed{};
+			std::vector<WeaveDeformation::XYZ> current;
+			bool Capture() noexcept {
+				if(current.size()!=layout.vertices) return false;
+				void* mapped{};
+				D3D12_RANGE range{0,layout.pitch},none{};
+				if(FAILED(read->Map(0,&range,&mapped))) return false;
+				if(layout.stride==12) std::memcpy(current.data(),mapped,layout.pitch);
+				else for(std::size_t i=0;i<current.size();++i)
+					std::memcpy(&current[i],static_cast<const std::byte*>(mapped)+i*layout.stride,12);
+				read->Unmap(0,&none);
+				return true;
+			}
+		};
+		std::mutex copyGate;
+		std::vector<Copy> copies;
+		// Slot 7 records skinning commands. Returning from it is NOT a GPU
+		// completion signal. Only retire previously submitted, fenced streams.
+		using Pass=void(*)(void*,void*,void*);
+		Pass original{};
+		std::atomic_bool pending{};
+		std::atomic_bool requested{};
+		std::uintptr_t image{};
+		struct Output {
+			ID3D12GraphicsCommandList* list{};
+			ID3D12Resource* buffer{};
+			unsigned count{};
+		};
+		// 1.16.244 only. Follow the exact objects the pass submits to the
+		// barrier translator. Read only while still in the renderer callback.
+		bool ResolveOutput(void* context,unsigned index,Output& out) noexcept {
+			__try {
+				auto ptr=[](void* p,unsigned off) {return *reinterpret_cast<void**>(static_cast<char*>(p)+off);};
+				if(!image || !context || !*reinterpret_cast<const unsigned char*>(image+0x5fac378)) return false;
+				auto root=*reinterpret_cast<void**>(image+0x61fac30);
+				if(!root) return false;
+				auto skin=ptr(root,0x158),frame=ptr(root,0x30);
+				if(!skin || !frame) return false;
+				const auto slot=*static_cast<unsigned*>(frame)&3;
+				out.count=reinterpret_cast<unsigned*>(static_cast<char*>(skin)+0x1cc)[slot];
+				if(!out.count || out.count>256) return false;
+				auto entries=ptr(skin,0x88);
+				if(!entries) return false;
+				auto item=ptr(entries,16*(index%out.count));
+				if(!item) return false;
+				auto type=static_cast<unsigned char*>(item)[12];
+				if(type!=1 && type!=4 && !(type==3 && (static_cast<unsigned char*>(item)[0x34]&32))) return false;
+				out.buffer=static_cast<ID3D12Resource*>(ptr(item,0xa0));
+				auto owner=ptr(context,0x138);
+				auto recorder=owner?ptr(owner,0x120):nullptr;
+				out.list=recorder?static_cast<ID3D12GraphicsCommandList*>(ptr(recorder,0x60)):nullptr;
+				return out.list && out.buffer;
+			} __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
+		}
+		struct NativeCopy {
+			ComPtr<ID3D12Resource> read,source;
+			ComPtr<ID3D12Device> device;
+			std::byte* mapped{};
+			unsigned token{},batch{},length{},lastBatch{},repeat{};
+			std::uint64_t lastOffset{},completedOffset{};
+			unsigned completedBatch{};
+			void Follow(bool hit) {
+				if(hit && repeat<7) {
+					offset=completedOffset;batch=completedBatch;++repeat;
+				} else repeat=0;
+			}
+			std::uint64_t offset{};
+			Clock::time_point stamp{};
+			bool busy{},discard{};
+			void Record(void* context) {
+				if(busy) return;
+				Output out;
+				if(!ResolveOutput(context,batch,out)) return;
+				ComPtr<ID3D12GraphicsCommandList2> list;
+				if(FAILED(out.list->QueryInterface(IID_PPV_ARGS(&list))) ||
+					list->GetType()!=D3D12_COMMAND_LIST_TYPE_DIRECT) return;
+				ComPtr<ID3D12Device> d,other;
+				if(FAILED(list->GetDevice(IID_PPV_ARGS(&d))) ||
+					FAILED(out.buffer->GetDevice(IID_PPV_ARGS(&other))) || d.Get()!=other.Get()) return;
+				const auto desc=out.buffer->GetDesc();
+				if(desc.Dimension!=D3D12_RESOURCE_DIMENSION_BUFFER || !(desc.Flags&D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS)
+					|| desc.Width<192 || desc.Width>(1ull<<32)) return;
+				if(!read) {
+					D3D12_FEATURE_DATA_D3D12_OPTIONS3 options{};
+					if(FAILED(d->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS3,&options,sizeof(options))) ||
+						!(options.WriteBufferImmediateSupportFlags&D3D12_COMMAND_LIST_SUPPORT_FLAG_DIRECT)) return;
+					D3D12_HEAP_PROPERTIES heap{};
+					heap.Type=D3D12_HEAP_TYPE_READBACK;
+					heap.CreationNodeMask=heap.VisibleNodeMask=1;
+					auto spec=desc;
+					spec.Width=NativeWindow::bytes+4;
+					spec.Flags=D3D12_RESOURCE_FLAG_NONE;spec.Alignment=0;
+					if(FAILED(d->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&spec,
+						D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&read)))) return;
+					void* p{};
+					if(!read->GetGPUVirtualAddress() || FAILED(read->Map(0,nullptr,&p))) {read.Reset();return;}
+					mapped=static_cast<std::byte*>(p);
+					device=d;
+					token=*reinterpret_cast<volatile unsigned*>(mapped+NativeWindow::bytes);
+				}
+				if(d.Get()!=device.Get()) return;
+				if(offset>=desc.Width) offset=0;
+				length=unsigned(std::min<std::uint64_t>(NativeWindow::bytes,desc.Width-offset));
+				source=out.buffer;
+				// End-of-pass transition at 0x2B660A9. The translator at
+				// 0x2AF9FF6 converts 0x40800 to both shader resource bits.
+				D3D12_RESOURCE_BARRIER barrier{};
+				barrier.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+				barrier.Transition={source.Get(),D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
+					D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+					D3D12_RESOURCE_STATE_COPY_SOURCE};
+				list->ResourceBarrier(1,&barrier);
+				list->CopyBufferRegion(read.Get(),0,source.Get(),offset,length);
+				std::swap(barrier.Transition.StateBefore,barrier.Transition.StateAfter);
+				list->ResourceBarrier(1,&barrier);
+				// The marker is ordered after earlier work on this exact list.
+				// A discarded list stalls capture instead of recycling live memory.
+				D3D12_WRITEBUFFERIMMEDIATE_PARAMETER end{read->GetGPUVirtualAddress()+NativeWindow::bytes,++token};
+				const auto mode=D3D12_WRITEBUFFERIMMEDIATE_MODE_MARKER_OUT;
+				list->WriteBufferImmediate(1,&end,&mode);
+				lastOffset=offset;lastBatch=batch%out.count;
+				if(offset+length==desc.Width) {offset=0;batch=(batch+1)%out.count;}
+				else offset+=NativeWindow::bytes/2;
+				stamp=Clock::now();busy=true;discard=false;
+			}
+			void Poll(bool reset) {
+				if(!busy) return;
+				discard|=reset;
+				if(*reinterpret_cast<volatile unsigned*>(mapped+NativeWindow::bytes)!=token) return;
+				std::atomic_thread_fence(std::memory_order_acquire);
+				if(!discard && Clock::now()-stamp<std::chrono::milliseconds(70)) {
+					window.data.assign(mapped,mapped+length);
+					window.stamp=stamp;window.batch=lastBatch;window.offset=lastOffset;
+					completedOffset=lastOffset;completedBatch=lastBatch;
+				}
+				source.Reset();busy=false;
+			}
+		};
+		NativeCopy native;
+		void PostSkin(void* pass,void* context,void* commands) {
+			original(pass,context,commands);
+			if(!pending.load(std::memory_order_acquire) && !requested.load(std::memory_order_acquire)) return;
+			std::unique_lock guard(copyGate,std::try_to_lock);
+			if(!guard) return;
+			if(requested.exchange(false,std::memory_order_acq_rel)) native.Record(context);
+			bool waiting=false;
+			// At most 256 KiB of completed source data per pass, with no
+			// allocations on this path. Drain handles overflow on the game thread.
+			std::uint64_t left=256*1024;
+			for(auto& copy:copies) if(copy.serial && !copy.completed) {
+				const auto done=copy.fence->GetCompletedValue();
+				if(done==UINT64_MAX) copy.actor=0;
+				if(done>=copy.ready && copy.actor && copy.layout.pitch<=left) {
+					left-=copy.layout.pitch;
+					copy.completed=copy.Capture();
+				}
+				waiting|=!copy.completed;
+			}
+			pending.store(waiting,std::memory_order_release);
+		}
+		bool InstallPass() {
+			// Validate both the table and the unmodified 1.16.244 target.
+			// Never displace another renderer plugin or assume a new build's ABI.
+			if(!SFCF::Sig::AddressLibraryPresent()) return false;
+			const auto base=reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+			REL::Relocation<std::uintptr_t> table{RE::VTABLE::CreationRendererPrivate__SkinningRenderPass[0]};
+			if(!base || table.address()!=base+0x4ee2848) return false;
+			const auto target=reinterpret_cast<const std::uintptr_t*>(table.address())[7];
+			constexpr unsigned char prologue[]={0x48,0x89,0x5c,0x24,8,0x4c,0x89,0x44,0x24,0x18,0x55,0x56,0x57,0x41,0x54,0x41};
+			if(target!=base+0x2b65c20 || std::memcmp(reinterpret_cast<void*>(target),prologue,sizeof(prologue))) return false;
+			// Also guard the two state operands and the final submission.
+			// A changed barrier ABI invalidates the assumed post-pass state.
+			constexpr unsigned char states[]={0xc7,0x44,0xcc,0x58,0,8,4,0,0xc7,0x44,0xcc,0x5c,0x40,0,0,0};
+			constexpr unsigned char submit[]={0x4c,0x8d,0x44,0x24,0x50,0x48,0x8b,0xc8,0xe8,9,0x5a,0xea,0xff};
+			if(std::memcmp(reinterpret_cast<void*>(base+0x2b660a9),states,sizeof(states)) ||
+				std::memcmp(reinterpret_cast<void*>(base+0x2b6610a),submit,sizeof(submit))) return false;
+			image=base;
+			original=reinterpret_cast<Pass>(target);
+			table.write_vfunc(7,&PostSkin);
+			return true;
+		}
+	}
+	// Keep allocations alive across resets until the producer fence retires.
+	void Drain(bool reset) {
+		// Gate native recording separately from externally fenced streams.
+		static const bool automatic=SFCF::Ini::FromPluginModule("ArcaneConduit.ini")
+			.GetBool("Weave","bNativeSkinCapture",false);
+		bool visible=false;
+		if(automatic && !reset) {
+			std::scoped_lock lock(registry.gate);
+			visible=!registry.entries.empty();
+		}
+		const bool follow=visible && window.matched;
+		window.Reset(reset);
+		if(!reset && (visible || pending.load(std::memory_order_acquire))) {
+			static const bool installed=InstallPass();
+			visible&=installed;
+			static bool logged{};
+			if(automatic && !logged) {
+				REX::INFO("[WeaveSkin] native pass version check {}",installed?"accepted":"rejected");
+				logged=true;
+			}
+		}
+
+		static std::unordered_map<std::uint64_t,Endpoint> history;
+		static std::uint64_t tick{};
+		++tick;
+		if(reset) history.clear();
+		else std::erase_if(history,[](const auto& item){return item.second.frame+1<tick;});
+		std::vector<Copy> ready;
+		{
+			std::scoped_lock guard(copyGate);
+			native.Follow(follow);
+			native.Poll(reset);
+			requested.store(visible,std::memory_order_release);
+			if(!window.data.empty()) {
+				static unsigned reported{};
+				if(reported<3) {
+					++reported;
+					REX::INFO("[WeaveSkin] completed native readback {} bytes",window.data.size());
+				}
+			}
+			for(auto it=copies.begin();it!=copies.end();) {
+				if(reset) it->actor=0;
+				const auto value=it->completed ? it->ready:it->fence->GetCompletedValue();
+				if(value<it->ready) {++it;continue;}
+				if(value!=UINT64_MAX && it->actor && Clock::now()-it->stamp<std::chrono::milliseconds(100))
+					ready.push_back(std::move(*it));
+				it=copies.erase(it);
+			}
+		}
+		// Prefer the newest completed pose if multiple copies retired together.
+		for(auto it=ready.rbegin();it!=ready.rend();++it) {
+			auto& c=*it;
+			if(c.serial) {
+				auto& last=history[c.serial];
+				if(last.frame==tick) continue;
+				if(!c.completed && !c.Capture()) continue;
+				std::vector<WeaveDeformation::XYZ> poses;
+				if(last.Expand(c.current,c.indices,tick,poses))
+					ARC_SubmitDeformedMeshV1(c.actor,c.cell,c.parent.c_str(),c.name.c_str(),poses.data(),
+						c.layout.vertices,c.indices.data(),unsigned(c.indices.size()));
+				continue;
+			}
+			ARC_CaptureVertexReadbackV1(c.actor,c.cell,c.parent.c_str(),c.name.c_str(),
+				c.read.Get(),c.fence.Get(),c.ready,0,c.layout.pitch,c.layout.stride,
+				c.layout.vertices,c.indices.data(),unsigned(c.indices.size()));
+		}
+	}
+}
+
+// Producer records this on its own open command list with the source in
+// COPY_SOURCE and signals ready after execution on the same queue. The
+// producer owns state transitions. No implicit waits or resource barriers.
+static bool QueueCapture(std::uint64_t serial,unsigned actor,unsigned cell,
+	const char* parent,const char* name,ID3D12GraphicsCommandList* list,ID3D12Resource* source,
+	ID3D12Fence* fence,std::uint64_t ready,std::uint64_t offset,std::uint64_t pitch,
+	unsigned stride,unsigned vertices,const std::uint16_t* indices,unsigned count) noexcept {
+	using namespace ARC::WeaveRender;
+	try {
+		if(!actor || !cell || !parent || !name || !*name || strlen(parent)>255 || strlen(name)>255 ||
+			!list || !source || !fence || !ready || !indices || !count || count>600000 || count%3 ||
+			fence->GetCompletedValue()>=ready) return false;
+		auto desc=source->GetDesc();
+		Layout layout{vertices,stride,offset,pitch};
+		std::uint64_t end{};
+		if(desc.Dimension!=D3D12_RESOURCE_DIMENSION_BUFFER) return false;
+		if(vertices<3 || vertices>65536 || stride<12 || stride>1024) return false;
+		const auto span=std::uint64_t(vertices-1)*stride+12;
+		if(serial ? (offset>=desc.Width || span>desc.Width-offset) : !layout.Range(desc.Width,end)) return false;
+		const unsigned streams=serial?1:5;
+		std::scoped_lock lock(copyGate);
+		std::uint64_t bytes=span*streams;
+		for(const auto& item:copies) bytes+=item.layout.pitch*(item.serial?1:5);
+		if(copies.size()>=32 || bytes>32*1024*1024) return false;
+		ComPtr<ID3D12Device> device,other;
+		if(FAILED(source->GetDevice(IID_PPV_ARGS(&device))) ||
+			FAILED(list->GetDevice(IID_PPV_ARGS(&other))) || other.Get()!=device.Get()) return false;
+		other.Reset();
+		if(FAILED(fence->GetDevice(IID_PPV_ARGS(&other))) || other.Get()!=device.Get()) return false;
+		D3D12_HEAP_PROPERTIES heap{};
+		heap.Type=D3D12_HEAP_TYPE_READBACK;
+		heap.CreationNodeMask=heap.VisibleNodeMask=1;
+		desc.Width=span*streams;
+		desc.Alignment=0;
+		desc.Flags=D3D12_RESOURCE_FLAG_NONE;
+		ComPtr<ID3D12Resource> read;
+		if(FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
+			D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&read)))) return false;
+		copies.push_back({actor,cell,parent,name,{vertices,stride,0,span},ready,Clock::now(),
+			std::vector<std::uint16_t>(indices,indices+count),source,read,fence,serial,false,
+			std::vector<ARC::WeaveDeformation::XYZ>(serial?vertices:0)});
+		if(serial) pending.store(true,std::memory_order_release);
+		for(unsigned i=0;i<streams;++i) list->CopyBufferRegion(read.Get(),span*i,source,offset+pitch*i,span);
+		return true;
+	} catch(...) {return false;}
+}
+
+extern "C" __declspec(dllexport) bool ARC_QueueVertexCaptureV1(unsigned actor,unsigned cell,
+	const char* parent,const char* name,ID3D12GraphicsCommandList* list,ID3D12Resource* source,
+	ID3D12Fence* fence,std::uint64_t ready,std::uint64_t offset,std::uint64_t pitch,
+	unsigned stride,unsigned vertices,const std::uint16_t* indices,unsigned count) noexcept {
+	return QueueCapture(0,actor,cell,parent,name,list,source,fence,ready,offset,pitch,stride,vertices,indices,count);
+}
+
+// One world-space float3 post-skin stream. Resolve the visible geometry
+// instance without requiring the render callback to inspect the actor tree.
+extern "C" __declspec(dllexport) bool ARC_QueuePostSkinV1(const void* geometry,
+	ID3D12GraphicsCommandList* list,ID3D12Resource* source,ID3D12Fence* fence,
+	std::uint64_t ready,std::uint64_t offset,unsigned stride,unsigned vertices,
+	const std::uint16_t* indices,unsigned count) noexcept {
+	try {
+		const auto e=ARC::WeaveRender::registry.Get(geometry);
+		if(!e.serial) return false;
+		const auto key=ARC::WeaveRender::NativeKey(e.serial);
+		return QueueCapture(e.serial,e.actor,e.cell,key.c_str(),e.name.c_str(),list,source,
+			fence,ready,offset,0,stride,vertices,indices,count);
+	} catch(...) {return false;}
+}
 
 namespace FLP::Occupancy
 {
@@ -442,15 +814,19 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 			void* cpu{};
 			if(SUCCEEDED(surfaceRead->Map(0,nullptr,&cpu)))mappedDepth=static_cast<const unsigned*>(cpu);
 		}
-		void sampleSurface(ID3D12GraphicsCommandList* list,const float (&m)[4][4]){
+		void sampleSurface(ID3D12GraphicsCommandList* list,const float (&m)[4][4],unsigned width,unsigned height){
 			if(!mappedDepth)return;
 			static SurfaceSample pending;
+			static ARC::WeaveRender::Surface rendered;
+			static unsigned generation{};
+			static bool weaveOnly{};
 			static unsigned tag{},age{},probe{};
 			if(pending.id){
 				// No waits on the game's queue. Ignore old and partial transfers,
 				// and never reuse a slot while its generation is incomplete.
 				if(++age<3)return;
-				std::vector<std::uint16_t> depth(pixels);
+				static std::vector<std::uint16_t> depth;
+				depth.resize(pixels);
 				unsigned valid=0;
 				for(unsigned i=0;i<pixels;++i){
 					const unsigned value=mappedDepth[i];
@@ -458,7 +834,10 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 					depth[i]=static_cast<std::uint16_t>(value);
 					valid+=depth[i]!=0;
 				}
-				if(pending.id==UINT64_MAX){
+				ARC::WeaveRender::channel.Finish(rendered,generation,depth);
+				if(weaveOnly) {
+					weaveOnly=false;
+				}else if(pending.id==UINT64_MAX){
 					REX::INFO("[LivingSurface] depth probe {} of {} pixels, centre {} mm",valid,pixels,5*depth[pixels/2+gridW/2]);
 				}else if(valid){
 					pending.depth=std::move(depth);
@@ -485,7 +864,12 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 						pending.clip[j*4+col]=value;
 					}
 				}
-			}else{
+			}
+			const bool weave=ARC::WeaveRender::channel.Start(rendered,generation,m,width,height);
+			if(!req.id && weave) {
+				weaveOnly=true;
+				req.id=UINT64_MAX;
+			}else if(!req.id){
 				// Bounded startup diagnostic for unbonded test actors.
 				if(probe>=12||g_state.stamps<32||g_state.stamps%128!=0)return;
 				++probe;req.id=UINT64_MAX;
@@ -970,7 +1354,7 @@ void stoneStamp(uint3 tid : SV_DispatchThreadID)
 		list->SetComputeRootConstantBufferView(0, cbvGpu);
 		list->SetComputeRootDescriptorTable(1, g_state.srvGpu);
 		list->SetComputeRootDescriptorTable(2, g_state.uavGpu);
-		sampleSurface(list,camera->worldToCam);
+		sampleSurface(list,camera->worldToCam,params.renderWidth,params.renderHeight);
 		list->Dispatch((a_frame.renderWidth + 7) / 8, (a_frame.renderHeight + 7) / 8, 1);
 		if (params.groundCount > 0) {
 			D3D12_RESOURCE_BARRIER uavBarrier{};

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "payloads": {"renewal": [["mend", 12, 0, 0]]},
+  "patterns": {"Possess": {"field": "Possess", "tune": ["v", 100, 100]}},
+  "presets": {
+    "arendeth_possess": {
+      "name": "Possess",
+      "source": "WarlockArchetypes",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "renewal",
+      "pattern": "Possess",
+      "description": "Aim at your summon, deployed Xeno companion or Robo Kitten. Control its own body for 40 seconds plus 10 per Conduit rank. Use 1-8 for abilities, 9 for favorites and 0 to return. Added effects apply to your original body."
+    }
+  }
+}

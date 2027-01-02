@@ -1,3 +1,5 @@
+#include "ChainUnits.h"
+#include "ChainSpan.h"
 #include "SpellArt.h"
 #include "Tether.h"
 
@@ -37,6 +39,8 @@ namespace ARC::Tether
 			bool hookedFx{ false };
 			bool reelFx{ false };
 			SpellArt::Ticket visualTicket{};
+            ChainDynamics::Span cable{};
+            float slack{};
 		};
 
 		std::vector<Link> g_links;
@@ -108,7 +112,8 @@ namespace ARC::Tether
 		// for any reason, including the body dying under us.
 		void ClearFx(Link& a_link)
 		{
-			if (!a_link.hookedFx && !a_link.reelFx) {
+			SpellArt::Hide(a_link.visualTicket);
+            if (!a_link.hookedFx && !a_link.reelFx) {
 				return;
 			}
 			auto* actor = RE::TESForm::LookupByID<RE::Actor>(a_link.id);
@@ -139,9 +144,10 @@ namespace ARC::Tether
 		}
 
 		// Removes links that died, unloaded, or were left behind.
-		void Prune(RE::Actor* a_anchor)
+		void Prune(RE::Actor* a_anchor,float dt)
 		{
-			const float breakRange = Config::Get().TetherBreakRange();
+			const float configured = Config::Get().TetherBreakRange();
+			const float breakRange = ChainUnits::metres(configured, configured);
 			const auto  anchorPos = a_anchor->GetPosition();
 
 			std::erase_if(g_links, [&](Link& a_link) {
@@ -158,7 +164,14 @@ namespace ARC::Tether
 				}
 				auto at = actor->GetPosition();
 				at.z += 0.95f;
-				SpellArt::Show(a_link.visualTicket, SpellArt::Kind::Hook, a_link.id, at, anchorPos - at);
+				const auto origin=anchorPos+RE::NiPoint3{0,0,1.12f};
+                if(!a_link.slack) a_link.slack=origin.GetDistance(at);
+                if(actor->parentCell!=a_anchor->parentCell ||
+                   !LiveProjectile::AdvanceSpan(a_link.cable,a_anchor,origin,at,dt,a_link.slack,0)) {
+                    ClearFx(a_link);
+                    return true;
+                }
+                SpellArt::Show(a_link.visualTicket, SpellArt::Kind::Hook, a_link.id, at, anchorPos - at);
 				return false;
 			});
 		}
@@ -186,7 +199,7 @@ namespace ARC::Tether
 				const float distance = anchorPos.GetDistance(actor->GetPosition());
 				// Stop short: a body pulled all the way to the anchor would
 				// grind into the camera instead of landing at the player's feet.
-				if (distance <= cfg.ReelStopRange()) {
+				if (!link.cable.ready() || distance <= cfg.ReelStopRange()) {
 					continue;
 				}
 
@@ -197,7 +210,7 @@ namespace ARC::Tether
 				const auto yank = Kinetics::Solve(
 					Kinetics::MassOf(actor),
 					distance,
-					cfg.ReelStiffness(),
+					cfg.ReelStiffness()*(1.f+.1f*link.cable.load),
 					cfg.ReelMaxSpeed(),
 					g_chains);
 				if (yank.impulse <= 0.0f) {
@@ -279,7 +292,7 @@ namespace ARC::Tether
 			return;
 		}
 
-		Prune(anchor);
+		Prune(anchor,a_seconds);
 		if (g_links.empty()) {
 			return;
 		}

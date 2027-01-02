@@ -312,6 +312,27 @@ int main(){
     const auto plasma=cat.entries.at(21).projectile;
     const auto spike=cat.entries.at(22).projectile;
     const auto venom=cat.entries.at(23).projectile;
+    {
+        const auto& mod=cat.entries.at(23);
+        assert(mod.artIndex()==3 && mod.artForm(0)==0x890 && mod.artForm(3)==0x893);
+        const std::string saved="1,3,1,5,0,0,0,0,0,90,150,1,0,0,0"
+                                ",10000230,18,10,20,30,30,0,0,200,2,0,0,45"
+                                ",1,7,0,0,0,0,0,0,100,1,0,0,0";
+        auto legacy=cat;
+        legacy.entries.at(23).muzzle.reset();
+        legacy.entries.at(23).venomMesh=false;
+        Plan old;
+        assert(p.decode(saved,cat) && old.decode(saved,legacy));
+        auto close=[](Vec a,Vec b){return std::hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.0001f;};
+        const auto& t=p.poses[1];
+        assert(p.parents[1]==0 && t.root==5 && t.scale==2.f);
+        assert(close(p.poses[2].inlet,t.end) && close(p.poses[2].center,old.poses[2].center));
+        const Vec delta=t.launchOrigin(mod)-t.end;
+        assert(close(delta,t.rotation.apply({0,.4f,0})));
+        assert(!close(delta,t.outlet.apply({0,.4f,0})));
+        assert(close(old.poses[1].launchOrigin(legacy.entries.at(23)),t.end));
+        assert(p.price(old,cat).empty());
+    }
     assert(Emit::speed(spike,false)>Emit::speed(plasma,false));
     assert(Emit::damage(venom,true,2,.5f)==17.5f);
     assert(Emit::damage(venom,false,2,.5f)==venom.damage*.5f);

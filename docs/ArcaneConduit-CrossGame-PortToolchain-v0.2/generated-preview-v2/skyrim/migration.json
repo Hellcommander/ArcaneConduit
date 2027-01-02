@@ -1,0 +1,3327 @@
+{
+  "native": [
+    {
+      "path": "MadScience/plugins/ArcaneConduit/src/Essence.cpp",
+      "status": "engine-adapter",
+      "engineReferences": [
+        "\"RE/A/Actor.h",
+        "\"RE/A/ActorValueInfo.h",
+        "\"RE/A/ActorValues.h",
+        "\"RE/B/BGSInventoryItem.h",
+        "\"RE/B/BSContainer.h",
+        "\"RE/N/NiPoint.h",
+        "\"RE/P/PlayerCharacter.h",
+        "\"RE/T/TESBoundObject.h",
+        "\"RE/T/TESForm.h",
+        "\"RE/T/TESObjectCELL.h",
+        "\"RE/T/TESObjectREFR.h",
+        "\"REX/LOG.h",
+        "RE::ACTOR_VALUE_MODIFIER",
+        "RE::Actor",
+        "RE::ActorValue",
+        "RE::ActorValueInfo",
+        "RE::BGSInventoryItem",
+        "RE::BSContainer",
+        "RE::BSTSmartPointer",
+        "RE::ExtraDataList",
+        "RE::ITEM_TRANSFER_REASON",
+        "RE::NiPoint3A",
+        "RE::NiPointer",
+        "RE::PlayerCharacter",
+        "RE::RemoveItemRequest",
+        "RE::TESBoundObject",
+        "RE::TESForm",
+        "RE::TESObjectREFR",
+        "REX::DEBUG",
+        "REX::INFO",
+        "REX::WARN",
+        "SFCF::DynamicAV",
+        "SFCF::Forms",
+        "SFCF::ModAssembly"
+      ]
+    },
+    {
+      "path": "MadScience/plugins/ArcaneConduit/src/EssencePool.h",
+      "status": "reused-tested",
+      "engineReferences": []
+    },
+    {
+      "path": "MadScience/plugins/ArcaneConduit/src/SpellComponents.h",
+      "status": "dependency-review",
+      "engineReferences": []
+    },
+    {
+      "path": "MadScience/src/main.cpp",
+      "status": "engine-adapter",
+      "engineReferences": [
+        "\"REX/LOG.h",
+        "\"SFSE/API.h",
+        "\"SFSE/Interfaces.h",
+        "\"SFSE/SFSE.h",
+        "REX::INFO",
+        "REX::WARN",
+        "SFCF::Bus",
+        "SFCF::ChangeFormSidecar",
+        "SFCF::Conflicts",
+        "SFCF::CreatedIdSpace",
+        "SFCF::Dred",
+        "SFCF::DynamicAV",
+        "SFCF::DynamicForms",
+        "SFCF::EditorIDIndex",
+        "SFCF::EngineJobScale",
+        "SFCF::EngineJobShare",
+        "SFCF::EngineJobSpill",
+        "SFCF::FileChangeNotify",
+        "SFCF::HangWatch",
+        "SFCF::HighFPS",
+        "SFCF::Ini",
+        "SFCF::InstallAll",
+        "SFCF::Jobs",
+        "SFCF::LightPromote",
+        "SFCF::LoadHealth",
+        "SFCF::MappedChain",
+        "SFCF::Memory",
+        "SFCF::ModAssembly",
+        "SFCF::RecordDiagnostics",
+        "SFCF::RecordInflate",
+        "SFCF::RefrSidecar",
+        "SFCF::SaveIdTableGuard",
+        "SFCF::Sig",
+        "SFCF::StdioLimit",
+        "SFCF::TaskUnlock",
+        "SFCF::TickProfile",
+        "SFCF::VirtualSlots",
+        "SFCF::WeaponsOfFate",
+        "SFCF::WorldGate",
+        "SFSE::GetMessagingInterface",
+        "SFSE::GetPluginVersion",
+        "SFSE::Init",
+        "SFSE::LoadInterface",
+        "SFSE::MessagingInterface",
+        "SFSE::RegisterForAPIInitEvent"
+      ]
+    }
+  ],
+  "scripts": [
+    {
+      "path": "Papyrus/Source/arc_conduitbridge.psc",
+      "status": "review-required",
+      "events": [],
+      "qualifiedCalls": {
+        "Game.GetPlayer": 1,
+        "player.AttachModToInventoryItem": 1
+      }
+    },
+    {
+      "path": "Papyrus/Source/arc_conduitcontroller.psc",
+      "status": "review-required",
+      "events": [
+        "OnQuestInit",
+        "OnQuestShutdown",
+        "Actor.OnPlayerLoadGame",
+        "Actor.OnLocationChange",
+        "Actor.OnPlayerFireWeapon",
+        "OnHit",
+        "Actor.OnKill",
+        "OnTimer"
+      ],
+      "qualifiedCalls": {
+        "Actor.OnKill": 1,
+        "Actor.OnLocationChange": 1,
+        "Actor.OnPlayerFireWeapon": 1,
+        "Actor.OnPlayerLoadGame": 1,
+        "Debug.Trace": 1,
+        "Game.GetFormFromFile": 3,
+        "Game.GetPlayer": 5,
+        "OSFUI.CloseMenu": 1,
+        "OSFUI.GetVersion": 5,
+        "OSFUI.ListenForViewActions": 1,
+        "OSFUI.ListenForViewRequests": 1,
+        "OSFUI.OpenMenu": 2,
+        "OSFUI.RegisterForHotkey": 1,
+        "OSFUI.RejectViewRequest": 1,
+        "OSFUI.ReplyViewStrings": 2,
+        "OSFUI.SetViewFloat": 4,
+        "OSFUI.SetViewInt": 7,
+        "OSFUI.SetViewString": 30,
+        "OSFUI.SetViewStrings": 10,
+        "OSFUI.Unregister": 3,
+        "arc_conduitbridge.ApplyFavorite": 1,
+        "arc_conduitbridge.ApplySuggested": 1,
+        "arc_conduitbridge.ApplyTemplate": 1,
+        "arc_conduitbridge.BrewNow": 1,
+        "arc_conduitbridge.BuildCustomConduit": 1,
+        "arc_conduitbridge.CastSpell": 1,
+        "arc_conduitbridge.ChaosReroll": 1,
+        "arc_conduitbridge.ClearBrewPicks": 1,
+        "arc_conduitbridge.ClearFavoriteMap": 1,
+        "arc_conduitbridge.ClearLinkage": 1,
+        "arc_conduitbridge.ClearRelays": 1,
+        "arc_conduitbridge.ClearTemplateHotkey": 1,
+        "arc_conduitbridge.CraftApply": 1,
+        "arc_conduitbridge.CraftChunk": 1,
+        "arc_conduitbridge.CraftCurrent": 2,
+        "arc_conduitbridge.CraftProgress": 1,
+        "arc_conduitbridge.CraftRefresh": 1,
+        "arc_conduitbridge.DeleteTemplate": 1,
+        "arc_conduitbridge.DescribeLoadout": 3,
+        "arc_conduitbridge.DescribeOverlayBiome": 1,
+        "arc_conduitbridge.DescribeOverlayGen": 1,
+        "arc_conduitbridge.DrainEssence": 1,
+        "arc_conduitbridge.DruidForm": 1,
+        "arc_conduitbridge.ExportTemplate": 1,
+        "arc_conduitbridge.GetActiveLoadout": 2,
+        "arc_conduitbridge.GetBloomCount": 3,
+        "arc_conduitbridge.GetBrewPicks": 1,
+        "arc_conduitbridge.GetBrewPreview": 1,
+        "arc_conduitbridge.GetBrewReagentCount": 1,
+        "arc_conduitbridge.GetBrewReagentRow": 1,
+        "arc_conduitbridge.GetBrewStatus": 1,
+        "arc_conduitbridge.GetCellRune": 1,
+        "arc_conduitbridge.GetCellType": 1,
+        "arc_conduitbridge.GetConduitGunRecipes": 2,
+        "arc_conduitbridge.GetEssence": 2,
+        "arc_conduitbridge.GetEssenceRechargeRate": 1,
+        "arc_conduitbridge.GetFavoriteCount": 1,
+        "arc_conduitbridge.GetFavoriteLive": 1,
+        "arc_conduitbridge.GetFavoriteStored": 1,
+        "arc_conduitbridge.GetFieldCount": 3,
+        "arc_conduitbridge.GetFlailCount": 2,
+        "arc_conduitbridge.GetFlightCount": 1,
+        "arc_conduitbridge.GetFlyingBodyCount": 1,
+        "arc_conduitbridge.GetGridHeight": 2,
+        "arc_conduitbridge.GetGridWidth": 2,
+        "arc_conduitbridge.GetHeatPercent": 1,
+        "arc_conduitbridge.GetHorrorCount": 1,
+        "arc_conduitbridge.GetLastSharePath": 1,
+        "arc_conduitbridge.GetLastTemplateError": 1,
+        "arc_conduitbridge.GetLastTemplateWarnings": 1,
+        "arc_conduitbridge.GetLinkMode": 1,
+        "arc_conduitbridge.GetLinkSeed": 1,
+        "arc_conduitbridge.GetLoadoutCount": 1,
+        "arc_conduitbridge.GetLoadoutDescription": 3,
+        "arc_conduitbridge.GetMaxEssence": 1,
+        "arc_conduitbridge.GetPendingBranchCount": 2,
+        "arc_conduitbridge.GetPortalCount": 3,
+        "arc_conduitbridge.GetRelays": 2,
+        "arc_conduitbridge.GetStoredLoadout": 2,
+        "arc_conduitbridge.GetTemplateAuthor": 1,
+        "arc_conduitbridge.GetTemplateAutoLoadLine": 1,
+        "arc_conduitbridge.GetTemplateCaps": 1,
+        "arc_conduitbridge.GetTemplateCount": 1,
+        "arc_conduitbridge.GetTemplateDescription": 1,
+        "arc_conduitbridge.GetTemplateFolder": 3,
+        "arc_conduitbridge.GetTemplateFusion": 1,
+        "arc_conduitbridge.GetTemplateFusionLine": 1,
+        "arc_conduitbridge.GetTemplateHotkeyCount": 1,
+        "arc_conduitbridge.GetTemplateHotkeyId": 1,
+        "arc_conduitbridge.GetTemplateHotkeyLabel": 1,
+        "arc_conduitbridge.GetTemplateHotkeyName": 1,
+        "arc_conduitbridge.GetTemplateHotkeyPersonal": 1,
+        "arc_conduitbridge.GetTemplateId": 1,
+        "arc_conduitbridge.GetTemplateName": 1,
+        "arc_conduitbridge.GetTemplateSource": 1,
+        "arc_conduitbridge.GetTetherCount": 2,
+        "arc_conduitbridge.GetWaveCount": 1,
+        "arc_conduitbridge.ImportDroppedTemplates": 1,
+        "arc_conduitbridge.IsBrewingAvailable": 1,
+        "arc_conduitbridge.IsOverlayGenHooked": 1,
+        "arc_conduitbridge.IsPluginActive": 2,
+        "arc_conduitbridge.KeepSuggested": 1,
+        "arc_conduitbridge.NotifyTrigger": 3,
+        "arc_conduitbridge.OpenTemplateFolder": 1,
+        "arc_conduitbridge.RebuildTopology": 1,
+        "arc_conduitbridge.RefillEssence": 2,
+        "arc_conduitbridge.ReleaseTether": 1,
+        "arc_conduitbridge.ReloadTemplates": 1,
+        "arc_conduitbridge.RenameTemplate": 1,
+        "arc_conduitbridge.RerollLinks": 1,
+        "arc_conduitbridge.RestoreSession": 1,
+        "arc_conduitbridge.SaveTemplate": 1,
+        "arc_conduitbridge.SetActiveLoadout": 1,
+        "arc_conduitbridge.SetBrewPick": 1,
+        "arc_conduitbridge.SetBrewPurify": 1,
+        "arc_conduitbridge.SetCell": 2,
+        "arc_conduitbridge.SetFavoriteMap": 1,
+        "arc_conduitbridge.SetPlanetClimate": 1,
+        "arc_conduitbridge.SetPlanetFlora": 1,
+        "arc_conduitbridge.SetReelHeld": 1,
+        "arc_conduitbridge.SetRelay": 1,
+        "arc_conduitbridge.SetStoredLoadout": 1,
+        "arc_conduitbridge.SetTemplateHotkey": 1,
+        "arc_conduitbridge.ShuffleWeights": 1,
+        "arc_conduitbridge.StableReroll": 1,
+        "arc_conduitbridge.TickEssence": 1,
+        "arc_conduitbridge.UpdateSpells": 1,
+        "arc_conduitbridge.UpdateTether": 1,
+        "arc_keyconflicts.GetRow": 1,
+        "arc_keyconflicts.IsReplayActive": 1,
+        "arc_keyconflicts.Refresh": 1,
+        "arc_keyconflicts.Replay": 1,
+        "arc_shellguard.Sweep": 1,
+        "caster.GetLevel": 1,
+        "caster.GetValue": 1,
+        "p.GetRace": 1,
+        "p.IsDead": 1,
+        "p.SetRace": 2,
+        "playerRef.AddItem": 1,
+        "playerRef.GetCurrentPlanet": 1,
+        "playerRef.GetItemCount": 2,
+        "playerRef.GetValue": 3,
+        "playerRef.SetValue": 4,
+        "sfcf_dualwield.UiAction": 1,
+        "sfcf_dualwield.UiChunk": 1,
+        "sfcf_dualwield.UiRefresh": 1,
+        "sfcf_modassembly.UiAction": 1,
+        "sfcf_modassembly.UiChunk": 1,
+        "sfcf_modassembly.UiRefresh": 1,
+        "sfcf_modassembly.UiSetResult": 1,
+        "world.GetAtmosphereType": 1,
+        "world.GetGravity": 1,
+        "world.GetKeywordTypeList": 2,
+        "world.GetPressure": 1,
+        "world.GetTemperature": 1
+      }
+    }
+  ],
+  "bridge": [
+    {
+      "name": "IsPluginActive",
+      "return": "Bool",
+      "args": [],
+      "line": 13,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetEssence",
+      "return": "Float",
+      "args": [],
+      "line": 16,
+      "status": "adapter-source"
+    },
+    {
+      "name": "GetMaxEssence",
+      "return": "Float",
+      "args": [],
+      "line": 19,
+      "status": "adapter-source"
+    },
+    {
+      "name": "GetEssencePercent",
+      "return": "Float",
+      "args": [],
+      "line": 22,
+      "status": "adapter-source"
+    },
+    {
+      "name": "TickEssence",
+      "return": "Float",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afSeconds",
+          "default": null
+        }
+      ],
+      "line": 26,
+      "status": "adapter-source"
+    },
+    {
+      "name": "GetEssenceRechargeRate",
+      "return": "Float",
+      "args": [],
+      "line": 29,
+      "status": "adapter-source"
+    },
+    {
+      "name": "GetOxygenFactor",
+      "return": "Float",
+      "args": [],
+      "line": 32,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsEssenceExhausted",
+      "return": "Bool",
+      "args": [],
+      "line": 35,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetPlanetClimate",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afPlanetGravity",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afPressure",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afTemperature",
+          "default": null
+        },
+        {
+          "type": "Form",
+          "name": "akAtmosphere",
+          "default": null
+        }
+      ],
+      "line": 41,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetPlanetFlora",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afAbundance",
+          "default": null
+        },
+        {
+          "type": "Form",
+          "name": "akPlanet",
+          "default": null
+        }
+      ],
+      "line": 46,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPlanetGravity",
+      "return": "Float",
+      "args": [],
+      "line": 49,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPlanetPressure",
+      "return": "Float",
+      "args": [],
+      "line": 52,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPlanetTemperature",
+      "return": "Float",
+      "args": [],
+      "line": 55,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribePlanet",
+      "return": "String",
+      "args": [],
+      "line": 58,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsOverlayGenHooked",
+      "return": "Bool",
+      "args": [],
+      "line": 68,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetOverlayGenHits",
+      "return": "Int",
+      "args": [],
+      "line": 69,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeOverlayGen",
+      "return": "String",
+      "args": [],
+      "line": 70,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeOverlayBiome",
+      "return": "String",
+      "args": [
+        {
+          "type": "Form",
+          "name": "akWhere",
+          "default": "None"
+        }
+      ],
+      "line": 71,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetOverlayFlatHeight",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afZ",
+          "default": null
+        }
+      ],
+      "line": 72,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsPlanetHeightHooked",
+      "return": "Bool",
+      "args": [],
+      "line": 75,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPlanetHeightHits",
+      "return": "Int",
+      "args": [],
+      "line": 76,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribePlanetHeight",
+      "return": "String",
+      "args": [],
+      "line": 77,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetPlanetHeightScale",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afScale",
+          "default": null
+        }
+      ],
+      "line": 79,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPlanetHeightScale",
+      "return": "Float",
+      "args": [],
+      "line": 80,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearPlanetHeightScale",
+      "return": "Void",
+      "args": [],
+      "line": 81,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsContinentalHeightHooked",
+      "return": "Bool",
+      "args": [],
+      "line": 84,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetContinentalHeightHits",
+      "return": "Int",
+      "args": [],
+      "line": 85,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeContinentalHeight",
+      "return": "String",
+      "args": [],
+      "line": 86,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetContinentalHeightScale",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afScale",
+          "default": null
+        }
+      ],
+      "line": 87,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetContinentalHeightScale",
+      "return": "Float",
+      "args": [],
+      "line": 88,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearContinentalHeightScale",
+      "return": "Void",
+      "args": [],
+      "line": 89,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsOceanHeightHooked",
+      "return": "Bool",
+      "args": [],
+      "line": 92,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetOceanHeightHits",
+      "return": "Int",
+      "args": [],
+      "line": 93,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeOceanHeight",
+      "return": "String",
+      "args": [],
+      "line": 94,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetOceanHeightScale",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afScale",
+          "default": null
+        }
+      ],
+      "line": 95,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetOceanHeightScale",
+      "return": "Float",
+      "args": [],
+      "line": 96,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearOceanHeightScale",
+      "return": "Void",
+      "args": [],
+      "line": 97,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetOverlaySculpt",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afX",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afY",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afRadius",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afZ",
+          "default": null
+        }
+      ],
+      "line": 98,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetOverlayLayer",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiHeader",
+          "default": null
+        }
+      ],
+      "line": 99,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearOverlaySculpt",
+      "return": "Void",
+      "args": [],
+      "line": 100,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetOverlayMotion",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asKind",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afAmp",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afFreq",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afSpeed",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afPadRadius",
+          "default": null
+        }
+      ],
+      "line": 102,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearOverlayMotion",
+      "return": "Void",
+      "args": [],
+      "line": 103,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetEnvDamage",
+      "return": "Float",
+      "args": [],
+      "line": 110,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetEnvSoak",
+      "return": "Float",
+      "args": [],
+      "line": 111,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetEnvCapacity",
+      "return": "Float",
+      "args": [],
+      "line": 112,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "LastRadiationIngested",
+      "return": "Bool",
+      "args": [],
+      "line": 116,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeRadiation",
+      "return": "String",
+      "args": [],
+      "line": 119,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetWetness",
+      "return": "Float",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akWho",
+          "default": "None"
+        }
+      ],
+      "line": 123,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetWetMaterial",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akWho",
+          "default": "None"
+        }
+      ],
+      "line": 124,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRainWetness",
+      "return": "Float",
+      "args": [],
+      "line": 125,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeWetness",
+      "return": "String",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akWho",
+          "default": "None"
+        }
+      ],
+      "line": 126,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SpendEssence",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afAmount",
+          "default": null
+        }
+      ],
+      "line": 130,
+      "status": "adapter-source"
+    },
+    {
+      "name": "DrainEssence",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afAmount",
+          "default": null
+        }
+      ],
+      "line": 134,
+      "status": "adapter-source"
+    },
+    {
+      "name": "ApplyCastStrain",
+      "return": "Void",
+      "args": [],
+      "line": 137,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RefillEssence",
+      "return": "Void",
+      "args": [],
+      "line": 140,
+      "status": "adapter-source"
+    },
+    {
+      "name": "GetGridWidth",
+      "return": "Int",
+      "args": [],
+      "line": 155,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetGridHeight",
+      "return": "Int",
+      "args": [],
+      "line": 156,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DruidForm",
+      "return": "Int",
+      "args": [],
+      "line": 161,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CraftProgress",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiLevel",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiUnity",
+          "default": null
+        }
+      ],
+      "line": 162,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CraftRefresh",
+      "return": "Int",
+      "args": [],
+      "line": 163,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CraftChunk",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 164,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CraftCurrent",
+      "return": "String",
+      "args": [],
+      "line": 165,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CraftApply",
+      "return": "String",
+      "args": [
+        {
+          "type": "String",
+          "name": "asRune",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asRecipe",
+          "default": null
+        }
+      ],
+      "line": 166,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetCell",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiX",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiY",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 168,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCellType",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiX",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiY",
+          "default": null
+        }
+      ],
+      "line": 171,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCellRune",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiX",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiY",
+          "default": null
+        }
+      ],
+      "line": 172,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetRelay",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiX1",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiY1",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiX2",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiY2",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 178,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRelays",
+      "return": "String",
+      "args": [],
+      "line": 182,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearRelays",
+      "return": "Void",
+      "args": [],
+      "line": 185,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearGrid",
+      "return": "Void",
+      "args": [],
+      "line": 188,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRuneCount",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        }
+      ],
+      "line": 192,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRuneName",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 193,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRuneRank",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 201,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRuneCopyLimit",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiType",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 204,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RerollLinks",
+      "return": "Void",
+      "args": [],
+      "line": 209,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ShuffleWeights",
+      "return": "Void",
+      "args": [],
+      "line": 210,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RebuildTopology",
+      "return": "Void",
+      "args": [],
+      "line": 211,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ChaosReroll",
+      "return": "Void",
+      "args": [],
+      "line": 212,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "StableReroll",
+      "return": "Void",
+      "args": [],
+      "line": 213,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearLinkage",
+      "return": "Void",
+      "args": [],
+      "line": 214,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetLinkMode",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiMode",
+          "default": null
+        }
+      ],
+      "line": 215,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLinkMode",
+      "return": "Int",
+      "args": [],
+      "line": 216,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLinkSeed",
+      "return": "Int",
+      "args": [],
+      "line": 217,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsGridValid",
+      "return": "Bool",
+      "args": [],
+      "line": 220,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCastCost",
+      "return": "Float",
+      "args": [],
+      "line": 223,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLoadoutDescription",
+      "return": "String",
+      "args": [],
+      "line": 227,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanCast",
+      "return": "Bool",
+      "args": [],
+      "line": 230,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CastSpell",
+      "return": "Bool",
+      "args": [],
+      "line": 235,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "EncodeCurrentKit",
+      "return": "String",
+      "args": [],
+      "line": 247,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GiveCasterKit",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asKit",
+          "default": null
+        }
+      ],
+      "line": 248,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GiveCurrentKit",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        }
+      ],
+      "line": 249,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCasterKit",
+      "return": "String",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        }
+      ],
+      "line": 250,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearCasterKit",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        }
+      ],
+      "line": 251,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsCaster",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        }
+      ],
+      "line": 252,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CastForNpc",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akNpc",
+          "default": null
+        }
+      ],
+      "line": 255,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "UpdateSpells",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afSeconds",
+          "default": null
+        }
+      ],
+      "line": 258,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyTrigger",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiKind",
+          "default": null
+        }
+      ],
+      "line": 271,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPendingBranchCount",
+      "return": "Int",
+      "args": [],
+      "line": 275,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTetherCount",
+      "return": "Int",
+      "args": [],
+      "line": 293,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTetherChains",
+      "return": "Int",
+      "args": [],
+      "line": 294,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsReeling",
+      "return": "Bool",
+      "args": [],
+      "line": 297,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetReelHeld",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Bool",
+          "name": "abHeld",
+          "default": null
+        }
+      ],
+      "line": 302,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ReleaseTether",
+      "return": "Void",
+      "args": [],
+      "line": 305,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "UpdateTether",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Float",
+          "name": "afSeconds",
+          "default": null
+        }
+      ],
+      "line": 313,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFlyingBodyCount",
+      "return": "Int",
+      "args": [],
+      "line": 316,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBloomCount",
+      "return": "Int",
+      "args": [],
+      "line": 330,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFieldCount",
+      "return": "Int",
+      "args": [],
+      "line": 334,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFlailCount",
+      "return": "Int",
+      "args": [],
+      "line": 337,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFlightCount",
+      "return": "Int",
+      "args": [],
+      "line": 341,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetWaveCount",
+      "return": "Int",
+      "args": [],
+      "line": 344,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetHorrorCount",
+      "return": "Int",
+      "args": [],
+      "line": 348,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetPortalCount",
+      "return": "Int",
+      "args": [],
+      "line": 352,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTelekinesisCount",
+      "return": "Int",
+      "args": [],
+      "line": 356,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCarriedCount",
+      "return": "Int",
+      "args": [],
+      "line": 361,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetConduitRank",
+      "return": "Int",
+      "args": [],
+      "line": 375,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetConduitGunRecipes",
+      "return": "String",
+      "args": [],
+      "line": 377,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BeginConduitBuild",
+      "return": "String",
+      "args": [
+        {
+          "type": "String",
+          "name": "asRecipe",
+          "default": null
+        }
+      ],
+      "line": 378,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ConduitRefitPart",
+      "return": "Form",
+      "args": [
+        {
+          "type": "String",
+          "name": "asTicket",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 379,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RecordRefitRejection",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asTicket",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 380,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "FinishConduitRefit",
+      "return": "String",
+      "args": [
+        {
+          "type": "String",
+          "name": "asTicket",
+          "default": null
+        },
+        {
+          "type": "Bool",
+          "name": "abAccepted",
+          "default": null
+        }
+      ],
+      "line": 381,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCapacity",
+      "return": "Float",
+      "args": [],
+      "line": 407,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFusionCapacity",
+      "return": "Float",
+      "args": [],
+      "line": 408,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetCapacityUsed",
+      "return": "Float",
+      "args": [],
+      "line": 412,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsFusionUnlocked",
+      "return": "Bool",
+      "args": [],
+      "line": 416,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetActiveLoadout",
+      "return": "Int",
+      "args": [],
+      "line": 422,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetActiveLoadout",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiBank",
+          "default": null
+        }
+      ],
+      "line": 423,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetStoredLoadout",
+      "return": "Int",
+      "args": [],
+      "line": 426,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetStoredLoadout",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiBank",
+          "default": null
+        }
+      ],
+      "line": 427,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFavoriteCount",
+      "return": "Int",
+      "args": [],
+      "line": 431,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFavoriteLive",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 432,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetFavoriteStored",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 433,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetFavoriteMap",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiLive",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiStored",
+          "default": null
+        }
+      ],
+      "line": 434,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearFavoriteMap",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 435,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeFavorite",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 436,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ApplyFavorite",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 437,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CycleLoadout",
+      "return": "Int",
+      "args": [],
+      "line": 440,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLoadoutCount",
+      "return": "Int",
+      "args": [],
+      "line": 442,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeLoadout",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiBank",
+          "default": null
+        }
+      ],
+      "line": 446,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeFusion",
+      "return": "String",
+      "args": [],
+      "line": 447,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeBindings",
+      "return": "String",
+      "args": [],
+      "line": 451,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsFusionHeld",
+      "return": "Bool",
+      "args": [],
+      "line": 454,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsInputLive",
+      "return": "Bool",
+      "args": [],
+      "line": 462,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetHeat",
+      "return": "Float",
+      "args": [],
+      "line": 469,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetHeatPercent",
+      "return": "Float",
+      "args": [],
+      "line": 472,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsOverheated",
+      "return": "Bool",
+      "args": [],
+      "line": 476,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsSearing",
+      "return": "Bool",
+      "args": [],
+      "line": 479,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "VentHeat",
+      "return": "Void",
+      "args": [],
+      "line": 482,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechSocketCount",
+      "return": "Int",
+      "args": [],
+      "line": 492,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechSocketReagent",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 493,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeMagitechSockets",
+      "return": "String",
+      "args": [],
+      "line": 494,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechLoadNextSocket",
+      "return": "Bool",
+      "args": [],
+      "line": 495,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechClearSockets",
+      "return": "Void",
+      "args": [],
+      "line": 496,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechCycleSocket",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 497,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechClearSocket",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 498,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechSetSocketReagent",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asReagent",
+          "default": null
+        }
+      ],
+      "line": 499,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechCandidateCount",
+      "return": "Int",
+      "args": [],
+      "line": 500,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechCandidateReagent",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 501,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechCandidateName",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 502,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeMagitechMix",
+      "return": "String",
+      "args": [],
+      "line": 503,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechSphereMode",
+      "return": "Bool",
+      "args": [],
+      "line": 505,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechToggleSphere",
+      "return": "Bool",
+      "args": [],
+      "line": 506,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechSetSphere",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Bool",
+          "name": "abOn",
+          "default": null
+        }
+      ],
+      "line": 507,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechFuseMode",
+      "return": "String",
+      "args": [],
+      "line": 508,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechCycleFuse",
+      "return": "String",
+      "args": [],
+      "line": 509,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechSetFuse",
+      "return": "Void",
+      "args": [
+        {
+          "type": "String",
+          "name": "asMode",
+          "default": null
+        }
+      ],
+      "line": 510,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechHoldsCaster",
+      "return": "Bool",
+      "args": [],
+      "line": 511,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechHoldsLauncher",
+      "return": "Bool",
+      "args": [],
+      "line": 512,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechStoneCount",
+      "return": "Int",
+      "args": [],
+      "line": 514,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechStone",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 515,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DescribeMagitechStones",
+      "return": "String",
+      "args": [],
+      "line": 516,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechLoadNextStone",
+      "return": "Bool",
+      "args": [],
+      "line": 517,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechClearStones",
+      "return": "Void",
+      "args": [],
+      "line": 518,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechCycleStone",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 519,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechClearStone",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 520,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MagitechSetStone",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asEditorID",
+          "default": null
+        }
+      ],
+      "line": 521,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechStoneCandidateCount",
+      "return": "Int",
+      "args": [],
+      "line": 522,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMagitechStoneCandidate",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 523,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateCount",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 540,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateId",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 541,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateName",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 542,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateDescription",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 543,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateAuthor",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 544,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateSource",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 545,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateCaps",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 548,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateFusion",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 550,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateFusionLine",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 552,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateAutoLoadLine",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiSourceFilter",
+          "default": "0"
+        }
+      ],
+      "line": 554,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ApplyTemplate",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        },
+        {
+          "type": "Bool",
+          "name": "abPersonal",
+          "default": null
+        }
+      ],
+      "line": 557,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ApplySuggested",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        }
+      ],
+      "line": 559,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "KeepSuggested",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        }
+      ],
+      "line": 561,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SaveTemplate",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asName",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asDescription",
+          "default": "\"\""
+        },
+        {
+          "type": "Bool",
+          "name": "abFusion",
+          "default": "False"
+        }
+      ],
+      "line": 566,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "DeleteTemplate",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asName",
+          "default": null
+        }
+      ],
+      "line": 567,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RenameTemplate",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asOldName",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asNewName",
+          "default": null
+        }
+      ],
+      "line": 569,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ReloadTemplates",
+      "return": "Void",
+      "args": [],
+      "line": 570,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ExportTemplate",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        }
+      ],
+      "line": 573,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ImportDroppedTemplates",
+      "return": "Bool",
+      "args": [],
+      "line": 575,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateFolder",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiKind",
+          "default": null
+        }
+      ],
+      "line": 577,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "OpenTemplateFolder",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiKind",
+          "default": null
+        }
+      ],
+      "line": 578,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLastSharePath",
+      "return": "String",
+      "args": [],
+      "line": 579,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RestoreSession",
+      "return": "Bool",
+      "args": [],
+      "line": 583,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLastTemplateError",
+      "return": "String",
+      "args": [],
+      "line": 585,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetLastTemplateWarnings",
+      "return": "String",
+      "args": [],
+      "line": 586,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateHotkeyCount",
+      "return": "Int",
+      "args": [],
+      "line": 591,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateHotkeyLabel",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 592,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateHotkeyId",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 593,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateHotkeyName",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 594,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetTemplateHotkeyPersonal",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 595,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetTemplateHotkey",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        },
+        {
+          "type": "Bool",
+          "name": "abPersonal",
+          "default": null
+        }
+      ],
+      "line": 596,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearTemplateHotkey",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        }
+      ],
+      "line": 597,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BindConstruct",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 607,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BindElectricOrbMesh",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 610,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BindFrostwallCollider",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 613,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BindOverlayProp",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 614,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyConstructBroken",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 615,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "TryAnchorageWarp",
+      "return": "Bool",
+      "args": [],
+      "line": 627,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageMarker",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 628,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanClaimAnchorage",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiMode",
+          "default": null
+        }
+      ],
+      "line": 629,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClaimAnchorage",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiMode",
+          "default": null
+        }
+      ],
+      "line": 630,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchoragePhase",
+      "return": "Int",
+      "args": [],
+      "line": 631,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "PlayerInAnchorage",
+      "return": "Bool",
+      "args": [],
+      "line": 632,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBiometalKeyword",
+      "return": "Keyword",
+      "args": [],
+      "line": 633,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchoragePhaseSeconds",
+      "return": "Int",
+      "args": [],
+      "line": 634,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageSeedsLeft",
+      "return": "Int",
+      "args": [],
+      "line": 635,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageSeedQuality",
+      "return": "Float",
+      "args": [],
+      "line": 636,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageBonding",
+      "return": "Float",
+      "args": [],
+      "line": 637,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageAuctionCost",
+      "return": "Int",
+      "args": [],
+      "line": 638,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageCredits",
+      "return": "Int",
+      "args": [],
+      "line": 639,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanChoirSing",
+      "return": "Bool",
+      "args": [],
+      "line": 640,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "TryChoirSing",
+      "return": "Bool",
+      "args": [],
+      "line": 641,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageHudLine",
+      "return": "String",
+      "args": [],
+      "line": 642,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetAnchorageSourceItem",
+      "return": "Form",
+      "args": [],
+      "line": 643,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanBoardRift",
+      "return": "Bool",
+      "args": [],
+      "line": 656,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "TryBoardRift",
+      "return": "Bool",
+      "args": [],
+      "line": 657,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanAdvanceRift",
+      "return": "Bool",
+      "args": [],
+      "line": 658,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "TryAdvanceRift",
+      "return": "Bool",
+      "args": [],
+      "line": 659,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegenerateRiftFloor",
+      "return": "Bool",
+      "args": [],
+      "line": 660,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ReturnRiftToStart",
+      "return": "Bool",
+      "args": [],
+      "line": 661,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ExitRiftToSpine",
+      "return": "Bool",
+      "args": [],
+      "line": 662,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "CanClaimRiftBloom",
+      "return": "Bool",
+      "args": [],
+      "line": 663,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClaimRiftBloom",
+      "return": "Bool",
+      "args": [],
+      "line": 664,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RiftRunActive",
+      "return": "Bool",
+      "args": [],
+      "line": 665,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "PlayerInRift",
+      "return": "Bool",
+      "args": [],
+      "line": 666,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsRiftBloomFloor",
+      "return": "Bool",
+      "args": [],
+      "line": 667,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsRiftBossFloor",
+      "return": "Bool",
+      "args": [],
+      "line": 668,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftFloor",
+      "return": "Int",
+      "args": [],
+      "line": 669,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftEncounter",
+      "return": "Int",
+      "args": [],
+      "line": 670,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftFeature",
+      "return": "Int",
+      "args": [],
+      "line": 671,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftSeed",
+      "return": "Int",
+      "args": [],
+      "line": 672,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftRewardCount",
+      "return": "Int",
+      "args": [],
+      "line": 673,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftFloorGravity",
+      "return": "Float",
+      "args": [],
+      "line": 674,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftCorruption",
+      "return": "Float",
+      "args": [],
+      "line": 675,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftMapStability",
+      "return": "Float",
+      "args": [],
+      "line": 676,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftDifficulty",
+      "return": "Float",
+      "args": [],
+      "line": 677,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftTheme",
+      "return": "String",
+      "args": [],
+      "line": 678,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftHudLine",
+      "return": "String",
+      "args": [],
+      "line": 679,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftSpine",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 680,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftAnchor",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 681,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftFloorSpawn",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 682,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRiftRewardItem",
+      "return": "Form",
+      "args": [],
+      "line": 683,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetVeilMireMarker",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 698,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetVeilMireCaveMarker",
+      "return": "ObjectReference",
+      "args": [],
+      "line": 699,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegisterHydromeycel",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 700,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyHydromeycelDeath",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 701,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetHydromeycelState",
+      "return": "Int",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akRef",
+          "default": null
+        }
+      ],
+      "line": 702,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegisterMyconidra",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akActor",
+          "default": null
+        }
+      ],
+      "line": 705,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyMyconidraDeath",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akActor",
+          "default": null
+        }
+      ],
+      "line": 706,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyMyconidraFeed",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akActor",
+          "default": null
+        }
+      ],
+      "line": 707,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMyconidraHunger",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Actor",
+          "name": "akActor",
+          "default": null
+        }
+      ],
+      "line": 708,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "MyconidraEggReady",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akEgg",
+          "default": null
+        }
+      ],
+      "line": 709,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyMyconidraEggHatch",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akEgg",
+          "default": null
+        }
+      ],
+      "line": 710,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "NotifyMyconidraEggDestroyed",
+      "return": "Void",
+      "args": [
+        {
+          "type": "ObjectReference",
+          "name": "akEgg",
+          "default": null
+        }
+      ],
+      "line": 711,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetMyconidraJuvenile",
+      "return": "ActorBase",
+      "args": [],
+      "line": 712,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetSporeCluster",
+      "return": "Form",
+      "args": [],
+      "line": 713,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetThornSac",
+      "return": "Form",
+      "args": [],
+      "line": 714,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRyujinContract",
+      "return": "Form",
+      "args": [],
+      "line": 715,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRyujinPayout",
+      "return": "Form",
+      "args": [],
+      "line": 716,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetRyujinThornStage",
+      "return": "Int",
+      "args": [],
+      "line": 717,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetRyujinThornStage",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiStage",
+          "default": null
+        }
+      ],
+      "line": 718,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "OfferRyujinThornContract",
+      "return": "Bool",
+      "args": [],
+      "line": 719,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "IsBrewingAvailable",
+      "return": "Bool",
+      "args": [],
+      "line": 728,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBrewReagentCount",
+      "return": "Int",
+      "args": [],
+      "line": 729,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBrewReagentRow",
+      "return": "String",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiIndex",
+          "default": null
+        }
+      ],
+      "line": 730,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetBrewPick",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiSlot",
+          "default": null
+        },
+        {
+          "type": "Int",
+          "name": "aiReagent",
+          "default": null
+        }
+      ],
+      "line": 731,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "ClearBrewPicks",
+      "return": "Void",
+      "args": [],
+      "line": 732,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBrewPicks",
+      "return": "String",
+      "args": [],
+      "line": 733,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBrewPreview",
+      "return": "String",
+      "args": [],
+      "line": 734,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "BrewNow",
+      "return": "Int",
+      "args": [
+        {
+          "type": "Int",
+          "name": "aiCount",
+          "default": null
+        }
+      ],
+      "line": 735,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "GetBrewStatus",
+      "return": "String",
+      "args": [],
+      "line": 736,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "SetBrewPurify",
+      "return": "Void",
+      "args": [
+        {
+          "type": "Bool",
+          "name": "abOn",
+          "default": null
+        }
+      ],
+      "line": 737,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegisterBrewSubstance",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asName",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asWithdrawal",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afSeverity",
+          "default": null
+        }
+      ],
+      "line": 747,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegisterBrewTrait",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asId",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asName",
+          "default": null
+        },
+        {
+          "type": "Bool",
+          "name": "abPoison",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asEffectEditorID",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afMagnitude",
+          "default": null
+        },
+        {
+          "type": "Float",
+          "name": "afDuration",
+          "default": null
+        },
+        {
+          "type": "Bool",
+          "name": "abOverTime",
+          "default": null
+        }
+      ],
+      "line": 748,
+      "status": "requires-engine-adapter"
+    },
+    {
+      "name": "RegisterBrewReagent",
+      "return": "Bool",
+      "args": [
+        {
+          "type": "String",
+          "name": "asEditorID",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asRarity",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asTraits",
+          "default": null
+        },
+        {
+          "type": "String",
+          "name": "asAddiction",
+          "default": null
+        }
+      ],
+      "line": 749,
+      "status": "requires-engine-adapter"
+    }
+  ]
+}

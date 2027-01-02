@@ -1063,7 +1063,7 @@ const designer = (() => {
     return options;
   }
   function useKnife(recipe) {
-    for (const k of ["record","motion","summon","impactShape","paired","contacts","cellImpact","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
+    for (const k of ["record","motion","summon","impactShape","paired","mix","contacts","cellImpact","pattern","shape","shapeFlags","behavior","field","tune","flight","traits"])
       delete recipe[k];
     recipe.delivery = "touch";
     recipe.knife = "skewer";
@@ -1299,6 +1299,17 @@ const designer = (() => {
     "Alembic Ward":["acd_salt_b",45,40,0],
     "Vitriol Step":["acd_glass_b",45,40,0],
     "Catalysis":["acd_glass_c",45,40,0],
+    "Storm Burst Charge":["asm_shard_s",55,40,0],
+    "Storm Cyclone Burst":["asm_shard_s",55,40,0],
+    "Gale Thrust":["asm_lance",55,40,0],
+    "Gust Cut":["asm_shard",55,40,0],
+    "Pebble Toss":["asm_chip_a",55,40,0],
+    "Ember Flick":["asm_chip_b",55,40,0],
+    "Static Shove":["asm_shard_s",55,40,0],
+    "MiniCyclone":["asm_shard_s",55,40,0],
+    "Backlash Surge":["asm_soulgem",55,40,0],
+    "Astral Frost Aura":["asm_soulgem",55,40,0],
+    "Sense Magic":["asm_soulgem",55,40,0],
     "Astral Frostline":["asm_lance",55,40,0],
     "Astral Riftchain":["asm_shard_s",55,40,0],
     "Astral Collapse":["asm_shard",55,40,0],
@@ -1328,6 +1339,14 @@ const designer = (() => {
     "Electric Singularity Trap":["ab_singularity",55,40,0],
     "Electric Snare Trap":["ab_snare",55,40,0],
     "Mag-Charged Shot":["ab_shell",55,40,0],
+    "Capacitor Burst":["ab_shell",55,40,0],
+    "Coil Barrage":["ab_shell",55,40,0],
+    "Corrosive Slug":["ab_shell",55,40,0],
+    "Glacial Lance":["ab_arrow",55,40,0],
+    "Lensed Volley":["ab_arrow",55,40,0],
+    "Magnetic Draw":["ab_arrow",55,40,0],
+    "Resonant Rend":["ab_arrow",55,40,0],
+    "Venom Bolt":["ab_arrow",55,40,0],
     "Magnetic Snare Arrow":["ab_arrow",55,40,0],
     "Pulse Coil":["ab_pulsecoil",55,40,0],
     "Rail Ballista":["ab_ballista",55,40,0],
@@ -1427,6 +1446,20 @@ const designer = (() => {
     "Rain Shadow":["hyd_drop_a",36,40,12],
     "Rainfront":["hyd_drop_a",36,40,12],
     "Sun Dog":["wm_sundog",44,45,0],
+    "Cinderstorm":["ctk_ember_chunk",39,32,2],
+    "Meteorite Fragment Storm":["ctk_ember_chunk",39,32,2],
+    "Raining Men":["sel_firefly",39,32,2],
+    "Heatwave":["wm_sundog",39,32,2],
+    "Virulent Haze":["drd_venomglob",39,32,2],
+    "Cinderstorm Blast":["ctk_ember_chunk",39,32,2],
+    "Cinderstorm Ward":["sel_firefly",39,32,2],
+    "Ember Breath":["ctk_ember_crescent",39,32,2],
+    "Eye of the Storm":["sel_firefly",39,32,2],
+    "Ionic Thunderstorm":["sel_stormorb",39,32,2],
+    "Sear the Wound":["sel_firefly",39,32,2],
+    "Fire Rain":["ctk_ember_chunk",39,32,2],
+    "Ring of Pitch":["sel_flameplate",39,32,2],
+    "Venom to Embers":["drd_venomglob",39,32,2],
     "Heatstroke":["wm_sundog",44,45,0],
     "Solar Flare":["wm_sundog",44,45,0],
     "High Sun":["wm_sundog",44,45,0],
@@ -1547,7 +1580,7 @@ const designer = (() => {
       ["Storm","SteelRain","Hailstorm","MiniTwister","MagneticTwister","ShadowVortex"].includes(k)) : [];
     // Converting a placed field already moved it to the follow-up slot.
     // Borrowing it separately should leave the current follow-up intact.
-    if (source.field && !source.when) weather.push(source.field);
+    if (source.field && source.field !== "Possess" && !source.when) weather.push(source.field);
     const modifiers = Array.isArray(components) ? components.filter(k=>
       ["GravityMatrix","DevouringChaos","EnergyLeach","Shrinkwarp","ChargedRunes","Wildmagic","Shadowphase","Bloom","ClusterBomb","Hydra","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","ElectricCharge","ReflectEnergy","Chain","Stun","Irradiate"].includes(k)) : [];
     // Existing mixed grenade imports keep their selected payload first.
@@ -1576,14 +1609,35 @@ const designer = (() => {
     return (projectileFeatures.impacts?.[key] || 0) * Math.max(1,extent/100)**2 * Math.max(1,secondary/100);
   }
   const duringFlight = key => key==="Cograil" || key==="StarSpike" || key==="Spirally" || key==="ChargedRunes" || key==="Shadowphase" || ["Bloom","Forking","Saw","LightningOrb","MagmaOrb","Flail","ElectricOrb","DragonBreath","FlameLance","VineOrb","ColdSpiral","Mortar","Meteorite","LobbingGrenade","Splitter","Twining","ChaosBalls"].includes(key);
-  function pairPartner(key) {
-    const pairs=projectileFeatures.pairs || {};
-    return pairs[key] || Object.keys(pairs).find(base=>pairs[base]===key);
+  // Accept both single partners and lists from the native catalog.
+  function projectilePairs() {
+    return Object.entries(projectileFeatures.pairs || {}).flatMap(([base,keys])=>
+      [keys].flat().map(key=>[base,key]));
+  }
+  function pairPartners(key) {
+    const pairs=projectilePairs();
+    return pairs.filter(([a,b])=>a===key || b===key).map(([a,b])=>a===key ? b : a);
+  }
+  const chainParts = {lash:"ChainLash",hook:"GrappleChain",shackle:"ShackleVolley",coil:"ChainBind",
+    cuffs:"SwapLinks",whirlarc:"ChainWhirl",anchor:"AnchorChain",sickle:"SeveringChain",cage:"IronGaol"};
+  function chainChoice(recipe) {
+    return [recipe.impactShape,...(recipe.mix || [])].find(row=>Object.values(chainParts).includes(row?.[0]))?.[0];
+  }
+  function canMix(recipe,key) {
+    if (Object.values(chainParts).includes(key) && chainChoice(recipe)) return false;
+    return projectileFeatures.mix && recipe.impactShape && key!==recipe.impactShape[0] &&
+      recipe.paired?.[0]!==key && !recipe.contacts?.some(c=>c[0]===key) && !recipe.mix?.some(c=>c[0]===key);
+  }
+  function removeMixed(recipe,key) {
+    if (!recipe.mix) return;
+    recipe.mix=recipe.mix.filter(c=>c[0]!==key);
+    if (!recipe.mix.length) delete recipe.mix;
   }
   function pairImpact(recipe, companion) {
     const current=recipe.impactShape;
-    if (!current || !companion || pairPartner(current[0])!==companion[0]) return;
-    if (projectileFeatures.pairs[current[0]]) recipe.paired=[...companion];
+    if (!current || !companion || !pairPartners(current[0]).includes(companion[0])) return;
+    removeMixed(recipe,companion[0]);
+    if (projectilePairs().some(([a,b])=>a===current[0] && b===companion[0])) recipe.paired=[...companion];
     else {
       recipe.paired=[...current];
       recipe.impactShape=[...companion];
@@ -1591,7 +1645,10 @@ const designer = (() => {
   }
   function selectImpact(impact) {
     if (impact?.[0]!==custom.impactShape?.[0]) delete custom.paired;
-    if (!impact) { delete custom.impactShape; return; }
+    if (!impact) { delete custom.impactShape; delete custom.mix; return; }
+    if (Object.values(chainParts).includes(impact[0]) && chainChoice(custom))
+      removeMixed(custom,chainChoice(custom));
+    removeMixed(custom,impact[0]);
     custom.impactShape=[...impact];
     if (custom.contacts) {
       custom.contacts=custom.contacts.filter(c=>c[0]!==impact[0]);
@@ -1599,9 +1656,11 @@ const designer = (() => {
     }
   }
   function borrowImpact(row, impact) {
-    if (impact && pairPartner(custom.impactShape?.[0])===impact[0])
+    if (impact && canMix(custom,impact[0]))
+      importPart(row,"Add " + impact[0] + " to projectile",() => { (custom.mix ||= []).push([...impact]); });
+    if (impact && pairPartners(custom.impactShape?.[0]).includes(impact[0]))
       importPart(row,"Pair with " + impact[0],() => { pairImpact(custom,impact); });
-    if (impact && projectileFeatures.contacts?.includes(impact[0]) && custom.impactShape?.[0]!==impact[0] &&
+    if (impact && !custom.mix?.some(c=>c[0]===impact[0]) && projectileFeatures.contacts?.includes(impact[0]) && custom.impactShape?.[0]!==impact[0] &&
         (custom.contacts?.length || 0)<2 && !custom.contacts?.some(c=>c[0]===impact[0]))
       importPart(row,"Add " + impact[0] + " on impact",() => {
         (custom.contacts ||= []).push([...impact]);
@@ -1612,7 +1671,7 @@ const designer = (() => {
     const [impact,...others] = projectileImpacts(next,rune,parts);
     if (impact) {
       next.impactShape=impact;
-      pairImpact(next,others.find(([key])=>key===pairPartner(impact[0])));
+      pairImpact(next,others.find(([key])=>pairPartners(impact[0]).includes(key)));
     }
     const contacts=others.filter(c=>projectileFeatures.contacts?.includes(c[0])).slice(0,2);
     if (contacts.length) next.contacts=contacts;
@@ -1800,7 +1859,7 @@ const designer = (() => {
     if (custom.when || custom.Air || custom.CellG || custom.cargo || custom.flight || custom.traits ||
         custom.mod.some((n,i) => n !== [1,0,0,100,100][i]))
       return "Reset triggers, cell changes and projectile settings before using a placed field.";
-    for (const key of ["shape","shapeFlags","pattern","behavior","knife","record","motion","summon","impactShape","paired","contacts","cellImpact"]) delete custom[key];
+    for (const key of ["shape","shapeFlags","pattern","behavior","knife","record","motion","summon","impactShape","paired","mix","contacts","cellImpact"]) delete custom[key];
     custom.delivery = "touch";
     custom.field = field;
     custom.tune = [...tune];
@@ -1971,7 +2030,9 @@ const designer = (() => {
   }
   function importedParts(actions,source) {
     // A field can be borrowed without replacing either stage's effects.
-    if (source.field && Object.hasOwn(fieldCosts,source.field)) {
+    if (source.field === "Possess" && Object.hasOwn(fieldCosts,source.field)) {
+      if (!custom.when) importPart(actions,"Borrow companion form (effects apply to you)",() => placeField(source.field,source.tune));
+    } else if (source.field && Object.hasOwn(fieldCosts,source.field)) {
       const label = partName(source.field);
       if (!custom.when) {
         importPart(actions,"Use " + label + " as placed field",() => placeField(source.field,source.tune));
@@ -2015,10 +2076,14 @@ const designer = (() => {
           importPart(actions,"Borrow " + partName(flag),() => applySwitches([flag]));
     }
     if (source.record && custom.record) {
+      // Borrow a chain's reaction separately from its appearance and flight pattern.
+      const chain=chainParts[source.record[0]?.split("Arc_Proj_Imported_d2_fx_chm_")[1]];
+      if (chain && !chainChoice(source) && Object.hasOwn(projectileFeatures.impacts || {},chain))
+        borrowImpact(actions,[chain,100,100]);
       if (source.impactShape && Object.hasOwn(projectileFeatures.impacts || {},source.impactShape[0]))
         borrowImpact(actions,source.impactShape);
       if (source.paired) borrowImpact(actions,source.paired);
-      for (const extra of source.contacts || []) borrowImpact(actions,extra);
+      for (const extra of [...(source.mix || []),...(source.contacts || [])]) borrowImpact(actions,extra);
       importPart(actions,"Borrow projectile body",() => { custom.record[0] = source.record[0]; });
       for (const part of recordParts) {
         if (!source.record[part.slots[0]]) continue;
@@ -2068,10 +2133,15 @@ const designer = (() => {
     const live = typeof source === "string" ? records.get(source) : null;
     const actions = line(host);
     const cosmicSelf=source.delivery==="self" && source.passives?.some(id=>id.startsWith("Cosmic"));
-    if (!source.record && !cosmicSelf)
-      componentAction(actions,"Replace draft with projectile effects",() => editImport(entry,source,false,true));
-    componentAction(actions,cosmicSelf ? "Replace draft with self spell" : source.record ? "Replace draft with projectile" : "Use original spell delivery",
-      () => editImport(entry,source,false));
+    if (importGroup==="D2R / WarlockRiftcaller" && !source.record) {
+      componentAction(actions,"Replace draft with spacetime spell",() => editImport(entry,source,false));
+      componentAction(actions,"Convert to projectile variant",() => editImport(entry,source,false,true));
+    } else {
+      if (!source.record && !cosmicSelf)
+        componentAction(actions,"Replace draft with projectile effects",() => editImport(entry,source,false,true));
+      componentAction(actions,cosmicSelf ? "Replace draft with self spell" : source.record ? "Replace draft with projectile" : "Use original spell delivery",
+        () => editImport(entry,source,false));
+    }
     if (entry.recipe) {
       if (!source.record && !cosmicSelf && custom.record) {
         for (const impact of projectileImpacts(source)) borrowImpact(actions,impact);
@@ -2263,25 +2333,33 @@ const designer = (() => {
     control(group,"Flight or first impact",impact?.[0] || "",[["","None"],...effects],key=>{
       selectImpact(key ? [key,100,100] : null);
     });
-    if (impact) {
-      const extentLabel = ({Splitter:"Split angle %",ChaosBalls:"Scatter %",NeedleShower:"Needle spread %",Twining:"Pair radius %",RatSwarm:"Swarm size %",Embed:"Grind radius %",Cluster:"Cluster spread %",Portal:"Portal radius %",DragonBreath:"Cone width %",FlameLance:"Burst radius %",VineOrb:"Vine reach %",ColdSpiral:"Spiral radius %",Groundburst:"Terrain radius %",Mortar:"Apex height %",Meteorite:"Crater radius %",LobbingGrenade:"Launch angle %",ElectricOrb:"Pulse radius %",ElectricCharge:"Jump range %",ReflectEnergy:"Intercept radius %",Chain:"Link range %",Stun:"EM radius %",Irradiate:"Exposure radius %",ClusterBomb:"Spread %",Hydra:"Seek range %",Forking:"Spread %",Flail:"Chain length %",LightningOrb:"Arc reach %",Shadowphase:"Phase rate %",Shrinkwarp:"Range %",Ward:"Absorption %",Host:"Contact radius %",Liquid:"Splash speed %",Imbue:"Strength %",Dash:"Wake radius %"})[impact[0]] ||
+    function tuneComponent(group,impact) {
+      const extentLabel = ({Splitter:"Split angle %",ChaosBalls:"Scatter %",NeedleShower:"Needle spread %",Twining:"Pair radius %",RatSwarm:"Swarm size %",Embed:"Grind radius %",Cluster:"Cluster spread %",Portal:"Portal radius %",DragonBreath:"Cone width %",FlameLance:"Burst radius %",VineOrb:"Vine reach %",ColdSpiral:"Spiral radius %",Groundburst:"Terrain radius %",Mortar:"Apex height %",Meteorite:"Crater radius %",LobbingGrenade:"Launch angle %",ElectricOrb:"Pulse radius %",ElectricCharge:"Jump range %",ReflectEnergy:"Intercept radius %",Chain:"Link range %",Stun:"EM radius %",Irradiate:"Exposure radius %",ClusterBomb:"Spread %",Hydra:"Seek range %",Forking:"Spread %",Flail:"Chain length %",LightningOrb:"Arc reach %",Shadowphase:"Phase rate %",Shrinkwarp:"Range %",Ward:"Absorption %",Host:"Contact radius %",Liquid:"Splash speed %",Imbue:"Hit rate %",Dash:"Wake radius %"})[impact[0]] ||
         {Q:"Grab range %",U:"Reach %",b:"Reach %",D:"Range %",d:"Speed %"}[shapeMode(impact[0])] || "Radius %";
       number(group,extentLabel,impact,1,50,150);
       const secondary = ({Splitter:"Split distance",ChaosBalls:"Ball count",NeedleShower:"Needle count",Twining:"Twist rate",RatSwarm:"Swarm lifetime",Embed:"Embed duration",Cluster:"Fragment count",Portal:"Portal duration",DragonBreath:"Heat",FlameLance:"Combustion",VineOrb:"Constrict time",ColdSpiral:"Spin rate",Groundburst:"Burst energy",Mortar:"Splash radius",Meteorite:"Shard count",LobbingGrenade:"Fuse time",ElectricOrb:"Pulse rate",ElectricCharge:"Charge level",ReflectEnergy:"Field duration",Chain:"Link count",Stun:"EM damage",Irradiate:"Radiation dose",Bloom:"Fuel lifetime",ClusterBomb:"Fragment count",Hydra:"Head count",Forking:"Branch count",Saw:"Spin",LightningOrb:"Arc rate",MagmaOrb:"Pool duration",Flail:"Swing speed",Shadowphase:"Solid time",Shrinkwarp:"Speed",Wildmagic:"Mutation chance multiplier",ChargedRunes:"Charge rate",Host:"Pursuit",Spirally:"Spin rate",Liquid:"Splash radius",CatchProjectile:"Hold time",Amalgam:"Forge strength"})[impact[0]] ||
         projectileFeatures.units?.[impact[0]] || ({Y:"Soak",b:"Width",p:"Speed",D:"Hull",d:"Lifetime"}[shapeMode(impact[0])] || "Duration");
       number(group,secondary + " %",impact,2,50,150);
     }
-    const partner=pairPartner(impact?.[0]);
-    if (partner) {
+    if (impact) tuneComponent(group,impact);
+    const partners=pairPartners(impact?.[0]);
+    if (partners.length) {
       const row=line(host);
-      control(row,"Paired behavior",custom.paired?.[0] || "",[["","None"],
-        [partner,partner+" (+"+pretty(projectileFeatures.impacts[partner])+")"]],key=>{
+      control(row,"Preset pairing",custom.paired?.[0] || "",[["","None"],
+        ...partners.map(key=>[key,key+" (+"+pretty(projectileFeatures.impacts[key])+")"])],key=>{
           if (key) pairImpact(custom,[key,100,100]);
           else delete custom.paired;
         });
       if (custom.paired) {
         const labels={Shadowphase:["Phase rate %","Solid time %"],Cluster:["Cluster spread %","Fragment count %"],
-          Ward:["Absorption %","Ward window %"]}[partner];
+          Ward:["Absorption %","Ward window %"],Mine:["Trigger radius %","Mine duration %"],
+          Turret:["Turret range %","Turret hull %"],Field:["Field radius %","Field duration %"],
+          Well:["Well radius %","Well duration %"],Repair:["Repair radius %","Repair duration %"],
+          Bloom:["Bloom radius %","Fuel lifetime %"],Storm:["Storm radius %","Storm duration %"],
+          Cloak:["Cloak radius %","Cloak duration %"],SlowTime:["Time radius %","Time duration %"],Imbue:["Hit rate %","Coating duration %"],
+          Slam:["Grab range %","Hold duration %"],Restrain:["Grab range %","Hold duration %"],
+          Chain:["Link range %","Link count %"],Liquid:["Splash speed %","Splash radius %"]}[custom.paired[0]] ||
+          (projectileFeatures.units?.[custom.paired[0]] ? ["Radius %",projectileFeatures.units[custom.paired[0]]+" %"] : null);
         if (labels) labels.forEach((label,i)=>number(row,label,custom.paired,i+1,50,150));
       }
     }
@@ -2290,7 +2368,7 @@ const designer = (() => {
     for (let i=0; i<Math.min(2,extra.length+1); ++i) {
       const row=line(host), current=extra[i];
       const choices=effects.filter(([key])=>projectileFeatures.contacts.includes(key) &&
-        key!==impact?.[0] && !extra.some(([id],j)=>j!==i && key===id));
+        key!==impact?.[0] && !custom.mix?.some(c=>c[0]===key) && !extra.some(([id],j)=>j!==i && key===id));
       control(row,"Additional impact " + (i+1),current?.[0] || "",[["","None"],...choices],key=>{
         if (key) extra[i]=[key,100,100];
         else extra.splice(i,1);
@@ -2304,6 +2382,23 @@ const designer = (() => {
           ElectricCharge:"Strength",Wildmagic:"Mutation chance"})[key] || "Duration";
         number(row,label+" %",current,2,50,150);
       }
+    }
+    // Free composition is independent of the legacy preset and contact shortcuts.
+    if (!projectileFeatures.mix || !impact) return;
+    const mix=custom.mix || [];
+    for (let i=0; i<=mix.length; ++i) {
+      const current=mix[i];
+      const choices=effects.filter(([key])=>current?.[0]===key || canMix(custom,key));
+      if (!choices.length) break;
+      const row=line(host);
+      control(row,current ? "Added component "+(i+1) : "Add any component",current?.[0] || "",
+        [["",current ? "Remove" : "Choose behavior"],...choices],key=>{
+          if (key) mix[i]=[key,100,100];
+          else mix.splice(i,1);
+          if (mix.length) custom.mix=mix;
+          else delete custom.mix;
+        });
+      if (current) tuneComponent(row,current);
     }
   }
   function recordPicker(host, r) {
@@ -2323,7 +2418,7 @@ const designer = (() => {
           rememberPart(savedImpacts,custom.paired,[...custom.paired]);
           copied.push(custom.paired[0]);
         }
-        for (const extra of custom.contacts || []) {
+        for (const extra of [...(custom.mix || []),...(custom.contacts || [])]) {
           rememberPart(savedImpacts,extra,[...extra]);
           copied.push(extra[0]);
         }
@@ -2344,7 +2439,13 @@ const designer = (() => {
       ...impacts.map(([key,[id,r,s]])=>[key,id + " (" + r + "% / " + s + "%)"])],key=>{
       if (savedImpacts.has(key)) selectImpact(savedImpacts.get(key));
     });
-    const compatible=impacts.filter(([,v])=>v[0]===pairPartner(custom.impactShape?.[0]));
+    const additions=impacts.filter(([,v])=>canMix(custom,v[0]));
+    if (additions.length) control(row,"Add saved component","",[["","Choose component"],
+      ...additions.map(([key,[id,r,s]])=>[key,id+" ("+r+"% / "+s+"%)"])],key=>{
+      const v=savedImpacts.get(key);
+      if (v && canMix(custom,v[0])) (custom.mix ||= []).push([...v]);
+    });
+    const compatible=impacts.filter(([,v])=>pairPartners(custom.impactShape?.[0]).includes(v[0]));
     if (compatible.length) control(row,"Reuse paired behavior","",[["","Keep current"],
       ...compatible.map(([key,[id,r,s]])=>[key,id+" ("+r+"% / "+s+"%)"])],key=>{
       if (savedImpacts.has(key)) pairImpact(custom,savedImpacts.get(key));
@@ -2417,7 +2518,9 @@ const designer = (() => {
       spec.impactShape?.[0] || (spec.record?.[0]?.startsWith("Arc_Proj_Imported_d2_fx_akn_") ? "Knife" : "");
     const tag=spec.when && spec.fieldTune ? key : spec.record?.[0]?.startsWith("Arc_Proj_Imported_d2_fx_cm_")
       ? "Cosmic" : spec.delivery==="self" ? "CosmicSelf" : key;
-    return projectileFeatures.passives?.[tag] || [];
+    const chain=chainChoice(spec) || chainParts[spec.record?.[0]?.split("Arc_Proj_Imported_d2_fx_chm_")[1]];
+    const useChain=chain && !spec.fieldTune && !spec.knife && tag!=="Cosmic" && spec.delivery==="aimed";
+    return projectileFeatures.passives?.[useChain ? chain : tag] || [];
   }
   function chosenPassives(spec) {
     return passiveRows(spec).filter(([id])=>Array.isArray(spec.passives) && spec.passives.includes(id));
@@ -2522,6 +2625,126 @@ const designer = (() => {
     BaroOverbreezeAmp: ["brm_shearwake", "Add knockback to air strikes."],
     BaroPierceWindsAmp: ["brm_rake", "Pierce two additional targets."],
   };
+  const spellModNotes = {
+    VdmMastery:"Increase direct field damage by 10%.",
+    VdmResonance:"Add two field power and two percentage points to the critical roll.",
+    VdmHunger:"Recover six oxygen if the poisoned victim dies within two seconds.",
+    VdmDetonation:"Field criticals add three seconds of decay. Base critical chance is 5%.",
+    VdmVigil:"For ten seconds gain 20 poison and 15 magic resistance.",
+    VdmEthereal:"For ten seconds gain 25 frost, 15 magic and 15 poison resistance.",
+    VdmStep:"Gain ten movement speed for three seconds.",
+    VdmWard:"Caps share their poison ward with you on arrival and expiry within two metres.",
+    VdmAscend:"Raise poison resistance by 100 for ten seconds.",
+    VdmDeath:"Convert direct damage to Arc and amplify subsequent Void hits by 30% for six seconds.",
+    VdmOver:"Gain 25% damage and two strain. Strain delays closing. Ten strain erupts around you.",
+    VdmPressure:"Convert direct damage to Arc and expose targets to 10% extra Void damage for six seconds.",
+    SgmVascular:"40% chance of a second bleed pulse.",
+    SgmIntense:"Increase bleed damage by 15%.",
+    SgmRebound:"Restore two oxygen on bleed consumption and four on pressure release.",
+    SgmTap:"Add four bleed and 30% of direct power as bleed.",
+    SgmHeart:"Stagger the victim for one second.",
+    SgmSiphon:"Recover 4% of direct health loss.",
+    SgmFeedback:"1% chance for bleeding victims to suffer another direct hit.",
+    SgmCascade:"25% stronger bleed and five oxygen on direct bleeding kills.",
+    SgmFortitude:"Below half health gain resistance and recover health over time.",
+    SgmPact:"50% chance of a secondary Pressure Spike missile.",
+    SgmMastery:"10% more direct blood power.",
+    SgmOrgan:"Expose victims to 15% stronger blood strikes for six seconds.",
+    SgmChain:"Two extra blood missiles and one bleed plus 30% of power.",
+    SgmExecute:"10% more damage below half health and 10% chance of double power.",
+    SgmWeave:"Gain six elemental resistance for six seconds.",
+    SgmPierce:"Add half power as bleed and send a missile beyond the impact.",
+    SgmThrombus:"Suppress movement for three seconds.",
+    SgmBurst:"Spend pressure for three extra damage per stack.",
+    SgmTick:"Build one extra pressure.",
+    SgmCut:"Add six bleed.",
+    SgmLeech:"Leech 2% of direct health loss.",
+    SgmShallow:"5% stronger hits below half health.",
+    SgmReach:"Extend blood missile search and contact reach by one metre.",
+    SgmLinger:"Expand the impact by one metre.",
+    SgmJump:"One extra missile. Convert 70% of power into wounds and add 20% as bleed.",
+    SgmAscension:"Each impact builds 3% power for six seconds up to ten stacks. Extend blood constructs and ward by twelve seconds.",
+    SgmTrickle:"Recover three oxygen and one health on impact.",
+    WindMomentumOverflow:"Recover three oxygen when Wind Lance spends Momentum.",
+    WindTurbulenceField:"Slow struck enemies by ten percent for two seconds.",
+    WindShearReflex:"Return five percent of weapon damage as health and inflict Shear on the attacker.",
+    WindPressurePulse:"Add a short shove to wind hits.",
+    WindCycloneHeart:"Five percent extra pressure strike chance and faster Jetstream or Zephyr Step.",
+    WindDraftShield:"Recover five percent of incoming weapon damage during this aura.",
+    WindShearResonance:"Two percent more pressure per existing Shear stack.",
+    WindMomentumSurge:"Gain two percent dash speed per Momentum stack on your strongest recent wind target.",
+    AsmAnalysis:"Expose hit targets and slow them for three seconds.",
+    AsmRecovery:"Recover one oxygen and one health on cast.",
+    AsmGlide:"Refund two oxygen on a movement spell.",
+    AsmEcho:"Eight percent chance of one repeat with fatigue.",
+    AsmNexus:"Extra swarm slot, stronger frost and a 15% Riftchain arc.",
+    AsmInsight:"Increase wisp attack power by half.",
+    AsmEmpower:"Ten percent extra power per active wisp, up to five.",
+    AsmPerception:"Flash visible foes and friendly wisps within 22 metres.",
+    AsmStorm:"Prefer a Flux StormWisp body for this wisp. First equipped type in list order wins.",
+    AsmDoll:"Prefer a Flux AnimatedConstruct body for this wisp. First equipped type in list order wins.",
+    AsmAir:"Prefer a Flux ScoutWisp body for this wisp. First equipped type in list order wins.",
+    AsmArmor:"Prefer a Flux DeathKnight body for this wisp. First equipped type in list order wins.",
+    AsmIron:"Prefer a Flux GraniteGolem body for this wisp. First equipped type in list order wins.",
+    AsmChain:"Prefer a Flux SkeletonWarrior body for this wisp. First equipped type in list order wins.",
+    AsmBone:"Prefer a Flux BoneGolem body for this wisp. First equipped type in list order wins.",
+    AsmScale:"Prefer a Flux CrystalSkeleton body for this wisp. First equipped type in list order wins.",
+    AsmFire:"Prefer a Flux FireElemental body for this wisp. First equipped type in list order wins.",
+    AsmEarth:"Prefer a Flux StoneGolem body for this wisp. First equipped type in list order wins.",
+    AsmFriend:"Prefer a Flux PrismaticWisp body for this wisp. First equipped type in list order wins.",
+    AsmPixie:"Prefer a Flux LightningChargedDragonfly body for this wisp. First equipped type in list order wins.",
+    AsmFlame:"Wisps ignite opponents.",
+    AsmWind:"Wisps slow opponents.",
+    AsmThunder:"Wisps dazzle opponents.",
+    AsmStone:"Wisps push opponents away.",
+    ABAstralCharge:"Astral hits, lenses and infusions add one charge. Three release an Astral Wisp missile.",
+    ABArcaneCharge:"Gain a charge on electric hits or matching infusions. Three charges in two seconds launch a missile.",
+    ABFrostCharge:"Gain a charge on cold hits or matching infusions. Three charges in two seconds launch a missile.",
+    ABVoidCharge:"Gain a charge on void hits or matching infusions. Three charges in two seconds launch a missile.",
+    CstFlesh:"Gain 25 fire resistance for five seconds on weather contact.",
+    CstFeed:"Increase burn stacks by 20% rounded up.",
+    CstKindling:"Add 10% of weather damage as burn stacks.",
+    CstMeteor:"Release a falling ember barrage at twenty stacks.",
+    CstMastery:"Deal an extra 10% of weather damage on contact.",
+    CstSpread:"Add one cinder per weather damage contact.",
+    CstHeart:"Heal for 20% of direct damage against burning targets.",
+    SgmReserve:"Recover two oxygen on impact.",
+    VdmSpread:"Send two extra guided spores from impact. Add one poison.",
+    VdmAffinity:"10% more immediate Void field and closing poison damage.",
+    VdmEmpowered:"Caps gain one poison damage per nearby cap you own.",
+    VdmPower:"Bursts gain two damage plus one for each nearby cap.",
+    VdmMend:"Each burst has a 35% chance to heal you for 6 within 2 m.",
+    VdmSurge:"Raise three extra caps, up to ten per owner.",
+    VdmReaction:"Closing bursts have a 50% chance to prime your caps within 3 m.",
+    VdmEternal:"12% chance to raise two 80-second caps. Ten-second recovery.",
+    VdmFeed:"Convert half the field's direct power into Death Cap stacks.",
+    VdmChoir:"One stack per cast. Nearby caps increase direct field power.",
+    ...Object.fromEntries([1,2,3,4,5].map(i=>["VdmLife"+i,"Add 2.5 seconds to ordinary cap life before duration scaling."])),
+
+    ChmWeapon:"Armed hits gain a Link and have a 5% chance to deal bonus weapon damage.",
+    ChmUnbroken:"Shattering restores 10 O2. Chain bonus kills restore 10% of maximum O2.",
+    ChmCrush:"20% extra impact damage on shoves, grapples and swaps.",
+    ChmLight:"Restore 2 O2 on launch.",
+    ChmWeighted:"Shove struck enemies away from you.",
+    ChmSpectral:"Turn instant Contact into Arc damage and double the mastery bonus.",
+    ChmForged:"Turn instant Arc into Contact and use equipped weapon damage for the bonus.",
+    ChmDrain:"Recover 4% of estimated chain damage as health.",
+    ChmLong:"Add 2 m to missile reach, up to 60 m.",
+    ChmQuick:"Add 10 to missile speed, up to 75.",
+    ChmForge:"Trade half of direct damage for Shackled stacks.",
+    ChmMomentum:"Gain one Link and recover one Essence on launch.",
+    ChmSoul:"Gain a Link and use full homing. Cover still blocks missiles.",
+    ChmLock:"Knock down, briefly pin and add two shackles for 20% less direct damage.",
+    ChmLattice:"Two extra branches, wider cage and anchor, 10% more direct damage.",
+    VdmEcho:"8% chance to repeat the closing hit.",
+    VdmFlesh:"15% stronger closing poison.",
+    VdmTempo:"Close 25% sooner and recover one Essence.",
+    VdmReach:"Expand the field by one metre before scaling.",
+    VdmConverge:"Widen the field and convert half of direct damage into corrosion.",
+    TuskRooting:"Add Momentum on a successful attack.",
+    TuskHide:"Spirit, dire and exploding boars ignite targets.",
+    TuskEndless:"Call a spirit boar on Rampage (50%), Gore Burst (30%) or Detonate Herd (60%)."
+  };
   function passiveControls(host) {
     normalizePassives(custom);
     let row;
@@ -2533,6 +2756,7 @@ const designer = (() => {
           if (v==="1") {
             // One displacement tier per axis and one trigger per echo.
             for (const family of [
+              ["ChmSpectral","ChmForged"],
               ["CosmicMoltenDescentAmp","CosmicAstralInfusionAmp","CosmicCryoCometAmp","CosmicThunderstrikeAmp","CosmicVoidfallAmp"],
               ["AstralChargeAmp","AstralCharge5Amp","AstralBackstepAmp"],
               ["AstralSidestepAmp","AstralSidestep2Amp","AstralSidestep3Amp","AstralSidestep4Amp"],
@@ -2544,6 +2768,13 @@ const designer = (() => {
           custom.passives=[...ids];
           normalizePassives(custom);
         });
+      if (spellModNotes[id] && fieldLabel) {
+        fieldLabel.title=spellModNotes[id];
+        const detail=document.createElement("small");
+        detail.textContent=spellModNotes[id];
+        detail.style.cssText="display:block;white-space:normal;line-height:1.25;color:#b6dce7";
+        fieldLabel.appendChild(detail);
+      }
       if (pressureArt[id] && fieldLabel) {
         const [art,description]=pressureArt[id];
         const icon=document.createElement("img");
@@ -2897,11 +3128,23 @@ const designer = (() => {
       return "Select an available projectile impact behavior and set both percentages between 50 and 150.";
     const paired=custom.paired;
     if (paired!==undefined && (!impactShape || !Array.isArray(paired) || paired.length!==3 ||
-        typeof paired[0]!=="string" || projectileFeatures.pairs?.[impactShape[0]]!==paired[0] ||
+        typeof paired[0]!=="string" || !projectilePairs().some(([a,b])=>a===impactShape[0] && b===paired[0]) ||
         paired.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150)))
       return "Choose a compatible paired behavior and set both percentages between 50 and 150.";
+    if (custom.mix !== undefined) {
+      if (!projectileFeatures.mix || !impactShape || !Array.isArray(custom.mix) || !custom.mix.length)
+        return "Choose a first projectile behavior before adding components.";
+      const used=new Set([impactShape[0],paired?.[0]]);
+      for (const c of custom.mix) {
+        if (!Array.isArray(c) || c.length!==3 || typeof c[0]!=="string" ||
+            !Object.hasOwn(projectileFeatures.impacts || {},c[0]) || used.has(c[0]) ||
+            c.slice(1).some(n=>!Number.isInteger(n) || n<50 || n>150))
+          return "Choose distinct projectile components and set each percentage between 50 and 150.";
+        used.add(c[0]);
+      }
+    }
     if (custom.contacts !== undefined) {
-      const seen=new Set([impactShape?.[0]]);
+      const seen=new Set([impactShape?.[0],...(custom.mix || []).map(c=>c[0])]);
       if (custom.delivery!=="aimed" || !Array.isArray(custom.contacts) || !custom.contacts.length || custom.contacts.length>2)
         return "Choose up to two additional effects on an aimed projectile.";
       for (const c of custom.contacts) {
@@ -3012,7 +3255,7 @@ const designer = (() => {
       const [,speed,reach,gravity,impact,count,angle,,radius,damage] = custom.record;
       const projectile = 5 + speed * .2 + reach * .15 + Math.abs(100-gravity) * .03;
       const explosion = (impact ? 4 : 0) + count*2 + angle*.02 + damage*(.08+.015*radius);
-      const extras = impactPrice(custom.impactShape) + impactPrice(custom.paired) + (custom.contacts || []).reduce((sum,c)=>sum+impactPrice(c),0) + motionPrice(custom.motion,effects) + (projectileFeatures.summons?.[custom.summon] || 0);
+      const extras = impactPrice(custom.impactShape) + impactPrice(custom.paired) + [...(custom.mix || []),...(custom.contacts || [])].reduce((sum,c)=>sum+impactPrice(c),0) + motionPrice(custom.motion,effects) + (projectileFeatures.summons?.[custom.summon] || 0);
       delivery += projectile + explosion + extras;
       el("nativePoints").textContent = "Effects " + pretty(effects) + " | Projectile " + pretty(projectile) +
         " | Projectile components " + pretty(extras) + " | Explosion " + pretty(explosion) + (impact ? " | " + damage + " center, " + pretty(damage/4) + " edge, 0 beyond " + radius + " m" : "");
@@ -3065,6 +3308,10 @@ const designer = (() => {
     if (projectileFeatures.astral===1 || custom.astral) routeChoices.push(["astral","Astral Fire"]);
     routeChoices.push(["bomb","Alchemy / bomb stack"]);
     control(base, "Delivery", route, routeChoices, v => {
+      if (custom.bomb || custom.astral) {
+        custom = previousDraft.get(custom) || {school:custom.school, material:custom.material,
+          delivery:"touch", effects:[], mod:[1,0,0,100,100]};
+      }
       if (v === "astral") {
         const draft = custom;
         custom = astralDraft();
@@ -3078,10 +3325,6 @@ const designer = (() => {
         previousDraft.set(custom,draft);
         return;
       }
-      if (custom.bomb || custom.astral) {
-        custom = previousDraft.get(custom) || {school:custom.school, material:custom.material,
-          delivery:"touch", effects:[], mod:[1,0,0,100,100]};
-      }
       if (v === "field") {
         const error = placeField(Object.keys(fieldCosts)[0]);
         if (error) status(error);
@@ -3091,7 +3334,7 @@ const designer = (() => {
       if (v === "knife") return useKnife(custom);
       if (custom.knife) { delete custom.knife; delete custom.cargo; }
       if (v === "aimed") custom.record ||= [Object.keys(library.projectiles)[0],32,30,100,"",0,0,"",0,0];
-      else { delete custom.paired; delete custom.contacts; delete custom.cellImpact; delete custom.record; delete custom.motion; delete custom.summon; delete custom.impactShape; }
+      else { delete custom.paired; delete custom.mix; delete custom.contacts; delete custom.cellImpact; delete custom.record; delete custom.motion; delete custom.summon; delete custom.impactShape; }
       custom.delivery = v === "hitscan" ? "actor" : v;
       if (v !== "touch") { delete custom.shape; delete custom.shapeFlags; delete custom.tune; delete custom.pattern; delete custom.behavior; delete custom.flight; custom.mod = [1,0,0,100,100]; }
       if (v === "hitscan") {
@@ -3329,7 +3572,12 @@ const designer = (() => {
       const row = line(host);
       control(row,"Field",custom.field,Object.entries(fieldCosts).map(([id,cost]) =>
         [id,partName(id)+" (+"+cost+")"]),v => { custom.field = v; });
-      number(row,"Field radius %",custom.tune,1,50,150);
+      if (custom.field === "Possess") {
+        const note = document.createElement("div");
+        note.textContent = "Aim at your summon, deployed Xeno companion or Robo Kitten. All added effects apply to you.";
+        host.appendChild(note);
+      }
+      number(row,custom.field === "Possess" ? "Reach %" : "Field radius %",custom.tune,1,50,150);
       number(row,"Lifetime %",custom.tune,2,50,150);
     }
     if (!custom.field && !custom.shape && custom.delivery === "touch") {
@@ -3410,7 +3658,7 @@ const designer = (() => {
       }
       number(trigger, "Energy %",custom.when,4,0,100);
       control(trigger,"Follow-up",custom.target,[["actor","Actor"],["self","Self"],
-        ...Object.entries(fieldCosts).map(([id,cost])=>[id,partName(id)+" (+"+cost+")"])],setFollowTarget);
+        ...Object.entries(fieldCosts).filter(([id]) => id !== "Possess").map(([id,cost])=>[id,partName(id)+" (+"+cost+")"])],setFollowTarget);
       if (custom.fieldTune) {
         const row = line(host);
         number(row,"Field radius %",custom.fieldTune,1,50,150);
@@ -3804,6 +4052,47 @@ document.addEventListener("DOMContentLoaded", () => {
   const panel = byId("gunDesigner");
   const name = byId("gunName");
   const form = byId("gunForm");
+  const family = byId("gunFamily"), chamber = byId("arc7Ammo");
+  const pack = byId("arc7Pack"), quantity = byId("arc7Count");
+  const sling = () => family.value === "arc7";
+  const fuse = document.createElement("select");
+  fuse.id = "arc7Fuse";
+  const fuseRow = document.createElement("div");
+  fuseRow.className = "craft-row";
+  const fuseLabel = document.createElement("label");
+  fuseLabel.append("Capsule fuse ", fuse);
+  fuse.add(new Option("Standard - 1.0 s", ""));
+  for (let ms = 100; ms <= 5000; ms += 100)
+    fuse.add(new Option("Timed - " + (ms / 1000).toFixed(1) + " s", String(ms)));
+  fuseRow.append(fuseLabel);
+  const fuseHelp = document.createElement("p");
+  fuseHelp.className = "osf-note";
+  fuseHelp.textContent = "Detonates on contact or when the fuse expires, whichever comes first. Each sling has its own fuse.";
+  byId("arc7Panel").append(fuseRow, fuseHelp);
+  const parts = document.createElement("div");
+  byId("arc7Panel").append(parts);
+  function showPatterns(patterns) {
+    const note = document.createElement("p");
+    note.className = "osf-note";
+    note.textContent = "Choose an unlocked modification for each empty slot. Crafting consumes the original recipe materials. Save the finished sling to capture parts.";
+    parts.replaceChildren(note);
+    const slots = new Map();
+    for (const [key, label, point, slotName] of patterns) {
+      if (!slots.has(point)) {
+        const row = document.createElement("div");
+        row.className = "craft-row";
+        const field = document.createElement("select");
+        field.style.maxWidth = "100%";
+        field.add(new Option(slotName + " � No new part", ""));
+        row.append(field);
+        parts.append(row);
+        slots.set(point, field);
+      }
+      slots.get(point).add(new Option(label, key));
+    }
+    if (!slots.size) note.textContent = "No modifications unlocked. Check research, perk ranks and Blacksite blueprints.";
+  }
+  let rounds = [];
   const formHelp = byId("gunFormHelp");
   const descriptions = [
     "",
@@ -3811,7 +4100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "Casts custom Spell Grid spells with Starborn power tags.",
     "Fires smaller, compressed spells in quick succession at reduced strength.",
     "Energy arrows leave damaging spell trails and burst on impact.",
-    "Two Caelumite anchors tension the energy filaments. ARC-7 refits reuse them. Bombs launch at 120 m/s and drop with local gravity. Save a grid per hand under Dual Wield."
+    "Pack one carried bomb per round. Craft or refit a pistol for the selected ammunition. Each new sling needs two Caelumite. Dual Wield can assign an optional spell grid to each hand."
   ];
   const inputs = ["gunDamage", "gunRate", "gunReload", "gunCapacity"].map(byId);
   const select = byId("gunRecipes");
@@ -3846,7 +4135,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function update() {
     const [damage, rate, reload, capacity] = stats();
     const valid = inputs.every(input => Number.isInteger(input.valueAsNumber) && input.checkValidity());
-    const formIndex = Number(form.value);
+    const formIndex = sling() ? 5 : Number(form.value);
+    byId("arc7Panel").hidden = !sling();
+    byId("gunFormRow").style.display = sling() ? "none" : "";
+    const round = rounds.find(r => r[0] === chamber.value);
+    byId("arc7Stock").textContent = round ? round[2]+" loose bombs · "+round[4]+" packed rounds · "+round[0] : "No supported bombs loaded.";
+    pack.disabled = !sling() || !round || pending || !osfui.available() ||
+      !quantity.checkValidity() || !Number.isInteger(quantity.valueAsNumber) || quantity.valueAsNumber > round[2];
     const hasUpgrade = damage + rate + reload + capacity > 0 || formIndex !== 0;
     formHelp.textContent = descriptions[formIndex] || "";
     formHelp.hidden = !formHelp.textContent;
@@ -3865,12 +4160,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (savedCount) gate.textContent += " | " + savedCount + " saved mods. Each missing mod costs its crafting ingredients.";
     const chosen = available.find(s => s[0] === source.value);
     button.textContent = chosen ? "Refit weapon" : "Craft gun";
-    source.disabled = pending;
+    fuse.options[0].text = chosen && chosen[2] ? "Keep installed - " + ((chosen[3] || 1000) / 1000).toFixed(1) + " s" : "Standard - 1.0 s";
+    source.disabled = family.disabled = chamber.disabled = fuse.disabled = pending;
+    for (const option of source.options) {
+      const row = available.find(s => s[0] === option.value);
+      option.hidden = !!row && Boolean(row[2]) !== sling();
+    }
     hint.textContent = stale ? "That weapon is no longer available. Select another weapon or choose Craft new." :
       chosen ? "Replaces " + chosen[1] + ". Compatible mods transfer. Unsupported mods return their crafting materials. Save captures this weapon’s current mods." :
       available.length ? "Choose an unequipped Conduit to replace it instead of making another." :
       sourceRow.hidden ? "" : "Carry one unequipped Conduit to refit. Remove favorites first. Compatible mods transfer.";
-    button.disabled = blocked || locked || stale;
+    if (sling() && !stale && !chosen) hint.textContent = "Select an unequipped ARC-7 to change its chamber. The original weapon is replaced.";
+    button.disabled = blocked || locked || stale || (sling() && !round);
     save.disabled = blocked || stale || !budgets.length;
   }
   panel.addEventListener("toggle", () => {
@@ -3878,8 +4179,24 @@ document.addEventListener("DOMContentLoaded", () => {
     update();
   });
   source.addEventListener("change", () => {
+    fuse.value = "";
     stale = source.value === "missing";
     update();
+  });
+  family.addEventListener("change", () => {
+    fuse.value = "";
+    source.value = select.value = design = "";
+    stale = false;
+    name.value = sling() ? "ARC-7" : "Custom Conduit";
+    update();
+  });
+  chamber.addEventListener("change", update);
+  quantity.addEventListener("input", update);
+  pack.addEventListener("click", () => {
+    if (pack.disabled) return;
+    pending = true;
+    update();
+    osfui.action("gunCraftApply", JSON.stringify({packRound:chamber.value, count:quantity.valueAsNumber}));
   });
   form.addEventListener("change", update);
   [name, ...inputs].forEach(input => input.addEventListener("input", update));
@@ -3889,9 +4206,16 @@ document.addEventListener("DOMContentLoaded", () => {
     status.textContent = saveOnly ? "Saving design..." : source.value ? "Refitting..." : "Crafting...";
     update();
     const recipe = [name.value.trim(), ...stats()];
-    if (Number(form.value) !== 0) recipe.push(Number(form.value));
+    if (sling()) recipe.push(5);
+    else if (Number(form.value) !== 0) recipe.push(Number(form.value));
     const selected = available.find(s => s[0] === source.value);
-    const request = saveOnly ? {save: recipe} : selected ? {refit: selected[0], recipe} : design ? {recipe} : recipe;
+    const request = saveOnly ? {save: recipe} : selected ? {refit: selected[0], recipe} : design || sling() ? {recipe} : recipe;
+    if (sling() && !saveOnly) {
+      request.chamber = chamber.value;
+      if (fuse.value) request.fuseMs = Number(fuse.value);
+      const keys = Array.from(parts.querySelectorAll("select"), el => el.value).filter(Boolean);
+      if (keys.length) request.patterns = keys;
+    }
     if (design) request.design = design;
     if (saveOnly && selected) {
       request.source = selected[0];
@@ -3909,6 +4233,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   osfui.data.on("gunRecipes", value => {
     try { recipes = JSON.parse(String(value)); } catch (_) { recipes = []; }
+    showPatterns(Array.isArray(recipes?.patterns) ? recipes.patterns : []);
+    const keep = chamber.value;
+    rounds = Array.isArray(recipes?.rounds) ? recipes.rounds : [];
+    rounds.sort((a,b) => Number(b[2]+b[4]>0)-Number(a[2]+a[4]>0) || a[1].localeCompare(b[1]));
+    chamber.replaceChildren(...rounds.map(([id,label,n,,ready]) => new Option(label+" · "+n+" loose / "+ready+" packed",id)));
+    if (rounds.some(r => r[0]===keep)) chamber.value = keep;
     const previous = source.value;
     available = Array.isArray(recipes?.sources) ? recipes.sources : [];
     sourceRow.hidden = !Array.isArray(recipes?.sources);
@@ -3936,7 +4266,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!recipe) return;
     design = recipe[6]?.length ? recipe[0] : "";
     name.value = recipe[0];
-    form.value = String(recipe[5] ?? 0);
+    fuse.value = "";
+    family.value = recipe[5] === 5 ? "arc7" : "conduit";
+    source.value = "";
+    stale = false;
+    form.value = sling() ? "0" : String(recipe[5] ?? 0);
     inputs.forEach((input, i) => { input.value = recipe[i + 1]; });
     update();
   });

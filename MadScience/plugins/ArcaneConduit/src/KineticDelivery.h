@@ -1,5 +1,7 @@
 #pragma once
 #include <string_view>
+#include "VoidMagic.h"
+#include "Disaster.h"
 
 namespace ARC::KineticDelivery
 {
@@ -16,7 +18,11 @@ namespace ARC::KineticDelivery
 
     constexpr char Mode(std::string_view key)
     {
-        if (key == "Storm" || key == "SteelRain" || key == "Hailstorm" ||
+        // Deluge is the existing Hydro wave impact. Keep its cost and saved delivery.
+        if (key=="Deluge") return 0;
+        for (const auto& p:Disaster::patterns)
+            if (key==p.key && (!p.Thorn() || p.ThornImpact())) return 'v';
+        if (VoidMagic::IsField(key) || key == "Storm" || key == "SteelRain" || key == "Hailstorm" ||
             key == "MiniTwister" || key == "MagneticTwister" || key == "ShadowVortex") return 'v';
         if (key == "Field") return 'F';
         if (key == "Cloak") return 'C';

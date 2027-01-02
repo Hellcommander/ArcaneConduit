@@ -644,8 +644,31 @@ namespace ARC::DualCast
 			return fused;
 		}
 
+		const auto hasAstral = [](const auto& bank) {
+			return std::ranges::any_of(bank.branches, [](const auto& branch) {
+				return std::ranges::any_of(branch.crafted, [](const auto& item) {
+					return item.delivery == "astral";
+				});
+			});
+		};
+		const bool astral = hasAstral(a_element) || hasAstral(a_shape);
+		if (astral) {
+			const auto compatible = [](const auto& bank) {
+				const auto& b = bank.branches.front();
+				return bank.branches.size()==1 && b.children.empty() && b.projectiles==1 &&
+					b.spells.size()==1 && b.crafted.size()==1 && b.crafted.front().delivery=="astral" &&
+					Grid::CraftPayload::Valid(b);
+			};
+			if (!compatible(a_element) || !compatible(a_shape)) {
+				fused.invalidRecipe = true;
+				fused.error = "Astral Fire fusion requires a standalone Astral Fire recipe in each bank.";
+				return fused;
+			}
+		}
+
 		if (const auto uniqueErr = Grid::UniquenessError(a_elementCells, a_shapeCells);
 		    !uniqueErr.empty()) {
+			fused.invalidRecipe = astral;
 			fused.error = uniqueErr;
 			return fused;
 		}
@@ -740,7 +763,11 @@ namespace ARC::DualCast
 		// physical quantity -- parallel tethers for the chain, packed fuel for
 		// the bloom -- so a fused cast is measurably harder rather than
 		// nominally stronger.
-		root.projectiles += shapeRoot.projectiles;
+		if (astral) {
+			// Two ordered recipes feed one physical shot and one contact ledger.
+			root.label += " + " + shapeRoot.label;
+			root.projectiles = 1;
+		} else root.projectiles += shapeRoot.projectiles;
 		// Merge() alone lets the last bank overwrite every shared modifier.
 		// Keep the shape's single-valued geometry fields and the element's effect.
 		// Both fixed contributions and bounce counts add. Shared multipliers

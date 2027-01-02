@@ -1,7 +1,10 @@
+#include "RE/T/TESObjectCELL.h"
 #include "ElectricCharge.h"
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "AstralRuntime.h"
+#include "WeaveGrowth.h"
 #include "Audio.h"
 #include "BurgeoningGrowth.h"
 #include "Config.h"
@@ -385,18 +388,18 @@ namespace ARC::ElectricCharge
 			return spec;
 		}
 
-		void StrikeVictim(
-			Packet&             a_p,
-			RE::Actor*          a_caster,
-			RE::Actor*          a_victim,
-			const RE::NiPoint3& a_from,
-			float               a_damage,
-			float               a_intensity,
-			std::uint32_t       a_seed)
+		struct Stroke {
+			Packet payload{};
+			WeaveGrowth::Leader leader{};
+			RE::NiPoint3 from{};
+			unsigned cell{},target{},relay{},left{},hop{};
+			float damage{},intensity{},range{};
+			std::vector<std::uint32_t> ignore;
+		};
+		std::vector<Stroke> strokes;
+
+		void Deliver(Packet& a_p,RE::Actor* a_caster,RE::Actor* a_victim,float a_damage)
 		{
-			if (!a_victim || a_damage <= 0.5f) {
-				return;
-			}
 			const auto& cfg = Config::Get();
 			const float inst = Overheat::Fraction();
 			float wound = a_damage * ArcPath::DamageMul(a_p.material, inst);
@@ -416,57 +419,73 @@ namespace ARC::ElectricCharge
 				1.0f,
 				22.0f);
 			(void)Havok::Shove(a_caster, a_victim, shove, true);
-			(void)ArcPath::DrawBolt(FocusedSpec(a_p, a_from, ChestOf(a_victim), a_intensity, a_seed));
 			Audio::Play("lightning_arc", a_victim->GetPosition(), false);
 			MakeImmune(a_p, a_victim->GetFormID(), cfg.ElectricChargeHitCooldown());
 			Remember(a_victim->GetPosition());
+			Triggers::ReportImpact();
+			Triggers::RememberHit(a_victim->GetPosition());
 		}
 
-		void ChainFrom(
-			Packet&             a_p,
-			RE::Actor*          a_caster,
-			const RE::NiPoint3& a_from,
-			RE::Actor*          a_first,
-			float               a_damage)
+		bool StrikeVictim(Packet& p,RE::Actor* caster,RE::Actor* victim,const RE::NiPoint3& from,
+			float damage,float intensity,std::uint32_t,bool radial=false)
 		{
-			const auto& cfg = Config::Get();
-			std::unordered_set<RE::TESFormID> lit;
-			std::vector<std::uint32_t>        ignore;
-			if (a_first) {
-				lit.insert(a_first->GetFormID());
-				ignore.push_back(a_first->GetFormID());
-			}
-			RE::NiPoint3 from = a_from;
-			float        hopDmg = a_damage * cfg.ElectricChargeHopFalloff();
-			RE::Actor*   exclude = cfg.ElectricChargeHurtsCaster() ? nullptr : a_caster;
-			const float  reach = PlanetContext::Range(a_p.chainRange);
-			auto         hops = a_p.hops + (a_p.chaos ? 1u : 0u);
-			if (HostOfChains::Count() > 0) {
-				hops += 1u;
-			}
-			if (a_first && ShadowVortex::Encloses(a_first->GetPosition())) {
-				hops += 1u;
-			}
-			for (std::uint32_t hop = 0; hop < hops; ++hop) {
-				if (hopDmg <= 0.5f) {
-					break;
+			if(!caster || !caster->parentCell || !victim || damage<=.5f || strokes.size()>=32) return false;
+			const auto& cfg=Config::Get();
+			auto& s=strokes.emplace_back();
+			auto& snap=s.payload;
+			snap.caster=caster->GetFormID();
+			snap.spell=p.spell;snap.payloads=p.payloads;snap.material=p.material;
+			snap.damage=p.damage;snap.pierce=p.pierce;snap.chargeLevel=p.chargeLevel;
+			snap.chainRange=PlanetContext::Range(p.chainRange);
+			snap.immune=p.immune;
+			s.cell=caster->parentCell->GetFormID();s.from=from;s.target=victim->GetFormID();
+			s.damage=damage;s.intensity=intensity;
+			s.range=radial || p.mode==Mode::kField ? snap.chainRange :
+				std::max(snap.chainRange,PlanetContext::Range(cfg.ElectricChargeBoltReach()*p.chargeLevel)*1.35f);
+			s.left=p.hops+(p.chaos ? (radial ? 2u:1u):0u);
+			if(!radial && HostOfChains::Count()>0) ++s.left;
+			if(!radial && ShadowVortex::Encloses(victim->GetPosition())) ++s.left;
+			s.left=std::min(32u,s.left);
+			s.ignore.push_back(s.target);
+			// Reserve a field tick so the same emitter cannot send duplicate
+			// leaders to one target while the first leader is in flight.
+			MakeImmune(p,s.target,cfg.ElectricChargeHitCooldown());
+			return true;
+		}
+
+		void AdvanceStrokes(float dt)
+		{
+			auto pending=std::move(strokes);
+			strokes.clear();
+			const auto& cfg=Config::Get();
+			for(auto& s:pending) {
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(s.payload.caster);
+				auto* target=RE::TESForm::LookupByID<RE::Actor>(s.target);
+				if(!caster || caster->IsDead() || !caster->parentCell || caster->parentCell->GetFormID()!=s.cell ||
+					!target || target->IsDead() || (caster==target ? !cfg.ElectricChargeHurtsCaster() :
+					!cfg.ElectricChargeHurtsFriendly() && !target->IsHostileToActor(caster))) continue;
+				if(s.relay) {
+					auto* prev=RE::TESForm::LookupByID<RE::Actor>(s.relay);
+					if(!prev || prev->parentCell!=caster->parentCell) continue;
+					s.from=ChestOf(prev);
 				}
-				auto* next = ArcPath::SelectTarget(a_caster, from, reach, exclude, &ignore);
-				if (!next || IsImmune(a_p, next->GetFormID())) {
-					break;
-				}
-				StrikeVictim(
-					a_p,
-					a_caster,
-					next,
-					from,
-					hopDmg,
-					std::max(0.45f, 0.90f - static_cast<float>(hop) * 0.12f),
-					a_p.caster ^ (next->GetFormID() + hop * 97u));
-				lit.insert(next->GetFormID());
-				ignore.push_back(next->GetFormID());
-				from = ChestOf(next);
-				hopDmg *= cfg.ElectricChargeHopFalloff();
+				if(AstralFire::GrowOrb(s.leader,caster,target,s.from,s.range,dt,s.payload.material,s.intensity,
+					std::max(24.f,2.f*s.range))) {
+					Deliver(s.payload,caster,target,s.damage);
+					if(!s.hop && ShadowVortex::Encloses(target->GetPosition()))
+						ArcPath::Flash(target->GetPosition(),s.payload.material,.70f);
+					if(!s.left) continue;
+					s.damage*=cfg.ElectricChargeHopFalloff();
+					if(s.damage<=.5f) continue;
+					s.range=s.payload.chainRange;
+					auto* next=ArcPath::SelectTarget(caster,ChestOf(target),s.range,
+						cfg.ElectricChargeHurtsCaster() ? nullptr:caster,&s.ignore);
+					if(!next || IsImmune(s.payload,next->GetFormID())) continue;
+					s.relay=s.target;s.target=next->GetFormID();s.ignore.push_back(s.target);
+					s.intensity=std::max(.45f,.9f-float(s.hop++)*.12f);
+					--s.left;
+				} else if(!s.leader.tip.target) continue;
+				if(strokes.size()<32) strokes.push_back(std::move(s));
 			}
 		}
 
@@ -492,19 +511,14 @@ namespace ARC::ElectricCharge
 			}
 			const float dmg = a_p.damage * a_p.chargeLevel;
 			if (primary) {
-				StrikeVictim(
+				if (!StrikeVictim(
 					a_p,
 					a_caster,
 					primary,
 					a_from,
 					dmg,
 					1.05f + a_p.chargeLevel * 0.12f,
-					a_p.caster ^ primary->GetFormID());
-				Audio::Play("lightning_hit", primary->GetPosition(), false);
-				if (ShadowVortex::Encloses(primary->GetPosition())) {
-					ArcPath::Flash(primary->GetPosition(), a_p.material, 0.70f);
-				}
-				ChainFrom(a_p, a_caster, ChestOf(primary), primary, dmg);
+					a_p.caster ^ primary->GetFormID())) return;
 			} else {
 				(void)ArcPath::DrawBolt(FocusedSpec(
 					a_p, a_from, aim, 1.0f, a_p.caster ^ 31u));
@@ -516,19 +530,17 @@ namespace ARC::ElectricCharge
 					skip.push_back(primary);
 				}
 				if (auto* twin = Targeting::NearestHostile(a_caster, reach, &skip)) {
-					StrikeVictim(
+					if (!StrikeVictim(
 						a_p,
 						a_caster,
 						twin,
 						a_from,
 						dmg * 0.85f,
 						0.95f,
-						a_p.caster ^ twin->GetFormID() ^ 0x9E3779B9u);
-					ChainFrom(a_p, a_caster, ChestOf(twin), twin, dmg * 0.85f);
+						a_p.caster ^ twin->GetFormID() ^ 0x9E3779B9u)) return;
+
 				}
 			}
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_p.pos);
 		}
 
 		void DumpRadial(Packet& a_p, RE::Actor* a_caster, const RE::NiPoint3& a_from)
@@ -537,31 +549,12 @@ namespace ARC::ElectricCharge
 			RE::Actor*  exclude = cfg.ElectricChargeHurtsCaster() ? nullptr : a_caster;
 			const float reach = PlanetContext::Range(a_p.chainRange);
 			const auto  around = Targeting::ActorsNearPoint(a_caster, a_from, reach, exclude);
-			float       dmg = a_p.damage * a_p.chargeLevel;
-			std::uint32_t n = 0;
-			const std::uint32_t cap = a_p.hops + 1u + (a_p.chaos ? 2u : 0u);
-			RE::NiPoint3 from = a_from;
-			for (auto* victim : around) {
-				if (!victim || victim->IsDead() || IsImmune(a_p, victim->GetFormID())) {
-					continue;
-				}
-				if (!cfg.ElectricChargeHurtsFriendly() &&
-				    a_caster && !victim->IsHostileToActor(a_caster)) {
-					continue;
-				}
-				StrikeVictim(
-					a_p,
-					a_caster,
-					victim,
-					from,
-					dmg,
-					1.0f - static_cast<float>(n) * 0.08f,
-					a_p.caster ^ victim->GetFormID() ^ (n * 13u));
-				from = ChestOf(victim);
-				dmg *= cfg.ElectricChargeHopFalloff();
-				++n;
-				if (n >= cap) {
-					break;
+			unsigned n=0;
+			for(auto* victim:around) {
+				if(!victim || victim->IsDead() || IsImmune(a_p,victim->GetFormID())) continue;
+				if(!cfg.ElectricChargeHurtsFriendly() && !victim->IsHostileToActor(a_caster)) continue;
+				if(StrikeVictim(a_p,a_caster,victim,a_from,a_p.damage*a_p.chargeLevel,1.f,a_p.caster,true)) {
+					++n;break;
 				}
 			}
 			if (n == 0) {
@@ -574,8 +567,6 @@ namespace ARC::ElectricCharge
 			}
 			Audio::Play("lightning_collapse", a_from, false);
 			ArcPath::Flash(a_from, a_p.material, 0.55f + a_p.chargeLevel * 0.12f);
-			Triggers::ReportImpact();
-			Triggers::RememberHit(a_from);
 			Remember(a_from);
 		}
 
@@ -703,7 +694,7 @@ namespace ARC::ElectricCharge
 				auto* prey = ArcPath::SelectTarget(a_caster, a_p.pos, reach, exclude, nullptr);
 				if (prey && !IsImmune(a_p, prey->GetFormID())) {
 					const float dmg = a_p.damage * a_p.chargeLevel * interval;
-					StrikeVictim(
+					if (!StrikeVictim(
 						a_p,
 						a_caster,
 						prey,
@@ -711,9 +702,8 @@ namespace ARC::ElectricCharge
 						dmg,
 						0.80f,
 						a_p.caster ^ prey->GetFormID() ^
-							static_cast<std::uint32_t>(a_p.age * 1000.0f));
-					ChainFrom(a_p, a_caster, ChestOf(prey), prey, dmg);
-					Triggers::ReportImpact();
+							static_cast<std::uint32_t>(a_p.age * 1000.0f))) return;
+
 				} else {
 					(void)ArcPath::DrawBolt(FocusedSpec(
 						a_p,
@@ -898,8 +888,8 @@ namespace ARC::ElectricCharge
 			VisualFx::OverlayBurst(impact.point,packet.material,.4f);
 			return;
 		}
-		StrikeVictim(packet,caster,struck,impact.point,packet.damage,1.f,packet.caster ^ struck->GetFormID());
-		ChainFrom(packet,caster,ChestOf(struck),struck,packet.damage);
+		if (!StrikeVictim(packet,caster,struck,impact.point,packet.damage,1.f,packet.caster ^ struck->GetFormID())) return;
+
 	}
 
 	bool Fire(
@@ -1056,6 +1046,7 @@ namespace ARC::ElectricCharge
 		if (a_seconds <= 0.0f) {
 			return;
 		}
+		if(!strokes.empty()) AdvanceStrokes(a_seconds);
 		for (auto& hang : g_hangs) {
 			hang.life -= a_seconds;
 		}
@@ -1195,6 +1186,7 @@ namespace ARC::ElectricCharge
 
 	void Clear()
 	{
+		strokes.clear();
 		for (auto& p : g_packets) {
 			StopLoop(p);
 		}

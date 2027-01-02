@@ -1,0 +1,82 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "projectile_ab_arc_arrow",
+  "name": "Arc Arrow (Projectile)",
+  "description": "On impact, a charged arrow that builds Shock.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AmazonArcaneBallistics",
+    "Projectile"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "recipe": [
+            "Arc Arrow (Projectile)",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  12.0,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": [
+                1,
+                1,
+                1,
+                25,
+                0
+              ],
+              "payload": [
+                "Arc_MGEF_Arc",
+                12.0,
+                0
+              ],
+              "target": "BallisticArrow",
+              "fieldTune": [
+                "v",
+                100,
+                100
+              ],
+              "record": [
+                "Arc_Proj_Imported_d2_fx_ab_arrow",
+                55,
+                40,
+                0,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

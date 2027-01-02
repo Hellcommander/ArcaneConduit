@@ -46,6 +46,9 @@
               "when": null,
               "payload": null,
               "target": "actor",
+              "passives": [
+                "Horizon"
+              ],
               "impactShape": [
                 "RiftPair",
                 100,

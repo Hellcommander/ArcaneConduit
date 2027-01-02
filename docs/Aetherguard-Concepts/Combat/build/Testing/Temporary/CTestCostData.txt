@@ -1,0 +1,3 @@
+aetherguard_combat_check 3 0
+---
+aetherguard_combat_check

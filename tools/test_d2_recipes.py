@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import sys
 from d2_references import CONTENT, REFERENCE, allowed
+from d2_disasters import disasters
 from d2_knife_arts import AC, knife_templates
 from import_arendeth_d2 import templates, PLUGIN
 
@@ -22,9 +23,10 @@ def check(mods):
     assert not allowed("DualThrow","vfx","dummy")
     assert not allowed("SaveFormatExtended","character","dummy")
     docs = templates(CONTENT|REFERENCE,[PLUGIN])
-    assert {v["name"] for v in docs.values() if v["tags"][1]=="DruidPoisonDisaster"} == {
+    assert {docs[uid]["name"] for uid in disasters()} == {
         "Flash Flood", "Wildfire", "Hailstorm", "Deluge", "Earthquake", "Tremor",
         "Rockfall", "Thunderhead", "Landslide"}
+    assert all(docs[uid]["tags"] == ["Arendeth", "DruidPoisonDisaster"] for uid in disasters())
     assert len(knife_templates()) == 9
     rain = docs["arendeth_steel_rain"]["banks"][0]["cells"][0]["recipe"][2]
     assert rain["target"] == "SteelRain" and rain["when"][0] == 1

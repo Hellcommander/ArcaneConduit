@@ -68,6 +68,9 @@ static void WindPulse(Cast& c,RE::Actor* actor,int n) {
         const float power=WindPower(c,w);
         const int priorShear=w.shear;
         const int extra=w.Spend(k);
+        if (extra && k==Kind::BLance && c.On(Passive::WindMomentumOverflow)) {
+            if (const auto* av=RE::ActorValue::GetSingleton(); av && av->oxygen) actor->RestoreActorValue(*av->oxygen,3.f);
+        }
         if (k==Kind::BSlice) w.Add(1,1);
         else if (k==Kind::BGrip || twist || (k==Kind::BGust && count==1)) w.Add(1,0);
         else if (burst && pull) w.Add(2,0);

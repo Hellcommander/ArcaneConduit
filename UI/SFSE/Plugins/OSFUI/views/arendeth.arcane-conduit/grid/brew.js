@@ -254,6 +254,7 @@
     $("brewMode").hidden = !brew;
     $("enchantMode").hidden = !enchant;
     $("dualMode").hidden = !dual;
+    $("gyreMode").hidden = mode !== "gyre";
     $("viewTitle").textContent = brew ? "Brewing" : enchant ? "Enchanting" : dual ? "Dual Wield" : "Spell Grid";
     $("viewLead").textContent = brew ? BREW_LEAD : enchant ? ENCHANT_LEAD : dual ? DUAL_LEAD : GRID_LEAD;
     document.dispatchEvent(new CustomEvent("arcmode", { detail: mode }));

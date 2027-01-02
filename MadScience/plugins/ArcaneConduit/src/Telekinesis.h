@@ -11,6 +11,8 @@ namespace RE
 	class SpellItem;
 }
 
+namespace ARC::SpellCraft { struct DeliveryTuning; }
+
 namespace ARC::Telekinesis
 {
 	// Physics-controller deliveries. Eight emitter modes, one module.
@@ -42,6 +44,7 @@ namespace ARC::Telekinesis
 		RE::NiPoint3 point;
 		RE::NiPoint3 velocity;
 		RE::Actor* victim;
+		const SpellCraft::DeliveryTuning* tuning{};
 	};
 
 	bool Fire(

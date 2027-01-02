@@ -54,6 +54,7 @@ struct KitPose
 struct KitRig
 {
     std::vector<KitPose> stock, moving;
+    std::optional<KitPose> muzzlePose;
     // The actor root can survive a weapon rebuild or workbench refit.
     // Retain the frame for identity only, never write a pose through it.
     RE::NiPointer<RE::NiAVObject> frame{};
@@ -70,6 +71,8 @@ struct KitRig
     {
         for (const auto& p : stock) p.Show(!p.hidden);
         for (const auto& p : moving) p.Restore();
+        if (muzzlePose) muzzlePose->Restore();
+        muzzlePose.reset();
         stock.clear();
         moving.clear();
         frame = RE::NiPointer<RE::NiAVObject>{};
@@ -87,13 +90,28 @@ struct KitRig
         static const RE::BSFixedString off{"WeaponLeft"};
         auto* hand = root->GetObjectByName(left ? off : handName);
         if (!hand) return;
-        auto* kit = hand->GetObjectByName(RE::BSFixedString{group});
-        if (!kit || !kit->parent) return;
-        if (!frame || frame->parent != kit->parent) return;
-        static const RE::BSFixedString projectile{"ProjectileNode"};
-        auto* marker = kit->parent->GetObjectByName(projectile);
+        if (!frame || !frame->parent) return;
+        // Live NIF has a direct marker and variant sibling beside ArcStock_frame.
+        // A recursive search may instead find a barrel attachment's muzzle.
+        RE::NiAVObject* kit=nullptr;
+        RE::NiAVObject* marker=nullptr;
+        for (auto& child : frame->parent->Children()) {
+            if (!child) continue;
+            const auto key=NodeName(child.get());
+            if (key==group) kit=child.get();
+            else if (child->name == RE::BSFixedString{"ProjectileNode"}) marker=child.get();
+        }
+        // The assembled weapon may consume or reparent its generic marker.
+        // Only move a sibling in spine space. The authored exit drives Muzzle.
+        if (!kit) {
+            REX::WARN("[ConduitVisuals] {} missing from stock spine",group);
+            return;
+        }
         auto* exit = kit->GetObjectByName(RE::BSFixedString{(std::string(group)+"_ProjectileNode").c_str()});
-        if (!marker || !exit || marker->parent != kit->parent) return;
+        if (!exit) {
+            REX::WARN("[ConduitVisuals] {} missing authored exit",group);
+            return;
+        }
         // The forearm exit inherits the reciprocating barrel's rest offset.
         tip = exit->local.translate;
         if (exit->parent != kit) {
@@ -111,14 +129,14 @@ struct KitRig
             if (auto* node = obj->GetAsNiNode())
                 for (auto& ch : node->Children()) self(self,ch.get(),depth+1);
         };
-        findStock(findStock,hand,0);
+        findStock(findStock,frame->parent,0);
         if (stock.empty()) return;
         moving.emplace_back(kit);
-        moving.emplace_back(marker);
+        if (marker) muzzlePose.emplace(marker);
         if (auto* node = kit->GetAsNiNode())
             for (auto& ch : node->Children())
                 if (ch && ch->GetAsNiNode()) moving.emplace_back(ch.get());
-        REX::INFO("[ConduitVisuals] bound {} over {} stock groups",group,stock.size());
+        REX::INFO("[ConduitVisuals] bound {} over {} stock groups (hand={}, sibling muzzle={})",group,stock.size(),left?"left":"right",marker!=nullptr);
     }
     void Tick(Kit form, float recoil, float draw, bool left=false)
     {
@@ -129,7 +147,7 @@ struct KitRig
         const float age = g_recoilAge;
         const float ram = -.034f*KitStroke(age,.055f,.225f);
         const float arm = .012f*draw-.022f*recoil;
-        for (std::size_t i=2; i<moving.size(); ++i) {
+        for (std::size_t i=1; i<moving.size(); ++i) {
             auto& p = moving[i];
             auto& pose = p.object->local;
             const auto name = NodeName(p.object.get());
@@ -142,14 +160,15 @@ struct KitRig
                 if (name.ends_with("_Gem") || name.ends_with("_Halo")) {
                     pose.translate.z = p.position.z + hover;
                     pose.translate.y = p.position.y - pull;
-                    pose.scale = p.scale * (.001f + .999f*cycle.crystal);
+                    // The native missile owns the crystal from the init event through drum feed.
+                    pose.scale = p.scale * (.001f + .999f*(m.age < .084f ? 0.f : cycle.crystal));
                     const float spin = handed*(m.phase + cycle.spin);
                     p.Turn(name.ends_with("_Gem") ? spin : -2.f*spin,{0,0,1});
                 } else if (name.ends_with("_CordA") || name.ends_with("_CordB")) {
                     const float sign = name.ends_with("_CordA") ? 1.f : -1.f;
                     const float half = .036f + cycle.spread - sign*hover;
                     pose.translate.z = p.position.z + sign*cycle.spread;
-                    pose.scale = p.scale*std::hypot(half,pull)/.036f;
+                    pose.scale = p.scale*std::hypot(half,pull)/.036f*Arc7::CordFraction(m.age);
                     p.Turn(-sign*std::atan2(pull,half),{1,0,0});
                 } else if (name.ends_with("_Piston")) {
                     pose.translate.y = p.position.y + cycle.piston;
@@ -158,6 +177,26 @@ struct KitRig
                 } else if (name.ends_with("_Upper") || name.ends_with("_Lower")) {
                     pose.translate.z = p.position.z + (name.ends_with("_Upper") ? cycle.spread : -cycle.spread);
                 }
+            } else if (name.ends_with("_ReleaseFlux")) {
+                // A broken ring of luminous inserts follows the bore or nock.
+                // Use the existing discharge clock. Never advance it per camera.
+                const float pulse = KitStroke(age,.034f,.214f);
+                const float prime = std::clamp(draw,0.f,1.f);
+                const bool bow = form == Kit::Bow;
+                const bool drum = form == Kit::Launcher;
+                const float drive = std::max(prime,pulse);
+                pose.translate = p.position;
+                pose.scale = p.scale * (1.f + (bow ? .26f : .085f)*drive);
+                p.Turn((drum ? g_indexAngle : 0.f) + .57f*prime + .88f*pulse,{0,1,0});
+                if (drum) {
+                    pose.translate.y += .52f*ram;
+                } else if (bow) {
+                    p.Show(drive > .025f);
+                    pose.translate.y += .026f*pulse;
+                } else {
+                    if (form == Kit::Forearm) pose.translate.y += arm;
+                    pose.translate.y += .017f*pulse;
+                }
             } else if (name.ends_with("_Cycle")) {
                 const float offset = form == Kit::Forearm ? arm :
                     -.019f*KitStroke(age,.028f,.112f) + .002f*KitStroke(age-.11f,.014f,.046f);
@@ -165,7 +204,8 @@ struct KitRig
                 if (form == Kit::Forearm) muzzle.y += offset;
             } else if (name.starts_with("ArcKit_smg_Ring") || name.ends_with("_Sleeve")) {
                 // Rings converge against the barrel as the upper slide kicks back.
-                const float load = KitStroke(age,.045f,.139f);
+                const float delay = name.ends_with("_Sleeve") ? 0.f : .009f * float('2'-name.back());
+                const float load = KitStroke(age-delay,.045f,.139f);
                 const float index = name.ends_with("_Sleeve") ? 0.f : float(name.back()-'1');
                 pose.translate.y = p.position.y + load*(.008f-.005f*index);
             } else if (name.ends_with("_Ram")) {
@@ -173,7 +213,8 @@ struct KitRig
                 muzzle.y += ram;
             } else if (name.ends_with("_Drum_index")) {
                 p.Turn(g_indexAngle,{0,1,0});
-                pose.translate.y = p.position.y - .009f*KitStroke(age,.08f,.31f);
+                pose.translate.y = p.position.y - .009f*KitStroke(age,.08f,.31f)
+                    + .0015f*KitStroke(age-.265f,.052f,.139f);
             } else if (name.starts_with("ArcKit_forearm_Fin")) {
                 // Back-to-front vent wave. Each scale pivots at its upper edge.
                 const float delay = .035f*float('3'-name.back());
@@ -201,7 +242,7 @@ struct KitRig
                 }
             }
         }
-        moving[1].object->local.translate = muzzle;
+        if (muzzlePose) muzzlePose->object->local.translate = muzzle;
     }
 };
 KitRig g_bodyKit, g_viewKit, g_leftBody, g_leftView;
@@ -222,6 +263,7 @@ void ClearKits()
     g_visibleLeft = Kit::Standard;
     g_visibleKit = Kit::Standard;
     ResetKitMotion();
+    for(unsigned h=0;h<2;++h)g_sling[h].Tick(0.f,Arc7::shots[h].load(),false);
     g_kitFired = false;
 }
 void DriveKits(float dt)

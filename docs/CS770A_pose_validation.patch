@@ -1,0 +1,37 @@
+--- a/MadScience/plugins/CombatShields/Bash.h
++++ b/MadScience/plugins/CombatShields/Bash.h
+@@ -19,7 +19,11 @@
+         return scale>.5f && scale<1.6f && std::isfinite(origin.norm2()) &&
+             unit(right) && unit(front) && unit(up) &&
+             std::abs(right.dot(front))<.025f && std::abs(front.dot(up))<.025f &&
+-            std::abs(up.dot(right))<.025f;
++            std::abs(up.dot(right))<.025f &&
++            // A reflected basis passes the length and orthogonality checks.
++            (right.y*front.z-right.z*front.y)*up.x +
++            (right.z*front.x-right.x*front.z)*up.y +
++            (right.x*front.y-right.y*front.x)*up.z > 0.f;
+     }
+     V local(V p) const {
+         V d=p-origin;
+--- a/MadScience/plugins/CombatShields/test_guard.cpp
++++ b/MadScience/plugins/CombatShields/test_guard.cpp
+@@ -9,6 +9,19 @@
+     const V source{0,5,1.25f}, chest{0,0,1.25f};
+     const auto shot=Strike::projectile, melee=Strike::melee;
+     assert(trace(p,source,chest,shot,true)==Surface::plate);
++    for (auto axis : {&Pose::right,&Pose::front,&Pose::up}) {
++        Pose mirrored=p;
++        mirrored.*axis=(mirrored.*axis)*-1.f;
++        assert(!mirrored.valid());
++        assert(trace(mirrored,source,chest,shot,true)==Surface::miss);
++        assert(trace(mirrored,source,chest,melee,true)==Surface::miss);
++        assert(Bash::contact(p,mirrored,{0,.42f,1.25f},.03f)>1);
++    }
++    Pose rolled=p;
++    rolled.right=rolled.right*-1.f;
++    rolled.up=rolled.up*-1.f;
++    assert(rolled.valid());
++    assert(trace(rolled,source,chest,shot,true)==Surface::plate);
+     assert(trace(p,chest,source,shot,true)==Surface::miss);
+     assert(trace(p,source,{0,1,1.25f},shot,true)==Surface::miss);
+     Pose edge=p;edge.origin.x=.39f;

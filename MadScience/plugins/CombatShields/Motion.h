@@ -77,14 +77,16 @@ inline Key special(Strike move,float t,Key start,Key rest){
 }
 struct Track {
     Strike move{Strike::bash};
-    Key last{raiseKeys[0]},start{};
+    Key last{raiseKeys[0]},start{},basePose{raiseKeys[0]};
     float drive{};
     float lift{},bash{1},impact{1},brace{},lowerBlend{};
     Key step(float dt,bool held,bool strike,bool recoil,Strike action=Strike::bash,bool rushing=false){
-        if (strike) { move=action; start=last; }
+        if (strike) { move=action; start=action==Strike::bash ? basePose : last; }
         if (strike) { bash=0; brace=lift*(60.f/16.f); }
         if (recoil) impact=0;
-        lift=std::clamp(lift+(held ? dt : -dt),0.f,16.f/60);
+        // Keep the authored curve and strike clocks. Play the 16-frame
+        // defensive raise in 178 ms, retaining the original release speed.
+        lift=std::clamp(lift+(held ? 1.5f*dt : -dt),0.f,16.f/60);
         lowerBlend=std::clamp(lowerBlend+(held ? -dt : dt)*18.f,0.f,1.f);
         Key k=mix(sample(raiseKeys,lift),sample(lowerKeys,16.f/60-lift),lowerBlend);
         drive=std::clamp(drive+(rushing ? 9.f : -6.f)*dt,0.f,1.f);
@@ -93,10 +95,21 @@ struct Track {
             k=special(move,bash,start,k);
             bash+=dt;
         } else if (bash<31.f/60) {
-            const auto b=mix(sample(bashKeys,bash),sample(braceBashKeys,bash),brace);
+            auto b=mix(sample(bashKeys,bash),sample(braceBashKeys,bash),brace);
+            // A partial raise/lower is not a linear mix of the two rest poses.
+            // Carry its residual through windup only. Recoil is added separately.
+            if (bash<.10f) {
+                const auto ref=mix(bashKeys[0],braceBashKeys[0],brace);
+                const float w=1.f-ease(bash/.10f);
+                b.x+=(start.x-ref.x)*w;
+                b.y+=(start.y-ref.y)*w;
+                b.z+=(start.z-ref.z)*w;
+                b.yaw+=(start.yaw-ref.yaw)*w;
+            }
             k=mix(k,b,std::clamp((.517f-bash)*6.f,0.f,1.f));
             bash+=dt;
         }
+        basePose=k;
         if (impact<.25f) {
             const auto r=sample(impactKeys,impact);
             k.x+=r.x-impactKeys[0].x;
@@ -113,15 +126,28 @@ struct Arm {
     V elbow,wrist,grip,right,front;
 };
 // Chest-relative target. Solve against live lengths to avoid stretching custom rigs.
-inline Arm solve(Key k,V shoulder,float upper,float lower){
+inline Arm solve(Key k,V shoulder,float upper,float lower,float chestHeight=1.25f){
     const float c=std::cos(k.yaw),s=std::sin(k.yaw);
     V right{c,s,0},front{-s,c,0};
+    // Tuck the elbow as the chest drops. Keep the grip bar vertical.
+    const float low=ease((.86f-chestHeight)/.45f);
+    const float floorZ=-Bash::Plate::tree[0].z*Bash::Plate::unit+.045f-chestHeight;
+    k.x+=.045f*low;
+    k.z=(std::max)(floorZ,k.z);
     const V offset=right*(-.034f)+front*(-.075f)+V{0,0,-.021f};
-    const V delta=V{k.x,k.y,k.z}+offset-shoulder;
+    V delta=V{k.x,k.y,k.z}+offset-shoulder;
+    // At full extension shorten the horizontal reach before losing clearance.
+    const float reach=upper+lower-.005f;
+    const float minZ=floorZ+offset.z-shoulder.z;
+    if(minZ>0 && delta.norm2()>reach*reach && delta.z*reach<minZ*std::sqrt(delta.norm2())) {
+        const float dz=(std::min)(minZ,reach);
+        const float planar=std::sqrt((std::max)(0.f,reach*reach-dz*dz));
+        delta=unit({delta.x,delta.y,0})*planar+V{0,0,dz};
+    }
     const V dir=unit(delta);
     float d=std::clamp(std::sqrt(delta.norm2()),std::abs(upper-lower)+.005f,upper+lower-.005f);
     const float along=(upper*upper-lower*lower+d*d)/(2*d);
-    const V pole{-.66f,-.25f,-1};
+    const V pole{-.66f,-.25f,-1+.92f*low};
     const V side=unit(pole-dir*pole.dot(dir));
     V wrist=shoulder+dir*d;
     return {shoulder+dir*along+side*std::sqrt((std::max)(0.f,upper*upper-along*along)),

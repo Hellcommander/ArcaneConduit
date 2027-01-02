@@ -1,0 +1,61 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_death_cap_burst",
+  "name": "Death Cap Burst",
+  "description": "Burst all of your current Death Caps in this cell, releasing their stored spores and the selected effects at each cap.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "WarlockVoidMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_death_cap_burst",
+          "recipe": [
+            "Death Cap Burst",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  16,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "DeathCapBurst",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

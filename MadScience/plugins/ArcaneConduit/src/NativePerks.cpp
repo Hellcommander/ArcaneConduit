@@ -73,6 +73,16 @@ namespace ARC::NativePerks
 		return true;
 	}
 
+	float ModOxygenUse(RE::Actor* a_owner, float a_value)
+	{
+		// 1.16.244, ID 102900 calls HandleEntryPoint(0x88, actor, &value)
+		// after distributing the cost between oxygen, CO2 and health.
+		if (a_owner && Resolve()) {
+			g_entryPoint(0x88, a_owner, &a_value);
+		}
+		return a_value;
+	}
+
 	float SpellEntryPoint(std::uint32_t a_entryPoint, RE::Actor* a_owner, RE::TESForm* a_spell, RE::TESObjectREFR* a_target,
 		float a_value)
 	{

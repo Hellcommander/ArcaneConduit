@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ab_glacial_lance",
+  "name": "Glacial Lance",
+  "description": "Chill up to three targets and apply two Frost Charges each.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AmazonArcaneBallistics"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ab_glacial_lance",
+          "recipe": [
+            "Glacial Lance",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  16,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  60,
+                  3
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "BallisticGlacial",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+# Australian Hapkido Association, Student Handbook, pp. 29-31. Fight Encyclopedia, Standard Thrusting Side Kick. See ../STYLES.md.
+pack|1|ag_hap
+
+move|ag_hap:inward-blade|strike|ag_hap_inward_blade|200|535|0|1.73|1.08|0
+move|ag_hap:palm-heel|strike|ag_hap_palm_heel|165|465|0|1.65|1|0
+move|ag_hap:side-thrust|strike|ag_hap_side_thrust|315|780|0|2.22|1.52|0
+move|ag_hap:low-turn|strike|ag_hap_low_turn|230|590|0|1.94|1.1|0
+move|ag_hap:rolling-block|guard|ag_hap_rolling_block|0|0|0|0|0|0
+move|ag_hap:low-circle|guard|ag_hap_low_circle|0|0|0|0|0|0
+move|ag_hap:crescent|strike|ag_hap_crescent|310|775|0|2.03|1.35|0
+move|ag_hap:downward-blade|strike|ag_hap_downward_blade|230|600|0|1.68|1.23|0
+
+style|ag_hap:hapkido|ag_hap:inward-blade|ag_hap:palm-heel|ag_hap:side-thrust|ag_hap:low-turn|ag_hap:rolling-block|ag_hap:low-circle|aetherguard:chain
+
+route|ag_hap:inward-blade-palm-heel|ag_hap:hapkido|ag_hap:inward-blade|low_punch|ag_hap:palm-heel|240|385|hit|0
+route|ag_hap:inward-blade-low-turn|ag_hap:hapkido|ag_hap:inward-blade|low_kick|ag_hap:low-turn|240|385|blocked|0
+route|ag_hap:palm-heel-side-thrust|ag_hap:hapkido|ag_hap:palm-heel|high_kick|ag_hap:side-thrust|205|350|hit|0
+route|ag_hap:palm-heel-downward-blade|ag_hap:hapkido|ag_hap:palm-heel|high_punch|ag_hap:downward-blade|205|350|blocked|0
+route|ag_hap:low-turn-crescent|ag_hap:hapkido|ag_hap:low-turn|high_kick|ag_hap:crescent|270|415|hit|0
+route|ag_hap:crescent-downward-blade|ag_hap:hapkido|ag_hap:crescent|high_punch|ag_hap:downward-blade|350|495|hit|0
+route|ag_hap:rolling-block-downward-blade|ag_hap:hapkido|ag_hap:rolling-block|high_punch|ag_hap:downward-blade|0|265|guarded|0
+route|ag_hap:low-circle-palm-heel|ag_hap:hapkido|ag_hap:low-circle|low_punch|ag_hap:palm-heel|0|245|guarded|0
+route|ag_hap:downward-blade-low-turn|ag_hap:hapkido|ag_hap:downward-blade|low_kick|ag_hap:low-turn|270|415|hit|0
+
+route|ag_hap:inward-blade-chain|ag_hap:hapkido|ag_hap:inward-blade|chain|aetherguard:chain|230|380|hit|0
+route|ag_hap:palm-heel-chain|ag_hap:hapkido|ag_hap:palm-heel|chain|aetherguard:chain|195|345|hit|0
+route|ag_hap:side-thrust-chain|ag_hap:hapkido|ag_hap:side-thrust|chain|aetherguard:chain|345|495|hit|0
+route|ag_hap:low-turn-chain|ag_hap:hapkido|ag_hap:low-turn|chain|aetherguard:chain|260|410|hit|0
+route|ag_hap:crescent-chain|ag_hap:hapkido|ag_hap:crescent|chain|aetherguard:chain|340|490|hit|0
+route|ag_hap:downward-blade-chain|ag_hap:hapkido|ag_hap:downward-blade|chain|aetherguard:chain|260|410|hit|0
+
+route|ag_hap:arrival-high_punch|ag_hap:hapkido|aetherguard:chain|high_punch|ag_hap:downward-blade|0|0|arrival|0|280|450
+route|ag_hap:arrival-low_punch|ag_hap:hapkido|aetherguard:chain|low_punch|ag_hap:palm-heel|0|0|arrival|0
+route|ag_hap:arrival-high_kick|ag_hap:hapkido|aetherguard:chain|high_kick|ag_hap:side-thrust|0|0|arrival|0|380|580
+route|ag_hap:arrival-low_kick|ag_hap:hapkido|aetherguard:chain|low_kick|ag_hap:low-turn|0|0|arrival|0
+route|ag_hap:arrival-high_guard|ag_hap:hapkido|aetherguard:chain|high_guard|ag_hap:rolling-block|0|0|arrival|0
+route|ag_hap:arrival-low_guard|ag_hap:hapkido|aetherguard:chain|low_guard|ag_hap:low-circle|0|0|arrival|0
+
+# Oxygen as a multiple of the attacking weapon instance cost.
+cost|ag_hap:inward-blade|0.60
+cost|ag_hap:palm-heel|0.60
+cost|ag_hap:side-thrust|1.20
+cost|ag_hap:low-turn|0.65
+cost|ag_hap:crescent|1.30
+cost|ag_hap:downward-blade|0.85
+
+# Inclusive guard-cancel windows in elapsed milliseconds.
+guard_cancel|ag_hap:side-thrust|70|185
+guard_cancel|ag_hap:side-thrust|400|600
+guard_cancel|ag_hap:crescent|65|150
+guard_cancel|ag_hap:crescent|410|600
+
+# melee_link | id | style | input | strike | ms after weapon hit | return open/close from strike start | priority
+melee_link|ag_hap:weapon-high_punch|ag_hap:hapkido|high_punch|ag_hap:inward-blade|350|245|400|0
+melee_link|ag_hap:weapon-low_punch|ag_hap:hapkido|low_punch|ag_hap:palm-heel|350|210|365|0
+melee_link|ag_hap:weapon-high_kick|ag_hap:hapkido|high_kick|ag_hap:crescent|420|375|575|0
+melee_link|ag_hap:weapon-low_kick|ag_hap:hapkido|low_kick|ag_hap:low-turn|420|295|495|0

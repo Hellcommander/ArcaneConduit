@@ -1,0 +1,78 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_pressure_spike",
+  "name": "Pressure Spike",
+  "description": "Add pressure and bleed. Deal two extra damage per existing stack. At fifteen stacks release the last five direct hits.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "NecromancerSanguimancy"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_pressure_spike",
+          "recipe": [
+            "Pressure Spike",
+            [],
+            {
+              "school": "Phasics",
+              "material": "prismatic_solvent",
+              "delivery": "aimed",
+              "effects": [
+                [
+                  "Arc_MGEF_Contact",
+                  12,
+                  0
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "record": [
+                "Arc_Proj_Imported_d2_fx_sgm_needle",
+                39,
+                32,
+                2,
+                "",
+                0,
+                0,
+                "",
+                0,
+                0
+              ],
+              "motion": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "impactShape": [
+                "PressureSpike",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

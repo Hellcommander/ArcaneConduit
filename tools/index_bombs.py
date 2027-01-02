@@ -74,6 +74,8 @@ def index(files):
         if not blast or len(blast.sub(b"ENAM") or b"") < 116:
             continue
         name, payload = edid(weapon), edid(blast)
+        if "mine" in name.lower() or "mine" in edid(proj).lower():
+            continue
         if all(re.fullmatch(r"[a-zA-Z0-9_]{1,128}", k) for k in (name, payload)):
             if name in bombs:
                 raise ValueError(f"ambiguous weapon editor ID {name}")

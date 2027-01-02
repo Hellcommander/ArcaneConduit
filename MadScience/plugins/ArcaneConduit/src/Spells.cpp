@@ -1,9 +1,11 @@
+#include "Possess.h"
 #include "PassiveStats.h"
 #include "Spells.h"
 #include "ArendethImpact.h"
 #include "RiftDetonation.h"
 #include "Audio.h"
 #include "WeaponRunes.h"
+#include "Arc7Shots.h"
 #include "ConduitClone.h"
 #include "Muzzle.h"
 #include "MouthInput.h"
@@ -15,6 +17,7 @@
 #include "RE/T/TESForm.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
+#include "VoidMagic.h"
 #include "Brewing.h"
 #include "CraftPayload.h"
 #include "FusionLook.h"
@@ -103,6 +106,7 @@
 #include "Flail.h"
 #include "Flight.h"
 #include "AstralRuntime.h"
+#include <functional>
 #include "Flora.h"
 #include "Gravity.h"
 #include "Horror.h"
@@ -137,6 +141,7 @@
 #include "LiveProjectile.h"
 #include "Overheat.h"
 #include "PlaceAim.h"
+#include "EmitQueue.h"
 #include "Portal.h"
 #include "Repair.h"
 #include "SpellGrid.h"
@@ -359,12 +364,50 @@ namespace ARC::Spells
             return ship ? ShipAV::Get(ship,ShipAV::Find(SWP::Animal::essenceName))/SWP::Animal::essenceMax : 0.f;
         }
 
+        // Keep pitch for wall, ceiling and airborne casts. A confirmed marker
+        // (including ship mouth aim) takes precedence over the camera.
+        RE::NiPoint3 RiftFocus(RE::Actor* caster, bool tear)
+        {
+            RE::NiPoint3 point{}, eye=caster->GetPosition()+RE::NiPoint3{0,0,1.5f};
+            const float range=std::clamp(Config::Get().PlaceAimRange(),2.f,100.f);
+            const bool marked=PlaceAim::TakePoint(point);
+            if (!marked && !WorldRay::AimPoint(caster,range,point)) {
+                RE::NiPoint3 dir{}, camera{};
+                if (caster->IsPlayerRef() && FLP::Emit::AimLook(caster,camera,dir) && dir.Unitize()>0.f) {
+                    point=camera+dir*range;
+                } else if (auto* target=Targeting::CombatTarget(caster)) {
+                    dir=target->GetPosition()+RE::NiPoint3{0,0,1.f}-eye;
+                    const float distance=dir.Unitize();
+                    point=eye+dir*std::min(distance,range);
+                } else {
+                    const float yaw=caster->GetAngleZ(), pitch=caster->GetAngleX();
+                    point=eye+RE::NiPoint3{std::sin(yaw)*std::cos(pitch),
+                        std::cos(yaw)*std::cos(pitch),-std::sin(pitch)}*range;
+                }
+            }
+            auto axis=point-eye;
+            const float distance=axis.Unitize();
+            if (distance<.5f) return point;
+            // Only extend beyond a target when the extra space is clear.
+            // Check backwards as well so an aimed wall never hides the tear.
+            if (tear && WorldRay::Ready()) {
+                const auto farSide=point+axis*2.f;
+                const auto back=WorldRay::CastFor(caster,farSide,point-axis*.2f);
+                if (!back.hit || back.point.GetDistance(point)<.05f) {
+                    const auto forward=WorldRay::CastFor(caster,point-axis*.15f,farSide);
+                    if (!forward.hit) return farSide;
+                }
+            }
+            return marked ? point : point-axis*.18f;
+        }
+
 		bool FireBranch(
 			const Grid::CompiledSpell& a_spell,
 			std::size_t                a_branch,
 			RE::Actor*                 a_caster,
 			bool                       a_queueTriggers,
-            RE::TESFormID mouthShip = 0)
+            RE::TESFormID mouthShip = 0,
+            const std::function<bool()>& astralCommit = {})
 		{
 			if (a_branch >= a_spell.branches.size()) {
 				return false;
@@ -396,13 +439,22 @@ namespace ARC::Spells
                 }
                 for (const auto& slot : original.crafted) {
                     if (slot.delivery == "astral") {
-                        if (a_branch || slot.slot || original.spells.size()!=1 || !original.children.empty() ||
-                            original.projectiles!=1 || original.crafted.size()!=1) return false;
+                        const auto n = original.crafted.size();
+                        if (a_branch || slot.slot || original.spells.size()!=n || !original.children.empty() ||
+                            original.projectiles!=1 || n>2 || a_spell.branches.size()!=1) return false;
                         const auto plan = SpellCraft::Decode(slot.recipe,slot.index);
+                        std::string shape;
+                        if (n==2) {
+                            const auto& second = original.crafted[1];
+                            if (second.slot!=1 || second.delivery!="astral") return false;
+                            const auto donor = SpellCraft::Decode(second.recipe,second.index);
+                            if (!donor || donor->spec.delivery!="astral") return false;
+                            shape = donor->encoded;
+                        }
                         const float scale = ConduitClone::EquippedForm(player)==ConduitClone::WeaponForm::SMG ? 0.65f : 1.f;
                         const float power = scale * (mouthShip ? Mouth::Power() :
                             player==Essence::PlayerActor() ? ChargeMode::CastPower() : 1.f);
-                        if (!plan || plan->spec.delivery!="astral" || !AstralFire::Fire(player,plan->encoded,power)) {
+                        if (!plan || plan->spec.delivery!="astral" || !AstralFire::Fire(player,plan->encoded,shape,power,astralCommit)) {
                             Refused("Astral Fire needs a clear muzzle, available physics and two visible lobes");
                             return false;
                         }
@@ -434,6 +486,24 @@ namespace ARC::Spells
                 }
             }
             const auto& source = original.crafted.empty() ? original : custom;
+            // Resolve the aimed companion before ordinary self-cast routing can
+            // detach Possess as a buff or fire it after a failed target check.
+            const auto possession = std::ranges::find_if(source.spells, [](auto* spell) {
+                return spell && SpellForms::TuningFor(spell,'v').variant == "Possess";
+            });
+            if (possession != source.spells.end()) {
+                if (a_branch || std::ranges::any_of(source.spells, [&](auto* spell) {
+                    return spell != *possession && (!Targeting::IsSelfSpell(spell) ||
+                        SpellForms::TuningFor(spell,'v').variant == "Possess");
+                }) || std::ranges::count(source.spells,*possession) != 1) {
+                    Refused("Use one Possess with self spells or add effects inside its recipe");
+                    return false;
+                }
+                if (!FluxRuntime::PossessCompanion(player,*possession)) return false;
+                for (auto* spell : source.spells)
+                    if (spell != *possession) (void)VmBridge::CastSpell(player,spell,player);
+                return true;
+            }
             std::vector<RE::SpellItem*> local;
             auto casterBound = [&](RE::SpellItem* s) {
                 return std::ranges::find(selfRecipes, s) != selfRecipes.end() ||
@@ -534,6 +604,8 @@ namespace ARC::Spells
 			Construct::RememberMaterial(branch.material);
 			Construct::RememberReagent(branch.reagent);
 			Construct::RememberSchool(branch.school);
+            if(!a_branch && player==Essence::PlayerActor())
+                LiveProjectile::CrystalLayers(branch.spells,branch.material,branch.school);
 			if (taken > 0.0f && !branch.spells.empty()) {
 				Construct::RememberPayload(taken, std::max(1u, branch.projectiles));
 			}
@@ -691,7 +763,16 @@ namespace ARC::Spells
 				return primaryOK;
 			}
 
-			if (!nova && a_branch == 0 && LobbingGrenade::ShouldContainer(primary)) {
+			// A crystal already in flight owns offensive deliveries. Bypass the
+            // ordinary shape launcher, but keep local wards and child triggers.
+            if (!a_branch && Arc7::current && player==Essence::PlayerActor() && primary && !casterBound(primary)) {
+                primaryOK=LiveProjectile::CarryOnBolt(branch.spells,player);
+            } else if (!nova && !a_branch && primary && player==Essence::PlayerActor() &&
+                (Targeting::IsChainSpell(primary) || Targeting::IsFlailSpell(primary) ||
+                 Targeting::IsHostOfChainsSpell(primary)) && Conduit::Equipped(player)) {
+                // Reserve this hand's actual missile. Child branches still use their trigger origin.
+                primaryOK=LiveProjectile::CarryOnBolt(branch.spells,player,std::max(1u,branch.projectiles));
+            } else if (!nova && a_branch == 0 && LobbingGrenade::ShouldContainer(primary)) {
 				const std::vector<RE::SpellItem*> payloads(
 					branch.spells.begin() + 1,
 					branch.spells.end());
@@ -1395,9 +1476,17 @@ namespace ARC::Spells
 					RE::NiPoint3 strike{};
 					const auto& root = a_spell.branches.front().label;
 					const auto component = SpellForms::TraitsFor(primary).tuning.variant;
-                    if (branch.customTrigger.kind == TriggerKind::kImpact &&
+                    if (a_branch==0 && component=="RiftCollapse") {
+                        primaryOK=DimRift::DetonateOwned(player,Passive::Mastery(player,SpellForms::TraitsFor(primary).passives));
+                    } else if (a_branch==0 && (component=="RiftSeed" || component=="EventHorizon" ||
+                               component=="SpatialCompression" || VoidMagic::IsField(component))) {
+                        const bool tear=component=="RiftSeed";
+                        strike=RiftFocus(player,tear);
+                        primaryOK=Field::AtPoint(player,primary,strike,branch.projectiles,&payloads,tear ? 2.f : -1.f);
+                    } else if (branch.customTrigger.kind == TriggerKind::kImpact &&
                         (component == "SpatialCompression" || component == "RiftCollapse" ||
-                         component == "RiftSeed" || component == "EventHorizon")) {
+                         component == "RiftSeed" || component == "EventHorizon" ||
+                         VoidMagic::IsField(component))) {
                         primaryOK = Triggers::LastHit(strike) &&
                             Field::AtPoint(player, primary, strike, branch.projectiles, &payloads);
                     } else if (directImpact && RiftDetonation::Recipe(root, "OnImpact", branch.label)) {
@@ -1451,9 +1540,10 @@ namespace ARC::Spells
 						origin);
 				} else if (Targeting::IsPortalSpell(primary)) {
 					RE::NiPoint3 hit{};
-                    const bool fracture = branch.customTrigger.kind == TriggerKind::kImpact &&
+                    const bool fracture = (a_branch==0 || branch.customTrigger.kind==TriggerKind::kImpact) &&
                         SpellForms::TuningFor(primary, 'P').variant == "TemporalFracture";
-                    primaryOK = (!fracture || Triggers::LastHit(hit)) &&
+                    if (fracture && a_branch==0) hit=RiftFocus(player,false);
+                    primaryOK = (!fracture || a_branch==0 || Triggers::LastHit(hit)) &&
                         Portal::Fire(player, primary, branch.projectiles, &payloads, fracture ? &hit : nullptr);
                     if (primaryOK && fracture) Audio::Play("d2_rfc_eject", hit, false);
 				} else if (Targeting::IsFlailSpell(primary)) {
@@ -1568,7 +1658,7 @@ namespace ARC::Spells
 					(a_branch == 0 && player == Essence::PlayerActor() &&
 					 Behaviour::ResolveRoot(a_spell).kind == Behaviour::Kind::Self &&
 					 !Targeting::IsSelfSpell(source.spells.front()) && local.empty()));
-				// A rune the engine delivers itself (aimed / location, §35) flies
+				// A rune the engine delivers itself (aimed / location, Â§35) flies
 				// as its own projectile: no DLL bolt on top.
 				const bool engineShot = !mouthShip && primary && (std::ranges::find(actorRecipes, primary) != actorRecipes.end() || SpellForms::EngineDelivered(primary));
                 std::vector<RE::SpellItem*> boltSpells = branch.spells;
@@ -2108,13 +2198,33 @@ namespace ARC::Spells
 
 		// Gate before spending so a refused cast never costs essence.
 		const float beforeSpend = Essence::Get(player);
-		if (!Essence::SpendOrOvercast(player, cost)) {
+		const bool astral = !compiled.branches.empty() && !compiled.branches.front().crafted.empty() &&
+			compiled.branches.front().crafted.front().delivery=="astral";
+		if (astral) {
+			const auto& root = compiled.branches.front();
+			if (root.projectiles!=1 || root.crafted.size()!=(fused ? 2u : 1u) ||
+				root.familiarCarrier || root.familiarPounce || compiled.branches.size()!=1) {
+				Refused("Astral Fire needs a single launch without a relay or extra projectiles");
+				return false;
+			}
+		}
+		if (!(astral ? Essence::CanAfford(player,cost) : Essence::SpendOrOvercast(player, cost))) {
 			Refused(std::format("not enough essence for '{}': need {:.1f}, have {:.1f}",
 				Grid::Describe(compiled), cost, Essence::Get(player)));
 			return false;
 		}
-		const float paid = std::max(0.f, beforeSpend - Essence::Get(player));
-		Essence::SpendCells(player, fusionCells);
+		const float paid = astral ? 0.f : std::max(0.f, beforeSpend - Essence::Get(player));
+		if (!astral) Essence::SpendCells(player, fusionCells);
+		bool committed = false;
+		const auto commitAstral = [&]() {
+			if (committed || (fusionCells && Essence::CellCount(player)<fusionCells)) return false;
+			committed = true;
+			const float before = Essence::Get(player);
+			if (!Essence::SpendOrOvercast(player,cost)) return false;
+			if (Essence::SpendCells(player,fusionCells)) return true;
+			Essence::Set(player,before);
+			return false;
+		};
 		MarkAttempt();
 
 		// Heat is charged for the attempt, not the result: the array was driven
@@ -2123,7 +2233,7 @@ namespace ARC::Spells
 		// rather than a free reroll.
 		const float load = budget > 0.0f ? compiled.capacity / budget : 0.0f;
 		Overheat::Add(compiled.capacity, compiled.heatMultiplier, fused);
-		// Extra mechanical heat ticks (Pulse / Echo Helix) — not a second weave.
+		// Extra mechanical heat ticks (Pulse / Echo Helix) â€” not a second weave.
 		for (std::uint32_t tick = 0; tick < Parts::ExtraHeatTicks(); ++tick) {
 			Overheat::Add(compiled.capacity, 1.0f, false);
 		}
@@ -2225,6 +2335,7 @@ namespace ARC::Spells
 					breathExtra)) {
 			// The essence is gone and the heat is in. Nothing is refunded,
 			// because that is the risk the drawback runes were paying for.
+			if (astral) (void)commitAstral();
 			REX::INFO("[Spells] '{}' destabilised and misfired.", Grid::Describe(compiled));
 			return false;
 		}
@@ -2238,13 +2349,14 @@ namespace ARC::Spells
 
 		const auto pendingBefore = g_pending.size();
         const bool dispatched = [&]() {
+			if (astral) return FireBranch(compiled,0,player,true,0,commitAstral);
 			PendingEssence::Scope payment(paid);
 			return FireBranch(compiled, 0);
 		}();
 		if (!dispatched) {
 			// Nothing happened, so refund rather than charge for a no-op, and
 			// drop the branches that root queued.
-			Essence::Set(player, Essence::Get(player) + paid);
+			if (!astral) Essence::Set(player, Essence::Get(player) + paid);
 			if (g_pending.size() > pendingBefore) g_pending.resize(pendingBefore);
             REX::WARN("[Spells] dispatch failed for '{}'; essence refunded.", Grid::Describe(compiled));
 			return false;

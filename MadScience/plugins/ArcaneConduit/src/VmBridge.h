@@ -3,6 +3,7 @@
 namespace RE
 {
 	class Actor;
+	class TESForm;
 	class NiPoint3;
 	class SpellItem;
 	class TESObjectCELL;
@@ -15,6 +16,7 @@ namespace ARC::VmBridge
 	// plugin registers both at API-init and after kPostDataLoad because the VM
 	// is not guaranteed to exist at either point alone.
 	void Register();
+	bool DisarmWhip(RE::Actor* wielder, RE::Actor* target, RE::TESForm* weapon, bool left);
 
 	bool SpawnSummon(RE::Actor* owner, std::uint32_t base, std::int32_t ticket,
 		const RE::NiPoint3& pos, float scale, float life);
@@ -84,6 +86,8 @@ namespace ARC::VmBridge
 	bool PlaceHazard(std::uint32_t a_hazard, RE::TESObjectREFR* a_at);
 	// Placed disabled on a_at, moved to a_pos, then enabled (arc_conduitcast.PlaceHazardAt / PlaceConstructAt).
 	bool PlaceHazardAt(std::uint32_t a_hazard, RE::TESObjectREFR* a_at, const RE::NiPoint3& a_pos);
+	void RetireChainLinks();
+    bool PlaceChainLink(unsigned ticket,unsigned form,RE::TESObjectREFR* at,const RE::NiPoint3& pos);
 	bool PlaceConstructAt(std::uint32_t a_form, RE::TESObjectREFR* a_at, const RE::NiPoint3& a_pos);
 	bool PlaceTrackedHazardAt(std::uint32_t a_hazard, RE::TESObjectREFR* a_at, const RE::NiPoint3& a_pos);
 

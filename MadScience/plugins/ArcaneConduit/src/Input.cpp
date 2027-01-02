@@ -1,4 +1,10 @@
 #include "Input.h"
+#include "AdaptiveWhip.h"
+#include "Util/Ini.h"
+#include "RE/A/ActorValues.h"
+#include "RE/P/PlayerCharacter.h"
+#include "RE/N/NiNode.h"
+#include "../../CombatShields/MoveInput.h"
 
 #include "RE/B/BSInputEventReceiver.h"
 #include "RE/B/BSInputEventUser.h"
@@ -15,6 +21,10 @@
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
 
 namespace ARC::Input
 {
@@ -41,13 +51,14 @@ namespace ARC::Input
 		std::array<Hooked, 4>    g_hooked{};
 		std::atomic<std::size_t> g_hookCount{ 0 };
 		std::atomic<bool>        g_live{ false };
+		std::atomic<std::uint32_t> g_mouseMotion{};
 
 		bool g_reload = false;
 		bool g_frameReload = false;
 		bool g_blockAttack = false;
 		struct KeyState
 		{
-			std::uint32_t presses{};
+			std::uint32_t presses{}, unclaimed{};
 			bool  held{ false };
 			float heldSecs{ 0.0f };
 			// A completed short press waiting to be consumed, and how long it
@@ -59,10 +70,26 @@ namespace ARC::Input
 		// Guarded because queries come from the Papyrus VM thread as well as
 		// from the game thread the hook runs on.
 		std::mutex                                    g_mutex;
+		CombatShields::MoveInput g_moves;
+		bool riseDown{}, riseInjected{};
+		std::array<std::uint32_t,6> whipKeys{};
+		std::uint32_t whipAttack{},whipModifier{},whipGuard{};
+		bool selectingWhip{},whipReady{},confirmWhip{},whipDown{};
+		AdaptiveWhip::WhipCombo combo{};
+		AdaptiveWhip::Move queuedMove{};
+		unsigned whipSelection{};
+		std::array<bool,6> ownedWhipKeys{};
+		void cancelWhipSelection() {
+			whipReady=selectingWhip=confirmWhip=whipDown=false;
+			whipSelection=0;
+			combo={};
+			queuedMove=AdaptiveWhip::idle;
+		}
 		std::unordered_map<std::uint32_t, KeyState>   g_state;
 		std::unordered_map<std::uint32_t, std::uint32_t> g_chords;  // key -> modifier
 		std::unordered_set<std::uint32_t>                g_steal;
 		std::unordered_set<std::uint32_t> g_formKeys;
+		std::unordered_set<std::uint32_t> g_aetherguard;
 
 		// Defer / ReleaseAsPress. A code in g_passing has been handed back to
 		// the game for the rest of its press: `fresh` is the event rewritten
@@ -105,6 +132,26 @@ namespace ARC::Input
 		void Consume(const RE::InputEvent* a_head)
 		{
 			std::scoped_lock lock(g_mutex);
+			const auto held = [](std::uint32_t key) {
+				const auto it = g_state.find(key);
+				return it != g_state.end() && it->second.held && !g_formKeys.contains(key);
+			};
+			const auto modifier = g_moves.modifier;
+			bool modified = g_moves.active && (held(modifier) || (modifier == 0x38 && held(0xB8)));
+			// Both receivers can see the same batch. Account for the modifier
+			// arriving after the mouse event in the device list.
+			if (g_moves.active && modifier && !modified) {
+				for (auto* e = a_head; e; e = e->next) {
+					if (e->eventType != RE::InputEvent::EventType::kButton) continue;
+					const auto* b = static_cast<const RE::ButtonEvent*>(e);
+					const auto key = Normalize(b);
+					if ((key == modifier || (modifier == 0x38 && key == 0xB8)) &&
+					    b->value > 0 && !g_formKeys.contains(key)) {
+						modified = true;
+						break;
+					}
+				}
+			}
 
 			// A key handed back whose key-up went by in an earlier queue is
 			// held back again from here on.
@@ -117,6 +164,11 @@ namespace ARC::Input
 			}
 
 			for (auto* event = a_head; event; event = event->next) {
+				if (event->eventType == RE::InputEvent::EventType::kMouseMove &&
+				    event->deviceType == RE::InputEvent::DeviceType::kMouse) {
+					g_mouseMotion.fetch_add(1, std::memory_order_relaxed);
+					continue;
+				}
 				if (event->eventType != RE::InputEvent::EventType::kButton) {
 					continue;
 				}
@@ -139,6 +191,66 @@ namespace ARC::Input
 					continue;
 				}
 				auto& state = it->second;
+				bool whipOwned=false;
+				if(code==whipGuard && button->value>0 && whipReady) cancelWhipSelection();
+				if(code==whipAttack && !state.held && button->value>0 && whipReady &&
+				    g_aetherguard.contains(code) && whipModifier && !g_formKeys.contains(whipModifier)) {
+					bool alt=held(whipModifier);
+					if(!alt && whipModifier==0x38) {
+						DWORD pid{};
+						GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+						alt=pid==GetCurrentProcessId() && (GetAsyncKeyState(VK_LMENU)&0x8000);
+					}
+					if(selectingWhip) confirmWhip=true;
+					else if(alt && !queuedMove) selectingWhip=true;
+					whipDown=selectingWhip || queuedMove;
+				}
+				if(code==whipAttack && whipDown) {
+					whipOwned=true;
+					if(button->value<=0) whipDown=false;
+				}
+				for(unsigned i=0;i<whipKeys.size();++i) {
+					if(!whipKeys[i] || whipKeys[i]!=code) continue;
+					if(selectingWhip && !state.held && button->value>0 && !g_formKeys.contains(code)) {
+						whipSelection=i+1;
+						ownedWhipKeys[i]=true;
+					}
+					if(ownedWhipKeys[i]) {
+						whipOwned=true;
+						const_cast<RE::ButtonEvent*>(button)->disabled=true;
+						if(button->value<=0) ownedWhipKeys[i]=false;
+					}
+					break;
+				}
+				if (g_moves.active && (code == modifier || (modifier == 0x38 && code == 0xB8))) {
+					// A release before a new press in this batch ends the chord.
+					const bool otherAlt = modifier == 0x38 && held(code == 0x38 ? 0xB8 : 0x38);
+					modified = otherAlt || (button->value > 0 && !g_formKeys.contains(code));
+				}
+				bool ownedMove=whipOwned;
+				if (const auto key = g_moves.bit(code)) {
+					const bool down = button->value > 0;
+					const bool injected=riseInjected && key==CombatShields::MoveInput::rise;
+					const bool fresh = down && !state.held && button->heldDownSecs == 0.f && !injected;
+					bool chord = modified;
+					// Some control maps omit Alt. Only consult the physical modifier
+					// for a mapped press delivered to the foreground game.
+					if (fresh && g_moves.active && !modified && modifier == 0x38 &&
+					    !g_formKeys.contains(0x38) && !g_formKeys.contains(0xB8)) {
+						DWORD pid{};
+						GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+						chord = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_MENU) & 0x8000);
+					}
+					ownedMove=g_moves.event(key, down, fresh && !g_formKeys.contains(code) && !whipOwned, chord) || whipOwned;
+					if(injected) {
+						ownedMove=true;
+						if(!down) riseInjected=false;
+					}
+					if(fresh && g_moves.weapon && key==CombatShields::MoveInput::rise)
+						REX::INFO("[ChainRise] code={} chord={} owned={}",code,chord,ownedMove);
+					if (ownedMove)
+						const_cast<RE::ButtonEvent*>(button)->disabled = true;
+				}
 
 				if (button->value > 0.0f) {
 					const std::string_view userEvent = button->strUserEvent;
@@ -148,7 +260,10 @@ namespace ARC::Input
 					// heldDownSecs is the engine's own accumulator, so holding
 					// is measured against the same clock the game uses rather
 					// than a timer of ours that a loading screen would skew.
-					if (!state.held) ++state.presses;
+					if (!state.held) {
+						++state.presses;
+						if (!ownedMove) ++state.unclaimed;
+					}
 					state.held = true;
 					state.heldSecs = button->heldDownSecs;
 					continue;
@@ -167,7 +282,7 @@ namespace ARC::Input
 
 			if (g_blockAttack && !g_state[kMouseLeft].held && !g_state[kGamepadRT].held)
 				g_blockAttack = false;
-			if (g_chords.empty() && g_steal.empty() && g_defer.empty() && g_passing.empty()) {
+			if (g_chords.empty() && g_steal.empty() && g_aetherguard.empty() && g_defer.empty() && g_passing.empty()) {
 				return;
 			}
 
@@ -192,7 +307,7 @@ namespace ARC::Input
 					continue;
 				}
 
-				if (g_formKeys.contains(code) || g_steal.contains(code) || g_defer.contains(code)) {
+				if (g_formKeys.contains(code) || g_steal.contains(code) || g_aetherguard.contains(code) || g_defer.contains(code)) {
 					const_cast<RE::ButtonEvent*>(button)->disabled = true;
 					continue;
 				}
@@ -201,8 +316,8 @@ namespace ARC::Input
 				if (chord == g_chords.end()) {
 					continue;
 				}
-				const auto modifier = g_state.find(chord->second);
-				if (modifier == g_state.end() || !modifier->second.held) {
+				const auto chordModifier = g_state.find(chord->second);
+				if (chordModifier == g_state.end() || !chordModifier->second.held) {
 					continue;  // unmodified: leave it to the game
 				}
 
@@ -294,6 +409,81 @@ namespace ARC::Input
 
 	bool Install()
 	{
+		const auto ini=SFCF::Ini::FromPluginModule("ArcaneConduit.ini");
+		whipAttack=static_cast<unsigned>(ini.GetUInt("Aetherguard","iAttack",256));
+		whipGuard=static_cast<unsigned>(ini.GetUInt("Aetherguard","iGuard",257));
+		whipModifier=static_cast<unsigned>(ini.GetUInt("Aetherguard","iWhipGestureModifier",56));
+		for(unsigned i=0;i<whipKeys.size();++i) {
+			const auto code=ini.GetUInt("Aetherguard","iWhipMove"+std::to_string(i+1),i+2);
+			if(code>=2 && code<=11 && code!=whipAttack && code!=whipModifier && code!=whipGuard &&
+			    std::ranges::find(whipKeys,code)==whipKeys.end()) {
+				whipKeys[i]=static_cast<unsigned>(code);
+				Watch(whipKeys[i]);
+			}
+		}
+		AdaptiveWhip::Look::selector=[](const AdaptiveWhip::Look& look,AdaptiveWhip::Gesture& g) {
+			namespace aw=AdaptiveWhip;
+			const auto& w=aw::state;
+			static aw::Move previous{};
+			if(previous!=w.move && w.rig==&aw::profiles[0]) {
+				previous=w.move;
+				auto* av=RE::ActorValue::GetSingleton();
+				auto* player=RE::PlayerCharacter::GetSingleton();
+				if(av && player && av->oxygen && av->carbonDioxide)
+					REX::INFO("[WhipMeters] sequence={} move={} O2={:.2f} CO2={:.2f}",w.sequence,
+					    aw::ids[w.move],player->GetActorValue(*av->oxygen),player->GetActorValue(*av->carbonDioxide));
+			}
+			std::scoped_lock lock(g_mutex);
+			whipReady=w.bound && w.weapon && w.rig==&aw::profiles[0] && !w.guard && !w.stowed;
+			if(!whipReady || (!selectingWhip && !queuedMove)) return false;
+			g={};
+			if(selectingWhip) {
+				auto input=look;
+				input.modified=true;
+				const bool opening=!combo.active;
+				// Third-person actor facing can remain fixed during mouse look.
+				if(auto* cam=RE::PlayerCamera::GetSingleton();cam && cam->cameraRoot && cam->IsInThirdPerson()) {
+					const auto dir=cam->cameraRoot->world.rotate*RE::NiPoint3{0,1,0};
+					input.yaw=std::atan2(dir.x,dir.y);
+					input.pitch=-std::asin(std::clamp(dir.z,-1.f,1.f));
+				}
+				// Some number bindings are handled before the camera input queue.
+				// Only sample rising edges during active, focused selection.
+				static unsigned lastNumbers{};
+				unsigned numbers{};
+				DWORD pid{};
+				GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+				if(pid==GetCurrentProcessId()) for(unsigned i=0;i<whipKeys.size();++i) {
+					const auto code=whipKeys[i];
+					if(!code || g_formKeys.contains(code)) continue;
+					if(GetAsyncKeyState(code==11?'0':'1'+code-2)&0x8000) {
+						numbers|=1u<<i;
+						if(!opening && !(lastNumbers&(1u<<i))) whipSelection=i+1;
+					}
+				}
+				lastNumbers=numbers;
+				if(opening) {
+					combo.previous=w.move;
+					REX::INFO("[WhipCombo] open sequence={} previous={}",w.sequence,aw::ids[w.move]);
+				}
+				auto pick=static_cast<aw::Move>(whipSelection);
+				whipSelection=0;
+				const auto before=combo.selected;
+				auto result=combo.update(input,opening || confirmWhip,pick);
+				if(opening && confirmWhip) result=combo.update(input,true);
+				if(result) {
+					queuedMove=result;
+					confirmWhip=selectingWhip=false;
+					REX::INFO("[WhipCombo] confirm {} sequence={} during={}",aw::ids[result],w.sequence,aw::ids[w.move]);
+				} else if(before!=combo.selected) REX::INFO("[WhipCombo] selected {}",aw::ids[combo.selected]);
+			}
+			if(queuedMove && !w.move) {
+				g.tracking=true;
+				g.confirmed=queuedMove;
+				queuedMove=aw::idle;
+			}
+			return true;
+		};
 		// Both, not whichever looks likeliest: the headers do not say which
 		// receiver the engine pumps outside a menu, and hooking both removes
 		// the need to be right about it.
@@ -316,6 +506,23 @@ namespace ARC::Input
 	bool Installed()
 	{
 		return g_hookCount.load(std::memory_order_acquire) > 0;
+	}
+
+	bool GestureHeld(std::uint32_t code)
+	{
+		if (!code) return false;
+		if (code!=0x38 && code!=0xB8) return Held(code);
+		// Some control maps omit Alt events. Respect focus and form bindings.
+		DWORD pid{};
+		GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+		if (pid!=GetCurrentProcessId()) return false;
+		std::scoped_lock lock(g_mutex);
+		return !g_formKeys.contains(code) && (GetAsyncKeyState(code==0x38 ? VK_LMENU : VK_RMENU)&0x8000)!=0;
+	}
+
+	std::uint32_t MouseMotionSerial()
+	{
+		return g_mouseMotion.load(std::memory_order_relaxed);
 	}
 
 	bool Live()
@@ -361,6 +568,16 @@ namespace ARC::Input
 			return;
 		}
 		g_steal.erase(a_code);
+	}
+
+	void CaptureAetherguard(std::uint32_t code, bool active)
+	{
+		std::scoped_lock lock(g_mutex);
+		if (active) g_aetherguard.insert(code);
+		else {
+			g_aetherguard.erase(code);
+			if(code==whipAttack) cancelWhipSelection();
+		}
 	}
 
 	void ClearSteals()
@@ -430,6 +647,14 @@ namespace ARC::Input
 		g_state[code].tap = false;
 	}
 
+	// A chain/shield chord must not also cycle styles or queue a limb strike.
+	std::uint32_t UnclaimedPressSerial(std::uint32_t code)
+	{
+		std::scoped_lock lock(g_mutex);
+		const auto it=g_state.find(code);
+		return it==g_state.end()?0:it->second.unclaimed;
+	}
+
 	std::uint32_t PressSerial(std::uint32_t code)
 	{
 		std::scoped_lock lock(g_mutex);
@@ -484,9 +709,55 @@ namespace ARC::Input
 		return name.empty() ? std::to_string(a_code) : name;
 	}
 
+	void ConfigureShieldMoves(std::uint32_t modifier, std::uint32_t charge, std::uint32_t sweep, std::uint32_t rise)
+	{
+		std::scoped_lock lock(g_mutex);
+		g_moves = { {charge, sweep, rise}, modifier };
+	}
+
+	unsigned PollShieldMoves(bool active, unsigned& observed, unsigned weapon)
+	{
+		std::scoped_lock lock(g_mutex);
+		// Some control maps route V to the camera before the button queue.
+		// Sample only the default chord on an already drawn chain weapon.
+		// Share ownership with the queue so a late event cannot cycle style.
+		constexpr auto rise=CombatShields::MoveInput::rise;
+		if(active && weapon && g_moves.modifier==0x38 && g_moves.keys[2]==0x2F) {
+			DWORD pid{};
+			GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+			const bool down=(GetAsyncKeyState('V')&0x8000)!=0;
+			if(!down || weapon!=g_moves.weapon) {
+				if(riseInjected) g_moves.owned&=~rise;
+				riseInjected=false;
+			}
+			if(weapon==g_moves.weapon && down && !riseDown && pid==GetCurrentProcessId() &&
+			    !((g_moves.observed|g_moves.owned)&rise) && !g_formKeys.contains(0x2F) &&
+			    !g_formKeys.contains(0x38) && !g_formKeys.contains(0xB8) &&
+			    (GetAsyncKeyState(VK_MENU)&0x8000)) {
+				riseInjected=g_moves.event(rise,true,true,true);
+				REX::INFO("[ChainRise] foreground Alt+V owned={}",riseInjected);
+			}
+			riseDown=down;
+		} else {
+			if(riseInjected) g_moves.owned&=~rise;
+			riseDown=riseInjected=false;
+		}
+		const auto move=g_moves.tick(active, observed, weapon);
+		if(whipReady && (!active || !weapon)) cancelWhipSelection();
+		if(selectingWhip && move) {
+			whipSelection=move==4?AdaptiveWhip::hook:move==2?AdaptiveWhip::wave:AdaptiveWhip::crack;
+			return 0;
+		}
+		return move;
+	}
+
 	void Reset()
 	{
 		std::scoped_lock lock(g_mutex);
+		g_moves = { g_moves.keys, g_moves.modifier };
+		riseDown=riseInjected=false;
+		cancelWhipSelection();
+		ownedWhipKeys={};
 		g_reload = g_frameReload = g_blockAttack = false;
 		g_formKeys.clear();
 		for (auto& [code, state] : g_state) {

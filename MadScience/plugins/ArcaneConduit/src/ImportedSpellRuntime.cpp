@@ -1,3 +1,20 @@
+#include "Possess.h"
+#include "CreatureDatabase.h"
+#include "RE/T/TESDataHandler.h"
+#include "RE/T/TESFile.h"
+#include "RE/T/TESNPC.h"
+#include "RE/E/EffectItem.h"
+#include "RE/E/EffectSetting.h"
+#include "RE/P/PlayerCamera.h"
+#include "RE/B/BGSKeyword.h"
+#include <future>
+#include "GaleForm.h"
+#include "Conduit.h"
+#include "WorldRay.h"
+#include "RoboKitten.h"
+#include "../../FriendlyFire/src/Game.h"
+#include "RE/T/TESRace.h"
+#include "RE/T/TESObjectCELL.h"
 #include "ImportedSpellRuntime.h"
 #include "SpellForms.h"
 #include "SpellCraft.h"
@@ -17,6 +34,12 @@
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "WeaveGrowth.h"
+#include "SurfaceFlow.h"
+#include "WeaveVisual.h"
+#include "AstralRuntime.h"
+#include "WeaveSpatial.h"
+#include "WorldRay.h"
 #include "Audio.h"
 #include "Bloom.h"
 #include "Cloak.h"
@@ -153,6 +176,9 @@ namespace ARC::FluxRuntime
 			std::int32_t               summonTicket{};
 			std::string                summonID;
 			float                      bindWait{}, decision{}, effectCooldown{};
+			WeaveGrowth::Leader wispLeader{};
+			std::array<unsigned,3> relays{};
+			unsigned hops{},destination{};
 			bool			           guide{};
 			SummonActors::Wisp         wisp{};
 			SummonActors::Orders       orders{};
@@ -309,7 +335,7 @@ namespace ARC::FluxRuntime
 			g_loaded = true;
 			const auto path = ProfilesPath();
 			if (path.empty() || !fs::exists(path)) {
-				REX::WARN("[FluxRuntime] ImportedSpellProfiles.json missing — default bolt profiles");
+				REX::WARN("[FluxRuntime] ImportedSpellProfiles.json missing â€” default bolt profiles");
 				return;
 			}
 			std::ifstream in(path);
@@ -863,6 +889,42 @@ namespace ARC::FluxRuntime
 		}
 
 		// Spell pulses originate at the bound actor and stop with its VM ticket.
+		void AdvanceStorm(Shot& shot,RE::Actor* owner,RE::Actor* body,float dt)
+		{
+			if(!shot.destination) return;
+			auto finish=[&] {
+				shot.destination=shot.hops=0;
+				shot.relays={};
+				shot.wispLeader={};
+				++shot.pulse;
+				shot.effectCooldown=1.25f;
+			};
+			auto* source=shot.hops ? RE::TESForm::LookupByID<RE::Actor>(shot.relays[shot.hops-1]):body;
+			auto* victim=RE::TESForm::LookupByID<RE::Actor>(shot.destination);
+			if(!source || source->parentCell!=owner->parentCell || !victim || victim->IsDead() ||
+				!victim->IsHostileToActor(owner) || shot.remaining<=0) {finish();return;}
+			const auto mat=FLP::Catalog::Lookup("plasma");
+			const auto material=mat ? *mat:shot.material;
+			if(!AstralFire::GrowOrb(shot.wispLeader,owner,victim,WeaveSpatial::Torso(source->GetPosition()),
+				shot.hops ? 4.f:7.f,dt,material,1.f/(1+shot.hops))) {
+				if(!shot.wispLeader.tip.target) finish();
+				return;
+			}
+			const auto point=victim->GetPosition();
+			shot.relays[shot.hops++]=shot.destination;
+			VisualFx::OverlayBurst(point,material,.61f);
+			MaterialFx::Wound(victim,std::min(7.f*shot.damageScale/shot.hops,Config::Get().FluxMaxDamage()),material);
+			if(shot.hops<shot.relays.size()) {
+				for(auto* next:Targeting::ActorsNearPoint(owner,point,4.f,owner)) {
+					if(!next || next==body || next->IsDead() || !next->IsHostileToActor(owner) ||
+						std::find(shot.relays.begin(),shot.relays.end(),next->GetFormID())!=shot.relays.end()) continue;
+					shot.destination=next->GetFormID();
+					return;
+				}
+			}
+			finish();
+		}
+
 		void PulseWisp(Shot& shot, RE::Actor* owner, RE::Actor* body, RE::Actor* target, float distance)
 		{
 			using enum SummonActors::Wisp;
@@ -874,15 +936,30 @@ namespace ARC::FluxRuntime
 				return;
 			}
 			if (distance > (kind == Fire ? 3.5f : 7.f)) return;
-			const auto mat = FLP::Catalog::Lookup(kind == Storm ? "plasma" : kind == Fire ? "ember" : "mist");
+			if(kind==Storm) {
+				if(!shot.destination) shot.destination=target->GetFormID();
+				return;
+			}
+			const auto mat = FLP::Catalog::Lookup(kind == Fire ? "ember" : "mist");
 			const auto material = mat ? *mat : shot.material;
+			const auto origin=WeaveSpatial::Torso(body->GetPosition());
+			auto axis=WeaveSpatial::Torso(target->GetPosition())-origin;
+			if(kind==Fire) {
+				if(!(axis.Unitize()>0)) return;
+				SurfaceFlow::Heat(owner,origin,axis,3.5,.1,1100,true);
+				WeaveVisual::Illuminate(owner,{origin.x,origin.y,origin.z},false);
+			}
+			auto reachable=[&](RE::Actor* actor) {
+				return AstralFire::FlameContact(owner,actor,origin,axis,3.5,1,true);
+			};
+			if (kind==Fire && !reachable(target)) { shot.effectCooldown=.2f; return; }
 			RE::Actor* struck[3]{};
 			auto* next = target;
 			for (int i=0; next && i<3; ++i) {
 				struck[i] = next;
 				const auto point = next->GetPosition();
 				VisualFx::OverlayBurst(point, material, .61f);
-				// One short-range fire pulse, a diminishing chain, or a shadow mark.
+				// One short-range fire pulse or a shadow mark.
 				if (kind == Shadow) {
 					shot.markedEnemy = next->GetFormID();
 					break;
@@ -891,10 +968,9 @@ namespace ARC::FluxRuntime
 				MaterialFx::Wound(next, std::min(amount,Config::Get().FluxMaxDamage()),material);
 				if (i==2) break;
 				next = nullptr;
-				const bool chain = kind == Storm;
-				for (auto* other : Targeting::ActorsNearPoint(owner, chain ? point : shot.pos, chain ? 4.f : 3.5f, owner)) {
+				for (auto* other : Targeting::ActorsNearPoint(owner,shot.pos,3.5f,owner)) {
 					if (other && other != body && other->IsHostileToActor(owner) &&
-						other != struck[0] && other != struck[1]) {
+						other != struck[0] && other != struck[1] && reachable(other)) {
 						next = other;
 						break;
 					}
@@ -930,6 +1006,7 @@ namespace ARC::FluxRuntime
 			shot.pos = body->GetPosition();
 			shot.remaining -= dt;
 			shot.effectCooldown -= dt;
+			AdvanceStorm(shot,owner,body,dt);
 			TickSeal(shot,body,dt);
 			if (shot.orders.armor>0.f) {
 				const auto* av=RE::ActorValue::GetSingleton();
@@ -971,7 +1048,7 @@ namespace ARC::FluxRuntime
 				registry.Target(shot.summonTicket, nearest ? nearest->GetFormID() : 0);
 				if (shot.guide) shot.markedEnemy = nearest ? nearest->GetFormID() : 0;
 				else if (!nearest || nearest->GetFormID()!=shot.markedEnemy || best>7.f) shot.markedEnemy=0;
-				PulseWisp(shot,owner,body,nearest,best);
+				if(Possess::pilot!=id) PulseWisp(shot,owner,body,nearest,best);
 				if (shot.wisp == SummonActors::Wisp::None && nearest && best <= 1.6f && shot.effectCooldown <= 0.f &&
 					(!shot.payloads.empty() || shot.orders.drive>0.f)) {
 					if (shot.orders.drive>0.f) {
@@ -1138,6 +1215,7 @@ namespace ARC::FluxRuntime
 				// Retire before any impact callbacks. The VM removes the bound actor.
 				selected->remaining=0.f;
 				ReleaseSeal(*selected);
+				Possess::Retire(SummonActors::live.Actor(selected->summonTicket));
 				SummonActors::live.Close(selected->summonTicket);
 				selected->summonTicket=0;
 				for (auto* foe : Targeting::ActorsNearPoint(owner,pos,5.f * tuning.extent,owner)) {
@@ -1264,7 +1342,97 @@ namespace ARC::FluxRuntime
 		}
 	}
 
-	bool SummonAt(RE::Actor* caster, std::string_view id, const RE::NiPoint3& point)
+#include "PossessBar.inl"
+
+    static bool OwnSummon(RE::Actor* p, std::uint32_t id) {
+        return std::any_of(g_live.begin(),g_live.end(),[&](const Shot& pet){
+            return pet.mode==Mode::kSummon && pet.remaining>0 && pet.caster==p->GetFormID() &&
+                pet.summonTicket && SummonActors::live.Actor(pet.summonTicket)==id;
+        });
+    }
+
+    static void TrackBody(RE::Actor* body) {
+        const auto pos=body->GetPosition();
+        Possess::anchor.Track(body->GetFormID(),body->parentCell->GetFormID(),pos.x,pos.y,pos.z);
+    }
+
+    static void ReturnFromSummon(float dt) {
+        auto& exit=Possess::pending;
+        if (!exit.body) return;
+        auto* p=Essence::PlayerActor();
+        if (!p || !p->parentCell || p->IsDead() || Possess::actor.load() ||
+            GaleForm::thorn.load() || GaleForm::shifted.load()) { exit={}; return; }
+        auto* old=RE::TESForm::LookupByID<RE::Actor>(exit.body);
+        const RE::NiPoint3 at{exit.x,exit.y,exit.z};
+        const bool occupied=old && !old->IsDisabled() && old->parentCell==p->parentCell &&
+            old->GetPosition().GetDistance(at)<.85f;
+        if (!exit.Ready(p->parentCell->GetFormID(),occupied,dt)) return;
+        // A flying summon may have vanished over a drop. Never move into open air.
+        const auto ground=WorldRay::CastFor(p,at+RE::NiPoint3{0,0,.45f},at-RE::NiPoint3{0,0,3.f});
+        if (!ground.queried || !ground.hit || !(ground.normal.z>=.65f) ||
+            !(ground.point.GetDistance(at)<=3.05f)) return;
+        const auto feet=ground.point+RE::NiPoint3{0,0,.08f};
+        for (const auto offset : {RE::NiPoint3{},RE::NiPoint3{.32f,0,0},RE::NiPoint3{-.32f,0,0},
+                                  RE::NiPoint3{0,.32f,0},RE::NiPoint3{0,-.32f,0}}) {
+            const auto clear=WorldRay::CastFor(p,feet+offset+RE::NiPoint3{0,0,.18f},
+                                                feet+offset+RE::NiPoint3{0,0,2.f});
+            if (!clear.queried || clear.hit) return;
+        }
+        p->SetPosition(feet,true);
+    }
+
+    static bool Companion(RE::Actor* p,RE::Actor* a) {
+        if(!p || !a || a==p || !p->parentCell || a->parentCell!=p->parentCell ||
+           !a->race || a->IsDisabled() || a->IsDead() || a->IsHostileToActor(p)) return false;
+        const auto id=a->GetFormID();
+        const bool own=OwnSummon(p,id);
+        const auto base=a->GetBaseObject();
+        const bool kitten=base && RoboKitten::IsKittenActor(a) &&
+            SFCF::EditorIDIndex::EditorIDOf(base->GetFormID())=="Arc_NPC_RoboKitten";
+        return Possess::Eligible(own,kitten,FFR::Game::IsPlayerTeammate(a),SFCF::EditorIDIndex::EditorIDOf(id));
+    }
+
+    bool PossessCompanion(RE::Actor* p,RE::SpellItem* spell) {
+        if(Possess::actor.load() || CMT::IsMounted() || !p || !p->IsPlayerRef() || p->IsDead() || GaleForm::thorn.load() || GaleForm::shifted.load()) return false;
+        CreatureBar::PumpDatabase();
+        if(CreatureBar::building.valid()){ VmBridge::NotifyHud("Possess: creature database still loading");return false; }
+        const auto tune=SpellForms::TuningFor(spell,'v');
+        RE::NiPoint3 eye{},dir{};
+        if(!FLP::Emit::AimLook(p,eye,dir) || !(dir.Unitize()>0)) return false;
+        const float reach=15.f*tune.extent;
+        float best=1e6f;
+        RE::Actor* wanted=nullptr;
+        for(auto* a:Targeting::ActorsNearPoint(p,p->GetPosition(),reach,p)){
+            if(!Companion(p,a)) continue;
+            RE::NiPoint3 center{};
+            float radius{};
+            {
+                const auto lock=a->loadedData.LockRead();
+                auto* data=*lock;
+                if(!data || !data->data3D) continue;
+                center=data->data3D->worldBound.center;
+                radius=std::clamp(data->data3D->worldBound.radius*.65f,.25f,1.5f);
+            }
+            const auto v=center-eye;
+            const float depth=v.x*dir.x+v.y*dir.y+v.z*dir.z;
+            if(!(depth>0 && depth<best) || !((v-dir*depth).SqrLength()<=radius*radius)) continue;
+            const auto hit=WorldRay::CastFor(p,eye,center);
+            if(!hit.queried || (hit.hit && hit.distance+radius<eye.GetDistance(center))) continue;
+            best=depth; wanted=a;
+        }
+        if(!wanted){VmBridge::NotifyHud("Possess: aim at your summon, active Xeno companion or Robo Kitten");return false;}
+        if(!VmBridge::CastSpell(p,spell,p)) return false;
+        Possess::Reset();
+        if (OwnSummon(p,wanted->GetFormID())) TrackBody(wanted);
+        Possess::left=Possess::Duration(Conduit::Rank(p),tune.secondary);
+        const auto* camera=RE::PlayerCamera::GetSingleton();
+        Possess::firstPerson=camera && camera->IsInFirstPerson();
+        Possess::actor.store(wanted->GetFormID());
+        VisualFx::OverlayBurst(wanted->GetPosition(),ResolveMaterial(ProfileFor(spell)),.65f);
+        return true;
+    }
+
+    bool SummonAt(RE::Actor* caster, std::string_view id, const RE::NiPoint3& point)
 	{
 		if (!caster || caster->IsDead() || !Config::Get().FluxEnabled() ||
 		    !SummonActors::Find(id) || g_live.size() >= Config::Get().FluxMaxLive()) return false;
@@ -1289,6 +1457,7 @@ namespace ARC::FluxRuntime
 	void Init()
 	{
 		LoadProfiles();
+        CreatureBar::StartDatabase();
 	}
 
 	const char* ModeName(RE::SpellItem* a_spell)
@@ -1404,8 +1573,20 @@ namespace ARC::FluxRuntime
 		return true;
 	}
 
-	void Update(float a_seconds)
-	{
+    void Update(float a_seconds)
+    {
+        CreatureBar::PumpDatabase();
+        ReturnFromSummon(a_seconds);
+        if (auto id=Possess::actor.load()) {
+            auto* p=Essence::PlayerActor();
+            auto* body=RE::TESForm::LookupByID<RE::Actor>(id);
+            if (!p || p->IsDead() || !p->parentCell || GaleForm::thorn.load() || GaleForm::shifted.load())
+                Possess::End();
+            else if (Possess::anchor.body==id && (!body || body->IsDisabled() || body->IsDead() || !OwnSummon(p,id)))
+                Possess::Retire(id);
+            else if (!Companion(p,body)) Possess::End();
+            else if (Possess::anchor.body==id) TrackBody(body);
+        }
 		// A Xeno Master capture device hit a summon: once per summon, give it time for another throw.
 		for (const auto hit : FluxCapture::TakeCaptureHits()) {
 			for (auto& shot : g_live) {
@@ -1417,6 +1598,10 @@ namespace ARC::FluxRuntime
 					kCaptureGrace);
 			}
 		}
+        const auto possessed=Possess::actor.load();
+        CreatureBar::Update(possessed?Essence::PlayerActor():nullptr,
+            possessed?RE::TESForm::LookupByID<RE::Actor>(possessed):nullptr,a_seconds);
+        if (Possess::actor.load() && !Possess::anchor.body) Possess::Tick(a_seconds,true);
 		if (g_live.empty() || a_seconds <= 0.0f) {
 			return;
 		}
@@ -1436,6 +1621,7 @@ namespace ARC::FluxRuntime
 				TickSummon(shot, a_seconds);
 				if (shot.summonTicket && shot.remaining <= 0.f) {
 					ReleaseSeal(shot);
+					Possess::Retire(SummonActors::live.Actor(shot.summonTicket));
 					SummonActors::live.Close(shot.summonTicket);
 				}
 				break;
@@ -1444,6 +1630,8 @@ namespace ARC::FluxRuntime
 				break;
 			}
 		}
+        // If both timers expire this frame the disappearing host takes priority.
+        if (Possess::anchor.body) Possess::Tick(a_seconds,true);
 		g_live.erase(
 			std::remove_if(
 				g_live.begin(),
@@ -1459,6 +1647,8 @@ namespace ARC::FluxRuntime
 
 	void Collapse()
 	{
+        Possess::Retire(Possess::actor.load());
+        Possess::End();
 		for (auto& shot : g_live) {
 			auto* caster = RE::TESForm::LookupByID<RE::Actor>(shot.caster);
 			auto* spell = RE::TESForm::LookupByID<RE::SpellItem>(shot.spell);
@@ -1474,6 +1664,8 @@ namespace ARC::FluxRuntime
 
 	void Clear()
 	{
+        CreatureBar::Stop();
+        Possess::Reset();
 		for (auto& shot : g_live) ReleaseSeal(shot);
 		SummonActors::live.Clear();
 		g_live.clear();

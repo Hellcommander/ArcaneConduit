@@ -34,7 +34,19 @@ namespace CMT::Designer {
         return {{cz*cy,sz*cy,-sy},{cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx},
             {cz*sy*cx+sz*sx,sz*sy*cx-cz*sx,cy*cx}};
     }
-    struct Pose { Vec inlet{}; int root{}; Vec center,end; Basis rotation,outlet; float scale{}; };
+    struct Pose {
+        Vec inlet{};
+        int root{};
+        Vec center,end;
+        Basis rotation,outlet;
+        float scale{};
+        Vec meshPoint(const std::array<float,3>& point) const {
+            return center+rotation.apply({point[0]*scale,point[1]*scale,point[2]*scale});
+        }
+        Vec launchOrigin(const Module& mod) const {
+            return mod.muzzle ? meshPoint(*mod.muzzle) : end;
+        }
+    };
     struct Plan {
         Structure::Environment environment{};
         std::array<int,limit> parents{};
@@ -131,8 +143,7 @@ namespace CMT::Designer {
                         if(match==outlets.end()) return false;
                         const auto& branch=match->second;
                         if(!(flags&1) && !mod.acceptsNode(branch.type)) return false;
-                        const auto& v=branch.position;
-                        base.end=base.center+base.rotation.apply({v[0]*base.scale,v[1]*base.scale,v[2]*base.scale});
+                        base.end=base.meshPoint(branch.position);
                         const auto& r=branch.rotation;
                         base.outlet=base.outlet*angles(Row{r[0],r[1],r[2]},0);
                     }

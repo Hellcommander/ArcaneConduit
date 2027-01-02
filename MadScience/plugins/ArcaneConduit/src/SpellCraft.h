@@ -37,6 +37,7 @@ namespace ARC::SpellCraft
         DeliveryTuning tuning;
         ContactEffect paired;
         std::vector<ContactEffect> contacts;
+        std::vector<ContactEffect> mix; // Independent behaviors on one native projectile.
         bool caltrops{};
         bool bindRiftPellet{};
         std::string shapeMaterial; // Only standalone Flux deliveries set this.

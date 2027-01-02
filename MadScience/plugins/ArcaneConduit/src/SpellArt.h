@@ -5,7 +5,7 @@
 namespace ARC::SpellArt
 {
     // Local IDs in ArcaneConduit_SpellVisuals.esm. No gameplay data in these records.
-    enum class Kind : int { Anchor = 0xFA6, Bolt, Board, Hook, Corrupt, Mutate, Rupture, VolleyShard, KnifeFirst = 0x10000 };  // internal dispatch tag, never a FormID
+    enum class Kind : int { Anchor = 0xFA6, Bolt, Board, Hook, Corrupt, Mutate, Rupture, VolleyShard, Cuff = 0xFF0, Bind, Gaol, VoidCollapse, Unmake, DeathCap, EternalCap, CapRing, BloomBud, HollowMask, HollowRing, Pressure, BloodWard, BloodSlime, KnifeFirst = 0x10000 };  // internal dispatch tag, never a FormID
     using Ticket = std::int32_t;
     void Register();
     void Tick(float seconds);

@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_asm_air_cyclone_burst",
+  "name": "Storm Cyclone Burst",
+  "description": "Daze and launch a target.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AssassinAstralMagic"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_asm_air_cyclone_burst",
+          "recipe": [
+            "Storm Cyclone Burst",
+            [],
+            {
+              "school": "Cryonics",
+              "material": "slush",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  4,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Dazzle",
+                  70,
+                  1
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "AstralCyclone",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -766,7 +766,11 @@ namespace ARC::Repair
 			origin = aim->GetPosition();
 		}
 
-		const auto tuning = SpellForms::TuningFor(a_spell, 'R');
+		auto tuning = SpellForms::TuningFor(a_spell, 'R');
+		if (impact) {
+			const auto companion = SpellForms::TraitsFor(a_spell).paired.tuning;
+			if (companion.variant == "Repair") tuning = companion;
+		}
 		const float life = cfg.RepairDuration() * tuning.secondary;
 		for (std::uint32_t i = 0; i < seeds; ++i) {
 			Orb orb;

@@ -39,7 +39,7 @@ namespace ARC::ConduitClone::Recipes
 				if (!value.is_string()) return false;
 				const auto& key = value.get_ref<const std::string&>();
 				if (key.size() > 384 || key.find('\0') != std::string::npos ||
-					!((key.starts_with("omod:") && key.size() > 5) ||
+					!((key.starts_with("arc7:") && key.size() > 5) || (key.starts_with("omod:") && key.size() > 5) ||
 					  (key.starts_with("assembly:") && key.size() > 9)) || !seen.insert(key).second) return false;
 			}
 			return true;
@@ -82,7 +82,7 @@ namespace ARC::ConduitClone::Recipes
 		if (std::adjacent_find(mods.begin(), mods.end()) != mods.end()) return nullptr;
 		for (const auto& key : mods)
 			if (key.size() > 384 || key.find('\0') != std::string::npos ||
-				!((key.starts_with("omod:") && key.size() > 5) ||
+				!((key.starts_with("arc7:") && key.size() > 5) || (key.starts_with("omod:") && key.size() > 5) ||
 				  (key.starts_with("assembly:") && key.size() > 9))) return nullptr;
 		return {{"weapon",weapon},{"state",std::move(state)},{"mods",std::move(mods)}};
 	}

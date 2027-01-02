@@ -37,4 +37,21 @@ namespace ARC::AstralFire
 		if (45*x[3].get<int>() - 30*x[2].get<int>() < 600) return {};
 		return Settings{x[1].get<int>(),x[2].get<int>(),x[3].get<int>(),x[4].get<int>(),x[5]==1,x[6]==1};
 	}
+
+	// Directional fusion takes motion and geometry from the shape bank.
+	// Element polarity and emission policy stay with the live bank. Work
+	// belongs to this launch and cannot be injected through a saved recipe.
+	struct Launch
+	{
+		Settings settings;
+		int cost;
+	};
+	inline Launch Compose(Settings element, const Settings* shape = nullptr)
+	{
+		if (!shape) return {element,element.Cost()};
+		auto result = *shape;
+		result.inverted = element.inverted;
+		result.pulses = element.pulses;
+		return {result,element.Cost()+shape->Cost()};
+	}
 }

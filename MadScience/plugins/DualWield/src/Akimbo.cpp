@@ -29,11 +29,18 @@
 // own pose then (the graph would give it the mirrored support grip).
 
 #include "DualWield.h"
+#include "CameraPoseGate.h"
+#include "ShieldAttachment.h"
+#include "Util/Ini.h"
 #include "Arc7Arms.h"
+#include "Arc7Graph.h"
+#include <bit>
+#include <cstring>
 #include "../../CombatShields/Bash.h"
 #include "../../CombatShields/Motion.h"
 #include <mutex>
 #include "RE/P/PlayerCamera.h"
+#include "RE/U/UI.h"
 #include "RE/P/Projectile.h"
 
 
@@ -48,6 +55,7 @@
 #include "RE/I/IAnimationGraphManagerHolder.h"
 #include "RE/P/PlayerCharacter.h"
 #include "Util/MainThread.h"
+#include "../../ArcaneConduit/src/WeaponPosePass.h"
 #include "Util/Memory.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -630,7 +638,8 @@ namespace DW::Akimbo
         bool shieldIk{};
         std::atomic<unsigned> plateViews{};
         std::atomic<ULONGLONG> plateSample{};
-        bool tickPlate{};
+        CameraPose::Gate poseGate;
+        bool poseInstalled{};
 
         // Only the local first-person skeleton gets a transmissive plate.
         // Inventory, world drops and the exterior keep their solid titanium faces.
@@ -653,14 +662,17 @@ namespace DW::Akimbo
             return true;
         }
 
-        bool AnimatePlate(RE::PlayerCharacter* player,bool first,CombatShields::Motion::Key k)
+#include "FollowHand.inl"
+
+        bool AnimatePlate(RE::Actor* player,RE::NiAVObject* root,bool first,CombatShields::Motion::Key k,int site)
         {
             using namespace CombatShields::Motion;
-            auto* root=Root(player,first);
+            if(!root || (first && (root->flags&1))) return false;
             auto* slot=Find(root,"WeaponLeft");
             auto* body=Find(slot,"CS770_Body");
-            if (!body || (body->flags&1)) return false;
-            const bool inside=first && root!=Root(player,false);
+            if(!slot || !body) return first ? MissingMount(slot ? "CS770_Body" : "WeaponLeft") : false;
+            if(first ? !MountPathVisible(body,slot,root) : (body->flags&1)!=0) return false;
+            const bool inside=first;
             const bool paired=Visor(body,inside);
             static bool announced[2]{};
             if (paired && !announced[first]) {
@@ -674,7 +686,13 @@ namespace DW::Akimbo
             auto* fore=Find(root,"L_Forearm");
             auto* wrist=Find(root,"L_Wrist");
             if (!chest || !clav || !upper || !fore || !wrist ||
-                slot->parent!=chest || upper->parent!=clav || fore->parent!=upper || wrist->parent!=fore) return false;
+                !slot->parent || !(slot->parent->world.scale > 1.e-6f) || (!first && slot->parent!=chest) ||
+                upper->parent!=clav || fore->parent!=upper || wrist->parent!=fore) {
+                if(!first) return false;
+                return MissingMount(!chest?"C_Chest":!clav?"L_Clavicle":!upper?"L_Biceps":
+                    !fore?"L_Forearm":!wrist?"L_Wrist":"arm or socket parent");
+            }
+            if(first && (!InBranch(clav,chest) || !InBranch(slot,root))) return MissingMount("first-person branch");
             const float a=fore->local.translate.x,b=wrist->local.translate.x;
             if (!(a>.12f && a<.48f && b>.12f && b<.48f)) return false;
             const float yaw=player->GetAngleZ();
@@ -684,12 +702,8 @@ namespace DW::Akimbo
             const V origin=pt(chest->world.translate);
             const float scale=chest->world.scale;
             if (!(scale>.5f && scale<1.6f)) return false;
-            const V p=(pt(upper->world.translate)-origin)*(1.f/scale);
-            if (!(p.norm2()<1.f)) return false;
-            const V shoulder{p.dot(x),p.dot(y),p.z};
-            const auto arm=solve(k,shoulder,a,b);
-            auto orient=[&](RE::NiAVObject* bone,V forward,V side){
-                const V r=unit(world(forward)), u=unit(cross(r,world(side))), f=cross(u,r);
+            auto orientWorld=[&](RE::NiAVObject* bone,V forward,V side){
+                const V r=unit(forward), u=unit(cross(r,side)), f=cross(u,r);
                 RE::NiMatrix3 mat{};
                 int i=0;
                 for(auto v:{r,f,u}){
@@ -698,16 +712,42 @@ namespace DW::Akimbo
                 bone->local.rotate=Mul(mat,Transpose(bone->parent->world.rotate));
                 GameUpdate(bone);
             };
+            // The first-person camera may update only once. Bind before any
+            // procedural arm writes can replace the animated wrist sample.
+            if(first) {
+                return FollowHand(root,false,site,shieldTrack.lift);
+            }
+
+            MountFrame bind{};
+            const auto parent=ReadMount(slot->parent->world);
+            if(!parent.valid() || !BodyBind(body,slot,bind)) return false;
+            const V p=(pt(upper->world.translate)-origin)*(1.f/scale);
+            if (!(p.norm2()<1.f)) return false;
+            const V shoulder{p.dot(x),p.dot(y),p.z};
+            const float feetZ=player->GetPosition().z;
+            const float chestHeight=(origin.z-feetZ)/scale;
+            if(!std::isfinite(chestHeight)) return false;
+            const auto arm=solve(k,shoulder,a,b,chestHeight);
+            auto orient=[&](RE::NiAVObject* bone,V forward,V side){
+                orientWorld(bone,world(forward),world(side));
+            };
             const V humerus=arm.elbow-shoulder, radius=arm.wrist-arm.elbow;
             const V normal=unit(cross(humerus,radius));
             if (!(normal.norm2()>.99f)) return false;
+            auto& overlay=shieldHands[0];
+            overlay.remember(18,"L_Biceps",upper);
+            overlay.remember(15,"L_Forearm",fore);
+            overlay.remember(16,"L_Wrist",wrist);
             orient(upper,humerus,cross(normal,humerus));
             orient(fore,radius,cross(normal,radius));
+            overlay.joints[18].written=upper->local.rotate;
+            overlay.joints[15].written=fore->local.rotate;
             // Starfield hand space: +X along the metacarpals, +Y toward the little finger.
             // Solve the wrist first. The handle follows the live knuckles, including
             // animation offsets, instead of using the theoretical IK end point.
             const V down{0,0,-1};
             orient(wrist,arm.front,down);
+            overlay.joints[16].written=wrist->local.rotate;
             const V palm=pt(wrist->world.translate);
             auto* middle=Find(wrist,"L_Middle");
             auto* index=Find(wrist,"L_Index");
@@ -717,38 +757,13 @@ namespace DW::Akimbo
                 const auto line=(pt(index->world.translate)+pt(middle->world.translate)+pt(ring->world.translate))*(1.f/3.f);
                 const auto span=(line-palm).norm2()/(scale*scale);
                 if (span>.0025f && span<.0169f)
-                    grip=line+world(arm.right*.030f+down*.009f)*scale;
+                    grip=line+world(arm.right*Attach::knuckleOffset+down*.009f)*scale;
             }
-            // Wrap the three segments around the 31 x 33 mm handle. Use the
-            // actual lengths and avoid moving bones away from their parents.
-            auto wrap=[&](const char* a,const char* b,const char* c,float curl) {
-                auto* base=Find(wrist,a);
-                auto* mid=Find(base,b);
-                auto* tip=Find(mid,c);
-                if (!base || !mid || !tip || mid->parent!=base || tip->parent!=mid) return;
-                const auto start=(pt(base->world.translate)-grip)*(1.f/scale);
-                const V across=world(arm.right), ahead=world(arm.front);
-                const float sx=start.dot(across),sy=start.dot(ahead);
-                if (!(std::abs(sx)<.065f && std::abs(sy)<.05f)) return;
-                orient(base,arm.right*(.005f-sx)+arm.front*(curl-sy),down);
-                const auto bend=(pt(mid->world.translate)-grip)*(1.f/scale);
-                orient(mid,arm.right*(.030f-bend.dot(across))+arm.front*(.010f-bend.dot(ahead)),down);
-                orient(tip,arm.right*(-.32f)-arm.front*.95f,down);
-            };
-            wrap("L_Index","L_Index1","L_Index2",.032f);
-            wrap("L_Middle","L_Middle1","L_Middle2",.034f);
-            wrap("L_Ring","L_Ring1","L_Ring2",.032f);
-            wrap("L_Pinky","L_Pinky1","L_Pinky2",.027f);
-            auto* thumb=Find(wrist,"L_Thumb");
-            auto* joint=Find(thumb,"L_Thumb1");
-            auto* end=Find(joint,"L_Thumb2");
-            if (thumb && joint && end && joint->parent==thumb && end->parent==joint) {
-                orient(thumb,arm.right*.76f+arm.front*.63f+z*.15f,arm.right);
-                orient(joint,arm.right*.34f+arm.front*.91f+z*.2f,arm.right);
-                orient(end,arm.front*.62f-arm.right*.76f-z*.15f,arm.right);
-            }
-            slot->local.translate=ToChest(chest,{grip.x,grip.y,grip.z});
-            orient(slot,arm.right,arm.front);
+            const MountFrame target{grip,world(arm.right),world(arm.front),z,scale};
+            const auto slotPose=Attach::slotLocal(parent,bind,target,slot->local.scale);
+            if(!slotPose.valid()) return false;
+            WriteMount(slot,slotPose);
+            CloseShieldHand(body,wrist,false);
             // CRS-7A. Both fittings are direct children of the weapon body.
             // Keep the grip at the knuckles while the band tracks the actual arm.
             auto* cuff=Find(body,"CS770_Cuff");
@@ -771,8 +786,26 @@ namespace DW::Akimbo
                     orient(link,localDir(rod),localDir(axis));
                 }
             }
+            if(player!=RE::PlayerCharacter::GetSingleton()) return true;
             static int lastGrip[2]{};
             const int state=shieldRequest.load();
+            if(MountTrace()) {
+                static ULONGLONG nextSample{};
+                const auto now=GetTickCount64();
+                if(state!=lastGrip[first] || (chestHeight<.90f && now>=nextSample)) {
+                    nextSample=now+200;
+                    constexpr auto bounds=CombatShields::Bash::Plate::tree[0];
+                    const auto& w=body->world;
+                    auto support=[&](int axis,short lo,short hi){
+                        const float v=worldAxis(w.rotate,axis).z;
+                        return v*(v<0 ? hi : lo);
+                    };
+                    const float rim=w.translate.z-feetZ+w.scale*CombatShields::Bash::Plate::unit*
+                        (support(0,bounds.x,bounds.X)+support(1,bounds.y,bounds.Y)+support(2,bounds.z,bounds.Z));
+                    REX::INFO("[ShieldStance] chest={} rollSin={} rimBound={} gripZ={} elbowZ={}",
+                        chestHeight,worldAxis(w.rotate,0).z,rim,grip.z-feetZ,fore->world.translate.z-feetZ);
+                }
+            }
             if (state!=lastGrip[first]) {
                 lastGrip[first]=state;
                 const auto actual=pt(body->world.translate);
@@ -812,7 +845,7 @@ namespace DW::Akimbo
             return Sight::project({0,0,.342f},{0,aim.y,aim.z});
         }
 
-        void UpdatePlate(RE::PlayerCharacter* player,float dt,Clock::time_point now)
+        void UpdatePlate(RE::PlayerCharacter* player,float dt,Clock::time_point now,int site=-1)
         {
             const int mode=shieldRequest.load();
             const auto strike=bashStart.exchange(Strike::none);
@@ -822,13 +855,94 @@ namespace DW::Akimbo
             if (mode && player) {
                 const auto motion=shieldTrack.step(dt,mode==2,strike!=Strike::none,recoil,strike,rushDrive.load());
                 const auto key=sight.update(PlateSight(player),dt).place(motion);
-                const bool world=AnimatePlate(player,false,key);
-                const bool local=AnimatePlate(player,true,key);
+                auto* worldRoot=Root(player,false);
+                auto* viewRoot=Root(player,true);
+                // Compare the incoming scene with the pose write, including failed attachments.
+                const bool traceLeaves=MountTrace();
+                const bool traceFirst=traceLeaves && viewRoot && viewRoot!=worldRoot && FirstView();
+                auto sample=[&](bool first) {
+                    static thread_local int lastMode[2]{};
+                    static thread_local unsigned ticks[2]{};
+                    const bool due=lastMode[first]!=mode || ++ticks[first]%30==0;
+                    lastMode[first]=mode;
+                    return due;
+                };
+                const bool watchWorld=traceLeaves && sample(false);
+                const bool watchView=traceFirst && sample(true);
+                auto inspect=[&](RE::NiAVObject* root,bool first,const char* phase,bool placed) {
+                    const auto stamp=SFCF::MainThread::FrameStamp();
+                    auto* slot=root ? Find(root,"WeaponLeft") : nullptr;
+                    auto* body=slot ? Find(slot,"CS770_Body") : nullptr;
+                    if(!body) {
+                        REX::INFO("[ShieldLeaf] frame={} site={} first={} mode={} phase={} missing={}",
+                            stamp,site,first,mode,phase,!root?"root":!slot?"slot":"body");
+                        return;
+                    }
+                    auto* camera=RE::PlayerCamera::GetSingleton();
+                    const auto plate=ReadMount(body->world);
+                    if(camera && camera->cameraRoot && plate.valid()) {
+                        const auto view=ReadMount(camera->cameraRoot->world);
+                        const auto eye=plate.inverse(view.origin-plate.origin)*(1.f/plate.scale);
+                        const auto ray=plate.inverse(view.y),up=plate.inverse(view.z);
+                        REX::INFO("[ShieldView] frame={} site={} first={} mode={} phase={} placed={} eye={},{},{} ray={},{},{} up={},{},{}",
+                            stamp,site,first,mode,phase,placed,eye.x,eye.y,eye.z,ray.x,ray.y,ray.z,up.x,up.y,up.z);
+                    }
+                    for(auto label:{"CS770_Plate0","CS770_Plate1","CS770_Caelumite","CS770_Lining","CS770_GripPalm"}) {
+                        auto* leaf=Find(body,label);
+                        if(!leaf) {
+                            REX::INFO("[ShieldLeaf] frame={} first={} phase={} missing={}",stamp,first,phase,label);
+                            continue;
+                        }
+                        const auto t=ReadMount(leaf->world);
+                        REX::INFO("[ShieldLeaf] frame={} site={} first={} mode={} phase={} placed={} name={} pathVisible={} flags={} scale={} bodyScale={} bodyDistance={} axisDots={},{},{}",
+                            stamp,site,first,mode,phase,placed,label,MountPathVisible(leaf,slot,root),
+                            static_cast<std::uint64_t>(leaf->flags),t.scale,plate.scale,
+                            leaf->world.translate.GetDistance(body->world.translate),
+                            t.x.dot(plate.x),t.y.dot(plate.y),t.z.dot(plate.z));
+                    }
+                };
+                if(watchWorld) inspect(worldRoot,false,"before",false);
+                if(watchView) inspect(viewRoot,true,"before",false);
+                const bool world=AnimatePlate(player,worldRoot,false,key,site);
+                const bool local=viewRoot && viewRoot!=worldRoot && FirstView() &&
+                    AnimatePlate(player,viewRoot,true,key,site);
+                if(!world && worldRoot) shieldHands[0].release(worldRoot);
+                if(!local && viewRoot && viewRoot!=worldRoot) shieldHands[1].release(viewRoot);
+                if(watchWorld) inspect(worldRoot,false,"after",world);
+                if(watchView) inspect(viewRoot,true,"after",local);
+                // Opt-in camera center ray in shield space, before render submission.
+                if(mode==2 && MountTrace()) {
+                    static unsigned rays{};
+                    auto* camera=RE::PlayerCamera::GetSingleton();
+                    const bool first=FirstView();
+                    auto* root=first ? (local ? viewRoot : nullptr) : (world ? worldRoot : nullptr);
+                    if(root && camera && camera->cameraRoot && rays<1200) {
+                        if(auto* body=Find(Find(root,"WeaponLeft"),"CS770_Body")) {
+                            const auto plate=ReadMount(body->world);
+                            const auto view=ReadMount(camera->cameraRoot->world);
+                            if(plate.valid()) {
+                                const auto eye=plate.inverse(view.origin-plate.origin)*(1.f/plate.scale);
+                                const auto ray=plate.inverse(view.y);
+                                const auto up=plate.inverse(view.z);
+                                ++rays;
+                                REX::INFO("[ShieldRay] frame={} first={} lift={} eye={},{},{} ray={},{},{} up={},{},{}",
+                                    SFCF::MainThread::FrameStamp(),first,shieldTrack.lift,eye.x,eye.y,eye.z,
+                                    ray.x,ray.y,ray.z,up.x,up.y,up.z);
+                            }
+                        }
+                    }
+                }
                 plateViews.store((world ? 1u : 0u) | (local ? 2u : 0u));
                 plateSample.store(GetTickCount64());
                 attached=world || local;
                 if (attached!=shieldIk) REX::INFO("[DualWield] CS770A arms, first={} third={}",local,world);
-            } else { shieldTrack={}; sight={}; plateViews.store(0); }
+            } else {
+                if(player && shieldIk) {
+                    if(auto* world=Root(player,false)) shieldHands[0].release(world);
+                    if(auto* view=Root(player,true)) shieldHands[1].release(view);
+                }
+                shieldTrack={}; sight={}; plateViews.store(0);
+            }
             if (attached!=shieldIk || (attached && now>=g_ikResend)) {
                 SetIk(player,attached);
                 if (attached!=shieldIk) REX::INFO("[DualWield] WeaponLeft CS770_Body pose active={}",attached);
@@ -839,11 +953,17 @@ namespace DW::Akimbo
 
 		#include "Arc7Pose.inl"
 
-		void AfterCameraPose(RE::PlayerCharacter* a_player)
+		void AfterCameraPose(RE::PlayerCharacter* a_player,int site)
 		{
 			// Two call sites can run in one frame: once per engine frame.
 			const auto stamp = SFCF::MainThread::FrameStamp();
 			if (stamp != 0 && stamp == g_lastStamp) {
+                // A second camera site may see a newer animated hand. Never
+                // advance Track, consume a strike, or write the world arm here.
+                if(shieldRequest.load() && FirstView()) {
+                    auto* view=Root(a_player,true);
+                    if(view && view!=Root(a_player,false)) (void)FollowHand(view,true,site,shieldTrack.lift);
+                }
 				return;
 			}
 			g_lastStamp = stamp;
@@ -858,7 +978,7 @@ namespace DW::Akimbo
 			// cell loads (2 of 3 runs, 2026-12-14).
             if (shieldIk || shieldRequest.load()) {
                 if (g_poseOn) { ClearBarrels(); g_poseOn=false; SetIk(a_player,false); }
-                UpdatePlate(a_player,dt,now);
+                UpdatePlate(a_player,dt,now,site);
                 if (shieldRequest.load()) return;
             }
 			bool on = g_set.enabled && g_wanted.load();
@@ -893,14 +1013,16 @@ namespace DW::Akimbo
 			CaptureBarrels(a_player);
 		}
 
-		void AfterCamera()
+		void AfterCamera(int site)
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
 			if (!player) {
 				return;
 			}
 			if (!g_testOn.load()) {
-				AfterCameraPose(player);
+				AfterCameraPose(player,site);
+                ARC::WeaponVisibility::finish(GameUpdate,
+                    (reinterpret_cast<const std::uint8_t*>(player)[0xFC]&7)>=3);
 				return;
 			}
 			if (Clock::now() >= g_testUntil) {
@@ -927,13 +1049,35 @@ namespace DW::Akimbo
 			g_orig[I](a_cam);
 			g_calls.fetch_add(1);
 			// AfterCameraPose deduplicates camera callbacks by engine frame stamp.
-			AfterCamera();
+			poseGate.submit(true,GetTickCount64(),[]{ AfterCamera(I); });
 		}
 	}
 
+    // QASmoke only. Never publish this pose into the player's damage gate.
+    bool SecurityPose(RE::Actor* actor,CombatShields::Motion::Key k,bool report)
+    {
+        auto* root=Root(actor,false);
+        if(!AnimatePlate(actor,root,false,k,-1)) return false;
+        auto* body=Find(Find(root,"WeaponLeft"),"CS770_Body");
+        if(!body || !MountPathVisible(body,Find(root,"WeaponLeft"),root)) return false;
+        const auto plate=ReadMount(body->world);
+        if(!plate.valid()) return false;
+        if(report) {
+            const auto p=actor->GetPosition();
+            const auto q=RE::PlayerCharacter::GetSingleton()->GetPosition();
+            const auto toCamera=CombatShields::Motion::unit({q.x-p.x,q.y-p.y,0});
+            const float facing=plate.y.dot(toCamera);
+            REX::INFO("[ShieldSecurity] subject={:08X} up={} facing={} height={} view={}",
+                actor->GetFormID(),plate.z.z,facing,plate.origin.z-p.z,
+                facing>.94f ? "front" : std::abs(facing)<.25f ? "side" :
+                facing>.44f && facing<.90f ? "quarter" : "other");
+        }
+        return plate.z.z>.98f;
+    }
+
 	bool Install(bool enableBarrels)
 	{
-		if (g_hooked) {
+		if (poseInstalled) {
 			return true;
 		}
 		if (SFCF::Memory::ModuleVersionString()!="1.16.244.0") {
@@ -981,13 +1125,14 @@ namespace DW::Akimbo
             REX::INFO("[DualWield] camera site {:#x} installed, chained={}",site,chained);
             return true;
         };
-        const bool first=installSite.operator()<0>();
-        const bool second=installSite.operator()<1>();
+        const bool useSites=SFCF::Ini::FromPluginModule("MadScience.ini").GetBool("DualWield","bHookCamera",true);
+        const bool first=useSites && installSite.operator()<0>();
+        const bool second=useSites && installSite.operator()<1>();
         g_hooked=first || second;
-        tickPlate=!g_hooked;
-        if(tickPlate) REX::WARN("[DualWield] using gated shield tick, camera hooks unavailable");
-        if(g_hooked && enableBarrels) InstallBarrels();
-        return g_hooked;
+        poseInstalled=true;
+        REX::INFO("[DualWield] camera callbacks enabled={} sites={}/2, gameplay pose fallback available",useSites,int(first)+int(second));
+        if(enableBarrels) InstallBarrels();
+        return true;
 	}
 
 	void Configure(const Settings& a_s)
@@ -998,11 +1143,20 @@ namespace DW::Akimbo
     unsigned PlateViews(){return GetTickCount64()-plateSample.load()<500 ? plateViews.load() : 0u;}
     void TickPlate(RE::PlayerCharacter* player)
     {
-        if(!tickPlate || !player || (!shieldIk && !shieldRequest.load())) return;
-        const auto now=Clock::now();
-        const float dt=std::clamp(std::chrono::duration<float>(now-g_lastPose).count(),0.f,.1f);
-        g_lastPose=now;
-        UpdatePlate(player,dt,now);
+        if(!poseInstalled || !player) return;
+        poseGate.submit(false,GetTickCount64(),[&] {
+            // Keep the camera mod's final viewpoint. Only pose the player's
+            // attachments, with the same frame stamp and strike consumption.
+            auto* ui=RE::UI::GetSingleton();
+            if(!ui || ui->IsMenuOpen(RE::BSFixedString{"LoadingMenu"}) ||
+                ui->IsMenuOpen(RE::BSFixedString{"MainMenu"})) return;
+            static bool reported{};
+            if(!reported) {
+                REX::INFO("[DualWield] driving weapon pose on gameplay tick without camera writes");
+                reported=true;
+            }
+            AfterCamera(-1);
+        });
     }
 
     void PlateRequest(bool active,bool held,bool recoil)
@@ -1030,28 +1184,30 @@ namespace DW::Akimbo
 		return g_poseOn;
 	}
 
-	CombatShields::Bash::Pose ShieldPose()
+	CombatShields::Bash::Pose HeldShield(RE::Actor* player, const char* slot, bool requireVisible)
 	{
 		using namespace CombatShields::Bash;
-		auto* player = RE::PlayerCharacter::GetSingleton();
 		if (!player) return {};
-		auto* camera = RE::PlayerCamera::GetSingleton();
-		const bool first = camera && (camera->IsInFirstPerson() || camera->QCameraEquals(RE::CameraState::kIronSights));
+		// Damage, blocking and bash sweeps use only the world skeleton.
 		const auto feet = player->GetPosition();
-		for (int i=first ? 1 : 0; i>=0; --i) {
-			auto* hand = Find(Root(player,i!=0),"WeaponLeft");
-			auto* body = Find(hand,"CS770_Body");
-			if (!body || (body->flags & 1)) continue;
-			const auto& world = body->world;
-			const auto p = world.translate;
-			const float d = p.GetDistance(feet);
-			if (!(d>.1f && d<2.8f)) continue;
-			// Raw NiMatrix3 stores local axes by row (see the pose probe above).
-			auto axis = [&](int r) { return V{ E(world.rotate,r,0), E(world.rotate,r,1), E(world.rotate,r,2) }; };
-			CombatShields::Bash::Pose pose{{p.x,p.y,p.z},axis(0),axis(1),axis(2),world.scale};
-			if (pose.valid()) return pose;
-		}
-		return {};
+		auto* root = Root(player,false);
+		auto* hand = Find(root,slot);
+		auto* body = Find(hand,"CS770_Body");
+		if (!body || (body->flags & 1)) return {};
+		if (requireVisible && !MountPathVisible(body,hand,root)) return {};
+		const auto& world = body->world;
+		const auto p = world.translate;
+		const float d = p.GetDistance(feet);
+		if (!(d>.1f && d<2.8f)) return {};
+		// Raw NiMatrix3 stores local axes by row (see the pose probe above).
+		auto axis = [&](int r) { return V{ E(world.rotate,r,0), E(world.rotate,r,1), E(world.rotate,r,2) }; };
+		CombatShields::Bash::Pose pose{{p.x,p.y,p.z},axis(0),axis(1),axis(2),world.scale};
+		return pose.valid() ? pose : CombatShields::Bash::Pose{};
+	}
+
+	CombatShields::Bash::Pose ShieldPose()
+	{
+		return HeldShield(RE::PlayerCharacter::GetSingleton(),"WeaponLeft",false);
 	}
 
 	CombatShields::Bash::V TargetChest(RE::Actor* target)

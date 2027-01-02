@@ -38,6 +38,23 @@ namespace ARC::Passive {
             d.minValue=0; d.maxValue=8;
             if (!AV::Find(name)) AV::Declare(d);
         }
+        for (auto name:{"ArcChainLinks","ArcChainShackled"}) {
+            AV::Declaration d;
+            d.name=name; d.source="ArcaneConduit"; d.persist=false;
+            d.minValue=0; d.maxValue=10;
+            if (!AV::Find(name)) AV::Declare(d);
+        }
+        for (auto name:{"ArcChainMastery","ArcChainBreakingPoint","ArcChainHeavyShackles",
+                        "ArcChainGaolersLock","ArcChainExtraLinks"}) {
+            AV::Declaration d;
+            d.name=name; d.source="ArcaneConduit"; d.persist=true;
+            d.minValue=0; d.maxValue=MaxStored;
+            d.defaultValue=std::string_view(name)=="ArcChainExtraLinks" ? 0.f : 1.f;
+            if (!AV::Find(name)) AV::Declare(d);
+            Readout(std::string(name)+"Effective",[name](auto* ref,auto){
+                return float(Effective(ref,AV::Find(name)));
+            });
+        }
         AV::Declaration consume;
         consume.name="ArcKnifeSpendDuplicates"; consume.source="ArcaneConduit";
         consume.minValue=0; consume.maxValue=1;
@@ -62,25 +79,37 @@ namespace ARC::Passive {
     // Temporary native modifiers belong to the player. Store only the
     // changes made here. Other equipment and buffs retain their own deltas.
     struct NativeBonus {float delta{},after{};};
-    inline std::array<NativeBonus,4> applied{};
+    inline std::array<NativeBonus,7> applied{};
     inline std::mutex bonusLock;
     inline std::atomic_bool outlet{};
     inline float insulation{}, insulatedLife{};
-    inline std::array<RE::ActorValueInfo*,4> Values() {
+    inline std::array<RE::ActorValueInfo*,7> Values() {
         auto* av=RE::ActorValue::GetSingleton();
         if (!av) return {};
-        return {av->fireResist,av->frostResist,av->electricResist,av->speedMult};
+        return {av->fireResist,av->frostResist,av->electricResist,av->speedMult,av->poisonResist,av->magicResist,av->invisibility};
     }
+    enum Veil { Vigil, Ethereal, Step, Ascend, Fade, Ghost, Ward, Weave, Fortified, Cauterized, CinderWard, VeilCount };
+    inline std::array<float,VeilCount> veil{};
     inline void Adjust(float resist,bool near,bool restoring=false) {
         auto* player=RE::TESForm::LookupByID<RE::Actor>(0x14);
         if (!player) return;
         const auto attrs=Values();
         const auto temp=RE::ACTOR_VALUE_MODIFIER::kTemporary;
         const std::scoped_lock lock(bonusLock);
-        for (int i=0;i<4;++i) {
+        for (int i=0;i<7;++i) {
             auto& b=applied[i];
             float desired=i==3 ? (near ? 20.f : 0.f) : resist;
             if (i==2) desired=std::min(45.f,desired+insulation);
+            if (i==1 && veil[Ethereal]>0) desired=std::max(desired,25.f);
+            if (i==3 && (veil[Step]>0 || veil[Ghost]>0)) desired+=10.f;
+            if (i==4) desired=veil[Ascend]>0 ? 100.f : veil[Vigil]>0 ? 20.f : veil[Ethereal]>0 ? 15.f : 0.f;
+            if (i==5) desired=veil[Vigil]>0 || veil[Ethereal]>0 ? 15.f : 0.f;
+            if (i==6) desired=veil[Fade]>0 ? 1.f : 0.f;
+            if (i<3 && veil[Weave]>0) desired+=6.f;
+            if (i==0 && veil[CinderWard]>0) desired+=8.f;
+            if (i==0 && veil[Cauterized]>0) desired+=25.f;
+            if ((i<3 || i==5) && veil[Ward]>0) desired+=20.f;
+            if (i==4 && veil[Fortified]>0) desired=std::max(25.f,desired);
             if (!attrs[i] || desired==b.delta) continue;
             if (!restoring || std::abs(player->GetModifier(temp,*attrs[i])-b.after)<.01f)
                 player->ModActorValue(temp,*attrs[i],desired-b.delta);
@@ -112,6 +141,7 @@ namespace ARC::Passive {
         Adjust(it==guards.end() ? 0.f : 100.f*it->second.discount,near);
     }
     inline void Reset(const nlohmann::json* saved=nullptr,bool restoring=false) {
+        veil={};
         guards.clear();
         insulation=insulatedLife=0;
         touched.clear();
@@ -119,11 +149,11 @@ namespace ARC::Passive {
         if (restoring) {
             const std::scoped_lock lock(bonusLock);
             applied={};
-            if (saved && saved->is_array() && saved->size()==4)
-                for(int i=0;i<4;++i) {
+            if (saved && saved->is_array() && (saved->size()==4 || saved->size()==7))
+                for(size_t i=0;i<saved->size();++i) {
                     const auto& row=saved->at(i);
                     if (row.is_array() && row.size()==2 && row[0].is_number() && row[1].is_number())
-                        applied[i]={std::clamp(row[0].get<float>(),0.f,45.f),row[1].get<float>()};
+                        applied[i]={std::clamp(row[0].get<float>(),0.f,i==4?100.f:45.f),row[1].get<float>()};
                 }
         }
         Adjust(0,false,restoring);
@@ -139,7 +169,15 @@ namespace ARC::Passive {
             if (actor->GetFormID()==0x14) RefreshNative(outlet.load());
         }
     }
+    inline void Shroud(RE::Actor* a,Veil kind,float seconds) {
+        if (!a || a->GetFormID()!=0x14) return;
+        veil[kind]=std::max(veil[kind],seconds);
+        RefreshNative(outlet.load());
+    }
     inline void Age(float dt) {
+        bool expired=false;
+        for (auto& t:veil) if (t>0 && (t-=dt)<=0) expired=true;
+        if (expired) RefreshNative(outlet.load());
         if (insulatedLife>0 && (insulatedLife-=dt)<=0) {
             insulation=0;
             RefreshNative(outlet.load());

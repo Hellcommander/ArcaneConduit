@@ -1,0 +1,452 @@
+{
+  "Filename": "Materials\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips.mat",
+  "Import": [
+    "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+  ],
+  "Objects": [
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "d2_fx_wb_stonetusks_tips_energy"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:EB8544AF:AD209F51:E7A197F0"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayerID"
+        },
+        {
+          "Data": {
+            "AdaptiveEmittance": "true",
+            "EmissiveClipThreshold": "0.30",
+            "EnableAdaptiveLimits": "false",
+            "Enabled": "true",
+            "ExposureOffset": "0",
+            "FirstBlenderIndex": "BLEND_LAYER_0",
+            "FirstBlenderMode": "Lerp",
+            "FirstLayerIndex": "MATERIAL_LAYER_0",
+            "FirstLayerMaskIndex": "None",
+            "FirstLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "1.00000",
+                    "y": "0.89873",
+                    "z": "0.78481"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            },
+            "LuminousEmittance": "12",
+            "MaxOffsetEmittance": "1",
+            "MinOffsetEmittance": "0",
+            "SecondBlenderIndex": "BLEND_LAYER_1",
+            "SecondBlenderMode": "Lerp",
+            "SecondLayerActive": "false",
+            "SecondLayerIndex": "MATERIAL_LAYER_1",
+            "SecondLayerMaskIndex": "None",
+            "SecondLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "1",
+                    "y": "1",
+                    "z": "1"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            },
+            "ThirdLayerActive": "false",
+            "ThirdLayerIndex": "MATERIAL_LAYER_2",
+            "ThirdLayerMaskIndex": "None",
+            "ThirdLayerTint": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "1",
+                    "y": "1",
+                    "z": "1"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            }
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayeredEmissivityComponent",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "Route": "Effect"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::ShaderRouteComponent"
+        },
+        {
+          "Data": {
+            "FileName": "1LayerEffectGlass"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::ShaderModelComponent"
+        },
+        {
+          "Data": {
+            "BackLightingEnable": "true",
+            "BackLightingTintColor": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1.000000",
+                    "x": "0.550000",
+                    "y": "0.450000",
+                    "z": "1.000000"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color"
+            },
+            "BacklightingScale": "0.900000",
+            "BacklightingSharpness": "24.000000",
+            "FalloffStartAngle": "0.500000",
+            "FalloffStartOpacity": "0.480000",
+            "FalloffStopAngle": "70.000000",
+            "FalloffStopOpacity": "0.950000",
+            "Frosting": "false",
+            "FrostingBlurBias": "-2.000000",
+            "FrostingUnblurredBackgroundAlphaBlend": "0.999000",
+            "IsGlass": "true",
+            "MaterialOverallAlpha": "1.0",
+            "ReceiveDirectionalShadows": "true",
+            "ReceiveNonDirectionalShadows": "true",
+            "UseFallOff": "true"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::EffectSettingsComponent"
+        },
+        {
+          "Data": {
+            "SpecularOpacityOverride": "1.000000"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::OpacityComponent"
+        },
+        {
+          "Data": {
+            "FalloffStartAngles": {
+              "Data": [
+                "0.800000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStartOpacities": {
+              "Data": [
+                "60.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStopAngles": {
+              "Data": [
+                "70.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            },
+            "FalloffStopOpacities": {
+              "Data": [
+                "95.000000",
+                "0.000000",
+                "0.000000"
+              ],
+              "ElementType": "float",
+              "Type": "<collection>"
+            }
+          },
+          "Index": 0,
+          "Type": "BSMaterial::LayeredEdgeFalloffComponent"
+        }
+      ],
+      "Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "d2_fx_wb_stonetusks_tips_Layer1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:2FBA18F9:C625349E:FF32B46B"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MaterialID"
+        },
+        {
+          "Data": {
+            "ID": "res:ED367B58:9B8EB95F:D8D3EA8B"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::UVStreamID"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "<this>",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:EB8544AF:AD209F51:E7A197F0",
+      "Parent": "res:F316D5F5:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "d2_fx_wb_stonetusks_tips_Material1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "ID": "res:D42A6B31:FBFB3967:BC993D05"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::TextureSetID",
+          "Version": 3
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:EB8544AF:AD209F51:E7A197F0",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:2FBA18F9:C625349E:FF32B46B",
+      "Parent": "res:F316D64C:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "d2_fx_wb_stonetusks_tips_TextureSet1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        },
+        {
+          "Data": {
+            "DisableMipBiasHint": "true"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MipBiasSetting"
+        },
+        {
+          "Data": {
+            "Enabled": "false"
+          },
+          "Index": 2,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "Enabled": "true",
+            "Color": {
+              "Data": {
+                "Value": {
+                  "Data": {
+                    "w": "1",
+                    "x": "0",
+                    "y": "0",
+                    "z": "0"
+                  },
+                  "Type": "XMFLOAT4"
+                }
+              },
+              "Type": "BSMaterial::Color",
+              "Version": 1
+            }
+          },
+          "Index": 4,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "Enabled": "false"
+          },
+          "Index": 19,
+          "Type": "BSMaterial::TextureReplacement"
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_c.dds"
+          },
+          "Index": 0,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_n.dds"
+          },
+          "Index": 1,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_r.dds"
+          },
+          "Index": 3,
+          "Type": "BSMaterial::MRTextureFile",
+          "Version": 2
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_e.dds"
+          },
+          "Index": 2,
+          "Type": "BSMaterial::MRTextureFile"
+        },
+        {
+          "Data": {
+            "FileName": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_e.dds"
+          },
+          "Index": 19,
+          "Type": "BSMaterial::MRTextureFile"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:2FBA18F9:C625349E:FF32B46B",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:D42A6B31:FBFB3967:BC993D05",
+      "Parent": "res:F316D666:0005A4F1:A487E721"
+    },
+    {
+      "Components": [
+        {
+          "Data": {
+            "Name": "d2_fx_wb_stonetusks_tips_UVStream1"
+          },
+          "Index": 0,
+          "Type": "BSComponentDB::CTName"
+        }
+      ],
+      "Edges": [
+        {
+          "EdgeIndex": 0,
+          "To": "res:EB8544AF:AD209F51:E7A197F0",
+          "Type": "BSComponentDB2::OuterEdge"
+        }
+      ],
+      "ID": "res:ED367B58:9B8EB95F:D8D3EA8B",
+      "Parent": "res:20150940:0005A709:A487E721"
+    }
+  ],
+  "Summary": {
+    "Layer1": {
+      "Parent": "Data\\MATERIALS\\Layered\\ShaderModels\\1LayerStandard.mat",
+      "Textures": {
+        "Albedo": {
+          "File": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_c.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "Metalness": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "UseReplacement": true
+        },
+        "Normal": {
+          "File": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_n.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "Opacity": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "UseReplacement": true
+        },
+        "Roughness": {
+          "File": "Data\\Textures\\ArcaneConduit\\ArendethD2\\d2_fx_wb_stonetusks_tips_r.dds",
+          "Replacement": {
+            "w": 1,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "TextureResolutionHint": "Tiling",
+          "UseReplacement": false
+        },
+        "SecondaryOpacity": {
+          "File": "",
+          "Replacement": {
+            "w": 1,
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "UseReplacement": true
+        }
+      },
+      "UseVertexColorAsTint": false
+    }
+  },
+  "Version": 1
+}

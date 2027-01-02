@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <array>
 #include <cmath>
+#include <optional>
 
 namespace CMT::Designer {
     using Bill=std::map<std::string,float>;
@@ -93,6 +94,13 @@ namespace CMT::Designer {
             return type=="Universal" || accepts.empty() || accepts.contains("Universal") || accepts.contains(type);
         }
         int id{}, skin{}, roots{}, traits{};
+        bool venomMesh{};
+        std::optional<std::array<float,3>> muzzle;
+        int artIndex() const { return venomMesh ? 3 : skin; }
+        unsigned artForm(int palette) const {
+            if(venomMesh) return 0x890+palette;
+            return (palette ? 0x873+3*(palette-1) : 0x809)+skin;
+        }
         bool rigid{}, linked{}, weapon{};
         float reach{};
         int massKg{},ratingKN{};
@@ -180,6 +188,14 @@ namespace CMT::Designer {
                     require(nodes.at("inlet")==0);
                     m.reach=nodes.at("outlet").get<float>();
                     require(m.reach>=.01f && m.reach<=20.f);
+                    if(row.contains("mesh")){
+                        require(row.at("mesh")=="venom_spitter" && m.id==23 && m.skin==2);
+                        m.venomMesh=true;
+                        const auto& marker=row.at("muzzle");
+                        require(marker.is_array() && marker.size()==3);
+                        m.muzzle=marker.get<std::array<float,3>>();
+                        for(float coord:*m.muzzle) require(std::abs(coord)<=20.f);
+                    }else require(!row.contains("muzzle"));
                     // Legacy catalogues expose the original universal tip only.
                     static const std::set<std::string> types{"Structural","Vascular","Neural","Electrical",
                         "Weapon","Interior","Propulsion","Defensive","Arcane","Gravity","Universal"};

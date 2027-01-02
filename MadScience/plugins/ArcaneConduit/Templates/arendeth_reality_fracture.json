@@ -3,7 +3,7 @@
   "version": 1,
   "id": "arendeth_reality_fracture",
   "name": "Reality Fracture",
-  "description": "Fire a void needle that opens a temporal rupture at the impact point.",
+  "description": "Open a temporal rupture at your aim point, including above or below you.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "touch",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  38,
-                  0
+                  "Arc_MGEF_Slow",
+                  14,
+                  12
                 ]
               ],
               "mod": [
@@ -43,24 +43,11 @@
                 100,
                 100
               ],
-              "when": [
-                1,
-                1,
-                1,
-                25,
-                0
-              ],
-              "payload": [
-                "Arc_MGEF_Slow",
-                14,
-                12
-              ],
-              "target": "TemporalFracture",
-              "behavior": [
-                "Flight",
-                "Pierce"
-              ],
-              "fieldTune": [
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "TemporalFracture",
+              "tune": [
                 "v",
                 100,
                 100

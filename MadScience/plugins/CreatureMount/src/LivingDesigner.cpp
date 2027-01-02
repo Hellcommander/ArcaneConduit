@@ -33,7 +33,7 @@ namespace CMT::Designer {
     namespace {
         constexpr auto av="Arc_DAV_LivingDesign";
         constexpr const char* sockets[]={"Growth_Port","Growth_Starboard","Growth_Dorsal","Growth_Ventral","Growth_Aft","Growth_Fore"};
-        struct Graft { std::uint32_t owner,host,piece,base; int root; RE::NiTransform local; int code; Vec end,axis; int index; Row row; };
+        struct Graft { std::uint32_t owner,host,piece,base; int root; RE::NiTransform local; int code; Vec muzzle,axis; int index; Row row; };
         std::mutex gate;
         std::vector<Graft> grafts;
         namespace DAV=SFCF::DynamicAV;
@@ -251,7 +251,7 @@ namespace CMT::Designer {
             for(int i=0;i<p.count;++i){
                 int code=p.rows[i][0];
                 auto& mod=catalogue().entries.at(moduleId(code));
-                v.push_back(mod.skin+10*paletteOf(code)); v.push_back(p.poses[i].root);
+                v.push_back(mod.artIndex()+10*paletteOf(code)); v.push_back(p.poses[i].root);
                 v.push_back(mod.weapon ? -slotOf(code) : slotOf(code));
             }
             return v;
@@ -274,8 +274,8 @@ namespace CMT::Designer {
             auto* data=RE::TESDataHandler::GetSingleton();
             if(!base || !data) return false;
             const int code=p.rows[index][0], palette=paletteOf(code);
-            const unsigned skin=catalogue().entries.at(moduleId(code)).skin;
-            const unsigned art=(palette ? 0x873+3*(palette-1) : 0x809)+skin;
+            const auto& mod=catalogue().entries.at(moduleId(code));
+            const unsigned art=mod.artForm(palette);
             bool matches=false;
             for(auto* file:data->compiledFileCollection.smallFiles){
                 if(file && _stricmp(file->fileName,"ArcaneConduit_LivingShips.esm")==0){
@@ -291,15 +291,17 @@ namespace CMT::Designer {
             f.rotate=RE::NiMatrix3(x.x,y.x,z.x,0,x.y,y.y,z.y,0,x.z,y.z,z.z,0);
             auto c=t.center;
             // Rib geometry runs from z=0 to 2.3 m. Center its pivots on the artwork.
-            if(skin==1) c=c-t.rotation.apply({0,0,1.15f*t.scale});
+            if(mod.skin==1) c=c-t.rotation.apply({0,0,1.15f*t.scale});
             f.translate={c.x,c.y,c.z};
             std::scoped_lock lock(gate);
-            grafts.push_back({id,host->GetFormID(),piece->GetFormID(),base->GetFormID(),t.root,f,code,t.end,t.outlet.y,index,p.rows[index]});
+            grafts.push_back({id,host->GetFormID(),piece->GetFormID(),base->GetFormID(),t.root,f,code,t.launchOrigin(mod),t.outlet.y,index,p.rows[index]});
             return true;
         }
         RE::NiPointer<RE::NiAVObject> node(std::uint32_t id,std::uint32_t baseID=0){
             auto* form=RE::TESForm::LookupByID(id);
             auto* ref=form ? form->As<RE::TESObjectREFR>() : nullptr;
+            // CommonLib's As<TESObjectREFR> checks the exact REFR form type.
+            if(!ref && form) ref=form->As<RE::Actor>();
             if(!ref||ref->IsDeleted()||ref->IsDisabled()) return {};
             if(baseID){
                 auto base=ref->GetBaseObject();
@@ -553,7 +555,7 @@ namespace CMT::Designer {
         auto* anchor=host->GetObjectByName(RE::BSFixedString{sockets[emitter.root]});
         if(!anchor || !(anchor->world.scale>0)) return blocked;
         auto& w=anchor->world;
-        auto v=emitter.end,a=emitter.axis;
+        auto v=emitter.muzzle,a=emitter.axis;
         auto pos=w.translate+w.rotate*RE::NiPoint3(v.x,v.y,v.z)*w.scale;
         auto axis=w.rotate*RE::NiPoint3(a.x,a.y,a.z);
         Emit::Muzzle muzzle{{pos.x,pos.y,pos.z},{axis.x,axis.y,axis.z},emitter.host};

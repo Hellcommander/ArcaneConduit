@@ -1,3 +1,4 @@
+#include "ChainSpan.h"
 #include "HostOfChains.h"
 #include "FieldImpact.h"
 #include "SpellCraft.h"
@@ -77,6 +78,7 @@ namespace ARC::HostOfChains
 			float          energy{ 0.0f };
 			float          hitCd{ 0.0f };
 			bool           corpse{ false };
+            ChainDynamics::Span cable{};
 		};
 
 		struct Web
@@ -696,7 +698,8 @@ namespace ARC::HostOfChains
 			std::uint32_t       a_mat,
 			float               a_braid,
 			float               a_ang,
-			int                 a_beads)
+			int                 a_beads,
+            const ChainDynamics::Span* cable = nullptr)
 		{
 			auto        span = a_to - a_from;
 			const float len = span.Unitize();
@@ -709,7 +712,10 @@ namespace ARC::HostOfChains
 			for (int i = 1; i < n; ++i) {
 				const float t = static_cast<float>(i) / static_cast<float>(n);
 				auto        p = a_from + (span * (len * t));
-				p.z -= std::sin(t * 3.14159265f) * 0.2f;  // sag, metres
+				if (cable && cable->line.distance > .001f)
+                    p = cable->line.sample(t * cable->line.distance);
+                else
+                    p.z -= std::sin(t * 3.14159265f) * 0.2f;
 				if (a_braid > 0.0f) {
 					p = p + (side * (std::sin(a_ang + t * kTwoPi) * 0.23f * a_braid));
 				}
@@ -749,7 +755,6 @@ namespace ARC::HostOfChains
 				const auto to = ChestOf(body);
 				if (link.hop == 0) {
 					VisualFx::Overlay(to, { 0.0f, 0.0f, 1.0f }, mat, 8u, 0.70f, 0.10f);
-					continue;
 				}
 				const auto from = SourcePos(a_web, link.from);
 				auto        span = to - from;
@@ -758,7 +763,8 @@ namespace ARC::HostOfChains
 					continue;
 				}
 				const int beads = static_cast<int>(std::clamp(len / 0.4f, 8.0f, 16.0f));
-				PaintSpan(from, to, mat, braid, ang, beads);
+				PaintSpan(from, to, mat, braid, ang, beads, &link.cable);
+                if (link.cable.line.wrapped) continue;
 				if (auto* src = StreamSrc(a_web, link.from)) {
 					(void)FLP::Emit::StreamToward(src, body, mat, 10u, 1.35f);
 				}
@@ -792,11 +798,18 @@ namespace ARC::HostOfChains
 				}
 				it->corpse = victim->IsDead();
 				const auto  src = SourcePos(a_web, it->from);
-				const auto  at = victim->GetPosition();
+				const auto  at = ChestOf(victim);
 				const float dist = at.GetDistance(src);
 				it->rest = std::max(0.34f, it->rest + ((it->rest0 * restMul) - it->rest) * std::min(1.0f, a_dt * 1.8f));
-				if (it->hop > 0 && (dist > it->rest * 2.80f || dist > a_web.radiusCap * 1.35f)) {
-					VisualFx::Overlay(at, src - at, VeinMat(a_web), 10u, 1.40f, 0.10f);
+				// The host is the first physical connection, even with one enemy.
+                // Branch-only pull and overextension rules remain separate.
+                const bool overextended = it->hop > 0 &&
+                    (dist > it->rest * 2.80f || dist > a_web.radiusCap * 1.35f);
+                if (overextended || victim->parentCell != a_caster->parentCell ||
+                    !LiveProjectile::AdvanceSpan(it->cable,a_caster,src,at,a_dt,
+                        it->hop ? it->rest : it->rest0,VeinMat(a_web))) {
+                    if(it->id==a_web.host) a_web.host=0;
+                    VisualFx::Overlay(at, src - at, VeinMat(a_web), 10u, 1.40f, 0.10f);
 					Audio::Play("hostofchains_snap", at, false);
 					SnapChainStub(a_web);
 					it = a_web.links.erase(it);
@@ -818,7 +831,7 @@ namespace ARC::HostOfChains
 					}
 					(void)Motion::Limp(victim);
 					if (it->hop > 0) {
-						PullToward(a_caster, victim, src, a_web.tension * 0.22f);
+						PullToward(a_caster, victim, src, a_web.tension * 0.22f*(1.f+.1f*it->cable.load));
 					}
 					if (spin && it->hop > 0) {
 						auto radial = at - src;
@@ -892,7 +905,7 @@ namespace ARC::HostOfChains
 			link.id = a_victim->GetFormID();
 			link.from = a_from;
 			link.hop = a_hop;
-			link.rest0 = std::max(0.57f, a_victim->GetPosition().GetDistance(fromPos));
+			link.rest0 = std::max(0.57f, ChestOf(a_victim).GetDistance(fromPos));
 			link.rest = link.rest0;
 			link.energy = std::min(a_web.energyPerLink, a_web.chainCharge);
 			a_web.chainCharge = std::max(0.0f, a_web.chainCharge - link.energy);
@@ -957,7 +970,7 @@ namespace ARC::HostOfChains
 			}
 			a_web.host = pick->GetFormID();
 			a_web.pos = ChestOf(pick);
-			(void)BindLink(a_web, a_caster, pick, 0, 0);
+			(void)BindLink(a_web, a_caster, pick, a_caster->GetFormID(), 0);
 		}
 
 		void LashFrom(Web& a_web, RE::Actor* a_caster, RE::TESFormID a_source, std::uint8_t a_sourceHop)
@@ -1063,13 +1076,14 @@ namespace ARC::HostOfChains
 				if (!victim->IsHostileToActor(a_caster) && !cfg.HostOfChainsHurtsFriendly()) {
 					continue;
 				}
-				const float dmg = std::min(
+				if(!link.cable.ready()) continue;
+                const float dmg = std::min(
 					a_web.pulse * nodeMul * (0.55f + link.energy / std::max(a_web.energyPerLink, 1.0f) * 0.45f),
 					cfg.HostOfChainsMaxDamage());
 				Kinetics::ApplyDamage(victim, PlanetContext::Damage(dmg));
 				const auto src = SourcePos(a_web, link.from);
 				VisualFx::Overlay(victim->GetPosition(), src - victim->GetPosition(), mat, 8u, 0.90f, 0.10f);
-				if (auto* from = StreamSrc(a_web, link.from)) {
+				if (auto* from = StreamSrc(a_web, link.from); from && !link.cable.line.wrapped) {
 					(void)FLP::Emit::StreamToward(from, victim, mat, 8u, 1.4f);
 				}
 				if (a_web.electricTagged && prev) {

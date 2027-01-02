@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "presets": {
+    "arendeth_pressure_spike": {
+      "name": "Pressure Spike",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "pressure_spike",
+      "pattern": "PressureSpike",
+      "description": "Add pressure and bleed. Deal two extra damage per existing stack. At fifteen stacks release the last five direct hits."
+    },
+    "arendeth_capillary_rupture": {
+      "name": "Capillary Rupture",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "capillary_rupture",
+      "pattern": "CapillaryRupture",
+      "description": "Build pressure, inflict bleed and siphon health from direct damage."
+    },
+    "arendeth_circulatory_lock": {
+      "name": "Circulatory Lock",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "circulatory_lock",
+      "pattern": "CirculatoryLock",
+      "description": "Clamp circulation for two seconds and build pressure."
+    },
+    "arendeth_pressure_dump": {
+      "name": "Pressure Dump",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "pressure_dump",
+      "pattern": "PressureDump",
+      "description": "Consume pressure and bleed within three metres. Each spent pressure stack deals two damage. Leave one fresh stack."
+    },
+    "arendeth_hypertensive_field": {
+      "name": "Hypertensive Field",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "hypertensive_field",
+      "pattern": "HypertensiveField",
+      "description": "Add two pressure stacks in a four metre radius."
+    },
+    "arendeth_blood_puppetry": {
+      "name": "Blood Puppetry",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "blood_puppetry",
+      "pattern": "BloodPuppetry",
+      "description": "Force three delayed self-damage pulses and inflict laceration."
+    },
+    "arendeth_sanguine_channel": {
+      "name": "Sanguine Channel",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "sanguine_channel",
+      "pattern": "SanguineChannel",
+      "description": "Recover 40% of direct health loss."
+    },
+    "arendeth_contagious_rupture": {
+      "name": "Contagious Rupture",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "contagious_rupture",
+      "pattern": "ContagiousRupture",
+      "description": "Fire two blood missiles at other nearby foes."
+    },
+    "arendeth_bloodshed_spawn": {
+      "name": "Bloodshed Spawn",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "bloodshed_spawn",
+      "pattern": "BloodshedSpawn",
+      "description": "Leave a firing blood slime and shed more as you move for eight seconds."
+    },
+    "arendeth_bloodward": {
+      "name": "Bloodward",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "bloodward",
+      "pattern": "Bloodward",
+      "description": "Gain resistance, regeneration and 10% leech on direct blood hits for eight seconds."
+    },
+    "arendeth_sanguine_corruption": {
+      "name": "Sanguine Corruption",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "sanguine_corruption",
+      "pattern": "SanguineCorruption",
+      "description": "Turn the victim into a blood turret for eight seconds. Cast Sanguine Rupture nearby to detonate it."
+    },
+    "arendeth_sanguine_rupture": {
+      "name": "Sanguine Rupture",
+      "source": "NecromancerSanguimancy",
+      "school": "Phasics",
+      "material": "prismatic_solvent",
+      "payload": "sanguine_rupture",
+      "pattern": "SanguineRupture",
+      "description": "Consume a nearby puppet to add twice your last five health losses since corruption to a four metre blast."
+    }
+  },
+  "patterns": {
+    "PressureSpike": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_needle",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "PressureSpike",
+        100,
+        100
+      ]
+    },
+    "CapillaryRupture": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_glob",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CapillaryRupture",
+        100,
+        100
+      ]
+    },
+    "CirculatoryLock": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_tendril",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CirculatoryLock",
+        100,
+        100
+      ]
+    },
+    "PressureDump": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_droplet",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "PressureDump",
+        100,
+        100
+      ]
+    },
+    "HypertensiveField": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_glob",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "HypertensiveField",
+        100,
+        100
+      ]
+    },
+    "BloodPuppetry": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_tendril",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "BloodPuppetry",
+        100,
+        100
+      ]
+    },
+    "SanguineChannel": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_channel",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SanguineChannel",
+        100,
+        100
+      ]
+    },
+    "ContagiousRupture": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_leap",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "ContagiousRupture",
+        100,
+        100
+      ]
+    },
+    "BloodshedSpawn": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_glob",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "BloodshedSpawn",
+        100,
+        100
+      ]
+    },
+    "Bloodward": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_droplet",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "Bloodward",
+        100,
+        100
+      ]
+    },
+    "SanguineCorruption": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_coleap",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SanguineCorruption",
+        100,
+        100
+      ]
+    },
+    "SanguineRupture": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sgm_needle",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "SanguineRupture",
+        100,
+        100
+      ]
+    }
+  },
+  "payloads": {
+    "pressure_spike": [
+      [
+        "contact",
+        12,
+        0,
+        0
+      ]
+    ],
+    "capillary_rupture": [
+      [
+        "contact",
+        14,
+        0,
+        0
+      ]
+    ],
+    "circulatory_lock": [
+      [
+        "contact",
+        9,
+        0,
+        0
+      ]
+    ],
+    "pressure_dump": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "hypertensive_field": [
+      [
+        "contact",
+        10,
+        0,
+        0
+      ]
+    ],
+    "blood_puppetry": [
+      [
+        "contact",
+        10,
+        0,
+        0
+      ]
+    ],
+    "sanguine_channel": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "contagious_rupture": [
+      [
+        "contact",
+        14,
+        0,
+        0
+      ]
+    ],
+    "bloodshed_spawn": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "bloodward": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "sanguine_corruption": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "sanguine_rupture": [
+      [
+        "contact",
+        20,
+        0,
+        0
+      ]
+    ]
+  }
+}

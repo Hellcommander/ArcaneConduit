@@ -7,7 +7,9 @@ from sfform import Form, quest, mgef, spel, alch
 from sfplugin import Sub, build_group, build_tes4, iter_records, local_form_id
 
 OUT = Path(__file__).resolve().parents[2] / 'Build/Data/ArcaneConduit_Anchorage.esm'
-MASTERS = ['Starfield.esm', 'ArcaneConduit.esm']
+# Conduit is a small master. The guide resolves its marker through the native
+# bridge at runtime. All external record references here are vanilla.
+MASTERS = ['Starfield.esm']
 
 
 def fid(i):
@@ -71,6 +73,7 @@ def build():
                         author='ArcaneConduit', description='The Wandering Signal')
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(header + body)
+    assert header.count(b'MAST') == 1 and b'Starfield.esm\0' in header
     records = {r.form_id: r for r in iter_records(OUT) if r.form_id}
     assert set(records) == set(map(fid, range(0x800, 0x809)))
     for item, fx in ((receiver, scanner), (power, warp)):

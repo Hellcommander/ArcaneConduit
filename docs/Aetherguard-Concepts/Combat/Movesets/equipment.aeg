@@ -1,0 +1,14 @@
+# loadout | id | role | plugin/dynamic | plugin/owner | local ID/key | side | initial style
+pack|1|ag_slots
+loadout|ag_slots:foot-r|foot|plugin|ArcaneConduit-Aetherguard.esm|0x804|right|aetherguard:default
+loadout|ag_slots:foot-l|foot|plugin|ArcaneConduit-Aetherguard.esm|0x805|left|aetherguard:default
+loadout|ag_slots:full-body|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x814|right|aetherguard:default
+loadout|ag_slots:full-miner|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x81C|right|aetherguard:default
+loadout|ag_slots:full-marine|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x824|right|aetherguard:default
+loadout|ag_slots:full-technician|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x82C|right|aetherguard:default
+loadout|ag_slots:body|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x816|right|aetherguard:default
+loadout|ag_slots:miner|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x81E|right|aetherguard:default
+loadout|ag_slots:marine|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x826|right|aetherguard:default
+loadout|ag_slots:technician|overlay|plugin|ArcaneConduit-Aetherguard.esm|0x82E|right|aetherguard:default
+# Only applied with an equipped fist or overshoes. Never hijack an ordinary knife by itself.
+loadout|ag_slots:knife|primary|plugin|Starfield.esm|0x35A48|left|ag_gate:iron_gate

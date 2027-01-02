@@ -7,6 +7,8 @@
 #include "Air.h"
 
 #include "ArcPath.h"
+#include "AstralRuntime.h"
+#include "WeaveGrowth.h"
 #include "Audio.h"
 #include "BurgeoningGrowth.h"
 #include "Config.h"
@@ -149,9 +151,16 @@ namespace ARC::Storm
 			bool  applied{ false };
 		};
 
+		struct StrikeTip {
+			unsigned victim;
+			RE::NiPoint3 sky;
+			float damage;
+			WeaveGrowth::Leader leader{};
+		};
 		struct Node
 		{
 			SpellForms::FieldContact contact;
+			std::vector<StrikeTip> tips;
 			RE::TESFormID caster{ 0 };
 			RE::NiPoint3  pos{};
 			float         radius{ 6.0f };  // metres
@@ -373,19 +382,41 @@ namespace ARC::Storm
 			a_actor->SetActorValue(*av->speedMult, debuff.original * keep);
 		}
 
-		void DrawStrike(const Node& a_node, const RE::NiPoint3& a_from, const RE::NiPoint3& a_to)
+		void AdvanceTips(Node& a_node,RE::Actor* caster,float seconds)
 		{
-			ArcPath::Spec spec;
-			spec.from = a_from;
-			spec.to = a_to;
-			spec.material = a_node.material;
-			spec.intensity = 0.72f;
-			spec.instability = Overheat::Fraction();
-			spec.segments = 6;
-			spec.seed = a_node.seed + a_node.pulseIndex;
-			(void)ArcPath::DrawBolt(spec);
-			VisualFx::OverlayBurst(a_to, a_node.material, 0.42f);
-			Audio::Play("lightning_arc", a_to, false);
+			std::erase_if(a_node.tips,[&](StrikeTip& tip) {
+				auto* victim=RE::TESForm::LookupByID<RE::Actor>(tip.victim);
+				if(!MayStrike(caster,victim) || a_node.remaining<=0) return true;
+				const auto at=victim->GetPosition();
+				if(at.GetDistance(a_node.pos)>a_node.radius) return true;
+				// Give even large storms time to cross their own diameter.
+				if(!AstralFire::GrowOrb(tip.leader,caster,victim,tip.sky,2*a_node.radius+5,
+					seconds,a_node.material,.72f,std::max(12.f,4*a_node.radius+10)))
+					return !tip.leader.tip.target;
+				VisualFx::OverlayBurst(at,a_node.material,.42f);
+				Audio::Play("lightning_arc",at,false);
+				const auto dmg=tip.damage;
+				a_node.contact.Apply(caster, victim);
+				Kinetics::ApplyDamage(victim, dmg);
+				ApplySlow(a_node, victim);
+
+				auto delta = at - a_node.pos;
+				if (delta.Unitize() <= 0.0f) {
+					delta = { 0.0f, 1.0f, 0.0f };
+				}
+				RE::NiPoint3 kick = {
+					-delta.y * WindForce(),
+					delta.x * WindForce(),
+					WindForce() * 0.22f
+				};
+				if (a_node.magnetize || MagneticTwister::Encloses(at)) {
+					kick = kick + ((a_node.pos - at) * 0.35f);
+				}
+				Motion::Push(victim, kick + Air::Flow(at));
+				Kinetics::Track(victim, caster);
+				a_node.cool[victim->GetFormID()] = HitCooldown();
+				return true;
+			});
 		}
 
 		void Gust(Node& a_node, RE::Actor* a_caster, float a_radiusMul, float a_damageMul)
@@ -467,32 +498,14 @@ namespace ARC::Storm
 					continue;
 				}
 
-				const auto at = victim->GetPosition();
+				if(a_node.tips.size()>=10) break;
+				if(std::any_of(a_node.tips.begin(),a_node.tips.end(),[&](const auto& t){return t.victim==victim->GetFormID();})) continue;
 				RE::NiPoint3 sky = a_node.pos;
 				sky.x += (U01(rng) - 0.5f) * a_node.radius * 0.55f;
 				sky.y += (U01(rng) - 0.5f) * a_node.radius * 0.55f;
 				sky.z += 2.3f + U01(rng) * 1.15f;  // metres
+				a_node.tips.push_back({victim->GetFormID(),sky,dmg});
 
-				a_node.contact.Apply(caster, victim);
-				Kinetics::ApplyDamage(victim, dmg);
-				ApplySlow(a_node, victim);
-
-				auto delta = at - a_node.pos;
-				if (delta.Unitize() <= 0.0f) {
-					delta = { 0.0f, 1.0f, 0.0f };
-				}
-				RE::NiPoint3 kick = {
-					-delta.y * WindForce(),
-					delta.x * WindForce(),
-					WindForce() * 0.22f
-				};
-				if (a_node.magnetize || MagneticTwister::Encloses(at)) {
-					kick = kick + ((a_node.pos - at) * 0.35f);
-				}
-				Motion::Push(victim, kick + Air::Flow(at));
-				Kinetics::Track(victim, caster);
-				DrawStrike(a_node, sky, at);
-				a_node.cool[victim->GetFormID()] = HitCooldown();
 				++fired;
 			}
 
@@ -558,6 +571,7 @@ namespace ARC::Storm
 				}
 			}
 
+			AdvanceTips(a_node,caster,a_seconds);
 			if (a_node.pulseWait <= 0.0f && a_node.remaining > 0.0f) {
 				Pulse(a_node, a_seconds);
 			}
@@ -767,17 +781,24 @@ namespace ARC::Storm
 		if (!Enabled()) {
 			return false;
 		}
-		const auto tuning = SpellForms::TuningFor(a_spell, 'v');
+		const auto traits = SpellForms::TraitsFor(a_spell);
+		const bool paired = traits.paired.tuning.variant == "Storm";
+		const auto tuning = paired ? traits.paired.tuning : SpellForms::TuningFor(a_spell, 'v');
 		const auto variant = tuning.variant;
 		if (tuning.projectileImpact) {
 			if (!a_origin) return false;
-			const auto traits = SpellForms::TraitsFor(a_spell);
+            if (const auto* pattern=Disaster::Find(variant)) {
+                if (pattern->Thorn()) return pattern->ThornImpact() && Thornblight::Component(
+                    a_caster,a_spell,int(pattern->kind)-int(Disaster::Kind::Q0),a_origin);
+                if (!pattern->Aura() && AtCapacity(true)) return false;
+                return Disaster::Start(a_caster,a_spell,*pattern,*a_origin,-1,1,true);
+            }
 			const auto material = FLP::Catalog::Lookup(traits.impactMaterial).value_or(14u);
 			if (variant == "SteelRain" || variant == "Hailstorm") {
 				const bool hail = variant == "Hailstorm";
 				return !AtCapacity(hail) && SteelRain::Start(a_caster, a_spell, *a_origin, material, hail);
 			}
-			return variant == "Storm" && OpenStorm(a_caster, *a_origin, traits.impactCost, 0.f,
+			return variant == "Storm" && OpenStorm(a_caster, *a_origin, paired ? traits.paired.cost : traits.impactCost, 0.f,
 				material, false, 1.f, a_spell);
 		}
 		if (const auto* pattern = Disaster::Find(variant)) {

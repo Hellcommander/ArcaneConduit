@@ -3,7 +3,7 @@
   "version": 1,
   "id": "projectile_spatial_compression",
   "name": "Spatial Compression (Projectile)",
-  "description": "Fire an aimed projectile carrying Contact. On impact, release Spatial Compression.",
+  "description": "Fire an aimed projectile carrying Slow. On impact, release Spatial Compression.",
   "author": "Arendeth",
   "tags": [
     "Arendeth",
@@ -31,9 +31,9 @@
               "delivery": "aimed",
               "effects": [
                 [
-                  "Arc_MGEF_Contact",
-                  44,
-                  0
+                  "Arc_MGEF_Slow",
+                  10,
+                  4
                 ]
               ],
               "mod": [
@@ -52,7 +52,7 @@
               ],
               "payload": [
                 "Arc_MGEF_Slow",
-                20,
+                10,
                 4
               ],
               "target": "SpatialCompression",
@@ -60,12 +60,6 @@
                 "v",
                 100,
                 100
-              ],
-              "motion": [
-                0,
-                1,
-                0,
-                0
               ],
               "record": [
                 "Arc_Proj_Imported_d2_fx_spb_vortex",

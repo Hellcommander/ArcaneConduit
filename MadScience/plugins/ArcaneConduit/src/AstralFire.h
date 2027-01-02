@@ -2,7 +2,7 @@
 
 #include "MaterialThermalCore.h"
 #include "WeaveSpatial.h"
-#include "WeaveMesh.h"
+#include "WeaveSurface.h"
 
 #include <array>
 #include <cstdint>
@@ -90,6 +90,8 @@ namespace ARC::AstralFire
 		MaterialThermal::Profile material{};
 		double joules{}, response{ 1 }, recentDelta{}, stress{};
 		Track surface{};
+		bool animated{};
+		WeaveSpatial::Interval coldWindow{}, hotWindow{};
 
 		auto State() const { return MaterialThermal::FromEnthalpy(static_cast<float>(joules), material); }
 		double Floor() const { return (-80.0 - material.meltC)*material.capacity; }
@@ -183,7 +185,7 @@ namespace ARC::AstralFire
 			expired = true;
 		}
 
-		bool Step(const Frame& f, std::span<Patch> patches, const WeaveMesh::Basis* basis = nullptr)
+		bool Step(const Frame& f, std::span<Patch> patches, const WeaveMesh::Basis* basis = nullptr, bool rendered = false)
 		{
 			if (expired || f.cast != cast || f.tick != next || patches.size() > maxPatches ||
 				!(f.clearUntil >= 0 && f.clearUntil <= 1)) return false;
@@ -192,7 +194,10 @@ namespace ARC::AstralFire
 				!std::isfinite(f.start.emitter.Dot(f.start.emitter)) ||
 				!std::isfinite(f.end.emitter.Dot(f.end.emitter))) return false;
 
+			if (rendered && !basis) return false;
 			const WeaveMesh::Basis axes = basis ? *basis : WeaveMesh::Basis{};
+			const auto coldMesh = rendered ? WeaveSurface::SweepRegion(axes,cold) : WeaveSurface::SweepMesh{};
+			const auto hotMesh = rendered ? WeaveSurface::SweepRegion(axes,hot) : WeaveSurface::SweepMesh{};
 			const WeaveMesh::Lobe cryonic{axes.Evaluate(cold.start), axes.Evaluate(cold.end)};
 			const WeaveMesh::Lobe ember{axes.Evaluate(hot.start), axes.Evaluate(hot.end)};
 			std::array<Patch*, maxPatches> order{};
@@ -206,8 +211,8 @@ namespace ARC::AstralFire
 				auto& p = *order[i];
 				if (!p.Valid() || (i && order[i-1]->key == p.key)) return false;
 				batch[i] = { p.key,
-					basis ? cryonic.Contact(p.surface,f.clearUntil) : WeaveSpatial::Sweep(cold,p.surface,0,f.clearUntil),
-					basis ? ember.Contact(p.surface,f.clearUntil) : WeaveSpatial::Sweep(hot,p.surface,0,f.clearUntil) };
+					p.animated ? p.coldWindow : rendered ? coldMesh.Contact(p.surface,f.clearUntil) : basis ? cryonic.Contact(p.surface,f.clearUntil) : WeaveSpatial::Sweep(cold,p.surface,0,f.clearUntil),
+					p.animated ? p.hotWindow : rendered ? hotMesh.Contact(p.surface,f.clearUntil) : basis ? ember.Contact(p.surface,f.clearUntil) : WeaveSpatial::Sweep(hot,p.surface,0,f.clearUntil) };
 				for (auto window : { batch[i].cold, batch[i].hot }) {
 					if (window.result == WeaveSpatial::Result::Unknown) return false;
 					if (!window.Hit()) continue;

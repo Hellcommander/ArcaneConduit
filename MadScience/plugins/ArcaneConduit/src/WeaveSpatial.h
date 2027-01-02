@@ -127,9 +127,9 @@ namespace ARC::WeaveSpatial
 	// then by the axial distance required to include the lateral offset.
 	template<class Vec>
 	Interval Cone(const Vec& p, const Vec& from, const Vec& to, const Vec& axis,
-		double range, double cosine)
+		double range, double cosine, double finalRange = -1)
 	{
-		const auto radial = AgainstPoint(p, from, to, range, range);
+		const auto radial = AgainstPoint(p, from, to, range, finalRange<0 ? range : finalRange);
 		if (!radial.Hit()) return radial;
 		const Point d{ axis.x, axis.y, axis.z };
 		const double length = std::sqrt(d.Dot(d));

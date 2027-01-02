@@ -1,7 +1,10 @@
+#include "RE/T/TESObjectCELL.h"
 #include "ChargedRunes.h"
 #include "ModifierImpact.h"
 
 #include "ArcPath.h"
+#include "AstralRuntime.h"
+#include "WeaveGrowth.h"
 #include "Audio.h"
 #include "Config.h"
 #include "Construct.h"
@@ -84,6 +87,8 @@ namespace ARC::ChargedRunes
 			float         left{ 0.0f };
 			std::uint32_t material{ 0 };
 			std::uint32_t owner{};
+			WeaveGrowth::Leader leader{};
+			RE::NiPoint3 sky{};
 		};
 		std::vector<Imprint> g_imprints;
 
@@ -187,84 +192,87 @@ namespace ARC::ChargedRunes
 			return static_cast<float>(h & 0xFFFFu) / 65535.0f;
 		}
 
-		void Bolt(const RE::NiPoint3& a_from, const RE::NiPoint3& a_to, std::uint32_t a_mat, float a_intensity, float a_inst,
-			std::uint32_t a_seed)
-		{
-			ArcPath::Spec spec;
-			spec.from = a_from;
-			spec.to = a_to;
-			spec.material = a_mat;
-			spec.intensity = a_intensity;
-			spec.instability = a_inst;
-			spec.seed = a_seed;
-			(void)ArcPath::DrawBolt(spec);
-		}
-
-		// Leftover hops past the radius (uChainCap / fChainChance). Returns nothing.
-		void Hops(const Rune& a_rune, RE::Actor* a_caster, RE::NiPoint3 a_from, std::vector<std::uint32_t>& a_ignore,
-			float a_damage, float a_charge, std::uint32_t a_mat, float a_inst, float a_radius, float a_intensity)
-		{
-			const auto& cfg = Config::Get();
-			const auto  chainCap = std::max(1u, cfg.ChargedRunesChainCap());
-			const float chainChance = cfg.ChargedRunesChainChance();
-			for (std::uint32_t extra = 0; extra < chainCap; ++extra) {
-				if (HopRoll(a_rune.id, extra, a_charge) > chainChance) {
-					break;
-				}
-				auto* next = ArcPath::SelectTarget(a_caster, a_from, a_radius * ArcPath::HopMul(a_mat), a_caster, &a_ignore);
-				if (!next) {
-					break;
-				}
-				const float hopDmg = a_damage * 0.55f;
-				Kinetics::ApplyDamage(next, hopDmg);
-				MaterialFx::Wound(next, hopDmg, a_mat);
-				Bolt(a_from, ChestOf(next), a_mat, a_intensity * 0.85f, a_inst, a_rune.id ^ next->GetFormID() ^ extra);
-				Audio::Play("lightning_arc", next->GetPosition(), false);
-				a_ignore.push_back(next->GetFormID());
-				a_from = ChestOf(next);
-			}
-		}
-
-		// Burst (and each Anchor pulse): every body in the radius, then hops.
-		void Radial(const Rune& a_rune, const RE::NiPoint3& a_pos, RE::Actor* a_caster, float a_wound, float a_charge,
-			std::uint32_t a_mat, float a_inst, float a_radius, bool a_hops)
-		{
-			const float                intensity = 0.65f + a_charge * 0.004f;
+		struct RuneArc {
+			WeaveGrowth::Leader leader{};
+			unsigned owner{},cell{},target{},relay{},rune{},mat{},hop{},count{};
+			RE::NiPoint3 from{};
+			float wound{},base{},charge{},range{},radius{},intensity{};
+			bool track{};
 			std::vector<std::uint32_t> ignore;
-			RE::NiPoint3               from = a_pos;
-			for (auto* victim : Targeting::ActorsNearPoint(static_cast<RE::TESObjectREFR*>(a_caster), a_pos, a_radius, a_caster)) {
-				if (!victim || victim->IsDead()) {
-					continue;
+		};
+		std::vector<RuneArc> arcs;
+		constexpr std::size_t maxArcs=48;
+
+		void TickArcs(float dt)
+		{
+			auto pending=std::move(arcs);
+			arcs.clear();
+			for(auto& a:pending) {
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(a.owner);
+				if(!caster || caster->IsDead() || !caster->parentCell || caster->parentCell->GetFormID()!=a.cell) continue;
+				if(a.relay) {
+					auto* relay=RE::TESForm::LookupByID<RE::Actor>(a.relay);
+					if(!relay || relay->parentCell!=caster->parentCell) continue;
+					a.from=ChestOf(relay);
 				}
-				Kinetics::ApplyDamage(victim, a_wound);
-				MaterialFx::Wound(victim, a_wound, a_mat);
-				Bolt(a_pos, ChestOf(victim), a_mat, intensity, a_inst, a_rune.id ^ victim->GetFormID());
-				ignore.push_back(victim->GetFormID());
-				from = ChestOf(victim);
-			}
-			if (a_hops) {
-				Hops(a_rune, a_caster, from, ignore, a_wound, a_charge, a_mat, a_inst, a_radius, intensity);
+				auto* target=RE::TESForm::LookupByID<RE::Actor>(a.target);
+				if(!target || target->IsDead()) continue;
+				if(AstralFire::GrowOrb(a.leader,caster,target,a.from,a.range,dt,a.mat,a.intensity,24.f)) {
+					MaterialFx::Wound(target,a.wound,a.mat);
+					if(a.track) Kinetics::Track(target,caster);
+					if(a.hop) Audio::Play("lightning_arc",target->GetPosition(),false);
+					if(a.hop>=a.count || HopRoll(a.rune,a.hop,a.charge)>Config::Get().ChargedRunesChainChance()) continue;
+					a.range=a.radius*ArcPath::HopMul(a.mat);
+					auto* next=ArcPath::SelectTarget(caster,ChestOf(target),a.range,caster,&a.ignore);
+					if(!next) continue;
+					a.relay=a.target;
+					a.target=next->GetFormID();
+					a.ignore.push_back(a.target);
+					a.wound=a.base*.55f;
+					a.track=false;
+					if(!a.hop++) a.intensity*=.85f;
+				} else if(!a.leader.tip.target) continue;
+				if(arcs.size()<maxArcs) arcs.push_back(std::move(a));
 			}
 		}
 
-		// Shunt: the whole glyph into the nearest hostile (2x radius), one heavy
-		// bolt, then the usual hops from that body.
-		void Shunt(const Rune& a_rune, const RE::NiPoint3& a_pos, RE::Actor* a_caster, float a_wound, float a_charge,
-			std::uint32_t a_mat, float a_inst, float a_radius)
+		void Launch(const Rune& rune,const RE::NiPoint3& from,RE::Actor* caster,float wound,float charge,
+			unsigned mat,float radius,bool hops,RE::Actor* shunt)
 		{
-			auto* target = ArcPath::SelectTarget(a_caster, a_pos, a_radius * 2.0f, a_caster, nullptr);
-			if (!target) {
-				Radial(a_rune, a_pos, a_caster, a_wound, a_charge, a_mat, a_inst, a_radius, true);  // nothing to shunt into
-				return;
+			if(!caster || !caster->parentCell || arcs.size()>=maxArcs) return;
+			std::vector<std::uint32_t> ids;
+			if(shunt) ids.push_back(shunt->GetFormID());
+			else for(auto* victim:Targeting::ActorsNearPoint(caster,from,radius,caster)) {
+				if(!victim || victim->IsDead()) continue;
+				ids.push_back(victim->GetFormID());
+				if(ids.size()+arcs.size()>=maxArcs) break;
 			}
-			const float hit = a_wound * kShuntMul;
-			Kinetics::ApplyDamage(target, hit);
-			MaterialFx::Wound(target, hit, a_mat);
-			Kinetics::Track(target, a_caster);
-			const float intensity = 0.9f + a_charge * 0.006f;
-			Bolt(a_pos, ChestOf(target), a_mat, intensity, a_inst, a_rune.id ^ target->GetFormID());
-			std::vector<std::uint32_t> ignore{ target->GetFormID() };
-			Hops(a_rune, a_caster, ChestOf(target), ignore, a_wound, a_charge, a_mat, a_inst, a_radius, intensity);
+			for(auto id:ids) {
+				auto& a=arcs.emplace_back();
+				a.owner=caster->GetFormID();a.cell=caster->parentCell->GetFormID();
+				a.target=id;a.rune=rune.id;a.mat=mat;a.from=from;
+				a.base=wound;a.wound=shunt ? wound*kShuntMul:wound;
+				a.track=shunt!=nullptr;a.charge=charge;a.radius=radius;
+				a.range=shunt ? radius*2:radius;
+				a.intensity=shunt ? .9f+charge*.006f:.65f+charge*.004f;
+				if(hops && id==ids.back()) {
+					a.ignore=ids;
+					a.count=std::clamp(Config::Get().ChargedRunesChainCap(),1u,32u);
+				}
+			}
+		}
+
+		void Radial(const Rune& rune,const RE::NiPoint3& pos,RE::Actor* caster,float wound,float charge,
+			unsigned mat,float,float radius,bool hops)
+		{
+			Launch(rune,pos,caster,wound,charge,mat,radius,hops,nullptr);
+		}
+
+		void Shunt(const Rune& rune,const RE::NiPoint3& pos,RE::Actor* caster,float wound,float charge,
+			unsigned mat,float,float radius)
+		{
+			auto* target=ArcPath::SelectTarget(caster,pos,radius*2,caster,nullptr);
+			Launch(rune,pos,caster,wound,charge,mat,radius,true,target);
 		}
 
 		// Imprint: every body in the radius carries a share that goes off later.
@@ -295,12 +303,15 @@ namespace ARC::ChargedRunes
 					continue;
 				}
 				const auto chest = ChestOf(victim);
-				Kinetics::ApplyDamage(victim, it->damage);
-				MaterialFx::Wound(victim, it->damage, it->material);
-				if (auto* caster = it->owner ? RE::TESForm::LookupByID<RE::Actor>(it->owner) : Essence::PlayerActor()) {
-					Kinetics::Track(victim, caster);
+				auto* caster=it->owner ? RE::TESForm::LookupByID<RE::Actor>(it->owner) : Essence::PlayerActor();
+				if(!it->leader.tip.target) it->sky=chest+RE::NiPoint3{0,0,2.5f};
+				if(!AstralFire::GrowOrb(it->leader,caster,victim,it->sky,4.f,a_dt,it->material,.9f)) {
+					if(it->leader.tip.target) {++it;continue;}
+					it=g_imprints.erase(it);
+					continue;
 				}
-				Bolt(chest + RE::NiPoint3{ 0.0f, 0.0f, 2.5f }, chest, it->material, 0.9f, Overheat::Fraction(), it->rune ^ it->victim);
+				MaterialFx::Wound(victim,it->damage,it->material);
+				Kinetics::Track(victim,caster);
 				ArcPath::Flash(chest, it->material, 0.6f);
 				Audio::Play("lightning_hit", chest, false);
 				it = g_imprints.erase(it);
@@ -551,6 +562,7 @@ namespace ARC::ChargedRunes
 	void Update(float a_dt)
 	{
 		if (Enabled() && a_dt > 0.0f) {
+			TickArcs(a_dt);
 			TickImprints(a_dt);
 			if (const auto key = DetonateKey()) {
 				static bool watching = false;
@@ -702,6 +714,7 @@ namespace ARC::ChargedRunes
 
 	void Clear()
 	{
+		arcs.clear();
 		g_runes.clear();
 		g_imprints.clear();
 		g_depth = 0;

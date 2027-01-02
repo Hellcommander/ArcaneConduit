@@ -1,0 +1,66 @@
+{
+  "schema": "arcane-conduit-template",
+  "version": 1,
+  "id": "arendeth_ab_magnetic_draw",
+  "name": "Magnetic Draw",
+  "description": "Pull and briefly pin enemies in a small area. Adds three Shock.",
+  "author": "Arendeth",
+  "tags": [
+    "Arendeth",
+    "AmazonArcaneBallistics"
+  ],
+  "width": 5,
+  "height": 5,
+  "activeBank": 0,
+  "banks": [
+    {
+      "index": 0,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": 1,
+          "key": "craft:new",
+          "preset": "d2:arendeth_ab_magnetic_draw",
+          "recipe": [
+            "Magnetic Draw",
+            [],
+            {
+              "school": "Voltaics",
+              "material": "plasma",
+              "delivery": "touch",
+              "effects": [
+                [
+                  "Arc_MGEF_Arc",
+                  14,
+                  0
+                ],
+                [
+                  "Arc_MGEF_Slow",
+                  100,
+                  1
+                ]
+              ],
+              "mod": [
+                1,
+                0,
+                0,
+                100,
+                100
+              ],
+              "when": null,
+              "payload": null,
+              "target": "actor",
+              "field": "BallisticMagnet",
+              "tune": [
+                "v",
+                100,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

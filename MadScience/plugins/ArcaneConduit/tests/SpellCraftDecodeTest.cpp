@@ -1,8 +1,12 @@
+#include "../src/SummonActors.h"
+#include "../src/VoidMagic.h"
 // Link only SpellCraft.cpp. Minimal fake database and Config stand in for the
 // loaded ESM/pack, so the real decoder and cost rules execute without SFSE.
 #include "../src/KineticDelivery.h"
 #include "../src/ProjectileModifiers.h"
 #include "../src/SpellCraft.h"
+#include "../src/RiftCompression.h"
+#include "../src/SpellLimits.h"
 #include "../src/PassiveMods.h"
 #include "../src/FieldContact.h"
 #include "../src/Disaster.h"
@@ -188,6 +192,167 @@ int main(int argc, char** argv)
         }
         const auto components = json::parse(std::ifstream(root / "SpellDB/components.json"),nullptr,true,true);
         assert(SpellCraft::LoadComponents(components.dump()));
+        if (std::string_view(argv[2])=="chain") {
+            int checks=0;
+            Passive::Mask seen{};
+            for (const auto& part:Passive::chainParts) {
+                auto row=db.at("dynamicPresets").at(std::string("d2:arendeth_chm_")+part.stem);
+                for (auto& mod:Passive::Catalog().at(part.id)) {
+                    auto sample=row;
+                    auto& opts=sample[2];
+                    opts["passives"]=json::array({mod[0]});
+                    auto imported=SpellCraft::Decode(sample.dump(),0);
+                    if (!imported || !imported->traits.passives) {
+                        std::cerr<<"Rejected "<<sample.dump()<<" base="<<bool(SpellCraft::Decode(row.dump(),0))<<std::endl;
+                        return 1;
+                    }
+                    seen|=imported->traits.passives;
+                    opts["record"][0]="Arc_Proj_Imported_d2_fx_wm_sleetball";
+                    opts["impactShape"]={part.id,100,100};
+                    auto custom=SpellCraft::Decode(sample.dump(),0);
+                    assert(custom && custom->traits.passives && custom->traits.tuning.variant==part.id);
+                    if (std::string_view(part.id)=="ChainWhirl" || std::string_view(part.id)=="ShackleVolley") {
+                        const auto payload=json::parse(custom->traits.branchPayload);
+                        assert(payload[2]["record"][0]==row[2]["record"][0]);
+                        auto child=SpellCraft::Decode(custom->traits.branchPayload,0);
+                        assert(child && child->traits.branchPayload.empty() && !child->traits.passives);
+                    }
+                    opts["mix"]=json::array({opts["impactShape"]});
+                    opts["impactShape"]={"Storm",100,100};
+                    auto mixed=SpellCraft::Decode(sample.dump(),0);
+                    assert(mixed && mixed->traits.passives && mixed->traits.mix.front().tuning.variant==part.id);
+                    checks+=3;
+                }
+            }
+            for (int i=Passive::ChmMastery;i<=Passive::ChmLattice;++i) assert(seen&Passive::Bit(i));
+            std::cout<<checks<<" Chain modifier combinations across donors, custom PMIS and mixed Storm passed\n";
+            return 0;
+        }
+        if (std::string_view(argv[2])=="caps") {
+            assert(SpellCraft::Decode(R"(["Living Flame",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",7,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sel_firefly",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Falling Fragment",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",7,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_cm_meteor_stone",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Ionic Bolt",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Arc",12,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sel_stormorb",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Arc Spark",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Arc",12,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sel_stormorb",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Shatterfrost Needle",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",10,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_wm_icicle",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Void Pulse",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",14,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_cm_meteor_void",36,20,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            SummonActors::Registry summons;
+            const auto left=summons.Open(), right=summons.Open();
+            assert(left && right && left!=right);
+            assert(summons.Command(left,101,true)==0 && summons.Command(right,102,true)==0);
+            summons.Target(left,500);
+            assert(summons.Command(left,101,false)==500 && summons.Command(right,102,false)==0);
+            assert(summons.Command(left,102,true)<0);
+            summons.Close(left);
+            assert(summons.Command(left,101,false)<0 && summons.Actor(right)==102);
+            summons.Clear();
+            assert(summons.Command(right,102,false)<0);
+            int cinders=0;
+            for (auto row:db.at("dynamicPresets")) {
+                auto& spec=row[2];
+                if (!spec.contains("impactShape") && !spec.contains("field")) continue;
+                auto id=spec.contains("field") ? spec["field"].get<std::string>() : spec["impactShape"][0].get<std::string>();
+                if (!id.starts_with("Cst")) continue;
+                auto* pat=Disaster::Find(id);
+                assert(pat && pat->Cinderstorm() && SpellCraft::Decode(row.dump(),0));
+                Disaster::Plan plan;
+                plan.Set(*pat,1.f,1.f,false);
+                int ticks=0;
+                plan.Advance(120.f,[&](int){++ticks;});
+                assert(ticks==plan.Hits() && ticks>=1 && plan.lanes>=1 && plan.lanes<=9);
+                int mods=0;
+                for (const auto& rule:Passive::rules) {
+                    if (std::string_view(rule.tag).starts_with("Cinderstorm /")) {
+                        spec["passives"].push_back(rule.id);
+                        ++mods;
+                    }
+                }
+                assert(mods==17);
+                assert(SpellCraft::Decode(row.dump(),0));
+                spec.erase("field"); spec.erase("tune");
+                spec["delivery"]="aimed";
+                spec["record"]={"Arc_Proj_Imported_d2_fx_wm_sleetball",35,32,2,"",0,0,"",0,0};
+                spec["impactShape"]={id,125,75};
+                auto impact=SpellCraft::Decode(row.dump(),0);
+                assert(impact && impact->traits.tuning.projectileImpact && !impact->traits.piercePayload.empty());
+                spec.erase("passives");
+                spec["mix"]=json::array({spec["impactShape"]});
+                spec["impactShape"]={"Storm",100,100};
+                assert(SpellCraft::Decode(row.dump(),0));
+                ++cinders;
+            }
+            assert(cinders==14);
+            int fields=0;
+            for (auto& pattern:Disaster::patterns) {
+                if (pattern.kind==Disaster::Kind::Deluge) continue;
+                if (pattern.Thorn() && !pattern.ThornImpact()) continue;
+                auto test=db.at("dynamicPresets").at("d2:arendeth_cinderstorm");
+                test[2]["impactShape"][0]=pattern.key;
+                if (pattern.Turret() || pattern.Trap())
+                    test[2]["passives"]={"ABArcaneCharge","ABFrostCharge","ABVoidCharge"};
+                auto recipe=SpellCraft::Decode(test.dump(),0);
+                assert(recipe && recipe->traits.tuning.projectileImpact && recipe->traits.tuning.mode=='v');
+                assert(recipe->traits.tuning.variant==pattern.key && !recipe->traits.piercePayload.empty());
+                ++fields;
+            }
+            std::cout<<fields<<" reusable weather, device and field impacts passed\n";
+            Disaster::WeatherMark toxin;
+            toxin.miasma=3; toxin.toxinTime=6;
+            assert(toxin.PoisonTick(1.5f)==3 && toxin.ConsumeToxin()==15 && !toxin.ConsumeToxin());
+            std::cout<<"14 Cinderstorm imports with 17 modifiers, mixed missiles and six terminal recipes passed\n";
+
+            // Terminal shots and the one-hop Pressure Spike must decode against the live records.
+            assert(SpellCraft::Decode(R"(["Blood volley",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",6,0],["Arc_MGEF_Decay",2,2]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sgm_leap",36,14,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Pulse Pact",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",12,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_sgm_needle",36,14,0,"",0,0,"",0,0],"motion":[50,0,0,0],"impactShape":["PressureSpike",100,100],"payload":null}])",0));
+            assert(SpellCraft::Decode(R"(["Meteoric Cinders",[],{"school":"Phasics","material":"prismatic_solvent","delivery":"aimed","effects":[["Arc_MGEF_Contact",8,0]],"mod":[1,0,0,100,100],"when":null,"target":"actor","record":["Arc_Proj_Imported_d2_fx_cm_meteor_molten",36,14,0,"",0,0,"",0,0],"motion":[50,0,0,0],"payload":null}])",0));
+
+            int n=0;
+            for (auto key:{"void_spawn","spore_lash","void_bloom","death_cap_burst","void_collapse","unmake","soul_drain","corrosive_pulse","corruption_chain","void_relay","wail_of_the_hollow","toxic_backlash","void_corrosion_beam","ghostform","void_purge","heat_leach","spectral_shot","void_fade","void_drift","slip_into_nothing","pressure_spike","capillary_rupture","circulatory_lock","pressure_dump","hypertensive_field","blood_puppetry","sanguine_channel","contagious_rupture","bloodshed_spawn","bloodward","sanguine_corruption","sanguine_rupture"}) {
+                auto row=db.at("dynamicPresets").at(std::string("d2:arendeth_")+key);
+                auto base=SpellCraft::Decode(row.dump(),0);
+                assert(base);
+                const auto id=std::string(base->traits.tuning.variant);
+                assert(VoidMagic::IsField(id));
+                auto& o=row[2];
+                o.erase("field"); o.erase("tune");
+                o["delivery"]="aimed";
+                o["record"]={"Arc_Proj_Imported_d2_fx_wm_sleetball",35,32,2,"",0,0,"",0,0};
+                o["impactShape"]={id,125,75};
+                if (Passive::Catalog().contains(id))
+                    for (auto& mod:Passive::Catalog().at(id)) o["passives"].push_back(mod[0]);
+                auto missile=SpellCraft::Decode(row.dump(),0);
+                assert(missile && missile->traits.tuning.mode=='v' && missile->traits.tuning.projectileImpact);
+                assert(!missile->traits.piercePayload.empty() && SpellCraft::Decode(missile->traits.piercePayload,0));
+                assert(SpellCraft::Decode(missile->encoded,1));
+                o.erase("passives");
+                o["mix"]=json::array({o["impactShape"]});
+                o["impactShape"]={"Storm",100,100};
+                auto mixed=SpellCraft::Decode(row.dump(),0);
+                assert(mixed && mixed->traits.mix.front().tuning.variant==id && !mixed->traits.piercePayload.empty());
+                ++n;
+            }
+            std::cout<<n<<" Void and blood preset, custom missile, modifier and mixed Storm checks passed\n";
+            return 0;
+        }
+        if (std::string_view(argv[2]) == "void") {
+            for (auto key : {"d2:arendeth_void_collapse","d2:arendeth_unmake"}) {
+                auto r=db.at("dynamicPresets").at(key);
+                auto base=SpellCraft::Decode(r.dump(),0);
+                assert(base && base->traits.tuning.variant==r[2]["field"].get<std::string>());
+                r[2]["effects"].push_back({"Arc_MGEF_Slow",12,3});
+                r[2]["passives"]={"VoidPoisonSurge","VdmEcho","VdmFlesh","VdmTempo","VdmConverge","VdmReach"};
+                auto custom=SpellCraft::Decode(r.dump(),0);
+                assert(custom && (custom->traits.passives & Passive::Bit(Passive::VoidPoisonSurge)));
+                SpellForms::FieldTicks ticks;
+                ticks.Prepare(r.dump(),float(VoidMagic::Hits(VoidMagic::Identify(custom->traits.tuning.variant))),1);
+                assert(!ticks.instant.empty() && !ticks.timed.empty());
+                assert(ticks.Next(42)==1 && ticks.Next(9)==1);
+                assert(ticks.Next(42)==(ticks.count==2 ? 2 : 0) && ticks.Next(42)==0);
+                r[2]["field"]="RiftSeed";
+                assert(!SpellCraft::Decode(r.dump(),0));
+            }
+            std::cout<<"Both void presets, custom effects, per-target budgets and modifier isolation passed\n";
+            return 0;
+        }
         if (std::string_view(argv[2]) == "export") {
             const auto rows = SpellCraft::Catalog();
             assert(rows.size() <= 128 * 32768 && json::parse(rows)[0].at(8) == components);
@@ -274,7 +439,7 @@ int main(int argc, char** argv)
             assert(wet.hydraulic.Wound(0,true)==2 && !wet.hydraulic.cuts);
             assert(!wet.hydraulic.Wound(0,true));
             int direct=0, triggered=0;
-            static_assert(Passive::Count==228);
+            static_assert(Passive::Count==362);
             static_assert(Passive::VoidDrawAmp==Passive::ArcaneDrawAmp+3);
             auto accepts=[](const char* field,const char* amp) {
                 Passive::Mask mask{};
@@ -286,6 +451,9 @@ int main(int argc, char** argv)
             assert(accepts("BallisticSing","ScatterMinesAmp"));
             assert(!accepts("BallisticCoil","ScatterMinesAmp"));
             assert(accepts("BallisticArrow","VoidDrawAmp"));
+            assert(accepts("BallisticLensed","ABAstralCharge"));
+            assert(!accepts("BallisticLensed","AstralChargeAmp"));
+            assert(accepts("BallisticGlacial","PiercingRoundsAmp"));
             assert(!accepts("AstralSwarm","VoidDrawAmp"));
             static_assert(!(Passive::Bit(0)&Passive::Bit(64)));
             static_assert(bool(Passive::Bit(74)&Passive::Bit(74)));
@@ -349,13 +517,16 @@ int main(int argc, char** argv)
             }
             if (pressure) {
                 for (int i=Passive::HydroPinprickBleedAmp;i<Passive::TuskFarChargeAmp;++i) assert(seen&Passive::Bit(i));
+                for (int i=Passive::WindMomentumOverflow;i<=Passive::WindMomentumSurge;++i) assert(seen&Passive::Bit(i));
                 assert(direct==51 && triggered==51);
                 std::cout<<"51 pressure fields and 51 impact variants passed with all 38 amps\n";
                 return 0;
             }
             for (int i=astral ? Passive::AstralAcuity : Passive::ArcaneBattery;i<(astral ? Passive::PiercingRoundsAmp : Passive::AstralAcuity);++i) assert(seen&Passive::Bit(i));
             if (!astral) for (int i=Passive::PiercingRoundsAmp;i<Passive::HydroPinprickBleedAmp;++i) assert(seen&Passive::Bit(i));
-            assert(direct==(astral ? 13 : 28) && triggered==direct);
+            if (!astral) for (int i=Passive::ABArcaneCharge;i<=Passive::ABAstralCharge;++i) assert(seen&Passive::Bit(i));
+            if (astral) for (int i=Passive::AsmAnalysis;i<=Passive::AsmStone;++i) assert(seen&Passive::Bit(i));
+            assert(direct==(astral ? 24 : 36) && triggered==direct);
             std::cout<<direct<<" fields and "<<triggered<<" impact variants passed with mixed effects and passive tags\n";
             return 0;
         }
@@ -433,9 +604,25 @@ int main(int argc, char** argv)
             return 0;
         }
         if (std::string_view(argv[2]) == "rifts") {
+            using namespace ARC::RiftCompression;
+            for (float step : {.016f,.033f,.4f,.7f,1.6f,6.f}) {
+                int hits=0;
+                float last=6.f;
+                for (float left=duration;left>0.f;) {
+                    left-=step;
+                    while (hits<Pulses(duration,left)) {
+                        const float radius=Radius(6.f,duration-interval*(++hits));
+                        assert(radius<last && radius>=3.f);
+                        const float p=Pressure(3,6.f,radius);
+                        assert(Damage(p,true)==2.f*Damage(p,false));
+                        last=radius;
+                    }
+                }
+                assert(hits==10 && last==3.f);
+            }
             assert(recipes.size() == 6);
             for (auto row : recipes) {
-                const auto target = row[2].value("target", "");
+                const auto target = row[2].value("field", "");
                 row[0] = "Renamed test";
                 const auto spell = SpellCraft::Decode(row.dump(),0);
                 assert(spell && spell->spec.spellEditorID.empty());
@@ -445,12 +632,12 @@ int main(int argc, char** argv)
                     assert(restored->traits.tuning.variant == "RiftPair" && restored->follow.empty());
                     assert(restored->spec.keywords.back() == "Arc_Behavior_DimRift");
                 } else {
-                    assert(restored->traits.bindRiftPellet == (target=="RiftCollapse"));
-                    assert(restored->trigger.kind == TriggerKind::kImpact);
-                    const auto child = SpellCraft::Decode(restored->follow,0);
-                    assert(child && child->traits.tuning.variant == target);
-                    assert(child->spec.spellEditorID.empty());
-                    row[2]["target"] = "UnknownRift";
+                    assert(!target.empty() && restored->traits.tuning.variant==target);
+                    assert(restored->follow.empty() && !restored->traits.bindRiftPellet);
+                    assert(restored->traits.tuning.mode==(target=="TemporalFracture" ? 'P' : target=="RiftCollapse" ? 'Z' : 'v'));
+                    assert(!row[2].contains("behavior") && row[2]["when"].is_null());
+                    if (target=="EventHorizon") assert(restored->traits.passives & Passive::Bit(Passive::Horizon));
+                    row[2]["field"] = "UnknownRift";
                     assert(!SpellCraft::Decode(row.dump(),0));
                 }
             }
@@ -508,7 +695,7 @@ int main(int argc, char** argv)
                 const auto mode = target=="TemporalFracture" ? 'P' : target=="RiftCollapse" ? 'Z' : 'v';
                 assert(child->traits.tuning.mode == mode && child->spec.behaviorRune.empty());
                 std::map<std::string,std::string> variants{
-                    {"SteelRain","Storm"},{"Hailstorm","Storm"},{"RiftSeed","Field"},{"EventHorizon","Well"},
+                    {"SteelRain","Storm"},{"Hailstorm","Storm"},{"SoulDrain","Field"},{"CorrosivePulse","Field"},{"CorruptionChain","Field"},{"VoidSpawn","Field"},{"SporeLash","Field"},{"VoidBloom","Field"},{"DeathCapBurst","Field"},{"VoidCollapse","Field"},{"Unmake","Field"},{"RiftSeed","Field"},{"EventHorizon","Well"},
                     {"SpatialCompression","Well"},{"RiftCollapse","Well"},{"TemporalFracture","Portal"}};
                 for (const auto& p:Disaster::patterns) variants.emplace(p.key,"Storm");
                 assert(child->traits.tuning.variant == (variants.contains(target) ? target : ""));
@@ -686,6 +873,8 @@ int main(int argc, char** argv)
                 delta = json::array({"Self"});
                 assert(!SpellCraft::Decode(bad.dump(), 0));
             }
+            if (std::abs(decoded->cost-entry.at(2).get<float>())>=.01f)
+                std::cerr<<"Cost mismatch "<<decoded->cost<<" for "<<entry.dump()<<"\n";
             assert(std::abs(decoded->cost - entry.at(2).get<float>()) < .01f);
             const auto restored = SpellCraft::Decode(decoded->encoded, forms.size());
             if (decoded->spec.delivery == "aimed") {
@@ -699,6 +888,16 @@ int main(int argc, char** argv)
                     assert(p.cost>0 && p.tuning.projectileImpact && p.tuning.variant==pair[0].get<std::string>());
                     assert(std::abs(p.tuning.extent*100-pair[1].get<int>())<.001f);
                     assert(std::abs(p.tuning.secondary*100-pair[2].get<int>())<.001f);
+                }
+                if (input[2].contains("mix")) {
+                    const auto& mix=input[2]["mix"];
+                    assert(restored->traits.mix.size()==mix.size());
+                    for (size_t i=0; i<mix.size(); ++i) {
+                        const auto& e=restored->traits.mix[i];
+                        assert(e.cost>0 && e.tuning.projectileImpact && e.tuning.variant==mix[i][0].get<std::string>());
+                        assert(std::abs(e.tuning.extent*100-mix[i][1].get<int>())<.001f);
+                        assert(std::abs(e.tuning.secondary*100-mix[i][2].get<int>())<.001f);
+                    }
                 }
                 if (input[2].contains("contacts")) {
                     const auto& contacts = input[2]["contacts"];
@@ -849,20 +1048,101 @@ int main(int argc, char** argv)
     assert(aimed && aimed->traits.recordRadius==4 && aimed->traits.recordDamage==40);
     assert(json::parse(aimed->spec.explosion)["fragment"]=="Arc_Proj_A");
     assert(json::parse(aimed->spec.projectile)["speed"]==30);
+    assert(aimed->spec.range==40.f);
     assert(SpellCraft::Decode(aimed->encoded,1)->encoded==aimed->encoded);
     assert(std::abs(aimed->cost - 41.6f)<.001f);
-    for (const auto* key : {"Forking","Bloom","Field"}) {
+    for (auto& part:Passive::chainParts) {
         auto shot=native;
-        const std::string main=key;
-        const std::string extra=main=="Forking" ? "Shadowphase" : main=="Bloom" ? "Cluster" : "Ward";
+        auto& opts=shot[2];
+        opts["impactShape"]={part.id,120,75};
+        for (auto& row:Passive::Catalog().at(part.id))
+            if (row[0]!="ChmSpectral") opts["passives"].push_back(row[0]);
+        auto dual=shot;
+        dual[2]["passives"].push_back("ChmSpectral");
+        assert(!SpellCraft::Decode(dual.dump(),0));
+        dual[2]["passives"]={"ChmSpectral"};
+        assert(SpellCraft::Decode(dual.dump(),0));
+        auto linked=SpellCraft::Decode(shot.dump(),0);
+        assert(linked && linked->traits.tuning.variant==part.id && linked->traits.passives);
+        if (std::string_view(part.id)=="ShackleVolley" || std::string_view(part.id)=="ChainWhirl") {
+            assert(linked->traits.mix.size()==1 && !linked->traits.branchPayload.empty());
+            auto branch=SpellCraft::Decode(linked->traits.branchPayload,0);
+            assert(branch && branch->traits.branchPayload.empty());
+        }
+        assert(SpellCraft::Decode(linked->encoded,1)->encoded==linked->encoded);
+        opts["mix"]=json::array({opts["impactShape"]});
+        opts["impactShape"]={"Storm",100,100};
+        assert(SpellCraft::Decode(shot.dump(),0));
+        opts["mix"].push_back({part.id==std::string_view("ChainLash")?"ChainBind":"ChainLash",100,100});
+        assert(!SpellCraft::Decode(shot.dump(),0));
+        opts.erase("mix");
+        assert(!SpellCraft::Decode(shot.dump(),0));
+    }
+    for (const auto& [main, extra] : std::vector<std::pair<std::string,std::string>>{
+        {"Forking","Shadowphase"},
+        {"Shrinkwarp","Shadowphase"},
+        {"LobbingGrenade","Shadowphase"},
+        {"Bloom","Cluster"},
+        {"Saw","Cluster"},
+        {"Field","Ward"},
+        {"Lane","Ward"},
+        {"PilotSeal","Ward"},
+        {"Mine","Ward"},
+        {"ChargedRunes","Ward"},
+        {"CatchProjectile","Ward"},
+        {"ChargedRunes","Mine"},
+        {"ChargedRunes","Turret"},
+        {"Groundburst","Mine"},
+        {"Groundburst","Field"},
+        {"Forking","Mine"},
+        {"Cluster","Mine"},
+        {"Cluster","Ward"},
+        {"Mine","Field"},
+        {"LobbingGrenade","Cluster"},
+        {"LobbingGrenade","Field"},
+        {"Bloom","Field"},
+        {"Bloom","Liquid"},
+        {"Bloom","Repair"},
+        {"LightningOrb","Field"},
+        {"LightningOrb","Well"},
+        {"Flail","Well"},
+        {"SlowTime","Field"},
+        {"Storm","Field"},
+        {"Storm","Liquid"},
+        {"Shadowphase","Ward"},
+        {"Shadowphase","SlowTime"},
+        {"Shadowphase","Umbra"},
+        {"BurgeoningGrowth","SlowTime"},
+        {"Flail","Imbue"},
+        {"Horology","Slam"},
+        {"Dash","Slam"},
+        {"Groundburst","Slam"},
+        {"Mine","Restrain"},
+        {"Glyph","Restrain"},
+        {"WatchRune","Restrain"},
+        {"Cluster","Glyph"},
+        {"Splitter","Prism"},
+        {"GravTether","Chain"},
+        {"LobbingGrenade","Chain"},
+        {"Storm","Lane"},
+        {"Tendril","Cloak"},
+        {"Umbra","Cloak"},
+        {"LobbingGrenade","Bloom"},
+        {"Bloom","Storm"},
+        {"Liquid","Field"}}) {
+        auto shot=native;
         shot[2]["paired"]={extra,120,75};
         assert(!SpellCraft::Decode(shot.dump(),0));
         shot[2]["impactShape"]={main,80,145};
+        if (extra=="Field" || extra=="Ward" || extra=="Chain" || extra=="Imbue" || extra=="Cloak" || extra=="Storm") {
+            auto plain=SpellCraft::Decode(shot.dump(),0);
+            assert(plain && !plain->traits.piercePayload.empty());
+        }
         shot[2]["motion"]={80,2,10,3};
         shot[2]["contacts"]={{"Pulse",95,110}};
         auto decoded=SpellCraft::Decode(shot.dump(),0);
         assert(decoded && decoded->traits.paired.tuning.variant==extra && decoded->traits.tuning.variant==main);
-        if (main=="Field") {
+        if (main!="Forking" && main!="Splitter" && main!="Cluster" && extra!="Cluster") {
             assert(decoded->traits.branchPayload.empty());
             auto hit=SpellCraft::Decode(decoded->traits.piercePayload,0);
             assert(hit && hit->spec.delivery=="actor" && hit->follow.empty());
@@ -871,7 +1151,7 @@ int main(int argc, char** argv)
             assert(child && child->spec.delivery=="aimed" && child->traits.branchPayload.empty());
             assert(child->traits.contacts.empty() && child->traits.paired.tuning.variant.empty());
             assert(child->traits.motion.pierces==2 && child->traits.motion.orbit==0);
-            if (main=="Forking") {
+            if (extra=="Shadowphase") {
                 assert(child->traits.tuning.variant=="Shadowphase");
                 assert(child->traits.tuning.extent==decoded->traits.paired.tuning.extent);
                 assert(child->traits.tuning.secondary==decoded->traits.paired.tuning.secondary);
@@ -886,6 +1166,21 @@ int main(int argc, char** argv)
         auto shot=native;
         shot[2]["impactShape"]={"Splitter",100,100};
         const json stun={"Stun",125,80}, pull={"Pull",75,140};
+        auto combo=native;
+        combo[2]["impactShape"]={"Ward",100,100};
+        combo[2]["mix"]={{"Saw",120,80},{"Storm",75,135},{"Hydra",90,110},{"Shadowphase",145,55},stun};
+        auto mixed=SpellCraft::Decode(combo.dump(),0);
+        assert(mixed && mixed->traits.mix.size()==5 && !mixed->traits.piercePayload.empty());
+        auto childMix=SpellCraft::Decode(mixed->traits.branchPayload,0);
+        assert(childMix && childMix->traits.mix.empty() && childMix->traits.branchPayload.empty());
+        combo[2]["contacts"]={stun};
+        assert(!SpellCraft::Decode(combo.dump(),0));
+        combo[2].erase("contacts");
+        for (auto bad : {json::array(),json::array({stun,stun}),json::array({{"Ward",100,100}}),
+                         json::array({{"Invalid",100,100}}),json::array({{"Storm",151,100}})}) {
+            combo[2]["mix"]=bad;
+            assert(!SpellCraft::Decode(combo.dump(),0));
+        }
         shot[2]["contacts"]={stun,pull};
         auto cast=SpellCraft::Decode(shot.dump(),0);
         assert(cast && cast->traits.contacts.size()==2 && cast->traits.tuning.variant=="Splitter");
@@ -1212,8 +1507,9 @@ int main(int argc, char** argv)
     assert(!SpellCraft::Decode(data.dump(), 0));
     data[2]["payload"] = json::array();
     assert(!SpellCraft::Decode(data.dump(), 0));
-    data[2]["payload"] = json::array({legacy[2]["payload"], legacy[2]["payload"],
-                                     legacy[2]["payload"], legacy[2]["payload"]});
+    data[2]["payload"] = json(ARC::SpellLimits::effectsPerStage, legacy[2]["payload"]);
+    assert(SpellCraft::Decode(data.dump(), 0));
+    data[2]["payload"].push_back(legacy[2]["payload"]);
     assert(!SpellCraft::Decode(data.dump(), 0));
     data = legacy;
 

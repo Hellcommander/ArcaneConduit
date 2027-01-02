@@ -6,6 +6,7 @@
   <title>Spell Grid</title>
   <link rel="stylesheet" href="../../shared/osfui.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gyre.css">
 </head>
 <body>
   <div id="app" class="board">
@@ -17,6 +18,7 @@
           <button type="button" class="osf-segment" data-mode="brew" role="tab" aria-selected="false">Brewing</button>
           <button type="button" class="osf-segment" data-mode="enchant" role="tab" aria-selected="false">Enchanting</button>
           <button type="button" class="osf-segment" data-mode="dual" role="tab" aria-selected="false">Dual Wield</button>
+          <button type="button" class="osf-segment" data-mode="gyre" role="tab" aria-selected="false">Poleaxe</button>
         </div>
       </div>
       <div class="key-conflicts" id="keyConflicts" hidden>
@@ -25,6 +27,42 @@
       </div>
       <p id="viewLead">Build a new spell from effects or start with a preset. Connect modifiers, triggers and elements to the north socket to shape the cast.</p>
     </header>
+    <section id="gyreMode" hidden aria-label="Gravity poleaxe moves">
+      <div class="gy-work">
+        <div class="gy-diagram">
+          <div><small>GYRE &nbsp; / &nbsp; ONE-HANDED</small><h2>Gravity poleaxe</h2>
+            <span>Left fist + both overshoe cores</span></div>
+          <svg viewBox="0 0 390 130" aria-label="Blade tip cast origin" role="img">
+            <g stroke="#79b9cb" fill="none" opacity=".45">
+              <circle cx="278" cy="64" r="59"/><circle cx="278" cy="64" r="44"/>
+              <path d="M12 64h365M278 0v130" stroke-dasharray="2 5"/>
+            </g>
+            <g fill="#293f56" stroke="#b3e3f2" stroke-width="2">
+              <path d="M15 64l21-8 17 4h226v8H53l-17 4z"/>
+              <path d="M60 57h94v14H60zM158 51h6v26h-6zM235 54h10v20h-10z"/>
+              <path d="M253 54l-18-40q48 38 83-6l-20 49-21 9zM251 74l-10 28 50-27z"/>
+              <path d="M277 64l28-10 55 10-55 10z"/>
+            </g>
+            <g fill="none" stroke="#78ffed" stroke-width="3"><path d="M242 23q39 37 68-3M166 64h66M283 64h76"/></g>
+            <circle cx="278" cy="64" r="11" stroke="#73fff1" stroke-width="3" fill="#122330"/>
+            <circle cx="360" cy="64" r="5" fill="#ffc486"/><path d="M360 72v30h-48" stroke="#ffc486" fill="none"/>
+            <text x="310" y="118" font-size="11" fill="#ffd7ad">CAST TIP</text>
+          </svg>
+        </div>
+        <div id="gySlots"></div>
+        <div id="gySummary"></div>
+      </div>
+      <aside class="gy-library">
+        <small id="gyLabel"></small><h2 id="gyTitle"></h2>
+        <div id="gyOptions"></div>
+        <div class="gy-actions">
+          <button id="gyReset" type="button">Defaults</button>
+          <button id="gyUndo" type="button">Revert</button>
+          <button id="gyApply" type="button">Apply moves</button>
+        </div>
+        <p id="gyStatus" role="status"></p>
+      </aside>
+    </section>
     <div class="layout" id="gridMode">
       <div class="board-column">
         <div class="craft-row equipped"><strong id="equippedName">Equipped spell</strong><button id="editCraft">Edit spell</button></div>
@@ -53,18 +91,27 @@
           <div id="craftStatus" role="status">Select a base. Its behavior and delivery carry through.</div>
         </section>
         <details class="osf-card" id="gunDesigner">
-          <summary>Build a custom Conduit</summary>
+          <summary>Build a weapon</summary>
+          <div class="craft-row"><label>Weapon <select id="gunFamily">
+            <option value="conduit">Arcane Conduit</option>
+            <option value="arc7">ARC-7 bomb sling</option>
+          </select></label></div>
+          <div id="arc7Panel" hidden>
+            <div class="craft-row"><label>Bomb ammunition <select id="arc7Ammo" style="max-width:100%"></select></label></div>
+            <div class="craft-row"><label>Quantity <input id="arc7Count" type="number" min="1" max="99" step="1" value="1"></label>
+              <button type="button" id="arc7Pack">Pack bombs</button></div>
+            <p class="osf-note" id="arc7Stock"></p>
+          </div>
           <div class="craft-row">
             <input id="gunName" maxlength="40" value="Custom Conduit" aria-label="Gun name">
             <select id="gunRecipes" aria-label="Saved gun recipe"><option value="">Saved recipes</option></select>
           </div>
-          <div class="craft-row"><label>Weapon form <select id="gunForm">
+          <div class="craft-row" id="gunFormRow"><label>Weapon form <select id="gunForm">
             <option value="0">Conduit</option>
             <option value="1">Spell grenade launcher</option>
             <option value="2">Forearm spellcaster</option>
             <option value="3">Compression SMG</option>
             <option value="4">Energy bow</option>
-            <option value="5">ARC-7 sling pistol</option>
           </select></label></div>
           <p class="osf-note" id="gunFormHelp" hidden></p>
           <div class="craft-row"><label>Damage +% <input id="gunDamage" type="number" min="0" max="100" step="1" value="0"></label></div>
@@ -180,5 +227,6 @@
   <script src="brew.js"></script>
   <script src="enchant.js"></script>
   <script src="dualwield.js"></script>
+  <script src="gyre.js"></script>
 </body>
 </html>

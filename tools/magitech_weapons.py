@@ -41,6 +41,9 @@ from sfform import (
 from sfplugin import FLAG_COMPRESSED, Record, Sub, zstring
 
 KYWD_ANIM_ONEHANDED = 0x000143AA
+KYWD_ANIM_GRIP_HEAVY = 0x00016759
+KYWD_ANIM_SWORD = 0x00040DD3
+KYWD_ANIM_TWO_HAND_BLOCK = 0x000476A5
 KYWD_CAN_UNARMED_BLOCK = 0x00230326
 KYWD_DISPLAY_MELEE = 0x00244895
 KYWD_OBJECT_TYPE_WEAPON = 0x000F4AEA
@@ -244,6 +247,8 @@ def _melee_keywords(kw_tag: int, hands: int) -> list[int]:
     size = KYWD_WEAPON_MELEE_1H if hands == 1 else KYWD_WEAPON_MELEE_2H
     return [
         KYWD_ANIM_ONEHANDED,
+        # HumanRace keeps AnimOneHanded even on the two-hand block stack.
+        *([KYWD_ANIM_SWORD, KYWD_ANIM_TWO_HAND_BLOCK] if hands == 2 else []),
         KYWD_CAN_UNARMED_BLOCK,
         KYWD_DISPLAY_MELEE,
         KYWD_OBJECT_TYPE_WEAPON,
@@ -404,7 +409,7 @@ def _emit_melee(
             components=_craft(
                 row["craft"],
                 wire=res_wire, magnet=res_magnet, heavy=res_heavy, crystal=res_crystal,
-            ),
+            ) + [(0x00252074, 1)],
             desc=row["name"],
         ))
         made.append(rec)
@@ -484,6 +489,7 @@ def _emit_launcher(
             KYWD_WEAPON_EXPLOSIVE,
             KYWD_WEAPON_HEAVY,
             KYWD_WEAPON_DISPLAY_HEAVY,
+            KYWD_ANIM_GRIP_HEAVY,  # Vanilla FP/TP graph, independent of AnimArcConduit.
             kw_tag,
         ],
     ))

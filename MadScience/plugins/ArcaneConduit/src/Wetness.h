@@ -31,6 +31,8 @@ namespace ARC::Wetness
 	};
 
 	void Splash(RE::Actor* a_actor, std::uint32_t a_mat, float a_amount, Zone a_zone = Zone::All);
+	float TakeCoat(RE::Actor* actor,std::uint32_t material,float amount);
+	float TakeWater(RE::Actor* actor, float amount);
 	void EnterVolume(RE::Actor* a_actor, std::uint32_t a_mat);
 	void LeaveVolume(RE::Actor* a_actor);
 

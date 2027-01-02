@@ -10,6 +10,7 @@
 namespace RE
 {
 	class Actor;
+	class BGSKeyword;
 	class TESForm;
 	class TESObjectWEAP;
 }
@@ -25,7 +26,6 @@ namespace RE
 // Test switches, ArcaneConduit.ini [ConduitClone] (all off by default):
 //   bTest=1      clone Arc_Weap_Conduit (key "TestClone"), give, equip a bit later
 //   bTestCraft=1 the clone gets fixed crafted stats
-//   sTestType=X  a second clone "TestTyped" retyped after weapon X, balanced
 //   bTestAll=1   craft one copy of every base in CraftableBases() (key
 //                "All_<EditorID>") and log what each one got
 //   bTestDump=1  log the base's stat blocks (field mapping)
@@ -35,24 +35,26 @@ namespace ARC::ConduitClone
 	enum class WeaponForm : std::uint8_t { Standard = 0, Launcher = 1, Forearm = 2, SMG = 3, Bow = 4, Sling = 5 };
 
 	void Install();
-	[[nodiscard]] WeaponForm HandForm(RE::Actor* a_actor, bool left);
+	void RefreshFuses(RE::Actor* actor);
+    unsigned ShotFuse(RE::TESForm* gun, bool left);
+    [[nodiscard]] WeaponForm HandForm(RE::Actor* a_actor, bool left);
 	[[nodiscard]] WeaponForm EquippedForm(RE::Actor* a_actor);
+	// Main thread. Resolve the class of a crafted form or an authored weapon/device.
+	[[nodiscard]] RE::BGSKeyword* KeywordFor(RE::TESObjectWEAP* weapon);
 
 	struct CraftSpec
 	{
 		std::string    base;       // EditorID of the base weapon
 		std::string    key;        // record key within the owner; same key = same weapon (empty: always new)
 		std::string    name;       // display name; empty keeps the base's
-		std::string    typeDonor;  // EditorID of a weapon whose type (Anim* keywords, type number, slot) to take; empty = keep
-		bool           balance{ true };  // with typeDonor: rebalance into the new grip family
-		nlohmann::json stats;      // crafted values {damage, shots_per_second, reload_seconds, weight, value, ...}; win over balance
+		nlohmann::json stats;      // crafted values {damage, shots_per_second, reload_seconds, weight, value, ...}; explicit overrides
 		std::uint32_t conduitRank{ 0 };  // Legacy fixed rank.
 		WeaponForm weaponForm{ WeaponForm::Standard };
 		float conduitCapacity{ 0 };    // Exact capacity for a custom build.
 	};
 
 	// Makes (or, with an existing key, returns) a crafted weapon. Main thread.
-	// Write order: base copy -> retype/balance -> explicit stats. Null on failure
+	// Write order: base copy -> authored role -> explicit stats. Null on failure
 	// (reason in the log). Give it to an actor on a later frame than you equip it.
 	[[nodiscard]] RE::TESObjectWEAP* Craft(const CraftSpec& a_spec);
 
@@ -60,8 +62,10 @@ namespace ARC::ConduitClone
 	[[nodiscard]] std::uint32_t RankOf(const RE::TESObjectWEAP* a_weapon);
 
 	[[nodiscard]] float CapacityOf(const RE::TESObjectWEAP* a_weapon);
-	[[nodiscard]] std::string BuildCustom(std::string_view a_recipe);
-	[[nodiscard]] std::string SavedRecipes();
+	[[nodiscard]] std::string BuildCustom(std::string_view a_recipe, std::uint32_t completed);
+	[[nodiscard]] std::string SavedRecipes(std::uint32_t completed);
+    int ResearchCount();
+    RE::TESForm* ResearchProject(int index);
 	[[nodiscard]] RE::TESForm* RefitPart(std::string_view ticket, int index);
 	[[nodiscard]] bool RejectedPart(std::string_view ticket, int index);
 	[[nodiscard]] std::string FinishRefit(std::string_view ticket, bool accepted);

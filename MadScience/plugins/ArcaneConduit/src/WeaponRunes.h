@@ -12,6 +12,7 @@ namespace ARC::WeaponRunes
     bool IsCaster(RE::TESObjectWEAP* weapon);
     std::string Key(RE::TESObjectWEAP* weapon, bool duplicateLeft = false);
     bool Has(std::string_view key);
+    void RefitSling(RE::TESObjectWEAP* oldWeapon,RE::TESObjectWEAP* replacement);
     std::string Action(std::string_view verb, std::string_view key);
     std::optional<Grid::LayoutSnapshot> Profile();
     Grid::CompiledSpell Compile(bool fusion = false);

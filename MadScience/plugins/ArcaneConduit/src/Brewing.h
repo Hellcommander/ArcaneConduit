@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include "BombCarrier.h"
-namespace RE { class Actor; }
+namespace RE { class Actor; class BGSExplosion; class TESAmmo; class TESForm; }
 #include <string>
 
 namespace ARC::Brewing
@@ -25,6 +25,13 @@ namespace ARC::Brewing
     BombCarrier::Choices CarriedBombs(RE::Actor* actor);
     bool ThrowBomb(RE::Actor* actor, const std::string& id, const std::string& mode);
     void ClearThrows();
+    bool SpendRound(RE::Actor*,RE::TESAmmo*);
+    void RefundRound(RE::Actor*,RE::TESAmmo*);
+    unsigned FuseMs(RE::TESForm* weapon);
+    RE::BGSExplosion* RoundBlast(RE::TESForm* form);
+    bool ChamberAvailable(const std::string& id);
+    BombCarrier::Choices SlingRounds(RE::Actor* actor);
+    std::string PackRound(RE::Actor* actor, const std::string& id, int count);
 
 	[[nodiscard]] bool Available();
 

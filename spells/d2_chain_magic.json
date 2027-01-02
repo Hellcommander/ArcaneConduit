@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "payloads": {
+    "lash": [
+      [
+        "contact",
+        27,
+        0,
+        0
+      ]
+    ],
+    "hook": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "shackle": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ]
+    ],
+    "coil": [
+      [
+        "contact",
+        21,
+        0,
+        0
+      ]
+    ],
+    "cuffs": [
+      [
+        "contact",
+        17,
+        0,
+        0
+      ]
+    ],
+    "whirlarc": [
+      [
+        "contact",
+        21,
+        0,
+        0
+      ]
+    ],
+    "anchor": [
+      [
+        "contact",
+        24,
+        0,
+        0
+      ]
+    ],
+    "sickle": [
+      [
+        "contact",
+        41,
+        0,
+        0
+      ]
+    ],
+    "cage": [
+      [
+        "contact",
+        36,
+        0,
+        0
+      ]
+    ]
+  },
+  "patterns": {
+    "lash": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_lash",
+        46,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    "hook": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_hook",
+        51,
+        29,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "shackle": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_shackle",
+        37,
+        36,
+        9,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "NeedleShower",
+        85,
+        75
+      ]
+    },
+    "coil": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_coil",
+        42,
+        28,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cuffs": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_cuffs",
+        48,
+        22,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "whirlarc": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_whirlarc",
+        32,
+        23,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "ChaosBalls",
+        145,
+        75
+      ]
+    },
+    "anchor": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_anchor",
+        35,
+        32,
+        9,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "sickle": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_sickle",
+        59,
+        46,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        3,
+        0,
+        0
+      ]
+    },
+    "cage": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_chm_cage",
+        30,
+        33,
+        9,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "mod": [
+        1,
+        0,
+        0,
+        100,
+        100
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "presets": {
+    "arendeth_chm_lash": {
+      "source": "BarbarianChainMagic",
+      "name": "Chain Lash",
+      "description": "Spiked lash. Earn a Link on contact and drive through two additional targets.",
+      "pattern": "lash",
+      "payload": "lash",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_hook": {
+      "source": "BarbarianChainMagic",
+      "name": "Grapple Chain",
+      "description": "Hook and reel an enemy on contact. Aim to maintain the tether.",
+      "pattern": "hook",
+      "payload": "hook",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_shackle": {
+      "source": "BarbarianChainMagic",
+      "name": "Shackle Volley",
+      "description": "Shackles spread outward in a needle shower. Each hit adds two stacks and holds the target.",
+      "pattern": "shackle",
+      "payload": "shackle",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_coil": {
+      "source": "BarbarianChainMagic",
+      "name": "Bind",
+      "description": "Wound iron binds a single opponent for three seconds.",
+      "pattern": "coil",
+      "payload": "coil",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_cuffs": {
+      "source": "BarbarianChainMagic",
+      "name": "Swap Links",
+      "description": "Cross-pull the caster and the struck enemy instead of teleporting through cover.",
+      "pattern": "cuffs",
+      "payload": "cuffs",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_whirlarc": {
+      "source": "BarbarianChainMagic",
+      "name": "Chain Whirl",
+      "description": "A fan of weighted arcs sweeps the front. Each contact builds two Links.",
+      "pattern": "whirlarc",
+      "payload": "whirlarc",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_anchor": {
+      "source": "BarbarianChainMagic",
+      "name": "Anchor Chain",
+      "description": "Pull toward a struck foe and pin enemies near the impact.",
+      "pattern": "anchor",
+      "payload": "anchor",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_sickle": {
+      "source": "BarbarianChainMagic",
+      "name": "Severing Chain",
+      "description": "Piercing sickle consumes Shackled stacks on its first hit for extra damage.",
+      "pattern": "sickle",
+      "payload": "sickle",
+      "school": "Kinetics",
+      "material": "iron"
+    },
+    "arendeth_chm_cage": {
+      "source": "BarbarianChainMagic",
+      "name": "Iron Gaol",
+      "description": "Cage the impact area. Apply four stacks and hold exposed enemies for three seconds.",
+      "pattern": "cage",
+      "payload": "cage",
+      "school": "Kinetics",
+      "material": "iron"
+    }
+  }
+}

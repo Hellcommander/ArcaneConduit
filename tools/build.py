@@ -1,21 +1,17 @@
-"""Build ArcaneConduit.esm — the Arcane Conduit vertical slice.
+"""Build ArcaneConduit.esm â€” the Arcane Conduit vertical slice.
 
 Feature scope (one complete feature, fully functional):
 
   * Arcane Essence   -- a custom actor value plus a craftable charge item that
                         the Conduit consumes. The engine's own ammo gating means
                         casting stops at zero without needing any DLL hook.
-  * Arcane Conduit   -- a craftable two-handed spell cannon cloned from the
-                        Big Bang particle weapon, inheriting its mod attach
-                        points for spell-hardware sockets. WEAP/OMOD stay
-                        clones because APPR/OBTS/PTT2 have no factory.
+  * Arcane Conduit   -- spell cannon and attachment records from conduit_records.
   * Fireburst        -- one working spell: a particle bolt with its own
                         explosion, damage and radius.
 
 Identity records (KYWD, AVIF, SPEL, COBJ, QUST) are authored from named
 fields in sfform.py. MGEF/HAZD/EXPL/PROJ are factories with donor DATA/
-DNAM/ENAM/PROD plus PTCL overlay -- not whole-record clones. EFSH, WEAP,
-OMOD, and the DEST construct ACTI stay clones (no shader/attach factory).
+DNAM/ENAM/PROD plus PTCL overlay -- not whole-record clones. EFSH and the DEST construct ACTI stay clones.
 
     python build.py [--out-dir DIR]   # factory remake into the staging folder
     python build.py --dry-run
@@ -50,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from conduit_omod_ids import omod_edid  # noqa: E402
 from index import load_index, read_record  # noqa: E402
+import conduit_records
 from sfplugin import (  # noqa: E402
     Record,
     Sub,
@@ -115,7 +112,7 @@ DESCRIPTION = "Arcane Conduit - a craftable magic-casting device powered by refi
 
 # One master (Starfield.esm). Medium Master (FD): 16-bit object IDs, start at
 # 0x001 so catalog + merged companions fit (Small/FE 0xFFF overflowed at ~0x1047).
-# Venworks-Core is small/FE and DSE is medium/FD overlay — neither can be a
+# Venworks-Core is small/FE and DSE is medium/FD overlay â€” neither can be a
 # TES4 master of this plugin. Infinite Rift requires them in load order and
 # resolves DSE forms by EditorID at runtime.
 MASTERS = ["Starfield.esm"]
@@ -125,17 +122,10 @@ FIRST_LOCAL = local_form_id(len(MASTERS), 0x001, medium=True)
 # Template records in Starfield.esm
 # ---------------------------------------------------------------------------
 
-T_WEAP = "BigBang"                              # 0026D963 two-handed particle cannon
 T_AMMO = "AmmoParticleFuseLight"                # 002B558A
 T_PROJ = "ParticleProjectilePistol"             # 000C4927
 T_EXPL = "ParticleFuseLightExplosion"           # 002783C6
 T_SHIP_SOLAR = "SMC_Weapon_StarbornWeapon_SolarFlareBeam01_lvl16"  # 0004B3C4
-T_OMOD_RECEIVER = "mod_BigBang_Receiver_SemiAuto_Standard"  # 000965D9
-T_OMOD_BARREL = "mod_BigBang_Barrel_Standard"               # 0004458A
-T_OMOD_BARREL_EXTENDED = "mod_BigBang_Barrel_Extended"      # 000965DA
-T_OMOD_GRIP = "mod_Bigbang_Grip_StandardStock"              # 00044585
-T_OMOD_MAG = "mod_Bigbang_Mag_Standard"                     # 00044587
-T_OMOD_INTERNAL = "mod_Bigbang_Internal_None"               # 00044589
 
 # Loose-file path relative to Data\Meshes. Only written onto the WEAP/OMOD
 # when the kitbashed NIF has actually been installed.
@@ -634,7 +624,7 @@ HAZD_MESH = {
     "Arc_Hazd_FluxWispSummonShadow": "fx_flux_wisp_summon_shadow.nif",
     "Arc_Hazd_FluxWispSummonStorm": "fx_flux_wisp_summon_storm.nif",
     # --- FLUX_HAZD_MESH_END ---
-    # Same capacitor mesh as the flying orb — FLP release segments, no husk nif.
+    # Same capacitor mesh as the flying orb â€” FLP release segments, no husk nif.
     "Arc_Hazd_OptFurnaceBreath": "fx_furnacebreath.nif",
     "Arc_Hazd_OptRatchet": "fx_ratchet.nif",
     "Arc_Hazd_OptGlyphLatch": "fx_glyphlatch.nif",
@@ -1176,9 +1166,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
     by_edid = {e.edid: e for e in entries if e.edid}
 
     templates: list[str] = []
-    for name in (T_WEAP, T_AMMO, T_PROJ, T_EXPL, T_SHIP_SOLAR,
-                 T_OMOD_RECEIVER, T_OMOD_BARREL, T_OMOD_BARREL_EXTENDED,
-                 T_OMOD_GRIP, T_OMOD_MAG, T_OMOD_INTERNAL,
+    for name in (T_AMMO, T_PROJ, T_EXPL, T_SHIP_SOLAR,
                  T_EFSH_HOOK, T_EFSH_REEL, T_EFSH_HALLUC,
                  T_EFSH_MAT_MIST, T_EFSH_MAT_EMBER, T_EFSH_MAT_PLASMA,
                  T_EFSH_MAT_FROST, T_EFSH_MAT_VITAL, T_EFSH_MAT_METAL, T_EFSH_MAT_VOID,
@@ -1237,15 +1225,12 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
     out.add(avif("Arc_AV_ConduitRank", next_id(), full="Conduit Rank"))
 
     # --- Conduit mod-association keyword ---------------------------------
-    # Spell modules target this rather than ma_BigBang, so they appear only on
-    # the Conduit. The Conduit keeps ma_BigBang too, so vanilla stocks/optics
-    # still fit.
+    # Authored spell hardware targets only this family.
     kw_conduit = out.add(
         kywd("ma_Arc_Conduit", next_id(), type=KYWD_MOD_ASSOCIATION)
     )
 
-    # Unique workbench attach points (APPR / OMOD DATA). Replaces BigBang
-    # ap_gun_* sockets for spine/barrel/grip/mag/weave and adds a cell socket.
+    # Unique workbench attach points (APPR / OMOD DATA).
     def _ap(edid: str, full: str, *, color: tuple[int, int, int, int] = (255, 128, 0, 0)) -> Record:
         return out.add(
             kywd(
@@ -1888,7 +1873,10 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
 
     # --- Arcane Conduit weapon -------------------------------------------
     cell_ammo = tpl[T_AMMO]
-    weap = out.add(clone(tpl[T_WEAP], edid="Arc_Weap_Conduit", form_id=next_id()))
+    weap = out.add(conduit_records.weapon(
+        next_id(), CONDUIT_MESH, kw_conduit.form_id,
+        [ap.form_id for ap in (ap_spine, ap_barrel, ap_grip, ap_mag, ap_weave, ap_cell, ap_rods, ap_focus)],
+    ))
     delocalize(
         weap,
         full="Arcane Conduit",
@@ -1904,24 +1892,9 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
     )
     set_form(weap, b"WAM2", WAM2_AMMO, cell_ammo.form_id)
     set_form(weap, b"WAM2", WAM2_PROJ, fireburst_proj.form_id)
-    ap_replaced, ap_appended = rewrite_weap_appr(
-        weap,
-        {
-            _VANILLA_AP["receiver"]: ap_spine.form_id,
-            _VANILLA_AP["barrel"]: ap_barrel.form_id,
-            _VANILLA_AP["grip"]: ap_grip.form_id,
-            _VANILLA_AP["mag"]: ap_mag.form_id,
-            _VANILLA_AP["internal"]: ap_weave.form_id,
-        },
-        extra=[ap_cell.form_id, ap_rods.form_id, ap_focus.form_id],
-    )
-    print(
-        f"  APPR rewired: {ap_replaced} replaced, {ap_appended} appended "
-        f"(Cell/Rods/Focus); Laser/Muzzle/Scope/Legendary left vanilla"
-    )
     set_form(weap, b"WAM2", WAM2_AMMOLIST, 0)  # no levelled-loot ammo list
     set_u32(weap, b"WAM2", WAM2_MAGSIZE, 8)
-    add_keyword(weap, kw_conduit.form_id)
+    stock_parts = {}
 
     # --- Starborn Solar Lance (ship GBFM) --------------------------------
     # Cloned from the vanilla Guardian Solar Flare beam so it keeps ship-builder
@@ -1992,7 +1965,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
     )
     print(
         f"  Magi-Tech melee  {len(magitech_melee)} WEAPs from sfform.weap "
-        f"(whip/flail/nunchaku/rope/chain — not clones, not SPELs)"
+        f"(whip/flail/nunchaku/rope/chain â€” not clones, not SPELs)"
     )
 
     # --- DEST construct body ----------------------------------------------
@@ -2026,29 +1999,21 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         *,
         mesh_rel: str,
         mesh_file: Path,
-        template: str,
+        kind: str,
         edid: str,
         full: str,
         desc: str,
         attach: Record,
-        swap_obts: bool = True,
-        also_swap: list | None = None,
+        default_part: bool = True,
         set_weap_modl: bool = False,
     ) -> Record | None:
         if not mesh_file.is_file():
             print(f"  no {mesh_file.name} yet; skip {edid}")
             return None
-        rec = out.add(clone(tpl[template], edid=edid, form_id=next_id()))
-        delocalize(rec, full=full, desc=desc)
-        rec.set_sub(b"MODL", cstr(mesh_rel))
-        rec.set_sub(b"MNAM", struct.pack("<I", kw_conduit.form_id))
-        if not patch_omod_attach(rec, attach.form_id):
-            print(f"  !! could not patch attach on {edid}")
-        swapped = 0
-        if swap_obts:
-            swapped = replace_form(weap, b"OBTS", tpl[template].form_id, rec.form_id)
-            for extra in also_swap or []:
-                swapped += replace_form(weap, b"OBTS", tpl[extra].form_id, rec.form_id)
+        rec = out.add(conduit_records.part(kind, next_id(), edid, full, desc, mesh_rel,
+                                            kw_conduit.form_id, attach.form_id))
+        if default_part:
+            stock_parts[kind] = rec.form_id
         if set_weap_modl:
             weap.set_sub(b"MODL", cstr(mesh_rel))
             weap.set_sub(b"MOD4", cstr(mesh_rel))
@@ -2067,7 +2032,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         )
         print(
             f"  wired {mesh_rel} -> OMOD {rec.form_id:08X} {edid} "
-            f"({swapped} OBTS swap(s); {attach.editor_id})"
+            f"(default={default_part}; {attach.editor_id})"
         )
         return rec
 
@@ -2084,13 +2049,11 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         catalog_key: str,
         mesh_rel: str,
         mesh_file: Path,
-        template: str,
         attach: Record,
         stock_id: str | None,
         stock_name: str,
         stock_desc: str,
-        swap_obts_stock: bool,
-        also_swap: list | None = None,
+        include_stock: bool,
         set_weap_modl_stock: bool = False,
         extras: list[dict] | None = None,
     ) -> None:
@@ -2129,54 +2092,49 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
             _wire_piece_omod(
                 mesh_rel=v_rel,
                 mesh_file=v_file,
-                template=template,
+                kind=kind,
                 edid=edid,
                 full=(item.get("name") or stock_name) if is_stock else (item.get("name") or edid),
                 desc=_desc_for(item, stock_desc),
                 attach=attach,
-                swap_obts=bool(swap_obts_stock and is_stock),
-                also_swap=also_swap if is_stock else None,
+                default_part=bool(include_stock and is_stock),
                 set_weap_modl=bool(set_weap_modl_stock and is_stock),
             )
 
-    # Spine (receiver) — Arc_OMOD_Receiver stock + Arc_OMOD_Spine_* variants
+    # Spine (receiver) â€” Arc_OMOD_Receiver stock + Arc_OMOD_Spine_* variants
     _wire_catalog_slot(
         kind="spine",
         catalog_key="spine",
         mesh_rel=CONDUIT_MESH,
         mesh_file=CONDUIT_MESH_FILE,
-        template=T_OMOD_RECEIVER,
         attach=ap_spine,
         stock_id=default_spine_id,
         stock_name="Conduit Loom Spine",
         stock_desc="Hex lattice loom spine / weave bay chassis.",
-        swap_obts_stock=True,
+        include_stock=True,
         set_weap_modl_stock=True,
     )
-    # Barrel — Arc_OMOD_Barrel stock + Arc_OMOD_Barrel_* catalog
+    # Barrel â€” Arc_OMOD_Barrel stock + Arc_OMOD_Barrel_* catalog
     _wire_catalog_slot(
         kind="barrel",
         catalog_key="barrels",
         mesh_rel=CONDUIT_BARREL,
         mesh_file=CONDUIT_BARREL_FILE,
-        template=T_OMOD_BARREL,
         attach=ap_barrel,
         stock_id="standard",
         stock_name="Crystal Channel (stock)",
         stock_desc=(
-            "Hollow spellglass Conduit Barrel — spell-matter reactor "
+            "Hollow spellglass Conduit Barrel â€” spell-matter reactor "
             "channel with guide rails and expansion rings. Not a ballistic barrel."
         ),
-        swap_obts_stock=True,
-        also_swap=[T_OMOD_BARREL_EXTENDED],
+        include_stock=True,
     )
-    # Grip — Arc_OMOD_Grip stock + catalog variants
+    # Grip â€” Arc_OMOD_Grip stock + catalog variants
     _wire_catalog_slot(
         kind="grip",
         catalog_key="grip",
         mesh_rel=CONDUIT_GRIP,
         mesh_file=CONDUIT_GRIP_FILE,
-        template=T_OMOD_GRIP,
         attach=ap_grip,
         stock_id="standard",
         stock_name="Aether Grip",
@@ -2184,7 +2142,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
             "Pointing-finger Magi-Tech trigger lever + fire-plate pad. "
             "Equinox-style rear fire hand for the Conduit loom."
         ),
-        swap_obts_stock=True,
+        include_stock=True,
     )
     # Mag
     _wire_catalog_slot(
@@ -2192,71 +2150,68 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         catalog_key="mag",
         mesh_rel=CONDUIT_MAG,
         mesh_file=CONDUIT_MAG_FILE,
-        template=T_OMOD_MAG,
         attach=ap_mag,
         stock_id="standard",
         stock_name="Caster Mag Cassette",
         stock_desc="Stacked condensed-arcane spell wafers. Forward support handguard with the energy cell.",
-        swap_obts_stock=True,
+        include_stock=True,
     )
-    # Weave plates (Mk + corruption) — shared mesh, distinct EditorIDs for PartMods
+    # Weave plates (Mk + corruption) â€” shared mesh, distinct EditorIDs for PartMods
     _wire_catalog_slot(
         kind="weave",
         catalog_key="weave",
         mesh_rel=CONDUIT_WEAVE,
         mesh_file=CONDUIT_WEAVE_FILE,
-        template=T_OMOD_INTERNAL,
         attach=ap_weave,
         stock_id="mk1_plate",
         stock_name="Mk I Weave Plate",
         stock_desc="Swappable internal spell-grid plate on ap_Arc_Conduit_Weave.",
-        swap_obts_stock=True,
+        include_stock=True,
     )
-    # Energy cell — not in default OBTS
+    # Energy cell â€” not in default OBTS
     _wire_catalog_slot(
         kind="cell",
         catalog_key="energy_cell",
         mesh_rel=CONDUIT_CELL,
         mesh_file=CONDUIT_CELL_FILE,
-        template=T_OMOD_MAG,
         attach=ap_cell,
         stock_id="core_cell",
         stock_name="Core Cell",
         stock_desc=(
             "Fat crystal power cell (essence, not ammo). Uses ap_Arc_Conduit_Cell; "
-            "not in default OBTS yet — equip at the workbench."
+            "not in default OBTS yet â€” equip at the workbench."
         ),
-        swap_obts_stock=False,
+        include_stock=False,
     )
-    # Rods — bench / workbench only
+    # Rods â€” bench / workbench only
     _wire_catalog_slot(
         kind="rods",
         catalog_key="rods",
         mesh_rel=CONDUIT_RODS,
         mesh_file=CONDUIT_RODS_FILE,
-        template=T_OMOD_INTERNAL,
         attach=ap_rods,
         stock_id=None,
         stock_name="Conduit Rods",
         stock_desc="Conduit rod turbine variant. Not in default OBTS.",
-        swap_obts_stock=False,
+        include_stock=False,
     )
-    # Focus caps — muzzle hardware; EditorIDs Arc_OMOD_Focus_*
+    # Focus caps â€” muzzle hardware; EditorIDs Arc_OMOD_Focus_*
     _wire_catalog_slot(
         kind="focus",
         catalog_key="focus",
         mesh_rel=CONDUIT_FOCUS,
         mesh_file=CONDUIT_FOCUS_FILE,
-        template=T_OMOD_INTERNAL,
         attach=ap_focus,
         stock_id=None,
         stock_name="Conduit Focus Cap",
         stock_desc=(
             "Field-suspended muzzle cap on P-Focus / C-Focus. Gun hardware "
-            "only — bore throttle, byproduct vent/recycle, cast-tell damp."
+            "only â€” bore throttle, byproduct vent/recycle, cast-tell damp."
         ),
-        swap_obts_stock=False,
+        include_stock=False,
     )
+
+    weap.set_sub(b"OBTS", conduit_records.defaults(stock_parts))
 
     # --- Chaos Anchorage (appended last so earlier FormIDs stay put) ------
     def _formid(sig: str, edid: str) -> int:
@@ -2270,7 +2225,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
     sink_hazd = _formid("HAZD", "Arc_Hazd_Sink")
     well_hazd = _formid("HAZD", "Arc_Hazd_Well")
     if not warp_hazd and not rift_hazd:
-        print("  !! no Arc_Hazd_Warp / Arc_Hazd_DimRift — edge curtain REFRs skipped")
+        print("  !! no Arc_Hazd_Warp / Arc_Hazd_DimRift â€” edge curtain REFRs skipped")
     space_cell, persist_refs, temp_refs = emit_anchorage(
         out.add,
         next_id,
@@ -2370,7 +2325,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         kw_poor=_formid("KYWD", "KW_VeilNutrientPoor"),
         kw_hybrid=_formid("KYWD", "KW_VeilHybridKingdoms"),
     )
-    # Clouds apply their own toxin family — oxygen in the fog, enzyme decay in the pool.
+    # Clouds apply their own toxin family â€” oxygen in the fog, enzyme decay in the pool.
     o2_mgef = _formid("MGEF", "Arc_MGEF_HydroMistOxygen")
     tissue_mgef = _formid("MGEF", "Arc_MGEF_HydroTissueToxin")
     if o2_mgef:
@@ -2535,7 +2490,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         next_id(),
         type=KYWD_NONE,
         full="Biometal Shark",
-        notes="Transcendence Space Shark living hull (Scout → Hunter → Apex).",
+        notes="Transcendence Space Shark living hull (Scout â†’ Hunter â†’ Apex).",
         color=(40, 180, 200, 0),
     ))
     kw_void_shark = out.add(kywd(
@@ -2543,7 +2498,7 @@ def build(dry_run: bool = False, *, out_dir: Path = sfpaths.STAGE) -> int:
         next_id(),
         type=KYWD_NONE,
         full="Biometal Void Shark",
-        notes="Transcendence Void Shark living hull (Wraith → Hunter → Oracle).",
+        notes="Transcendence Void Shark living hull (Wraith â†’ Hunter â†’ Oracle).",
         color=(48, 72, 196, 0),
     ))
     kw_void_squid = out.add(kywd(

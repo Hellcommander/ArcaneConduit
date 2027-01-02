@@ -34,9 +34,9 @@ def add(path, data):
 
 def templates(mods, folders):
     from d2_disasters import disasters
-    from d2_components import elements, rifts
+    from d2_components import elements, rifts, chains, possess, void_magic, sanguimancy
     result = {}
-    for batch in (disasters(), knife_templates(), elements(), rifts()):
+    for batch in (disasters(), knife_templates(), elements(), rifts(), chains(), possess(), void_magic(), sanguimancy()):
         for uid, doc in batch.items():
             if uid in result or doc["tags"][1] not in mods:
                 raise ValueError(uid)
@@ -135,9 +135,9 @@ def main():
             add(folder/"Templates"/(uid+".json"),data)
     print(len(mods),"authored mods,",len(briefs),"unique briefs,",len(docs),"templates",Counter(Path(p).suffix for p in files))
 
-PAGE = """<!doctype html><meta charset="utf-8"><title>Arcane Conduit · Arendeth</title>
+PAGE = """<!doctype html><meta charset="utf-8"><title>Arcane Conduit Ã‚Â· Arendeth</title>
 <style>body{margin:4%;background:#101821;color:#e2edf5;font:16px system-ui}input,select,button{padding:10px;margin:4px;background:#203446;color:white;border:1px solid #648398}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px;margin:18px 0}article{background:#192632;padding:16px;overflow-wrap:anywhere}a,small{color:#8ce1d8}img{max-width:48%;height:126px;object-fit:contain}a:only-child img{max-width:100%}h3{margin:10px 0}p{color:#bdcdd8}</style>
-<h1>Arcane Conduit · Arendeth HD references</h1><p>HD links open local D2RMM assets. Skill illustrations are UI references.</p>
+<h1>Arcane Conduit Ã‚Â· Arendeth HD references</h1><p>HD links open local D2RMM assets. Skill illustrations are UI references.</p>
 <input id="q" placeholder="Search skills and files"><select id="mod"></select><select id="kind"></select>
 <button id="prev">Previous</button><button id="next">Next</button> <span id="count"></span><main id="grid"></main>
 <script>
@@ -151,11 +151,11 @@ for(const [el,i,label] of [[mod,0,'All mods'],[kind,2,'All types']]){
 function render(){
  const rows=cards.filter(c=>(!mod.value||mod.value===c[0])&&(!kind.value||kind.value===c[2])&&c.join(' ').toLowerCase().includes(q.value.toLowerCase()));
  grid.replaceChildren();prev.disabled=!start;next.disabled=start+48>=rows.length;
- count.textContent=(rows.length?start+1:0)+'–'+Math.min(start+48,rows.length)+' of '+rows.length;
+ count.textContent=(rows.length?start+1:0)+'Ã¢â‚¬â€œ'+Math.min(start+48,rows.length)+' of '+rows.length;
  for(const [m,n,k,paths,desc] of rows.slice(start,start+48)){
  const card=document.createElement('article');grid.append(card);
  function put(tag,t){const el=document.createElement(tag);card.append(el);el.textContent=t;return el}
- put('small',m+' · '+k);put('h3',n);const box=put('div','');
+ put('small',m+' Ã‚Â· '+k);put('h3',n);const box=put('div','');
  for(const p of paths){const a=document.createElement('a');box.append(a);a.href=p.startsWith('file:///')?p:p.split('/').map(encodeURIComponent).join('/');a.target='_blank';
  if(/\\.(png|gif|webp)$/i.test(p)){const img=new Image();img.src=a.href;img.alt=n;a.append(img)}else a.textContent=p.split('/').pop()}
  if(!paths.length)put('small','Brief only');put('p',desc);

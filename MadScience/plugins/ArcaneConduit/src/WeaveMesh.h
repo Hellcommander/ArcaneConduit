@@ -79,4 +79,22 @@ namespace ARC::WeaveMesh
 			return Clip(before,after,flameFaces,sample,until);
 		}
 	};
+
+	// Two linear sweeps preserve the exact time when a growing flame caps.
+	inline double Exposure(const Basis& axes, Point from, Point to, Point sample,
+		double radius, double growth, double cap)
+	{
+		if (!(radius > 0 && growth >= 0)) return 0;
+		const double split = growth > 0 ? std::clamp((cap-radius)/growth,0.,1.) : 1.;
+		const double width = radius + growth*split;
+		const auto mid = axes.Evaluate({from+(to-from)*split,width});
+		const Track target{{sample,0},{sample,0}};
+		auto span = [&](const Lobe& shape) {
+			const auto hit = shape.Contact(target,1);
+			return hit.Hit() ? hit.leave-hit.enter : 0.;
+		};
+		double fraction = split*span({axes.Evaluate({from,radius}),mid});
+		if (split<1) fraction += (1-split)*span({mid,axes.Evaluate({to,width})});
+		return fraction;
+	}
 }

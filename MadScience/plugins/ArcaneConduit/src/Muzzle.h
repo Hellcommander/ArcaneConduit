@@ -10,6 +10,10 @@ namespace RE
 
 namespace ARC::Muzzle
 {
+    struct Fork {
+        RE::NiPoint3 nock, shoe[2], forward, lateral;
+    };
+    bool SlingFork(RE::Actor* player,bool left,Fork& result);
     bool Mouth(RE::Actor*, RE::NiPoint3& origin, RE::NiPoint3& direction);
 	[[nodiscard]] RE::NiAVObject* ViewModel(RE::Actor* player);
 

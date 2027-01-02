@@ -1,4 +1,8 @@
 #include "ArcPath.h"
+#include "WeaveVisual.h"
+#include "AstralRuntime.h"
+#include "RE/T/TESObjectCELL.h"
+#include "WorldRay.h"
 
 #include "Chamber.h"
 #include "Config.h"
@@ -56,6 +60,12 @@ namespace ARC::ArcPath
 
 		std::uint32_t          g_arcsThisFrame{ 0 };
 		std::vector<Afterglow> g_afterglow;
+		struct Fork {
+			unsigned owner,cell,material;
+			float intensity,age{};
+			std::vector<RE::NiPoint3> path;
+		};
+		std::vector<Fork> forks;
 		int                    g_poolDepth{ 0 };
 
 		[[nodiscard]] std::uint32_t HashMix(std::uint32_t a_x) noexcept
@@ -198,27 +208,28 @@ namespace ARC::ArcPath
 			return pts;
 		}
 
-		void DrawPolyline(
+		bool DrawPolyline(
 			const std::vector<RE::NiPoint3>& a_pts,
 			std::uint32_t                    a_mat,
 			float                            a_intensity,
 			float                            a_life)
 		{
 			if (a_pts.size() < 2) {
-				return;
+				return false;
 			}
 			const float         speed = 1.35f + (a_intensity * 0.55f);
 			const std::uint32_t count = FrameBudget::ScaleCount(
 				static_cast<std::uint32_t>(
 					std::clamp(2.0f + (a_intensity * 3.0f), 2.0f, 6.0f)),
 				2);
+			bool accepted = false;
 			for (std::size_t i = 1; i < a_pts.size(); ++i) {
 				auto step = a_pts[i] - a_pts[i - 1];
 				if (step.Unitize() <= 0.0f) {
 					continue;
 				}
 				const auto& p = a_pts[i - 1];
-				(void)FLP::Emit::EmitAt(
+				if (!FLP::Emit::EmitAt(
 					p.x,
 					p.y,
 					p.z,
@@ -228,8 +239,10 @@ namespace ARC::ArcPath
 					a_mat,
 					count,
 					speed,
-					a_life);
+					a_life)) return false;
+				accepted = true;
 			}
+			return accepted;
 		}
 	}
 
@@ -241,6 +254,29 @@ namespace ARC::ArcPath
 	void Update(float a_seconds)
 	{
 		const float dt = std::clamp(a_seconds, 0.0f, 0.08f);
+		// Instant strikes keep their paid trunk. Side leaders grow along
+		// the solved polyline, without generating a second wound.
+		std::erase_if(forks,[&](Fork& fork) {
+			auto* owner=RE::TESForm::LookupByID<RE::Actor>(fork.owner);
+			if(!owner || !owner->parentCell || owner->parentCell->GetFormID()!=fork.cell ||
+				(fork.age+=dt)>.32f || FrameBudget::SkipCosmetic()) return true;
+			float left=std::min(12.f*fork.age,24.f*(.32f-fork.age));
+			std::vector<RE::NiPoint3> path{fork.path.front()};
+			for(std::size_t i=1;i<fork.path.size() && left>0;++i) {
+				const auto a=path.back();
+				const float length=a.GetDistance(fork.path[i]);
+				if(length<.0001f) continue;
+				auto b=a+(fork.path[i]-a)*std::min(1.f,left/length);
+				const auto ray=WorldRay::CastFor(owner,a,b);
+				if(!ray.queried) return true;
+				if(ray.hit) b=ray.point;
+				const auto t=AstralFire::ShieldStop(owner,a,b,0);
+				path.push_back(a+(b-a)*float(std::min(1.,t)));
+				if(t<=1 || ray.hit) break;
+				left-=length;
+			}
+			return !DrawPolyline(path,fork.material,fork.intensity,.045f);
+		});
 		for (auto it = g_afterglow.begin(); it != g_afterglow.end();) {
 			it->remain -= dt;
 			if (it->remain <= 0.0f) {
@@ -263,6 +299,7 @@ namespace ARC::ArcPath
 	{
 		g_arcsThisFrame = 0;
 		g_afterglow.clear();
+		forks.clear();
 		g_poolDepth = 0;
 	}
 
@@ -479,24 +516,47 @@ namespace ARC::ArcPath
 		return BuildStrike(a_spec, false);
 	}
 
-	void Draw(const Strike& a_strike)
+	static bool Submit(const Strike& a_strike)
 	{
 		if (a_strike.points.size() < 2) {
-			return;
+			return false;
 		}
 		const float life = 0.10f + (a_strike.intensity * 0.04f);
-		DrawPolyline(a_strike.points, a_strike.material, a_strike.intensity, life);
+		if (!DrawPolyline(a_strike.points, a_strike.material, a_strike.intensity, life)) return false;
 		for (const auto& branch : a_strike.branches) {
 			DrawPolyline(branch, a_strike.material, a_strike.intensity * 0.45f, life * 0.85f);
 		}
+		return true;
 	}
+
+	// The live stroke is already solved by the growing tip. Never jitter it
+	// into a second path, or permit contact when submission is refused.
+	bool Filament(RE::Actor* caster,const Spec& spec)
+	{
+		const auto length=spec.from.GetDistance(spec.to);
+		if(!caster || !(length>.0001f) || !BudgetOk()) return false;
+		const auto ray=WorldRay::CastFor(caster,spec.from,spec.to);
+		if(!ray.queried || (ray.hit && ray.point.GetDistance(spec.to)>.001f)) return false;
+		Spend();
+		Strike s;
+		s.material=spec.material;
+		s.intensity=spec.intensity;
+		const auto n=std::clamp(int(std::ceil(length/.12f)),2,24);
+		for(int i=0;i<=n;++i) s.points.push_back(spec.from+(spec.to-spec.from)*(float(i)/float(n)));
+		if(!Submit(s)) return false;
+		WeaveVisual::Illuminate(caster,{spec.to.x,spec.to.y,spec.to.z},true);
+		return true;
+	}
+
+	void Draw(const Strike& strike) { (void)Submit(strike); }
 
 	void Flash(const RE::NiPoint3& a_pos, std::uint32_t a_mat, float a_scale)
 	{
 		VisualFx::OverlayBurst(a_pos, a_mat ? a_mat : kPlasma, std::clamp(a_scale, 0.10f, 1.25f));
 	}
 
-	static bool RenderBolt(const Spec& a_spec, Strike& strike, bool gameplay)
+	static bool RenderBolt(const Spec& a_spec, Strike& strike, bool gameplay,
+		RE::Actor* caster = nullptr, bool stream = false)
 	{
 		strike = {};
 		if (!BudgetOk()) {
@@ -504,7 +564,41 @@ namespace ARC::ArcPath
 		}
 		Spend();
 		strike = BuildStrike(a_spec, gameplay);
-		Draw(strike);
+		if (caster) {
+			auto& path = strike.points;
+			for (std::size_t i = 1; i < path.size(); ++i) {
+				if (path[i-1].GetDistance(path[i]) < 0.0001f) continue;
+				const auto body = WorldRay::CastFor(caster, path[i-1], path[i]);
+				if (!body.queried) return false;
+				const auto stop=AstralFire::ShieldStop(caster,path[i-1],body.hit ? body.point:path[i],0);
+				if(stop<=1) {
+					if(!stream) return false;
+					const auto end=body.hit ? body.point:path[i];
+					path[i]=path[i-1]+(end-path[i-1])*float(stop);
+					path.resize(i+1);
+					strike.branches.clear();
+					break;
+				}
+				if (!body.hit) continue;
+				// The collector has no actor identity. Use the same terminal
+				// proxy for all targeted arcs, never extrapolate past contact.
+				if (!stream && body.point.GetDistance(a_spec.to) > 0.32f) return false;
+				path[i] = body.point;
+				path.resize(i+1);
+				strike.branches.clear();
+				break;
+			}
+		}
+		auto growing=caster ? std::move(strike.branches):decltype(strike.branches){};
+		if(caster) strike.branches.clear();
+		if (!Submit(strike)) return false;
+		if(caster && caster->parentCell) {
+			const auto& end=strike.points.back();
+			WeaveVisual::Illuminate(caster,{end.x,end.y,end.z},true);
+			for(auto& branch:growing) if(branch.size()>1 && forks.size()<16)
+				forks.push_back({caster->GetFormID(),caster->parentCell->GetFormID(),strike.material,
+					strike.intensity*.45f,0,std::move(branch)});
+		}
 		if (!strike.points.empty()) {
 			const std::size_t mid = strike.points.size() / 2;
 			Flash(strike.points[mid], strike.material, 0.22f + (strike.intensity * 0.18f));
@@ -514,6 +608,14 @@ namespace ARC::ArcPath
 		if (glow > 0.0f && !FrameBudget::SkipCosmetic() && g_afterglow.size() < glowCap) {
 			g_afterglow.push_back(Afterglow{ strike, glow });
 		}
+		return true;
+	}
+
+	bool Transfer(RE::Actor* caster, const Spec& spec, Strike* stream)
+	{
+		Strike solved;
+		if (!caster || !RenderBolt(spec, solved, true, caster, stream != nullptr)) return false;
+		if (stream) *stream = std::move(solved);
 		return true;
 	}
 

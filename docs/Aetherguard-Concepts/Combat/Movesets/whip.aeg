@@ -1,0 +1,13 @@
+pack|1|ag_whip
+move|ag_whip:cut|strike|whip_cut|170|440|0|1.8|1|0
+move|ag_whip:slash|strike|whip_slash|240|500|0|4.6|1.1|0
+move|ag_whip:crack|strike|whip_crack|300|567|0|4.6|1.35|0
+move|ag_whip:wave|strike|whip_wave|380|667|0|4.6|1.1|0
+move|ag_whip:hook|strike|whip_hook|330|600|0|4.6|0.85|0
+move|ag_whip:reap|strike|whip_reap|410|1120|0|4.6|1.45|0
+cost|ag_whip:cut|0.065
+cost|ag_whip:slash|0.085
+cost|ag_whip:crack|0.10
+cost|ag_whip:wave|0.115
+cost|ag_whip:hook|0.12
+cost|ag_whip:reap|0.16

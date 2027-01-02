@@ -105,8 +105,10 @@ namespace SFCF::DynamicForms::Copiers
 			const auto* data = At<RE::BGSProjectileData>(a_sample, kData);
 			const auto  type = static_cast<std::uint32_t>(std::to_underlying(data->type.get()));
 			const bool  vtOk = name == kProjFullNameVt && model == kProjModelVt && muzzle == kTESModelVt;
+			// Starfield's loaded missile records can use type zero (including vanilla ship missiles).
+			const bool  typeOk = type == 0 || ((type & (type - 1)) == 0 && type <= 0x40);
 			const bool  dataOk = std::isfinite(data->speed) && data->speed >= 0.0f && std::isfinite(data->range) &&
-			                     data->range >= 0.0f && type != 0 && (type & (type - 1)) == 0 && type <= 0x40;
+			                     data->range >= 0.0f && typeOk;
 			g_projLayout = (vtOk && dataOk) ? 1 : 0;
 			if (g_projLayout == 1) {
 				REX::INFO("[DynamicForms] PROJ layout verified on {:08X}: speed {} range {} type {:#x}.",

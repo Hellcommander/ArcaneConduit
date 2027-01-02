@@ -1,0 +1,10 @@
+^D:\GAMES\STEAM\STEAMAPPS\COMMON\STARFIELD\BUILD\AETHERGUARD-CONCEPTS\COMBAT\BUILD\CMAKEFILES\352C1C0A44E2596FBFFEB52721306E92\GENERATE.STAMP.RULE
+setlocal
+D:\tools\CMake\bin\cmake.exe -SD:/games/Steam/steamapps/common/Starfield/Build/Aetherguard-Concepts/Combat -BD:/games/Steam/steamapps/common/Starfield/Build/Aetherguard-Concepts/Combat/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/games/Steam/steamapps/common/Starfield/Build/Aetherguard-Concepts/Combat/build/AetherguardCombat.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

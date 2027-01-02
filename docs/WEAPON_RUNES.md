@@ -11,7 +11,8 @@ spells do not get rune editing actions.
 Assignments are stored in the shared exact-save DynamicForms sidecar. Plugin
 records use plugin-relative IDs, crafted dynamic weapons use their restored
 runtime IDs, and identical base-form copies can have a separate left-hand
-assignment. Identical inventory stacks are not serialized as separate physical
+assignment. Identical inventory s
+tacks are not serialized as separate physical
 items; a left-hand override follows the same base form in that hand. Created
 form ID reuse after disposal has not been tested.
 

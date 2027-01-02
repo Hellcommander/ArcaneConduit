@@ -1,5 +1,6 @@
 #include "RiftVisuals.h"
 #include "Air.h"
+#include "Aetherguard.h"
 #include "AlchemyBind.h"
 #include "Brewing.h"
 #include "Audio.h"
@@ -208,6 +209,7 @@ namespace ARC
 				// work when the moving-average frame time is over target.
 				constexpr float kMaxFrame = 0.25f;
 				if (elapsed <= 0.0f || elapsed > kMaxFrame) {
+					Aetherguard::Reset();
 					return;
 				}
 
@@ -217,6 +219,7 @@ namespace ARC
 
 				SFCF_TICK(Triggers::BeginFrame());
 				SFCF_TICK(Targeting::BeginFrame());
+				SFCF_TICK(AstralFire::BeginFrame());
 				SFCF_TICK(ArcPath::BeginFrame());
 				SFCF_TICK(PlanetContext::Update(seconds));
 				TerrainOverlay::SetPlanet(PlanetContext::PlanetEditorID());
@@ -230,6 +233,7 @@ namespace ARC
 					SFCF_TICK(SpellArt::Tick(seconds));
 				}
 				Input::BeginCastFrame();
+				SFCF_TICK(Aetherguard::Update(elapsed));
 				SFCF_TICK(ArcPath::Update(seconds));
 				SFCF_TICK(DualCast::Update(seconds));
 				SFCF_TICK(MagiTechRuntime::Update(seconds));
@@ -412,6 +416,7 @@ namespace ARC
 		Gravity::Init();
 		Air::Init();
 		Havok::Init();
+		AstralFire::PrepareCatalogs();
 		if (!SFCF::Sig::AddressLibraryPresent()) {
 			REX::WARN(
 				"[ArcaneConduit] Address Library versionlib for this Starfield.exe is missing. "
@@ -491,6 +496,7 @@ namespace ARC
 		LiveProjectile::Clear();
 		LiveProjectile::Install();
 		Input::Install();
+		Aetherguard::Init();
 		KeyConflicts::Init();
 		MagiTechMech::Init();
 		Thornblight::Init();
@@ -661,6 +667,9 @@ namespace ARC
 	void HandleSFSEMessage(std::uint32_t a_type, void* a_data)
 	{
 		Persistence::HandleSFSEMessage(a_type, a_data);
+		if (a_type == SFSE::MessagingInterface::kPreLoadGame || a_type == SFSE::MessagingInterface::kPostLoadGame) {
+			Aetherguard::Reset();
+		}
 		if (a_type == SFSE::MessagingInterface::kPreLoadGame) {
 			RoboKitten::OnPreLoadGame();
 		}

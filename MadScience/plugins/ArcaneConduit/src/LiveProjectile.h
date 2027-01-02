@@ -2,10 +2,12 @@
 
 #include "Config.h"
 #include "NativeSplitGate.h"
+#include "RE/N/NiPoint.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 namespace RE
@@ -17,6 +19,8 @@ namespace RE
 
 namespace ARC::LiveProjectile
 {
+    // Enqueue only a direct, non-branching child recipe constructed by the Void field.
+    bool LaunchSpore(RE::Actor* owner,RE::Actor* target,const RE::NiPoint3& from,std::string_view recipe);
 	// Per-instance patches on live Projectile objects (PMIS, PBEA, …).
 	//
 	// Records.cpp writes BGSProjectileData on the loaded form, which every
@@ -94,7 +98,10 @@ namespace ARC::LiveProjectile
     [[nodiscard]] std::optional<bool> CastWithTraits(RE::Actor* caster, RE::SpellItem* spell);
 	[[nodiscard]] std::optional<bool> FireVolley(const std::vector<RE::SpellItem*>& spells, RE::Actor* caster,
 		std::uint32_t emitters, const ShotPatchDef& shot);
-	bool CarryOnBolt(const std::vector<RE::SpellItem*>& a_spells, RE::Actor* a_caster);
+	void FireLeftCrystal(std::uint32_t weaponID);
+    void ReleaseFilaments(RE::Actor* player,std::uint32_t id,bool left);
+    void CrystalLayers(const std::vector<RE::SpellItem*>& spells, std::string_view material, std::string_view school);
+    bool CarryOnBolt(const std::vector<RE::SpellItem*>& a_spells, RE::Actor* a_caster, unsigned chainEmitters = 0);
 
 	// The round record takes the docked plain spell's model and flight now (charge start),
 	// so a round that spawns before its cast is registered already looks right.

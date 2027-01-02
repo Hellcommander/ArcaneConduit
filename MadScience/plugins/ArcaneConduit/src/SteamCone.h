@@ -33,6 +33,7 @@ namespace ARC::SteamCone
 
 	void TryProc(const RE::NiPoint3& a_pos);
 
+	void IgniteNearby(RE::Actor* owner,const RE::NiPoint3& origin,double duration,double flame,unsigned generation);
 	void Update(float a_seconds);
 
 	[[nodiscard]] std::size_t Count();

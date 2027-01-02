@@ -32,7 +32,7 @@
               "effects": [
                 [
                   "Arc_MGEF_Contact",
-                  28,
+                  14,
                   0
                 ]
               ],
@@ -52,7 +52,7 @@
               ],
               "payload": [
                 "Arc_MGEF_Contact",
-                28,
+                14,
                 0
               ],
               "target": "RiftCollapse",
@@ -60,12 +60,6 @@
                 "v",
                 100,
                 100
-              ],
-              "motion": [
-                0,
-                1,
-                0,
-                0
               ],
               "record": [
                 "Arc_Proj_Imported_d2_fx_rat_riftcore",

@@ -28,7 +28,7 @@ Function Follow(Int bodyID, Actor owner, Int ticket) Global
         If order == -1
             Return
         EndIf
-        If !body.IsInCombat() && (order == 0 || probe) && body.GetDistance(owner) > 4.0 && (owner != Game.GetPlayer() || !arc_shipgrowth.DirectingFollower(bodyID))
+        If !body.GetPlayerControls() && !body.IsInCombat() && (order == 0 || probe) && body.GetDistance(owner) > 4.0 && (owner != Game.GetPlayer() || !arc_shipgrowth.DirectingFollower(bodyID))
             body.PathToReference(owner, 0.9, 1.0, 2.5)
         EndIf
         body = None
@@ -310,7 +310,7 @@ Function Spawn(Actor owner, Int baseID, Int ticket, Float x, Float y, Float z, F
                 body.StopCombat()
             EndIf
             distract -= 0.25
-            If enemy && enemy != body && enemy != owner && !enemy.IsDead() && enemy.IsHostileToActor(owner)
+            If !body.GetPlayerControls() && enemy && enemy != body && enemy != owner && !enemy.IsDead() && enemy.IsHostileToActor(owner)
                 If decoy
                     ; Only redirect an existing hostile. Leave factions and relationships alone.
                     If distract <= 0.0 && enemy.GetCombatTarget() != body && enemy.GetDistance(body) <= 14.0

@@ -1,4 +1,9 @@
+#include "Possess.h"
+#include "Aetherguard.h"
+#include "DynamicFormsRefs.h"
 #include "VmBridge.h"
+#include "ChainLease.h"
+#include "WeaveVisual.h"
 #include "PassiveStats.h"
 #include "FusionLook.h"
 #include "TriggerPower.h"
@@ -887,9 +892,31 @@ namespace ARC::VmBridge
         // Papyrus accepts 128 strings. Scale the ASCII chunks with the catalog.
         std::size_t craftChunkSize = 1024;
 
+        RE::BSFixedString NativePossessFavorites(std::monostate,int token,int slot,int choice)
+        {
+            return RE::BSFixedString{FluxRuntime::EditPossessBar(token,slot,choice).c_str()};
+        }
+
+        bool NativePossessPilot(std::monostate, std::int32_t host, bool ready)
+        {
+            const auto id=static_cast<std::uint32_t>(host);
+            if (id && id==Possess::actor.load()) {
+                if (ready) Possess::pilot=id;
+                else Possess::rejected=id;
+            }
+            return Possess::firstPerson.load();
+        }
+
+        std::int32_t NativePossessAction(std::monostate, std::int32_t host, bool target)
+        {
+            const auto id=static_cast<std::uint32_t>(host);
+            if (!id || id!=Possess::actor.load() || id!=Possess::pilot.load()) return 0;
+            return static_cast<std::int32_t>(target ? Possess::target.load() : Possess::power.exchange(0));
+        }
+
         std::int32_t NativeDruidForm(std::monostate)
         {
-            return GaleForm::thorn.load() ? 1 : GaleForm::shifted.load() ? 2 : 0;
+            return GaleForm::thorn.load() ? 1 : GaleForm::shifted.load() ? 2 : static_cast<std::int32_t>(Possess::actor.load());
         }
 
         SpellLimits::Progress craftProgress;
@@ -1121,6 +1148,13 @@ namespace ARC::VmBridge
 			Spells::Notify(static_cast<TriggerKind>(a_kind));
 		}
 
+        bool ChainAlive(std::monostate, std::int32_t ticket, RE::TESObjectREFR* ref)
+        {
+            if(!ref) return ChainDynamics::registry.alive(ticket,0,0);
+            auto* base=ref->GetBaseObject().get();
+            return base && ref->GetFormID() && ChainDynamics::registry.alive(ticket,ref->GetFormID(),base->GetFormID());
+        }
+
 		void NativeBindConstruct(std::monostate, RE::TESObjectREFR* a_ref)
 		{
 			SFCF::ChangeFormSidecar::RegisterCreated(a_ref);
@@ -1320,9 +1354,15 @@ namespace ARC::VmBridge
 			return static_cast<std::int32_t>(Conduit::Rank());
 		}
 
-		RE::BSFixedString NativeBuildCustomConduit(std::monostate, RE::BSFixedString a_recipe)
+		RE::BSFixedString NativePoleaxeMoves(std::monostate, RE::BSFixedString code)
 		{
-			return RE::BSFixedString{ ConduitClone::BuildCustom(a_recipe.c_str()) };
+			const auto value=Aetherguard::PoleaxeMoves(code.c_str()?code.c_str():"");
+			return RE::BSFixedString{value.c_str()};
+		}
+
+		RE::BSFixedString NativeBuildCustomConduit(std::monostate, RE::BSFixedString a_recipe, std::int32_t completed)
+		{
+			return RE::BSFixedString{ ConduitClone::BuildCustom(a_recipe.c_str(),completed) };
 		}
 
 		RE::TESForm* NativeRefitPart(std::monostate, RE::BSFixedString ticket, std::int32_t index)
@@ -1340,9 +1380,11 @@ namespace ARC::VmBridge
 			return RE::BSFixedString{ ConduitClone::FinishRefit(ticket.c_str(), accepted) };
 		}
 
-		RE::BSFixedString NativeGetConduitGunRecipes(std::monostate)
+		std::int32_t NativeResearchCount(std::monostate) { return ConduitClone::ResearchCount(); }
+        RE::TESForm* NativeResearchProject(std::monostate, std::int32_t i) { return ConduitClone::ResearchProject(i); }
+        RE::BSFixedString NativeGetConduitGunRecipes(std::monostate, std::int32_t completed)
 		{
-			return RE::BSFixedString{ ConduitClone::SavedRecipes() };
+			return RE::BSFixedString{ ConduitClone::SavedRecipes(completed) };
 		}
 
 		float NativeGetCapacity(std::monostate)
@@ -2271,7 +2313,7 @@ namespace ARC::VmBridge
 
 		RE::TESObjectREFR* NativeGetVeilMireCaveMarker(std::monostate)
 		{
-			// Pad Ã¢â€ â€™ the Veil Mire cave: Myconidra::MireMarker() prefers the
+			// Pad ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ the Veil Mire cave: Myconidra::MireMarker() prefers the
 			// Rift companion's cave (RiftBind.json), else sMireMarker.
 			return Myconidra::MireMarker();
 		}
@@ -2497,6 +2539,12 @@ namespace ARC::VmBridge
 		return dispatched;
 	}
 
+	bool DisarmWhip(RE::Actor* wielder, RE::Actor* target, RE::TESForm* weapon, bool left)
+	{
+		return wielder && target && weapon && DispatchScript("arc_whipdisarm", "ReleaseGrip",
+		    wielder, target, weapon, static_cast<std::int32_t>(left));
+	}
+
 	bool YankVictim(RE::Actor* a_victim, RE::TESObjectREFR* a_toward, float a_force)
 	{
 		if (!a_victim || !a_toward || a_force <= 0.0f) {
@@ -2692,7 +2740,64 @@ namespace ARC::VmBridge
 		return DispatchCast(kPlaceConstructFn, static_cast<std::int32_t>(a_form), a_at);
 	}
 
-	bool PlaceConstructAt(std::uint32_t a_form, RE::TESObjectREFR* a_at, const RE::NiPoint3& a_pos)
+    namespace ChainPool {
+        namespace Refs = SFCF::DynamicForms::Refs;
+        constexpr char owner[]="ArcaneConduit.ChainBodies";
+        struct Entry {unsigned ticket,id,base;};
+        std::vector<Entry> live;
+        unsigned reports{};
+        bool owns(RE::TESObjectREFR* r,Entry e) {
+            auto* base=r?r->GetBaseObject().get():nullptr;
+            return base && base->GetFormID()==e.base && Refs::Data(r)==e.ticket;
+        }
+    }
+
+    void RetireChainLinks() {
+        using namespace ChainPool;
+        std::erase_if(live,[](Entry e) {
+            auto* ref=RE::TESForm::LookupByID<RE::TESObjectREFR>(e.id);
+            if(!owns(ref,e)) return true;
+            if(ChainDynamics::registry.alive(e.ticket,e.id,e.base)) return false;
+            const auto* single=SFCF::Forms::ByEditorID("Arc_ACTI_ChainLink");
+            return Refs::Remove(ref,!single || single->GetFormID()!=e.base);
+        });
+    }
+
+    bool PlaceChainLink(unsigned ticket,unsigned form,RE::TESObjectREFR* at,const RE::NiPoint3& pos)
+    {
+        using namespace ChainPool;
+        if (!at || !at->GetFormID() || !form || !ticket || !ChainDynamics::registry.alive(ticket,0,0)) return false;
+        auto* base=RE::TESForm::LookupByID(form);
+        if(!base || base->GetFormType()!=RE::FormType::kACTI) return false;
+        // The staged reference service places disabled, positions in world
+        // coordinates and enables before callback. No Game.GetForm on FF/FE IDs.
+        static const bool registered=[] {Refs::RegisterTransientOwner(ChainPool::owner);return true;}();
+        (void)registered;
+        Refs::Spot spot;
+        spot.at=at;spot.usePosition=true;
+        spot.x=pos.x;spot.y=pos.y;spot.z=pos.z;
+        const unsigned cell=at->parentCell?at->parentCell->GetFormID():0;
+        if(!cell) return false;
+        bool queued=Refs::Place(ChainPool::owner,base,spot,ticket,[ticket,form,cell](RE::TESObjectREFR* ref) {
+            Entry e{ticket,ref?ref->GetFormID():0u,form};
+            const bool owned=owns(ref,e);
+            const bool accepted=owned && ref->parentCell && ref->parentCell->GetFormID()==cell &&
+                ChainDynamics::registry.alive(ticket,e.id,form);
+            if(accepted) {
+                live.push_back(e);
+                if(!DispatchScript("arc_chainlink","Wake",static_cast<std::int32_t>(ticket),ref) && reports<64)
+                    REX::WARN("[ChainPlace] ticket={} wake dispatch failed",ticket);
+            }
+            else if(owned) (void)Refs::Remove(ref);
+            if(reports++<64) REX::INFO("[ChainPlace] ticket={} base={:08X} ref={:08X} accepted={}",ticket,form,e.id,accepted);
+        });
+        if(queued) return true;
+        if(reports++<64) REX::INFO("[ChainPlace] ticket={} using script fallback",ticket);
+        return DispatchScript("arc_chainlink","PlaceById",static_cast<std::int32_t>(ticket),
+            static_cast<std::int32_t>(form),static_cast<std::int32_t>(at->GetFormID()),pos.x,pos.y,pos.z);
+    }
+
+    bool PlaceConstructAt(std::uint32_t a_form, RE::TESObjectREFR* a_at, const RE::NiPoint3& a_pos)
 	{
 		if (!a_form || !a_at) {
 			return false;
@@ -2826,6 +2931,19 @@ namespace ARC::VmBridge
 		return DispatchCast(kNotifyHudFn, RE::BSFixedString{ a_text });
 	}
 
+	bool SpawnWeave(WeaveVisual::Ticket id, WeaveVisual::Kind kind, RE::TESObjectREFR* anchor)
+	{
+		return DispatchScript("arc_weavefx","Spawn",id,static_cast<std::int32_t>(kind),anchor);
+	}
+	static bool BindWeave(std::monostate, std::int32_t id, RE::TESObjectREFR* ref)
+	{
+		return WeaveVisual::Attach(id,ref);
+	}
+	static float ReadWeave(std::monostate, std::int32_t id, std::int32_t axis)
+	{
+		return WeaveVisual::Read(id,axis);
+	}
+
 	void Register()
 	{
 		if (g_registered) {
@@ -2838,6 +2956,8 @@ namespace ARC::VmBridge
 			return;
 		}
 
+		vm->BindNativeMethod("arc_weavefx", "Attach", &BindWeave, std::nullopt, false);
+		vm->BindNativeMethod("arc_weavefx", "ReadPose", &ReadWeave, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "IsPluginActive", &NativeIsActive, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetEssence", &NativeGetEssence, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetMaxEssence", &NativeGetMaxEssence, std::nullopt, false);
@@ -2895,6 +3015,9 @@ namespace ARC::VmBridge
 
 		vm->BindNativeMethod(kScript, "GetGridWidth", &NativeGetGridWidth, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetGridHeight", &NativeGetGridHeight, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "PossessFavorites", &NativePossessFavorites, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "PossessPilot", &NativePossessPilot, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "PossessAction", &NativePossessAction, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "DruidForm", &NativeDruidForm, std::nullopt, false);
         vm->BindNativeMethod(kScript, "CraftProgress", &NativeCraftProgress, std::nullopt, false);
         vm->BindNativeMethod(kScript, "CraftRefresh", &NativeCraftRefresh, std::nullopt, false);
@@ -2925,7 +3048,8 @@ namespace ARC::VmBridge
 		vm->BindNativeMethod(kScript, "GetLoadoutDescription", &NativeGetLoadoutDescription, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "UpdateSpells", &NativeUpdateSpells, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "NotifyTrigger", &NativeNotifyTrigger, std::nullopt, false);
-		vm->BindNativeMethod("arc_summonactor", "Command", &SummonCommand, std::nullopt, false);
+		vm->BindNativeMethod("arc_chainlink", "Alive", &ChainAlive, std::nullopt, false);
+        vm->BindNativeMethod("arc_summonactor", "Command", &SummonCommand, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "BindConstruct", &NativeBindConstruct, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "BindElectricOrbMesh", &NativeBindElectricOrbMesh, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "BindFrostwallCollider", &NativeBindFrostwallCollider, std::nullopt, false);
@@ -2953,8 +3077,11 @@ namespace ARC::VmBridge
 		vm->BindNativeMethod(kScript, "GetTelekinesisCount", &NativeGetTelekinesisCount, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetCarriedCount", &NativeGetCarriedCount, std::nullopt, false);
 
+		vm->BindNativeMethod("arc_gyre", "Moves", &NativePoleaxeMoves, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "GetConduitRank", &NativeGetConduitRank, std::nullopt, false);
-		vm->BindNativeMethod(kScript, "GetConduitGunRecipes", &NativeGetConduitGunRecipes, std::nullopt, false);
+		vm->BindNativeMethod(kScript, "Arc7ProjectCount", &NativeResearchCount, std::nullopt, false);
+        vm->BindNativeMethod(kScript, "Arc7Project", &NativeResearchProject, std::nullopt, false);
+        vm->BindNativeMethod(kScript, "Arc7Recipes", &NativeGetConduitGunRecipes, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "BeginConduitBuild", &NativeBuildCustomConduit, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "ConduitRefitPart", &NativeRefitPart, std::nullopt, false);
 		vm->BindNativeMethod(kScript, "RecordRefitRejection", &NativeRefitRejection, std::nullopt, false);
@@ -3139,4 +3266,9 @@ namespace ARC::VmBridge
 		g_registered = true;
 		REX::INFO("[VmBridge] registered {} natives.", kScript);
 	}
+}
+
+bool ARC::WeaveVisual::Spawn(Ticket id, Kind kind, RE::TESObjectREFR* anchor)
+{
+	return ARC::VmBridge::SpawnWeave(id,kind,anchor);
 }

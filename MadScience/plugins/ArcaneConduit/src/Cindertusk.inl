@@ -116,6 +116,11 @@ static void CinderWeapons(const std::vector<WindBlow>& blows) {
         }
     }
 }
+// One bounded recruitment request per pulse, handled after the active cast iteration.
+static void HerdRoll(Cast& c,unsigned chance,unsigned salt) {
+    if (c.On(Passive::TuskEndless) && (c.id*2654435761ULL+salt*2246822519ULL)%100<chance)
+        c.allocateBoar=true;
+}
 static void Gore(Cast& c,RE::Actor* v,int amount) {
     if (v->IsDead()) return;
     auto& s=cinderStates[v->GetFormID()];
@@ -124,6 +129,7 @@ static void Gore(Cast& c,RE::Actor* v,int amount) {
     s.cuts=(ctGored ? int(CTAV::Get(v,ctGored)) : s.cuts)+amount;
     s.damage=std::max(s.damage,.055f*c.pressure);
     if (s.cuts>=4) {
+        HerdRoll(c,30,v->GetFormID());
         PressureHit(v,s.damage*18,true);
         Spray(v->GetPosition()+Point{0,0,.6f},{0,0,1},Mat::Ember,5.f,16);
         s.cuts=0; s.wound=s.damage=s.bleed=0;
@@ -135,6 +141,7 @@ static void BuildMomentum(Cast& c,RE::Actor* a,int add) {
     s.cell=c.cell; s.momentum=10;
     s.stacks=(ctMomentum ? int(CTAV::Get(a,ctMomentum)) : s.stacks)+add;
     if (s.stacks>=8) {
+        HerdRoll(c,50,17);
         s.stacks=0;
         auto* thunder=WaterBuff(c,Kind::CThunder);
         if (thunder) Essence::RefillActive(a,6.f);
@@ -175,7 +182,11 @@ static void CinderStrike(Cast& c,RE::Actor* a,RE::Actor* v) {
     }
     if (c.Mod(Passive::TuskAllocBoarAmp) && !c.endedChain) c.allocateBoar=c.endedChain=true;
     const float damage=c.pressure*multiplier;
-    int gain=c.On(Passive::TuskMomentumBuildAmp);
+    int gain=c.On(Passive::TuskMomentumBuildAmp)+c.On(Passive::TuskRooting);
+    if (c.On(Passive::TuskHide) && (pet || k==Kind::CBlast)) {
+        Kindle(v,c.cell,std::clamp(int(damage*.15f),1,15),3.f);
+        Spray(v->GetPosition()+Point{0,0,.5f},{0,0,1},Mat::Ember,4.f,6);
+    }
     if (c.Mod(Passive::TuskOverrunAmp)) {
         gain+=int(std::min(8.f,damage*.5f));
         multiplier=0;
@@ -241,6 +252,7 @@ static void CinderPulse(Cast& c,RE::Actor* a,int n) {
                 if (boar.fuse!=c.id || boar.blocked) continue;
                 Spray(boar.pos+up,{0,0,1},Mat::Ember,1+5*t,3+n);
                 if (n!=p.steps) continue;
+                HerdRoll(c,60,31);
                 for (int j=0;j<8;++j) Spray(boar.pos+up,Bearing(tau*j/8)+up*.4f,Mat::Ember,10.f,9);
                 // The inner blast and the eight outer shard rays share one
                 // edited payload per victim per boar, even at the seams.

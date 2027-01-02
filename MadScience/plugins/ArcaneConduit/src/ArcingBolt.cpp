@@ -1,5 +1,9 @@
 #include "SpellArt.h"
 #include "ArcingBolt.h"
+#include "WeaveGrowth.h"
+#include "AstralRuntime.h"
+#include "WorldRay.h"
+#include <array>
 #include "WeaveSpatial.h"
 #include "ArcingBoltCore.h"
 #include "Muzzle.h"
@@ -86,6 +90,7 @@ namespace ARC::ArcingBolt
 			std::vector<Immune>               immune;
 			std::unordered_set<RE::TESFormID> paid; // payloads land once per victim
 			SpellArt::Ticket visualTicket{};
+			std::array<WeaveGrowth::Branch,4> branches{};
 		};
 
 		struct Residue
@@ -441,7 +446,7 @@ namespace ARC::ArcingBolt
 		}
 
 		// Moves dQ out of the bolt into a_victim: wound, mark, residue at feet.
-		void Discharge(
+		bool Discharge(
 			Bolt&               a_bolt,
 			RE::Actor*          a_caster,
 			RE::Actor*          a_victim,
@@ -453,6 +458,20 @@ namespace ARC::ArcingBolt
 			const std::uint32_t mat = ArcPath::ActiveMaterial();
 			const float         instability = Overheat::Fraction();
 			const float         damage = DamageFor(a_dQ, a_bolt.Qcap) * ArcPath::DamageMul(mat, instability);
+
+			auto to = a_victim->GetPosition();
+			to.z += kChestZ;
+			ArcPath::Spec spec;
+			spec.from = a_from;
+			spec.to = to;
+			spec.material = mat;
+			// Arc thickness follows the charge it carried.
+			spec.intensity = std::clamp(0.55f + 1.1f * (a_dQ / std::max(0.01f, a_bolt.Qcap)), 0.4f, 1.4f);
+			spec.instability = instability;
+			spec.seed = Hash(a_bolt.seed, a_victim->GetFormID(), a_bolt.tick);
+			if (a_direct) (void)ArcPath::DrawBolt(spec);
+			// A branch was already submitted along its actual reached segment.
+			if(!(a_dQ>0 && a_dQ<=a_bolt.Q)) return false;
 
 			const float preDischargeQ = a_bolt.Q;
 			a_bolt.Q = std::max(0.0f, a_bolt.Q - a_dQ);
@@ -468,24 +487,14 @@ namespace ARC::ArcingBolt
 				(void)EnergyLeach::OnHit(a_caster, a_victim, a_victim->GetPosition(), a_bolt.speed, nullptr);
 			}
 
-			auto to = a_victim->GetPosition();
-			to.z += kChestZ;
-			ArcPath::Spec spec;
-			spec.from = a_from;
-			spec.to = to;
-			spec.material = mat;
-			// Arc thickness follows the charge it carried.
-			spec.intensity = std::clamp(0.55f + 1.1f * (a_dQ / std::max(0.01f, a_bolt.Qcap)), 0.4f, 1.4f);
-			spec.instability = instability;
-			spec.seed = Hash(a_bolt.seed, a_victim->GetFormID(), a_bolt.tick);
-			(void)ArcPath::DrawBolt(spec);
 			VisualFx::OverlayBurst(to, mat, 0.12f); // scorch flash
 			Audio::Play(a_direct ? "lightning_hit" : "lightning_arc", to, false);
 			Triggers::ReportImpact();
 
 			// What the body did not absorb grounds out at its feet.
 			// (Puddle sharing rides MaterialFx::Wound's EM path.)
-			Deposit(a_victim->GetPosition(), a_dQ * cfg.ArcingBoltResidueShare());
+			Deposit(a_victim->GetPosition(), a_dQ * std::clamp(cfg.ArcingBoltResidueShare(),0.f,1.f));
+			return true;
 		}
 
 		void Expire(Bolt& a_bolt)
@@ -607,8 +616,7 @@ namespace ARC::ArcingBolt
 		{
 			RE::Actor* actor{ nullptr };
 			float      r{ 0.0f };
-			float      exposure{};
-			RE::NiPoint3 origin{};
+			double enter{},leave{};
 		};
 
 		// Forward cone sample. The apex sweeps the whole step so a fast bolt
@@ -636,7 +644,7 @@ namespace ARC::ArcingBolt
 				if (!w.Hit()) continue;
 				const auto origin = a_stepFrom + (a_bolt.pos-a_stepFrom)*static_cast<float>((w.enter+w.leave)*0.5);
 				const float r = to.GetDistance(origin);
-				if (r > 0) out.push_back({ actor, r, static_cast<float>(w.leave-w.enter), origin });
+				if (r > 0) out.push_back({ actor, r, w.enter,w.leave });
 			}
 			std::sort(out.begin(), out.end(), [](const Candidate& a, const Candidate& b) {
 				return a.r == b.r ? a.actor->GetFormID() < b.actor->GetFormID() : a.r < b.r;
@@ -644,7 +652,7 @@ namespace ARC::ArcingBolt
 			return out;
 		}
 
-		void DirectHits(Bolt& a_bolt, RE::Actor* a_caster, const RE::NiPoint3& a_from)
+		void DirectHits(Bolt& a_bolt, RE::Actor* a_caster, const RE::NiPoint3& a_from,double finish)
 		{
 			const auto& cfg = Config::Get();
 			const float radius = cfg.ArcingBoltRadius();
@@ -658,11 +666,8 @@ namespace ARC::ArcingBolt
 				if (!actor || actor->IsDead() || IsImmune(a_bolt, actor->GetFormID())) {
 					continue;
 				}
-				auto center = actor->GetPosition();
-				center.z += kChestZ * 0.6f;
-				const auto hit = WeaveSpatial::AgainstPoint(center, a_from, a_bolt.pos,
-					radius + 0.57f, radius + 0.57f);
-				if (hit.Hit()) contacts.push_back({ hit.enter, actor->GetFormID() });
+				const auto t=AstralFire::TipContact(actor,a_from,a_bolt.pos,radius,0,finish);
+				if(t>=0) contacts.push_back({t,actor->GetFormID()});
 			}
 			std::sort(contacts.begin(), contacts.end());
 			for (const auto& hit : contacts) {
@@ -702,8 +707,27 @@ namespace ARC::ArcingBolt
 			// Integrate motion, then dQ/dt = G_in - I_out - eta Q.
 			const auto from = a_bolt.pos;
 			a_bolt.pos = a_bolt.pos + (a_bolt.dir * (a_bolt.speed * a_seconds));
-			a_bolt.Q -= a_bolt.Q * cfg.ArcingBoltLeakRate() * a_seconds;
-			Harvest(a_bolt, a_seconds);
+			double finish=1;
+			bool blocked=false;
+			if(from.GetDistance(a_bolt.pos)>.0001f) {
+				const auto ray=WorldRay::CastFor(caster,from,a_bolt.pos);
+				if(!ray.queried) {a_bolt.state=State::Expired;return;}
+				if(ray.hit) {
+					finish=std::clamp(from.GetDistance(ray.point)/from.GetDistance(a_bolt.pos),0.f,1.f);
+					a_bolt.pos=ray.point;
+					blocked=true;
+				}
+				const auto stop=AstralFire::ShieldStop(caster,from,a_bolt.pos,cfg.ArcingBoltRadius(),0,finish);
+				if(stop<=1) {
+					finish*=stop;
+					a_bolt.pos=from+(a_bolt.pos-from)*float(stop);
+					VisualFx::OverlayBurst(a_bolt.pos,ArcPath::ActiveMaterial(),.10f);
+					blocked=true;
+				}
+			}
+			const auto travelSeconds=a_seconds*float(finish);
+			a_bolt.Q -= a_bolt.Q * cfg.ArcingBoltLeakRate() * travelSeconds;
+			if(travelSeconds>0) Harvest(a_bolt, travelSeconds);
 
 			const std::uint32_t mat = ArcPath::ActiveMaterial();
 			const float         frac = std::clamp(a_bolt.Q / std::max(0.01f, a_bolt.Qcap), 0.0f, 1.5f);
@@ -718,7 +742,8 @@ namespace ARC::ArcingBolt
 				return;
 			}
 
-			DirectHits(a_bolt, caster, from);
+			DirectHits(a_bolt, caster, from,finish);
+			if(blocked) {Expire(a_bolt);return;}
 			if (a_bolt.Q > a_bolt.Qcap) {
 				Overload(a_bolt, caster);
 				return;
@@ -734,36 +759,74 @@ namespace ARC::ArcingBolt
 				const float lod = cfg.ArcingBoltLodDistance();
 				sample = lod <= 0.0f || player->GetPosition().GetSquaredDistance(a_bolt.pos) <= lod * lod;
 			}
-			if (sample) {
-				std::uint32_t arcs = 0;
-				for (const auto& cand : ConeCandidates(a_bolt, caster, from)) {
-					if (arcs >= cfg.ArcingBoltMaxArcsPerTick()) {
-						break;
+			if (!sample) a_bolt.branches={};
+			else {
+				using WeaveSpatial::Point;
+				auto read=[](auto p)->Point{return {p.x,p.y,p.z};};
+				auto write=[](Point p){return RE::NiPoint3{float(p.x),float(p.y),float(p.z)};};
+				auto& branches=a_bolt.branches;
+				const auto range=PlanetContext::Range(cfg.ArcingBoltConeRange());
+				for(const auto& cand:ConeCandidates(a_bolt,caster,from)) {
+					auto slot=std::find_if(branches.begin(),branches.end(),[](auto& x){return !x.target;});
+					if(slot==branches.end()) break;
+					const auto id=cand.actor->GetFormID();
+					if(std::any_of(branches.begin(),branches.end(),[&](auto& x){return x.target==id;})) continue;
+					const float p=std::clamp(ArcProbability(a_bolt,cand.r),0.f,.999f);
+					const auto birth=WeaveGrowth::Acquire(p,Roll(a_bolt,id),a_seconds,cand.enter,cand.leave);
+					if(birth>=1) continue;
+					auto aim=cand.actor->GetPosition();
+					aim.z+=kChestZ;
+					if(!AstralFire::SurfacePoint(cand.actor,a_bolt.pos,aim)) continue;
+					const auto ray=WorldRay::CastFor(caster,a_bolt.pos,aim);
+					if(!ray.queried || (ray.hit && ray.point.GetDistance(aim)>.001f)) continue;
+					*slot={id,{},read(aim)};
+					slot->acquired=birth;
+				}
+				unsigned arcs=0;
+				for(auto& branch:branches) {
+					if(!branch.target) continue;
+					auto* actor=RE::TESForm::LookupByID<RE::Actor>(branch.target);
+					bool valid=actor && !actor->IsDead() && actor->parentCell==caster->parentCell &&
+						actor->IsHostileToActor(caster) && !IsImmune(a_bolt,branch.target) && !IsInsulated(actor);
+					auto aim=valid ? actor->GetPosition():write(branch.previous);
+					if(valid) {
+						aim.z+=kChestZ;
+						valid=AstralFire::SurfacePoint(actor,a_bolt.pos,aim);
 					}
-					// P_arc is authored per 1/30 s sample; rescale so the arc
-					// rate does not depend on frame rate.
-					const float p = std::clamp(ArcProbability(a_bolt, cand.r), 0.0f, 0.999f);
-					const float pTick = 1.0f - std::pow(1.0f - p, a_seconds * cand.exposure * 30.0f);
-					if (Roll(a_bolt, cand.actor->GetFormID()) >= pTick) {
-						continue;
+					const auto begin=branch.StartFraction();
+					const auto root=from+(a_bolt.pos-from)*float(begin);
+					const auto oldTip=read(root)+branch.offset;
+					branch.Step(read(root),read(a_bolt.pos),read(aim),a_seconds*(1-begin),range,valid);
+					if(!branch.target) continue;
+					const auto tip=read(a_bolt.pos)+branch.offset;
+					const double contact=valid && !branch.retract ?
+						AstralFire::TipContact(actor,write(oldTip),write(tip),.035f,begin):-1;
+					const auto shield=AstralFire::ShieldStop(caster,write(oldTip),write(tip),.035f,begin);
+					if(shield<=1 && (contact<0 || shield<=contact)) {branch.retract=true;continue;}
+					const double t=contact>=0 ? contact:1.;
+					ArcPath::Spec stroke;
+					stroke.from=root+(a_bolt.pos-root)*float(t);
+					stroke.to=write(oldTip+(tip-oldTip)*t);
+					stroke.material=mat;
+					stroke.intensity=.45f+.4f*frac;
+					if(write(oldTip).GetDistance(stroke.to)>.0001f) {
+						const auto ray=WorldRay::CastFor(caster,write(oldTip),stroke.to);
+						if(!ray.queried || (ray.hit && ray.point.GetDistance(stroke.to)>.001f)) {
+							branch.retract=true;continue;
+						}
 					}
-					if (!SpendArc()) {
-						break; // global arc cap; try again next frame
-					}
-					// I_out: f_arc * Q, limited by what the body can take.
-					const float accept = cfg.ArcingBoltActorAcceptQ() * (1.0f + ArcPath::ActorConduct(cand.actor));
-					const float dQ = std::min(a_bolt.Q * cfg.ArcingBoltTransferFraction(), accept);
-					Discharge(a_bolt, caster, cand.actor, dQ, cand.origin, false);
-					MakeImmune(a_bolt, cand.actor->GetFormID(), cfg.ArcingBoltHitCooldown());
+					if(AstralFire::ShieldStop(caster,stroke.from,stroke.to,0,0,begin+(1-begin)*t)<=1 ||
+						!ArcPath::Filament(caster,stroke)) {branch.retract=true;continue;}
+					if(!valid || contact<0 || branch.retract) continue;
+					branch.retract=true;
+					if(arcs>=cfg.ArcingBoltMaxArcsPerTick() || !SpendArc()) continue;
+					const float accept=cfg.ArcingBoltActorAcceptQ()*(1.f+ArcPath::ActorConduct(actor));
+					const float dQ=std::min({a_bolt.Q,a_bolt.Q*cfg.ArcingBoltTransferFraction(),accept});
+					if(!Discharge(a_bolt,caster,actor,dQ,stroke.from,false)) continue;
+					MakeImmune(a_bolt,branch.target,cfg.ArcingBoltHitCooldown());
 					++arcs;
-					if (a_bolt.Q > a_bolt.Qcap) {
-						Overload(a_bolt, caster);
-						return;
-					}
-					if (a_bolt.Q <= cfg.ArcingBoltMinQ()) {
-						Expire(a_bolt);
-						return;
-					}
+					if(a_bolt.Q>a_bolt.Qcap) {Overload(a_bolt,caster);return;}
+					if(a_bolt.Q<=cfg.ArcingBoltMinQ()) {Expire(a_bolt);return;}
 				}
 			}
 

@@ -1,8 +1,11 @@
+#include "RE/T/TESObjectCELL.h"
 #include "LightningOrb.h"
 #include "WeaveSpatial.h"
 #include "Muzzle.h"
 
 #include "ArcPath.h"
+#include "WeaveGrowth.h"
+#include "AstralRuntime.h"
 #include "Audio.h"
 #include "Config.h"
 #include "Construct.h"
@@ -78,6 +81,9 @@ namespace ARC::LightningOrb
 
 		struct Orb
 		{
+			WeaveGrowth::Leader leader{};
+			unsigned burstId{};
+			unsigned relay{};
 			RE::TESFormID              caster{ 0 };
 			RE::TESFormID              spell{ 0 };
 			std::vector<RE::TESFormID> payloads;
@@ -286,26 +292,6 @@ namespace ARC::LightningOrb
 				}
 			}
 			return ids;
-		}
-
-		void DrawArc(
-			const Orb&          a_orb,
-			const RE::NiPoint3& a_from,
-			RE::Actor*          a_victim,
-			float               a_intensity)
-		{
-			if (!a_victim) {
-				return;
-			}
-			ArcPath::Spec spec;
-			spec.from = a_from;
-			spec.to = ChestOf(a_victim);
-			spec.material = BoltMat(a_orb);
-			spec.intensity = a_intensity;
-			spec.instability = Overheat::Fraction();
-			spec.seed = a_victim->GetFormID() ^
-				static_cast<std::uint32_t>(a_orb.age * 1000.0f);
-			(void)ArcPath::DrawBolt(spec);
 		}
 
 		[[nodiscard]] RE::NiPoint3 AimFrom(RE::Actor* a_caster, const RE::NiPoint3& a_origin)
@@ -811,7 +797,6 @@ namespace ARC::LightningOrb
 			float               a_energy,
 			float               a_chargeDump,
 			bool                a_arc,
-			const RE::NiPoint3* a_from = nullptr,
 			bool                a_sfx = true)
 		{
 			const auto& cfg = Config::Get();
@@ -847,10 +832,9 @@ namespace ARC::LightningOrb
 			}
 
 			if (damage > 0.5f) {
-				Kinetics::ApplyDamage(a_victim, damage);
-				if (a_arc) {
-					MaterialFx::Wound(a_victim, damage, mat);
-				}
+				// Wound already applies the material's health and EM portions.
+				if (a_arc) MaterialFx::Wound(a_victim, damage, mat);
+				else Kinetics::ApplyDamage(a_victim, damage);
 			}
 
 			if (faction == HitFaction::kEnemy) {
@@ -879,13 +863,6 @@ namespace ARC::LightningOrb
 			if (TriggersAllowed(faction)) {
 				Triggers::ReportImpact();
 			}
-			if (a_arc) {
-				DrawArc(
-					a_orb,
-					a_from ? *a_from : a_orb.pos,
-					a_victim,
-					0.85f + std::clamp(a_orb.charge / std::max(a_orb.chargeCap, 1.0f), 0.0f, 1.0f) * 0.40f);
-			}
 			if (a_sfx) {
 				Audio::Play(a_arc ? "lightning_arc" : "lightning_hit", a_orb.pos, false);
 			}
@@ -912,10 +889,13 @@ namespace ARC::LightningOrb
 			}
 		}
 
-		void ChainJump(Orb& a_orb, RE::Actor* a_caster, RE::Actor* a_from)
+		void ChainJump(Orb& a_orb, RE::Actor* a_caster,float seconds)
 		{
-			if (!a_from || a_orb.chainLeft == 0) {
-				return;
+			auto* a_from=RE::TESForm::LookupByID<RE::Actor>(a_orb.relay);
+			a_orb.relay=0;
+			auto& lead=a_orb.leader;
+			if (!a_caster || !a_from || a_from->parentCell!=a_caster->parentCell || a_orb.chainLeft == 0) {
+				lead={};return;
 			}
 
 			const auto& cfg = Config::Get();
@@ -924,7 +904,10 @@ namespace ARC::LightningOrb
 			ignore.push_back(a_from->GetFormID());
 			const float reach = a_orb.arcRange * 0.75f * ArcPath::HopMul(BoltMat(a_orb));
 			const auto from = ChestOf(a_from);
-			auto* next = ArcPath::SelectTarget(a_caster, from, reach, exclude, &ignore);
+			auto* next = lead.tip.target ? RE::TESForm::LookupByID<RE::Actor>(lead.tip.target) :
+				ArcPath::SelectTarget(a_caster, from, reach, exclude, &ignore);
+			if(lead.tip.target && (!next || next->IsDead() || IsImmune(a_orb,lead.tip.target) ||
+				!ArcsAllowed(FactionOf(a_caster,next)))) {lead={};return;}
 			if (!next || !ArcsAllowed(FactionOf(a_caster, next))) {
 				next = nullptr;
 			}
@@ -951,8 +934,13 @@ namespace ARC::LightningOrb
 				return;
 			}
 
+			const float dump = a_orb.charge * std::clamp(cfg.LightningChainShare(), 0.f, 1.f);
+			if(!(dump>0)) {lead={};return;}
+			if(!AstralFire::GrowOrb(lead,a_caster,next,from,reach,seconds,BoltMat(a_orb),.85f)) {
+				if(lead.tip.target) a_orb.relay=a_from->GetFormID();
+				return;
+			}
 			--a_orb.chainLeft;
-			const float dump = a_orb.charge * cfg.LightningChainShare();
 			a_orb.charge -= dump;
 			const float dist = next->GetPosition().GetDistance(from);
 			const float falloff = std::clamp(1.0f - (dist / a_orb.arcRange), 0.2f, 1.0f);
@@ -962,9 +950,8 @@ namespace ARC::LightningOrb
 				next,
 				0.0f,
 				dump * cfg.LightningArcDamage() * falloff,
-				true,
-				&from);
-			ChainJump(a_orb, a_caster, next);
+				true);
+			if(a_orb.chainLeft) a_orb.relay=next->GetFormID();
 		}
 
 		void Strike(Orb& a_orb, RE::Actor* a_caster, RE::Actor* a_victim)
@@ -1028,34 +1015,77 @@ namespace ARC::LightningOrb
 			return enemy ? enemy : conductor;
 		}
 
-		void ArcTick(Orb& a_orb, RE::Actor* a_caster)
+		void ArcTick(Orb& a_orb, RE::Actor* a_caster,float seconds=0)
 		{
-			auto* victim = PickArcTarget(a_orb, a_caster);
-			if (!victim) {
-				return;
+			auto& leader=a_orb.leader;
+			auto* victim=seconds>0 && leader.tip.target ?
+				RE::TESForm::LookupByID<RE::Actor>(leader.tip.target) : PickArcTarget(a_orb, a_caster);
+			if(!victim || victim->IsDead() || IsImmune(a_orb,victim->GetFormID()) ||
+				(!ArcsAllowed(FactionOf(a_caster,victim)) && FactionOf(a_caster,victim)!=HitFaction::kEnemy)) {
+				leader={};return;
 			}
-
 			const auto& cfg = Config::Get();
 			const float dist = victim->GetPosition().GetDistance(a_orb.pos);
 			const float falloff = std::clamp(1.0f - (dist / a_orb.arcRange), 0.15f, 1.0f);
-			const float dump = a_orb.charge * cfg.LightningArcTransfer();
+			const float dump = a_orb.charge * std::clamp(cfg.LightningArcTransfer(), 0.f, 1.f);
+			if(!(dump>0)) {leader={};return;}
+			const auto intensity=.85f+.4f*std::clamp(a_orb.charge/std::max(1.f,a_orb.chargeCap),0.f,1.f);
+			if(!AstralFire::GrowOrb(leader,a_caster,victim,a_orb.pos,a_orb.arcRange,seconds,BoltMat(a_orb),intensity)) return;
 			a_orb.charge -= dump;
 			Hurt(a_orb, a_caster, victim, 0.0f, dump * cfg.LightningArcDamage() * falloff, true);
 
 			if (FactionOf(a_caster, victim) == HitFaction::kEnemy) {
 				a_orb.chainLeft = (a_orb.flavor == Flavor::kStorm) ? 3u : 1u;
-				ChainJump(a_orb, a_caster, victim);
+				a_orb.relay=victim->GetFormID();
+			}
+		}
+
+		struct Burst {
+			WeaveGrowth::Leader leader{};
+			unsigned cell{},target{};
+			float range{},share{},intensity{},ttl{1.5f};
+			bool emp{};
+			Orb snapshot{};
+		};
+		std::vector<Burst> bursts;
+		unsigned nextBurst{};
+		constexpr std::size_t maxBursts=24;
+
+		void AdvanceBursts(float seconds)
+		{
+			auto pending=std::move(bursts);
+			bursts.clear();
+			for(auto& b:pending) {
+				auto& src=b.snapshot;
+				auto* caster=RE::TESForm::LookupByID<RE::Actor>(src.caster);
+				auto* victim=RE::TESForm::LookupByID<RE::Actor>(b.target);
+				if(!caster || !caster->parentCell || caster->parentCell->GetFormID()!=b.cell ||
+					caster->IsDead() || !victim || victim->IsDead() || (b.ttl-=seconds)<=0) continue;
+				const auto faction=FactionOf(caster,victim);
+				if(!ArcsAllowed(faction) && faction!=HitFaction::kEnemy) continue;
+				if(!AstralFire::GrowOrb(b.leader,caster,victim,src.pos,b.range,seconds,BoltMat(src),b.intensity)) {
+					if(b.leader.tip.target && bursts.size()<maxBursts) bursts.push_back(std::move(b));
+					continue;
+				}
+				const auto live=std::find_if(g_orbs.begin(),g_orbs.end(),[&](const Orb& o){
+					return o.burstId==src.burstId && o.caster==src.caster;
+				});
+				const float dist=victim->GetPosition().GetDistance(src.pos);
+				Hurt(live==g_orbs.end() ? src:*live,caster,victim,0.f,
+					b.share*std::clamp(1.f-dist/b.range,.15f,1.f),true,false);
+				if(b.emp && faction==HitFaction::kEnemy) (void)Motion::Limp(victim);
 			}
 		}
 
 		void RadialBurst(Orb& a_orb, RE::Actor* a_caster, float a_radius, float a_share, bool a_emp)
 		{
 			const auto& cfg = Config::Get();
-			if (!a_caster || a_radius <= 0.0f) {
+			if (!a_caster || !a_caster->parentCell || a_radius <= 0.0f || bursts.size()>=maxBursts) {
 				return;
 			}
 			const float budget = a_orb.charge * std::clamp(a_share, 0.0f, 1.0f);
-			a_orb.charge -= budget;
+			if (!(budget > 0)) return;
+			std::vector<RE::Actor*> reached;
 
 			const auto nearby = Targeting::ActorsNearPoint(
 				a_caster,
@@ -1071,12 +1101,38 @@ namespace ARC::LightningOrb
 				if (!ArcsAllowed(faction) && faction != HitFaction::kEnemy) {
 					continue;
 				}
-				const float dist = victim->GetPosition().GetDistance(a_orb.pos);
-				const float falloff = std::clamp(1.0f - (dist / a_radius), 0.15f, 1.0f);
-				Hurt(a_orb, a_caster, victim, 0.0f, budget * falloff, true, nullptr, false);
-				if (a_emp && faction == HitFaction::kEnemy) {
-					(void)Motion::Limp(victim);
-				}
+				auto aim=ChestOf(victim);
+				if(!AstralFire::SurfacePoint(victim,a_orb.pos,aim) || aim.GetDistance(a_orb.pos)>a_radius) continue;
+				reached.push_back(victim);
+				if(reached.size()+bursts.size()>=maxBursts) break;
+			}
+			if (reached.empty()) return;
+			const float intensity=.85f+.4f*std::clamp(a_orb.charge/std::max(a_orb.chargeCap,1.f),0.f,1.f);
+			a_orb.charge-=budget;
+			if(!a_orb.burstId) a_orb.burstId=++nextBurst;
+			for(auto* victim:reached) {
+				auto& b=bursts.emplace_back();
+				b.cell=a_caster->parentCell->GetFormID();
+				b.target=victim->GetFormID();
+				b.emp=a_emp;
+				b.range=a_radius;
+				b.share=budget/static_cast<float>(reached.size());
+				b.intensity=intensity;
+				// Detached arcs keep their payload and faction modifiers, never
+				// a second pool of construct energy to spawn more projectiles.
+				auto& src=b.snapshot;
+				src.burstId=a_orb.burstId;
+				src.caster=a_orb.caster;
+				src.pos=a_orb.pos;
+				src.spell=a_orb.spell;
+				src.payloads=a_orb.payloads;
+				src.chargeBody.material=BoltMat(a_orb);
+				src.chargeBody.piercing=a_orb.chargeBody.piercing;
+				src.hydraGen=a_orb.hydraGen;
+				src.clusterBombGen=a_orb.clusterBombGen;
+				src.forkingGen=a_orb.forkingGen;
+				src.splitterGen=a_orb.splitterGen;
+				src.hydraGrew=src.clusterBombGrew=src.forkingGrew=src.splitterGrew=true;
 			}
 			Audio::Play(a_emp ? "lightning_collapse" : "lightning_arc", a_orb.pos, false);
 		}
@@ -1432,6 +1488,7 @@ namespace ARC::LightningOrb
 
 	void Update(float a_seconds)
 	{
+		if(a_seconds>0 && !bursts.empty()) AdvanceBursts(a_seconds);
 		if (g_orbs.empty() || a_seconds <= 0.0f) {
 			return;
 		}
@@ -1778,36 +1835,34 @@ namespace ARC::LightningOrb
 				}
 			}
 
-			if (orb.arcWait <= 0.0f) {
-				orb.arcWait = cfg.LightningArcCooldown();
-				ArcTick(orb, caster);
-				if (!Construct::Alive(orb.chargeBody)) {
-					Break(orb, caster, false);
-					it = g_orbs.erase(it);
-					continue;
-				}
-			}
-
 			if (orb.speed > FromLegacyUnits(8.0f) || orb.flavor != Flavor::kKinetic) {
 				const auto midpoint = from + ((orb.pos - from) * 0.5f);
 				const auto nearby = Targeting::ActorsNearPoint(
 					caster,
 					midpoint,
-					orb.radius + (stepped * 0.5f) + WeaveSpatial::torsoOffset,
+					orb.radius + (stepped * 0.5f) + 2.5f,
 					cfg.LightningHurtsCaster() ? nullptr : caster);
 
 				RE::Actor* struck = nullptr;
-				double     first = 2.0;
-				for (auto* victim : nearby) {
-					if (!victim || victim->IsDead() || IsImmune(orb, victim->GetFormID())) {
-						continue;
+				double first=2,stop=2;
+				for(auto* victim:nearby) {
+					if(!victim || victim->IsDead()) continue;
+					if(victim!=caster) stop=std::min(stop,AstralFire::OrbContact(victim,from,orb.pos,orb.radius,true));
+					if(IsImmune(orb,victim->GetFormID())) continue;
+					const auto t=AstralFire::OrbContact(victim,from,orb.pos,orb.radius,false);
+					if(t<first || (t==first && struck && victim->GetFormID()<struck->GetFormID())) {
+						first=t;
+						struck=victim;
 					}
-					const auto hit = WeaveSpatial::AgainstPoint(WeaveSpatial::Torso(victim->GetPosition()), from, orb.pos, orb.radius, orb.radius);
-					if (hit.Hit() && (hit.enter < first ||
-						(hit.enter == first && struck && victim->GetFormID() < struck->GetFormID()))) {
-						first = hit.enter;
-						struck = victim;
-					}
+				}
+				if(stop<=1 && stop<=first) {
+					orb.pos=from+(orb.pos-from)*float(stop);
+					ArcPath::Flash(orb.pos,BoltMat(orb),.25f);
+					StopLoop(orb);
+					DropTwine(orb);
+					orb.chargeBody={};
+					it=g_orbs.erase(it);
+					continue;
 				}
 
 				if (struck) {
@@ -1851,6 +1906,17 @@ namespace ARC::LightningOrb
 						it = g_orbs.erase(it);
 						continue;
 					}
+				}
+			}
+
+			if (orb.arcWait <= 0.0f) {
+				if(orb.relay) ChainJump(orb,caster,a_seconds);
+				else ArcTick(orb, caster,a_seconds);
+				if(!orb.relay && !orb.leader.tip.target) orb.arcWait = cfg.LightningArcCooldown();
+				if (!Construct::Alive(orb.chargeBody)) {
+					Break(orb, caster, false);
+					it = g_orbs.erase(it);
+					continue;
 				}
 			}
 
@@ -1910,6 +1976,7 @@ namespace ARC::LightningOrb
 
 	void Clear()
 	{
+		bursts.clear();
 		for (auto& orb : g_orbs) {
 			StopLoop(orb);
 		}

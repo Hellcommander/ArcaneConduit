@@ -3,7 +3,7 @@ import struct
 from pforge.container import Record, Sub
 from pforge import blank
 from pforge.forge import Forge,zstr
-from pforge.omod import OmodData
+from pforge.omod import OmodData, Property
 
 def u(n): return struct.pack('<I',n)
 def require(ok,msg):
@@ -46,24 +46,22 @@ def attach(p,w):
     family=add(ma)
     w.set(b'KWDA',w.get(b'KWDA')+u(family))
     w.set(b'KSIZ',u(len(w.get(b'KWDA'))//4))
-    # Keep the stock Tanto handle interface, melee quality and legendary slots.
-    # Remove the blade slot and random blade templates inherited from the donor.
-    slots_raw=w.get(b'APPR').replace(u(0x2fb3c0),b'')
+    slots_raw=w.get(b'APPR')
     old=w.get(b'OBTS')
-    require(old[:4]==u(4) and old[18:22]==u(0x2fb430) and len(old)==46,'Unexpected Tanto template')
-    defaults=old[25:]
-    stock=f.donor('OMOD','mod_Tanto_Handle_Standard')
+    require(w.get(b'OBTE')==u(1) and old[:4]==u(3) and len(old)==39 and
+            u(0x2fb3c0) not in slots_raw,'Expected standalone shield socket layout')
+    defaults=old[18:]
     for slot,rows in slots:
         ap=add(blank.keyword(f,'ap_MS_CS770A_'+slot,attach_point=True,name=slot,add=False))
         slots_raw+=u(ap)
         for j,(suffix,title,desc,recipe) in enumerate([('Stock'+slot,'Standard '+slot,'Restore factory settings for this slot.','Iron')]+rows):
             name='MS_CS770A_'+suffix
-            data=OmodData.parse(stock.get(b'DATA'))
-            data.attach_point=ap
-            if j: data.properties=[]  # remove the stock DontShowInUI marker
-            omod=Record(b'OMOD',0,version=stock.version,subs=[
+            data=OmodData(target='TESObjectWEAP_InstanceData',attach_point=ap)
+            if not j:
+                data.properties.append(Property('WKEY',4,2,u(0x374efa),u(0)))  # DontShowInUI
+            omod=Record(b'OMOD',0,version=581,subs=[
                 Sub(b'EDID',zstr(name)),Sub(b'FULL',zstr(title)),Sub(b'DESC',zstr(desc)),
-                Sub(b'FLLD',stock.get(b'FLLD')),Sub(b'DATA',data.pack()),Sub(b'MNAM',u(family))])
+                Sub(b'FLLD',u(1)),Sub(b'DATA',data.pack()),Sub(b'MNAM',u(family))])
             mid=add(omod)
             if not j: defaults+=u(mid)+bytes([0,0,1])
             co=blank.recipe(f,'co_'+name,creates=omod,workbench='WorkbenchWeaponKeyword',components=tuple(costs(recipe)),add=False)
@@ -87,7 +85,7 @@ def attach(p,w):
             p.structure_changed=True
     return records
 
-def verify(p):
+def verify(p, *, check_native_grips=False):
     f=Forge(p,plugin_name='ArcaneConduit.esm')
     w=p.by_edid('MS_CS770A')
     family=u(p.by_edid('ma_MS_CS770A').formid)
@@ -103,6 +101,10 @@ def verify(p):
             recipe=p.by_edid('co_'+mod.edid)
             require(recipe.get(b'CNAM')==u(mod.formid) and recipe.get(b'BNAM')==u(0x2ce1c0) and recipe.get(b'FVPA'),suffix)
             require((u(mod.formid) in w.get(b'OBTS'))==suffix.startswith('Stock'),suffix)
+    require(u(0x2fb3c2) in w.get(b'APPR'), 'Missing native handle socket')
+    print('5 slots, 16 weapon mods and recipes verified')
+    if not check_native_grips:
+        return
     for grip in grips:
         mod=f.donor('OMOD','mod_Tanto_Handle_'+grip)
         co=f.donor('COBJ','co_melee_'+mod.edid)

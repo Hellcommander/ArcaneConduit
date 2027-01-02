@@ -85,6 +85,9 @@ namespace FLP::Seg
 		bool          hasResist{ false };
 	};
 
+	// Parse a held mesh under its own weapon bone. Never overwrite actor overlays.
+	[[nodiscard]] std::vector<Record> ScopedParts(RE::TESObjectREFR* owner, RE::NiAVObject* root, std::string_view jsonText);
+
 	void Init(float a_defaultHP, bool a_discoverOnLoad, bool a_discoverActors = true);
 	void Forget(std::uint32_t a_formID);
 	// Forget plus the memory overlay: for short-lived refs whose form ID the

@@ -1,0 +1,22 @@
+# Optional records for weapons whose WGEN type differs from the grip.
+pack|1|ag_grips
+loadout|ag_grips:pole-824|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x824|right|inherit|long
+loadout|ag_grips:pole-825|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x825|right|inherit|long
+loadout|ag_grips:pole-826|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x826|right|inherit|long
+loadout|ag_grips:pole-827|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x827|right|inherit|long
+loadout|ag_grips:pole-828|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x828|right|inherit|long
+loadout|ag_grips:pole-829|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x829|right|inherit|long
+loadout|ag_grips:pole-a50|primary|plugin|Starfield_Melee_Weapons_Z.esm|0xA50|right|inherit|long
+loadout|ag_grips:staff-867|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x867|right|inherit|long
+loadout|ag_grips:staff-869|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x869|right|inherit|long
+loadout|ag_grips:staff-86a|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x86A|right|inherit|long
+loadout|ag_grips:staff-86b|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x86B|right|inherit|long
+loadout|ag_grips:staff-86c|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x86C|right|inherit|long
+loadout|ag_grips:staff-86d|primary|plugin|Starfield_Melee_Weapons_Z.esm|0x86D|right|inherit|long
+loadout|ag_grips:spear-ab8|primary|plugin|Scrap_Metal_Weapons.esm|0xAB8|right|inherit|long
+loadout|ag_grips:spear-ab6|primary|plugin|Scrap_Metal_Weapons.esm|0xAB6|right|inherit|long
+loadout|ag_grips:spear-13ca8|primary|plugin|Scrap_Metal_Weapons.esm|0x13CA8|right|inherit|long
+loadout|ag_grips:spear-13eb6|primary|plugin|Scrap_Metal_Weapons.esm|0x13EB6|right|inherit|long
+loadout|ag_grips:spear-ab4|primary|plugin|Scrap_Metal_Weapons.esm|0xAB4|right|inherit|long
+loadout|ag_grips:spear-ab1|primary|plugin|Scrap_Metal_Weapons.esm|0xAB1|right|inherit|long
+loadout|ag_grips:bowie-1a60|primary|plugin|MeleeWeaponsPack.esm|0x1A60|right|inherit|knife

@@ -14,6 +14,7 @@ namespace ARC::Parts
 {
     // Read only the selected inventory stack, including identical weapon copies.
     void ForEachAttachment(RE::ExtraDataList* extra, void* context, void (*visit)(void*, const char*));
+    std::vector<std::uint32_t> AttachmentIDs(RE::ExtraDataList* extra);
 
 	// Compatibility layer between workbench weapon OMODs and the Conduit.
 	//

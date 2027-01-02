@@ -241,7 +241,7 @@ namespace ARC::SpellCraft
     static const auto fieldCosts = [] {
         std::unordered_map<std::string,int> costs{
         {"Storm",18},{"SteelRain",18},{"Hailstorm",18},{"MiniTwister",16},{"MagneticTwister",24},{"ShadowVortex",18},
-        {"RiftSeed",18},{"EventHorizon",22},{"SpatialCompression",28},
+        {"VoidRelay",14},{"WailOfTheHollow",18},{"ToxicBacklash",15},{"VoidCorrosionBeam",24},{"Ghostform",10},{"VoidPurge",10},{"HeatLeach",17},{"SpectralShot",16},{"VoidFade",10},{"VoidDrift",10},{"SlipIntoNothing",10},{"PressureSpike",18},{"CapillaryRupture",18},{"CirculatoryLock",18},{"HypertensiveField",18},{"BloodPuppetry",18},{"SanguineChannel",18},{"ContagiousRupture",18},{"BloodshedSpawn",18},{"Bloodward",18},{"SanguineCorruption",18},{"SanguineRupture",18},{"PressureDump",18},{"SoulDrain",18},{"CorrosivePulse",19},{"CorruptionChain",24},{"VoidSpawn",25},{"SporeLash",13},{"VoidBloom",32},{"DeathCapBurst",18},{"VoidCollapse",18},{"Unmake",22},{"Possess",20},{"RiftSeed",18},{"EventHorizon",22},{"SpatialCompression",28},
         {"RiftCollapse",42},{"TemporalFracture",50}};
         for (const auto& p : Disaster::patterns) costs.emplace(p.key,p.cost);
         return costs;
@@ -254,10 +254,37 @@ namespace ARC::SpellCraft
             std::ranges::find(spec.keywords,"Arc_Behavior_Flux") != spec.keywords.end();
     }
 
-    // These handlers consume contact data directly. They require neither flight
-    // state nor a second spell record with its own tuning or trigger.
+    // Keep flight state on the primary. Each row lists alternatives for
+    // one companion. Only Shadowphase attaches at launch.
     static const json projectilePairs = {
-        {"Forking","Shadowphase"}, {"Bloom","Cluster"}, {"Field","Ward"}
+        {"Shadowphase",{"Ward","SlowTime","Umbra"}},
+        {"BurgeoningGrowth",{"SlowTime"}},
+        {"Horology",{"Slam"}},
+        {"Dash",{"Slam"}},
+        {"Glyph",{"Restrain"}},
+        {"WatchRune",{"Restrain"}},
+        {"Splitter",{"Prism"}},
+        {"GravTether",{"Chain"}},
+        {"Forking",{"Shadowphase","Mine"}},
+        {"Shrinkwarp",{"Shadowphase"}},
+        {"Tendril",{"Cloak"}},
+        {"Umbra",{"Cloak"}},
+        {"LobbingGrenade",{"Shadowphase","Cluster","Field","Chain","Bloom"}},
+        {"Bloom",{"Cluster","Field","Liquid","Repair","Storm"}},
+        {"Saw",{"Cluster"}},
+        {"Field",{"Ward"}},
+        {"Lane",{"Ward"}},
+        {"PilotSeal",{"Ward"}},
+        {"Mine",{"Ward","Field","Restrain"}},
+        {"ChargedRunes",{"Ward","Mine","Turret"}},
+        {"CatchProjectile",{"Ward"}},
+        {"Groundburst",{"Mine","Field","Slam"}},
+        {"Cluster",{"Mine","Ward","Glyph"}},
+        {"LightningOrb",{"Field","Well"}},
+        {"Flail",{"Well","Imbue"}},
+        {"SlowTime",{"Field"}},
+        {"Storm",{"Field","Liquid","Lane"}},
+        {"Liquid",{"Field"}}
     };
 
     static constexpr std::string_view contactKeys[] = {
@@ -289,6 +316,7 @@ namespace ARC::SpellCraft
             json units = json::object();
             for (const auto& p : ImpactUnits::profiles) units[std::string(p.key)] = p.instant ? "Power" : "Duration";
             json impacts = json::object(), costs = json::object(), tuning = json::object();
+            for (const auto& part:Passive::chainParts) impacts[part.id]=part.cost;
             for (const auto& entry : ProjectileModifiers::entries)
                 impacts[std::string(entry.name)] = entry.cost;
             for (const auto& [id, cost] : fieldCosts)
@@ -301,7 +329,7 @@ namespace ARC::SpellCraft
             }
             rows[0].push_back({handlers, coreCost, switchCost, 1, switches, modes, costs, tuning,
                 json{{"Air",airCost},{"CellG",gravityCost}},fieldCosts,
-                json{{"astral",1},{"passives",Passive::Catalog()},{"motion",1},{"cellImpact",true},{"contacts",contactKeys},{"pairs",projectilePairs},{"summons",summons},{"impacts",impacts},{"units",units}}});
+                json{{"astral",1},{"passives",Passive::Catalog()},{"motion",1},{"cellImpact",true},{"contacts",contactKeys},{"mix",true},{"pairs",projectilePairs},{"summons",summons},{"impacts",impacts},{"units",units}}});
         }
         if (!rows.empty() && !components.is_null()) {
             rows[0].push_back(components);
@@ -358,7 +386,7 @@ namespace ARC::SpellCraft
         if (result.spec.delivery != "self" && result.spec.delivery != "touch" && result.spec.delivery != "actor" &&
             result.spec.delivery != "aimed") return {};
         if (options.contains("record") != (result.spec.delivery == "aimed")) return {};
-        if ((options.contains("paired") || options.contains("contacts") || options.contains("impactShape") || options.contains("motion") || options.contains("summon")) && result.spec.delivery != "aimed") return {};
+        if ((options.contains("mix") || options.contains("paired") || options.contains("contacts") || options.contains("impactShape") || options.contains("motion") || options.contains("summon")) && result.spec.delivery != "aimed") return {};
         if (result.spec.delivery == "self") result.spec.keywords.push_back("Arc_Behavior_Self");
         const auto& effects = options.at("effects");
         // Derive eligibility from the actual delivery and payload, never a
@@ -473,13 +501,17 @@ namespace ARC::SpellCraft
                 const auto name = impact[0].get<std::string>();
                 const char mode = KineticDelivery::Mode(name);
                 int cost;
-                if (const auto* modifier = ProjectileModifiers::Find(name)) {
+                if (const auto* part=Passive::ChainPartFor(name)) {
+                    t.mode='~';
+                    t.variant=part->id;
+                    cost=part->cost;
+                } else if (const auto* modifier = ProjectileModifiers::Find(name)) {
                     t.mode = 'j';
                     t.variant = modifier->name;
                     cost = modifier->cost;
                 } else if (mode=='v') {
                     const auto field = fieldCosts.find(name);
-                    if (field == fieldCosts.end()) return false;
+                    if (field == fieldCosts.end() || name == "Possess") return false;
                     t.mode = mode;
                     t.variant = field->first;
                     cost = field->second;
@@ -508,7 +540,7 @@ namespace ARC::SpellCraft
                 const auto it = projectilePairs.find(std::string(result.traits.tuning.variant));
                 if (it == projectilePairs.end() ||
                     !parseImpact(options.at("paired"),paired.tuning,paired.cost) ||
-                    *it != std::string(paired.tuning.variant)) return {};
+                    std::find(it->begin(),it->end(),std::string(paired.tuning.variant)) == it->end()) return {};
             }
             if (options.contains("contacts")) {
                 const auto& rows = options.at("contacts");
@@ -524,36 +556,82 @@ namespace ARC::SpellCraft
                     result.traits.contacts.push_back(effect);
                 }
             }
+            bool extraBranches = false, extraActors = false;
+            if (options.contains("mix")) {
+                const auto& rows = options.at("mix");
+                auto& t = result.traits;
+                if (!t.tuning.projectileImpact || !rows.is_array() || rows.empty()) return {};
+                for (const auto& row : rows) {
+                    ContactEffect effect;
+                    if (!parseImpact(row,effect.tuning,effect.cost)) return {};
+                    const auto key = effect.tuning.variant;
+                    const auto same = [key](const ContactEffect& e){ return e.tuning.variant==key; };
+                    if (Passive::ChainPartFor(key) && (Passive::ChainPartFor(t.tuning.variant) ||
+                        std::ranges::any_of(t.mix,[](const auto& e){return Passive::ChainPartFor(e.tuning.variant)!=nullptr;}))) return {};
+                    if (key==t.tuning.variant || same(t.paired) || std::ranges::any_of(t.contacts,same) ||
+                        std::ranges::any_of(t.mix,same)) return {};
+                    if (const auto* m=ProjectileModifiers::Find(key))
+                        extraBranches |= ProjectileModifiers::Branches(m->kind);
+                    extraActors |= effect.tuning.mode=='v' || key=="Imbue" || key=="Field" ||
+                        key=="Cloak" || key=="Ward" || key=="Chain";
+                    t.mix.push_back(effect);
+                }
+            }
+            // Give standalone chain shapes their preset's PMIS spread. Explicit spread wins.
+            auto& chainTraits=result.traits;
+            auto shape=chainTraits.tuning.variant;
+            for (const auto& layer:chainTraits.mix)
+                if (Passive::ChainPartFor(layer.tuning.variant)) shape=layer.tuning.variant;
+            const auto* primary=ProjectileModifiers::Find(chainTraits.tuning.variant);
+            std::string spreadBody=body;
+            if ((shape=="ChainWhirl" || shape=="ShackleVolley") && !extraBranches &&
+                !(primary && ProjectileModifiers::Branches(primary->kind)) &&
+                chainTraits.paired.tuning.variant!="Cluster") {
+                ContactEffect spread;
+                const bool whirl=shape=="ChainWhirl";
+                if (!parseImpact(json::array({whirl?"ChaosBalls":"NeedleShower",whirl?145:85,75}),
+                    spread.tuning,spread.cost)) return {};
+                // Authored child bodies carry their own single contact via donor fallback.
+                // No explicit shape is inherited, so this cannot spawn another fan.
+                const auto* donor=whirl ? "Arc_Proj_Imported_d2_fx_chm_whirlarc" : "Arc_Proj_Imported_d2_fx_chm_shackle";
+                if (components.at("projectiles").contains(donor)) spreadBody=donor;
+                // The chain part already pays for its built-in spread.
+                result.cost-=spread.cost;
+                chainTraits.mix.push_back(spread);
+                extraBranches=true;
+            }
             // Branch spells are separate aimed records. Never inherit a trigger,
             // summon, blast, orbit around the shooter or another split.
             const auto variant = result.traits.tuning.variant;
             if (const auto* modifier=ProjectileModifiers::Find(variant);
-                modifier && (ProjectileModifiers::Branches(modifier->kind) ||
-                             result.traits.paired.tuning.variant=="Cluster")) {
+                extraBranches || (modifier && (ProjectileModifiers::Branches(modifier->kind) ||
+                             result.traits.paired.tuning.variant=="Cluster"))) {
                 json branch{{"school",result.school},{"material",result.material},{"delivery","aimed"},
-                    {"record",{body,r[1],r[2],r[3],"",0,0,"",0,0}},
+                    {"record",{spreadBody,r[1],r[2],r[3],"",0,0,"",0,0}},
                     {"effects",effects},{"mod",{1,0,0,100,100}},{"when",nullptr}};
                 // Fork children keep the phase cycle without inheriting another split.
                 if (result.traits.paired.tuning.variant=="Shadowphase")
                     branch["impactShape"] = options.at("paired");
                 const auto& m = result.traits.motion;
-                const int bounce = variant=="ChaosBalls" ? std::max(2,m.bounces) : m.bounces;
+                const int bounce = (variant=="ChaosBalls" || spreadBody=="Arc_Proj_Imported_d2_fx_chm_whirlarc" && shape=="ChainWhirl") ? std::max(2,m.bounces) : m.bounces;
                 if (m.homing || m.pierces || bounce)
                     branch["motion"] = {m.homing,m.pierces,0,bounce};
                 result.traits.branchPayload = json::array({"Branch",json::array(),branch}).dump();
                 if (result.traits.branchPayload.size()>SpellLimits::recipeBytes) return {};
             }
             // Secondary hits carry only direct actor effects, never the missile or its triggers.
-            if (variant=="Chain" || result.traits.motion.pierces || result.traits.tuning.mode=='v' || result.traits.tuning.variant=="Imbue" ||
+            const auto companion = result.traits.paired.tuning.variant;
+            if (extraActors || companion=="Cloak" || companion=="Storm" || companion=="Chain" || companion=="Imbue" || variant=="Chain" || result.traits.motion.pierces || result.traits.tuning.mode=='v' || result.traits.tuning.variant=="Imbue" ||
                 result.traits.tuning.variant=="Field" || result.traits.tuning.variant=="Cloak" ||
-                result.traits.tuning.variant=="Ward") {
+                variant=="Ward" || result.traits.paired.tuning.variant=="Ward" ||
+                result.traits.paired.tuning.variant=="Field") {
                 json hit{{"school",result.school},{"material",result.material},{"delivery","actor"},
                     {"effects",effects},{"mod",{1,0,0,100,100}},{"when",nullptr}};
                 result.traits.piercePayload = json::array({"Pierce",json::array(),hit}).dump();
                 if (result.traits.piercePayload.size()>SpellLimits::recipeBytes) return {};
             }
             result.spec.projectile = projectile.dump();
-            result.spec.range = r[2].get<float>() * 70.0f;
+            result.spec.range = r[2].get<float>();
             if (!blast.empty()) {
                 json impact{{"base",blast},{"spawnCount",n},{"spawnSpread",cone}};
                 if (n) impact["fragment"] = child;
@@ -651,6 +729,14 @@ namespace ARC::SpellCraft
             if (it->first == "SteelRain" || it->first == "Hailstorm" || Disaster::Find(it->first)) {
                 result.traits.tuning.variant = it->first;
                 result.spec.keywords.emplace_back("Arc_Behavior_Storm");
+            } else if (VoidMagic::IsField(it->first)) {
+                result.traits.tuning.variant = it->first;
+                result.spec.keywords.emplace_back("Arc_Behavior_Field");
+            } else if (it->first == "Possess") {
+                result.traits.tuning.variant = it->first;
+                // The aim selects a race. Only the player receives the authored effects.
+                result.spec.delivery = "self";
+                result.spec.keywords.emplace_back("Arc_Behavior_Self");
             } else if (it->first == "RiftSeed" || it->first == "EventHorizon" ||
                        it->first == "SpatialCompression" || it->first == "RiftCollapse" ||
                        it->first == "TemporalFracture") {
@@ -833,6 +919,12 @@ namespace ARC::SpellCraft
             else if (options.contains("impactShape")) key=options.at("impactShape")[0].get<std::string>();
             else if (options.contains("record") && options.at("record")[0].get<std::string>().starts_with("Arc_Proj_Imported_d2_fx_akn_"))
                 key="Knife";
+            if (result.spec.delivery=="aimed" && !result.traits.knife && result.traits.cosmicBody.empty()) {
+                auto* part=Passive::ChainPartFor(result.traits.tuning.variant);
+                for (const auto& e:result.traits.mix) if (auto* p=Passive::ChainPartFor(e.tuning.variant)) part=p;
+                if (!part && options.contains("record")) part=Passive::ChainBody(options.at("record")[0].get_ref<const std::string&>());
+                if (part) key=part->id;
+            }
             int price=0;
             if (!Passive::Decode(options.at("passives"),key,result.traits.passives,price)) return {};
             result.cost+=price;
@@ -876,6 +968,7 @@ namespace ARC::SpellCraft
                 {"mod", {1, 0, 0, 100, 100}}, {"when", nullptr}
             };
             const auto target = options.at("target").get<std::string>();
+            if (target == "Possess") return {}; // requires a fresh aim at a companion
             if (fieldCosts.contains(target)) {
                 if (!options.contains("fieldTune")) return {};
                 next["delivery"] = "touch";

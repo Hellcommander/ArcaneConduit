@@ -1,6 +1,10 @@
 #include "Brewing.h"
+#include "RE/B/BGSProjectile.h"
+#include "RE/T/TESAmmo.h"
+#include <format>
 #include "Muzzle.h"
 #include "Arc7Motion.h"
+#include "Arc7Fuse.h"
 #include "PlanetContext.h"
 #include "ConduitClone.h"
 #include "WorldRay.h"
@@ -1276,7 +1280,7 @@ namespace ARC::Brewing
             }
         };
         std::vector<Throw> throws;
-        int Stock(RE::Actor* actor, RE::TESObjectWEAP* bomb)
+        int Stock(RE::Actor* actor, RE::TESBoundObject* bomb)
         {
             int n=0;
             actor->ForEachInventoryItem([&](const RE::BGSInventoryItem& item) {
@@ -1328,6 +1332,94 @@ namespace ARC::Brewing
     }
 
     void ClearThrows() { throws.clear(); }
+
+    namespace {
+        struct Chamber {
+            RE::TESObjectWEAP* bomb;
+            RE::TESAmmo* round;
+            int tier;
+        };
+        std::unordered_map<std::string,Chamber> chambers;
+        std::unordered_map<RE::TESForm*,RE::BGSExplosion*> blasts;
+        void BindChambers() {
+            for (const auto& [id,def]:BombCarrier::recipes) {
+                auto* gun=SFCF::Forms::ByEditorID<RE::TESObjectWEAP>("ARC7_Weapon_"+id);
+                auto* ammo=SFCF::Forms::ByEditorID<RE::TESAmmo>("ARC7_Ammo_"+id);
+                auto* missile=SFCF::Forms::ByEditorID<RE::BGSProjectile>("ARC7_Projectile_"+id);
+                auto* bomb=SFCF::Forms::ByEditorID<RE::TESObjectWEAP>(id);
+                auto* blast=SFCF::Forms::ByEditorID<RE::BGSExplosion>(def.explosion);
+                if (!gun || !ammo || !bomb || !blast || !missile || !gun->HasKeywordString("ma_ARC7")) continue;
+                using Flag=RE::BGSProjectileData::BGSProjectileFlags;
+                auto& d=missile->data;
+                // Preserve the original rocket type from ARC7.esm.
+                d.flags.reset(Flag::kHitScan,Flag::kSeeksTarget,Flag::kPenetratesGeometry);
+                d.flags.set(Flag::kExplosion,Flag::kExplosionAltTrigger);
+                d.explosionProximity=0.f;
+                d.explosionTimer=Arc7::Seconds(Arc7::defaultFuse);
+                d.lifetime=std::max(d.lifetime,6.f);
+                d.range=std::max(d.range,Arc7::speed*6.f);
+                d.explosionType=blast;
+                d.speed=Arc7::speed;
+                d.gravity=1.f;
+                chambers.emplace(id,Chamber{bomb,ammo,def.tier});
+                blasts[ammo]=blast;
+                blasts[missile]=blast;
+            }
+            REX::INFO("[ARC7] {} bomb chambers bound",chambers.size());
+        }
+    }
+    unsigned FuseMs(RE::TESForm* weapon) {
+        if(weapon && SFCF::DynamicForms::IsDynamic(weapon)){
+            const auto data=SFCF::DynamicForms::Data(weapon);
+            auto i=data.find("arc7FuseMs");
+            if(i!=data.end() && i->is_number_unsigned() && *i<=5000u && Arc7::ValidFuse(i->get<unsigned>()))
+                return i->get<unsigned>();
+        }
+        return Arc7::defaultFuse;
+    }
+    RE::BGSExplosion* RoundBlast(RE::TESForm* form) {
+        auto it=blasts.find(form);
+        return it==blasts.end()?nullptr:it->second;
+    }
+    bool SpendRound(RE::Actor* player,RE::TESAmmo* ammo) {
+        if(!player || !ammo || !RoundBlast(ammo))return false;
+        const int before=Stock(player,ammo);
+        if(before<=0)return false;
+        Remove(player,ammo,1);
+        return Stock(player,ammo)==before-1;
+    }
+    void RefundRound(RE::Actor* player,RE::TESAmmo* ammo) {
+        Give(player,ammo,1);
+    }
+    bool ChamberAvailable(const std::string& id) { return chambers.contains(id); }
+    BombCarrier::Choices SlingRounds(RE::Actor* actor) {
+        BombCarrier::Choices result;
+        if (!actor) return result;
+        std::unordered_map<RE::TESBoundObject*,int> counts;
+        actor->ForEachInventoryItem([&](const RE::BGSInventoryItem& item) {
+            for (const auto& st:item.stacks) counts[item.object]+=std::max(0,static_cast<int>(st.count));
+            return RE::BSContainer::ForEachResult::kContinue;
+        });
+        for (const auto& [id,c]:chambers) {
+            const RE::TESFullName& full=*c.bomb;
+            const auto* label=full.GetFullName();
+            result.emplace_back(id,label && *label ? label:id.c_str(),counts[c.bomb],c.tier,counts[c.round]);
+        }
+        std::sort(result.begin(),result.end());
+        return result;
+    }
+    std::string PackRound(RE::Actor* actor,const std::string& id,int count) {
+        if (!actor || count<1 || count>99 || !chambers.contains(id)) return "Choose an available bomb and quantity from 1 to 99.";
+        auto c=chambers.at(id);
+        const int before=Stock(actor,c.bomb), rounds=Stock(actor,c.round);
+        if (before<count) return "Not enough bombs in inventory.";
+        Remove(actor,c.bomb,count);
+        const int spent=before-Stock(actor,c.bomb);
+        if (spent==count) Give(actor,c.round,count);
+        const int packed=std::clamp(Stock(actor,c.round)-rounds,0,count);
+        if (spent>packed) Give(actor,c.bomb,spent-packed);
+        return std::format("Packed {} ARC-7 rounds. {} ready.",packed,Stock(actor,c.round));
+    }
 
     BombCarrier::Choices CarriedBombs(RE::Actor* actor)
     {
@@ -1429,11 +1521,12 @@ namespace ARC::Brewing
                 if (!value.is_array() || value.size()!=2 || !value[0].is_string() ||
                     !value[1].is_number_integer() || !BombCarrier::Key(id)) continue;
                 auto name=value[0].get<std::string>();
-                if (BombCarrier::Key(name) && value[1]>=1 && value[1]<=5)
+                if (BombCarrier::IsBomb(id) && BombCarrier::Key(name) && value[1]>=1 && value[1]<=5)
                     BombCarrier::recipes[id]={name,value[1].get<int>()};
             }
         }
 
+        BindChambers();
 		const auto& slots = doc["slots"];
 		g_null = SFCF::Forms::ByEditorID<RE::EffectSetting>(slots.value("null", std::string{}));
 		g_arcaneMgef = slots.value("arcane_mgef", json::object());

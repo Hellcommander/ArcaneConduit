@@ -35,6 +35,9 @@ namespace ARC::NativePerks
 	// Gives a_actor the perk (rank 1), like Papyrus Actor.AddPerk.
 	bool AddPerk(RE::Actor* a_actor, RE::BGSPerk* a_perk);
 
+	// Native oxygen use passes one positive meter delta at a time.
+	[[nodiscard]] float ModOxygenUse(RE::Actor* a_owner, float a_value);
+
 	// a_value run through a spell entry point (ModSpellDuration/Magnitude) of
 	// a_owner's perks for a_spell cast on a_target, as the engine does when an
 	// effect is applied. Returns a_value unchanged when unavailable.

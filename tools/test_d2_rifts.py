@@ -30,8 +30,11 @@ def check(data):
         if doc["name"] == "Rift Pair":
             assert opts["shape"] == "RiftPair" and opts["when"] is None
         else:
-            assert opts["behavior"] == ["Flight","Pierce"] and opts["when"][0] == 1
-            assert opts["target"] == expected[doc["name"]] and opts["fieldTune"][0] == "v"
+            assert opts["field"] == expected[doc["name"]] and opts["tune"] == ["v",100,100]
+        assert opts["when"] is None and opts["payload"] is None and opts["effects"]
+        assert not ({"behavior","flight","record","fieldTune"} & opts.keys())
+        if doc["name"] in ("Rift Pair", "Event Horizon"):
+            assert opts["passives"] == ["Horizon"]
     for key, recipe in presets.items():
         if key.startswith("d2:"):
             doc = json.loads((base / "Templates" / (key[3:] + ".json")).read_bytes())

@@ -1,0 +1,3 @@
+# Vertical strokes select kicks in Taekwondo. Diagonals retain the common layout.
+ag_tkd:taekwondo|limb|U|highKick
+ag_tkd:taekwondo|limb|D|lowKick

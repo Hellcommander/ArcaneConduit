@@ -8,6 +8,7 @@ namespace RE
 {
 	class Actor;
 	class SpellItem;
+    class NiPoint3;
 }
 
 namespace ARC::Flail
@@ -54,7 +55,7 @@ namespace ARC::Flail
 		RE::Actor*                         a_caster,
 		RE::SpellItem*                     a_spell,
 		std::uint32_t                      a_projectiles = 1,
-		const std::vector<RE::SpellItem*>* a_payloads = nullptr);
+		const std::vector<RE::SpellItem*>* a_payloads = nullptr, const RE::NiPoint3* contact = nullptr);
 
 	void Update(float a_seconds);
 

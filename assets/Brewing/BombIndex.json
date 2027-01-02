@@ -1,9 +1,5 @@
 {
   "bombs": {
-    "CryoMine": [
-      "CryoMine_Explosion",
-      2
-    ],
     "Cryogrenade": [
       "CryoGrenade_Explosion",
       4
@@ -84,10 +80,6 @@
       "fragGrenadeExplosion",
       3
     ],
-    "FragMine": [
-      "fragGrenadeExplosion",
-      3
-    ],
     "ImpactGrenade": [
       "fragGrenadeExplosion",
       3
@@ -95,10 +87,6 @@
     "IncendiaryGrenade": [
       "IncendiaryGrenadeExplosion",
       1
-    ],
-    "InfernoMine": [
-      "InfernoMineExplosion",
-      2
     ],
     "MS_ABomb_00_ForceIn_Grenade": [
       "MS_ABomb_00_ForceIn_Explosion",
@@ -643,18 +631,6 @@
     "ShrapnelGrenade": [
       "ShrapnelGrenadeExplosion",
       3
-    ],
-    "SleepGasMine": [
-      "SleepGasMine_Explosion",
-      1
-    ],
-    "TeslaMine": [
-      "TeslaMine_Explosion",
-      1
-    ],
-    "ToxicGasMine": [
-      "ToxicGasMine_Explosion",
-      2
     ]
   }
 }

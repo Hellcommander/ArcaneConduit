@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "arc7",
+      "kind": "model",
+      "source": "Conduit/Arc7.blend",
+      "rights": "original",
+      "skyrim": {
+        "path": "meshes/ArcaneConduit/Arc7.nif",
+        "nifOptions": {"target_game": "SKYRIMSE"}
+      },
+      "cyberpunk": {
+        "path": "base/arendeth/arcane_conduit/arc7.mesh"
+      }
+    },
+    {
+      "id": "arc7_albedo",
+      "kind": "texture",
+      "role": "albedo",
+      "source": "Conduit/Arc7_color.png",
+      "rights": "original",
+      "skyrim": {"path": "textures/ArcaneConduit/arc7_d.dds"},
+      "cyberpunk": {"path": "base/arendeth/arcane_conduit/arc7_d.xbm"}
+    }
+  ]
+}

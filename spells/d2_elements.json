@@ -1658,6 +1658,324 @@
         0,
         0
       ]
+    ],
+    "CstAsh": [
+      [
+        "contact",
+        20,
+        0,
+        0
+      ]
+    ],
+    "CstFragments": [
+      [
+        "contact",
+        30,
+        0,
+        0
+      ]
+    ],
+    "CstIfrit": [
+      [
+        "contact",
+        20,
+        0,
+        0
+      ]
+    ],
+    "CstWave": [
+      [
+        "contact",
+        3,
+        0,
+        0
+      ]
+    ],
+    "CstHaze": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "CstBlast": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ],
+    "CstWard": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "CstBreath": [
+      [
+        "contact",
+        5,
+        0,
+        0
+      ]
+    ],
+    "CstEye": [
+      [
+        "contact",
+        60,
+        0,
+        0
+      ]
+    ],
+    "CstIonic": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ]
+    ],
+    "CstSear": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "CstRain": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ]
+    ],
+    "CstPitch": [
+      [
+        "contact",
+        8,
+        0,
+        0
+      ]
+    ],
+    "CstVenom": [
+      [
+        "contact",
+        2,
+        0,
+        0
+      ]
+    ],
+    "BallisticCapacitor": [
+      [
+        "contact",
+        13,
+        0,
+        0
+      ],
+      [
+        "decay",
+        6,
+        0,
+        3
+      ]
+    ],
+    "BallisticBarrage": [
+      [
+        "arc",
+        22,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        90,
+        0,
+        1
+      ]
+    ],
+    "BallisticSlug": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ],
+      [
+        "decay",
+        5,
+        0,
+        3
+      ]
+    ],
+    "BallisticGlacial": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ],
+      [
+        "slow",
+        60,
+        0,
+        3
+      ]
+    ],
+    "BallisticLensed": [
+      [
+        "contact",
+        16,
+        0,
+        0
+      ]
+    ],
+    "BallisticMagnet": [
+      [
+        "arc",
+        14,
+        0,
+        0
+      ],
+      [
+        "slow",
+        100,
+        0,
+        1
+      ]
+    ],
+    "BallisticRend": [
+      [
+        "contact",
+        18,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        75,
+        0,
+        1
+      ]
+    ],
+    "BallisticVenom": [
+      [
+        "contact",
+        15,
+        0,
+        0
+      ],
+      [
+        "decay",
+        4,
+        0,
+        5
+      ]
+    ],
+    "AstralBurst": [
+      [
+        "arc",
+        6,
+        0,
+        0
+      ]
+    ],
+    "AstralCyclone": [
+      [
+        "arc",
+        4,
+        0,
+        0
+      ],
+      [
+        "dazzle",
+        70,
+        0,
+        1
+      ]
+    ],
+    "AstralGale": [
+      [
+        "contact",
+        11,
+        0,
+        0
+      ]
+    ],
+    "AstralGust": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ],
+    "AstralPebble": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ]
+    ],
+    "AstralEmber": [
+      [
+        "contact",
+        4,
+        0,
+        0
+      ],
+      [
+        "decay",
+        3,
+        0,
+        3
+      ]
+    ],
+    "AstralShove": [
+      [
+        "arc",
+        3,
+        0,
+        0
+      ]
+    ],
+    "AstralMini": [
+      [
+        "contact",
+        6,
+        0,
+        0
+      ]
+    ],
+    "AstralBacklash": [
+      [
+        "contact",
+        10,
+        0,
+        0
+      ]
+    ],
+    "AstralChill": [
+      [
+        "slow",
+        40,
+        0,
+        2
+      ]
+    ],
+    "AstralSense": [
+      [
+        "dazzle",
+        1,
+        0,
+        1
+      ]
     ]
   },
   "patterns": {
@@ -3114,6 +3432,486 @@
     },
     "AcidCharge": {
       "field": "AcidCharge",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CstAsh": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_ctk_ember_chunk",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstAsh",
+        100,
+        100
+      ]
+    },
+    "CstFragments": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_ctk_ember_chunk",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstFragments",
+        100,
+        100
+      ]
+    },
+    "CstIfrit": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sel_firefly",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstIfrit",
+        100,
+        100
+      ]
+    },
+    "CstWave": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_wm_sundog",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstWave",
+        100,
+        100
+      ]
+    },
+    "CstHaze": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_drd_venomglob",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstHaze",
+        100,
+        100
+      ]
+    },
+    "CstBlast": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_ctk_ember_chunk",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstBlast",
+        100,
+        100
+      ]
+    },
+    "CstWard": {
+      "field": "CstWard",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CstBreath": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_ctk_ember_crescent",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstBreath",
+        100,
+        100
+      ]
+    },
+    "CstEye": {
+      "field": "CstEye",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "CstIonic": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sel_stormorb",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstIonic",
+        100,
+        100
+      ]
+    },
+    "CstSear": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sel_firefly",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstSear",
+        100,
+        100
+      ]
+    },
+    "CstRain": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_ctk_ember_chunk",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstRain",
+        100,
+        100
+      ]
+    },
+    "CstPitch": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_sel_flameplate",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstPitch",
+        100,
+        100
+      ]
+    },
+    "CstVenom": {
+      "delivery": "aimed",
+      "record": [
+        "Arc_Proj_Imported_d2_fx_drd_venomglob",
+        39,
+        32,
+        2,
+        "",
+        0,
+        0,
+        "",
+        0,
+        0
+      ],
+      "motion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "impactShape": [
+        "CstVenom",
+        100,
+        100
+      ]
+    },
+    "BallisticCapacitor": {
+      "field": "BallisticCapacitor",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticBarrage": {
+      "field": "BallisticBarrage",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticSlug": {
+      "field": "BallisticSlug",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticGlacial": {
+      "field": "BallisticGlacial",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticLensed": {
+      "field": "BallisticLensed",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticMagnet": {
+      "field": "BallisticMagnet",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticRend": {
+      "field": "BallisticRend",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "BallisticVenom": {
+      "field": "BallisticVenom",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralBurst": {
+      "field": "AstralBurst",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralCyclone": {
+      "field": "AstralCyclone",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralGale": {
+      "field": "AstralGale",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralGust": {
+      "field": "AstralGust",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralPebble": {
+      "field": "AstralPebble",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralEmber": {
+      "field": "AstralEmber",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralShove": {
+      "field": "AstralShove",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralMini": {
+      "field": "AstralMini",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralBacklash": {
+      "field": "AstralBacklash",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralChill": {
+      "field": "AstralChill",
+      "tune": [
+        "v",
+        100,
+        100
+      ]
+    },
+    "AstralSense": {
+      "field": "AstralSense",
       "tune": [
         "v",
         100,
@@ -4742,6 +5540,303 @@
       "pattern": "AcidCharge",
       "payload": "acd_catalysis",
       "description": "Store one Catalysis charge for eight seconds, up to five."
+    },
+    "arendeth_cinderstorm": {
+      "name": "Cinderstorm",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstAsh",
+      "pattern": "CstAsh",
+      "description": "Rain cinders over four scorch patches for five seconds."
+    },
+    "arendeth_meteorite_fragment_storm": {
+      "name": "Meteorite Fragment Storm",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstFragments",
+      "pattern": "CstFragments",
+      "description": "Daze, ignite and call a falling rock each second for five seconds."
+    },
+    "arendeth_raining_men": {
+      "name": "Raining Men",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstIfrit",
+      "pattern": "CstIfrit",
+      "description": "Call two living flame allies for twenty seconds. Each fires at nearby enemies."
+    },
+    "arendeth_heatwave": {
+      "name": "Heatwave",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstWave",
+      "pattern": "CstWave",
+      "description": "Slow and drain oxygen in a six second heatwave."
+    },
+    "arendeth_virulent_haze": {
+      "name": "Virulent Haze",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstHaze",
+      "pattern": "CstHaze",
+      "description": "Poison and dazzle enemies. Ignite lingering miasma with Venom to Embers."
+    },
+    "arendeth_cinderstorm_blast": {
+      "name": "Cinderstorm Blast",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstBlast",
+      "pattern": "CstBlast",
+      "description": "Convert power to Cinders. Five impacts within six seconds cause Backdraft."
+    },
+    "arendeth_cinderstorm_ward": {
+      "name": "Cinderstorm Ward",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstWard",
+      "pattern": "CstWard",
+      "description": "Clear Conduit Cinders and gain eight fire resistance for ten seconds."
+    },
+    "arendeth_ember_breath": {
+      "name": "Ember Breath",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstBreath",
+      "pattern": "CstBreath",
+      "description": "Fan Cinders forward from impact."
+    },
+    "arendeth_eye_of_the_storm": {
+      "name": "Eye of the Storm",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstEye",
+      "pattern": "CstEye",
+      "description": "Carry a rotating Cinder field for twenty seconds."
+    },
+    "arendeth_ionic_thunderstorm": {
+      "name": "Ionic Thunderstorm",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstIonic",
+      "pattern": "CstIonic",
+      "description": "Call a targeted lightning bolt each second for six seconds."
+    },
+    "arendeth_sear_the_wound": {
+      "name": "Sear the Wound",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstSear",
+      "pattern": "CstSear",
+      "description": "Cash out remaining Cinder damage immediately."
+    },
+    "arendeth_fire_rain": {
+      "name": "Fire Rain",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstRain",
+      "pattern": "CstRain",
+      "description": "Convert rain into Cinders over three fire patches for five seconds."
+    },
+    "arendeth_ring_of_pitch": {
+      "name": "Ring of Pitch",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstPitch",
+      "pattern": "CstPitch",
+      "description": "Slow enemies in a pitch ring for eight seconds. A burning enemy ignites the ring."
+    },
+    "arendeth_venom_to_embers": {
+      "name": "Venom to Embers",
+      "source": "DruidWeatherMagic",
+      "school": "Pyrolysis",
+      "material": "ember",
+      "payload": "CstVenom",
+      "pattern": "CstVenom",
+      "description": "Convert remaining Virulent Haze damage and direct power into Cinders."
+    },
+    "arendeth_ab_capacitor_burst": {
+      "name": "Capacitor Burst",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticCapacitor",
+      "payload": "BallisticCapacitor",
+      "description": "Burn nearby enemies for three seconds."
+    },
+    "arendeth_ab_coil_barrage": {
+      "name": "Coil Barrage",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticBarrage",
+      "payload": "BallisticBarrage",
+      "description": "Dazzle nearby enemies and add five Shock."
+    },
+    "arendeth_ab_corrosive_slug": {
+      "name": "Corrosive Slug",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticSlug",
+      "payload": "BallisticSlug",
+      "description": "Mark one victim for follow-up hits and corrode for three seconds."
+    },
+    "arendeth_ab_glacial_lance": {
+      "name": "Glacial Lance",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticGlacial",
+      "payload": "BallisticGlacial",
+      "description": "Chill up to three targets and apply two Frost Charges each."
+    },
+    "arendeth_ab_lensed_volley": {
+      "name": "Lensed Volley",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticLensed",
+      "payload": "BallisticLensed",
+      "description": "Expose nearby enemies and apply two Astral Charges each."
+    },
+    "arendeth_ab_magnetic_draw": {
+      "name": "Magnetic Draw",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticMagnet",
+      "payload": "BallisticMagnet",
+      "description": "Pull and briefly pin enemies in a small area. Adds three Shock."
+    },
+    "arendeth_ab_resonant_rend": {
+      "name": "Resonant Rend",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticRend",
+      "payload": "BallisticRend",
+      "description": "Dazzle up to two targets and trigger Void Pulse immediately."
+    },
+    "arendeth_ab_venom_bolt": {
+      "name": "Venom Bolt",
+      "source": "AmazonArcaneBallistics",
+      "school": "Voltaics",
+      "material": "plasma",
+      "pattern": "BallisticVenom",
+      "payload": "BallisticVenom",
+      "description": "Poison a single victim for five seconds."
+    },
+    "arendeth_asm_air_burst_charge": {
+      "name": "Storm Burst Charge",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralBurst",
+      "payload": "AstralBurst",
+      "description": "Chain to two more enemies."
+    },
+    "arendeth_asm_air_cyclone_burst": {
+      "name": "Storm Cyclone Burst",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralCyclone",
+      "payload": "AstralCyclone",
+      "description": "Daze and launch a target."
+    },
+    "arendeth_asm_air_gale_thrust": {
+      "name": "Gale Thrust",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralGale",
+      "payload": "AstralGale",
+      "description": "Pierce in a line."
+    },
+    "arendeth_asm_air_gust_cut": {
+      "name": "Gust Cut",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralGust",
+      "payload": "AstralGust",
+      "description": "Cut the first target."
+    },
+    "arendeth_asm_earth_pebble_toss": {
+      "name": "Pebble Toss",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralPebble",
+      "payload": "AstralPebble",
+      "description": "Strike the first target."
+    },
+    "arendeth_asm_fire_ember_flick": {
+      "name": "Ember Flick",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralEmber",
+      "payload": "AstralEmber",
+      "description": "Ignite the first target."
+    },
+    "arendeth_asm_storm_static_shove": {
+      "name": "Static Shove",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralShove",
+      "payload": "AstralShove",
+      "description": "Shock and shove."
+    },
+    "arendeth_asm_minicyclone": {
+      "name": "MiniCyclone",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralMini",
+      "payload": "AstralMini",
+      "description": "Strike an area."
+    },
+    "arendeth_asm_backlash_surge": {
+      "name": "Backlash Surge",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralBacklash",
+      "payload": "AstralBacklash",
+      "description": "Spread corruption in an area."
+    },
+    "arendeth_asm_astral_frost_aura": {
+      "name": "Astral Frost Aura",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralChill",
+      "payload": "AstralChill",
+      "description": "Chill enemies and leave wisp flashes as you move."
+    },
+    "arendeth_asm_sense_magic": {
+      "name": "Sense Magic",
+      "source": "AssassinAstralMagic",
+      "school": "Cryonics",
+      "material": "slush",
+      "pattern": "AstralSense",
+      "payload": "AstralSense",
+      "description": "Highlight visible foes and active wisps."
     }
   }
 }

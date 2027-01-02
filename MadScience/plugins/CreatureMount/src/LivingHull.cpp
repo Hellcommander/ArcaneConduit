@@ -1,4 +1,5 @@
 #include "LivingHull.h"
+#include "../../ArcaneConduit/src/Aetherguard.h"
 #include "RE/B/BSPointerHandle.h"
 #include "Util/PrimaryVtable.h"
 #include "RE/IDs_VTABLE.h"
@@ -232,7 +233,10 @@ namespace CMT::Living
             previousCamera(state,next);
             Chase view;
             {std::scoped_lock lock(gate);view=chaseView;}
-            if(std::chrono::steady_clock::now()>=view.expires)return;
+            if(std::chrono::steady_clock::now()>=view.expires) {
+                ARC::Aetherguard::ApplySpinCamera(state);
+                return;
+            }
             auto* cam=RE::PlayerCamera::GetSingleton();
             if(!cam || !cam->cameraRoot || cam->currentState!=state || !cam->IsInThirdPerson())return;
             auto* root=cam->cameraRoot.get();

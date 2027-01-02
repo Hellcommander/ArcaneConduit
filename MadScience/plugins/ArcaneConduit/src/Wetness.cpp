@@ -753,6 +753,27 @@ namespace ARC::Wetness
 		g_objectCursor = 0;
 	}
 
+	// Transfer from one actual water coat, never oil or a generic bound liquid.
+	float TakeWater(RE::Actor* actor, float amount)
+	{
+		return TakeCoat(actor,static_cast<std::uint32_t>(FLP::Emit::Material::Water),amount);
+	}
+
+	float TakeCoat(RE::Actor* actor,std::uint32_t material,float amount)
+	{
+		if (!actor || !(amount>0) || !g_enabled) return 0;
+		auto* coat = Find(actor->GetFormID());
+		if (!coat || coat->mat!=material) return 0;
+		auto* zone = &coat->body;
+		if (coat->feet>*zone) zone=&coat->feet;
+		if (coat->head>*zone) zone=&coat->head;
+		const float taken=std::min(*zone,amount);
+		*zone-=taken;
+		SyncAmount(*coat);
+		Restage(*coat);
+		return taken;
+	}
+
 	float Of(RE::Actor* a_actor) noexcept
 	{
 		if (!a_actor) {

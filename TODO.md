@@ -1,22 +1,59 @@
 # Arcane Conduit — todos
 
-Last updated: 2026-12-21.
+Last updated 2026-12-27.
+
+## Cross-game ports
+
+- [ ] Keep Skyrim SE, Skyrim VR, and Cyberpunk 2077 synced with Starfield's full spell database, original assets, and reusable scripts. Track gameplay bindings for every spell.
+- [ ] Port Arcane Conduit's original creatures and items across Skyrim SE, Skyrim VR, and Cyberpunk 2077. Reuse authored assets and portable behavior, with local creature and item records, acquisition paths, and save support.
+- [ ] Port Biometal creature mounts as independent rideable creatures. Reuse original species assets, rigs, and portable mount behavior. Adapt boarding, movement, controls, and persistence to each game's local world.
+- [ ] Reuse authored dungeon rooms, encounter logic, dialogue, and scripted sequences where feasible. Remap planet-dependent destinations and unlocks to local equivalents when they have a meaningful counterpart. Keep planet travel and orbit-dependent mechanics Starfield-only.
+- [ ] Follow the [cross-game port work queue](docs/ArcaneConduit-CrossGame-PortToolchain-v0.2/ports/TODO.md) for mount, dungeon, and conversion acceptance checks.
 
 ## Weave projectiles and Astral Fire
 
 [Implementation and test record](docs/AstralFire-Status.md) · [Detailed WF backlog and acceptance tests](docs/ArcaneConduit-AstralFire-AstraCodex-ImplementationPlan.md)
 
+### Verified through 2026-12-27
+
+- [x] Rebuild shared MadScience and install gameplay DLL `03CE7A072703` directly in Data. Verify all 23 merged files and removal of test overrides. Previous gameplay build in `Backup/install-20261227-055809/Data`.
+- [x] Resolve Havok system slots to validated world body IDs. The carton matched body BD after the fix. Verify confirmed Furnace placement, advancing flame, 10 burning sites and four ignitions across different triangles. Two additional ignitions stayed on the same face.
+- [x] Verify animated actor heat deposition in both contact runs (64.53 J and 31.57 J). Nine water-dosed Astral casts produced 27 fragments and a peak radius of 4.87 cm. Confirm light and shadow dispatches.
+- [x] Record contact matrix (147/150) and ownership retest (159/160). All three fire failures cleared. Separate misfires, extraction, deposition and cross-face spread in the test reports.
+
+### Next in-game checks
+
+- [x] WF-B / D — Confirm thermal direction on a moving skinned actor. Three paired offsets delivered 105.98 J on standard casts and extracted 145.04 J on inverted casts with diagnostic water and phase control.
+- [ ] Repeat with player-selected inversion, an intervening blocker and no diagnostic water dose.
+- [ ] WF-B / C — Compare native post-skinning vertices with rendered actor and shield poses during movement. Test sidesteps, grazing hits and world occlusion. Verify rotating shards against terrain and walls.
+- [ ] WF-D / H — Demonstrate spread across connected material sections with inert and disconnected controls. Verify persistent charring, rendered mesh wear and Havok degradation.
+- [ ] WF-E — Test moving lights and geometry shadows in a dark interior with a moving blocker. Check pulse timing, fallback and cleanup. Repeat crystal growth and fragmentation with gameplay water and a dry control.
+- [ ] WF-H — Verify remaining lightning routes and diagnose two short Electric Charge strokes. The phase probe confirmed one growing stroke (1.366 to 2.431 m) with mesh contact in three attempts. No misfires.
+- [ ] WF-G — Run the installed gameplay build without diagnostics. Profile representative combat and long-session cleanup against 120 FPS. The 27.84 ms diagnostic Astral update peak still needs investigation.
+
+### Build history and broader acceptance gates
+
 - [x] Stage the first shared sweep and dedicated arc/flame changes. Retained DLL DA581865B4A8. Offline tests passed. No live install in this pass.
+- [x] Stage 25AB8CBA2F88 with Astral Fire runtime, standalone Grid recipe, template, procedural flame hulls and shared arc checks. Offline build, six C++ tests and Grid tests passed. No deployment.
+- [x] Stage D6EDEEF00F55 including SpellDB preset weave:astral_fire and same-delivery directional fusion. Pack parity and component tests passed offline.
+- [x] Rebuild the shared MadScience target with Arc7 and Astral Fire and install the matching Grid, template and database. All eight package files and six backup originals verified. Gameplay checks remain open.
 - [ ] WF-A01–A06 — Finish the native and dynamic recipe audit, migration count, baseline profiles and verified muzzle observations.
 - [ ] WF-B01–B08 — Verify actor tracks, actual mesh poses, world and shield obstruction, curved paths, continuation after contact and single damage authority. Check legacy units across generic Flight callers.
-- [ ] WF-C01–C05 — Run the Flame Lance probe, controlled sidestep and occlusion matrix. Extend evidence beyond point proxies to independent scene replay.
+- [ ] WF-C01–C05 — Resolve the missing Flame Lance charge-mode log assertion (29/30 passed) and rerun with controlled sidestep and occlusion checks. Extend evidence beyond point proxies to independent scene replay.
 - [ ] WF-D01–D05 — Bind the tested offline ledger to persistent local patches and measured environment inputs. Verify phase mass, stress, and actor effects.
-- [ ] WF-E01–E07 — Bind Astral Fire's two moving fields and emitter to native visuals after the collision gate. Verify the gap, crystal state, lighting and expiration.
-- [ ] WF-F01–F07 — Integrate SpellDB, scratch recipes, Grid pricing, fusion, persistence, weapon profiles and compatibility.
+- [x] Stage the shared surface build EDAE25B38956 with three NIFs, render-buffer collision, water-fed ice, fragments, light records and Papyrus bindings. Eight C++ programs and Grid checks passed offline. No deployment.
+- [ ] WF-E01–E07 — Verify mesh alignment, sampled obstructions, the gap, crystal fracture, lighting, fallback and cleanup in game. Measure query cost and pulse timing.
+- [ ] WF-F01–F07 — Verify the standalone scratch route and Grid pricing in game. Check the packed preset and fused resource transaction in game. Complete mixed fusion, persistence checks and weapon profiles.
 - [ ] WF-H01–H07 — Extend verified shapes to growing arc branches, crystal fractures and cross-spell interactions. Test procedural and native deliveries separately.
 - [ ] WF-G01–G05 — Complete engine regression, 120 FPS profiling, cleanup, rollback and release evidence before rollout.
 
 ## Spellcrafting verification and next steps
+
+- [x] Add any distinct projectile behaviors to a custom aimed missile with independent tuning and costs. The Grid offers all 133 behaviors, with existing preset pairs and contact shortcuts retained. Mixed Splitter keeps its parent alive for other effects. Offline checks passed for 18,147 recipes including 2,021 projectile cases, plus 14,068 import-inclusive cases.
+- [ ] Recheck projectile_free_mix after correcting native speed, range, homing target height and zero initial branch velocity. QASmoke run 20261228-081327 logged three parent missiles, three pierces and two Splitter children. The 14 m/s recipe reached 980 m/s. Homing, bounce, orbit and release checks failed before the fix. The corrected decoder passed 18,147 offline checks.
+- [x] Preserve both projectile behaviors across 68 preset profiles. The Grid supports 51 compatible pairs in either selection order with one independently priced companion. Ward, Field, Imbue, Chain, Cloak and Storm retain actor effects without piercing. Splitter shares one Prism placement across its child missiles. Verified 18,013 recipe round trips including 1,887 projectile cases against the installed database, plus 13,934 import-inclusive cases. Gameplay verification remains open.
+
+- [ ] Verify Bladehail and Spectrum Lance deploy once after a charged missile hits. Check Flurryglyph children do not spawn extra mines, Beadstorm fragments do not repeat the grenade, and Static Sphere, Voltaic Maw and Restore Cant use the companion radius and lifetime. Check Shard Mantle returns effects with piercing off.
 
 - [x] Added independent paired tuning for Forking + Shadowphase, Bloom + Cluster and Field + Ward on aimed missiles. Seven presets now unpack both components. Installed MadScience 3b2e4c367ec8 and Grid 0fb145ffc5e2. Verified 16,106 recipes including 1,791 projectile cases. Separate VenomThornBloom import discrepancy remains.
 
@@ -40,6 +77,7 @@ Last updated: 2026-12-21.
 - [x] Add Electric Orb, Electric Charge, Reflect Energy, Chain, Stun and Irradiate to the Grid for 20 profiles. Installed MadScience e0f3f5d67dc8 and Grid bcec7390cd24. Verified 16,034 editor recipes excluding the import suite, including 1,719 projectile cases and 1,988 trigger combinations. Preserved 148 live dynamic presets.
 - [ ] Test orb pulses and EMP, conductive jumps, parry timing, reelable links, EM and radiation on real hits with pierce and bounce. Verify a follow-up fires only once.
 - [ ] Reconcile the existing Venom Thorn Bloom import and projectile template (Contact vs Decay) and recheck the DruidPoisonDisaster index order and vc projectile templates before rerunning the complete import suite.
+  - Audit 2026-12-23: `test_d2_recipes.py` now scopes the nine-disaster name check to `disasters()` IDs and asserts the tag order; it has not been run. `d2_elements.json` and `arendeth_vc_thorn_bloom.json` both show Decay (8, 0, 2); the projectile counterpart and remaining vc templates still need reconciliation.
 
 - [ ] Test the eight missile behaviors in game. Check child launch positions and direction after impact, confirm Forking fires once, and check the tether and swept hits with homing, orbit, pierce and bounce enabled.
 

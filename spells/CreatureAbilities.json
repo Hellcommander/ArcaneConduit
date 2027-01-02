@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "attacks": {},
+  "species": {
+    "KW_ThornquillRatSpecies": "Quill volley",
+    "KW_FogWispSpecies": "Arc_Spell_SporeCloudBurst",
+    "KW_MycohydraSpecies": "Arc_Spell_ChemicalFlicker"
+  }
+}

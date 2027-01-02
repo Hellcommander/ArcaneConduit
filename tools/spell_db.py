@@ -366,7 +366,7 @@ def build_db(legacy_ini: Path) -> dict:
                 row["catalogHazard"] = s.get("hazard") or ""
         else:
             row["order"] = 100000 + row["order"]
-        # Optional real delivery (design §35): the DLL builds the runtime spell
+        # Optional real delivery (design Ã‚Â§35): the DLL builds the runtime spell
         # and MGEF variants from these; catalog spells without them stay Touch.
         for key in ("delivery", "castType", "projectile", "explosion", "range"):
             if key in s:
@@ -467,13 +467,20 @@ def build_db(legacy_ini: Path) -> dict:
     from d2_disasters import dynamic_presets as disaster_presets
     from d2_knife_arts import dynamic_presets as knife_presets
     packed = {}
-    from d2_components import dynamic_presets as element_presets, rift_presets
-    for collect in (disaster_presets, knife_presets, element_presets, rift_presets):
+    from d2_components import dynamic_presets as element_presets, rift_presets, chain_presets, possess_presets, void_magic_presets, blood_presets
+    for collect in (disaster_presets, knife_presets, element_presets, rift_presets, chain_presets, possess_presets, void_magic_presets, blood_presets):
         batch = collect()
         duplicate = packed.keys() & batch.keys()
         if duplicate:
             raise ValueError(f"Duplicate dynamic preset IDs: {sorted(duplicate)}")
         packed.update(batch)
+    # Ship the exact portable Grid fallback as the canonical component recipe.
+    astral = load_json(PLUGIN_DIR / "Templates" / "astral_fire.json")
+    cell = astral["banks"][0]["cells"][0]
+    key = cell["preset"]
+    if key != "weave:astral_fire" or key in packed or cell["key"] != "craft:new":
+        raise ValueError("Missing or conflicting Astral Fire preset identity")
+    packed[key] = cell["recipe"]
     db["dynamicPresets"] = packed
     db["index"] = index
     return db

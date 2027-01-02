@@ -45,6 +45,31 @@ namespace ARC::ConduitClone::Refit
 		return true;
 	}
 
+    // Reserve exact item requirements first. Only component demands may
+    // draw from interchangeable stacks. Keep the original bill on failure.
+    template<class Count>
+    ID AllocateResources(Bill& due, const std::map<ID, std::vector<ID>>& sources, Count count)
+    {
+        Bill actual;
+        for (auto [id,n] : due) if (!sources.contains(id)) actual.emplace(id,n);
+        for (auto [component,need] : due) {
+            auto it=sources.find(component);
+            if (it==sources.end()) continue;
+            for (ID item:it->second) {
+                auto have=count(item);
+                auto reserved=actual.contains(item) ? actual.at(item) : 0u;
+                if (have<=reserved) continue;
+                auto take=static_cast<ID>(std::min<std::uint64_t>(need,have-reserved));
+                if (!Add(actual,item,take)) return component;
+                need-=take;
+                if (!need) break;
+            }
+            if (need) return component;
+        }
+        due=std::move(actual);
+        return 0;
+    }
+
 	// The source inventory alone confers credit. A saved reference is
 	// only a request to install a part and never evidence of ownership.
 	template <class Quote>

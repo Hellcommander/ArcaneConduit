@@ -165,6 +165,12 @@ namespace ARC::Seeking
 				a_state.immune.end();
 		}
 
+		// Use the same metre-space point for acquisition, tracking and lead.
+		[[nodiscard]] RE::NiPoint3 LockPoint(RE::Actor* actor)
+		{
+			return actor->GetPosition()+RE::NiPoint3{0.f,0.f,.95f};
+		}
+
 		[[nodiscard]] bool HostileTo(RE::Actor* a_caster, RE::Actor* a_actor)
 		{
 			if (!a_caster || !a_actor || a_actor == a_caster || a_actor->IsDead()) {
@@ -264,7 +270,7 @@ namespace ARC::Seeking
 			if (pri == Priority::Threat && threat && HostileTo(a_caster, threat) &&
 			    !IsImmune(a_state, threat->GetFormID())) {
 				const float dist = a_pos.GetDistance(threat->GetPosition());
-				if (dist <= a_radius && InCone(a_dir, a_pos, threat->GetPosition(), a_cosHalf)) {
+				if (dist <= a_radius && InCone(a_dir, a_pos, LockPoint(threat), a_cosHalf)) {
 					return threat;
 				}
 			}
@@ -277,7 +283,7 @@ namespace ARC::Seeking
 				    IsImmune(a_state, candidate->GetFormID())) {
 					continue;
 				}
-				const auto aim = candidate->GetPosition();
+				const auto aim = LockPoint(candidate);
 				if (!InCone(a_dir, a_pos, aim, a_cosHalf)) {
 					continue;
 				}
@@ -302,16 +308,15 @@ namespace ARC::Seeking
 			Mode          a_mode,
 			float         a_lead)
 		{
-			auto pos = a_target->GetPosition();
-			pos.z += 40.0f;
+			const auto current = LockPoint(a_target);
+			auto pos = current;
 			if (a_mode == Mode::Predictive && a_dt > 1.0e-4f) {
 				if (a_state.haveLast) {
 					auto vel = pos - a_state.lastPos;
 					vel = vel * (1.0f / a_dt);
 					pos = pos + (vel * a_lead);
 				}
-				a_state.lastPos = a_target->GetPosition();
-				a_state.lastPos.z += 40.0f;
+				a_state.lastPos = current;
 				a_state.haveLast = true;
 			}
 			return pos;
@@ -476,7 +481,7 @@ namespace ARC::Seeking
 		const auto  mode = ParseMode(cfg.SeekingMode());
 		const float coneDeg = std::clamp(cfg.SeekingLockConeAngle(), 10.0f, 45.0f);
 		const float cosHalf = std::cos(coneDeg * kDeg);
-		const float radius = std::clamp(cfg.SeekingLockRadius(), 420.0f, 2800.0f);
+		const float radius = FromLegacyUnits(std::clamp(cfg.SeekingLockRadius(), 420.0f, 2800.0f));
 		const float persist = std::clamp(cfg.SeekingLockPersistence(), 0.5f, 4.0f);
 		const float turnDeg = std::clamp(cfg.SeekingTurnRate(), 20.0f, 120.0f) * ModeTurnMul(mode);
 		float       turnMul = a_state.turnMul;
@@ -508,7 +513,7 @@ namespace ARC::Seeking
 		bool inCone = false;
 		if (target) {
 			const float dist = a_pos.GetDistance(target->GetPosition());
-			inCone = dist <= radius && InCone(a_dir, a_pos, target->GetPosition(), cosHalf);
+			inCone = dist <= radius && InCone(a_dir, a_pos, LockPoint(target), cosHalf);
 			if (inCone) {
 				a_state.lockLeft = persist;
 			} else {

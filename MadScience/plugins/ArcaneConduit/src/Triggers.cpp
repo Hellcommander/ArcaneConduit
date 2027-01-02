@@ -1,6 +1,9 @@
 #include "Triggers.h"
 #include "WeaponRunes.h"
 #include "Arc7Motion.h"
+#include "Arc7Shots.h"
+#include "LiveProjectile.h"
+#include "RE/T/TESObjectWEAP.h"
 #include "Conduit.h"
 
 #include "ChargeMode.h"
@@ -202,12 +205,13 @@ namespace ARC::Triggers
             --g_lastAmmo;
             WeaponRunes::LeftScope scope(left);
             g_gunFired = true;
-            if (Spells::Cast()) Arc7::Fire(true);
+            (void)Spells::Cast();
             Essence::RebateEnergyCell(a_player);
         }
         // Discard unmatched native observations (e.g. a cell count changed back).
         WeaponRunes::ClearShots();
-        if (ammo < g_lastAmmo && !WeaponRunes::IsCaster(WeaponRunes::Weapon(false))) {
+        auto* rightWeapon=WeaponRunes::Weapon(false);
+        if (ammo < g_lastAmmo && (!WeaponRunes::IsCaster(rightWeapon) || rightWeapon->HasKeywordString("ma_ARC7"))) {
             g_lastAmmo = AmmoCount(a_player);
             return;
         }
@@ -228,7 +232,7 @@ namespace ARC::Triggers
 				}
 				ChargeMode::LatchShot();
 				const bool cast = Spells::Cast();
-				if (cast) Arc7::Fire(false);
+				// Sling recoil is issued only by a confirmed missile.
 				ChargeMode::EndShot();
 				ChargeMode::AfterCast(cast);
 				PlaceAim::AfterCast(cast);
@@ -333,6 +337,25 @@ namespace ARC::Triggers
 		if (!Spells::SelfTicking()) {
 			return;
 		}
+        for (unsigned hand=0; hand<2; ++hand) {
+            auto ids=Arc7::Take(hand!=0);
+            if (ids.empty()) continue;
+            auto* weapon=WeaponRunes::Weapon(hand!=0);
+            if (!weapon || !weapon->HasKeywordString("ma_ARC7")) continue;
+            auto fire=[&] {
+                // The missile init ticket already started both visual clocks.
+                // A bare sling fires its bomb alone. An assigned hand grid is optional.
+                if (WeaponRunes::Profile()) (void)Spells::Cast();
+            };
+            for (auto [id,gun]:ids) {
+                if(gun && weapon->GetFormID()!=gun)continue;
+                Arc7::Scope round(id);
+                if (hand) { WeaponRunes::LeftScope left(weapon); fire(); }
+                else fire();
+                // Compile first so even rapid alternating shots use their own layers.
+                LiveProjectile::ReleaseFilaments(player,id,hand!=0);
+            }
+        }
 		PollFire(player, seconds);
 		PollDamaged(player);
 		PollKills(player);
@@ -432,6 +455,7 @@ namespace ARC::Triggers
 
 	void Clear()
 	{
+        Arc7::ClearPending();
         WeaponRunes::ClearShots();
 		g_healthSampled = false;
 		g_deferredPull = false;

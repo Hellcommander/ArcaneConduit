@@ -42,7 +42,56 @@ const exercise = new Function("rows","el","assert","catalog", `
     source.when=[1,1,1,25,0];
     assert.deepEqual(projectileImpacts(source),[]);
   }
+  const voidRows=catalog.imports["D2R / WarlockVoidMagic"];
+  assert.equal(voidRows.length,20);
+  const bloodRows=catalog.imports["D2R / NecromancerSanguimancy"];
+  assert.equal(bloodRows.length,12);
+  const cinders=catalog.imports["Soulash 2 / Cinderstorm"];
+  assert.equal(cinders.length,14);
+  const astral=catalog.imports["Soulash 2 / Astral companions"];
+  const stars=catalog.imports["Astral / Projectile impacts"];
+  const thorns=catalog.imports["Thornblight / Projectile impacts"];
+  const acids=catalog.imports["Acid / Projectile impacts"];
+  assert.equal(astral.length,11);
+  assert.equal(stars.length,20);
+  assert.equal(thorns.length,8);
+  assert.equal(acids.length,11);
+  const bows=catalog.imports["Soulash 2 / Ballistics Bows"];
+  const missiles=catalog.imports["Ballistics / Projectile impacts"];
+  assert.equal(bows.length,8);
+  assert.equal(missiles.length,31);
   const recipes = [];
+  for (const entry of [...voidRows,...bloodRows,...cinders,...bows,...missiles,...astral,...stars,...thorns,...acids]) {
+    custom=JSON.parse(JSON.stringify(entry.recipe));
+    el("spellName").value=entry.name;
+    const key=custom.field || custom.impactShape[0];
+    assert(Object.hasOwn(projectileFeatures.impacts,key),key);
+    assert.deepEqual(projectileImpact({field:key,tune:["v",80,135]}),[key,80,135]);
+    assert.equal(customRecipeError(customRecipe()),"",entry.name);
+    const ids=passiveRows(custom).map(row=>row[0]);
+    if (key.startsWith("Astral") || key.startsWith("Acid") || key.startsWith("Thorn") || key.startsWith("Ballistic")) {
+      if (key==="AstralFrostline") assert(ids.includes("AsmEcho") && ids.includes("AstralEchoAmp"));
+      if (key.startsWith("Ballistic"))
+      assert(ids.includes("ABAstralCharge") && !ids.includes("AstralChargeAmp"),key);
+      assert.equal(new Set(ids).size,ids.length);
+      if(custom.record) assert.equal(custom.delivery,"aimed");
+      if (custom.record) {
+        const [,speed,reach,gravity]=custom.record;
+        const base=custom.effects.reduce((s,e)=>s+effectCost(e),0);
+        recipes.push([customRecipe(),"",base+impactPrice(custom.impactShape)+motionPrice(custom.motion,base)+
+          5+speed*.2+reach*.15+Math.abs(100-gravity)*.03]);
+      }
+    }
+    if(key.startsWith("Cst")) assert.equal(ids.filter(id=>id.startsWith("Cst") || /^Storm.*Amp$/.test(id)).length,17,key);
+    if (!key.startsWith("Thorn") && key!=="DeathCapBurst" && key!=="SoulDrain") assert(ids.length,key);
+    for(const id of ids) {
+      custom.passives=[id];
+      assert.deepEqual(JSON.parse(customRecipe())[2].passives,[id]);
+    }
+  }
+  console.log("Fourteen Cinderstorm, twenty Void and twelve blood imports, passive serialization and impact choices passed");
+  console.log("Eleven companion fields, 20 Astral, eight Thornblight and eleven Acid missiles serialized");
+  console.log("Eight bow fields and 31 Ballistics missiles serialized");
   let converted = 0, adjustable = 0, additional = 0;
   const modes = {};
   for (const [id, row] of records) {
@@ -57,7 +106,11 @@ const exercise = new Function("rows","el","assert","catalog", `
       assert.deepEqual(custom[key],[100,8],id);
       assert.equal(custom.cellImpact,true,id);
     }
-    for (const [primary,partner] of [["Forking","Shadowphase"],["Bloom","Cluster"],["Field","Ward"]]) {
+    // Check the preset itself so removing a pair from the catalog cannot hide a lost behavior.
+    const specialized = row.parts.filter(k=>Object.hasOwn(projectileFeatures.impacts,k) && !projectileFeatures.contacts.includes(k));
+    if (specialized.length>1)
+      assert.deepEqual([custom.impactShape?.[0],custom.paired?.[0]].sort(),specialized.sort(),id);
+    for (const [primary,partner] of projectilePairs()) {
       if (row.parts.includes(primary) && row.parts.includes(partner)) {
         assert.deepEqual(custom.impactShape,[primary,100,100],id);
         assert.deepEqual(custom.paired,[partner,100,100],id);
@@ -125,7 +178,7 @@ const exercise = new Function("rows","el","assert","catalog", `
       assert.deepEqual(projectileImpact({shape:device,tune:[mode,85,130]}),[device,85,130]);
       assert(projectileImpacts({},id).some(v=>v[0]===device),id);
       if (!grasp && !abyss && !placed && !waves.length) {
-        assert.deepEqual(custom.impactShape,[device,100,100],id);
+        assert.deepEqual(custom.paired?.[0]===device ? custom.paired : custom.impactShape,[device,100,100],id);
         const body = {Cograil:"sgm_needle",StarSpike:"cm_starlance",Mine:"ab_mine",Turret:"aat_shell",Drone:"ab_battery"};
         assert(custom.record[0].endsWith(body[device]),id);
       }
@@ -142,10 +195,10 @@ const exercise = new Function("rows","el","assert","catalog", `
       const tuned = projectileImpacts({pattern:[id,row.parts],tune:["Z",75,125]});
       assert.deepEqual(tuned.find(t=>t[0]===placed),[placed,75,125],id);
       assert.deepEqual(projectileImpact({shape:placed,tune:["Z",120,80]}),[placed,120,80]);
-      assert.deepEqual(custom.impactShape,[grasp || placed,100,100],id);
+      assert.deepEqual(custom.paired?.[0]===placed ? custom.paired : custom.impactShape,[placed,100,100],id);
     }
     if (grasp) {
-      assert.deepEqual(custom.impactShape,[grasp,100,100],id);
+      assert.deepEqual(custom.paired?.[0]===grasp ? custom.paired : custom.impactShape,[grasp,100,100],id);
       assert.deepEqual(projectileImpact({pattern:[id,row.parts],tune:["Q",80,135]}),[grasp,80,135]);
       assert.deepEqual(projectileImpact({shape:grasp,tune:["Q",120,60]}),[grasp,120,60]);
     }
